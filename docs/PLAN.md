@@ -1,0 +1,393 @@
+# Plan: full detekt, lint and ktlint coverage at today's speed
+
+Covers issues #13 to #26 (tracked in #27). Written 2026-12-04 against detekt 2.0.0-alpha.7,
+lint 9.6 and ktlint 1.8.0 (the version both oracle projects use).
+
+## Where we are
+
+Measured on this branch, release build, 12 cores:
+
+| Project | Files | Lines | Wall | CPU | Memory |
+|---|---|---|---|---|---|
+| HomeSafe | 1,273 Kotlin, 116 XML, 16 Gradle | 247k | 0.10 s | 0.63 s | 34 MB |
+| Element X | 4,462 Kotlin, 2,538 XML, 281 Gradle | 501k | 0.38 to 0.51 s | 1.2 s | 262 MB |
+| Large app (from #27) | about 12k Kotlin | | about 2 s | | |
+
+What is missing (`dittomark rules --unported`, 377 entries):
+
+- **ktlint**: nothing exists. It needs no types.
+- **detekt**: 102 rules that need type resolution, 52 of them on by default.
+- **lint**: 265 issues: most need resolved types or calls, about 20 need binary files or
+  bytecode, 32 are decidable from source and simply not done. About 70 of the 252 ported lint
+  detectors also say they leave cases undecided where the source does not spell out a type.
+- **compose-rules**: 9 placeholders.
+- **Java sources** are not parsed, and the AGP project model is partial.
+
+What the 102 detekt rules ask of the compiler, from a grep of detekt's sources (approximate; the
+first task of track T confirms it rule by rule):
+
+| Needs | Rules | Examples |
+|---|---|---|
+| References to declarations only | about 20 | UnusedImport, UnusedParameter, UnusedVariable, NoNameShadowing, AbstractClassCanBeInterface |
+| Resolved calls | about 40 | ImplicitDefaultLocale, UnnecessaryApply, SpreadOperator, VarCouldBeVal, ForbiddenMethodCall |
+| Expression types and nullability | about 35 | UnsafeCallOnNullableType, HasPlatformType, DoubleMutabilityForCollection, InjectDispatcher |
+| "Is this expression's value used" | 4 | IgnoredReturnValue, OptionalUnit, UnusedUnaryOperator, ReturnFromFinally |
+| The compiler's own diagnostics | 5 | UnnecessarySafeCall, UnnecessaryNotNullOperator, UnreachableCode, UnsafeCast, Deprecation |
+
+## Speed rules
+
+These are the constraints every track below is held to.
+
+1. **The syntactic path does not get slower.** A run with no semantic rule on does no semantic
+   work. CI runs the three benchmarks above and fails on a regression of more than 5%.
+2. **Budget with semantic rules on, library index warm: at most twice today's wall time** on each
+   benchmark (0.2 s, 1 s, 4 s). This is a target, not a measurement: the spike in track T
+   measures it before anything else is built on it.
+3. **No Gradle, compiler or JVM on the pull request path.** The classpath and the AGP model come
+   from a file (track M).
+4. **Caches hold only immutable inputs:** one index per library artifact, keyed by its content
+   hash, and the Gradle model, keyed by the hash of the build scripts. Project sources are still
+   read cold every run. #13 suggests caching the index per source file; this plan leaves that out
+   until a measurement asks for it, because indexing falls out of the parse we already do and a
+   source cache adds invalidation risk.
+5. **Lazy and memoised.** Resolve only what an active rule asks about; infer a declaration's type
+   once.
+6. **Unknown is an answer.** Every semantic query returns a value or `Unknown(reason)`. A rule
+   that gets `Unknown` reports nothing, and the imported report of the real tool fills it in
+   (`import.rs` already merges this way). Missing inputs lower recall, never precision.
+
+## Tracks
+
+Five tracks, in separate parts of the tree, so they can run in parallel.
+
+### Track W: no new engine work (start now)
+
+Each closes an issue on its own.
+
+- **#20** the source-decidable lint checks still unported (Gradle script checks, LintImpl*, and
+  the others it lists). Several wait on the version catalog reader from track M.
+- **#24** per-file-set detekt configs (`[[detekt.sets]]`).
+- **#21** `[lint]` keys for the Gradle DSL options, a severity-aware gate (informational never
+  fails, `warnings-as-errors`), lint.xml `<option>`s, per-module lint.xml.
+- **#25** `dittomark baseline --import`: detekt, lint and ktlint baselines, each matched with its
+  tool's own semantics; unmatched entries of unported rules kept in a pending section.
+- **#19, first half** file sizes and header bytes (image dimensions and format, ELF magic, key
+  markers), read lazily in `finish`.
+- The 9 compose-rules placeholders.
+
+### Track K: ktlint (#22, then #23)
+
+ktlint works on the syntax tree with white space and comments as leaves. dittomark's tree leaves
+them out but the lexer keeps every token's offsets, so the white space is the gaps.
+
+1. **Tree view.** Print ktlint's full AST (done with `tools/ktlint/run.sh ast` and `leaves`, not `tools/psidump`) (white space, comments,
+   KDoc). Add a view over the existing tokens and tree that yields the same leaves. No parser
+   change is expected; the comment binders in `psi.rs` already place comments as PSI does.
+2. **`.editorconfig` reader:** sections and globs, walk up to `root = true`, the properties
+   ktlint reads (`ktlint_code_style`, `ktlint_standard_<rule>`, `max_line_length`, `indent_size`,
+   `ij_kotlin_*`, the per-rule options), and the default table for each code style.
+3. **Inventory** generated from ktlint 1.8.0's own rule providers, as detekt's was: `standard`
+   and the experimental rules, a new `Origin::Ktlint`.
+4. **Rules, check only, in three groups:** token-local rules first (spacing, `no-*`,
+   modifier order, import ordering, final newline, max line length, naming, filename); then
+   trailing commas, annotations, comments and blank lines; then the wrapping, indentation and
+   signature family, which is most of the difficulty. Before the third group, confirm from
+   ktlint's engine that lint mode reports against the unmodified file; if a rule's report depends
+   on an earlier rule's fix, check mode needs the edits from step 6.
+5. **Suppression and reports:** `@Suppress("ktlint:standard:<rule>")`, what 1.8.0 does with
+   `ktlint-disable` comments, ktlint's baseline (through #25). detekt's `ktlint` wrapper rule set
+   maps onto the same rules under detekt ids and config keys; the wrapper embeds its own ktlint
+   version, so differences are version-gated the way #1 and #2 need anyway.
+6. **Fix mode (#23).** Rules emit edits as text ranges; `dittomark fix` applies them, reparses
+   and reruns until stable, at most three times as ktlint does. Fixtures are ktlint's own
+   before/after tests, byte for byte. detekt's auto-correct and lint's safe quick fixes reuse the
+   same edit machinery afterwards.
+
+Speed: these rules are local to a token or a node and join the one walk. 447 rules cost 100 ms
+on HomeSafe today, so about a hundred more of the same shape should cost in proportion. The
+indentation rule is one linear pass per file.
+
+**Status (steps 1 to 5, first group of step 4).** The oracle is ktlint 1.8.0 run from the Gradle
+cache by `tools/ktlint/run.sh` (its CLI's dependencies are not on disk, so a small driver calls the
+engine and its checkstyle reporter); `tools/ktlint/fixture.sh` makes a fixture's `expected.xml`.
+There is no sources jar, so the rules were ported from decompiled bytecode and the fixtures are
+dittomark's own cases, not ktlint's tests. The leaves (`src/kotlin/leaves.rs`, `dump --leaves`) are
+identical to ktlint's on every file of HomeSafe and Element X but for `$$"`, which the compiler
+lexes as two tokens. Lint mode does report against the unmodified file (one pass,
+`NoneAutocorrectHandler`), and identical findings are reported once. ktlint reports nothing but a
+parse error for a file the compiler rejects, so no ktlint rule runs on a file with a syntax error
+or one of the newer constructs dittomark accepts (`ktlint::compiler_rejects`). Not done:
+`ktlint-disable` comments, formatter tags, `no-unused-imports`, and the other groups. Cost of the
+48 rules on all cores: HomeSafe 121 to 142 ms, Element X 386 to 421 ms.
+
+### Track M: the project model (#14 classpath, #16, parts of #21)
+
+One mechanism for everything Gradle knows that the sources don't say.
+
+- **`dittomark model`**: a Gradle init script that writes one file per build: for each module
+  and variant, the resolved compile classpath (coordinates and paths), source sets, module
+  dependencies, manifest placeholders, `resValue` and `buildConfigField`, the `lint { }` options,
+  Kotlin compiler options and the compiler plugins applied (Compose, serialization, Parcelize,
+  all-open).
+- **Keyed by a hash** of the build scripts, version catalogs, `gradle.properties` and lockfiles.
+  CI regenerates it only when that hash changes (pull requests that touch the build) and caches
+  it otherwise. When the model is stale or absent, dittomark says so and treats library types as
+  unknown: the run still works, with lower recall.
+- **Version catalog reader** (`gradle/*.versions.toml`).
+- **Merged manifest** per variant (library manifests, placeholders, `tools:node` rules) and
+  **cross-module resources** for `checkDependencies`.
+- Where a build script is declarative enough dittomark keeps reading it directly, as today; the
+  model overrides.
+
+### Track T: types (#13, #14, #17, #18, #19 second half, #26)
+
+**T0, the spike. Go or no-go for the rest of the track.** The thinnest slice through every
+layer, enough to port three rules of different shapes: NoNameShadowing (scopes only),
+UnusedPrivateProperty (references in a file) and ImplicitDefaultLocale (a call resolved to a
+library member; 121 baseline entries in #17). It answers three questions with numbers: does the
+run stay inside the budget, what share of the real detekt's findings is decided natively, and
+are there zero over-reports. If the budget fails, the fallbacks are, in order: narrower lazy
+evaluation, then semantic rules on changed files only for pull requests (index everything,
+resolve bodies only where the diff is).
+
+**T0 result (2026-12-04): go, with two conditions.** Built: declaration stubs and a symbol
+table (`src/sem/stub.rs`), a library reader for jars, aars, jmods, class files and Kotlin
+metadata (`src/classpath/`), name, call and lambda resolution with three-valued answers
+(`src/sem/`), a second pass in the engine, `--classpath FILE`, and the three rules. Oracle: detekt
+2.0.0-alpha.7 with `--analysis-mode full`, on its own test cases and on two projects.
+
+| | detekt's findings | matched | undecided | over-reports |
+|---|---|---|---|---|
+| detekt's test cases (117 files) | 53 | 53 | 0 | 0 |
+| HomeSafe (1,273 files) | 46 that hold up, of 78 | 39 | 7 | 0 |
+| Element X (4,462 files) | 9 that hold up, of 10 | 9 | 0 | 0 |
+
+The findings that do not hold up come from how the oracle was run, not from detekt's rules: 32
+are properties of classes declared once per Kotlin Multiplatform target, which one flat detekt
+run reads as redeclared and then calls unused; one is under `@Suppress("unused")`, an alias the
+oracle's configuration left out. The 7 undecided are nested lambdas whose `it` hangs on a type
+that needs inference from arguments or from a lambda's result. ImplicitDefaultLocale has no
+finding in either project: only the test cases exercise it.
+
+| all 451 rules on, 12 cores | main | with the three rules and libraries | real detekt, three rules |
+|---|---|---|---|
+| HomeSafe | 80 ms, 39 MB | 130 to 150 ms, 109 MB (1.6x to 1.9x) | 43 s, 3.3 GB |
+| Element X | 360 ms, 244 MB | 460 ms, 294 MB (1.3x) | 49 s, 4.2 GB |
+
+Inside the budget for three rules. The worst case was not, at the spike (see the first
+condition below for where it stands now): resolving every call, qualified
+expression and lambda (`DITTOMARK_SEM_STRESS=1`; about 200,000 calls and 300,000 expressions
+per project) takes 350 to 400 ms on HomeSafe (4.4x to 5x) and about 850 ms on Element X (2.4x).
+In that run 82% and 77% of calls, 72% and 68% of expression types and 83% and 89% of lambdas
+are known. The unknown answers are mostly a receiver whose type is not known, then an import
+that names nothing in the sources or libraries (generated code, mostly), then a lambda whose
+expected type is not known.
+
+Conditions for the rest of the track:
+
+1. **The resolver gets cheaper before many rules lean on it.** First round done (same day):
+
+   | 12 cores, all rules on | main | three type rules | every call and lambda resolved |
+   |---|---|---|---|
+   | HomeSafe | 80 ms, 39 MB | 120 ms (was 130 to 150), 115 MB | 180 ms (was 350 to 400), 189 MB |
+   | Element X | 370 ms, 244 MB | 400 to 410 ms (was 460), 313 MB | 510 ms (was 850), 417 MB |
+
+   The second pass alone went from 250 to 85 ms on HomeSafe and from 315 to 113 ms on Element X
+   in the worst case, with the same findings and the same counts of known and unknown answers,
+   run after run. What did it, by profile: the first pass keeps each Kotlin file's text
+   (reading a file again cost several times what parsing it does); names the default imports
+   cannot have are dropped by one lookup in a table built once, and a package only the project
+   declares asks the libraries nothing; a declaration's signature is resolved once for all
+   workers; member lists and scopes are kept per worker without a string built per lookup;
+   type names are shared, not copied; a faster hash. Still to do, in order of what the profile
+   shows: the library index on disk (layer 2; a tenth to a quarter of the worst case is
+   inflating and decoding the same class files every run, and 9 to 14 ms goes to reading the
+   archives' directories), then the remaining allocation in call resolution. Memory roughly
+   triples on HomeSafe: the kept sources are a tenth of that, the workers' tables and the
+   decoded libraries the rest.
+
+   Second round, the libraries kept between runs (2026-12-04). What a run asks of the
+   libraries is kept in one file per classpath in the user's cache directory, and the next
+   run opens no archive at all:
+
+   | 12 cores, all rules on, other builds running | main | three type rules: reading the libraries, from the kept file | every call and lambda: reading, from the kept file |
+   |---|---|---|---|
+   | HomeSafe | 100 ms, 41 MB | 140 ms, 115 MB; 110 ms, 89 MB (1.1x) | 200 ms, 192 MB; 180 ms, 154 MB (1.8x) |
+   | Element X | 370 ms, 244 MB | 430 ms, 343 MB; 390 ms, 314 MB (1.05x) | 510 ms, 443 MB; 470 ms, 390 MB (1.3x) |
+
+   The type rules' own share (symbol table, libraries and second pass, best of five): 34 to
+   20 ms on HomeSafe and 46 to 25 ms on Element X for the three rules, 127 to 92 ms and 199
+   to 102 ms in the worst case. Of that, opening the classpath and building the symbol table
+   went from 10 to 2.5 ms and from 16 to 31 ms down to 5 ms. The run that writes the file
+   pays 2 to 5 ms for it. The findings are byte for byte the same reading the libraries,
+   writing the file, reading from it, and reading from a file another kind of run filled in
+   part; the machine was busy during these measurements, so the ratios are against main in
+   the same batch.
+
+   The file is not the per-artifact, memory-mapped index layer 2 describes below. It holds
+   the hash of every package and class name of the classpath (so "no such class" needs no
+   archive) and the answers that were asked for (a class, a package's top-level names, the
+   functions of one name), each under its question. Why: the standard library has no memory
+   mapping, and a file of answers lets a warm run skip the archives' directories as well,
+   which on Element X's 720 archives was the largest fixed cost. It belongs to one list of
+   archives with their sizes and times and to one build of dittomark; anything else, or a
+   damaged file, and the archives are read again. A question no earlier run asked opens the
+   archives and its answer is added. `--no-cache`, `DITTOMARK_CACHE_DIR` and `[types] cache`
+   say where, or that nothing is kept. Still to do here: the remaining allocation in call
+   resolution; what the second pass costs now is parsing each file again and the resolver
+   itself.
+2. **Every type rule ships with a report from the real detekt on real projects, not only its
+   test cases.** Two wrong readings of mine passed all of detekt's cases and were caught by the
+   projects and by a probe: a companion object's private property is visible in its class (98
+   over-reports for a few minutes), and a constructor's argument name (`Foo(size = 3)`) is not
+   a use of the property. Both are fixture cases now. `sem-parity` is a gate, not a report.
+
+Learned on the way, now in the code: local declarations win over members even of a class
+declared inside their function (the compiler looks through every local scope first);
+multiplatform sources need the symbol table per target (today a class declared twice is
+unknown, which is safe and loses recall); an oracle for a multiplatform project has to be run
+per target. Not built yet from the T0 scope: the model command (the classpath came from a
+Gradle init script kept outside the repository) and module visibility in the symbol table.
+
+**Ports so far (2026-12-04): nine of the 102.** NoNameShadowing, UnusedPrivateProperty,
+ImplicitDefaultLocale, then, in #17's order, UnusedParameter, VarCouldBeVal,
+DoubleMutabilityForCollection, InjectDispatcher, ForbiddenVoid and ArrayPrimitive. How a port
+is done, and what the oracle gets wrong, is in `docs/PORTING-TYPES.md`; the scripts are in
+`tools/types/`.
+
+| | detekt's test cases and our own | Element X | HomeSafe |
+|---|---|---|---|
+| The nine rules, of the real detekt's findings | 602 of 694 | 20 of 20 | 168 of 180 outside the files of one target |
+| Over-reports | 0 | 0 | 0 |
+
+With nine rules on and the libraries kept, the type rules' share of a run is 28 ms on HomeSafe
+and 38 ms on Element X. What is left to the real tool needs a type inferred from a call's
+arguments (`with(x) { … }`, `arrayOf(1, 2)`) or a lambda's result, or a declaration the
+resolver does not look for yet; ForbiddenVoid's 55 are mostly positions where the port cannot
+tell that detekt sees the type reference. HomeSafe's other 54 are in `*.ios.kt` and
+`*.desktop.kt`, where an oracle run over all targets at once cannot resolve the classes each
+target declares.
+
+The real detekt with all 102 rules on, each with its default options, reports 5,600 findings
+on Element X and 25,400 on HomeSafe (inflated by the per-target files), from 64 of the rules.
+By count the largest are rules that are off by default and need a resolved call or an
+expression's type: UnnamedParameterUse, NamedArguments, BooleanPropertyNaming, MissingUseCall,
+LongParameterList. Of the references-only ones still to port,
+UnusedPrivateFunction and UnusedImport fire most. UnnecessarySafeCall and the other
+nullability rules of #17 wait for layer 6.
+
+The layers, each usable by rules as soon as it lands:
+
+1. **Two-pass engine.** Pass one is today's, plus a stub per file (package, imports, classes
+   with supertypes and type parameters, members with their declared signatures, typealiases,
+   extension receivers, annotations), written to the per-thread buffers the facts already use.
+   The join builds a symbol table keyed by qualified name, with the module graph (the
+   `GRADLE_DEPENDENCY` facts, then the model) deciding what each module sees. Pass two runs the
+   semantic rules over each file in parallel, through a new hook that receives a `Sem` handle.
+   Whether pass two keeps pass one's trees or parses again is decided in the spike by
+   measurement (Element X already uses 262 MB).
+2. **Library index (#14).** Readers for zip (with inflate), class files (signatures,
+   annotations, inner classes) and `@kotlin.Metadata` (nullability, extensions, `suspend`,
+   defaults, top-level functions, typealiases, `.kotlin_module`), and for AARs (`classes.jar`,
+   `R.txt`, `public.txt`, manifest). The SDK needs `android.jar` plus its external annotations
+   (`data/annotations.zip`: nullability, `@IntDef`, `@RequiresPermission`) and
+   `api-versions.xml`. Each artifact compiles once to a memory-mapped index under the user cache
+   directory, keyed by content hash, looked up by name hash without parsing. The first run after
+   a dependency change pays seconds; CI caches the directory next to its Gradle cache. All
+   written in the crate, which keeps it dependency-free.
+3. **Symbols:** scopes, imports (explicit, star, alias, default), same package, nested and
+   inherited members, companions.
+4. **Declared types and the hierarchy:** literals, constructors, declared and Java platform
+   types, typealiases, the supertype closure, annotations of a symbol, constant values.
+5. **Calls:** overload choice, member against extension, receivers (implicit `this`, scope
+   functions, extension lambdas), generic substitution and the common inference, lambdas with
+   expected types, SAM, operators, delegation, destructuring, synthetic Java properties.
+6. **Flow:** smart casts, the standard library's contracts, definite assignment, reachability,
+   "is the value used".
+7. **The compiler's diagnostics** the five detekt rules read, reproduced exactly.
+
+Generated code is its own item: `R`, `BuildConfig` and view binding classes can be derived from
+resources and the model. Classes generated by KSP or kapt (Hilt, Room, Moshi) are not on disk
+without a build, so references to them are `Unknown`.
+
+**Rule ports follow the layers**, each against the real tool run with a real classpath, in the
+priority order #17 and #18 give:
+
+- After 3: the references-only detekt rules (this closes #8).
+- After 4 and 5: the call and type rules of #17; of #18, SetTextI18n, CheckResult, the
+  annotation-driven checks (ResourceType, Range, WrongConstant, RestrictedApi, VisibleForTests,
+  WrongThread), NewApi and InlinedApi on the API database with the `VersionChecks` walk `api.rs`
+  already has, and MissingPermission once track M has the merged manifest.
+- Alongside: replace the undecided branches of the roughly 70 existing lint ports that have
+  them with `Sem` queries. This is probably the cheapest recall gain in the whole plan.
+- After 6 and 7: the flow and diagnostic rules.
+- **#19 second half:** the bytecode checks over library `classes.jar` use the class reader from
+  layer 2. Checks that need the project's own compiled classes are decided from source where
+  possible and documented as deep tier otherwise.
+- **#26:** a `Detector`-shaped and a `Rule`-shaped API over the same hooks, with `Sem` for "does
+  this call resolve to X" and "is this a subtype of Y", parity for custom ids through the import,
+  and three worked examples. The syntactic half can ship before the resolver.
+
+### Track J: Java (#15)
+
+1. **Declarations only** (package, imports, classes, member signatures, annotations; bodies
+   skipped). Small, and track T needs it for mixed projects. It also closes #6.
+2. **Full parser and a common tree interface** over Java and Kotlin, as UAST gives lint, so each
+   lint port is written once; then Java type attribution and the lint checks on Java files.
+
+## How fidelity is kept
+
+The existing bar stays: fixtures with the real tool's output, parity on the oracle projects,
+adversarial passes. Three additions:
+
+- **`sem-parity`.** A dump tool on the Kotlin Analysis API (same version detekt embeds) prints
+  every reference's target and every expression's type for a project. dittomark's answers are
+  compared: a known answer that differs is a bug and must be zero; the unknown rate is tracked
+  per layer and driven down. This tests the resolver itself, apart from any rule.
+- **Decided rate per rule** in `parity`: the share of the real tool's findings made natively. An
+  over-report blocks a release; a low decided rate is only a to-do.
+- **`dittomark explain FILE:LINE`**: what a query resolved to, or why it is unknown.
+
+## Order
+
+1. Now, in parallel: track W, track K steps 1 to 4, track M's model dump, track T's spike.
+2. If the spike holds: layers 1 to 4 and Java declarations, then the first rule ports.
+3. ktlint fix mode; layer 5 and the bulk of #17 and #18; the lint upgrade pass.
+4. Layers 6 and 7, full Java, #26, the manifest merger.
+
+This matches the order in #27 except that ktlint and track W start at once instead of waiting on
+the resolver, since nothing in them depends on it.
+
+## Risks
+
+- **Kotlin inference is the long tail.** Complex generic inference, builder inference and
+  overload ambiguity will stay `Unknown` for a long time, and reproducing the compiler's
+  diagnostics exactly (layer 7) depends on the project's compiler version. The design keeps this
+  honest through the import, but #27's goal of no Gradle job at all holds only for projects
+  whose gated rules reach a decided rate near 100%. That cannot be promised before the spike.
+- **Generated code** (KSP, kapt) is invisible without a build.
+- **A stale model** means lower recall until CI regenerates it.
+- **detekt 2.0 is still alpha** and its type rules move between alphas (#1, #2).
+- **The README's "no cache" claim changes:** library indexes and the model file are cached.
+  Sources are not. (Done for the libraries; the README says so.)
+- **Memory** if pass two keeps every tree.
+
+## Issue coverage
+
+| Issue | Where |
+|---|---|
+| #13 type resolution | Track T, layers 1 and 3 to 7; per-file source cache deferred (speed rule 4) |
+| #14 library and SDK types | Track T layer 2; classpath from track M |
+| #15 Java | Track J |
+| #16 AGP model | Track M |
+| #17 detekt type rules | Track T rule ports, in #17's order |
+| #18 lint resolved checks | Track T rule ports, plus the upgrade of existing partial ports |
+| #19 binary and bytecode | Track W (headers, sizes); track T layer 2 (bytecode) |
+| #20 source-decidable lint | Track W |
+| #21 lint DSL options, severity gate | Track W; options can later come from the model |
+| #22 ktlint | Track K steps 1 to 5 |
+| #23 autofix | Track K step 6 |
+| #24 per-file-set detekt config | Track W |
+| #25 baseline import | Track W |
+| #26 Detector and Rule shaped API | Track T, last item |
+| #6, #8 | Closed along the way by track J step 1 and track T layer 3 |

@@ -1,6 +1,7 @@
 //! Kotlin: lexer, parser and syntax tree.
 
 pub mod kdoc;
+pub mod leaves;
 pub mod lexer;
 pub mod parser;
 pub mod syntax;

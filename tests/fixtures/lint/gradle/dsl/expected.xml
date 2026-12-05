@@ -1,0 +1,1537 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 (./gradlew lint)">
+
+    <issue
+        id="HighAppVersionCode"
+        severity="Error"
+        message="The &apos;versionCode&apos; is very high and close to the max allowed value"
+        category="Correctness"
+        priority="8"
+        summary="VersionCode too high"
+        explanation="The declared `versionCode` is an Integer. Ensure that the version number is not close to the limit. It is recommended to monotonically increase this number each minor or major release of the app. Note that updating an app with a versionCode over `Integer.MAX_VALUE` is not possible."
+        url="https://developer.android.com/studio/publish/versioning.html"
+        urls="https://developer.android.com/studio/publish/versioning.html"
+        errorLine1="        versionCode = 2000000000"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="11"
+            column="9"/>
+    </issue>
+    <issue
+        id="GradleDeprecated"
+        severity="Warning"
+        message="Deprecated: Replace &apos;com.google.android.gms:play-services-appindexing:9.8.0&apos; with &apos;com.google.firebase:firebase-appindexing:10.0.0&apos; or above. More info: http://firebase.google.com/docs/app-indexing/android/migrate"
+        category="Correctness"
+        priority="6"
+        summary="Deprecated Gradle Construct"
+        explanation="This detector looks for deprecated Gradle constructs which currently work but will likely stop working in a future update."
+        errorLine1="    probe(&quot;com.google.android.gms:play-services-appindexing:9.8.0&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="54"
+            column="11"/>
+    </issue>
+    <issue
+        id="GradleDeprecated"
+        severity="Warning"
+        message="Deprecated: Replace &apos;com.google.android.gms:play-services-appindexing:+&apos; with &apos;com.google.firebase:firebase-appindexing:10.0.0&apos; or above. More info: http://firebase.google.com/docs/app-indexing/android/migrate"
+        category="Correctness"
+        priority="6"
+        summary="Deprecated Gradle Construct"
+        explanation="This detector looks for deprecated Gradle constructs which currently work but will likely stop working in a future update."
+        errorLine1="    probe(&quot;com.google.android.gms:play-services-appindexing:+&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="55"
+            column="11"/>
+    </issue>
+    <issue
+        id="OldTargetApi"
+        severity="Warning"
+        message="Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the `android.os.Build.VERSION_CODES` javadoc for details."
+        category="Correctness"
+        priority="6"
+        summary="Target SDK attribute is not targeting latest version"
+        explanation="When your application or sdk runs on a version of Android that is more recent than your `targetSdk` specifies that it has been tested with, various compatibility modes kick in. This ensures that your application continues to work, but it may look out of place. For example, if the `targetSdk` is less than 14, your app may get an option button in the UI.&#xA;&#xA;To fix this issue, set the `targetSdk` to the highest available value. Then test your app to make sure everything works correctly. You may want to consult the compatibility notes to see what changes apply to each version you are adding support for: https://developer.android.com/reference/android/os/Build.VERSION_CODES.html as well as follow this guide:&#xA;https://developer.android.com/distribute/best-practices/develop/target-sdk.html"
+        url="https://developer.android.com/distribute/best-practices/develop/target-sdk.html"
+        urls="https://developer.android.com/distribute/best-practices/develop/target-sdk.html,https://developer.android.com/reference/android/os/Build.VERSION_CODES.html"
+        errorLine1="        targetSdk = 34"
+        errorLine2="        ~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="10"
+            column="9"/>
+    </issue>
+    <issue
+        id="InstantAppDeprecation"
+        severity="Warning"
+        message="Instant Apps support will be removed by Google Play in December 2025. Publishing and all Google Play Instant APIs will no longer work. Tooling support will be removed in Android Studio Otter Feature Drop."
+        category="Correctness"
+        priority="5"
+        summary="Instant App Deprecation"
+        explanation="Instant Apps support will be removed by Google Play in December 2025. Publishing and all Google Play Instant APIs will no longer work. Tooling support will be removed in Android Studio Otter Feature Drop."
+        errorLine1="    probe(&quot;com.google.android.gms:play-services-instantapps:17.0.0&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="50"
+            column="5"/>
+    </issue>
+    <issue
+        id="InstantAppDeprecation"
+        severity="Warning"
+        message="Instant Apps support will be removed by Google Play in December 2025. Publishing and all Google Play Instant APIs will no longer work. Tooling support will be removed in Android Studio Otter Feature Drop."
+        category="Correctness"
+        priority="5"
+        summary="Instant App Deprecation"
+        explanation="Instant Apps support will be removed by Google Play in December 2025. Publishing and all Google Play Instant APIs will no longer work. Tooling support will be removed in Android Studio Otter Feature Drop."
+        errorLine1="    probe(platform(&quot;com.google.android.gms:play-services-instantapps:16.0.0&quot;))"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="52"
+            column="5"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.google.android.gms:play-services:11.+)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="    probe(&quot;com.google.android.gms:play-services:11.+&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="35"
+            column="11"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.google.android.gms:play-services:+)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="    probe(&quot;com.google.android.gms:play-services:+&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="36"
+            column="11"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.google.android.gms:play-services-appindexing:+)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="    probe(&quot;com.google.android.gms:play-services-appindexing:+&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="55"
+            column="11"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.example:a:1.+)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="    probe(&quot;com.example:a:1.+&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="57"
+            column="11"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.example:b:+)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="    probe(&quot;com.example:b:+&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="58"
+            column="11"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.example:c:1.0.+@aar)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="    probe(&quot;com.example:c:1.0.+@aar&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="59"
+            column="11"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.example:d:1.0+)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="    probe(&quot;com.example:d:1.0+&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="60"
+            column="11"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.example:e:1.+:sources)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="    probe(&quot;com.example:e:1.+:sources&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="61"
+            column="11"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.example:f:1.+!!)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="    probe(&quot;com.example:f:1.+!!&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="62"
+            column="11"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.example:i:1.+!!1.2)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="    probe(&quot;com.example:i:1.+!!1.2&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="65"
+            column="11"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.example:j:+!!)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="    probe(&quot;com.example:j:+!!&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="66"
+            column="11"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.example:l:1.0-+)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="    probe(&quot;com.example:l:1.0-+&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="68"
+            column="11"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.example:n:3.+)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="    probe(platform(&quot;com.example:n:3.+&quot;))"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="69"
+            column="20"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.example:o:3.+)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="    probe(testFixtures(&quot;com.example:o:3.+&quot;))"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="70"
+            column="24"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.example:p:3.+)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="    probe(enforcedPlatform(&quot;com.example:p:3.+&quot;))"
+        errorLine2="                           ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="71"
+            column="28"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.example:q:3.+)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="    probe(&quot;com.example:q:&quot; + &quot;3.+&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="72"
+            column="11"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.example:r:3.+)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="    probe(&quot;&quot;&quot;com.example:r:3.+&quot;&quot;&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="73"
+            column="11"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds ( com.example:t:3.+)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="    probe(&quot; com.example:t:3.+&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="75"
+            column="11"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (:w:1.+)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="    probe(&quot;:w:1.+&quot;)"
+        errorLine2="          ~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="78"
+            column="11"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.example::1.+)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="    probe(&quot;com.example::1.+&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="79"
+            column="11"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.example:z:4.+)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="    &quot;probe&quot;(&quot;com.example:z:4.+&quot;)"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="82"
+            column="13"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.google.dagger:dagger-compiler:2.+)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="    probeImplementation(&quot;com.google.dagger:dagger-compiler:2.+&quot;)"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="98"
+            column="25"/>
+    </issue>
+    <issue
+        id="GradlePath"
+        severity="Warning"
+        message="Avoid using absolute paths in .gradle files"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Path Issues"
+        explanation="Gradle build scripts are meant to be cross platform, so file paths use Unix-style path separators (a forward slash) rather than Windows path separators (a backslash). Similarly, to keep projects portable and repeatable, avoid using absolute paths on the system; keep files within the project instead. To share code between projects, consider creating an android-library and an AAR dependency"
+        errorLine1="    probe(files(&quot;/abs/path.jar&quot;))"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="100"
+            column="11"/>
+    </issue>
+    <issue
+        id="GradlePath"
+        severity="Warning"
+        message="Do not use Windows file separators in .gradle files; use / instead"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Path Issues"
+        explanation="Gradle build scripts are meant to be cross platform, so file paths use Unix-style path separators (a forward slash) rather than Windows path separators (a backslash). Similarly, to keep projects portable and repeatable, avoid using absolute paths on the system; keep files within the project instead. To share code between projects, consider creating an android-library and an AAR dependency"
+        errorLine1="    probe(files(&quot;C:\\libs\\x.jar&quot;))"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="102"
+            column="11"/>
+    </issue>
+    <issue
+        id="GradlePath"
+        severity="Warning"
+        message="Do not use Windows file separators in .gradle files; use / instead"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Path Issues"
+        explanation="Gradle build scripts are meant to be cross platform, so file paths use Unix-style path separators (a forward slash) rather than Windows path separators (a backslash). Similarly, to keep projects portable and repeatable, avoid using absolute paths on the system; keep files within the project instead. To share code between projects, consider creating an android-library and an AAR dependency"
+        errorLine1="    probe(files(&quot;libs\\y.jar&quot;))"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="103"
+            column="11"/>
+    </issue>
+    <issue
+        id="GradlePath"
+        severity="Warning"
+        message="Avoid using absolute paths in .gradle files"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Path Issues"
+        explanation="Gradle build scripts are meant to be cross platform, so file paths use Unix-style path separators (a forward slash) rather than Windows path separators (a backslash). Similarly, to keep projects portable and repeatable, avoid using absolute paths on the system; keep files within the project instead. To share code between projects, consider creating an android-library and an AAR dependency"
+        errorLine1="    probe(files(&quot;/a.jar&quot;, &quot;b.jar&quot;))"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="104"
+            column="11"/>
+    </issue>
+    <issue
+        id="MinSdkTooLow"
+        severity="Warning"
+        message="The value of minSdkVersion (15) is too low. It can be incremented without noticeably reducing the number of supported devices."
+        category="Correctness"
+        priority="4"
+        summary="API Version Too Low"
+        explanation="The value of the `minSdkVersion` property is too low and can be incremented without noticeably reducing the number of supported devices."
+        errorLine1="        minSdk = 15"
+        errorLine2="        ~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="9"
+            column="9"/>
+    </issue>
+    <issue
+        id="AnnotationProcessorOnCompilePath"
+        severity="Warning"
+        message="Add annotation processor to processor path using `probeAnnotationProcessor` instead of `probeImplementation`"
+        category="Performance"
+        priority="8"
+        summary="Annotation Processor on Compile Classpath"
+        explanation="This dependency is identified as an annotation processor. Consider adding it to the processor path using `annotationProcessor` instead of including it to the compile path."
+        errorLine1="    probeImplementation(&quot;com.google.dagger:dagger-compiler:2.0&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="88"
+            column="5"/>
+    </issue>
+    <issue
+        id="AnnotationProcessorOnCompilePath"
+        severity="Warning"
+        message="Add annotation processor to processor path using `probeAnnotationProcessor` instead of `probeCompile`"
+        category="Performance"
+        priority="8"
+        summary="Annotation Processor on Compile Classpath"
+        explanation="This dependency is identified as an annotation processor. Consider adding it to the processor path using `annotationProcessor` instead of including it to the compile path."
+        errorLine1="    probeCompile(&quot;androidx.databinding:databinding-compiler:3.0&quot;)"
+        errorLine2="    ~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="89"
+            column="5"/>
+    </issue>
+    <issue
+        id="AnnotationProcessorOnCompilePath"
+        severity="Warning"
+        message="Add annotation processor to processor path using `probeAnnotationProcessor` instead of `probeApi`"
+        category="Performance"
+        priority="8"
+        summary="Annotation Processor on Compile Classpath"
+        explanation="This dependency is identified as an annotation processor. Consider adding it to the processor path using `annotationProcessor` instead of including it to the compile path."
+        errorLine1="    probeApi(&quot;com.github.bumptech.glide:compiler:4.0&quot;)"
+        errorLine2="    ~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="90"
+            column="5"/>
+    </issue>
+    <issue
+        id="AnnotationProcessorOnCompilePath"
+        severity="Warning"
+        message="Add annotation processor to processor path using `probeAnnotationProcessor` instead of `probeCompileOnly`"
+        category="Performance"
+        priority="8"
+        summary="Annotation Processor on Compile Classpath"
+        explanation="This dependency is identified as an annotation processor. Consider adding it to the processor path using `annotationProcessor` instead of including it to the compile path."
+        errorLine1="    probeCompileOnly(&quot;com.google.auto.service:auto-service:1.0&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="91"
+            column="5"/>
+    </issue>
+    <issue
+        id="AnnotationProcessorOnCompilePath"
+        severity="Warning"
+        message="Add annotation processor to processor path using `probeAnnotationProcessor` instead of `probeImplementation`"
+        category="Performance"
+        priority="8"
+        summary="Annotation Processor on Compile Classpath"
+        explanation="This dependency is identified as an annotation processor. Consider adding it to the processor path using `annotationProcessor` instead of including it to the compile path."
+        errorLine1="    probeImplementation(&quot;com.google.dagger:dagger-compiler:$dep&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="95"
+            column="5"/>
+    </issue>
+    <issue
+        id="AnnotationProcessorOnCompilePath"
+        severity="Warning"
+        message="Add annotation processor to processor path using `probeAnnotationProcessor` instead of `probeImplementation`"
+        category="Performance"
+        priority="8"
+        summary="Annotation Processor on Compile Classpath"
+        explanation="This dependency is identified as an annotation processor. Consider adding it to the processor path using `annotationProcessor` instead of including it to the compile path."
+        errorLine1="    probeImplementation(platform(&quot;com.google.dagger:dagger-compiler:2.1&quot;))"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="96"
+            column="5"/>
+    </issue>
+    <issue
+        id="AnnotationProcessorOnCompilePath"
+        severity="Warning"
+        message="Add annotation processor to processor path using `probeAnnotationProcessor` instead of `probeImplementation`"
+        category="Performance"
+        priority="8"
+        summary="Annotation Processor on Compile Classpath"
+        explanation="This dependency is identified as an annotation processor. Consider adding it to the processor path using `annotationProcessor` instead of including it to the compile path."
+        errorLine1="    probeImplementation(&quot;com.google.dagger:dagger-compiler:2.2@jar&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="97"
+            column="5"/>
+    </issue>
+    <issue
+        id="AnnotationProcessorOnCompilePath"
+        severity="Warning"
+        message="Add annotation processor to processor path using `probeAnnotationProcessor` instead of `probeImplementation`"
+        category="Performance"
+        priority="8"
+        summary="Annotation Processor on Compile Classpath"
+        explanation="This dependency is identified as an annotation processor. Consider adding it to the processor path using `annotationProcessor` instead of including it to the compile path."
+        errorLine1="    probeImplementation(&quot;com.google.dagger:dagger-compiler:2.+&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="98"
+            column="5"/>
+    </issue>
+    <issue
+        id="UseOfBundledGooglePlayServices"
+        severity="Warning"
+        message="Avoid using bundled version of Google Play services SDK."
+        category="Performance"
+        priority="4"
+        summary="Use of bundled version of Google Play services"
+        explanation="Google Play services SDK&apos;s can be selectively included, which enables a smaller APK size. Consider declaring dependencies on individual Google Play services SDK&apos;s. If you are using Firebase API&apos;s (https://firebase.google.com/docs/android/setup), Android Studio&apos;s Tools → Firebase assistant window can automatically add just the dependencies needed for each feature."
+        url="https://developers.google.com/android/guides/setup#split"
+        urls="https://developers.google.com/android/guides/setup#split"
+        errorLine1="    probe(&quot;com.google.android.gms:play-services:6.5.0&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="33"
+            column="11"/>
+    </issue>
+    <issue
+        id="UseOfBundledGooglePlayServices"
+        severity="Warning"
+        message="Avoid using bundled version of Google Play services SDK."
+        category="Performance"
+        priority="4"
+        summary="Use of bundled version of Google Play services"
+        explanation="Google Play services SDK&apos;s can be selectively included, which enables a smaller APK size. Consider declaring dependencies on individual Google Play services SDK&apos;s. If you are using Firebase API&apos;s (https://firebase.google.com/docs/android/setup), Android Studio&apos;s Tools → Firebase assistant window can automatically add just the dependencies needed for each feature."
+        url="https://developers.google.com/android/guides/setup#split"
+        urls="https://developers.google.com/android/guides/setup#split"
+        errorLine1="    probe(&quot;com.google.android.gms:play-services:11.+&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="35"
+            column="11"/>
+    </issue>
+    <issue
+        id="UseOfBundledGooglePlayServices"
+        severity="Warning"
+        message="Avoid using bundled version of Google Play services SDK."
+        category="Performance"
+        priority="4"
+        summary="Use of bundled version of Google Play services"
+        explanation="Google Play services SDK&apos;s can be selectively included, which enables a smaller APK size. Consider declaring dependencies on individual Google Play services SDK&apos;s. If you are using Firebase API&apos;s (https://firebase.google.com/docs/android/setup), Android Studio&apos;s Tools → Firebase assistant window can automatically add just the dependencies needed for each feature."
+        url="https://developers.google.com/android/guides/setup#split"
+        urls="https://developers.google.com/android/guides/setup#split"
+        errorLine1="    probe(&quot;com.google.android.gms:play-services:+&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="36"
+            column="11"/>
+    </issue>
+    <issue
+        id="UseOfBundledGooglePlayServices"
+        severity="Warning"
+        message="Avoid using bundled version of Google Play services SDK."
+        category="Performance"
+        priority="4"
+        summary="Use of bundled version of Google Play services"
+        explanation="Google Play services SDK&apos;s can be selectively included, which enables a smaller APK size. Consider declaring dependencies on individual Google Play services SDK&apos;s. If you are using Firebase API&apos;s (https://firebase.google.com/docs/android/setup), Android Studio&apos;s Tools → Firebase assistant window can automatically add just the dependencies needed for each feature."
+        url="https://developers.google.com/android/guides/setup#split"
+        urls="https://developers.google.com/android/guides/setup#split"
+        errorLine1="    probe(&quot;com.google.android.gms:play-services:7&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="39"
+            column="11"/>
+    </issue>
+    <issue
+        id="UseOfBundledGooglePlayServices"
+        severity="Warning"
+        message="Avoid using bundled version of Google Play services SDK."
+        category="Performance"
+        priority="4"
+        summary="Use of bundled version of Google Play services"
+        explanation="Google Play services SDK&apos;s can be selectively included, which enables a smaller APK size. Consider declaring dependencies on individual Google Play services SDK&apos;s. If you are using Firebase API&apos;s (https://firebase.google.com/docs/android/setup), Android Studio&apos;s Tools → Firebase assistant window can automatically add just the dependencies needed for each feature."
+        url="https://developers.google.com/android/guides/setup#split"
+        urls="https://developers.google.com/android/guides/setup#split"
+        errorLine1="    probe(&quot;com.google.android.gms:play-services:8.0!!&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="41"
+            column="11"/>
+    </issue>
+    <issue
+        id="UseOfBundledGooglePlayServices"
+        severity="Warning"
+        message="Avoid using bundled version of Google Play services SDK."
+        category="Performance"
+        priority="4"
+        summary="Use of bundled version of Google Play services"
+        explanation="Google Play services SDK&apos;s can be selectively included, which enables a smaller APK size. Consider declaring dependencies on individual Google Play services SDK&apos;s. If you are using Firebase API&apos;s (https://firebase.google.com/docs/android/setup), Android Studio&apos;s Tools → Firebase assistant window can automatically add just the dependencies needed for each feature."
+        url="https://developers.google.com/android/guides/setup#split"
+        urls="https://developers.google.com/android/guides/setup#split"
+        errorLine1="    probe(&quot;com.google.android.gms:play-services:8.0@aar&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="43"
+            column="11"/>
+    </issue>
+    <issue
+        id="UseOfBundledGooglePlayServices"
+        severity="Warning"
+        message="Avoid using bundled version of Google Play services SDK."
+        category="Performance"
+        priority="4"
+        summary="Use of bundled version of Google Play services"
+        explanation="Google Play services SDK&apos;s can be selectively included, which enables a smaller APK size. Consider declaring dependencies on individual Google Play services SDK&apos;s. If you are using Firebase API&apos;s (https://firebase.google.com/docs/android/setup), Android Studio&apos;s Tools → Firebase assistant window can automatically add just the dependencies needed for each feature."
+        url="https://developers.google.com/android/guides/setup#split"
+        urls="https://developers.google.com/android/guides/setup#split"
+        errorLine1="    probe(&quot;com.google.android.gms:play-services:8.0:cls&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="44"
+            column="11"/>
+    </issue>
+    <issue
+        id="UseOfBundledGooglePlayServices"
+        severity="Warning"
+        message="Avoid using bundled version of Google Play services SDK."
+        category="Performance"
+        priority="4"
+        summary="Use of bundled version of Google Play services"
+        explanation="Google Play services SDK&apos;s can be selectively included, which enables a smaller APK size. Consider declaring dependencies on individual Google Play services SDK&apos;s. If you are using Firebase API&apos;s (https://firebase.google.com/docs/android/setup), Android Studio&apos;s Tools → Firebase assistant window can automatically add just the dependencies needed for each feature."
+        url="https://developers.google.com/android/guides/setup#split"
+        urls="https://developers.google.com/android/guides/setup#split"
+        errorLine1="    probe(platform(&quot;com.google.android.gms:play-services:8.0.1&quot;))"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="45"
+            column="20"/>
+    </issue>
+    <issue
+        id="UseOfBundledGooglePlayServices"
+        severity="Warning"
+        message="Avoid using bundled version of Google Play services SDK."
+        category="Performance"
+        priority="4"
+        summary="Use of bundled version of Google Play services"
+        explanation="Google Play services SDK&apos;s can be selectively included, which enables a smaller APK size. Consider declaring dependencies on individual Google Play services SDK&apos;s. If you are using Firebase API&apos;s (https://firebase.google.com/docs/android/setup), Android Studio&apos;s Tools → Firebase assistant window can automatically add just the dependencies needed for each feature."
+        url="https://developers.google.com/android/guides/setup#split"
+        urls="https://developers.google.com/android/guides/setup#split"
+        errorLine1="    probe(group = &quot;com.google.android.gms&quot;, name = &quot;play-services&quot;, version = &quot;8.0.2&quot;)"
+        errorLine2="                                                                    ~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="46"
+            column="69"/>
+    </issue>
+    <issue
+        id="UseOfBundledGooglePlayServices"
+        severity="Warning"
+        message="Avoid using bundled version of Google Play services SDK."
+        category="Performance"
+        priority="4"
+        summary="Use of bundled version of Google Play services"
+        explanation="Google Play services SDK&apos;s can be selectively included, which enables a smaller APK size. Consider declaring dependencies on individual Google Play services SDK&apos;s. If you are using Firebase API&apos;s (https://firebase.google.com/docs/android/setup), Android Studio&apos;s Tools → Firebase assistant window can automatically add just the dependencies needed for each feature."
+        url="https://developers.google.com/android/guides/setup#split"
+        urls="https://developers.google.com/android/guides/setup#split"
+        errorLine1="    probe(&quot;com.google.android.gms&quot;, &quot;play-services&quot;, &quot;8.0.3&quot;)"
+        errorLine2="                                                     ~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="47"
+            column="54"/>
+    </issue>
+    <issue
+        id="UseOfBundledGooglePlayServices"
+        severity="Warning"
+        message="Avoid using bundled version of Google Play services SDK."
+        category="Performance"
+        priority="4"
+        summary="Use of bundled version of Google Play services"
+        explanation="Google Play services SDK&apos;s can be selectively included, which enables a smaller APK size. Consider declaring dependencies on individual Google Play services SDK&apos;s. If you are using Firebase API&apos;s (https://firebase.google.com/docs/android/setup), Android Studio&apos;s Tools → Firebase assistant window can automatically add just the dependencies needed for each feature."
+        url="https://developers.google.com/android/guides/setup#split"
+        urls="https://developers.google.com/android/guides/setup#split"
+        errorLine1="    probe(&quot;com.google.android.gms:play-services:&quot; + &quot;8.0.4&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="48"
+            column="11"/>
+    </issue>
+    <issue
+        id="DataBindingWithoutKapt"
+        severity="Warning"
+        message="If you plan to use data binding in a Kotlin project, you should apply the kotlin-kapt plugin."
+        category="Correctness"
+        priority="1"
+        summary="Data Binding without Annotation Processing"
+        explanation="Apps that use Kotlin and data binding should also apply the kotlin-kapt plugin."
+        url="https://kotlinlang.org/docs/reference/kapt.html"
+        urls="https://kotlinlang.org/docs/reference/kapt.html"
+        errorLine1="    buildFeatures { dataBinding = true }"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="db1/build.gradle.kts"
+            line="76"
+            column="21"/>
+    </issue>
+    <issue
+        id="DataBindingWithoutKapt"
+        severity="Warning"
+        message="If you plan to use data binding in a Kotlin project, you should apply the kotlin-kapt plugin."
+        category="Correctness"
+        priority="1"
+        summary="Data Binding without Annotation Processing"
+        explanation="Apps that use Kotlin and data binding should also apply the kotlin-kapt plugin."
+        url="https://kotlinlang.org/docs/reference/kapt.html"
+        urls="https://kotlinlang.org/docs/reference/kapt.html"
+        errorLine1="    dataBinding { isEnabled = true }"
+        errorLine2="                  ~~~~~~~~~~~~~~~~">
+        <location
+            file="db1/build.gradle.kts"
+            line="77"
+            column="19"/>
+    </issue>
+    <issue
+        id="DataBindingWithoutKapt"
+        severity="Warning"
+        message="If you plan to use data binding in a Kotlin project, you should apply the kotlin-kapt plugin."
+        category="Correctness"
+        priority="1"
+        summary="Data Binding without Annotation Processing"
+        explanation="Apps that use Kotlin and data binding should also apply the kotlin-kapt plugin."
+        url="https://kotlinlang.org/docs/reference/kapt.html"
+        urls="https://kotlinlang.org/docs/reference/kapt.html"
+        errorLine1="    dataBinding { enabled = true }"
+        errorLine2="                  ~~~~~~~~~~~~~~">
+        <location
+            file="db1/build.gradle.kts"
+            line="78"
+            column="19"/>
+    </issue>
+    <issue
+        id="DataBindingWithoutKapt"
+        severity="Warning"
+        message="If you plan to use data binding in a Kotlin project, you should apply the kotlin-kapt plugin."
+        category="Correctness"
+        priority="1"
+        summary="Data Binding without Annotation Processing"
+        explanation="Apps that use Kotlin and data binding should also apply the kotlin-kapt plugin."
+        url="https://kotlinlang.org/docs/reference/kapt.html"
+        urls="https://kotlinlang.org/docs/reference/kapt.html"
+        errorLine1="    buildFeatures.dataBinding = true"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="db1/build.gradle.kts"
+            line="79"
+            column="5"/>
+    </issue>
+    <issue
+        id="DataBindingWithoutKapt"
+        severity="Warning"
+        message="If you plan to use data binding in a Kotlin project, you should apply the kotlin-kapt plugin."
+        category="Correctness"
+        priority="1"
+        summary="Data Binding without Annotation Processing"
+        explanation="Apps that use Kotlin and data binding should also apply the kotlin-kapt plugin."
+        url="https://kotlinlang.org/docs/reference/kapt.html"
+        urls="https://kotlinlang.org/docs/reference/kapt.html"
+        errorLine1="    buildFeatures { dataBinding = true }"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="db6/build.gradle.kts"
+            line="76"
+            column="21"/>
+    </issue>
+    <issue
+        id="HighAppVersionCode"
+        severity="Error"
+        message="The &apos;versionCode&apos; is very high and close to the max allowed value"
+        category="Correctness"
+        priority="8"
+        summary="VersionCode too high"
+        explanation="The declared `versionCode` is an Integer. Ensure that the version number is not close to the limit. It is recommended to monotonically increase this number each minor or major release of the app. Note that updating an app with a versionCode over `Integer.MAX_VALUE` is not possible."
+        url="https://developer.android.com/studio/publish/versioning.html"
+        urls="https://developer.android.com/studio/publish/versioning.html"
+        errorLine1="            versionCode = 2100000000"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="77"
+            column="13"/>
+    </issue>
+    <issue
+        id="HighAppVersionCode"
+        severity="Error"
+        message="The &apos;versionCode&apos; is very high and close to the max allowed value"
+        category="Correctness"
+        priority="8"
+        summary="VersionCode too high"
+        explanation="The declared `versionCode` is an Integer. Ensure that the version number is not close to the limit. It is recommended to monotonically increase this number each minor or major release of the app. Note that updating an app with a versionCode over `Integer.MAX_VALUE` is not possible."
+        url="https://developer.android.com/studio/publish/versioning.html"
+        urls="https://developer.android.com/studio/publish/versioning.html"
+        errorLine1="            versionCode(2000000001)"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="81"
+            column="13"/>
+    </issue>
+    <issue
+        id="JcenterRepositoryObsolete"
+        severity="Warning"
+        message="JCenter Maven repository is no longer receiving updates: newer library versions may be available elsewhere"
+        category="Correctness"
+        priority="8"
+        summary="JCenter Maven repository is read-only"
+        explanation="The JCenter Maven repository is no longer accepting submissions of Maven artifacts since 31st March 2021.  Ensure that the project is configured to search in repositories with the latest versions of its dependencies."
+        url="https://developer.android.com/r/tools/jcenter-end-of-service"
+        urls="https://developer.android.com/r/tools/jcenter-end-of-service"
+        errorLine1="    repositories { jcenter() }"
+        errorLine2="                   ~~~~~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="137"
+            column="20"/>
+    </issue>
+    <issue
+        id="JcenterRepositoryObsolete"
+        severity="Warning"
+        message="JCenter Maven repository is no longer receiving updates: newer library versions may be available elsewhere"
+        category="Correctness"
+        priority="8"
+        summary="JCenter Maven repository is read-only"
+        explanation="The JCenter Maven repository is no longer accepting submissions of Maven artifacts since 31st March 2021.  Ensure that the project is configured to search in repositories with the latest versions of its dependencies."
+        url="https://developer.android.com/r/tools/jcenter-end-of-service"
+        urls="https://developer.android.com/r/tools/jcenter-end-of-service"
+        errorLine1="    buildscript { repositories { jcenter() } }"
+        errorLine2="                                 ~~~~~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="138"
+            column="34"/>
+    </issue>
+    <issue
+        id="StringShouldBeInt"
+        severity="Error"
+        message="Use an integer rather than a string here (replace &quot;15&quot; with just 15)"
+        category="Correctness"
+        priority="8"
+        summary="String should be int"
+        explanation="The properties `compileSdkVersion`, `minSdkVersion` and `targetSdkVersion` are usually numbers, but can be strings when you are using an add-on (in the case of `compileSdkVersion`) or a preview platform (for the other two properties).&#xA;&#xA;However, you can not use a number as a string (e.g. &quot;19&quot; instead of 19); that will result in a platform not found error message at build/sync time."
+        errorLine1="            minSdkVersion(&quot;15&quot;)"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="90"
+            column="13"/>
+    </issue>
+    <issue
+        id="StringShouldBeInt"
+        severity="Error"
+        message="Use an integer rather than a string here (replace &quot;9&quot; with just 9)"
+        category="Correctness"
+        priority="8"
+        summary="String should be int"
+        explanation="The properties `compileSdkVersion`, `minSdkVersion` and `targetSdkVersion` are usually numbers, but can be strings when you are using an add-on (in the case of `compileSdkVersion`) or a preview platform (for the other two properties).&#xA;&#xA;However, you can not use a number as a string (e.g. &quot;19&quot; instead of 19); that will result in a platform not found error message at build/sync time."
+        errorLine1="            minSdkVersion(&quot;9&quot;)"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="91"
+            column="13"/>
+    </issue>
+    <issue
+        id="StringShouldBeInt"
+        severity="Error"
+        message="Use an integer rather than a string here (replace &quot;14&quot; with just 14)"
+        category="Correctness"
+        priority="8"
+        summary="String should be int"
+        explanation="The properties `compileSdkVersion`, `minSdkVersion` and `targetSdkVersion` are usually numbers, but can be strings when you are using an add-on (in the case of `compileSdkVersion`) or a preview platform (for the other two properties).&#xA;&#xA;However, you can not use a number as a string (e.g. &quot;19&quot; instead of 19); that will result in a platform not found error message at build/sync time."
+        errorLine1="            minSdkVersion = &quot;14&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="94"
+            column="13"/>
+    </issue>
+    <issue
+        id="StringShouldBeInt"
+        severity="Error"
+        message="Use an integer rather than a string here (replace &quot;34&quot; with just 34)"
+        category="Correctness"
+        priority="8"
+        summary="String should be int"
+        explanation="The properties `compileSdkVersion`, `minSdkVersion` and `targetSdkVersion` are usually numbers, but can be strings when you are using an add-on (in the case of `compileSdkVersion`) or a preview platform (for the other two properties).&#xA;&#xA;However, you can not use a number as a string (e.g. &quot;19&quot; instead of 19); that will result in a platform not found error message at build/sync time."
+        errorLine1="            targetSdkVersion(&quot;34&quot;)"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="95"
+            column="13"/>
+    </issue>
+    <issue
+        id="StringShouldBeInt"
+        severity="Error"
+        message="Use an integer rather than a string here (replace &quot;33&quot; with just 33)"
+        category="Correctness"
+        priority="8"
+        summary="String should be int"
+        explanation="The properties `compileSdkVersion`, `minSdkVersion` and `targetSdkVersion` are usually numbers, but can be strings when you are using an add-on (in the case of `compileSdkVersion`) or a preview platform (for the other two properties).&#xA;&#xA;However, you can not use a number as a string (e.g. &quot;19&quot; instead of 19); that will result in a platform not found error message at build/sync time."
+        errorLine1="            targetSdk = &quot;33&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="97"
+            column="13"/>
+    </issue>
+    <issue
+        id="StringShouldBeInt"
+        severity="Error"
+        message="Use an integer rather than a string here (replace &quot;34&quot; with just 34)"
+        category="Correctness"
+        priority="8"
+        summary="String should be int"
+        explanation="The properties `compileSdkVersion`, `minSdkVersion` and `targetSdkVersion` are usually numbers, but can be strings when you are using an add-on (in the case of `compileSdkVersion`) or a preview platform (for the other two properties).&#xA;&#xA;However, you can not use a number as a string (e.g. &quot;19&quot; instead of 19); that will result in a platform not found error message at build/sync time."
+        errorLine1="        compileSdkVersion(&quot;34&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="109"
+            column="9"/>
+    </issue>
+    <issue
+        id="StringShouldBeInt"
+        severity="Error"
+        message="Use an integer rather than a string here (replace &quot;35&quot; with just 35)"
+        category="Correctness"
+        priority="8"
+        summary="String should be int"
+        explanation="The properties `compileSdkVersion`, `minSdkVersion` and `targetSdkVersion` are usually numbers, but can be strings when you are using an add-on (in the case of `compileSdkVersion`) or a preview platform (for the other two properties).&#xA;&#xA;However, you can not use a number as a string (e.g. &quot;19&quot; instead of 19); that will result in a platform not found error message at build/sync time."
+        errorLine1="        compileSdk = &quot;35&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="111"
+            column="9"/>
+    </issue>
+    <issue
+        id="GradleDeprecated"
+        severity="Warning"
+        message="Deprecated: Replace &apos;packageName&apos; with &apos;applicationId&apos;"
+        category="Correctness"
+        priority="6"
+        summary="Deprecated Gradle Construct"
+        explanation="This detector looks for deprecated Gradle constructs which currently work but will likely stop working in a future update."
+        errorLine1="            packageName = &quot;a.b&quot;"
+        errorLine2="            ~~~~~~~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="84"
+            column="13"/>
+    </issue>
+    <issue
+        id="GradleDeprecated"
+        severity="Warning"
+        message="Deprecated: Replace &apos;packageNameSuffix&apos; with &apos;applicationIdSuffix&apos;"
+        category="Correctness"
+        priority="6"
+        summary="Deprecated Gradle Construct"
+        explanation="This detector looks for deprecated Gradle constructs which currently work but will likely stop working in a future update."
+        errorLine1="    packageNameSuffix = &quot;top&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="114"
+            column="5"/>
+    </issue>
+    <issue
+        id="GradleDeprecated"
+        severity="Warning"
+        message="Deprecated: Replace &apos;packageNameSuffix&apos; with &apos;applicationIdSuffix&apos;"
+        category="Correctness"
+        priority="6"
+        summary="Deprecated Gradle Construct"
+        explanation="This detector looks for deprecated Gradle constructs which currently work but will likely stop working in a future update."
+        errorLine1="    other { packageNameSuffix = &quot;o&quot;; versionCode = 2000000000; minSdk = 3; packageName = &quot;o&quot; }"
+        errorLine2="            ~~~~~~~~~~~~~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="116"
+            column="13"/>
+    </issue>
+    <issue
+        id="GradleDeprecated"
+        severity="Warning"
+        message="&apos;android&apos; is deprecated; use &apos;com.android.application&apos; instead"
+        category="Correctness"
+        priority="6"
+        summary="Deprecated Gradle Construct"
+        explanation="This detector looks for deprecated Gradle constructs which currently work but will likely stop working in a future update."
+        errorLine1="        id(&quot;android&quot;)"
+        errorLine2="           ~~~~~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="143"
+            column="12"/>
+    </issue>
+    <issue
+        id="GradleDeprecated"
+        severity="Warning"
+        message="&apos;android-library&apos; is deprecated; use &apos;com.android.library&apos; instead"
+        category="Correctness"
+        priority="6"
+        summary="Deprecated Gradle Construct"
+        explanation="This detector looks for deprecated Gradle constructs which currently work but will likely stop working in a future update."
+        errorLine1="        id(&quot;android-library&quot;)"
+        errorLine2="           ~~~~~~~~~~~~~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="144"
+            column="12"/>
+    </issue>
+    <issue
+        id="GradleDeprecated"
+        severity="Warning"
+        message="&apos;android&apos; is deprecated; use &apos;com.android.application&apos; instead"
+        category="Correctness"
+        priority="6"
+        summary="Deprecated Gradle Construct"
+        explanation="This detector looks for deprecated Gradle constructs which currently work but will likely stop working in a future update."
+        errorLine1="        id(&quot;android&quot;) version &quot;1.0&quot;"
+        errorLine2="           ~~~~~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="145"
+            column="12"/>
+    </issue>
+    <issue
+        id="OldTargetApi"
+        severity="Warning"
+        message="Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the `android.os.Build.VERSION_CODES` javadoc for details."
+        category="Correctness"
+        priority="6"
+        summary="Target SDK attribute is not targeting latest version"
+        explanation="When your application or sdk runs on a version of Android that is more recent than your `targetSdk` specifies that it has been tested with, various compatibility modes kick in. This ensures that your application continues to work, but it may look out of place. For example, if the `targetSdk` is less than 14, your app may get an option button in the UI.&#xA;&#xA;To fix this issue, set the `targetSdk` to the highest available value. Then test your app to make sure everything works correctly. You may want to consult the compatibility notes to see what changes apply to each version you are adding support for: https://developer.android.com/reference/android/os/Build.VERSION_CODES.html as well as follow this guide:&#xA;https://developer.android.com/distribute/best-practices/develop/target-sdk.html"
+        url="https://developer.android.com/distribute/best-practices/develop/target-sdk.html"
+        urls="https://developer.android.com/distribute/best-practices/develop/target-sdk.html,https://developer.android.com/reference/android/os/Build.VERSION_CODES.html"
+        errorLine1="            targetSdkVersion(34)"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="96"
+            column="13"/>
+    </issue>
+    <issue
+        id="OldTargetApi"
+        severity="Warning"
+        message="Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the `android.os.Build.VERSION_CODES` javadoc for details."
+        category="Correctness"
+        priority="6"
+        summary="Target SDK attribute is not targeting latest version"
+        explanation="When your application or sdk runs on a version of Android that is more recent than your `targetSdk` specifies that it has been tested with, various compatibility modes kick in. This ensures that your application continues to work, but it may look out of place. For example, if the `targetSdk` is less than 14, your app may get an option button in the UI.&#xA;&#xA;To fix this issue, set the `targetSdk` to the highest available value. Then test your app to make sure everything works correctly. You may want to consult the compatibility notes to see what changes apply to each version you are adding support for: https://developer.android.com/reference/android/os/Build.VERSION_CODES.html as well as follow this guide:&#xA;https://developer.android.com/distribute/best-practices/develop/target-sdk.html"
+        url="https://developer.android.com/distribute/best-practices/develop/target-sdk.html"
+        urls="https://developer.android.com/distribute/best-practices/develop/target-sdk.html,https://developer.android.com/reference/android/os/Build.VERSION_CODES.html"
+        errorLine1="            targetSdk = 33"
+        errorLine2="            ~~~~~~~~~~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="103"
+            column="13"/>
+    </issue>
+    <issue
+        id="OldTargetApi"
+        severity="Warning"
+        message="Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the `android.os.Build.VERSION_CODES` javadoc for details."
+        category="Correctness"
+        priority="6"
+        summary="Target SDK attribute is not targeting latest version"
+        explanation="When your application or sdk runs on a version of Android that is more recent than your `targetSdk` specifies that it has been tested with, various compatibility modes kick in. This ensures that your application continues to work, but it may look out of place. For example, if the `targetSdk` is less than 14, your app may get an option button in the UI.&#xA;&#xA;To fix this issue, set the `targetSdk` to the highest available value. Then test your app to make sure everything works correctly. You may want to consult the compatibility notes to see what changes apply to each version you are adding support for: https://developer.android.com/reference/android/os/Build.VERSION_CODES.html as well as follow this guide:&#xA;https://developer.android.com/distribute/best-practices/develop/target-sdk.html"
+        url="https://developer.android.com/distribute/best-practices/develop/target-sdk.html"
+        urls="https://developer.android.com/distribute/best-practices/develop/target-sdk.html,https://developer.android.com/reference/android/os/Build.VERSION_CODES.html"
+        errorLine1="            targetSdk = 36"
+        errorLine2="            ~~~~~~~~~~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="104"
+            column="13"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.example:fake:1.+)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="        implementation(&quot;com.example:fake:1.+&quot;)"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="150"
+            column="24"/>
+    </issue>
+    <issue
+        id="GradlePath"
+        severity="Warning"
+        message="Application ID suffix should probably start with a &quot;.&quot;"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Path Issues"
+        explanation="Gradle build scripts are meant to be cross platform, so file paths use Unix-style path separators (a forward slash) rather than Windows path separators (a backslash). Similarly, to keep projects portable and repeatable, avoid using absolute paths on the system; keep files within the project instead. To share code between projects, consider creating an android-library and an AAR dependency"
+        errorLine1="    applicationIdSuffix = &quot;top&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="115"
+            column="5"/>
+    </issue>
+    <issue
+        id="GradlePath"
+        severity="Warning"
+        message="Avoid using absolute paths in .gradle files"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Path Issues"
+        explanation="Gradle build scripts are meant to be cross platform, so file paths use Unix-style path separators (a forward slash) rather than Windows path separators (a backslash). Similarly, to keep projects portable and repeatable, avoid using absolute paths on the system; keep files within the project instead. To share code between projects, consider creating an android-library and an AAR dependency"
+        errorLine1="        implementation(files(&quot;/fake/abs.jar&quot;))"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="151"
+            column="24"/>
+    </issue>
+    <issue
+        id="MinSdkTooLow"
+        severity="Warning"
+        message="The value of minSdkVersion (15) is too low. It can be incremented without noticeably reducing the number of supported devices."
+        category="Correctness"
+        priority="4"
+        summary="API Version Too Low"
+        explanation="The value of the `minSdkVersion` property is too low and can be incremented without noticeably reducing the number of supported devices."
+        errorLine1="            minSdkVersion(15)"
+        errorLine2="            ~~~~~~~~~~~~~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="92"
+            column="13"/>
+    </issue>
+    <issue
+        id="MinSdkTooLow"
+        severity="Warning"
+        message="The value of minSdkVersion (1) is too low. It can be incremented without noticeably reducing the number of supported devices."
+        category="Correctness"
+        priority="4"
+        summary="API Version Too Low"
+        explanation="The value of the `minSdkVersion` property is too low and can be incremented without noticeably reducing the number of supported devices."
+        errorLine1="            minSdk = 1"
+        errorLine2="            ~~~~~~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="98"
+            column="13"/>
+    </issue>
+    <issue
+        id="MinSdkTooLow"
+        severity="Warning"
+        message="The value of minSdkVersion (15) is too low. It can be incremented without noticeably reducing the number of supported devices."
+        category="Correctness"
+        priority="4"
+        summary="API Version Too Low"
+        explanation="The value of the `minSdkVersion` property is too low and can be incremented without noticeably reducing the number of supported devices."
+        errorLine1="            minSdk = 0xf"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="101"
+            column="13"/>
+    </issue>
+    <issue
+        id="MinSdkTooLow"
+        severity="Warning"
+        message="The value of minSdkVersion (14) is too low. It can be incremented without noticeably reducing the number of supported devices."
+        category="Correctness"
+        priority="4"
+        summary="API Version Too Low"
+        explanation="The value of the `minSdkVersion` property is too low and can be incremented without noticeably reducing the number of supported devices."
+        errorLine1="            minSdk(14)"
+        errorLine2="            ~~~~~~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="107"
+            column="13"/>
+    </issue>
+    <issue
+        id="ChromeOsAbiSupport"
+        severity="Warning"
+        message="Missing x86_64 ABI support for ChromeOS"
+        category="Correctness:Chrome OS"
+        priority="4"
+        summary="Missing ABI Support for ChromeOS"
+        explanation="To properly support ChromeOS, your Android application should have an x86 and/or x86_64 binary as part of the build configuration. To fix the issue, ensure your files are properly optimized for ARM; the binary translator will then ensure compatibility with x86. Alternatively, add an `abiSplit` for x86 within your `build.gradle` file and create the required x86 dependencies."
+        url="https://developer.android.com/ndk/guides/abis"
+        urls="https://developer.android.com/ndk/guides/abis"
+        errorLine1="        include(&quot;x86&quot;)"
+        errorLine2="                ~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="118"
+            column="17"/>
+    </issue>
+    <issue
+        id="ChromeOsAbiSupport"
+        severity="Warning"
+        message="Missing x86_64 ABI support for ChromeOS"
+        category="Correctness:Chrome OS"
+        priority="4"
+        summary="Missing ABI Support for ChromeOS"
+        explanation="To properly support ChromeOS, your Android application should have an x86 and/or x86_64 binary as part of the build configuration. To fix the issue, ensure your files are properly optimized for ARM; the binary translator will then ensure compatibility with x86. Alternatively, add an `abiSplit` for x86 within your `build.gradle` file and create the required x86 dependencies."
+        url="https://developer.android.com/ndk/guides/abis"
+        urls="https://developer.android.com/ndk/guides/abis"
+        errorLine1="        include(&quot;arm64-v8a&quot;)"
+        errorLine2="                ~~~~~~~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="121"
+            column="17"/>
+    </issue>
+    <issue
+        id="ChromeOsAbiSupport"
+        severity="Warning"
+        message="Missing x86_64 ABI support for ChromeOS"
+        category="Correctness:Chrome OS"
+        priority="4"
+        summary="Missing ABI Support for ChromeOS"
+        explanation="To properly support ChromeOS, your Android application should have an x86 and/or x86_64 binary as part of the build configuration. To fix the issue, ensure your files are properly optimized for ARM; the binary translator will then ensure compatibility with x86. Alternatively, add an `abiSplit` for x86 within your `build.gradle` file and create the required x86 dependencies."
+        url="https://developer.android.com/ndk/guides/abis"
+        urls="https://developer.android.com/ndk/guides/abis"
+        errorLine1="        abiFilters += listOf(&quot;armeabi-v7a&quot;)"
+        errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="124"
+            column="23"/>
+    </issue>
+    <issue
+        id="ChromeOsAbiSupport"
+        severity="Warning"
+        message="Missing x86_64 ABI support for ChromeOS"
+        category="Correctness:Chrome OS"
+        priority="4"
+        summary="Missing ABI Support for ChromeOS"
+        explanation="To properly support ChromeOS, your Android application should have an x86 and/or x86_64 binary as part of the build configuration. To fix the issue, ensure your files are properly optimized for ARM; the binary translator will then ensure compatibility with x86. Alternatively, add an `abiSplit` for x86 within your `build.gradle` file and create the required x86 dependencies."
+        url="https://developer.android.com/ndk/guides/abis"
+        urls="https://developer.android.com/ndk/guides/abis"
+        errorLine1="        abiFilters += &quot;x86&quot;"
+        errorLine2="                      ~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="125"
+            column="23"/>
+    </issue>
+    <issue
+        id="ChromeOsAbiSupport"
+        severity="Warning"
+        message="Missing x86_64 ABI support for ChromeOS"
+        category="Correctness:Chrome OS"
+        priority="4"
+        summary="Missing ABI Support for ChromeOS"
+        explanation="To properly support ChromeOS, your Android application should have an x86 and/or x86_64 binary as part of the build configuration. To fix the issue, ensure your files are properly optimized for ARM; the binary translator will then ensure compatibility with x86. Alternatively, add an `abiSplit` for x86 within your `build.gradle` file and create the required x86 dependencies."
+        url="https://developer.android.com/ndk/guides/abis"
+        urls="https://developer.android.com/ndk/guides/abis"
+        errorLine1="        abiFilters = mutableListOf(&quot;arm&quot;)"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="129"
+            column="22"/>
+    </issue>
+    <issue
+        id="ChromeOsAbiSupport"
+        severity="Warning"
+        message="Missing x86_64 ABI support for ChromeOS"
+        category="Correctness:Chrome OS"
+        priority="4"
+        summary="Missing ABI Support for ChromeOS"
+        explanation="To properly support ChromeOS, your Android application should have an x86 and/or x86_64 binary as part of the build configuration. To fix the issue, ensure your files are properly optimized for ARM; the binary translator will then ensure compatibility with x86. Alternatively, add an `abiSplit` for x86 within your `build.gradle` file and create the required x86 dependencies."
+        url="https://developer.android.com/ndk/guides/abis"
+        urls="https://developer.android.com/ndk/guides/abis"
+        errorLine1="    ndk.abiFilters += &quot;direct&quot;"
+        errorLine2="                      ~~~~~~~~">
+        <location
+            file="fake/build.gradle.kts"
+            line="132"
+            column="23"/>
+    </issue>
+    <issue
+        id="JavaPluginLanguageLevel"
+        severity="Warning"
+        message="no Java language level directives"
+        category="Interoperability"
+        priority="6"
+        summary="No Explicit Java Language Level Given"
+        explanation="In modules using plugins deriving from the Gradle `java` plugin (e.g. `java-library` or `application`), the java source and target compatibility default to the version of the JDK being used to run Gradle, which may cause compatibility problems with Android (or other) modules.&#xA;&#xA;You can specify an explicit sourceCompatibility and targetCompatibility in this module to maintain compatibility no matter which JDK is used to run Gradle."
+        errorLine1="    plugins { id(&quot;java&quot;) }"
+        errorLine2="              ~~~~~~~~~~">
+        <location
+            file="j1/build.gradle.kts"
+            line="75"
+            column="15"/>
+    </issue>
+    <issue
+        id="JavaPluginLanguageLevel"
+        severity="Warning"
+        message="no Java language level directives"
+        category="Interoperability"
+        priority="6"
+        summary="No Explicit Java Language Level Given"
+        explanation="In modules using plugins deriving from the Gradle `java` plugin (e.g. `java-library` or `application`), the java source and target compatibility default to the version of the JDK being used to run Gradle, which may cause compatibility problems with Android (or other) modules.&#xA;&#xA;You can specify an explicit sourceCompatibility and targetCompatibility in this module to maintain compatibility no matter which JDK is used to run Gradle."
+        errorLine1="    other { plugins { id(&quot;org.gradle.java-library&quot;) } }"
+        errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="j10/build.gradle.kts"
+            line="76"
+            column="23"/>
+    </issue>
+    <issue
+        id="JavaPluginLanguageLevel"
+        severity="Warning"
+        message="no Java language level directives"
+        category="Interoperability"
+        priority="6"
+        summary="No Explicit Java Language Level Given"
+        explanation="In modules using plugins deriving from the Gradle `java` plugin (e.g. `java-library` or `application`), the java source and target compatibility default to the version of the JDK being used to run Gradle, which may cause compatibility problems with Android (or other) modules.&#xA;&#xA;You can specify an explicit sourceCompatibility and targetCompatibility in this module to maintain compatibility no matter which JDK is used to run Gradle."
+        errorLine1="    plugins { id(&quot;java&quot;) }"
+        errorLine2="              ~~~~~~~~~~">
+        <location
+            file="j11/build.gradle.kts"
+            line="75"
+            column="15"/>
+    </issue>
+    <issue
+        id="JavaPluginLanguageLevel"
+        severity="Warning"
+        message="no Java targetCompatibility directive"
+        category="Interoperability"
+        priority="6"
+        summary="No Explicit Java Language Level Given"
+        explanation="In modules using plugins deriving from the Gradle `java` plugin (e.g. `java-library` or `application`), the java source and target compatibility default to the version of the JDK being used to run Gradle, which may cause compatibility problems with Android (or other) modules.&#xA;&#xA;You can specify an explicit sourceCompatibility and targetCompatibility in this module to maintain compatibility no matter which JDK is used to run Gradle."
+        errorLine1="    plugins { id(&quot;java-library&quot;) }"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="j2/build.gradle.kts"
+            line="75"
+            column="15"/>
+    </issue>
+    <issue
+        id="JavaPluginLanguageLevel"
+        severity="Warning"
+        message="no Java sourceCompatibility directive"
+        category="Interoperability"
+        priority="6"
+        summary="No Explicit Java Language Level Given"
+        explanation="In modules using plugins deriving from the Gradle `java` plugin (e.g. `java-library` or `application`), the java source and target compatibility default to the version of the JDK being used to run Gradle, which may cause compatibility problems with Android (or other) modules.&#xA;&#xA;You can specify an explicit sourceCompatibility and targetCompatibility in this module to maintain compatibility no matter which JDK is used to run Gradle."
+        errorLine1="    plugins { id(&quot;org.gradle.application&quot;) }"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="j3/build.gradle.kts"
+            line="75"
+            column="15"/>
+    </issue>
+    <issue
+        id="JavaPluginLanguageLevel"
+        severity="Warning"
+        message="no Java language level directives"
+        category="Interoperability"
+        priority="6"
+        summary="No Explicit Java Language Level Given"
+        explanation="In modules using plugins deriving from the Gradle `java` plugin (e.g. `java-library` or `application`), the java source and target compatibility default to the version of the JDK being used to run Gradle, which may cause compatibility problems with Android (or other) modules.&#xA;&#xA;You can specify an explicit sourceCompatibility and targetCompatibility in this module to maintain compatibility no matter which JDK is used to run Gradle."
+        errorLine1="    plugins { id(&quot;application&quot;) }"
+        errorLine2="              ~~~~~~~~~~~~~~~~~">
+        <location
+            file="j4/build.gradle.kts"
+            line="75"
+            column="15"/>
+    </issue>
+    <issue
+        id="JavaPluginLanguageLevel"
+        severity="Warning"
+        message="no Java language level directives"
+        category="Interoperability"
+        priority="6"
+        summary="No Explicit Java Language Level Given"
+        explanation="In modules using plugins deriving from the Gradle `java` plugin (e.g. `java-library` or `application`), the java source and target compatibility default to the version of the JDK being used to run Gradle, which may cause compatibility problems with Android (or other) modules.&#xA;&#xA;You can specify an explicit sourceCompatibility and targetCompatibility in this module to maintain compatibility no matter which JDK is used to run Gradle."
+        errorLine1="    plugins { id(&quot;java&quot;) }"
+        errorLine2="              ~~~~~~~~~~">
+        <location
+            file="j6/build.gradle.kts"
+            line="75"
+            column="15"/>
+    </issue>
+    <issue
+        id="JavaPluginLanguageLevel"
+        severity="Warning"
+        message="no Java language level directives"
+        category="Interoperability"
+        priority="6"
+        summary="No Explicit Java Language Level Given"
+        explanation="In modules using plugins deriving from the Gradle `java` plugin (e.g. `java-library` or `application`), the java source and target compatibility default to the version of the JDK being used to run Gradle, which may cause compatibility problems with Android (or other) modules.&#xA;&#xA;You can specify an explicit sourceCompatibility and targetCompatibility in this module to maintain compatibility no matter which JDK is used to run Gradle."
+        errorLine1="    plugins { id(&quot;java-library&quot;) }"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="j7/build.gradle.kts"
+            line="76"
+            column="15"/>
+    </issue>
+
+</issues>

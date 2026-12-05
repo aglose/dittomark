@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="RecyclerView"
+        severity="Error"
+        message="Do not treat position as fixed; only use immediately and call `holder.getAdapterPosition()` to look it up later"
+        category="Correctness"
+        priority="8"
+        summary="RecyclerView Problems"
+        explanation="`RecyclerView` will **not** call `onBindViewHolder` again when the position of the item changes in the data set unless the item itself is invalidated or the new position cannot be determined.&#xA;&#xA;For this reason, you should **only** use the position parameter while acquiring the related data item inside this method, and should **not** keep a copy of it.&#xA;&#xA;If you need the position of an item later on (e.g. in a click listener), use `getAdapterPosition()` which will have the updated adapter position."
+        errorLine1="    override fun onBindViewHolder(holder: VH, position: Int) {"
+        errorLine2="                                              ~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Adapters.kt"
+            line="99"
+            column="47"/>
+    </issue>
+    <issue
+        id="RecyclerView"
+        severity="Error"
+        message="Do not treat position as fixed; only use immediately and call `holder.getAdapterPosition()` to look it up later"
+        category="Correctness"
+        priority="8"
+        summary="RecyclerView Problems"
+        explanation="`RecyclerView` will **not** call `onBindViewHolder` again when the position of the item changes in the data set unless the item itself is invalidated or the new position cannot be determined.&#xA;&#xA;For this reason, you should **only** use the position parameter while acquiring the related data item inside this method, and should **not** keep a copy of it.&#xA;&#xA;If you need the position of an item later on (e.g. in a click listener), use `getAdapterPosition()` which will have the updated adapter position."
+        errorLine1="    override fun onBindViewHolder(holder: VH, position: Int) {"
+        errorLine2="                                              ~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Adapters.kt"
+            line="112"
+            column="47"/>
+    </issue>
+    <issue
+        id="RecyclerView"
+        severity="Error"
+        message="Do not treat position as fixed; only use immediately and call `holder.getAdapterPosition()` to look it up later"
+        category="Correctness"
+        priority="8"
+        summary="RecyclerView Problems"
+        explanation="`RecyclerView` will **not** call `onBindViewHolder` again when the position of the item changes in the data set unless the item itself is invalidated or the new position cannot be determined.&#xA;&#xA;For this reason, you should **only** use the position parameter while acquiring the related data item inside this method, and should **not** keep a copy of it.&#xA;&#xA;If you need the position of an item later on (e.g. in a click listener), use `getAdapterPosition()` which will have the updated adapter position."
+        errorLine1="    override fun onBindViewHolder(holder: VH, position: Int) {"
+        errorLine2="                                              ~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Adapters.kt"
+            line="147"
+            column="47"/>
+    </issue>
+    <issue
+        id="RecyclerView"
+        severity="Error"
+        message="Do not treat position as fixed; only use immediately and call `holder.getAdapterPosition()` to look it up later"
+        category="Correctness"
+        priority="8"
+        summary="RecyclerView Problems"
+        explanation="`RecyclerView` will **not** call `onBindViewHolder` again when the position of the item changes in the data set unless the item itself is invalidated or the new position cannot be determined.&#xA;&#xA;For this reason, you should **only** use the position parameter while acquiring the related data item inside this method, and should **not** keep a copy of it.&#xA;&#xA;If you need the position of an item later on (e.g. in a click listener), use `getAdapterPosition()` which will have the updated adapter position."
+        errorLine1="    override fun onBindViewHolder(holder: VH, position: Int) {"
+        errorLine2="                                              ~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Adapters.kt"
+            line="159"
+            column="47"/>
+    </issue>
+    <issue
+        id="RecyclerView"
+        severity="Error"
+        message="Do not treat position as fixed; only use immediately and call `holder.getAdapterPosition()` to look it up later"
+        category="Correctness"
+        priority="8"
+        summary="RecyclerView Problems"
+        explanation="`RecyclerView` will **not** call `onBindViewHolder` again when the position of the item changes in the data set unless the item itself is invalidated or the new position cannot be determined.&#xA;&#xA;For this reason, you should **only** use the position parameter while acquiring the related data item inside this method, and should **not** keep a copy of it.&#xA;&#xA;If you need the position of an item later on (e.g. in a click listener), use `getAdapterPosition()` which will have the updated adapter position."
+        errorLine1="    override fun onBindViewHolder(holder: VH, position: Int) {"
+        errorLine2="                                              ~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Adapters.kt"
+            line="173"
+            column="47"/>
+    </issue>
+    <issue
+        id="RecyclerView"
+        severity="Error"
+        message="Do not treat position as fixed; only use immediately and call `vh.getAdapterPosition()` to look it up later"
+        category="Correctness"
+        priority="8"
+        summary="RecyclerView Problems"
+        explanation="`RecyclerView` will **not** call `onBindViewHolder` again when the position of the item changes in the data set unless the item itself is invalidated or the new position cannot be determined.&#xA;&#xA;For this reason, you should **only** use the position parameter while acquiring the related data item inside this method, and should **not** keep a copy of it.&#xA;&#xA;If you need the position of an item later on (e.g. in a click listener), use `getAdapterPosition()` which will have the updated adapter position."
+        errorLine1="    override fun onBindViewHolder(vh: VH, pos: Int, payloads: MutableList&lt;Any>) {"
+        errorLine2="                                          ~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Adapters.kt"
+            line="186"
+            column="43"/>
+    </issue>
+
+</issues>

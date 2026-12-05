@@ -21,7 +21,9 @@ Usage:
   dittomark rules [--unported]          List every rule, and whether it is implemented (or only those
                                      that are not, with the reason)
   dittomark parity [ROOT] [options]     Compare with detekt's / lint's own reports
-  dittomark dump FILE                   Print a Kotlin file's syntax tree
+  dittomark model [ROOT]                Ask Gradle for the compile classpaths the type rules read
+                                     (`dittomark model --help`)
+  dittomark dump FILE [--leaves]        Print a Kotlin file's syntax tree (or ktlint's leaves)
   dittomark parse-check PATH...         Parse Kotlin files and report syntax errors
   dittomark test-rules PACK...          Run the examples in custom rule packs
 
@@ -31,6 +33,7 @@ Options:
                          separated by `,` or `;`, are merged in order (later files win)
   --all-rules            Turn on every detekt rule, as detekt's --all-rules does
   --no-default-config    Only rules the detekt configuration turns on are active
+  --ktlint               Run ktlint's rules too, as each file's .editorconfig says
   --include GLOB         Check only files matching (may repeat)
   --exclude GLOB         Skip files matching (may repeat)
   --baseline FILE        The baseline file (default: from dittomark.toml)
@@ -48,11 +51,15 @@ Options:
   --format FORMAT        text (default), github, json, sarif
   --output FILE          Write the report there instead of to standard output
   --threads N            Worker threads (default: one per core)
+  --classpath FILE       A file listing the libraries the code compiles against, for the rules that need types
+                         (default: from the model `dittomark model` wrote)
+  --no-cache             Read those libraries afresh, and keep nothing of them for the next run
   --stats                Print timings and counts to standard error
   --quiet                Print nothing but the report
 Parity options:
   --detekt-report FILE   detekt's checkstyle (XML) report
   --lint-report FILE     A lint XML report or lint baseline (may repeat, one per module)
+  --ktlint-report FILE   ktlint's checkstyle (XML) report (ktlint --reporter=checkstyle)
   --lint-base DIR        The directory every lint report's relative paths start from (default:
                          a baseline's own directory, the root for other reports)
   --all                  List rules dittomark doesn't implement too
@@ -82,14 +89,20 @@ struct Args {
     format: Format,
     output: Option<PathBuf>,
     threads: usize,
+    classpath: Vec<PathBuf>,
     stats: bool,
+    no_cache: bool,
     quiet: bool,
     detekt_report: Option<PathBuf>,
     lint_reports: Vec<PathBuf>,
+    ktlint_report: Option<PathBuf>,
+    ktlint: bool,
     lint_base: Option<String>,
     all: bool,
     examples: bool,
     unported: bool,
+    /// `dump --leaves`: print ktlint's leaves (white space and comments included) instead of the tree.
+    leaves: bool,
     rest: Vec<String>,
 }
 
@@ -117,14 +130,19 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         format: Format::Text,
         output: None,
         threads: 0,
+        classpath: Vec::new(),
         stats: false,
+        no_cache: false,
         quiet: false,
         detekt_report: None,
         lint_reports: Vec::new(),
+        ktlint_report: None,
+        ktlint: false,
         lint_base: None,
         all: false,
         examples: false,
         unported: false,
+        leaves: false,
         rest: Vec::new(),
     };
     let mut i = 0;
@@ -160,13 +178,18 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             }
             "--output" => a.output = Some(PathBuf::from(value()?)),
             "--threads" => a.threads = value()?.parse().map_err(|_| "--threads needs a number".to_string())?,
+            "--classpath" => a.classpath.push(PathBuf::from(value()?)),
             "--stats" => a.stats = true,
+            "--no-cache" => a.no_cache = true,
             "--quiet" => a.quiet = true,
             "--detekt-report" => a.detekt_report = Some(PathBuf::from(value()?)),
             "--lint-report" => a.lint_reports.push(PathBuf::from(value()?)),
+            "--ktlint-report" => a.ktlint_report = Some(PathBuf::from(value()?)),
+            "--ktlint" => a.ktlint = true,
             "--lint-base" => a.lint_base = Some(value()?),
             "--all" => a.all = true,
             "--unported" => a.unported = true,
+            "--leaves" => a.leaves = true,
             "--examples" => a.examples = true,
             _ if arg.starts_with("--") => return Err(format!("unknown option `{arg}`")),
             _ => {
@@ -180,6 +203,19 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         i += 1;
     }
     Ok(a)
+}
+
+/// The directory a user's programs keep what they can work out again in, and ours in it.
+fn default_cache_dir() -> Option<PathBuf> {
+    let var = |name: &str| std::env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from);
+    let base = if cfg!(target_os = "macos") {
+        var("HOME")?.join("Library/Caches")
+    } else if cfg!(windows) {
+        var("LOCALAPPDATA")?
+    } else {
+        var("XDG_CACHE_HOME").or_else(|| var("HOME").map(|h| h.join(".cache")))?
+    };
+    Some(base.join("dittomark"))
 }
 
 fn build_config(a: &Args) -> Result<Config, String> {
@@ -199,6 +235,9 @@ fn build_config(a: &Args) -> Result<Config, String> {
     }
     if a.all_rules {
         cfg.detekt_all_rules = true;
+    }
+    if a.ktlint || a.ktlint_report.is_some() {
+        cfg.ktlint_enabled = true;
     }
     if let Some(p) = &a.lint_config {
         cfg.load_lint_xml(p)?;
@@ -224,6 +263,18 @@ fn build_config(a: &Args) -> Result<Config, String> {
     }
     if let Some(t) = a.target_sdk {
         cfg.target_sdk = Some(t);
+    }
+    for p in &a.classpath {
+        cfg.read_classpath_file(p);
+    }
+    // Where what is read from the libraries is kept: the command line's word first, then the
+    // environment's, then the configuration file's, then the user's cache directory.
+    if a.no_cache {
+        cfg.lib_cache = None;
+    } else if let Some(dir) = std::env::var_os("DITTOMARK_CACHE_DIR") {
+        cfg.lib_cache = (!dir.is_empty()).then(|| PathBuf::from(dir));
+    } else if !cfg.lib_cache_set {
+        cfg.lib_cache = default_cache_dir();
     }
     if a.threads > 0 {
         cfg.threads = a.threads;
@@ -295,19 +346,63 @@ fn print_stats(run: &Run, engine: &Engine, setup: std::time::Duration, total: st
     if s.syntax_errors > 0 {
         eprintln!("dittomark: {} syntax errors in {} files (they are checked as far as they parse)", s.syntax_errors, s.files_with_syntax_errors);
     }
+    if s.sem_files > 0 {
+        let m = &s.sem;
+        let pct = |a: u64, b: u64| if b == 0 { 100.0 } else { a as f64 * 100.0 / b as f64 };
+        eprintln!(
+            "dittomark: type rules: {} files again in {:.1} ms (declarations and libraries {:.1} ms); known: lambdas {:.1}% of {}, calls {:.1}% of {}, expression types {:.1}% of {}",
+            s.sem_files,
+            s.sem_pass_us as f64 / 1e3,
+            s.sem_world_us as f64 / 1e3,
+            pct(m.lambdas_known, m.lambdas),
+            m.lambdas,
+            pct(m.calls_known, m.calls),
+            m.calls,
+            pct(m.types_known, m.types),
+            m.types,
+        );
+        eprintln!(
+            "dittomark: type rules, summed over the threads: declarations {:.1} ms, parsing {:.1} ms, rules and resolver {:.1} ms, of which libraries {:.1} ms ({} classes, {} packages, {:.1} MB inflated)",
+            s.sem_stub_us as f64 / 1e3,
+            s.sem_parse_us as f64 / 1e3,
+            s.sem_rules_us as f64 / 1e3,
+            s.lib_us as f64 / 1e3,
+            s.lib_classes,
+            s.lib_packages,
+            s.lib_inflated as f64 / 1e6,
+        );
+        if s.lib_kept > 0 || s.lib_saved {
+            eprintln!(
+                "dittomark: libraries: {} questions answered from the {} answers an earlier run kept; archives {}{}",
+                s.lib_cached,
+                s.lib_kept,
+                if s.lib_opened { "opened" } else { "not opened" },
+                if s.lib_saved { format!("; kept for the next run in {:.1} ms", s.lib_save_us as f64 / 1e3) } else { String::new() },
+            );
+        }
+        let names = ["library", "lambda", "receiver", "supertype", "import", "overload", "unsupported", "unresolved"];
+        let parts: Vec<String> = names.iter().zip(m.unknown.iter()).filter(|(_, n)| **n > 0).map(|(w, n)| format!("{w} {n}")).collect();
+        if !parts.is_empty() {
+            eprintln!("dittomark: unknown answers by cause: {}", parts.join(", "));
+        }
+    }
 }
 
 fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     let t0 = Instant::now();
-    let cfg = build_config(a)?;
+    let mut cfg = build_config(a)?;
+    cfg.last_run = std::env::var_os("DITTOMARK_SEM_REPEAT").is_none();
     let baseline_path = cfg.baseline.clone();
-    let engine = Engine::new(cfg);
+    let mut engine = Engine::new(cfg);
     if !engine.config_errors.is_empty() {
         // detekt fails the run on an invalid configuration, before analysing anything.
         for e in &engine.config_errors {
             eprintln!("dittomark: invalid configuration: {e}");
         }
         return Ok(2);
+    }
+    if engine.needs_types() {
+        crate::model::apply(&mut engine.cfg);
     }
     let t1 = Instant::now();
     let mut run = engine.run();
@@ -370,6 +465,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
 fn cmd_rules(a: &Args) -> Result<i32, String> {
     let mut known = crate::rules::detekt::known();
     known.extend(crate::rules::lint::known());
+    known.extend(crate::rules::ktlint::known());
     // Rules a crate added (`cli::run_with`) and rules of loaded packs.
     let mut registry = crate::rules::Registry::all();
     for p in &a.rule_packs {
@@ -389,6 +485,7 @@ fn cmd_rules(a: &Args) -> Result<i32, String> {
         Origin::Detekt => "detekt",
         Origin::Lint => "lint",
         Origin::Custom => "custom",
+        Origin::Ktlint => "ktlint",
     };
     let mut out = String::new();
     if a.unported {
@@ -463,10 +560,16 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
     if a.lint_reports.is_empty() {
         cfg.lint_enabled = false;
     }
+    if a.ktlint_report.is_none() {
+        cfg.ktlint_enabled = false;
+    }
     let root = cfg.root.clone();
-    let engine = Engine::new(cfg);
+    let mut engine = Engine::new(cfg);
     for e in &engine.config_errors {
         eprintln!("dittomark: invalid configuration: {e}");
+    }
+    if engine.needs_types() {
+        crate::model::apply(&mut engine.cfg);
     }
     for w in &engine.cfg.warnings {
         eprintln!("dittomark: warning: {w}");
@@ -478,6 +581,9 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
     }
     for p in &a.lint_reports {
         expected.extend(oracle::read_lint(p, &root, a.lint_base.as_deref())?);
+    }
+    if let Some(p) = &a.ktlint_report {
+        expected.extend(oracle::read_ktlint(p, &root)?);
     }
     oracle::place_by_text(&mut expected, &run, &root);
     let active = |id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.id == id && st.active);
@@ -591,7 +697,11 @@ fn cmd_dump(a: &Args) -> Result<i32, String> {
     let mut f = KtFile::new(path, &src, &ws.lexed, &ws.tree);
     f.script = ws.script;
     let mut out = String::new();
-    dump(&f, 0, 0, &mut out);
+    if a.leaves {
+        out = crate::kotlin::leaves::dump(&f);
+    } else {
+        dump(&f, 0, 0, &mut out);
+    }
     print!("{out}");
     eprintln!("syntax errors: {}", ws.syntax_errors);
     Ok(0)
@@ -670,6 +780,16 @@ pub fn run(argv: Vec<String>) -> i32 {
         eprint!("{USAGE}");
         return 2;
     };
+    // `model` has options of its own, and passes the rest to Gradle.
+    if cmd == "model" {
+        return match crate::model::gradle::command(&args[1..]) {
+            Ok(code) => code,
+            Err(e) => {
+                eprintln!("dittomark: {e}");
+                2
+            }
+        };
+    }
     let parsed = match parse_args(&args[1..]) {
         Ok(a) => a,
         Err(e) => {

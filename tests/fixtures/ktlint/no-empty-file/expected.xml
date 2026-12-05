@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Bom.kt">
+        <error line="1" column="1" severity="error" message="File &apos;Bom.kt&apos; should not be empty" source="standard:no-empty-file" />
+    </file>
+    <file name="CommentOnly.kt">
+        <error line="1" column="1" severity="error" message="File &apos;CommentOnly.kt&apos; should not be empty" source="standard:no-empty-file" />
+    </file>
+    <file name="CommentPackage.kts">
+        <error line="1" column="1" severity="error" message="File &apos;CommentPackage.kts&apos; should not be empty" source="standard:no-empty-file" />
+    </file>
+    <file name="Doc.kt">
+        <error line="1" column="1" severity="error" message="A dangling toplevel KDoc is not allowed" source="standard:kdoc" />
+        <error line="1" column="1" severity="error" message="File &apos;Doc.kt&apos; should not be empty" source="standard:no-empty-file" />
+    </file>
+    <file name="Empty.kt">
+        <error line="1" column="1" severity="error" message="File &apos;Empty.kt&apos; should not be empty" source="standard:no-empty-file" />
+    </file>
+    <file name="EmptyScript.kts">
+        <error line="1" column="1" severity="error" message="File &apos;EmptyScript.kts&apos; should not be empty" source="standard:no-empty-file" />
+    </file>
+    <file name="ImportComment.kts">
+        <error line="3" column="1" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+    </file>
+    <file name="ImportOnly.kt">
+        <error line="1" column="1" severity="error" message="File &apos;ImportOnly.kt&apos; should not be empty" source="standard:no-empty-file" />
+    </file>
+    <file name="Newline.kt">
+        <error line="1" column="1" severity="error" message="File &apos;Newline.kt&apos; should not be empty" source="standard:no-empty-file" />
+    </file>
+    <file name="PackageOnly.kt">
+        <error line="1" column="1" severity="error" message="File &apos;PackageOnly.kt&apos; should not be empty" source="standard:no-empty-file" />
+    </file>
+    <file name="Script.kts">
+        <error line="1" column="1" severity="error" message="File &apos;Script.kts&apos; should not be empty" source="standard:no-empty-file" />
+    </file>
+    <file name="Semi.kt">
+        <error line="1" column="1" severity="error" message="File &apos;Semi.kt&apos; should not be empty" source="standard:no-empty-file" />
+        <error line="2" column="1" severity="error" message="Unnecessary semicolon" source="standard:no-semi" />
+    </file>
+    <file name="Semicolon.kt">
+        <error line="1" column="1" severity="error" message="Unnecessary semicolon" source="standard:no-semi" />
+    </file>
+    <file name="Shebang.kts">
+        <error line="1" column="1" severity="error" message="File &apos;Shebang.kts&apos; should not be empty" source="standard:no-empty-file" />
+        <error line="1" column="22" severity="error" message="File must end with a newline (\n)" source="standard:final-newline" />
+    </file>
+</checkstyle>

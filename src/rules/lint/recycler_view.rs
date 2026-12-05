@@ -17,6 +17,13 @@
 //! function of that name declared before the call is what it calls. UAST visits some calls twice
 //! (an `init` block of a class whose constructor parameters all have defaults), and lint reports
 //! each visit ([`uast_times`]).
+//!
+//! RecyclerView: for Kotlin lint's detector (measured with lint 9.6) comes down to this: in
+//! `onBindViewHolder` of an adapter, once an `object : …` has been written, any later mention of the
+//! position parameter, in it or after it, counts as the position escaping; a lambda, a local class
+//! or a copy in a field does not. dittomark reports that for classes naming `RecyclerView.Adapter`
+//! itself, and leaves a method that declares the parameter's name again, or mentions it inside
+//! `with`, `apply` or `run`. A copy assigned to a `var` and used in the object is missed.
 
 use crate::rules::lint::bidirectional_text::uast_times;
 use crate::rules::prelude::*;
@@ -33,17 +40,23 @@ pub static NOTIFY_DATA_SET_CHANGED: RuleMeta = RuleMeta {
     aliases: &[],
 };
 
-pub static ISSUES: &[&RuleMeta] = &[&NOTIFY_DATA_SET_CHANGED];
+pub static FIXED_POSITION: RuleMeta = RuleMeta {
+    id: "RecyclerView",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static ISSUES: &[&RuleMeta] = &[&NOTIFY_DATA_SET_CHANGED, &FIXED_POSITION];
 
 /// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
     (
         "PendingBindings",
         "needs resolved references (a receiver resolving to a field named `dataBinder`) and lint's reachability analysis between calls",
-    ),
-    (
-        "RecyclerView",
-        "needs the class hierarchy (adapters extending `RecyclerView.Adapter` through `ListAdapter` or a base class) and resolved variable identity, which lint's UAST matching applies to Kotlin only in some forms (a plain `field = position` is not caught)",
     ),
 ];
 
@@ -56,10 +69,14 @@ impl LintCheck for Check {
     }
 
     fn kinds(&self) -> &'static [K] {
-        &[K::Call]
+        &[K::Call, K::Fun]
     }
 
     fn node(&self, f: &KtFile, call: u32, out: &mut Sink) {
+        if f.tree.k(call) == K::Fun {
+            fixed_position(f, call, out);
+            return;
+        }
         if callee_name(f, call) != Some(b"notifyDataSetChanged") {
             return;
         }
@@ -131,6 +148,60 @@ impl LintCheck for Check {
             cur = f.tree.parent_of(c);
         }
     }
+}
+
+/// `onBindViewHolder` that mentions its position after writing an `object : …`.
+fn fixed_position(f: &KtFile, fun: u32, out: &mut Sink) {
+    let tree = f.tree;
+    if f.name(fun) != Some(b"onBindViewHolder") {
+        return;
+    }
+    let Some(owner) = tree.parent_of(fun).filter(|&b| tree.k(b) == K::ClassBody).and_then(|b| tree.parent_of(b)) else { return };
+    let literal = tree.parent_of(owner).is_some_and(|p| tree.k(p) == K::ObjectLiteral);
+    if !matches!(tree.k(owner), K::Class | K::ObjectDeclaration) || literal || !extends_adapter(f, owner) {
+        return;
+    }
+    let params: Vec<u32> = value_params(f, fun).collect();
+    if !matches!(params.len(), 2 | 3) {
+        return;
+    }
+    let (Some(holder), Some(position)) = (f.name(params[0]), f.name(params[1])) else { return };
+    let mut object_written = false;
+    let mut escapes = false;
+    for n in tree.descendants(fun) {
+        match tree.k(n) {
+            K::ObjectLiteral => object_written = true,
+            // The name declared again: which one a mention means is not followed.
+            K::Property | K::ValueParameter | K::DestructuringEntry if n != params[1] && f.name(n) == Some(position) => return,
+            K::NameRef if object_written && f.text(n) == position => escapes |= is_plain_reference(f, n, fun),
+            _ => {}
+        }
+    }
+    if escapes {
+        let message = format!("Do not treat position as fixed; only use immediately and call `{}.getAdapterPosition()` to look it up later", String::from_utf8_lossy(holder));
+        out.report(&FIXED_POSITION, params[1], f.span(params[1]).0, message);
+    }
+}
+
+/// A name that stands for the enclosing function's parameter: not a member of something, nor
+/// inside a lambda that may have a receiver.
+fn is_plain_reference(f: &KtFile, name: u32, fun: u32) -> bool {
+    let tree = f.tree;
+    if let Some(p) = tree.parent_of(name) {
+        match tree.k(p) {
+            K::DotQualified | K::SafeQualified if tree.first_child(p) != Some(name) => return false,
+            K::ValueArgumentName | K::CallableRef => return false,
+            _ => {}
+        }
+    }
+    let mut cur = tree.parent_of(name);
+    while let Some(c) = cur.filter(|&c| c != fun) {
+        if tree.k(c) == K::Call && matches!(callee_name(f, c), Some(b"with" | b"apply" | b"run")) {
+            return false;
+        }
+        cur = tree.parent_of(c);
+    }
+    true
 }
 
 /// Whether the class or object names `RecyclerView.Adapter` in its supertype list.

@@ -1,0 +1,820 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintImplBadUrl"
+        severity="Error"
+        message="The URL `developer.android.com/guide` cannot be parsed: java.net.MalformedURLException: no protocol: developer.android.com/guide"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Bad More Info Link"
+        explanation="More Info URLs let a link check point to additional resources about the problem and solution it&apos;s checking for.&#xA;&#xA;This check validates the URLs in various ways, such as making sure that issue tracker links look correct. It may also at some point touch the network to make sure that the URLs are actually still reachable."
+        errorLine1="            moreInfo = &quot;developer.android.com/guide&quot;,"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/EdgeDetector.kt"
+            line="85"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="LintImplBadUrl"
+        severity="Error"
+        message="Unexpected protocol `ftp` in `ftp://developer.android.com/x`"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Bad More Info Link"
+        explanation="More Info URLs let a link check point to additional resources about the problem and solution it&apos;s checking for.&#xA;&#xA;This check validates the URLs in various ways, such as making sure that issue tracker links look correct. It may also at some point touch the network to make sure that the URLs are actually still reachable."
+        errorLine1="        ).addMoreInfo(&quot;ftp://developer.android.com/x&quot;).addMoreInfo(&quot;http://www.corp.google.com/y&quot;)"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/EdgeDetector.kt"
+            line="86"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="LintImplBadUrl"
+        severity="Error"
+        message="Don&apos;t point to old `http://b.android.com` links; should be using `https://issuetracker.google.com` instead"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Bad More Info Link"
+        explanation="More Info URLs let a link check point to additional resources about the problem and solution it&apos;s checking for.&#xA;&#xA;This check validates the URLs in various ways, such as making sure that issue tracker links look correct. It may also at some point touch the network to make sure that the URLs are actually still reachable."
+        errorLine1="        context.report(ISSUE, node, context.getLocation(node), &quot;See http://b.android.com/12 for details&quot;)"
+        errorLine2="                                                                    ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="16"
+            column="69"/>
+    </issue>
+
+    <issue
+        id="LintImplBadUrl"
+        severity="Error"
+        message="Don&apos;t point to old `http://b.android.com` links; should be using `https://issuetracker.google.com` instead"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Bad More Info Link"
+        explanation="More Info URLs let a link check point to additional resources about the problem and solution it&apos;s checking for.&#xA;&#xA;This check validates the URLs in various ways, such as making sure that issue tracker links look correct. It may also at some point touch the network to make sure that the URLs are actually still reachable."
+        errorLine1="            moreInfo = &quot;http://b.android.com/123&quot;,"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="39"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="LintImplBadUrl"
+        severity="Error"
+        message="Suspicious issue tracker length; expected a 9 digit issue id, but was 4"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Bad More Info Link"
+        explanation="More Info URLs let a link check point to additional resources about the problem and solution it&apos;s checking for.&#xA;&#xA;This check validates the URLs in various ways, such as making sure that issue tracker links look correct. It may also at some point touch the network to make sure that the URLs are actually still reachable."
+        errorLine1="            without space, see https://issuetracker.google.com/1234 and https://example.com/x or ftp://google.com/y&quot;&quot;&quot;,"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="51"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="LintImplIdFormat"
+        severity="Error"
+        message="Lint issue IDs should use capitalized camel case, such as `MyIssueId`"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint ID Format"
+        explanation="This check looks at lint issue id registrations and makes sure the id follows the expected conventions: capitalized, camel case, no spaces, and not too long.&#xA;&#xA;Note: You shouldn&apos;t change id&apos;s for lint checks that are already widely used, since the id can already appear in `@SuppressLint` annotations, `tools:ignore=` attributes, lint baselines, Gradle `lintOptions` blocks, `lint.xml` files, and so on. In these cases, just explicitly suppress this warning instead using something like&#xA;&#xA;```kotlin&#xA;@JvmField&#xA;val ISSUE = Issue.create(&#xA;    // ID string is too long, but we can&apos;t change this now since&#xA;    // this id is already used in user suppress configurations&#xA;    //noinspection LintImplIdFormat&#xA;    id = &quot;IncompatibleMediaBrowserServiceCompatVersion&quot;,&#xA;    ...&#xA;```"
+        errorLine1="        val PREFIXED = Issue.create(&quot;com.example.goodId&quot;, &quot;A summary&quot;, &quot;Words&quot;, Category.CORRECTNESS, 5, Severity.WARNING, IMPL)"
+        errorLine2="                                    ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/EdgeDetector.kt"
+            line="91"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="LintImplIdFormat"
+        severity="Error"
+        message="Lint issue IDs should use capitalized camel case, such as `MyIssueId`"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint ID Format"
+        explanation="This check looks at lint issue id registrations and makes sure the id follows the expected conventions: capitalized, camel case, no spaces, and not too long.&#xA;&#xA;Note: You shouldn&apos;t change id&apos;s for lint checks that are already widely used, since the id can already appear in `@SuppressLint` annotations, `tools:ignore=` attributes, lint baselines, Gradle `lintOptions` blocks, `lint.xml` files, and so on. In these cases, just explicitly suppress this warning instead using something like&#xA;&#xA;```kotlin&#xA;@JvmField&#xA;val ISSUE = Issue.create(&#xA;    // ID string is too long, but we can&apos;t change this now since&#xA;    // this id is already used in user suppress configurations&#xA;    //noinspection LintImplIdFormat&#xA;    id = &quot;IncompatibleMediaBrowserServiceCompatVersion&quot;,&#xA;    ...&#xA;```"
+        errorLine1="            id = &quot;badId&quot;,"
+        errorLine2="                 ~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="33"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="LintImplIdFormat"
+        severity="Error"
+        message="Lint issue IDs should not contain spaces, such as `MyIssueId`"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint ID Format"
+        explanation="This check looks at lint issue id registrations and makes sure the id follows the expected conventions: capitalized, camel case, no spaces, and not too long.&#xA;&#xA;Note: You shouldn&apos;t change id&apos;s for lint checks that are already widely used, since the id can already appear in `@SuppressLint` annotations, `tools:ignore=` attributes, lint baselines, Gradle `lintOptions` blocks, `lint.xml` files, and so on. In these cases, just explicitly suppress this warning instead using something like&#xA;&#xA;```kotlin&#xA;@JvmField&#xA;val ISSUE = Issue.create(&#xA;    // ID string is too long, but we can&apos;t change this now since&#xA;    // this id is already used in user suppress configurations&#xA;    //noinspection LintImplIdFormat&#xA;    id = &quot;IncompatibleMediaBrowserServiceCompatVersion&quot;,&#xA;    ...&#xA;```"
+        errorLine1="            &quot;Has Space&quot;,"
+        errorLine2="            ~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="48"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="LintImplIdFormat"
+        severity="Error"
+        message="Lint issue IDs should be reasonably short (&lt; 40 chars); they&apos;re used in suppress annotations etc"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint ID Format"
+        explanation="This check looks at lint issue id registrations and makes sure the id follows the expected conventions: capitalized, camel case, no spaces, and not too long.&#xA;&#xA;Note: You shouldn&apos;t change id&apos;s for lint checks that are already widely used, since the id can already appear in `@SuppressLint` annotations, `tools:ignore=` attributes, lint baselines, Gradle `lintOptions` blocks, `lint.xml` files, and so on. In these cases, just explicitly suppress this warning instead using something like&#xA;&#xA;```kotlin&#xA;@JvmField&#xA;val ISSUE = Issue.create(&#xA;    // ID string is too long, but we can&apos;t change this now since&#xA;    // this id is already used in user suppress configurations&#xA;    //noinspection LintImplIdFormat&#xA;    id = &quot;IncompatibleMediaBrowserServiceCompatVersion&quot;,&#xA;    ...&#xA;```"
+        errorLine1="            id = &quot;ThisIssueIdentifierIsMuchTooLongToBeAccepted&quot;,"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="60"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="LintImplIdFormat"
+        severity="Error"
+        message="Lint issue IDs should use capitalized camel case, such as `MyIssueId`"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint ID Format"
+        explanation="This check looks at lint issue id registrations and makes sure the id follows the expected conventions: capitalized, camel case, no spaces, and not too long.&#xA;&#xA;Note: You shouldn&apos;t change id&apos;s for lint checks that are already widely used, since the id can already appear in `@SuppressLint` annotations, `tools:ignore=` attributes, lint baselines, Gradle `lintOptions` blocks, `lint.xml` files, and so on. In these cases, just explicitly suppress this warning instead using something like&#xA;&#xA;```kotlin&#xA;@JvmField&#xA;val ISSUE = Issue.create(&#xA;    // ID string is too long, but we can&apos;t change this now since&#xA;    // this id is already used in user suppress configurations&#xA;    //noinspection LintImplIdFormat&#xA;    id = &quot;IncompatibleMediaBrowserServiceCompatVersion&quot;,&#xA;    ...&#xA;```"
+        errorLine1="            id = &quot;ALLCAPS&quot;,"
+        errorLine2="                 ~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="78"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="Question marks should not be separated by a space"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="        context.report(ISSUE, element, location, &quot;Quoted `a ?` and a ? mark&quot;)"
+        errorLine2="                                                                     ~">
+        <location
+            file="src/main/kotlin/test/pkg/EdgeDetector.kt"
+            line="21"
+            column="70"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="&quot;&lt; 2 or >&quot; looks like an XML reference; surround with backtics in string to display as symbol, e.g. \`&lt; 2 or >\`"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="        context.report(ISSUE, element, location, &quot;A value &lt; 2 or > 3&quot;)"
+        errorLine2="                                                          ~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/EdgeDetector.kt"
+            line="22"
+            column="59"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="&quot;&lt;b>&quot; looks like an XML reference; surround with backtics in string to display as symbol, e.g. \`&lt;b>\`"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="        context.report(ISSUE, element, location, &quot;Compare a&lt;b>c&quot;)"
+        errorLine2="                                                           ~~~">
+        <location
+            file="src/main/kotlin/test/pkg/EdgeDetector.kt"
+            line="23"
+            column="60"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="&quot;x.y(z) or (not)&quot; looks like a call; surround with backtics in string to display as symbol, e.g. \`x.y(z) or (not)\`"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="        context.report(ISSUE, element, location, &quot;Use x.y(z) or (not) this&quot;)"
+        errorLine2="                                                      ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/EdgeDetector.kt"
+            line="25"
+            column="55"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="&quot;XmlParser&quot; looks like a code reference; surround with backtics in string to display as symbol, e.g. \`XmlParser\`"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="        context.report(ISSUE, element, location, &quot;An iOS or eBay or aBc or XmlParser name&quot;)"
+        errorLine2="                                                                           ~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/EdgeDetector.kt"
+            line="26"
+            column="76"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="&quot;getId&quot; looks like a code reference; surround with backtics in string to display as symbol, e.g. \`getId\`"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="        context.report(ISSUE, element, location, &quot;A getId and setValueNow pair&quot;)"
+        errorLine2="                                                    ~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/EdgeDetector.kt"
+            line="27"
+            column="53"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="&quot;fooBar&quot; looks like a code reference; surround with backtics in string to display as symbol, e.g. \`fooBar\`"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="        context.report(ISSUE, element, location, &quot;Escaped ${&apos;$&apos;}name and ${&quot;$&quot;}other fooBar&quot;)"
+        errorLine2="                                                                                     ~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/EdgeDetector.kt"
+            line="31"
+            column="86"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="&quot;fooBar&quot; looks like a code reference; surround with backtics in string to display as symbol, e.g. \`fooBar\`"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="        context.report(ISSUE, element, location, &quot;&quot;&quot;Raw fooBar here&quot;&quot;&quot;)"
+        errorLine2="                                                        ~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/EdgeDetector.kt"
+            line="32"
+            column="57"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="&quot;fooBar&quot; looks like a code reference; surround with backtics in string to display as symbol, e.g. \`fooBar\`"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="        context.report(ISSUE, element, location, &quot;Trimmed fooBar here.&quot;.trimIndent())"
+        errorLine2="                                                          ~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/EdgeDetector.kt"
+            line="33"
+            column="59"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="Single sentence error messages should not end with a period"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="        context.report(ISSUE, element, location, &quot;Trimmed fooBar here.&quot;.trimIndent())"
+        errorLine2="                                                  ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/EdgeDetector.kt"
+            line="33"
+            column="51"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="&quot;fooBar&quot; looks like a code reference; surround with backtics in string to display as symbol, e.g. \`fooBar\`"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="        context.report(ISSUE, element, location, &quot;Wrapped fooBar &quot; +"
+        errorLine2="                                                          ~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/EdgeDetector.kt"
+            line="34"
+            column="59"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="Single sentence error messages should not end with a period"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="        context.report(ISSUE, element, location, &quot;Wrapped fooBar &quot; +"
+        errorLine2="                                                 ^">
+        <location
+            file="src/main/kotlin/test/pkg/EdgeDetector.kt"
+            line="34"
+            column="50"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="&quot;fooBar&quot; looks like a code reference; surround with backtics in string to display as symbol, e.g. \`fooBar\`"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="        context.report(ISSUE, location, &quot;Three arguments fooBar&quot;)"
+        errorLine2="                                                         ~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/EdgeDetector.kt"
+            line="36"
+            column="58"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="Single sentence error messages should not end with a period"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="        context.report(ISSUE, element, location, &quot;.&quot;)"
+        errorLine2="                                                  ~">
+        <location
+            file="src/main/kotlin/test/pkg/EdgeDetector.kt"
+            line="40"
+            column="51"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="Single sentence error messages should not end with a period"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="        context.report(ISSUE, node, context.getLocation(node), &quot;Do not call this method.&quot;)"
+        errorLine2="                                                                ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="11"
+            column="65"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="&quot;someCamelCase&quot; looks like a code reference; surround with backtics in string to display as symbol, e.g. \`someCamelCase\`"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="        context.report(ISSUE, node, context.getLocation(node), &quot;Use someCamelCase here&quot;)"
+        errorLine2="                                                                    ~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="12"
+            column="69"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="Question marks should not be separated by a space"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="        context.report(ISSUE, node, context.getLocation(node), &quot;Is this fine ? Maybe&quot;)"
+        errorLine2="                                                                             ~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="13"
+            column="78"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="&quot;foo()&quot; looks like a call; surround with backtics in string to display as symbol, e.g. \`foo()\`"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="        context.report(ISSUE, node, context.getLocation(node), &quot;Call foo() instead&quot;)"
+        errorLine2="                                                                     ~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="14"
+            column="70"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="&quot;&lt;uses-sdk>&quot; looks like an XML reference; surround with backtics in string to display as symbol, e.g. \`&lt;uses-sdk>\`"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="        context.report(ISSUE, node, context.getLocation(node), &quot;Add &lt;uses-sdk> there&quot;)"
+        errorLine2="                                                                    ~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="15"
+            column="69"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="&quot;someCamelCase&quot; looks like a code reference; surround with backtics in string to display as symbol, e.g. \`someCamelCase\`"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="        context.report(ISSUE, node, context.getLocation(node), message = &quot;Named someCamelCase here&quot;)"
+        errorLine2="                                                                                ~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="17"
+            column="81"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="&quot;someCamelCase&quot; looks like a code reference; surround with backtics in string to display as symbol, e.g. \`someCamelCase\`"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="        context.report(ISSUE, location = context.getLocation(node), message = &quot;All named someCamelCase here&quot;, scope = node)"
+        errorLine2="                                                                                         ~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="18"
+            column="90"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="&quot;someCamelCase&quot; looks like a code reference; surround with backtics in string to display as symbol, e.g. \`someCamelCase\`"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="        context.report(ISSUE, node, context.getLocation(node), &quot;Template ${node.methodName} someCamelCase&quot;)"
+        errorLine2="                                                                                            ~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="19"
+            column="93"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="&quot;fooBar&quot; looks like a code reference; surround with backtics in string to display as symbol, e.g. \`fooBar\`"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="        context.report(ISSUE, node, context.getLocation(node), &quot;Concat some&quot; + &quot;thing fooBar&quot; + &quot; tail&quot;)"
+        errorLine2="                                                                                      ~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="21"
+            column="87"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="Lint checks should not be printing to console; use `LintClient.log` instead"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="        println(&quot;debug&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="23"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="Lint checks should not be printing to console; use `LintClient.log` instead"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="        print(&quot;debug&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="24"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="Lint checks should not be printing to console; use `LintClient.log` instead"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="        System.out.println(&quot;debug&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="25"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="The issue summary should *not* end with a period (think of it as a headline)"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="            briefDescription = &quot;lowercase summary.&quot;,"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="34"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="The issue summary should be capitalized"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="            briefDescription = &quot;lowercase summary.&quot;,"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="34"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="&quot;someCamelCase&quot; looks like a code reference; surround with backtics in string to display as symbol, e.g. \`someCamelCase\`"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="                Some someCamelCase explanation that continues"
+        errorLine2="                     ~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="36"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="Multi-line issue explanation strings will interpret line separators as hard breaks, and this looks like a continuation of the same paragraph. Consider using \ at the end of the previous line to indicate that the lines should be joined, or add a blank line between unrelated sentences, or suppress this issue type here."
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="                Some someCamelCase explanation that continues"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="36"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="The issue summary should be shorter; typically just a 3-6 words; it&apos;s used as a topic header in HTML reports and in the IDE inspections window"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="            &quot;This summary is far too long to be a headline in any report at all really yes&quot;,"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="49"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="This line continuation (**\**) should probably be preceded by a space character, otherwise this will render as a single word &quot;continuatio&quot;, not &quot;continuatio &quot;"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="            &quot;&quot;&quot;Explanation with a continuation\"
+        errorLine2="                                             ~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="50"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="This line continuation (**\**) should probably be preceded by a space character, otherwise this will render as a single word &quot;continuehere&quot;, not &quot;continue here&quot;"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="                Line one that continues\"
+        errorLine2="                                      ~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="63"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="LintImplUnexpectedDomain"
+        severity="Error"
+        message="Use https, not http, for more info links (`http://developer.android.com/x`)"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Unexpected URL Domain"
+        explanation="This checks flags URLs to domains that have not been explicitly allowed for use as a documentation source."
+        errorLine1="        context.report(ISSUE, element, location, &quot;Mail mailto:a@b.com or http://developer.android.com/x.&quot;)"
+        errorLine2="                                                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/EdgeDetector.kt"
+            line="28"
+            column="74"/>
+    </issue>
+
+    <issue
+        id="LintImplUnexpectedDomain"
+        severity="Error"
+        message="Unexpected URL host `example.net`; for the builtin Android Lint checks make sure to use an authoritative link (`http://example.net/b`)"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Unexpected URL Domain"
+        explanation="This checks flags URLs to domains that have not been explicitly allowed for use as a documentation source."
+        errorLine1="        context.report(ISSUE, element, location, &quot;Both https://example.org/a and http://example.net/b here&quot;)"
+        errorLine2="                                                                                 ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/EdgeDetector.kt"
+            line="30"
+            column="82"/>
+    </issue>
+
+    <issue
+        id="LintImplUnexpectedDomain"
+        severity="Error"
+        message="Unexpected URL host `medium.com`; for the builtin Android Lint checks make sure to use an authoritative link (`https://medium.com/other`)"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Unexpected URL Domain"
+        explanation="This checks flags URLs to domains that have not been explicitly allowed for use as a documentation source."
+        errorLine1="                Done, see http://medium.com/androiddevelopers/post and https://medium.com/other"
+        errorLine2="                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/EdgeDetector.kt"
+            line="79"
+            column="72"/>
+    </issue>
+
+    <issue
+        id="LintImplUnexpectedDomain"
+        severity="Error"
+        message="Use https, not http, for more info links (`http://medium.com/androiddevelopers/post`)"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Unexpected URL Domain"
+        explanation="This checks flags URLs to domains that have not been explicitly allowed for use as a documentation source."
+        errorLine1="                Done, see http://medium.com/androiddevelopers/post and https://medium.com/other"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/EdgeDetector.kt"
+            line="79"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="LintImplUnexpectedDomain"
+        severity="Error"
+        message="Don&apos;t use internal Google links (`http://www.corp.google.com/y`)"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Unexpected URL Domain"
+        explanation="This checks flags URLs to domains that have not been explicitly allowed for use as a documentation source."
+        errorLine1="        ).addMoreInfo(&quot;ftp://developer.android.com/x&quot;).addMoreInfo(&quot;http://www.corp.google.com/y&quot;)"
+        errorLine2="                                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/EdgeDetector.kt"
+            line="86"
+            column="69"/>
+    </issue>
+
+    <issue
+        id="LintImplUnexpectedDomain"
+        severity="Error"
+        message="Unexpected URL host `example.com`; for the builtin Android Lint checks make sure to use an authoritative link (`https://example.com/x`)"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Unexpected URL Domain"
+        explanation="This checks flags URLs to domains that have not been explicitly allowed for use as a documentation source."
+        errorLine1="            without space, see https://issuetracker.google.com/1234 and https://example.com/x or ftp://google.com/y&quot;&quot;&quot;,"
+        errorLine2="                                                                        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="51"
+            column="73"/>
+    </issue>
+
+    <issue
+        id="LintImplUnexpectedDomain"
+        severity="Error"
+        message="Unexpected URL host `goo.gl`; for the builtin Android Lint checks make sure to use an authoritative link (`https://goo.gl/abc`)"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Unexpected URL Domain"
+        explanation="This checks flags URLs to domains that have not been explicitly allowed for use as a documentation source."
+        errorLine1="        ).addMoreInfo(&quot;https://goo.gl/abc&quot;).addMoreInfo(&quot;https://developer.android.com/ok&quot;)"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="56"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="LintImplTrimIndent"
+        severity="Error"
+        message="No need to call `.trimIndent()` in issue registration strings; they are already trimmed by indent by lint when displaying to users"
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Calling `.trimIndent` on Lint Strings"
+        explanation="Lint implicitly calls `.trimIndent()` (lazily, at the last minute) in a number of places:&#xA;* Issue explanations&#xA;* Error messages&#xA;* Lint test file descriptions&#xA;* etc&#xA;&#xA;That means you don&apos;t need to put `.trimIndent()` in your source code to handle this.&#xA;&#xA;There are advantages to **not** putting `.trimIndent()` in the code. For test files, if you call for example `kotlin(&quot;&quot;\&quot;source code&quot;\&quot;&quot;\&quot;)` then IntelliJ/Android Studio will syntax highlight the source code as Kotlin. The second you add in a .trimIndent() on the string, the syntax highlighting goes away. For test files you can instead call &quot;.indented()&quot; on the test file builder to get it to indent the string."
+        errorLine1="                &quot;&quot;&quot;.trimIndent(),"
+        errorLine2="                    ~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="38"
+            column="21"/>
+    </issue>
+
+</issues>

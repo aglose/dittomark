@@ -31,6 +31,11 @@ tools, run off the pull request path) still catches.
   sorted into misses and over-reports.
 - **lint-kt-05 suspects**: hardware_id, service_cast and firebase_analytics have suspected
   over-reports, unmeasured (their review is deferred).
+- **Gradle script checks** (`gradle_dsl.rs`): a script that declares its own `String.invoke`
+  makes lint read `"name"("group:artifact:1.+")` differently; dittomark still reads it as
+  Gradle's.
+- **LintImpl checks** (`lint_detector.rs`): a bad URL written twice in one detector is reported
+  where it is first written, which assumes lint visits the class in that order.
 
 ## Findings lost coming from an earlier alpha
 
@@ -61,7 +66,8 @@ yet:
 lint-kt-01..05, lint-kt-08, lint-kt-09, lint-kt-11..15; lint-xml-1..4; lint-gradle;
 lint-androidx-misc; lint-layout-a11y-text; lint-layout-perf; lint-layout-structure;
 lint-typography-encoding; lint-drawables-misc; and the three library batches
-(lifecycle/activity/fragment, other androidx, third-party).
+(lifecycle/activity/fragment, other androidx, third-party). Nor have the later `build.gradle.kts`
+checks (`gradle_dsl.rs`), the LintImpl checks and RecyclerView.
 
 Fixtures named `gap-*` record inputs where dittomark is known to miss findings (never to add
 them); the fixture test allows misses there and nothing else.

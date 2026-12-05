@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="3" column="19" severity="error" message="Unexpected spacing before &quot;::&quot;" source="standard:double-colon-spacing" />
+        <error line="4" column="21" severity="error" message="Unexpected spacing after &quot;::&quot;" source="standard:double-colon-spacing" />
+        <error line="5" column="20" severity="error" message="Unexpected spacing around &quot;::&quot;" source="standard:double-colon-spacing" />
+        <error line="7" column="19" severity="error" message="Unexpected spacing before &quot;::&quot;" source="standard:double-colon-spacing" />
+        <error line="8" column="21" severity="error" message="Unexpected spacing after &quot;::&quot;" source="standard:double-colon-spacing" />
+        <error line="9" column="20" severity="error" message="Unexpected spacing around &quot;::&quot;" source="standard:double-colon-spacing" />
+        <error line="12" column="27" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="13" column="27" severity="error" message="Unexpected spacing before &quot;::&quot;" source="standard:double-colon-spacing" />
+        <error line="13" column="27" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="13" column="28" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="14" column="27" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="16" column="17" severity="error" message="Unexpected spacing before &quot;::&quot;" source="standard:double-colon-spacing" />
+        <error line="17" column="21" severity="error" message="Unexpected spacing after &quot;::&quot;" source="standard:double-colon-spacing" />
+        <error line="19" column="20" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="20" column="21" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="23" column="25" severity="error" message="Unexpected spacing before &quot;::&quot;" source="standard:double-colon-spacing" />
+        <error line="23" column="25" severity="error" message="No whitespace expected at this position" source="standard:type-argument-list-spacing" />
+        <error line="25" column="19" severity="error" message="Unexpected spacing before &quot;::&quot;" source="standard:double-colon-spacing" />
+        <error line="26" column="18" severity="error" message="Unexpected spacing before &quot;::&quot;" source="standard:double-colon-spacing" />
+        <error line="26" column="19" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="27" column="5" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+    </file>
+</checkstyle>

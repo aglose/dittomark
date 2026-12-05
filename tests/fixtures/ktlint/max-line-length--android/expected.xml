@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="A.kt">
+        <error line="2" column="101" severity="error" message="Exceeded max line length (100)" source="standard:max-line-length" />
+    </file>
+</checkstyle>

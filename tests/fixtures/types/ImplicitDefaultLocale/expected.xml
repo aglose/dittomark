@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="4" column="5" severity="error" message="String.format(&quot;%d&quot;, 1) uses implicitly default locale for string formatting." source="detekt.ImplicitDefaultLocale" />
+</file>
+<file name="Case04.kt">
+	<error line="4" column="5" severity="error" message="&quot;%d&quot;.format(1) uses implicitly default locale for string formatting." source="detekt.ImplicitDefaultLocale" />
+</file>
+<file name="Case12.kt">
+	<error line="4" column="5" severity="error" message="String.format(&quot;%.2f&quot;, 1.0) uses implicitly default locale for string formatting." source="detekt.ImplicitDefaultLocale" />
+</file>
+<file name="Case13.kt">
+	<error line="4" column="5" severity="error" message="&quot;%tY&quot;.format(0L) uses implicitly default locale for string formatting." source="detekt.ImplicitDefaultLocale" />
+</file>
+<file name="Case14.kt">
+	<error line="4" column="5" severity="error" message="&quot;id 0x%X count %d&quot;.format(255, 1) uses implicitly default locale for string formatting." source="detekt.ImplicitDefaultLocale" />
+</file>
+<file name="Case15.kt">
+	<error line="4" column="5" severity="error" message="&quot;${&apos;$&apos;}prefix %x&quot;.format(255) uses implicitly default locale for string formatting." source="detekt.ImplicitDefaultLocale" />
+</file>
+<file name="Case16.kt">
+	<error line="5" column="5" severity="error" message="pattern.format(255) uses implicitly default locale for string formatting." source="detekt.ImplicitDefaultLocale" />
+</file>
+</checkstyle>

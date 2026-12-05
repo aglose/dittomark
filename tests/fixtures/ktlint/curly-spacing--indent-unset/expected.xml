@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="1" column="8" severity="error" message="Expected a single space before class body" source="standard:class-signature" />
+        <error line="2" column="12" severity="error" message="Expected a single white space before start of function body" source="standard:function-start-of-body-spacing" />
+        <error line="2" column="12" severity="error" message="Expected a single space before body block" source="standard:function-signature" />
+        <error line="3" column="5" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="4" column="5" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="5" column="5" severity="error" message="Expected a single white space before start of function body" source="standard:function-start-of-body-spacing" />
+        <error line="5" column="5" severity="error" message="Expected a single space before body block" source="standard:function-signature" />
+        <error line="7" column="5" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="10" column="5" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="14" column="33" severity="error" message="Unexpected spacing before &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="15" column="27" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="20" column="26" severity="error" message="Unexpected spacing before &quot;,&quot;" source="standard:comma-spacing" />
+        <error line="22" column="22" severity="error" message="Unexpected spacing in run { 1 } !!" source="standard:unary-op-spacing" />
+        <error line="24" column="30" severity="error" message="Unexpected spacing before &apos;[&apos;" source="standard:square-brackets-spacing" />
+        <error line="29" column="23" severity="error" message="Missing newline after &apos;;&apos;" source="standard:statement-wrapping" />
+        <error line="32" column="22" severity="error" message="Missing space before //" source="standard:comment-spacing" />
+        <error line="33" column="17" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="38" column="1" severity="error" message="Unnecessary block (&quot;{}&quot;)" source="standard:no-empty-class-body" />
+        <error line="38" column="1" severity="error" message="Expected a single space before class body" source="standard:class-signature" />
+        <error line="41" column="9" severity="error" message="Unnecessary block (&quot;{}&quot;)" source="standard:no-empty-class-body" />
+        <error line="44" column="15" severity="error" message="Expected a whitespace before &apos;then&apos; block" source="standard:then-spacing" />
+        <error line="45" column="11" severity="error" message="Missing spacing after &quot;else&quot;" source="standard:keyword-spacing" />
+        <error line="52" column="13" severity="error" message="Missing spacing after &quot;-&gt;&quot;" source="standard:op-spacing" />
+        <error line="66" column="17" severity="error" message="Unnecessary block (&quot;{}&quot;)" source="standard:no-empty-class-body" />
+        <error line="68" column="13" severity="error" message="Unnecessary block (&quot;{}&quot;)" source="standard:no-empty-class-body" />
+    </file>
+</checkstyle>

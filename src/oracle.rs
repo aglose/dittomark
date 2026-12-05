@@ -136,6 +136,33 @@ pub fn read_detekt(path: &Path, root: &Path) -> Result<Vec<Expected>, String> {
     Ok(out)
 }
 
+/// ktlint's checkstyle report (`--reporter=checkstyle`): `<file name=…><error line column message
+/// source="standard:no-semi"/></file>`. The rule is the source as written: ktlint's ids hold a `:`.
+pub fn read_ktlint(path: &Path, root: &Path) -> Result<Vec<Expected>, String> {
+    let src = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let mut doc = XmlDoc::default();
+    doc.parse(&src);
+    let f = XmlFile { path: "", src: &src, doc: &doc, kind: crate::rules::XmlKind::Other };
+    let mut out = Vec::new();
+    let mut file = String::new();
+    for e in 0..doc.elems.len() as u32 {
+        match f.name(e) {
+            b"file" => file = normalise(&attr(&f, e, b"name"), root, ""),
+            b"error" => out.push(Expected {
+                rule: attr(&f, e, b"source"),
+                file: file.clone(),
+                line: attr(&f, e, b"line").parse().unwrap_or(0),
+                col: attr(&f, e, b"column").parse().unwrap_or(0),
+                msg: attr(&f, e, b"message"),
+                severity: attr(&f, e, b"severity"),
+                text: None,
+            }),
+            _ => {}
+        }
+    }
+    Ok(out)
+}
+
 /// A lint XML report or baseline: `<issue id=…><location file line column/></issue>`. Relative paths
 /// start from `base` (a directory relative to the root); without one, from a baseline's own
 /// directory, as lint writes them relative to the module that owns the baseline, and from the root
@@ -359,7 +386,7 @@ pub fn compare(run: &Run, expected: &[Expected], active: &dyn Fn(&str) -> bool, 
         for (oi, o) in ours.iter().enumerate() {
             if !o_used[oi] {
                 entry.extra += 1;
-                if entry.extra_examples.len() < 8 {
+                if entry.extra_examples.len() < example_limit() {
                     entry.extra_examples.push(format!("{}:{}:{} {}", file, line, o.0, o.1));
                 }
             }
@@ -367,7 +394,7 @@ pub fn compare(run: &Run, expected: &[Expected], active: &dyn Fn(&str) -> bool, 
         for (ti, t) in theirs.iter().enumerate() {
             if !t_used[ti] {
                 entry.missed += 1;
-                if entry.missed_examples.len() < 8 {
+                if entry.missed_examples.len() < example_limit() {
                     let line = if line == UNPLACED { "?".to_string() } else { line.to_string() };
                     entry.missed_examples.push(format!("{}:{}:{} {}", file, line, t.0, t.1));
                 }
@@ -375,6 +402,13 @@ pub fn compare(run: &Run, expected: &[Expected], active: &dyn Fn(&str) -> bool, 
         }
     }
     table
+}
+
+/// How many missed and extra findings `parity --examples` shows per rule: 8, or
+/// `DITTOMARK_EXAMPLES`.
+fn example_limit() -> usize {
+    static N: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
+    *N.get_or_init(|| std::env::var("DITTOMARK_EXAMPLES").ok().and_then(|v| v.parse().ok()).unwrap_or(8))
 }
 
 #[cfg(test)]

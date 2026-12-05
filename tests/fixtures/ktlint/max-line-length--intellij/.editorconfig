@@ -1,0 +1,11 @@
+root = true
+
+[*.{kt,kts}]
+ktlint_code_style = intellij_idea
+
+[B.kt]
+max_line_length = 50
+
+[C.kt]
+max_line_length = off
+ktlint_code_style = ktlint_official

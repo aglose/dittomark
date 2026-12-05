@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 (./gradlew lint)">
+
+    <issue
+        id="InstantAppDeprecation"
+        severity="Warning"
+        message="Instant Apps support will be removed by Google Play in December 2025. Publishing and all Google Play Instant APIs will no longer work. Tooling support will be removed in Android Studio Otter Feature Drop."
+        category="Correctness"
+        priority="5"
+        summary="Instant App Deprecation"
+        explanation="Instant Apps support will be removed by Google Play in December 2025. Publishing and all Google Play Instant APIs will no longer work. Tooling support will be removed in Android Studio Otter Feature Drop."
+        errorLine1="    probe(&quot;com.google.android.gms:play-services-instantapps:$dep&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="28"
+            column="5"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.example:11.0.0:2.+)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="    probe(&quot;com.example:$dep:2.+&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="29"
+            column="11"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.example:m:11.0.0+)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="    probe(&quot;com.example:m:$dep+&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="30"
+            column="11"/>
+    </issue>
+    <issue
+        id="GradleDynamicVersion"
+        severity="Warning"
+        message="Avoid using + in version numbers; can lead to unpredictable and unrepeatable builds (com.example:esc:1.+)"
+        category="Correctness"
+        priority="4"
+        summary="Gradle Dynamic Version"
+        explanation="Using `+` in dependencies lets you automatically pick up the latest available version rather than a specific, named version. However, this is not recommended; your builds are not repeatable; you may have tested with a slightly different version than what the build server used. (Using a dynamic version as the major version number is more problematic than using it in the minor version position.)"
+        errorLine1="    probe(&quot;com.example:esc:1.+&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="31"
+            column="11"/>
+    </issue>
+    <issue
+        id="UseOfBundledGooglePlayServices"
+        severity="Warning"
+        message="Avoid using bundled version of Google Play services SDK."
+        category="Performance"
+        priority="4"
+        summary="Use of bundled version of Google Play services"
+        explanation="Google Play services SDK&apos;s can be selectively included, which enables a smaller APK size. Consider declaring dependencies on individual Google Play services SDK&apos;s. If you are using Firebase API&apos;s (https://firebase.google.com/docs/android/setup), Android Studio&apos;s Tools → Firebase assistant window can automatically add just the dependencies needed for each feature."
+        url="https://developers.google.com/android/guides/setup#split"
+        urls="https://developers.google.com/android/guides/setup#split"
+        errorLine1="    probe(&quot;com.google.android.gms:play-services:[6.0,8.0)&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="22"
+            column="11"/>
+    </issue>
+    <issue
+        id="UseOfBundledGooglePlayServices"
+        severity="Warning"
+        message="Avoid using bundled version of Google Play services SDK."
+        category="Performance"
+        priority="4"
+        summary="Use of bundled version of Google Play services"
+        explanation="Google Play services SDK&apos;s can be selectively included, which enables a smaller APK size. Consider declaring dependencies on individual Google Play services SDK&apos;s. If you are using Firebase API&apos;s (https://firebase.google.com/docs/android/setup), Android Studio&apos;s Tools → Firebase assistant window can automatically add just the dependencies needed for each feature."
+        url="https://developers.google.com/android/guides/setup#split"
+        urls="https://developers.google.com/android/guides/setup#split"
+        errorLine1="    probe(&quot;com.google.android.gms:play-services:[7.0,8.0)&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="23"
+            column="11"/>
+    </issue>
+    <issue
+        id="UseOfBundledGooglePlayServices"
+        severity="Warning"
+        message="Avoid using bundled version of Google Play services SDK."
+        category="Performance"
+        priority="4"
+        summary="Use of bundled version of Google Play services"
+        explanation="Google Play services SDK&apos;s can be selectively included, which enables a smaller APK size. Consider declaring dependencies on individual Google Play services SDK&apos;s. If you are using Firebase API&apos;s (https://firebase.google.com/docs/android/setup), Android Studio&apos;s Tools → Firebase assistant window can automatically add just the dependencies needed for each feature."
+        url="https://developers.google.com/android/guides/setup#split"
+        urls="https://developers.google.com/android/guides/setup#split"
+        errorLine1="    probe(&quot;com.google.android.gms:play-services:(,8.0)&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="24"
+            column="11"/>
+    </issue>
+    <issue
+        id="UseOfBundledGooglePlayServices"
+        severity="Warning"
+        message="Avoid using bundled version of Google Play services SDK."
+        category="Performance"
+        priority="4"
+        summary="Use of bundled version of Google Play services"
+        explanation="Google Play services SDK&apos;s can be selectively included, which enables a smaller APK size. Consider declaring dependencies on individual Google Play services SDK&apos;s. If you are using Firebase API&apos;s (https://firebase.google.com/docs/android/setup), Android Studio&apos;s Tools → Firebase assistant window can automatically add just the dependencies needed for each feature."
+        url="https://developers.google.com/android/guides/setup#split"
+        urls="https://developers.google.com/android/guides/setup#split"
+        errorLine1="    probe(&quot;com.google.android.gms:play-services:$dep&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="25"
+            column="11"/>
+    </issue>
+    <issue
+        id="UseOfBundledGooglePlayServices"
+        severity="Warning"
+        message="Avoid using bundled version of Google Play services SDK."
+        category="Performance"
+        priority="4"
+        summary="Use of bundled version of Google Play services"
+        explanation="Google Play services SDK&apos;s can be selectively included, which enables a smaller APK size. Consider declaring dependencies on individual Google Play services SDK&apos;s. If you are using Firebase API&apos;s (https://firebase.google.com/docs/android/setup), Android Studio&apos;s Tools → Firebase assistant window can automatically add just the dependencies needed for each feature."
+        url="https://developers.google.com/android/guides/setup#split"
+        urls="https://developers.google.com/android/guides/setup#split"
+        errorLine1="    probe(&quot;com.google.android.gms:play-services:${dep}&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="26"
+            column="11"/>
+    </issue>
+    <issue
+        id="UseOfBundledGooglePlayServices"
+        severity="Warning"
+        message="Avoid using bundled version of Google Play services SDK."
+        category="Performance"
+        priority="4"
+        summary="Use of bundled version of Google Play services"
+        explanation="Google Play services SDK&apos;s can be selectively included, which enables a smaller APK size. Consider declaring dependencies on individual Google Play services SDK&apos;s. If you are using Firebase API&apos;s (https://firebase.google.com/docs/android/setup), Android Studio&apos;s Tools → Firebase assistant window can automatically add just the dependencies needed for each feature."
+        url="https://developers.google.com/android/guides/setup#split"
+        urls="https://developers.google.com/android/guides/setup#split"
+        errorLine1="    probe(&quot;$grp:play-services:8.1.0&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="27"
+            column="11"/>
+    </issue>
+    <issue
+        id="UseOfBundledGooglePlayServices"
+        severity="Warning"
+        message="Avoid using bundled version of Google Play services SDK."
+        category="Performance"
+        priority="4"
+        summary="Use of bundled version of Google Play services"
+        explanation="Google Play services SDK&apos;s can be selectively included, which enables a smaller APK size. Consider declaring dependencies on individual Google Play services SDK&apos;s. If you are using Firebase API&apos;s (https://firebase.google.com/docs/android/setup), Android Studio&apos;s Tools → Firebase assistant window can automatically add just the dependencies needed for each feature."
+        url="https://developers.google.com/android/guides/setup#split"
+        urls="https://developers.google.com/android/guides/setup#split"
+        errorLine1="    probe(&quot;com.google.android.gms:play-services:8.0.0&quot;)"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/build.gradle.kts"
+            line="33"
+            column="11"/>
+    </issue>
+
+</issues>

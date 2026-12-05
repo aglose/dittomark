@@ -1,0 +1,101 @@
+standard:annotation	false	false	false	standard:enum-wrapping	indent_size,indent_style,ktlint_annotation_handle_annotations_with_parameters_same_as_annotations_without_parameters
+standard:annotation-spacing	false	false	false		
+standard:argument-list-wrapping	false	false	false	standard:class-signature,standard:function-signature,standard:value-argument-comment,standard:wrapping	indent_size,indent_style,ktlint_argument_list_wrapping_ignore_when_parameter_count_greater_or_equal_than,max_line_length
+standard:backing-property-naming	false	false	false		ktlint_code_style
+standard:binary-expression-wrapping	false	false	false		indent_size,indent_style,max_line_length
+standard:blank-line-before-declaration	false	true	false		
+standard:blank-line-between-when-conditions	false	false	false		ij_kotlin_line_break_after_multiline_when_entry
+standard:block-comment-initial-star-alignment	false	false	false	standard:indent	
+standard:chain-method-continuation	false	true	false	standard:argument-list-wrapping	indent_size,indent_style,ktlint_chain_method_rule_force_multiline_when_chain_operator_count_greater_or_equal_than,ktlint_code_style,max_line_length
+standard:chain-wrapping	false	false	false		indent_size,indent_style
+standard:class-naming	false	false	false		
+standard:class-signature	false	false	false	standard:type-parameter-comment,standard:value-parameter-comment	indent_size,indent_style,ktlint_class_signature_rule_force_multiline_when_parameter_count_greater_or_equal_than,max_line_length
+standard:colon-spacing	false	false	false		
+standard:comma-spacing	false	false	false		
+standard:comment-spacing	false	false	false		
+standard:comment-wrapping	false	false	false		indent_size,indent_style
+standard:condition-wrapping	false	false	false		
+standard:context-receiver-list-wrapping	false	false	false		indent_size,indent_style,max_line_length
+standard:context-receiver-wrapping	false	false	false		indent_size,indent_style,max_line_length
+standard:curly-spacing	false	false	false		indent_size,indent_style,ktlint_code_style
+standard:discouraged-comment-location	false	false	false		
+standard:dot-spacing	false	false	false		
+standard:double-colon-spacing	false	false	false		
+standard:enum-entry-name-case	false	false	false		ktlint_enum_entry_name_casing
+standard:enum-wrapping	false	false	false		indent_size,indent_style
+standard:expression-operand-wrapping	true	false	false		indent_size,indent_style
+standard:filename	false	false	false		
+standard:final-newline	false	false	false		insert_final_newline
+standard:fun-keyword-spacing	false	false	false		
+standard:function-expression-body	false	false	false		indent_size,indent_style,ktlint_code_style,max_line_length
+standard:function-literal	false	false	false	standard:chain-method-continuation	indent_size,indent_style,ktlint_code_style,max_line_length
+standard:function-naming	false	false	false		ktlint_function_naming_ignore_when_annotated_with
+standard:function-return-type-spacing	false	false	false		max_line_length
+standard:function-signature	false	false	false	standard:context-receiver-wrapping,standard:type-argument-comment,standard:type-parameter-comment,standard:value-parameter-comment	indent_size,indent_style,ktlint_function_signature_body_expression_wrapping,ktlint_function_signature_rule_force_multiline_when_parameter_count_greater_or_equal_than,max_line_length
+standard:function-start-of-body-spacing	false	false	false		
+standard:function-type-modifier-spacing	false	false	false		
+standard:function-type-reference-spacing	false	false	false		
+standard:if-else-bracing	false	true	false		indent_size,indent_style
+standard:if-else-wrapping	false	true	false		indent_size,indent_style
+standard:import-ordering	false	false	false		ij_kotlin_imports_layout
+standard:indent	false	false	false	standard:class-signature,standard:function-signature,standard:trailing-comma-on-call-site,standard:trailing-comma-on-declaration-site	ij_kotlin_indent_before_arrow_on_new_line,indent_size,indent_style,ktlint_code_style
+standard:kdoc	false	false	false		indent_size,indent_style
+standard:kdoc-wrapping	false	false	false		indent_size,indent_style
+standard:keyword-spacing	false	false	false		
+standard:max-line-length	false	false	false	standard:trailing-comma-on-call-site,standard:trailing-comma-on-declaration-site	ktlint_ignore_back_ticked_identifier,max_line_length
+standard:mixed-condition-operators	false	false	false		
+standard:modifier-list-spacing	false	false	false	standard:annotation,standard:modifier-order	indent_size,indent_style
+standard:modifier-order	false	false	false		
+standard:multiline-expression-wrapping	false	true	false		indent_size,indent_style,ktlint_function_signature_body_expression_wrapping
+standard:multiline-if-else	false	false	false		indent_size,indent_style
+standard:multiline-loop	false	false	false		indent_size,indent_style
+standard:no-blank-line-before-rbrace	false	false	false		
+standard:no-blank-line-in-list	false	true	false		
+standard:no-blank-lines-in-chained-method-calls	false	false	false		
+standard:no-consecutive-blank-lines	false	false	false		
+standard:no-consecutive-comments	false	true	false		
+standard:no-empty-class-body	false	false	false		
+standard:no-empty-file	false	false	false		
+standard:no-empty-first-line-in-class-body	false	true	false		indent_size,indent_style
+standard:no-empty-first-line-in-method-block	false	false	false		
+standard:no-line-break-after-else	false	false	false		
+standard:no-line-break-before-assignment	false	false	false		
+standard:no-multi-spaces	false	false	false		
+standard:no-semi	false	false	false	standard:wrapping	
+standard:no-single-line-block-comment	false	true	false	standard:comment-wrapping	indent_size,indent_style
+standard:no-trailing-spaces	false	false	false		
+standard:no-unit-return	false	false	false		
+standard:no-unused-imports	false	false	true		
+standard:no-wildcard-imports	false	false	false		ij_kotlin_packages_to_use_import_on_demand
+standard:nullable-type-spacing	false	false	false		
+standard:op-spacing	false	false	false		
+standard:package-name	false	false	false		
+standard:parameter-list-spacing	false	false	false		max_line_length
+standard:parameter-list-wrapping	false	false	false		indent_size,indent_style,ktlint_code_style,max_line_length
+standard:parameter-wrapping	false	false	false		indent_size,indent_style,max_line_length
+standard:paren-spacing	false	false	false		
+standard:property-naming	false	false	false		ktlint_property_naming_constant_naming
+standard:property-wrapping	false	false	false		indent_size,indent_style,max_line_length
+standard:range-spacing	false	false	false		
+standard:spacing-around-angle-brackets	false	false	false		
+standard:spacing-between-declarations-with-annotations	false	false	false		
+standard:spacing-between-declarations-with-comments	false	false	false		
+standard:spacing-between-function-name-and-opening-parenthesis	false	false	false		
+standard:square-brackets-spacing	false	false	false		
+standard:statement-wrapping	false	false	false		indent_size,indent_style
+standard:string-template	false	false	false		
+standard:string-template-indent	false	true	false	standard:indent:loaded	indent_size,indent_style
+standard:then-spacing	false	false	false		
+standard:trailing-comma-on-call-site	false	false	false	standard:wrapping:loaded	ij_kotlin_allow_trailing_comma_on_call_site
+standard:trailing-comma-on-declaration-site	false	false	false	standard:wrapping:loaded	ij_kotlin_allow_trailing_comma
+standard:try-catch-finally-spacing	false	true	false		indent_size,indent_style
+standard:type-argument-comment	false	false	false		
+standard:type-argument-list-spacing	false	false	false		indent_size,indent_style
+standard:type-parameter-comment	false	false	false		
+standard:type-parameter-list-spacing	false	false	false		indent_size,indent_style
+standard:unary-op-spacing	false	false	false		
+standard:unnecessary-parentheses-before-trailing-lambda	false	false	false		
+standard:value-argument-comment	false	false	false		
+standard:value-parameter-comment	false	false	false		
+standard:when-entry-bracing	false	true	false		indent_size,indent_style
+standard:wrapping	false	false	false	standard:annotation	indent_size,indent_style,max_line_length

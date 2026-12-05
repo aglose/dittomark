@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="5" column="17" severity="error" message="Private property `unused` is unused." source="detekt.UnusedPrivateProperty" />
+</file>
+<file name="Case02.kt">
+	<error line="4" column="17" severity="error" message="Private property `unused` is unused." source="detekt.UnusedPrivateProperty" />
+</file>
+<file name="Case06.kt">
+	<error line="5" column="17" severity="error" message="Private property `unused` is unused." source="detekt.UnusedPrivateProperty" />
+</file>
+<file name="Case08.kt">
+	<error line="6" column="21" severity="error" message="Private property `commonVal` is unused." source="detekt.UnusedPrivateProperty" />
+</file>
+<file name="Case09.kt">
+	<error line="4" column="17" severity="error" message="Private property `unusedField` is unused." source="detekt.UnusedPrivateProperty" />
+	<error line="6" column="17" severity="error" message="Private property `clashingName` is unused." source="detekt.UnusedPrivateProperty" />
+</file>
+<file name="Case10.kt">
+	<error line="4" column="17" severity="error" message="Private property `unused` is unused." source="detekt.UnusedPrivateProperty" />
+</file>
+<file name="Case14.kt">
+	<error line="4" column="23" severity="error" message="Private property `unusedObjectConst` is unused." source="detekt.UnusedPrivateProperty" />
+	<error line="5" column="17" severity="error" message="Private property `unusedField` is unused." source="detekt.UnusedPrivateProperty" />
+	<error line="8" column="17" severity="error" message="Private property `unusedObjectField` is unused." source="detekt.UnusedPrivateProperty" />
+	<error line="11" column="21" severity="error" message="Private property `unusedNestedVal` is unused." source="detekt.UnusedPrivateProperty" />
+</file>
+<file name="Case19.kt">
+	<error line="4" column="19" severity="error" message="Private top level property `unusedTopLevelConst` is unused." source="detekt.UnusedPrivateProperty" />
+	<error line="5" column="13" severity="error" message="Private top level property `unusedTopLevelVal` is unused." source="detekt.UnusedPrivateProperty" />
+</file>
+<file name="Case21.kt">
+	<error line="3" column="13" severity="error" message="Private top level property `foo` is unused." source="detekt.UnusedPrivateProperty" />
+</file>
+<file name="Case22.kt">
+	<error line="3" column="13" severity="error" message="Private top level property `foo` is unused." source="detekt.UnusedPrivateProperty" />
+</file>
+<file name="Case24.kt">
+	<error line="4" column="27" severity="error" message="Private property `value` is unused." source="detekt.UnusedPrivateProperty" />
+	<error line="8" column="27" severity="error" message="Private property `value` is unused." source="detekt.UnusedPrivateProperty" />
+</file>
+<file name="Case25.kt">
+	<error line="4" column="17" severity="error" message="Private property `commonVal` is unused." source="detekt.UnusedPrivateProperty" />
+	<error line="8" column="25" severity="error" message="Private property `commonVal` is unused." source="detekt.UnusedPrivateProperty" />
+</file>
+<file name="Case26.kt">
+	<error line="5" column="21" severity="error" message="Private property `unused` is unused." source="detekt.UnusedPrivateProperty" />
+</file>
+<file name="Case29.kt">
+	<error line="5" column="17" severity="error" message="Private property `bar` is unused." source="detekt.UnusedPrivateProperty" />
+</file>
+<file name="Case33.kt">
+	<error line="5" column="17" severity="error" message="Private property `bar` is unused." source="detekt.UnusedPrivateProperty" />
+</file>
+<file name="Case36.kt">
+	<error line="7" column="17" severity="error" message="Private property `foo` is unused." source="detekt.UnusedPrivateProperty" />
+</file>
+<file name="Case38.kt">
+	<error line="3" column="49" severity="error" message="Private property `bar` is unused." source="detekt.UnusedPrivateProperty" />
+</file>
+<file name="Case40.kt">
+	<error line="3" column="38" severity="error" message="Private property `unused` is unused." source="detekt.UnusedPrivateProperty" />
+</file>
+<file name="Case43.kt">
+	<error line="3" column="24" severity="error" message="Private property `unused` is unused." source="detekt.UnusedPrivateProperty" />
+</file>
+<file name="Case47.kt">
+	<error line="3" column="19" severity="error" message="Private property `text` is only used as constructor parameter." source="detekt.UnusedPrivateProperty" />
+</file>
+<file name="Case48.kt">
+	<error line="3" column="19" severity="error" message="Private property `text` is only used as constructor parameter." source="detekt.UnusedPrivateProperty" />
+</file>
+<file name="Case49.kt">
+	<error line="3" column="19" severity="error" message="Private property `text` is only used as constructor parameter." source="detekt.UnusedPrivateProperty" />
+</file>
+<file name="Case62.kt">
+	<error line="3" column="52" severity="error" message="Private property `cache` is unused." source="detekt.UnusedPrivateProperty" />
+	<error line="11" column="25" severity="error" message="Private property `size` is unused." source="detekt.UnusedPrivateProperty" />
+	<error line="15" column="25" severity="error" message="Private property `depth` is unused." source="detekt.UnusedPrivateProperty" />
+</file>
+</checkstyle>

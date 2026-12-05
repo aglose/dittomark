@@ -76,11 +76,38 @@ pub struct Stats {
     pub syntax_errors: u32,
     pub files_with_syntax_errors: u32,
     pub facts: u32,
+    /// The second pass (rules that need names and types): files it parsed again, the time to
+    /// join the declarations and open the libraries, and the time of the pass itself.
+    pub sem_files: u32,
+    pub sem_world_us: u64,
+    pub sem_pass_us: u64,
+    /// Summed over the workers: reading and parsing the files again, and the rules with the
+    /// resolver.
+    pub sem_parse_us: u64,
+    /// Summed over the first pass's workers: writing down each file's declarations.
+    pub sem_stub_us: u64,
+    pub sem_rules_us: u64,
+    /// What the second pass read from the libraries: classes, packages, megabytes inflated, and
+    /// the time that took, summed over the threads.
+    pub lib_classes: u64,
+    pub lib_packages: u64,
+    pub lib_inflated: u64,
+    pub lib_us: u64,
+    /// Answers taken from what an earlier run kept of the libraries, of how many it kept;
+    /// whether the archives had to be opened; whether this run added to what is kept, and how
+    /// long writing that took.
+    pub lib_cached: u64,
+    pub lib_kept: u64,
+    pub lib_opened: bool,
+    pub lib_saved: bool,
+    pub lib_save_us: u64,
+    pub sem: crate::sem::SemStats,
 }
 
 impl Stats {
     fn add(&mut self, s: &Stats, facts: usize) {
         self.kotlin_files += s.kotlin_files;
+        self.sem_stub_us += s.sem_stub_us;
         self.xml_files += s.xml_files;
         self.gradle_files += s.gradle_files;
         self.bytes += s.bytes;
@@ -177,6 +204,11 @@ pub struct Engine {
     gradle_dispatch: Vec<Vec<u16>>,
     /// Active detekt rules.
     kt_active: Vec<u16>,
+    /// Active rules of the second pass, those of them with a per-file hook, and who wants each
+    /// node kind there.
+    sem_active: Vec<u16>,
+    sem_file_rules: Vec<u16>,
+    sem_dispatch: Vec<Vec<u16>>,
     /// Per lint check: the index of its first issue among the metas.
     issue_base: Vec<u16>,
     /// Per lint check: whether any of its issues is active.
@@ -205,6 +237,14 @@ pub struct Engine {
     /// Options the rules found invalid while reading their configuration. detekt fails the run
     /// on such a configuration; `dittomark check` does too.
     pub config_errors: Vec<String>,
+    /// Active ktlint rules (their `.editorconfig` decides per file whether they run), and the
+    /// `.editorconfig` files read so far.
+    ktlint_rules: Vec<u16>,
+    editorconfigs: crate::editorconfig::EditorConfigs,
+    /// For each token kind, the rules that asked for it (`KtRule::tokens`).
+    tok_dispatch: Vec<Vec<u16>>,
+    any_tok_rule: bool,
+    gap_rules: Vec<u16>,
     /// The root is a Gradle build and a lint check is on: which files lint's model has is
     /// decided by `lint_sees`.
     gradle: Option<GradleView>,
@@ -253,7 +293,7 @@ impl Engine {
             let (inc, ex) = match m.origin {
                 Origin::Detekt => (&cfg.detekt_include, &cfg.detekt_exclude),
                 Origin::Lint => (&cfg.lint_include, &cfg.lint_exclude),
-                Origin::Custom => continue,
+                Origin::Custom | Origin::Ktlint => continue,
             };
             st.within = inc.clone();
             st.excludes.extend(ex.iter().cloned());
@@ -286,6 +326,11 @@ impl Engine {
         let mut dispatch: Vec<Vec<u16>> = (0..256).map(|_| Vec::new()).collect();
         let mut gradle_dispatch: Vec<Vec<u16>> = (0..256).map(|_| Vec::new()).collect();
         let mut kt_active = Vec::new();
+        let mut tok_dispatch: Vec<Vec<u16>> = (0..256).map(|_| Vec::new()).collect();
+        let mut ktlint_rules = Vec::new();
+        let mut gap_rules = Vec::new();
+        let (mut sem_active, mut sem_file_rules) = (Vec::new(), Vec::new());
+        let mut sem_dispatch: Vec<Vec<u16>> = (0..256).map(|_| Vec::new()).collect();
         for (i, r) in registry.kt.iter().enumerate() {
             if !states[i].active {
                 continue;
@@ -293,6 +338,24 @@ impl Engine {
             kt_active.push(i as u16);
             for &k in r.kinds() {
                 dispatch[k as usize].push(i as u16);
+            }
+            for &t in r.tokens() {
+                tok_dispatch[t as usize].push(i as u16);
+            }
+            if r.wants_gaps() {
+                gap_rules.push(i as u16);
+            }
+            if metas[i].origin == Origin::Ktlint {
+                ktlint_rules.push(i as u16);
+            }
+            if !r.sem_kinds().is_empty() || r.wants_sem_file() {
+                sem_active.push(i as u16);
+                if r.wants_sem_file() {
+                    sem_file_rules.push(i as u16);
+                }
+                for &k in r.sem_kinds() {
+                    sem_dispatch[k as usize].push(i as u16);
+                }
             }
         }
         let mut xml_mask = vec![0u32; registry.checks.len()];
@@ -374,6 +437,9 @@ impl Engine {
             dispatch,
             gradle_dispatch,
             kt_active,
+            sem_active,
+            sem_file_rules,
+            sem_dispatch,
             issue_base,
             check_active,
             xml_mask,
@@ -391,8 +457,18 @@ impl Engine {
             root_str,
             enabled,
             config_errors,
+            any_tok_rule: tok_dispatch.iter().any(|d| !d.is_empty()) || !gap_rules.is_empty(),
+            gap_rules,
+            tok_dispatch,
+            ktlint_rules,
+            editorconfigs: crate::editorconfig::EditorConfigs::default(),
             gradle,
         }
+    }
+
+    /// Whether a rule of the second pass is on: only then are the libraries read.
+    pub fn needs_types(&self) -> bool {
+        !self.sem_active.is_empty()
     }
 
     /// Whether lint's model of the build has this file. In a Gradle build lint reads the source
@@ -519,7 +595,7 @@ impl Engine {
                                 }
                             }
                         }
-                        (w.findings, w.stats, w.sink.facts, seen, modules, w.hidden)
+                        (w.findings, w.stats, w.sink.facts, seen, modules, w.stubs, w.hidden)
                     })
                     .expect("spawn worker");
                 handles.push(handle);
@@ -536,8 +612,10 @@ impl Engine {
         let mut findings = Vec::new();
         let mut stats = Stats::default();
         let mut fact_bufs = Vec::new();
+        let mut stubs = Vec::new();
         let mut hidden = Vec::new();
-        for (f, s, facts, seen, m, h) in parts {
+        for (f, s, facts, seen, m, st, h) in parts {
+            stubs.extend(st);
             findings.extend(f);
             stats.add(&s, facts.facts.len());
             fact_bufs.push(facts);
@@ -562,12 +640,15 @@ impl Engine {
                 f.file = rank[f.file as usize];
             }
         }
+        for s in &mut stubs {
+            s.file = rank[s.file as usize];
+        }
         for h in &mut hidden {
             *h = rank[*h as usize];
         }
         modules.sort();
         let has_version_catalog = self.cfg.root.join("gradle/libs.versions.toml").is_file();
-        self.conclude(files, modules, has_version_catalog, findings, stats, fact_bufs, hidden)
+        self.conclude(files, modules, has_version_catalog, findings, stats, fact_bufs, stubs, hidden)
     }
 
     fn threads(&self) -> usize {
@@ -631,6 +712,7 @@ impl Engine {
         let mut findings = Vec::new();
         let mut stats = Stats::default();
         let mut fact_bufs = Vec::new();
+        let mut stubs = Vec::new();
         let mut hidden = Vec::new();
         std::thread::scope(|scope| {
             let mut handles = Vec::new();
@@ -651,26 +733,112 @@ impl Engine {
                                 w.check(i as u32, &files[i]);
                             }
                         }
-                        (w.findings, w.stats, w.sink.facts, w.hidden)
+                        (w.findings, w.stats, w.sink.facts, w.stubs, w.hidden)
                     })
                     .expect("spawn worker");
                 handles.push(handle);
             }
             for h in handles {
-                let (f, s, facts, h) = h.join().expect("worker panicked");
+                let (f, s, facts, st, h) = h.join().expect("worker panicked");
+                stubs.extend(st);
                 findings.extend(f);
                 stats.add(&s, facts.facts.len());
                 fact_bufs.push(facts);
                 hidden.extend(h);
             }
         });
-        self.conclude(files, modules, has_version_catalog, findings, stats, fact_bufs, hidden)
+        self.conclude(files, modules, has_version_catalog, findings, stats, fact_bufs, stubs, hidden)
+    }
+
+    /// The second pass: the rules that need names and types, over every Kotlin file again, now
+    /// that what each file declares is known.
+    fn sem_pass(&self, files: &[SourceFile], stubs: Vec<crate::sem::stub::FileStub>, findings: &mut Vec<Finding>, stats: &mut Stats) {
+        let t0 = std::time::Instant::now();
+        let cp = crate::classpath::Classpath::open_cached(&self.cfg.classpath, self.cfg.lib_cache.as_deref());
+        let t_open = t0.elapsed();
+        let world = crate::sem::stub::World::build(stubs, cp, !self.cfg.classpath.is_empty());
+        stats.sem_world_us = t0.elapsed().as_micros() as u64;
+        // `DITTOMARK_TIMING=1`: where the time before the second pass went.
+        if std::env::var_os("DITTOMARK_TIMING").is_some() {
+            let l = world.cp.stats();
+            eprintln!("timing: classpath open {:.1} ms, symbol table and default imports {:.1} ms (libraries so far: {} classes, {} packages, {:.1} ms summed)", t_open.as_secs_f64() * 1e3, (t0.elapsed() - t_open).as_secs_f64() * 1e3, l.classes, l.packages, l.decode_nanos as f64 / 1e6);
+        }
+        let t1 = std::time::Instant::now();
+        world.cp.set_serial(true);
+        let threads = self.threads().min(files.len().max(1));
+        let next = AtomicUsize::new(0);
+        std::thread::scope(|scope| {
+            let mut handles = Vec::new();
+            for _ in 0..threads {
+                let (world, next) = (&world, &next);
+                let handle = std::thread::Builder::new()
+                    .stack_size(64 << 20)
+                    .spawn_scoped(scope, move || {
+                        let mut w = Worker::new(self);
+                        const CHUNK: usize = 8;
+                        loop {
+                            let start = next.fetch_add(CHUNK, Ordering::Relaxed);
+                            if start >= files.len() {
+                                break;
+                            }
+                            for i in start..(start + CHUNK).min(files.len()) {
+                                if files[i].kind == FileKind::Kotlin {
+                                    w.sem_check(i as u32, &files[i], world);
+                                }
+                            }
+                        }
+                        let sem = w.sem_cache.stats;
+                        if self.cfg.last_run {
+                            // Freeing the worker's tables one entry at a time is work nothing
+                            // is waiting for.
+                            std::mem::forget(std::mem::take(&mut w.sem_cache));
+                        }
+                        (w.findings, w.stats, sem)
+                    })
+                    .expect("spawn worker");
+                handles.push(handle);
+            }
+            for h in handles {
+                let (f, ws, s) = h.join().expect("worker panicked");
+                findings.extend(f);
+                stats.sem_files += ws.sem_files;
+                stats.sem_parse_us += ws.sem_parse_us;
+                stats.sem_rules_us += ws.sem_rules_us;
+                stats.sem.add(&s);
+            }
+        });
+        stats.sem_pass_us = t1.elapsed().as_micros() as u64;
+        let lib = world.cp.stats();
+        stats.lib_classes = lib.classes;
+        stats.lib_packages = lib.packages;
+        stats.lib_inflated = lib.bytes_inflated;
+        stats.lib_us = lib.decode_nanos / 1000;
+        stats.lib_cached = lib.cached;
+        stats.lib_kept = lib.kept;
+        stats.lib_opened = world.cp.opened();
+        let t2 = std::time::Instant::now();
+        stats.lib_saved = world.cp.save();
+        stats.lib_save_us = t2.elapsed().as_micros() as u64;
+        if self.cfg.last_run {
+            // The symbol table, the kept sources and the libraries' directories: left to the
+            // operating system, as the workers' tables are.
+            std::mem::forget(world);
+        }
     }
 
     /// Run the project checks, and put the findings in order. `hidden` are the files lint's model
     /// does not have (`lint_sees`).
     #[allow(clippy::too_many_arguments)]
-    fn conclude(&self, files: Vec<SourceFile>, modules: Vec<String>, has_version_catalog: bool, mut findings: Vec<Finding>, stats: Stats, mut fact_bufs: Vec<FactBuf>, hidden: Vec<u32>) -> Run {
+    fn conclude(&self, files: Vec<SourceFile>, modules: Vec<String>, has_version_catalog: bool, mut findings: Vec<Finding>, mut stats: Stats, mut fact_bufs: Vec<FactBuf>, stubs: Vec<crate::sem::stub::FileStub>, hidden: Vec<u32>) -> Run {
+        if !self.sem_active.is_empty() {
+            // `DITTOMARK_SEM_REPEAT=n`: run the second pass n more times and throw those runs
+            // away, so that a sampling profiler has something to look at.
+            let repeat: u32 = std::env::var("DITTOMARK_SEM_REPEAT").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
+            for _ in 0..repeat {
+                self.sem_pass(&files, stubs.clone(), &mut Vec::new(), &mut Stats::default());
+            }
+            self.sem_pass(&files, stubs, &mut findings, &mut stats);
+        }
         let metas = &self.metas;
         let mut is_hidden = vec![false; files.len()];
         for &h in &hidden {
@@ -873,6 +1041,9 @@ struct Worker<'e> {
     ignore: Vec<u8>,
     findings: Vec<Finding>,
     stats: Stats,
+    /// What each Kotlin file declares, for the second pass (kept only when a rule needs it).
+    stubs: Vec<crate::sem::stub::FileStub>,
+    sem_cache: crate::sem::Cache,
     /// Per directory met, whether it holds a Gradle build script (`Engine::lint_sees`).
     projects: HashMap<String, bool>,
     /// The files lint's model does not have (`Engine::lint_sees`): no lint check sees them.
@@ -894,6 +1065,8 @@ impl<'e> Worker<'e> {
             ignore: Vec::new(),
             findings: Vec::new(),
             stats: Stats::default(),
+            stubs: Vec::new(),
+            sem_cache: crate::sem::Cache::default(),
             projects: HashMap::new(),
             hidden: Vec::new(),
         }
@@ -910,6 +1083,87 @@ impl<'e> Worker<'e> {
                     eprintln!("dittomark: {ms} ms {} ({} bytes)", file.rel, self.buf.len());
                 }
             }
+        }
+    }
+
+    /// The second pass over one Kotlin file: parse it again and run the rules that resolve
+    /// names and types.
+    fn sem_check(&mut self, id: u32, file: &SourceFile, world: &crate::sem::stub::World) {
+        let e = self.engine;
+        let Some(fs) = world.file_stub(id) else { return };
+        let rel = file.rel.as_bytes();
+        for (i, (ex, inc, within)) in e.scopes.iter().enumerate() {
+            self.scope_on[i] = in_scope(ex, inc, within, rel);
+        }
+        let mut any = false;
+        for &r in &e.sem_active {
+            let st = &e.states[r as usize];
+            self.on[r as usize] = st.active && self.scope_on[e.rule_scope[r as usize] as usize];
+            any |= self.on[r as usize];
+        }
+        if !any {
+            return;
+        }
+        let t0 = std::time::Instant::now();
+        let src: &[u8] = &fs.src;
+        self.kt.parse(src);
+        self.stats.sem_files += 1;
+        let t1 = std::time::Instant::now();
+        self.stats.sem_parse_us += (t1 - t0).as_micros() as u64;
+        let kf = KtFile { path: &file.rel, src: src, lexed: &self.kt.lexed, tree: &self.kt.tree, root: &e.root_str, script: false };
+        self.sink.raw.clear();
+        {
+            let mut cx = crate::sem::Sem::new(&kf, world, fs, &mut self.sem_cache);
+            for &r in &e.sem_file_rules {
+                if self.on[r as usize] {
+                    self.sink.rule = r;
+                    e.registry.kt[r as usize].sem_file(&mut cx, &mut self.sink);
+                }
+            }
+            let kinds = &self.kt.tree.kind;
+            // `DITTOMARK_SEM_STRESS=1`: ask for the type of every call and qualified expression
+            // and the signature of every lambda, as many type rules together would. A measure of
+            // what the resolver costs and knows, not a mode of use.
+            if sem_stress() {
+                for n in 0..kinds.len() {
+                    match kinds[n] {
+                        K::Call | K::DotQualified | K::SafeQualified => {
+                            cx.type_of(n as u32);
+                        }
+                        K::Lambda => {
+                            cx.lambda_sig(n as u32);
+                        }
+                        _ => {}
+                    }
+                }
+            }
+            for n in 0..kinds.len() {
+                for &r in &e.sem_dispatch[kinds[n] as usize] {
+                    if self.on[r as usize] {
+                        self.sink.rule = r;
+                        e.registry.kt[r as usize].sem_node(&mut cx, n as u32, &mut self.sink);
+                    }
+                }
+            }
+        }
+        self.stats.sem_rules_us += t1.elapsed().as_micros() as u64;
+        if self.sink.raw.is_empty() {
+            return;
+        }
+        let suppressions = may_suppress(src);
+        for raw in self.sink.raw.drain(..) {
+            let meta = e.metas[raw.rule as usize];
+            let st = &e.states[raw.rule as usize];
+            if raw.node != u32::MAX && (suppressions || !st.ignore_annotated.is_empty() || !st.ignore_function.is_empty()) && kt_suppressed(&kf, raw.node, meta, st, suppressions) {
+                continue;
+            }
+            let (line, col) = match raw.line {
+                0 => self.kt.lexed.line_col(src, raw.off),
+                FILE_LEVEL => (0, 0),
+                l => (l, raw.col),
+            };
+            let anchor = if line == 0 { 0 } else { anchor_hash(src, &self.kt.lexed.line_starts, line) };
+            self.findings.push(Finding { rule: raw.rule, file: id, line, col, msg: raw.msg, anchor, severity: raw.severity });
         }
     }
 
@@ -1002,12 +1256,32 @@ impl<'e> Worker<'e> {
                     self.stats.syntax_errors += self.kt.syntax_errors;
                     self.stats.files_with_syntax_errors += 1;
                 }
+                if !e.ktlint_rules.is_empty() {
+                    // ktlint's rules run as the file's `.editorconfig` says.
+                    let props = e.editorconfigs.props_for(Path::new(&self.path));
+                    crate::rules::ktlint::apply_execution(&props, &e.ktlint_rules, &e.metas, &mut self.on);
+                    let kf = KtFile { path: &file.rel, src: &self.buf, lexed: &self.kt.lexed, tree: &self.kt.tree, root: &e.root_str, script: self.kt.script };
+                    if self.kt.syntax_errors > 0 || crate::rules::ktlint::compiler_rejects(&kf) {
+                        // ktlint reports nothing on a file the compiler cannot parse.
+                        for &r in &e.ktlint_rules {
+                            self.on[r as usize] = false;
+                        }
+                    }
+                    self.sink.ktlint = Some(props);
+                }
                 let kf = KtFile { path: &file.rel, src: &self.buf, lexed: &self.kt.lexed, tree: &self.kt.tree, root: &e.root_str, script: self.kt.script };
                 let kinds = &self.kt.tree.kind;
                 match file.kind {
                     FileKind::Kotlin => self.stats.kotlin_files += 1,
                     FileKind::Script => self.stats.kotlin_files += 1,
                     _ => self.stats.gradle_files += 1,
+                }
+                if !e.sem_active.is_empty() && file.kind == FileKind::Kotlin {
+                    let t = std::time::Instant::now();
+                    let mut stub = crate::sem::stub::extract(&kf, id);
+                    stub.src = self.buf.clone();
+                    self.stubs.push(stub);
+                    self.stats.sem_stub_us += t.elapsed().as_micros() as u64;
                 }
                 // detekt analyses every Kotlin file, scripts (`*.kts`, Gradle's included) too.
                 for &r in &e.kt_active {
@@ -1056,18 +1330,51 @@ impl<'e> Worker<'e> {
                         }
                     }
                 }
+                if e.any_tok_rule {
+                    let toks = &self.kt.lexed.toks;
+                    let any_gap = e.gap_rules.iter().any(|&r| self.on[r as usize]);
+                    for t in 0..toks.len() {
+                        if any_gap {
+                            // The file's text starts after a byte-order mark, as ktlint's does.
+                            let from = if t > 0 { toks[t - 1].end } else if kf.src.starts_with(&[0xEF, 0xBB, 0xBF]) { 3 } else { 0 };
+                            if from < toks[t].start {
+                                for &r in &e.gap_rules {
+                                    if self.on[r as usize] {
+                                        self.sink.rule = r;
+                                        e.registry.kt[r as usize].gap(&kf, t as u32, from, toks[t].start, &mut self.sink);
+                                    }
+                                }
+                            }
+                        }
+                        for &r in &e.tok_dispatch[toks[t].kind as usize] {
+                            if self.on[r as usize] {
+                                self.sink.rule = r;
+                                e.registry.kt[r as usize].token(&kf, t as u32, &mut self.sink);
+                            }
+                        }
+                    }
+                }
                 let has_raw = !self.sink.raw.is_empty();
                 let has_facts = self.sink.facts.facts.len() > first_fact;
                 if has_raw || has_facts {
                     let suppressions = may_suppress(&self.buf);
                     let comments = has_noinspection(&self.buf);
+                    let mut ktlint_sup: Option<crate::rules::ktlint::Suppressions> = None;
+                    let first_finding = self.findings.len();
+                    let mut any_ktlint = false;
                     for raw in self.sink.raw.drain(..) {
                         if !self.on[raw.rule as usize] {
                             continue;
                         }
                         let meta = e.metas[raw.rule as usize];
                         let st = &e.states[raw.rule as usize];
-                        if raw.node != u32::MAX
+                        if meta.origin == Origin::Ktlint {
+                            // ktlint suppresses by offset (`SuppressionLocator`).
+                            any_ktlint = true;
+                            if suppressions && ktlint_sup.get_or_insert_with(|| crate::rules::ktlint::Suppressions::of(&kf)).suppressed(raw.off, meta.id) {
+                                continue;
+                            }
+                        } else if raw.node != u32::MAX
                             && (suppressions || !st.ignore_annotated.is_empty() || !st.ignore_function.is_empty())
                             && kt_suppressed(&kf, raw.node, meta, st, suppressions)
                         {
@@ -1083,6 +1390,19 @@ impl<'e> Worker<'e> {
                         };
                         let anchor = if line == 0 { 0 } else { anchor_hash(&self.buf, &self.kt.lexed.line_starts, line) };
                         self.findings.push(Finding { rule: raw.rule, file: id, line, col, msg: raw.msg, anchor, severity: raw.severity });
+                    }
+                    if any_ktlint {
+                        // ktlint collects a file's errors in a set: the same error twice is one.
+                        let mut seen = std::collections::HashSet::new();
+                        let mut i = first_finding;
+                        while i < self.findings.len() {
+                            let f = &self.findings[i];
+                            if e.metas[f.rule as usize].origin == Origin::Ktlint && !seen.insert((f.rule, f.line, f.col, f.msg.clone())) {
+                                self.findings.remove(i);
+                            } else {
+                                i += 1;
+                            }
+                        }
                     }
                     for i in first_fact..self.sink.facts.facts.len() {
                         let (off, node) = {
@@ -1415,7 +1735,9 @@ fn annotations_around(f: &KtFile, node: u32, mut each: impl FnMut(u32, u32) -> b
 fn is_suppress_annotation(f: &KtFile, a: u32, origin: Origin) -> bool {
     match origin {
         // A pack's rules are suppressed as detekt's are.
-        Origin::Detekt | Origin::Custom => {
+        // ktlint's own suppression is by offset (`crate::rules::ktlint::Suppressions`); it never
+        // comes here, but if it did it would read the same annotations.
+        Origin::Detekt | Origin::Custom | Origin::Ktlint => {
             let written = match f.tree.child(a, K::TypeReference) {
                 Some(t) => f.text(t),
                 None => f.annotation_name(a),
@@ -1624,6 +1946,7 @@ fn suppresses(arg: &[u8], meta: &RuleMeta, st: &RuleState) -> bool {
         // A pack's rules are suppressed as detekt's are: by id, by the pack's name, or `all`.
         Origin::Custom => detekt_suppresses(arg, meta.id, meta.set, &[]),
         Origin::Lint => lint_suppresses(arg, meta),
+        Origin::Ktlint => false,
     }
 }
 
@@ -1870,4 +2193,9 @@ mod tests {
         assert!(fact_suppressed(b"Foo,!HardcodedText TypographyQuotes", &LINT));
         assert!(!fact_suppressed(b"Foo,!HardcodedText", &LINT));
     }
+}
+
+fn sem_stress() -> bool {
+    static S: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *S.get_or_init(|| std::env::var_os("DITTOMARK_SEM_STRESS").is_some())
 }

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="1" column="9" severity="error" message="Package name contains a disallowed character" source="standard:package-name" />
+        <error line="1" column="10" severity="error" message="Unexpected spacing before &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="1" column="12" severity="error" message="Unexpected spacing after &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="3" column="1" severity="error" message="Imports must be ordered in lexicographic order without any empty lines in-between with &quot;java&quot;, &quot;javax&quot;, &quot;kotlin&quot; and aliases in the end" source="standard:import-ordering" />
+        <error line="3" column="14" severity="error" message="Unexpected spacing before &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="3" column="28" severity="error" message="Unexpected spacing after &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="4" column="1" severity="error" message="Wildcard import" source="standard:no-wildcard-imports" />
+        <error line="10" column="16" severity="error" message="Unexpected spacing before &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="11" column="17" severity="error" message="Unexpected spacing after &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="12" column="16" severity="error" message="Unexpected spacing before &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="12" column="18" severity="error" message="Unexpected spacing after &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="13" column="13" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="15" column="13" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="15" column="16" severity="error" message="Line must not end with &quot;.&quot;" source="standard:chain-wrapping" />
+        <error line="15" column="16" severity="error" message="Unexpected newline after &apos;.&apos;" source="standard:chain-method-continuation" />
+        <error line="15" column="17" severity="error" message="Unexpected spacing after &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="17" column="13" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="19" column="10" severity="error" message="Unexpected spacing after &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="20" column="29" severity="error" message="Unexpected spacing before &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="20" column="30" severity="error" message="Redundant &quot;.toString()&quot; call in string template" source="standard:string-template" />
+        <error line="20" column="31" severity="error" message="Unexpected spacing after &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="21" column="26" severity="error" message="Unexpected spacing after &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="22" column="15" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="22" column="22" severity="error" message="Unexpected spacing before &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="22" column="23" severity="error" message="Expected newline before &apos;.&apos;" source="standard:chain-method-continuation" />
+        <error line="23" column="14" severity="error" message="Unexpected spacing before &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="23" column="15" severity="error" message="Expected newline before &apos;.&apos;" source="standard:chain-method-continuation" />
+        <error line="23" column="16" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="23" column="16" severity="error" message="No comment expected at this location in method chain" source="standard:chain-method-continuation" />
+        <error line="24" column="18" severity="error" message="Unexpected spacing before &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="24" column="20" severity="error" message="Unexpected spacing after &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="26" column="15" severity="error" message="Unexpected spacing around &quot;..&quot;" source="standard:range-spacing" />
+        <error line="27" column="17" severity="error" message="Unexpected spacing before &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="27" column="19" severity="error" message="Unexpected spacing after &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="28" column="14" severity="error" message="Unexpected spacing before &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="29" column="13" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="31" column="20" severity="error" message="Unexpected spacing around &quot;::&quot;" source="standard:double-colon-spacing" />
+        <error line="31" column="28" severity="error" message="Unexpected spacing before &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="31" column="30" severity="error" message="Unexpected spacing after &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="32" column="5" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="32" column="20" severity="error" message="Unexpected spacing before &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="32" column="22" severity="error" message="Unexpected spacing after &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="35" column="11" severity="error" message="Unexpected spacing before &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="35" column="13" severity="error" message="Unexpected spacing after &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="35" column="33" severity="error" message="Unexpected spacing before &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="37" column="25" severity="error" message="Unexpected spacing before &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="37" column="27" severity="error" message="Unexpected spacing after &quot;.&quot;" source="standard:dot-spacing" />
+    </file>
+</checkstyle>

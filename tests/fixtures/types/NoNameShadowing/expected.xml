@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="4" column="9" severity="error" message="Name shadowed: i" source="detekt.NoNameShadowing" />
+</file>
+<file name="Case02.kt">
+	<error line="4" column="10" severity="error" message="Name shadowed: j" source="detekt.NoNameShadowing" />
+</file>
+<file name="Case03.kt">
+	<error line="4" column="21" severity="error" message="Name shadowed: k" source="detekt.NoNameShadowing" />
+</file>
+<file name="Case04.kt">
+	<error line="5" column="29" severity="error" message="Name shadowed: it" source="detekt.NoNameShadowing" />
+</file>
+<file name="Case09.kt">
+	<error line="4" column="19" severity="error" message="Name shadowed: a" source="detekt.NoNameShadowing" />
+</file>
+<file name="Case11.kt">
+	<error line="5" column="26" severity="error" message="Name shadowed: rotation" source="detekt.NoNameShadowing" />
+</file>
+<file name="Case13.kt">
+	<error line="7" column="19" severity="error" message="Name shadowed: implicit lambda parameter &apos;it&apos;" source="detekt.NoNameShadowing" />
+</file>
+<file name="Case15.kt">
+	<error line="5" column="17" severity="error" message="Name shadowed: a" source="detekt.NoNameShadowing" />
+	<error line="11" column="15" severity="error" message="Name shadowed: b" source="detekt.NoNameShadowing" />
+</file>
+<file name="Case16.kt">
+	<error line="6" column="17" severity="error" message="Name shadowed: a" source="detekt.NoNameShadowing" />
+	<error line="12" column="15" severity="error" message="Name shadowed: b" source="detekt.NoNameShadowing" />
+</file>
+<file name="Case22.kt">
+	<error line="5" column="17" severity="error" message="Name shadowed: a" source="detekt.NoNameShadowing" />
+</file>
+<file name="Case25.kt">
+	<error line="6" column="29" severity="error" message="Name shadowed: a" source="detekt.NoNameShadowing" />
+	<error line="8" column="25" severity="error" message="Name shadowed: b" source="detekt.NoNameShadowing" />
+</file>
+</checkstyle>

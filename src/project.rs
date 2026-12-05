@@ -75,6 +75,8 @@ pub struct Project<'a> {
     pub modules: &'a [String],
     /// Whether the project has a Gradle version catalog (`gradle/libs.versions.toml`).
     pub has_version_catalog: bool,
+    /// `version_catalogs`, once asked for.
+    catalogs: std::sync::OnceLock<Vec<crate::catalog::Catalog>>,
     /// lint's minSdkVersion (1 when not stated: `min_sdk_known`).
     pub min_sdk: u32,
     pub min_sdk_known: bool,
@@ -134,6 +136,7 @@ impl<'a> Project<'a> {
             root: std::path::PathBuf::new(),
             modules,
             has_version_catalog,
+            catalogs: std::sync::OnceLock::new(),
             min_sdk,
             min_sdk_known: false,
             target_sdk: None,
@@ -147,6 +150,16 @@ impl<'a> Project<'a> {
             file_module,
             owner: 0,
         }
+    }
+
+    /// The version catalogs (`gradle/*.versions.toml`), read the first time a check asks.
+    pub fn version_catalogs(&self) -> &[crate::catalog::Catalog] {
+        self.catalogs.get_or_init(|| crate::catalog::Catalog::read_all(&self.root))
+    }
+
+    /// The default catalog, `libs`, if the project has it.
+    pub fn version_catalog(&self) -> Option<&crate::catalog::Catalog> {
+        self.version_catalogs().iter().find(|c| c.name == "libs")
     }
 
     /// Read what each module's Gradle build says (from the `GRADLE_*` facts its build script left)

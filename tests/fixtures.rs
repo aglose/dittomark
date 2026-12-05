@@ -199,6 +199,133 @@ fn lint_fixtures_match_lint() {
     assert!(failures.is_empty(), "fixtures that differ from lint:\n{}", failures.join("\n"));
 }
 
+/// Rules that resolve names and types: `tests/fixtures/types/<RuleId>/` holds detekt's own test
+/// cases for the rule and the report of detekt run with `--analysis-mode full` against the Kotlin
+/// standard library and the JDK. dittomark may leave a finding out where it cannot resolve
+/// (`missed.txt` holds how many it is known to; more is a regression), but must never report
+/// one detekt does not, nor at another place or with another message.
+///
+/// Needs the libraries: `DITTOMARK_TEST_CLASSPATH` names a file listing kotlin-stdlib's jar and
+/// the JDK's `java.base.jmod`. Skipped without it. A fixture that needs another library says so
+/// in `requires.txt`, and is skipped when the classpath does not have it.
+///
+/// Each rule runs three times: reading the libraries and keeping nothing, reading them and
+/// keeping what was read, and from what was kept. The three must find the same.
+#[test]
+fn type_fixtures_never_over_report() {
+    let Some(cp) = std::env::var_os("DITTOMARK_TEST_CLASSPATH") else {
+        println!("types fixtures: skipped (DITTOMARK_TEST_CLASSPATH is not set)");
+        return;
+    };
+    let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/types");
+    let mut failures = Vec::new();
+    let (mut both, mut missed) = (0, 0);
+    let kept = std::env::temp_dir().join(format!("dittomark-test-{}-fixtures", std::process::id()));
+    let _ = std::fs::remove_dir_all(&kept);
+    let cp_text = std::fs::read_to_string(&cp).unwrap_or_default();
+    for dir in dirs(&base) {
+        let rule = dir.file_name().unwrap().to_string_lossy().to_string();
+        // `requires.txt`: libraries the fixture compiles against besides the standard library,
+        // one part of a jar's file name per line. Without them on the classpath it is skipped.
+        let requires = std::fs::read_to_string(dir.join("requires.txt")).unwrap_or_default();
+        let lacking: Vec<&str> = requires.lines().map(str::trim).filter(|r| !r.is_empty() && !cp_text.lines().any(|l| Path::new(l.trim()).file_name().is_some_and(|n| n.to_string_lossy().contains(r)))).collect();
+        if !lacking.is_empty() {
+            println!("types fixtures: {rule} skipped (the classpath has no {})", lacking.join(", "));
+            continue;
+        }
+        let run_with = |lib_cache: Option<&Path>| {
+            let mut cfg = Config::new(dir.clone());
+            cfg.only = vec![rule.clone()];
+            cfg.lint_enabled = false;
+            cfg.detekt_all_rules = true;
+            cfg.exclude.push("expected.xml".into());
+            cfg.read_classpath_file(Path::new(&cp));
+            cfg.lib_cache = lib_cache.map(Path::to_path_buf);
+            let engine = Engine::new(cfg);
+            let run = engine.run();
+            (engine, run)
+        };
+        let found = |run: &dittomark::engine::Run| run.findings.iter().map(|f| (f.rule, f.file, f.line, f.col, f.msg.clone())).collect::<Vec<_>>();
+        let expected = oracle::read_detekt(&dir.join("expected.xml"), &dir).unwrap();
+        let (engine, run) = run_with(None);
+        let (_, cold) = run_with(Some(&kept));
+        let (_, warm) = run_with(Some(&kept));
+        if found(&cold) != found(&run) || found(&warm) != found(&run) {
+            failures.push(format!("{rule}: the findings differ with the libraries kept between runs ({} plain, {} keeping, {} from what was kept)\n", run.findings.len(), cold.findings.len(), warm.findings.len()));
+        }
+        if cold.stats.lib_opened && !cold.stats.lib_saved {
+            failures.push(format!("{rule}: the libraries were read and nothing was kept\n"));
+        }
+        if warm.stats.lib_opened || warm.stats.lib_cached == 0 {
+            failures.push(format!("{rule}: the second run read the libraries again\n"));
+        }
+        let active = |id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.id == id && st.active);
+        let allowed: u32 = std::fs::read_to_string(dir.join("missed.txt")).ok().and_then(|s| s.trim().parse().ok()).unwrap_or(0);
+        for (r, p) in &oracle::compare(&run, &expected, &active, false) {
+            both += p.both;
+            missed += p.missed;
+            if p.extra != 0 || p.same_col != p.both || p.same_msg != p.both || p.missed as u32 > allowed {
+                let mut out = format!("{r}: both {} missed {} (allowed {allowed}) extra {} col ok {} msg ok {}\n", p.both, p.missed, p.extra, p.same_col, p.same_msg);
+                for e in p.extra_examples.iter().chain(&p.missed_examples).chain(&p.msg_examples) {
+                    out.push_str(&format!("    {e}\n"));
+                }
+                failures.push(out);
+            }
+        }
+    }
+    let _ = std::fs::remove_dir_all(&kept);
+    println!("types fixtures: {both} findings decided, {missed} left to the real tool");
+    assert!(failures.is_empty(), "type fixtures differ:\n{}", failures.join("\n"));
+}
+
+/// `tests/fixtures/ktlint/<rule>[--<variant>]/`: Kotlin files, a `.editorconfig` (with `root = true`,
+/// so nothing above the fixture counts), and ktlint 1.8.0's checkstyle report of them as
+/// `expected.xml` (`tools/ktlint/run.sh lint --out expected.xml DIR`). `<rule>` is the id in the
+/// `standard` rule set. The report holds every rule's findings; only the fixture's rule is
+/// compared.
+#[test]
+fn ktlint_fixtures_match_ktlint() {
+    let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/ktlint");
+    let known: Vec<&str> = dittomark::rules::ktlint::known().iter().filter(|(_, on)| *on).map(|(m, _)| m.id).collect();
+    let (mut ran, mut failures) = (0, Vec::new());
+    for dir in dirs(&base) {
+        if !dir.join("expected.xml").is_file() {
+            continue;
+        }
+        let name = dir.file_name().unwrap().to_string_lossy().to_string();
+        let rule = format!("standard:{}", name.split("--").next().unwrap());
+        assert!(known.contains(&rule.as_str()), "{name}: {rule} is not implemented");
+        ran += 1;
+        let mut cfg = Config::new(dir.clone());
+        cfg.only = vec![rule.clone()];
+        cfg.detekt_enabled = false;
+        cfg.lint_enabled = false;
+        cfg.ktlint_enabled = true;
+        cfg.exclude.push("expected.xml".into());
+        let expected = oracle::read_ktlint(&dir.join("expected.xml"), &dir).unwrap();
+        let engine = Engine::new(cfg);
+        let run = engine.run();
+        let active = |id: &str| id == rule;
+        for (r, p) in oracle::compare(&run, &expected, &active, false) {
+            if !p.exact() {
+                let mut s = format!("{name}: {r} both {} missed {} extra {} col ok {} msg ok {}\n", p.both, p.missed, p.extra, p.same_col, p.same_msg);
+                for e in p.missed_examples.iter() {
+                    s.push_str(&format!("    missed  {e}\n"));
+                }
+                for e in p.extra_examples.iter() {
+                    s.push_str(&format!("    extra   {e}\n"));
+                }
+                for e in p.msg_examples.iter() {
+                    s.push_str(&format!("    message {e}\n"));
+                }
+                failures.push(s);
+            }
+        }
+    }
+    eprintln!("ktlint fixtures: {ran} run, {} differ", failures.len());
+    assert!(failures.is_empty(), "fixtures that differ from ktlint:\n{}", failures.join("\n"));
+}
+
 fn copy_dir(from: &Path, to: &Path) {
     std::fs::create_dir_all(to).unwrap();
     for e in std::fs::read_dir(from).unwrap().flatten() {

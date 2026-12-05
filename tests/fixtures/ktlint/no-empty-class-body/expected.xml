@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="1" column="9" severity="error" message="Unnecessary block (&quot;{}&quot;)" source="standard:no-empty-class-body" />
+        <error line="2" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="2" column="9" severity="error" message="Unnecessary block (&quot;{}&quot;)" source="standard:no-empty-class-body" />
+        <error line="3" column="1" severity="error" message="Unexpected blank line(s) before &quot;}&quot;" source="standard:no-blank-line-before-rbrace" />
+        <error line="3" column="1" severity="error" message="Class body should not start with blank line" source="standard:no-empty-first-line-in-class-body" />
+        <error line="5" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="6" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="9" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="9" column="13" severity="error" message="Unnecessary block (&quot;{}&quot;)" source="standard:no-empty-class-body" />
+        <error line="10" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="10" column="10" severity="error" message="Unnecessary block (&quot;{}&quot;)" source="standard:no-empty-class-body" />
+        <error line="11" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="12" column="7" severity="error" message="Unnecessary block (&quot;{}&quot;)" source="standard:no-empty-class-body" />
+        <error line="15" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="15" column="14" severity="error" message="Unnecessary block (&quot;{}&quot;)" source="standard:no-empty-class-body" />
+        <error line="16" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="18" column="5" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="18" column="5" severity="error" message="Declarations and declarations with comments should have an empty space between." source="standard:spacing-between-declarations-with-comments" />
+        <error line="19" column="28" severity="error" message="Unnecessary block (&quot;{}&quot;)" source="standard:no-empty-class-body" />
+        <error line="21" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="22" column="13" severity="error" message="A block comment may not be followed by any other element on that same line" source="standard:comment-wrapping" />
+        <error line="22" column="30" severity="error" message="Unnecessary block (&quot;{}&quot;)" source="standard:no-empty-class-body" />
+        <error line="24" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="27" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="28" column="19" severity="error" message="Expected newline after last annotation" source="standard:annotation" />
+        <error line="30" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="30" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="32" column="5" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="35" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="36" column="17" severity="error" message="Unnecessary block (&quot;{}&quot;)" source="standard:no-empty-class-body" />
+        <error line="37" column="22" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />
+        <error line="37" column="32" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />
+        <error line="37" column="46" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="37" column="48" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="39" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="39" column="8" severity="error" message="No parenthesis expected" source="standard:class-signature" />
+        <error line="39" column="11" severity="error" message="Unnecessary block (&quot;{}&quot;)" source="standard:no-empty-class-body" />
+        <error line="40" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="40" column="14" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="40" column="24" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="40" column="26" severity="error" message="Unnecessary block (&quot;{}&quot;)" source="standard:no-empty-class-body" />
+        <error line="41" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="41" column="20" severity="error" message="Unnecessary block (&quot;{}&quot;)" source="standard:no-empty-class-body" />
+    </file>
+</checkstyle>

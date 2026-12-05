@@ -1,0 +1,368 @@
+//! `dittomark model`: run the project's Gradle wrapper with an init script and write the model.
+
+use super::{key, Artifact, Model, Module, MODEL_FILE};
+use std::collections::{BTreeMap, HashMap};
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::time::Instant;
+
+const INIT_SCRIPT: &str = include_str!("classpath.init.gradle");
+const TASK: &str = "dittomarkModel";
+
+/// The arguments every run needs.
+const GRADLE_ARGS: &[&str] = &[
+    // The init script reaches into every project, which isolated projects forbid, and its tasks
+    // read the project model, which the configuration cache cannot store.
+    "-Dorg.gradle.unsafe.isolated-projects=false",
+    "-Dorg.gradle.isolated-projects=false",
+    "--no-configuration-cache",
+    // One module that fails does not keep the others out of the model.
+    "--continue",
+    "--quiet",
+    "--console=plain",
+];
+
+const USAGE: &str = "\
+Usage: dittomark model [ROOT] [--java-home DIR] [--quiet] [-- GRADLE_ARGS…]
+
+Runs ROOT's Gradle wrapper and writes ROOT/.dittomark/model: each module's compile classpaths,
+android.jar and the JDK, for the rules of `check` that need types. Run it again when the build
+files change (`check` says when). No project code is compiled; Gradle may download what the
+build's dependencies need.
+
+  --java-home DIR   JAVA_HOME for Gradle, if the build wants another JDK than the environment's
+  --quiet           Print only warnings and errors
+  -- GRADLE_ARGS    Passed to Gradle as they are (`-- --offline --stacktrace`)
+";
+
+struct Args {
+    root: PathBuf,
+    java_home: Option<PathBuf>,
+    quiet: bool,
+    gradle: Vec<String>,
+}
+
+/// The command line after `model`. Returns the exit code: 0 for a complete model, 1 for one
+/// written with parts missing; an error when none was written.
+pub fn command(args: &[String]) -> Result<i32, String> {
+    let mut a = Args { root: PathBuf::from("."), java_home: None, quiet: false, gradle: Vec::new() };
+    let mut it = args.iter();
+    let mut root_set = false;
+    while let Some(arg) = it.next() {
+        match arg.as_str() {
+            "--" => a.gradle.extend(it.by_ref().cloned()),
+            "--java-home" => a.java_home = Some(PathBuf::from(it.next().ok_or("--java-home needs a value")?)),
+            "--quiet" => a.quiet = true,
+            "--help" | "-h" => {
+                print!("{USAGE}");
+                return Ok(0);
+            }
+            _ if arg.starts_with('-') => return Err(format!("unknown option `{arg}` (Gradle's own go after `--`)")),
+            _ if !root_set => {
+                a.root = PathBuf::from(arg);
+                root_set = true;
+            }
+            _ => return Err(format!("unexpected argument `{arg}`")),
+        }
+    }
+    generate(&a)
+}
+
+fn generate(a: &Args) -> Result<i32, String> {
+    let root = plain(a.root.canonicalize().map_err(|e| format!("{}: {e}", a.root.display()))?);
+    let wrapper = root.join(if cfg!(windows) { "gradlew.bat" } else { "gradlew" });
+    if !wrapper.is_file() {
+        return Err(format!("{}: no Gradle wrapper there; run `dittomark model` on the directory of the Gradle build", wrapper.display()));
+    }
+    if let Some(j) = &a.java_home {
+        if !j.join("bin").is_dir() {
+            return Err(format!("{}: not a JDK (no bin/ in it)", j.display()));
+        }
+    }
+    let work = Work::new()?;
+    let script = work.dir.join("dittomark.init.gradle");
+    let raw_file = work.dir.join("gradle-model.tsv");
+    std::fs::write(&script, INIT_SCRIPT).map_err(|e| format!("{}: {e}", script.display()))?;
+
+    // Taken before Gradle runs: a build file edited meanwhile makes the model stale.
+    let key = key::staleness_key(&root);
+
+    let mut args: Vec<String> = vec!["--init-script".into(), script.display().to_string(), TASK.into()];
+    args.push(format!("-Ddittomark.out={}", raw_file.display()));
+    args.extend(GRADLE_ARGS.iter().map(|s| s.to_string()));
+    args.extend(a.gradle.iter().cloned());
+    let mut cmd = launch(&wrapper);
+    cmd.args(&args).current_dir(&root);
+    if let Some(j) = &a.java_home {
+        cmd.env("JAVA_HOME", j);
+    }
+    if !a.quiet {
+        eprintln!("dittomark: running Gradle in {} (it configures every module, which can take minutes)", root.display());
+    }
+    let t = Instant::now();
+    let status = cmd.status().map_err(|e| format!("{}: {e}", wrapper.display()))?;
+    let took = t.elapsed().as_secs_f64();
+
+    let raw = std::fs::read_to_string(&raw_file).unwrap_or_default();
+    let (mut model, java_home) = read_raw(&raw, &root);
+    let rerun = || {
+        let env = a.java_home.as_ref().map(|j| format!("JAVA_HOME={} ", quote(&j.display().to_string()))).unwrap_or_default();
+        let mut line = format!("cd {} && {env}./gradlew", quote(&root.display().to_string()));
+        for arg in args.iter().filter(|a| *a != "--quiet") {
+            line.push(' ');
+            line.push_str(&quote(arg));
+        }
+        line
+    };
+    if model.modules.is_empty() {
+        // Kept, so that the command printed here can be run.
+        work.keep();
+        let why = if status.success() {
+            "Gradle ran, but no project has a compile classpath".to_string()
+        } else {
+            format!("Gradle failed ({status}); its messages are above. If it asks for another Java version, pass --java-home")
+        };
+        return Err(format!("no model written: {why}.\nTo run Gradle again by hand:\n  {}", rerun()));
+    }
+    model.key = key;
+    model.jdk = java_home.as_deref().and_then(java_base);
+    if model.jdk.is_none() {
+        let at = java_home.map(|p| p.display().to_string()).unwrap_or_default();
+        model.failed.push(("java.base".into(), format!("no jmods/java.base.jmod or rt.jar in the JDK {at}")));
+    }
+
+    // A task can fail without saying what it could not resolve; the model is partial all the same.
+    if !status.success() && model.failed.is_empty() {
+        model.failed.push(("Gradle".into(), format!("failed ({status}) before every module was read")));
+    }
+
+    let target = root.join(MODEL_FILE);
+    write_model(&target, &model)?;
+
+    let complete = model.failed.is_empty();
+    if !a.quiet {
+        let android = model.modules.iter().filter(|m| !m.boot.is_empty()).count();
+        eprintln!(
+            "dittomark: wrote {}: {} modules ({android} Android), {} compile classpaths, {} library files, in {took:.0} s",
+            target.display(),
+            model.modules.len(),
+            model.modules.iter().map(|m| m.classpaths.len()).sum::<usize>(),
+            model.artifacts.len(),
+        );
+    }
+    if key::staleness_key(&root) != model.key {
+        eprintln!("dittomark: warning: build files changed while Gradle ran; `check` will call the model out of date");
+    }
+    if !complete {
+        work.keep();
+        if !status.success() {
+            eprintln!("dittomark: warning: Gradle failed ({status}); its messages are above");
+        }
+        if !model.failed.is_empty() {
+            eprintln!("dittomark: warning: {} things could not be resolved:", model.failed.len());
+            for (what, why) in model.failed.iter().take(10) {
+                eprintln!("  {what}: {}", shorten(why, 200));
+            }
+            if model.failed.len() > 10 {
+                eprintln!("  … and {} more (the `failed` lines of the model)", model.failed.len() - 10);
+            }
+        }
+        eprintln!("dittomark: the model is incomplete; the libraries it lacks are unknown to `check`. To run Gradle again by hand:\n  {}", rerun());
+        return Ok(1);
+    }
+    Ok(0)
+}
+
+/// Windows' canonical paths start with `\\?\`, which `cmd` cannot work in.
+fn plain(p: PathBuf) -> PathBuf {
+    match p.to_str().and_then(|s| s.strip_prefix(r"\\?\")).filter(|s| cfg!(windows) && !s.starts_with("UNC")) {
+        Some(s) => PathBuf::from(s),
+        None => p,
+    }
+}
+
+fn shorten(s: &str, max: usize) -> String {
+    match s.char_indices().nth(max) {
+        Some((i, _)) => format!("{}…", &s[..i]),
+        None => s.to_string(),
+    }
+}
+
+/// `s` as one word of a POSIX shell.
+fn quote(s: &str) -> String {
+    if !s.is_empty() && s.bytes().all(|b| b.is_ascii_alphanumeric() || b"-_./=:,+@".contains(&b)) {
+        s.to_string()
+    } else {
+        format!("'{}'", s.replace('\'', "'\\''"))
+    }
+}
+
+fn launch(wrapper: &Path) -> Command {
+    if cfg!(windows) {
+        let mut c = Command::new("cmd");
+        c.arg("/c").arg(wrapper);
+        return c;
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        // A wrapper checked out without its executable bit is still a shell script.
+        if std::fs::metadata(wrapper).is_ok_and(|m| m.permissions().mode() & 0o111 == 0) {
+            let mut c = Command::new("sh");
+            c.arg(wrapper);
+            return c;
+        }
+    }
+    Command::new(wrapper)
+}
+
+/// A temporary directory of this run's own, removed unless kept.
+struct Work {
+    dir: PathBuf,
+    kept: std::cell::Cell<bool>,
+}
+
+impl Work {
+    fn new() -> Result<Work, String> {
+        let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
+        let dir = std::env::temp_dir().join(format!("dittomark-model-{}-{nanos}", std::process::id()));
+        // Not `create_dir_all`: a directory someone else made is not ours to run a script from.
+        std::fs::create_dir(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+        Ok(Work { dir, kept: std::cell::Cell::new(false) })
+    }
+
+    fn keep(&self) {
+        self.kept.set(true);
+    }
+}
+
+impl Drop for Work {
+    fn drop(&mut self) {
+        if !self.kept.get() {
+            let _ = std::fs::remove_dir_all(&self.dir);
+        }
+    }
+}
+
+/// The JDK's `java.base` in a Java home: its jmod, or a Java 8's `rt.jar`.
+fn java_base(home: &Path) -> Option<PathBuf> {
+    ["jmods/java.base.jmod", "jre/lib/rt.jar", "lib/rt.jar"].iter().map(|p| home.join(p)).find(|p| p.is_file())
+}
+
+#[derive(Default)]
+struct RawModule {
+    dir: String,
+    boot: Vec<PathBuf>,
+    /// Configuration → its artifacts' numbers, in the order given.
+    classpaths: BTreeMap<String, Vec<usize>>,
+}
+
+/// What the init script wrote (its header says what), as a model without a key or JDK, and the
+/// daemon's Java home. Lines come in whatever order the projects ran; the model does not
+/// depend on it.
+fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
+    let mut java_home = None;
+    let mut modules: BTreeMap<&str, RawModule> = BTreeMap::new();
+    let mut ids: HashMap<(&str, &str), usize> = HashMap::new();
+    let mut artifacts: Vec<(&str, &str)> = Vec::new();
+    let mut model = Model::default();
+    for line in raw.lines() {
+        let f: Vec<&str> = line.split('\t').collect();
+        match (f.first().copied(), f.len()) {
+            (Some("jdk"), 2) => java_home = Some(PathBuf::from(f[1])),
+            (Some("module"), 3) => {
+                let dir = Path::new(f[2]);
+                modules.entry(f[1]).or_default().dir = match dir.strip_prefix(root) {
+                    Ok(r) if r.as_os_str().is_empty() => ".".into(),
+                    Ok(r) => r.display().to_string(),
+                    Err(_) => f[2].into(),
+                };
+            }
+            (Some("boot"), 3) => modules.entry(f[1]).or_default().boot.push(f[2].into()),
+            (Some("config"), 3) => {
+                modules.entry(f[1]).or_default().classpaths.entry(f[2].into()).or_default();
+            }
+            (Some("artifact"), 5) => {
+                let next = artifacts.len();
+                let id = *ids.entry((f[3], f[4])).or_insert(next);
+                if id == next {
+                    artifacts.push((f[3], f[4]));
+                }
+                modules.entry(f[1]).or_default().classpaths.entry(f[2].into()).or_default().push(id);
+            }
+            (Some("error"), n) if n >= 3 => model.failed.push((format!("{} {}", f[1], f[2]), f.get(3).copied().unwrap_or("").into())),
+            _ => {}
+        }
+    }
+    // Numbered by name, so that two runs of the same build write the same file.
+    let mut order: Vec<usize> = (0..artifacts.len()).collect();
+    order.sort_by_key(|&i| artifacts[i]);
+    let mut number = vec![0; order.len()];
+    for (new, &old) in order.iter().enumerate() {
+        number[old] = new;
+    }
+    model.artifacts = order.iter().map(|&i| Artifact { coordinates: artifacts[i].0.into(), path: artifacts[i].1.into() }).collect();
+    model.modules = modules
+        .into_iter()
+        .map(|(path, m)| Module {
+            path: path.into(),
+            dir: m.dir,
+            boot: m.boot,
+            classpaths: m.classpaths.into_iter().map(|(n, ids)| (n, ids.into_iter().map(|i| number[i]).collect())).collect(),
+        })
+        .collect();
+    model.failed.sort();
+    model.failed.dedup();
+    (model, java_home)
+}
+
+fn write_model(target: &Path, model: &Model) -> Result<(), String> {
+    let dir = target.parent().expect("the model file is in a directory");
+    let fail = |p: &Path, e: std::io::Error| format!("{}: {e}", p.display());
+    std::fs::create_dir_all(dir).map_err(|e| fail(dir, e))?;
+    let ignore = dir.join(".gitignore");
+    if !ignore.exists() {
+        std::fs::write(&ignore, "*\n").map_err(|e| fail(&ignore, e))?;
+    }
+    // Written beside it and renamed: a `check` meanwhile reads the old model or the new one.
+    let partial = dir.join(format!("model.{}.tmp", std::process::id()));
+    std::fs::write(&partial, model.write()).map_err(|e| fail(&partial, e))?;
+    std::fs::rename(&partial, target).map_err(|e| fail(target, e))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn gradle_output_becomes_a_model() {
+        let raw = "jdk\t/jdk\n\
+                   module\t:lib\t/p/lib\n\
+                   config\t:lib\tcompileClasspath\n\
+                   artifact\t:lib\tcompileClasspath\tz:z:1\t/c/z.jar\n\
+                   artifact\t:lib\tcompileClasspath\ta:a:1\t/c/a.jar\n\
+                   jdk\t/jdk\n\
+                   module\t:\t/p\n\
+                   module\t:app\t/p/app\n\
+                   boot\t:app\t/sdk/platforms/android-36/android.jar\n\
+                   config\t:app\tdebugCompileClasspath\n\
+                   artifact\t:app\tdebugCompileClasspath\ta:a:1\t/c/a.jar\n\
+                   config\t:app\treleaseCompileClasspath\n\
+                   error\t:app\treleaseCompileClasspath: x:y:1\tnot found\n\
+                   a line cut short";
+        let (m, home) = read_raw(raw, Path::new("/p"));
+        assert_eq!(home, Some(PathBuf::from("/jdk")));
+        assert_eq!(m.artifacts.iter().map(|a| a.coordinates.as_str()).collect::<Vec<_>>(), ["a:a:1", "z:z:1"]);
+        assert_eq!(m.modules.iter().map(|m| (m.path.as_str(), m.dir.as_str())).collect::<Vec<_>>(), [(":", "."), (":app", "app"), (":lib", "lib")]);
+        assert_eq!(m.modules[1].boot.len(), 1);
+        assert_eq!(m.modules[1].classpaths, [("debugCompileClasspath".to_string(), vec![0]), ("releaseCompileClasspath".to_string(), vec![])]);
+        assert_eq!(m.modules[2].classpaths, [("compileClasspath".to_string(), vec![1, 0])]);
+        assert_eq!(m.failed, [(":app releaseCompileClasspath: x:y:1".to_string(), "not found".to_string())]);
+    }
+
+    #[test]
+    fn rerun_words_are_quoted_for_a_shell() {
+        assert_eq!(quote("-Ddittomark.out=/tmp/a.tsv"), "-Ddittomark.out=/tmp/a.tsv");
+        assert_eq!(quote("/My Projects/it's"), "'/My Projects/it'\\''s'");
+    }
+}

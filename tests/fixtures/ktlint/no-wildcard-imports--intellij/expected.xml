@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="3" column="1" severity="error" message="Imports must be ordered in lexicographic order without any empty lines in-between with &quot;java&quot;, &quot;javax&quot;, &quot;kotlin&quot; and aliases in the end" source="standard:import-ordering" />
+        <error line="7" column="1" severity="error" message="Wildcard import" source="standard:no-wildcard-imports" />
+        <error line="8" column="1" severity="error" message="Wildcard import" source="standard:no-wildcard-imports" />
+        <error line="10" column="1" severity="error" message="Wildcard import" source="standard:no-wildcard-imports" />
+        <error line="10" column="31" severity="error" message="Wildcard import" source="standard:no-wildcard-imports" />
+        <error line="10" column="31" severity="error" message="Missing newline after &apos;;&apos;" source="standard:statement-wrapping" />
+        <error line="10" column="31" severity="error" message="Missing spacing after &quot;;&quot;" source="standard:no-semi" />
+    </file>
+</checkstyle>

@@ -1,0 +1,1599 @@
+//! Name and type resolution without the compiler (the spike of issue #13).
+//!
+//! Every question has three answers: yes, no, and unknown. Unknown is what a missing library, an
+//! unresolvable supertype, a lambda whose receiver cannot be told or an inference this code does
+//! not do comes out as, and a rule that gets it says nothing. Nothing here guesses.
+//!
+//! `World` (see `stub`) is every declaration of the project and the libraries. `Sem` answers
+//! questions about one parsed file against it: what a name refers to, what type an expression
+//! has, which functions a call may mean, what parameters a lambda is given.
+
+pub mod fx;
+pub mod infer;
+pub mod stub;
+pub mod ty;
+
+use crate::classpath as cp;
+use crate::kotlin::{KtFile, K, T};
+use crate::rules::android::{BUILTIN_CLASSIFIERS, DEFAULT_IMPORTS};
+use fx::FxMap;
+use std::rc::Rc;
+use std::sync::Arc;
+use stub::{flag, Decl, DeclId, DeclKind, FileStub, Hint, World, NONE};
+use ty::{cls, parse_type, subst, Env, Null, TExpr, Ty, TyArg, Variance};
+
+/// Why an answer is unknown: counted, so a run can say what to build next.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(u8)]
+pub enum Why {
+    /// No classpath was given, or a library the code names is not on it.
+    Library,
+    /// A lambda between the name and its declaration whose receiver cannot be told.
+    Lambda,
+    /// An explicit receiver whose type is unknown.
+    Receiver,
+    /// A supertype that cannot be resolved, so inherited members are unknown.
+    Supertype,
+    /// An import that names nothing known.
+    Import,
+    /// Candidates that disagree, or none that fit.
+    Overload,
+    /// A construct this code does not read.
+    Unsupported,
+    /// Nothing by that name anywhere (generated code, most often).
+    Unresolved,
+}
+
+pub const WHYS: usize = 8;
+
+#[derive(Default, Clone, Copy)]
+pub struct SemStats {
+    pub unknown: [u64; WHYS],
+    pub lambdas: u64,
+    pub lambdas_known: u64,
+    pub types: u64,
+    pub types_known: u64,
+    pub calls: u64,
+    pub calls_known: u64,
+}
+
+impl SemStats {
+    pub fn add(&mut self, o: &SemStats) {
+        for i in 0..WHYS {
+            self.unknown[i] += o.unknown[i];
+        }
+        self.lambdas += o.lambdas;
+        self.lambdas_known += o.lambdas_known;
+        self.types += o.types;
+        self.types_known += o.types_known;
+        self.calls += o.calls;
+        self.calls_known += o.calls_known;
+    }
+}
+
+/// A class, wherever it is declared.
+#[derive(Clone)]
+pub enum Cls {
+    Proj(DeclId),
+    Lib(Arc<cp::Class>),
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum SigKind {
+    Fun,
+    Prop,
+    Ctor,
+}
+
+#[derive(Clone, Debug)]
+pub struct SParam {
+    pub name: Box<str>,
+    pub ty: Ty,
+    pub has_default: bool,
+    pub vararg: bool,
+}
+
+/// A function, property or constructor with its types resolved.
+#[derive(Clone, Debug)]
+pub struct Sig {
+    pub name: Box<str>,
+    pub kind: SigKind,
+    /// The class it is a member of, or the package of a top-level declaration.
+    pub owner: Box<str>,
+    pub member: bool,
+    pub recv: Option<Ty>,
+    pub params: Vec<SParam>,
+    pub ret: Ty,
+    pub tparams: Vec<Box<str>>,
+    /// `stub::flag` bits.
+    pub flags: u32,
+    pub decl: Option<DeclId>,
+}
+
+/// A member found on a type, with the type's arguments for the owner's parameters.
+#[derive(Clone, Debug)]
+pub struct Mem {
+    pub sig: Arc<Sig>,
+    pub env: Env,
+}
+
+/// A class and all its supertypes, each written in the class's own type parameters.
+pub struct Lin {
+    pub items: Vec<Ty>,
+    /// Whether every supertype was found. If not, a member that is not found may still exist.
+    pub complete: bool,
+    /// `kotlin.Any` is not among the libraries: its three members are not known, the rest is.
+    pub any_missing: bool,
+}
+
+/// Where a type's names are looked up: a file's imports, the classes around, the type
+/// parameters in scope.
+pub struct Ctx<'c> {
+    pub fs: &'c FileStub,
+    pub classes: Vec<Box<str>>,
+    pub tparams: Vec<Box<str>>,
+}
+
+enum TypeRes {
+    Param,
+    Class(String),
+    AliasProj(DeclId),
+    AliasLib(Ty),
+    Unknown,
+}
+
+/// What a file's imports and package offer under one name, by priority: explicit imports, the
+/// file's package, star imports, default imports.
+#[derive(Default)]
+pub struct Scopes {
+    pub levels: [Rc<Vec<Arc<Sig>>>; 4],
+    pub classes: [Option<Box<str>>; 4],
+    /// An explicit import of this name that names nothing known.
+    pub unknown_explicit: bool,
+    /// A star import of something unknown: it may declare this name.
+    pub unknown_star: bool,
+}
+
+/// What one package offers under one name.
+pub struct PkgHit {
+    /// The project's top-level functions and properties (private ones of other files included).
+    proj: Vec<DeclId>,
+    /// The libraries', private ones left out.
+    lib: Rc<Vec<Arc<Sig>>>,
+    /// The class, object or typealias of that name, qualified.
+    class: Option<Box<str>>,
+}
+
+/// What the default imports offer under one name, in a project that declares nothing in their
+/// packages.
+pub struct DefaultHit {
+    sigs: Rc<Vec<Arc<Sig>>>,
+    class: Option<Box<str>>,
+}
+
+/// What the worker keeps from file to file.
+#[derive(Default)]
+pub struct Cache {
+    /// Library packages' top-level callables, by package then name.
+    lib_tops: FxMap<Box<str>, FxMap<Box<str>, Rc<Vec<Arc<Sig>>>>>,
+    /// Library classes' own members, by class then name.
+    lib_members: FxMap<Box<str>, FxMap<Box<str>, Rc<Vec<Arc<Sig>>>>>,
+    pkgs: FxMap<Box<str>, FxMap<Box<str>, Rc<PkgHit>>>,
+    defaults: FxMap<Box<str>, Rc<DefaultHit>>,
+    no_default: Option<Rc<DefaultHit>>,
+    /// Whether a package is the project's alone: no library declares anything in it.
+    own_pkgs: FxMap<Box<str>, bool>,
+    /// Whether the project declares something in a default import's package.
+    defaults_own: Option<bool>,
+    empty: Rc<Vec<Arc<Sig>>>,
+    lins: FxMap<Box<str>, Rc<Lin>>,
+    /// The members of a class without type arguments, inherited ones included, by class then
+    /// name, with whether the list is complete.
+    members: FxMap<Box<str>, FxMap<Box<str>, Rc<(Vec<Mem>, bool)>>>,
+    /// Project classes' own members, by class then name.
+    proj_members: FxMap<DeclId, FxMap<Box<str>, Rc<Vec<Arc<Sig>>>>>,
+    lib_classes: FxMap<Box<str>, Option<Arc<cp::Class>>>,
+    pub stats: SemStats,
+    depth: u32,
+    /// Project declarations whose signature is being worked out.
+    sig_busy: Vec<DeclId>,
+}
+
+/// An implicit receiver: `this` inside a class, an extension function or a lambda with receiver.
+#[derive(Clone, Debug)]
+pub struct Recv {
+    /// Its type, or `Unknown` for a local or anonymous class (then `node` says what it declares).
+    pub ty: Ty,
+    /// The class, object, object literal or enum entry in this file whose `this` it is.
+    pub node: Option<u32>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Local {
+    /// A local variable, a parameter, a loop variable, a destructuring entry: its node.
+    Var(u32),
+    /// A primary constructor parameter seen from an initializer (the parameter, not the property).
+    CtorParam(u32),
+    Fun(u32),
+    Class(u32),
+    /// The implicit `it` of this lambda (a `K::Lambda`).
+    It(u32),
+    /// `field` in an accessor.
+    Field,
+}
+
+pub enum Level {
+    Locals(Vec<Local>),
+    Recv(Recv),
+    Unknown(Why),
+    File,
+}
+
+/// Where a walk outward through the scopes is.
+pub struct Cursor {
+    /// Where the walk started.
+    origin: u32,
+    n: u32,
+    below: u32,
+    stage: u8,
+    /// 0 while the local declarations are looked through, all the way out; 1 for the receivers
+    /// and the file after them.
+    phase: u8,
+    done: bool,
+}
+
+pub struct Sem<'a> {
+    pub f: &'a KtFile<'a>,
+    pub w: &'a World,
+    pub fs: &'a FileStub,
+    pub c: &'a mut Cache,
+    pub(crate) types: FxMap<u32, Ty>,
+    pub(crate) lams: FxMap<u32, Rc<infer::LamSig>>,
+    pub(crate) busy: Vec<u32>,
+    scopes: FxMap<Box<[u8]>, Rc<Scopes>>,
+    /// The implicit receiver each class-like node of the file gives its body.
+    recvs: FxMap<u32, Recv>,
+    node_decl: Option<FxMap<u32, u32>>,
+    /// Names of extension functions and properties declared inside functions or classes of this
+    /// file: they can be meant wherever they are in scope, which is not worked out.
+    inner_exts: Option<Vec<Box<[u8]>>>,
+    /// The line whose expressions are explained on standard error (`DITTOMARK_TRACE`).
+    pub(crate) trace: Option<(u32, u32)>,
+}
+
+/// `DITTOMARK_TRACE=<end of a file's path>:<line>` or `…:<from>-<to>`: what the resolver finds
+/// for the calls, lambdas and expressions that start on those lines (line 0: every line) is
+/// printed to standard error.
+fn trace_line(path: &str) -> Option<(u32, u32)> {
+    static T: std::sync::OnceLock<Option<(String, u32, u32)>> = std::sync::OnceLock::new();
+    let t = T.get_or_init(|| {
+        let v = std::env::var("DITTOMARK_TRACE").ok()?;
+        let (p, l) = v.rsplit_once(':')?;
+        let (a, b) = match l.split_once('-') {
+            Some((a, b)) => (a.parse().ok()?, b.parse().ok()?),
+            None => {
+                let a: u32 = l.parse().ok()?;
+                if a == 0 { (0, u32::MAX) } else { (a, a) }
+            }
+        };
+        Some((p.to_string(), a, b))
+    });
+    match t {
+        Some((p, a, b)) if path.ends_with(p.as_str()) => Some((*a, *b)),
+        _ => None,
+    }
+}
+
+/// A name as written, without the backticks around it: for comparing names of the same file.
+#[inline]
+pub(crate) fn name_b(b: &[u8]) -> &[u8] {
+    if b.len() >= 2 && b[0] == b'`' && b[b.len() - 1] == b'`' {
+        &b[1..b.len() - 1]
+    } else {
+        b
+    }
+}
+
+pub(crate) fn name_str(b: &[u8]) -> &str {
+    std::str::from_utf8(b).unwrap_or("").trim_matches('`')
+}
+
+impl<'a> Sem<'a> {
+    pub fn new(f: &'a KtFile<'a>, w: &'a World, fs: &'a FileStub, c: &'a mut Cache) -> Sem<'a> {
+        Sem { f, w, fs, c, types: FxMap::default(), lams: FxMap::default(), busy: Vec::new(), scopes: FxMap::default(), recvs: FxMap::default(), node_decl: None, inner_exts: None, trace: trace_line(f.path) }
+    }
+
+    pub fn why(&mut self, w: Why) -> Why {
+        self.c.stats.unknown[w as usize] += 1;
+        if self.trace.is_some() {
+            eprintln!("{:w$}  ? {:?}", "", w, w = self.busy.len() * 2);
+        }
+        w
+    }
+
+    /// Whether the node `n` is on the traced line.
+    pub(crate) fn traced(&self, n: u32) -> bool {
+        match self.trace {
+            Some((a, b)) => (a..=b).contains(&self.f.start_line(n)),
+            None => false,
+        }
+    }
+
+    pub(crate) fn tr(&self, n: u32, what: &str, result: &dyn std::fmt::Display) {
+        if self.traced(n) {
+            let t = String::from_utf8_lossy(self.f.text(n));
+            let t: String = t.chars().take(70).map(|c| if c == '\n' { ' ' } else { c }).collect();
+            eprintln!("{:w$}{what} `{t}` => {result}", "", w = self.busy.len() * 2);
+        }
+    }
+
+    // --- classes --------------------------------------------------------------------------
+
+    fn lib_class(&mut self, fq: &str) -> Option<Arc<cp::Class>> {
+        if !self.w.has_cp {
+            return None;
+        }
+        if let Some(c) = self.c.lib_classes.get(fq) {
+            return c.clone();
+        }
+        let c = self.w.cp.class(fq);
+        self.c.lib_classes.insert(fq.into(), c.clone());
+        c
+    }
+
+    pub fn class(&mut self, fq: &str) -> Option<Cls> {
+        if let Some(id) = self.w.classifier(fq) {
+            return if self.w.decl(id).kind == DeclKind::TypeAlias { None } else { Some(Cls::Proj(id)) };
+        }
+        if self.w.is_ambiguous(fq) {
+            return None;
+        }
+        self.lib_class(fq).map(Cls::Lib)
+    }
+
+    fn classifier_exists(&mut self, fq: &str) -> bool {
+        self.w.classifier(fq).is_some() || self.w.is_ambiguous(fq) || self.lib_class(fq).is_some() || (self.w.has_cp && self.w.cp.typealias(fq).is_some())
+    }
+
+    pub fn class_tparams(&self, c: &Cls) -> Vec<Box<str>> {
+        match c {
+            Cls::Proj(id) => self.w.decl(*id).type_params.clone(),
+            Cls::Lib(l) => l.type_params.iter().map(|p| p.name.clone()).collect(),
+        }
+    }
+
+    /// The type of a class seen from inside: its own parameters as its arguments.
+    pub fn self_type(&mut self, fq: &str) -> Ty {
+        let params = match self.class(fq) {
+            Some(c) => self.class_tparams(&c),
+            None => Vec::new(),
+        };
+        Ty::Class {
+            fq: fq.into(),
+            args: params.into_iter().map(|name| TyArg { variance: Variance::Inv, ty: Ty::Param { name: name.into(), null: Null::NotNull } }).collect(),
+            null: Null::NotNull,
+            ext_fn: false,
+            suspend_fn: false,
+        }
+    }
+
+    fn env_of(&mut self, t: &Ty) -> Env {
+        let Ty::Class { fq, args, .. } = t else { return Vec::new() };
+        if args.is_empty() {
+            return Vec::new();
+        }
+        let Some(c) = self.class(fq) else { return Vec::new() };
+        self.class_tparams(&c).into_iter().map(Arc::from).zip(args.iter().map(|a| a.ty.clone())).collect()
+    }
+
+    // --- contexts and type text -----------------------------------------------------------
+
+    /// The context a project declaration's types are written in.
+    pub fn decl_ctx(&self, id: DeclId, include_self: bool) -> Ctx<'a> {
+        let fs = &self.w.files[id.0 as usize];
+        let mut classes = Vec::new();
+        let mut tparams: Vec<Box<str>> = Vec::new();
+        let d = &fs.decls[id.1 as usize];
+        tparams.extend(d.type_params.iter().cloned());
+        let mut p = if include_self && d.kind.is_classifier() { id.1 } else { d.parent };
+        while p != NONE {
+            let pd = &fs.decls[p as usize];
+            classes.push(pd.fq.clone());
+            tparams.extend(pd.type_params.iter().cloned());
+            p = pd.parent;
+        }
+        Ctx { fs, classes, tparams }
+    }
+
+    /// The context of a place in the file being checked.
+    pub fn node_ctx(&self, n: u32) -> Ctx<'a> {
+        let f = self.f;
+        let mut classes = Vec::new();
+        let mut tparams: Vec<Box<str>> = Vec::new();
+        let mut p = Some(n);
+        while let Some(a) = p {
+            if matches!(f.tree.k(a), K::Fun | K::Class | K::Property | K::TypeAlias | K::ObjectDeclaration) {
+                if let Some(list) = f.tree.child(a, K::TypeParameterList) {
+                    for tp in f.tree.children(list) {
+                        if let Some(nm) = f.name(tp) {
+                            tparams.push(name_str(nm).into());
+                        }
+                    }
+                }
+                if matches!(f.tree.k(a), K::Class | K::ObjectDeclaration) {
+                    if let Some(fq) = self.class_fq_of_node(a) {
+                        classes.push(fq.into());
+                    }
+                }
+            }
+            p = f.tree.parent_of(a);
+        }
+        Ctx { fs: self.fs, classes, tparams }
+    }
+
+    /// The qualified name of a class or object of this file, unless it is local or anonymous.
+    pub fn class_fq_of_node(&self, c: u32) -> Option<String> {
+        let f = self.f;
+        let mut names: Vec<&str> = Vec::new();
+        let mut cur = c;
+        loop {
+            match f.tree.k(cur) {
+                K::Class | K::ObjectDeclaration => match f.name(cur) {
+                    Some(n) => names.push(name_str(n)),
+                    None if f.tree.k(cur) == K::ObjectDeclaration && crate::rules::psi::is_companion(f, cur) => names.push("Companion"),
+                    None => return None,
+                },
+                K::ClassBody => {}
+                K::File => break,
+                _ => return None,
+            }
+            cur = f.tree.parent_of(cur)?;
+        }
+        let mut fq = self.fs.package.to_string();
+        for n in names.iter().rev() {
+            if !fq.is_empty() {
+                fq.push('.');
+            }
+            fq.push_str(n);
+        }
+        Some(fq)
+    }
+
+    /// The type a `TypeReference` node of this file names.
+    pub fn type_of_ref(&mut self, type_ref: u32) -> Ty {
+        let ctx = self.node_ctx(type_ref);
+        let text = self.f.text_str(type_ref);
+        self.resolve_text(text, &ctx)
+    }
+
+    pub fn resolve_text(&mut self, text: &str, ctx: &Ctx) -> Ty {
+        let te = parse_type(text);
+        self.resolve_texpr(&te, ctx)
+    }
+
+    fn resolve_texpr(&mut self, te: &TExpr, ctx: &Ctx) -> Ty {
+        match te {
+            TExpr::Unknown => Ty::Unknown,
+            TExpr::Fun { recv, params, ret, null, suspend } => {
+                let mut args: Vec<Ty> = Vec::new();
+                if let Some(r) = recv {
+                    args.push(self.resolve_texpr(r, ctx));
+                }
+                for p in params {
+                    args.push(self.resolve_texpr(p, ctx));
+                }
+                args.push(self.resolve_texpr(ret, ctx));
+                let n = args.len() - 1;
+                Ty::Class {
+                    fq: format!("kotlin.Function{n}").into(),
+                    args: args.into_iter().map(|ty| TyArg { variance: Variance::Inv, ty }).collect(),
+                    null: if *null { Null::Nullable } else { Null::NotNull },
+                    ext_fn: recv.is_some(),
+                    suspend_fn: *suspend,
+                }
+            }
+            TExpr::User { segs, args, null } => {
+                let null = if *null { Null::Nullable } else { Null::NotNull };
+                let names: Vec<&str> = segs.iter().map(|s| s.as_str()).collect();
+                match self.resolve_classifier(ctx, &names) {
+                    TypeRes::Param => Ty::Param { name: segs[0].as_str().into(), null },
+                    TypeRes::Class(fq) => {
+                        let args = args.iter().map(|a| TyArg { variance: Variance::Inv, ty: self.resolve_texpr(a, ctx) }).collect();
+                        Ty::Class { fq: fq.into(), args, null, ext_fn: false, suspend_fn: false }
+                    }
+                    TypeRes::AliasProj(id) => {
+                        if self.c.depth > 16 {
+                            return Ty::Unknown;
+                        }
+                        let d = self.w.decl(id);
+                        let Hint::Text(text) = &d.ret else { return Ty::Unknown };
+                        let actx = self.decl_ctx(id, false);
+                        self.c.depth += 1;
+                        let expanded = self.resolve_text(text, &actx);
+                        self.c.depth -= 1;
+                        let env: Env = d.type_params.iter().cloned().map(Arc::from).zip(args.iter().map(|a| self.resolve_texpr(a, ctx))).collect();
+                        let t = subst(&expanded, &env);
+                        if null == Null::Nullable {
+                            ty::with_null(t, Null::Nullable)
+                        } else {
+                            t
+                        }
+                    }
+                    TypeRes::AliasLib(t) => {
+                        if null == Null::Nullable {
+                            ty::with_null(t, Null::Nullable)
+                        } else {
+                            t
+                        }
+                    }
+                    TypeRes::Unknown => Ty::Unknown,
+                }
+            }
+        }
+    }
+
+    fn finish_classifier(&mut self, mut fq: String, rest: &[&str]) -> TypeRes {
+        for seg in rest {
+            match self.nested(&fq, seg) {
+                Some(n) => fq = n,
+                None => return TypeRes::Unknown,
+            }
+        }
+        if let Some(id) = self.w.classifier(&fq) {
+            return if self.w.decl(id).kind == DeclKind::TypeAlias { TypeRes::AliasProj(id) } else { TypeRes::Class(fq) };
+        }
+        if self.w.is_ambiguous(&fq) {
+            return TypeRes::Unknown;
+        }
+        if self.lib_class(&fq).is_some() {
+            return TypeRes::Class(fq);
+        }
+        if self.w.has_cp {
+            if let Some(t) = self.w.cp.typealias(&fq) {
+                return TypeRes::AliasLib(t);
+            }
+        }
+        TypeRes::Unknown
+    }
+
+    /// A classifier nested in a class (or inherited by it), by simple name.
+    fn nested(&mut self, class_fq: &str, name: &str) -> Option<String> {
+        let own = |s: &mut Self, fq: &str| -> bool {
+            match s.class(fq) {
+                Some(Cls::Proj(id)) => {
+                    let fsd = &s.w.files[id.0 as usize];
+                    fsd.decls[id.1 as usize].children.iter().any(|&c| fsd.decls[c as usize].kind.is_classifier() && &*fsd.decls[c as usize].name == name)
+                }
+                Some(Cls::Lib(l)) => l.nested.iter().any(|n| &**n == name),
+                None => false,
+            }
+        };
+        if own(self, class_fq) {
+            return Some(format!("{class_fq}.{name}"));
+        }
+        let lin = self.lin(class_fq);
+        for item in lin.items.iter().skip(1) {
+            if let Some(fq) = ty::fq_of(item) {
+                if own(self, fq) {
+                    return Some(format!("{fq}.{name}"));
+                }
+            }
+        }
+        None
+    }
+
+    /// Whether a class's inherited nested classifiers are all known.
+    fn nested_complete(&mut self, class_fq: &str) -> bool {
+        self.lin(class_fq).complete
+    }
+
+    fn resolve_classifier(&mut self, ctx: &Ctx, names: &[&str]) -> TypeRes {
+        let first = names[0];
+        let rest = &names[1..];
+        if rest.is_empty() && ctx.tparams.iter().any(|t| &**t == first) {
+            return TypeRes::Param;
+        }
+        if self.c.depth > 24 {
+            return TypeRes::Unknown;
+        }
+        self.c.depth += 1;
+        let r = self.resolve_classifier_inner(ctx, first, rest);
+        self.c.depth -= 1;
+        r
+    }
+
+    fn resolve_classifier_inner(&mut self, ctx: &Ctx, first: &str, rest: &[&str]) -> TypeRes {
+        // Classifiers nested in the classes around, or inherited by them.
+        for c in &ctx.classes {
+            if let Some(fq) = self.nested(c, first) {
+                return self.finish_classifier(fq, rest);
+            }
+            if !self.nested_complete(c) {
+                return TypeRes::Unknown;
+            }
+        }
+        let fs = ctx.fs;
+        // An explicit import.
+        if let Some(imp) = fs.imports.iter().find(|i| !i.star && &*i.name == first) {
+            return self.finish_classifier(imp.path.to_string(), rest);
+        }
+        // An alias hides the declaration's own name from the scopes below.
+        let hidden = |fq: &str| fs.imports.iter().any(|i| i.aliased && &*i.path == fq);
+        let in_pkg = |pkg: &str| if pkg.is_empty() { first.to_string() } else { format!("{pkg}.{first}") };
+        let same = in_pkg(&fs.package);
+        if !hidden(&same) && self.classifier_exists(&same) {
+            return self.finish_classifier(same, rest);
+        }
+        if let Some(&(_, p)) = BUILTIN_CLASSIFIERS.iter().find(|(n, _)| *n == first) {
+            return self.finish_classifier(format!("{p}.{first}"), rest);
+        }
+        let mut found: Vec<String> = Vec::new();
+        let mut unknown_star = false;
+        for imp in fs.imports.iter().filter(|i| i.star) {
+            let fq = format!("{}.{first}", imp.path);
+            if !hidden(&fq) && self.classifier_exists(&fq) {
+                if !found.contains(&fq) {
+                    found.push(fq);
+                }
+            } else if !self.w.has_package(&imp.path) && !self.classifier_exists(&imp.path) {
+                unknown_star = true;
+            }
+        }
+        match found.len() {
+            1 => return self.finish_classifier(found.pop().unwrap(), rest),
+            0 if unknown_star => return TypeRes::Unknown,
+            0 => {}
+            _ => return TypeRes::Unknown,
+        }
+        for d in DEFAULT_IMPORTS {
+            if self.w.has_cp && !self.w.default_import_may_have(first) && !self.w.has_project_package(d) {
+                continue;
+            }
+            let fq = format!("{d}.{first}");
+            if !hidden(&fq) && self.classifier_exists(&fq) {
+                return self.finish_classifier(fq, rest);
+            }
+        }
+        // A qualified name: the longest package, then classes.
+        if !rest.is_empty() {
+            let mut pkg = first.to_string();
+            let mut i = 0;
+            while i < rest.len() {
+                let next = format!("{pkg}.{}", rest[i]);
+                if self.classifier_exists(&next) {
+                    return self.finish_classifier(next, &rest[i + 1..]);
+                }
+                if !self.w.has_package(&next) && !self.w.has_package(&pkg) {
+                    break;
+                }
+                pkg = next;
+                i += 1;
+            }
+        }
+        TypeRes::Unknown
+    }
+
+    // --- supertypes -----------------------------------------------------------------------
+
+    /// A class with all its supertypes.
+    pub fn lin(&mut self, fq: &str) -> Rc<Lin> {
+        if let Some(l) = self.c.lins.get(fq) {
+            return l.clone();
+        }
+        // While this one is being worked out, a cycle through it sees it as incomplete.
+        self.c.lins.insert(fq.into(), Rc::new(Lin { items: vec![cls(fq)], complete: false, any_missing: false }));
+        let me = self.self_type(fq);
+        let mut items: Vec<Ty> = vec![me];
+        let mut complete = true;
+        let mut i = 0;
+        while i < items.len() {
+            let t = items[i].clone();
+            i += 1;
+            let Ty::Class { fq: tfq, .. } = &t else { continue };
+            let Some(c) = self.class(tfq) else {
+                complete = false;
+                continue;
+            };
+            let env = self.env_of(&t);
+            let supers: Vec<Ty> = match &c {
+                Cls::Proj(id) => {
+                    let d = self.w.decl(*id);
+                    let ctx = self.decl_ctx(*id, false);
+                    let mut v: Vec<Ty> = d.supers.iter().map(|s| self.resolve_text(s, &ctx)).collect();
+                    match d.kind {
+                        DeclKind::EnumClass => v.push(ty::cls_args("kotlin.Enum", vec![t.clone()])),
+                        DeclKind::AnnotationClass => v.push(cls("kotlin.Annotation")),
+                        _ => {}
+                    }
+                    v
+                }
+                Cls::Lib(l) => l.supertypes.clone(),
+            };
+            for s in supers {
+                let s = subst(&s, &env);
+                match &s {
+                    Ty::Class { fq: sfq, .. } => {
+                        if !items.iter().any(|x| ty::fq_of(x) == Some(&**sfq)) {
+                            items.push(ty::with_null(s, Null::NotNull));
+                        }
+                    }
+                    _ => complete = false,
+                }
+            }
+        }
+        if !items.iter().any(|x| ty::is_class(x, "kotlin.Any")) {
+            items.push(cls("kotlin.Any"));
+        }
+        let any_missing = self.class("kotlin.Any").is_none();
+        let l = Rc::new(Lin { items, complete, any_missing });
+        self.c.lins.insert(fq.into(), l.clone());
+        l
+    }
+
+    /// `t` seen as an instance of the class `target` (a supertype of its class), with `t`'s
+    /// arguments carried through. `Err` when not a subtype; `Ok(None)` when that cannot be told.
+    pub fn as_super(&mut self, t: &Ty, target: &str) -> Result<Option<Ty>, ()> {
+        let Ty::Class { fq, .. } = t else { return Ok(None) };
+        if &**fq == target {
+            return Ok(Some(t.clone()));
+        }
+        let lin = self.lin(fq);
+        match lin.items.iter().find(|item| ty::is_class(item, target)) {
+            Some(item) => {
+                let env = self.env_of(t);
+                Ok(Some(subst(item, &env)))
+            }
+            None if lin.complete => Err(()),
+            None => Ok(None),
+        }
+    }
+
+    // --- signatures -----------------------------------------------------------------------
+
+    pub fn proj_sig(&mut self, id: DeclId) -> Arc<Sig> {
+        // Kept for every worker: a declaration's signature does not depend on who asks.
+        if let Some(s) = self.w.sig_cell(id).get() {
+            return s.clone();
+        }
+        let fsd = &self.w.files[id.0 as usize];
+        let d: &Decl = &fsd.decls[id.1 as usize];
+        let ctx = self.decl_ctx(id, false);
+        let (owner, member): (Box<str>, bool) = if d.parent == NONE { (fsd.package.clone(), false) } else { (fsd.decls[d.parent as usize].fq.clone(), true) };
+        let params = d.params.iter().map(|p| SParam { name: p.name.clone(), ty: self.resolve_text(&p.ty, &ctx), has_default: p.has_default, vararg: p.vararg }).collect();
+        let recv = d.receiver.as_ref().map(|r| self.resolve_text(r, &ctx));
+        let (kind, ret, tparams) = match d.kind {
+            DeclKind::Ctor => {
+                let me = self.self_type(&owner);
+                let class_params = match self.w.classifier(&owner) {
+                    Some(cid) => self.w.decl(cid).type_params.clone(),
+                    None => Vec::new(),
+                };
+                (SigKind::Ctor, me, class_params)
+            }
+            DeclKind::Prop | _ => {
+                // A declaration whose type is that of a call (`fun a() = b()`) asks for other
+                // signatures: one that comes back to this one has no answer (and is not kept).
+                let again = self.c.sig_busy.contains(&id);
+                let ret = if again {
+                    Ty::Unknown
+                } else {
+                    self.c.sig_busy.push(id);
+                    let t = self.hint_ty(id, &ctx);
+                    self.c.sig_busy.pop();
+                    t
+                };
+                let kind = if d.kind == DeclKind::Prop { SigKind::Prop } else { SigKind::Fun };
+                let sig = Arc::new(Sig { name: d.name.clone(), kind, owner, member, recv, params, ret, tparams: d.type_params.clone(), flags: d.flags, decl: Some(id) });
+                if again {
+                    return sig;
+                }
+                return self.w.sig_cell(id).get_or_init(|| sig).clone();
+            }
+        };
+        let sig = Arc::new(Sig { name: d.name.clone(), kind, owner, member, recv, params, ret, tparams, flags: d.flags, decl: Some(id) });
+        self.w.sig_cell(id).get_or_init(|| sig).clone()
+    }
+
+    fn hint_ty(&mut self, id: DeclId, ctx: &Ctx) -> Ty {
+        let d = self.w.decl(id);
+        match &d.ret {
+            Hint::None => Ty::Unknown,
+            Hint::Text(t) => self.resolve_text(t, ctx),
+            Hint::Unit => cls("kotlin.Unit"),
+            Hint::Str => cls("kotlin.String"),
+            Hint::Int => cls("kotlin.Int"),
+            Hint::Long => cls("kotlin.Long"),
+            Hint::Float => cls("kotlin.Float"),
+            Hint::Double => cls("kotlin.Double"),
+            Hint::Bool => cls("kotlin.Boolean"),
+            Hint::Char => cls("kotlin.Char"),
+            Hint::CallOf(name) => {
+                // A member function of a class around may be what is called: the class's own
+                // private ones too, whichever file is being checked.
+                for c in &ctx.classes {
+                    let t = cls(c);
+                    let (mems, complete) = self.members_walk(&t, name, false);
+                    if !mems.is_empty() || !complete {
+                        return Ty::Unknown;
+                    }
+                }
+                let scopes = self.scan_scopes(ctx.fs, name);
+                self.top_call_type(&scopes)
+            }
+        }
+    }
+
+    /// The type of `name(…)` where `name` is found at file level: a constructor's class, or what
+    /// every function of the first level that has any agrees on.
+    fn top_call_type(&mut self, scopes: &Scopes) -> Ty {
+        if scopes.unknown_explicit {
+            return Ty::Unknown;
+        }
+        for lvl in 0..4 {
+            let funs: Vec<&Arc<Sig>> = scopes.levels[lvl].iter().filter(|s| s.kind == SigKind::Fun && s.recv.is_none()).collect();
+            let class = scopes.classes[lvl].clone();
+            if lvl >= 2 && scopes.unknown_star && funs.is_empty() && class.is_none() {
+                return Ty::Unknown;
+            }
+            if funs.is_empty() && class.is_none() {
+                continue;
+            }
+            if lvl == 3 && scopes.unknown_star {
+                return Ty::Unknown;
+            }
+            let mut out: Option<Ty> = None;
+            let mut put = |t: Ty| -> bool {
+                let t = ty::erase_params(&t);
+                match &out {
+                    None => {
+                        out = Some(t);
+                        true
+                    }
+                    Some(o) => *o == t,
+                }
+            };
+            for f in funs {
+                if !put(f.ret.clone()) {
+                    return Ty::Unknown;
+                }
+            }
+            if let Some(c) = class {
+                let constructed = match self.class(&c) {
+                    Some(Cls::Proj(id)) => matches!(self.w.decl(id).kind, DeclKind::Class | DeclKind::EnumClass | DeclKind::AnnotationClass),
+                    Some(Cls::Lib(l)) => matches!(l.kind, cp::ClassKind::Class | cp::ClassKind::AnnotationClass),
+                    None => return Ty::Unknown,
+                };
+                if constructed {
+                    if !put(cls(&c)) {
+                        return Ty::Unknown;
+                    }
+                } else if !self.never_called(&c) {
+                    // A SAM constructor or an `invoke`: not read.
+                    return Ty::Unknown;
+                }
+            }
+            return out.unwrap_or(Ty::Unknown);
+        }
+        Ty::Unknown
+    }
+
+    fn lib_sig(c: &cp::Callable, owner: &str, member: bool) -> Sig {
+        use cp::callable_flags as cf;
+        let mut flags = 0;
+        for (from, to) in [(cf::PRIVATE, flag::PRIVATE), (cf::PROTECTED, flag::PROTECTED), (cf::INTERNAL, flag::INTERNAL), (cf::STATIC, flag::STATIC), (cf::SUSPEND, flag::SUSPEND), (cf::VAR, flag::VAR), (cf::ABSTRACT, flag::ABSTRACT), (cf::OPERATOR, flag::OPERATOR)] {
+            if c.flags & from != 0 {
+                flags |= to;
+            }
+        }
+        Sig {
+            name: c.name.clone(),
+            kind: match c.kind {
+                cp::CallableKind::Fun => SigKind::Fun,
+                cp::CallableKind::Ctor => SigKind::Ctor,
+                cp::CallableKind::Prop | cp::CallableKind::JavaField => SigKind::Prop,
+            },
+            owner: owner.into(),
+            member,
+            recv: c.receiver.clone(),
+            params: c.params.iter().map(|p| SParam { name: p.name.clone(), ty: p.ty.clone(), has_default: p.has_default, vararg: p.vararg }).collect(),
+            ret: c.ret.clone(),
+            tparams: c.type_params.iter().map(|t| t.name.clone()).collect(),
+            flags,
+            decl: None,
+        }
+    }
+
+    /// A library package's top-level functions and properties of one name.
+    fn lib_top(&mut self, package: &str, name: &str) -> Rc<Vec<Arc<Sig>>> {
+        if let Some(v) = self.c.lib_tops.get(package).and_then(|p| p.get(name)) {
+            return v.clone();
+        }
+        let v: Vec<Arc<Sig>> = if self.w.has_cp { self.w.cp.callables(package, name).iter().map(|c| Arc::new(Self::lib_sig(c, package, false))).collect() } else { Vec::new() };
+        let v = if v.is_empty() { self.c.empty.clone() } else { Rc::new(v) };
+        if !self.c.lib_tops.contains_key(package) {
+            self.c.lib_tops.insert(package.into(), FxMap::default());
+        }
+        self.c.lib_tops.get_mut(package).unwrap().insert(name.into(), v.clone());
+        v
+    }
+
+    /// What the package `package` offers under `name`.
+    fn pkg_hit(&mut self, package: &str, name: &str) -> Rc<PkgHit> {
+        if let Some(h) = self.c.pkgs.get(package).and_then(|p| p.get(name)) {
+            return h.clone();
+        }
+        let proj = self.w.top_level(package, name).to_vec();
+        // A package of the project that no library has anything in: nothing to ask the libraries.
+        let own = match self.c.own_pkgs.get(package) {
+            Some(&o) => o,
+            None => {
+                let o = self.w.has_project_package(package) && !(self.w.has_cp && self.w.cp.has_package(package));
+                self.c.own_pkgs.insert(package.into(), o);
+                o
+            }
+        };
+        let fq = if package.is_empty() { name.to_string() } else { format!("{package}.{name}") };
+        let (lib, exists) = if own {
+            (self.c.empty.clone(), self.w.classifier(&fq).is_some() || self.w.is_ambiguous(&fq))
+        } else {
+            let all = self.lib_top(package, name);
+            let lib = if all.iter().all(|s| s.flags & flag::PRIVATE == 0) { all } else { Rc::new(all.iter().filter(|s| s.flags & flag::PRIVATE == 0).cloned().collect()) };
+            (lib, self.classifier_exists(&fq))
+        };
+        let class = if exists { Some(fq.into_boxed_str()) } else { None };
+        let h = Rc::new(PkgHit { proj, lib, class });
+        if !self.c.pkgs.contains_key(package) {
+            self.c.pkgs.insert(package.into(), FxMap::default());
+        }
+        self.c.pkgs.get_mut(package).unwrap().insert(name.into(), h.clone());
+        h
+    }
+
+    /// What the default imports offer under `name`; `None` where the project declares
+    /// something in one of their packages (then each package is asked).
+    fn default_hit(&mut self, name: &str) -> Option<Rc<DefaultHit>> {
+        let own = match self.c.defaults_own {
+            Some(o) => o,
+            None => {
+                let o = DEFAULT_IMPORTS.iter().any(|d| self.w.has_project_package(d));
+                self.c.defaults_own = Some(o);
+                o
+            }
+        };
+        if own {
+            return None;
+        }
+        if !self.w.default_import_may_have(name) {
+            if self.c.no_default.is_none() {
+                self.c.no_default = Some(Rc::new(DefaultHit { sigs: self.c.empty.clone(), class: None }));
+            }
+            return self.c.no_default.clone();
+        }
+        if let Some(h) = self.c.defaults.get(name) {
+            return Some(h.clone());
+        }
+        let mut sigs: Vec<Arc<Sig>> = Vec::new();
+        let mut class = None;
+        for d in DEFAULT_IMPORTS {
+            let h = self.pkg_hit(d, name);
+            sigs.extend(h.lib.iter().cloned());
+            if class.is_none() {
+                class = h.class.clone();
+            }
+        }
+        let sigs = if sigs.is_empty() { self.c.empty.clone() } else { Rc::new(sigs) };
+        let h = Rc::new(DefaultHit { sigs, class });
+        self.c.defaults.insert(name.into(), h.clone());
+        Some(h)
+    }
+
+    /// A class's own members of one name (not inherited ones), constructors under `<init>`.
+    fn own_members(&mut self, c: &Cls, name: &str) -> Rc<Vec<Arc<Sig>>> {
+        match c {
+            Cls::Proj(id) => {
+                if let Some(v) = self.c.proj_members.get(id).and_then(|m| m.get(name)) {
+                    return v.clone();
+                }
+                let fsd = &self.w.files[id.0 as usize];
+                let kids: Vec<u32> = fsd.decls[id.1 as usize].children.iter().copied().filter(|&k| &*fsd.decls[k as usize].name == name && matches!(fsd.decls[k as usize].kind, DeclKind::Fun | DeclKind::Prop | DeclKind::Ctor)).collect();
+                let v: Vec<Arc<Sig>> = kids.into_iter().map(|k| self.proj_sig((id.0, k))).collect();
+                let v = if v.is_empty() { self.c.empty.clone() } else { Rc::new(v) };
+                self.c.proj_members.entry(*id).or_default().insert(name.into(), v.clone());
+                v
+            }
+            Cls::Lib(l) => {
+                if let Some(v) = self.c.lib_members.get(&*l.fq).and_then(|m| m.get(name)) {
+                    return v.clone();
+                }
+                let v: Vec<Arc<Sig>> = l
+                    .members
+                    .iter()
+                    .filter(|m| if name == "<init>" { m.kind == cp::CallableKind::Ctor } else { m.kind != cp::CallableKind::Ctor && &*m.name == name })
+                    .map(|m| {
+                        let mut s = Self::lib_sig(m, &l.fq, true);
+                        if s.kind == SigKind::Ctor {
+                            s.name = "<init>".into();
+                            s.tparams = l.type_params.iter().map(|t| t.name.clone()).collect();
+                            s.ret = Ty::Class {
+                                fq: l.fq.clone().into(),
+                                args: l.type_params.iter().map(|t| TyArg { variance: Variance::Inv, ty: Ty::Param { name: t.name.clone().into(), null: Null::NotNull } }).collect(),
+                                null: Null::NotNull,
+                                ext_fn: false,
+                                suspend_fn: false,
+                            };
+                        }
+                        Arc::new(s)
+                    })
+                    .collect();
+                let v = if v.is_empty() { self.c.empty.clone() } else { Rc::new(v) };
+                if !self.c.lib_members.contains_key(&*l.fq) {
+                    self.c.lib_members.insert(l.fq.clone(), FxMap::default());
+                }
+                self.c.lib_members.get_mut(&*l.fq).unwrap().insert(name.into(), v.clone());
+                v
+            }
+        }
+    }
+
+    /// Whether a private member is visible from the file being checked: only a class of this
+    /// file can show its private members here.
+    fn visible(&self, s: &Sig) -> bool {
+        if s.flags & flag::PRIVATE == 0 {
+            return true;
+        }
+        match s.decl {
+            Some(id) => self.w.files[id.0 as usize].file == self.fs.file,
+            None => false,
+        }
+    }
+
+    /// The members of a type by name, inherited ones included, and whether the list is complete.
+    pub fn members(&mut self, t: &Ty, name: &str) -> (Vec<Mem>, bool) {
+        let Ty::Class { fq, args, .. } = t else { return (Vec::new(), false) };
+        if !args.is_empty() {
+            return self.members_walk(t, name, true);
+        }
+        // Without type arguments the answer is the class's alone, but for which private
+        // members the file being checked may see: kept from file to file.
+        let all = match self.c.members.get(&**fq).and_then(|m| m.get(name)) {
+            Some(m) => m.clone(),
+            None => {
+                let m = Rc::new(self.members_walk(t, name, false));
+                if !self.c.members.contains_key(&**fq) {
+                    self.c.members.insert((&**fq).into(), FxMap::default());
+                }
+                self.c.members.get_mut(&**fq).unwrap().insert(name.into(), m.clone());
+                m
+            }
+        };
+        (all.0.iter().filter(|m| self.visible(&m.sig)).cloned().collect(), all.1)
+    }
+
+    fn members_walk(&mut self, t: &Ty, name: &str, visible_only: bool) -> (Vec<Mem>, bool) {
+        let Ty::Class { fq, .. } = t else { return (Vec::new(), false) };
+        if self.class(fq).is_none() {
+            return (Vec::new(), false);
+        }
+        let lin = self.lin(fq);
+        let env = self.env_of(t);
+        let mut out = Vec::new();
+        for item in &lin.items {
+            let item = subst(item, &env);
+            let Ty::Class { fq: ifq, .. } = &item else { continue };
+            let Some(c) = self.class(ifq) else { continue };
+            let own = self.own_members(&c, name);
+            if own.is_empty() {
+                continue;
+            }
+            let ienv = self.env_of(&item);
+            for s in own.iter() {
+                if s.kind != SigKind::Ctor && (!visible_only || self.visible(s)) {
+                    out.push(Mem { sig: s.clone(), env: ienv.clone() });
+                }
+            }
+        }
+        (out, lin.complete && !(lin.any_missing && matches!(name, "equals" | "hashCode" | "toString")))
+    }
+
+    // --- what a file's imports offer ------------------------------------------------------
+
+    /// Everything a name can mean at file level, from the file's imports and package.
+    pub fn scan_scopes(&mut self, fs: &FileStub, name: &str) -> Rc<Scopes> {
+        let cacheable = std::ptr::eq(fs, self.fs);
+        if cacheable {
+            if let Some(s) = self.scopes.get(name.as_bytes()) {
+                return s.clone();
+            }
+        }
+        let empty = self.c.empty.clone();
+        let mut sc = Scopes { levels: [empty.clone(), empty.clone(), empty.clone(), empty], classes: Default::default(), unknown_explicit: false, unknown_star: false };
+        // An import under another name hides the name it imports.
+        let aliases = fs.imports.iter().any(|i| i.aliased);
+        let hidden = |package: &str| {
+            aliases
+                && fs.imports.iter().any(|i| {
+                    i.aliased
+                        && if package.is_empty() {
+                            &*i.path == name
+                        } else {
+                            i.path.len() == package.len() + 1 + name.len() && i.path.starts_with(package) && i.path.ends_with(name) && i.path.as_bytes()[package.len()] == b'.'
+                        }
+                })
+        };
+        // 0: explicit imports of this name.
+        let mut l0: Vec<Arc<Sig>> = Vec::new();
+        for imp in fs.imports.iter().filter(|i| !i.star && &*i.name == name) {
+            let (pkg, last) = match imp.path.rfind('.') {
+                Some(i) => (&imp.path[..i], &imp.path[i + 1..]),
+                None => ("", &*imp.path),
+            };
+            let before = l0.len();
+            self.package_callables(fs, pkg, last, &mut l0);
+            let mut any = l0.len() > before;
+            if self.classifier_exists(&imp.path) {
+                sc.classes[0] = Some(imp.path.clone());
+                any = true;
+            } else if let Some(c) = self.class(pkg) {
+                // A member of an object or companion, a Java static, an enum entry.
+                let own = self.own_members(&c, last);
+                for s in own.iter() {
+                    l0.push(s.clone());
+                    any = true;
+                }
+            }
+            if !any {
+                sc.unknown_explicit = true;
+            }
+        }
+        if !l0.is_empty() {
+            sc.levels[0] = Rc::new(l0);
+        }
+        // 1: the file's own package.
+        if !hidden(&fs.package) {
+            let h = self.pkg_hit(&fs.package, name);
+            if h.proj.is_empty() {
+                sc.levels[1] = h.lib.clone();
+            } else {
+                let mut l1 = Vec::new();
+                self.hit_callables(fs, &h, &mut l1);
+                sc.levels[1] = Rc::new(l1);
+            }
+            sc.classes[1] = h.class.clone();
+        }
+        // 2: star imports.
+        let mut l2: Vec<Arc<Sig>> = Vec::new();
+        for imp in fs.imports.iter().filter(|i| i.star) {
+            if hidden(&imp.path) {
+                continue;
+            }
+            if self.w.has_package(&imp.path) {
+                let h = self.pkg_hit(&imp.path, name);
+                self.hit_callables(fs, &h, &mut l2);
+                if h.class.is_some() {
+                    sc.classes[2] = h.class.clone();
+                }
+            } else if let Some(c) = self.class(&imp.path) {
+                let own = self.own_members(&c, name);
+                l2.extend(own.iter().cloned());
+                let fq = format!("{}.{name}", imp.path);
+                if self.classifier_exists(&fq) {
+                    sc.classes[2] = Some(fq.into());
+                }
+            } else {
+                sc.unknown_star = true;
+            }
+        }
+        if !l2.is_empty() {
+            sc.levels[2] = Rc::new(l2);
+        }
+        // 3: default imports.
+        if self.w.has_cp {
+            match if aliases { None } else { self.default_hit(name) } {
+                Some(h) => {
+                    sc.levels[3] = h.sigs.clone();
+                    sc.classes[3] = h.class.clone();
+                }
+                None => {
+                    let mut l3: Vec<Arc<Sig>> = Vec::new();
+                    for d in DEFAULT_IMPORTS {
+                        if hidden(d) {
+                            continue;
+                        }
+                        let h = self.pkg_hit(d, name);
+                        self.hit_callables(fs, &h, &mut l3);
+                        if sc.classes[3].is_none() {
+                            sc.classes[3] = h.class.clone();
+                        }
+                    }
+                    if !l3.is_empty() {
+                        sc.levels[3] = Rc::new(l3);
+                    }
+                }
+            }
+        } else {
+            sc.unknown_star = true;
+        }
+        let sc = Rc::new(sc);
+        if cacheable {
+            self.scopes.insert(name.as_bytes().into(), sc.clone());
+        }
+        sc
+    }
+
+    /// The callables of a package's entry as seen from `fs`: another file's private
+    /// declarations are not.
+    fn hit_callables(&mut self, fs: &FileStub, h: &PkgHit, out: &mut Vec<Arc<Sig>>) {
+        for &id in &h.proj {
+            let d = self.w.decl(id);
+            if d.flags & flag::PRIVATE != 0 && self.w.files[id.0 as usize].file != fs.file {
+                continue;
+            }
+            out.push(self.proj_sig(id));
+        }
+        out.extend(h.lib.iter().cloned());
+    }
+
+    /// The project's and the libraries' top-level functions and properties `package.name`,
+    /// as seen from `fs` (another file's private declarations are not).
+    fn package_callables(&mut self, fs: &FileStub, package: &str, name: &str, out: &mut Vec<Arc<Sig>>) {
+        let h = self.pkg_hit(package, name);
+        self.hit_callables(fs, &h, out);
+    }
+
+    // --- the scopes around a place in the file --------------------------------------------
+
+    pub fn cursor(&self, at: u32) -> Cursor {
+        Cursor { origin: at, n: at, below: at, stage: 0, phase: 0, done: false }
+    }
+
+    fn decl_index(&mut self) -> &FxMap<u32, u32> {
+        if self.node_decl.is_none() {
+            let m = self.fs.decls.iter().enumerate().filter(|(_, d)| d.node != NONE).map(|(i, d)| (d.node, i as u32)).collect();
+            self.node_decl = Some(m);
+        }
+        self.node_decl.as_ref().unwrap()
+    }
+
+    /// The stub of a declaration node of this file (not for local declarations).
+    pub fn decl_of_node(&mut self, n: u32) -> Option<u32> {
+        self.decl_index().get(&n).copied()
+    }
+
+    /// The node a project declaration of this file was read from.
+    pub fn node_of_sig(&self, s: &Sig) -> Option<u32> {
+        let id = s.decl?;
+        let fsd = &self.w.files[id.0 as usize];
+        if fsd.file != self.fs.file {
+            return None;
+        }
+        Some(fsd.decls[id.1 as usize].node)
+    }
+
+    fn local_names(&self, container: u32, before: u32, name: &[u8], out: &mut Vec<Local>) {
+        let f = self.f;
+        for c in f.tree.children(container) {
+            if c >= before {
+                break;
+            }
+            match f.tree.k(c) {
+                K::Property if f.name(c).map(name_b) == Some(name_b(name)) => out.push(Local::Var(c)),
+                K::Fun if f.name(c).map(name_b) == Some(name_b(name)) => out.push(Local::Fun(c)),
+                K::Class | K::ObjectDeclaration if f.name(c).map(name_b) == Some(name_b(name)) => out.push(Local::Class(c)),
+                K::DestructuringDeclaration => {
+                    for e in f.tree.children(c) {
+                        if f.tree.k(e) == K::DestructuringEntry && f.name(e).map(name_b) == Some(name_b(name)) {
+                            out.push(Local::Var(e));
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+
+    fn param_named(&self, owner: u32, name: &[u8]) -> Option<u32> {
+        let f = self.f;
+        let list = f.tree.child(owner, K::ValueParameterList)?;
+        for p in f.tree.children(list) {
+            if f.tree.k(p) != K::ValueParameter {
+                continue;
+            }
+            if f.name(p).map(name_b) == Some(name_b(name)) {
+                return Some(p);
+            }
+            // A destructuring parameter: `{ (a, b) -> }`.
+            if let Some(d) = f.tree.child(p, K::DestructuringDeclaration) {
+                for e in f.tree.children(d) {
+                    if f.tree.k(e) == K::DestructuringEntry && f.name(e).map(name_b) == Some(name_b(name)) {
+                        return Some(e);
+                    }
+                }
+            }
+        }
+        None
+    }
+
+    /// The implicit receiver a class-like node of this file gives its body.
+    pub fn class_recv(&mut self, class: u32) -> Recv {
+        if let Some(r) = self.recvs.get(&class) {
+            return r.clone();
+        }
+        let r = match self.class_fq_of_node(class) {
+            Some(fq) if self.w.classifier(&fq).is_some() => Recv { ty: self.self_type(&fq), node: Some(class) },
+            _ => Recv { ty: Ty::Unknown, node: Some(class) },
+        };
+        self.recvs.insert(class, r.clone());
+        r
+    }
+
+    /// The next scope that may declare `name`, in the order the compiler looks: every local
+    /// scope from the innermost out (a local declaration wins over a member even of a class
+    /// declared inside its function), then the implicit receivers from the innermost out, then
+    /// the file. `None` after the file.
+    pub fn next_level(&mut self, cur: &mut Cursor, name: &[u8]) -> Option<Level> {
+        loop {
+            let l = self.walk(cur, name)?;
+            match (&l, cur.phase) {
+                (Level::Locals(_), 1) => {}
+                _ => return Some(l),
+            }
+        }
+    }
+
+    fn walk(&mut self, cur: &mut Cursor, name: &[u8]) -> Option<Level> {
+        let f = self.f;
+        if cur.done {
+            return None;
+        }
+        loop {
+            // Stages finish what the node at `cur.n` still has to offer before moving up.
+            if cur.stage != 0 {
+                let n = cur.n;
+                let stage = cur.stage;
+                cur.stage = 0;
+                if cur.phase == 0 {
+                    continue;
+                }
+                match (f.tree.k(n), stage) {
+                    (K::FunctionLiteral, 1) => {
+                        let lambda = f.tree.parent_of(n).unwrap_or(n);
+                        let sig = self.lambda_sig(lambda);
+                        if !sig.known {
+                            return Some(Level::Unknown(self.why(Why::Lambda)));
+                        }
+                        if let Some(r) = &sig.recv {
+                            return Some(Level::Recv(Recv { ty: r.clone(), node: None }));
+                        }
+                    }
+                    (K::Fun | K::Property, 1) => {
+                        let (recv, _) = stub::receiver_and_type(f, n);
+                        if let Some(r) = recv {
+                            // A parameter's default or the receiver type itself is outside `this`.
+                            let t = self.type_of_ref(r);
+                            return Some(Level::Recv(Recv { ty: t, node: None }));
+                        }
+                    }
+                    (K::Class | K::ObjectDeclaration | K::EnumEntry, 1) => {
+                        cur.stage = 2;
+                        let r = self.class_recv(n);
+                        return Some(Level::Recv(r));
+                    }
+                    (K::Class | K::ObjectDeclaration | K::EnumEntry, 2) => {
+                        // The companion object's members are in scope in the class.
+                        if let Some(body) = f.tree.child(n, K::ClassBody) {
+                            let comp = f.tree.children(body).find(|&c| f.tree.k(c) == K::ObjectDeclaration && crate::rules::psi::is_companion(f, c));
+                            if let Some(comp) = comp {
+                                let r = self.class_recv(comp);
+                                return Some(Level::Recv(r));
+                            }
+                        }
+                    }
+                    _ => {}
+                }
+                continue;
+            }
+            let Some(p) = f.tree.parent_of(cur.n) else {
+                if cur.phase == 0 {
+                    cur.phase = 1;
+                    cur.n = cur.origin;
+                    cur.below = cur.origin;
+                    continue;
+                }
+                cur.done = true;
+                return Some(Level::File);
+            };
+            let from = cur.n;
+            let below = cur.below;
+            cur.below = from;
+            cur.n = p;
+            match f.tree.k(p) {
+                K::Block => {
+                    let mut ls = Vec::new();
+                    self.local_names(p, from, name, &mut ls);
+                    if !ls.is_empty() {
+                        return Some(Level::Locals(ls));
+                    }
+                }
+                K::FunctionLiteral => {
+                    cur.stage = 1;
+                    let has_params = f.tree.child(p, K::ValueParameterList).is_some() || f.own_token(p, T::Arrow).is_some();
+                    if let Some(prm) = self.param_named(p, name) {
+                        return Some(Level::Locals(vec![Local::Var(prm)]));
+                    }
+                    if !has_params && name == b"it" && cur.phase == 0 {
+                        let lambda = f.tree.parent_of(p).unwrap_or(p);
+                        let sig = self.lambda_sig(lambda);
+                        if !sig.known {
+                            return Some(Level::Unknown(self.why(Why::Lambda)));
+                        }
+                        if sig.arity == 1 {
+                            return Some(Level::Locals(vec![Local::It(lambda)]));
+                        }
+                    }
+                }
+                K::Fun => {
+                    // From the receiver type or a parameter's type: neither parameters nor `this`.
+                    let in_signature = f.tree.k(from) == K::TypeReference || f.tree.k(from) == K::TypeParameterList || f.tree.k(from) == K::ModifierList;
+                    if !in_signature {
+                        cur.stage = 1;
+                        if let Some(prm) = self.param_named(p, name) {
+                            // A default value sees the parameters before it.
+                            if f.tree.k(from) != K::ValueParameterList || prm < below {
+                                return Some(Level::Locals(vec![Local::Var(prm)]));
+                            }
+                        }
+                    }
+                }
+                K::SecondaryConstructor | K::PrimaryConstructor => {
+                    if let Some(prm) = self.param_named(p, name) {
+                        if f.tree.k(from) != K::ValueParameterList || prm < below {
+                            return Some(Level::Locals(vec![Local::Var(prm)]));
+                        }
+                    }
+                }
+                K::PropertyAccessor => {
+                    if let Some(prm) = self.param_named(p, name) {
+                        return Some(Level::Locals(vec![Local::Var(prm)]));
+                    }
+                    if name == b"field" {
+                        return Some(Level::Locals(vec![Local::Field]));
+                    }
+                }
+                K::Property => {
+                    if f.tree.k(from) != K::TypeReference && f.tree.k(from) != K::ModifierList {
+                        cur.stage = 1;
+                    }
+                }
+                K::For => {
+                    if f.tree.k(from) == K::Body {
+                        for c in f.tree.children(p) {
+                            match f.tree.k(c) {
+                                K::ValueParameter if f.name(c).map(name_b) == Some(name_b(name)) => return Some(Level::Locals(vec![Local::Var(c)])),
+                                K::ValueParameter | K::DestructuringDeclaration => {
+                                    for e in f.tree.descendants(c) {
+                                        if f.tree.k(e) == K::DestructuringEntry && f.name(e).map(name_b) == Some(name_b(name)) {
+                                            return Some(Level::Locals(vec![Local::Var(e)]));
+                                        }
+                                    }
+                                }
+                                _ => {}
+                            }
+                        }
+                    }
+                }
+                K::When => {
+                    if let Some(subject) = f.tree.child(p, K::Property) {
+                        if subject != from && f.name(subject).map(name_b) == Some(name_b(name)) {
+                            return Some(Level::Locals(vec![Local::Var(subject)]));
+                        }
+                    }
+                }
+                K::Catch => {
+                    if let Some(prm) = self.param_named(p, name) {
+                        return Some(Level::Locals(vec![Local::Var(prm)]));
+                    }
+                }
+                K::Class | K::ObjectDeclaration | K::EnumEntry => {
+                    let primary = f.tree.child(p, K::PrimaryConstructor);
+                    match f.tree.k(from) {
+                        K::ClassBody => {
+                            cur.stage = 1;
+                            // An initializer (a property's value or delegate, an `init` block)
+                            // sees the primary constructor's parameters, before the members.
+                            let init = match f.tree.k(below) {
+                                K::ClassInitializer => true,
+                                K::Property => self.in_initializer_of(cur.origin, below),
+                                _ => false,
+                            };
+                            if init {
+                                if let Some(prm) = primary.and_then(|pc| self.param_named(pc, name)) {
+                                    return Some(Level::Locals(vec![Local::CtorParam(prm)]));
+                                }
+                            }
+                        }
+                        K::SuperTypeList => {
+                            // Supertype constructor arguments and delegates: the constructor's
+                            // parameters, no `this`; the companion still.
+                            cur.stage = 2;
+                            if let Some(prm) = primary.and_then(|pc| self.param_named(pc, name)) {
+                                return Some(Level::Locals(vec![Local::CtorParam(prm)]));
+                            }
+                        }
+                        K::PrimaryConstructor => cur.stage = 2,
+                        _ => {}
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+
+    /// Whether `n` is inside the value or delegate of the member property `prop` (not in one of
+    /// its accessors).
+    pub fn in_initializer_of(&self, n: u32, prop: u32) -> bool {
+        let f = self.f;
+        let mut c = n;
+        while let Some(p) = f.tree.parent_of(c) {
+            if p == prop {
+                return f.tree.k(c) != K::PropertyAccessor;
+            }
+            c = p;
+        }
+        false
+    }
+
+    // --- implicit receivers' members ------------------------------------------------------
+
+    /// The supertypes a class-like node of this file names, and whether all resolved.
+    pub fn node_supers(&mut self, class: u32) -> (Vec<Ty>, bool) {
+        let f = self.f;
+        let mut out = Vec::new();
+        let mut complete = true;
+        if f.tree.k(class) == K::EnumEntry {
+            // An entry with a body is an anonymous subclass of the enum.
+            if let Some(en) = f.tree.ancestor(class, &[K::Class]) {
+                match self.class_fq_of_node(en) {
+                    Some(fq) => out.push(self.self_type(&fq)),
+                    None => complete = false,
+                }
+            }
+            return (out, complete);
+        }
+        if let Some(list) = f.tree.child(class, K::SuperTypeList) {
+            for e in f.tree.children(list) {
+                if let Some(t) = f.tree.child(e, K::TypeReference) {
+                    let ty = self.type_of_ref(t);
+                    if matches!(ty, Ty::Class { .. }) {
+                        out.push(ty);
+                    } else {
+                        complete = false;
+                    }
+                }
+            }
+        }
+        (out, complete)
+    }
+
+    /// The declarations named `name` in the body of a class-like node of this file: properties
+    /// (the primary constructor's too), functions, nested classes and objects, enum entries.
+    pub fn node_members(&self, class: u32, name: &[u8]) -> Vec<u32> {
+        let f = self.f;
+        let mut out = Vec::new();
+        let want = name_b(name);
+        if let Some(pc) = f.tree.child(class, K::PrimaryConstructor) {
+            for p in crate::rules::psi::value_params(f, pc) {
+                if (f.own_token(p, T::Val).is_some() || f.own_token(p, T::Var).is_some()) && f.name(p).map(name_b) == Some(want) {
+                    out.push(p);
+                }
+            }
+        }
+        if let Some(body) = f.tree.child(class, K::ClassBody) {
+            for c in f.tree.children(body) {
+                if matches!(f.tree.k(c), K::Property | K::Fun | K::Class | K::ObjectDeclaration | K::EnumEntry) && f.name(c).map(name_b) == Some(want) {
+                    out.push(c);
+                }
+            }
+        }
+        out
+    }
+}
