@@ -14,15 +14,21 @@ Measured on this branch, release build, 12 cores:
 | Element X | 4,462 Kotlin, 2,538 XML, 281 Gradle | 501k | 0.38 to 0.51 s | 1.2 s | 262 MB |
 | Large app (from #27) | about 12k Kotlin | | about 2 s | | |
 
-What is missing (`dittomark rules --unported`, 295 entries after round 4; it was 377 when this
+What is missing (`dittomark rules --unported`, 281 entries on `main` after #65–#75; it was 377 when this
 plan was written):
 
-- **ktlint**: nothing in check mode. All 101 standard rules are implemented; fix mode (#23) is not.
+- **ktlint**: nothing in check mode. All 101 standard rules are implemented; fix mode (#23) steps
+  1–3 (37 standard fixers + `dittomark fix` CLI) are merged (#68, #71, #75), and step 4 (7 more,
+  44 total) is open in #77.
 - **detekt**: 44 rules that need type resolution (one of them, UnsafeCast, on by default), and
   the 9 compose-rules placeholders, which detekt runs only in full analysis mode. 58 type rules
-  are ported (counting the ten on `claude/plan-round-4-5pmj4r`: four on flow typing and six more, not merged).
-- **lint**: 232 issues: about 160 need resolved types, calls or annotations (the bridge to the
-  resolver exists since round 3, with CheckResult ported on it), about 10 need bytecode or other
+  are ported (counting the ten merged in #72).
+- **lint**: 218 issues: about 146 need resolved types, calls or annotations (the bridge to the
+  resolver exists since round 3, with CheckResult, UseCheckPermission, Range, WrongConstant,
+  RestrictedApi, VisibleForTests, SetTextI18n, UnspecifiedRegisterReceiverFlag, UnusedAttribute,
+  InlinedApi, NewApi, ResourceType, ResourceAsColor, WrongThread, OpenForTesting and ReturnThis
+  ported on it, `RequiresWindowSdk` + `SynchronizeOnValueBasedClass` open in #78, and
+  `tests/lint_types.rs` running in GitHub Actions CI since #74), about 10 need bytecode or other
   binary files (images and file headers are read since round 4), about 15 need data from outside the project (the Play SDK index, Maven), 14 need the
   merged manifest or variants, and 4 run only on Java sources.
 - **Java sources** are not parsed, and are out of scope for now (decided 2026-12-05): no rule of
@@ -94,17 +100,18 @@ the real tools before it is merged.
     walk) brought it to about 5 to 10% on Element X without a classpath; it is on
     `claude/plan-round-4-5pmj4r`, still slower than it should be, and to be fixed later (see
     "Flow typing's cost" under track T).
-- **Round 4, wave 2** (after flow typing is made fast enough and merged):
-  - speed: each call resolved once and the answer shared between rules; a cheaper question for
-    UnusedImport; the first pass's syntax tree kept for the second pass;
-  - detekt nullability rules on flow typing (UselessCallOnNotNull,
-    MapGetWithNotNullAssertionOperator, HasPlatformType, UnusedUnaryOperator,
-    UnreachableCatchBlock, IgnoredReturnValue): done on `claude/plan-round-4-5pmj4r`, on top of
-    flow typing (fidelity and cost under track T);
-  - lint on the bridge: Range, WrongConstant, RestrictedApi, VisibleForTests, then SetTextI18n and
-    UnspecifiedRegisterReceiverFlag;
-  - lint API levels: NewApi, InlinedApi, UnusedAttribute, WrongSdkInt, with lint's version checks;
-  - ktlint fix mode, first step (#23).
+- **Round 4, wave 2**:
+  - merged:
+    - flow typing + 10 detekt nullability/flow rules (#72);
+    - lint on the bridge: Range, WrongConstant, RestrictedApi, VisibleForTests (#65); SetTextI18n
+      and UnspecifiedRegisterReceiverFlag (#66); ResourceType and ResourceAsColor (#69);
+      WrongThread (#70); OpenForTesting and ReturnThis (#73);
+    - lint API levels on `ApiDb`: UnusedAttribute, InlinedApi and NewApi (#67; `WrongSdkInt`
+      waits on API 36's `android.jar`);
+    - ktlint fix mode, steps 1–3 (#68, #71, #75, #23): `dittomark fix` CLI + 37 standard autofixers;
+    - CI (#74): `tests/lint_types.rs` wired into GitHub Actions with cached SDK 35 + checksummed jars;
+  - open PRs: ktlint fix mode step 4 (#77, 44 total), lint `RequiresWindowSdk` + `SynchronizeOnValueBasedClass` (#78);
+  - next up: **Priorities 1–3 above** (`ConvertToWebp` tie-break, `IconMissingDensityFolder`/`VectorPath`/`TrustAllX509TrustManager`/`MissingTranslation`, and `UnclosedTrace`/`PictureInPictureIssue`/`AppBundleLocaleChanges`), then wave 2's speed work (shared call resolution, cheaper `UnusedImport`, keeping the first pass's syntax tree).
 - **Later:** the merged manifest and variants (#16), the rest of the lint type checks, a
   `Detector`-shaped API (#26), fix mode for detekt and lint. Not planned: Java sources (#15).
 
