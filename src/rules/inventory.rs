@@ -30,7 +30,6 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Detekt, "potential-bugs", "NullCheckOnMutableProperty", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "potential-bugs", "NullableToStringCall", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "potential-bugs", "PropertyUsedBeforeDeclaration", false, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "potential-bugs", "UnnamedParameterUse", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "potential-bugs", "UnnecessaryNotNullCheck", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "potential-bugs", "UnnecessaryNotNullOperator", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "potential-bugs", "UnnecessarySafeCall", true, "needs type resolution (detekt runs it only with a classpath)"),

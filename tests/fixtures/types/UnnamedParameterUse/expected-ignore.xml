@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="4" column="5" severity="error" message="Consider using named parameters in println as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case02.kt">
+	<error line="4" column="5" severity="error" message="Consider using named parameters in println as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="8" column="5" severity="error" message="Consider using named parameters in f as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case03.kt">
+	<error line="4" column="5" severity="error" message="Consider using named parameters in println as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="8" column="5" severity="error" message="Consider using named parameters in f as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case04.kt">
+	<error line="4" column="5" severity="error" message="Consider using named parameters in println as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="8" column="5" severity="error" message="Consider using named parameters in f as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case05.kt">
+	<error line="4" column="5" severity="error" message="Consider using named parameters in println as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="8" column="5" severity="error" message="Consider using named parameters in f as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case06.kt">
+	<error line="4" column="20" severity="error" message="Consider using named parameters in println as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="8" column="5" severity="error" message="Consider using named parameters in f as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case07.kt">
+	<error line="4" column="18" severity="error" message="Consider using named parameters in println as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case08.kt">
+	<error line="4" column="18" severity="error" message="Consider using named parameters in println as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case09.kt">
+	<error line="4" column="18" severity="error" message="Consider using named parameters in println as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="8" column="5" severity="error" message="Consider using named parameters in f as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case10.kt">
+	<error line="4" column="18" severity="error" message="Consider using named parameters in println as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="8" column="5" severity="error" message="Consider using named parameters in f as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case11.kt">
+	<error line="4" column="18" severity="error" message="Consider using named parameters in println as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="8" column="5" severity="error" message="Consider using named parameters in f as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case12.kt">
+	<error line="4" column="18" severity="error" message="Consider using named parameters in println as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="8" column="5" severity="error" message="Consider using named parameters in f as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case13.kt">
+	<error line="4" column="20" severity="error" message="Consider using named parameters in println as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="8" column="5" severity="error" message="Consider using named parameters in f as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case14.kt">
+	<error line="4" column="20" severity="error" message="Consider using named parameters in println as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="8" column="5" severity="error" message="Consider using named parameters in f as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case15.kt">
+	<error line="4" column="20" severity="error" message="Consider using named parameters in println as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="8" column="5" severity="error" message="Consider using named parameters in f as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case16.kt">
+	<error line="4" column="20" severity="error" message="Consider using named parameters in println as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="8" column="5" severity="error" message="Consider using named parameters in f as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case17.kt">
+	<error line="4" column="20" severity="error" message="Consider using named parameters in println as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="8" column="5" severity="error" message="Consider using named parameters in f as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case18.kt">
+	<error line="4" column="20" severity="error" message="Consider using named parameters in println as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="8" column="5" severity="error" message="Consider using named parameters in f as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case19.kt">
+	<error line="4" column="20" severity="error" message="Consider using named parameters in println as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="8" column="5" severity="error" message="Consider using named parameters in f as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case20.kt">
+	<error line="9" column="5" severity="error" message="Consider using named parameters in f as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case21.kt">
+	<error line="4" column="20" severity="error" message="Consider using named parameters in println as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="8" column="5" severity="error" message="Consider using named parameters in f as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case22.kt">
+	<error line="4" column="20" severity="error" message="Consider using named parameters in println as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="8" column="5" severity="error" message="Consider using named parameters in f as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case25.kt">
+	<error line="8" column="5" severity="error" message="Consider using named parameters in useLambda as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case26.kt">
+	<error line="8" column="5" severity="error" message="Consider using named parameters in useLambda as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case27.kt">
+	<error line="8" column="5" severity="error" message="Consider using named parameters in useLambda as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case30.kt">
+	<error line="6" column="5" severity="error" message="Consider using named parameters in A as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case31.kt">
+	<error line="10" column="5" severity="error" message="Consider using named parameters in A as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case33.kt">
+	<error line="8" column="5" severity="error" message="Consider using named parameters in a as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case34.kt">
+	<error line="8" column="5" severity="error" message="Consider using named parameters in a as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case35.kt">
+	<error line="8" column="5" severity="error" message="Consider using named parameters in a as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case36.kt">
+	<error line="8" column="5" severity="error" message="Consider using named parameters in a as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case37.kt">
+	<error line="8" column="5" severity="error" message="Consider using named parameters in a as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case38.kt">
+	<error line="8" column="5" severity="error" message="Consider using named parameters in a as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case39.kt">
+	<error line="8" column="5" severity="error" message="Consider using named parameters in a as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case40.kt">
+	<error line="8" column="5" severity="error" message="Consider using named parameters in a as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Case41.kt">
+	<error line="3" column="43" severity="error" message="Consider using named parameters in listOf as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Own01Shapes.kt">
+	<error line="32" column="5" severity="error" message="Consider using named parameters in longInt as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="33" column="5" severity="error" message="Consider using named parameters in longLong as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="34" column="5" severity="error" message="Consider using named parameters in longLong as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="35" column="5" severity="error" message="Consider using named parameters in shortInt as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="36" column="5" severity="error" message="Consider using named parameters in anyAny as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="37" column="5" severity="error" message="Consider using named parameters in anyAny as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="38" column="5" severity="error" message="Consider using named parameters in anyAny as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="39" column="5" severity="error" message="Consider using named parameters in numInt as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="40" column="5" severity="error" message="Consider using named parameters in numInt as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="41" column="5" severity="error" message="Consider using named parameters in seqStr as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="42" column="5" severity="error" message="Consider using named parameters in seqStr as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="43" column="5" severity="error" message="Consider using named parameters in strNull as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="44" column="5" severity="error" message="Consider using named parameters in strNull as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="45" column="5" severity="error" message="Consider using named parameters in strNull as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="46" column="5" severity="error" message="Consider using named parameters in gen as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="47" column="5" severity="error" message="Consider using named parameters in gen as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="48" column="5" severity="error" message="Consider using named parameters in gen as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="49" column="5" severity="error" message="Consider using named parameters in genList as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="49" column="13" severity="error" message="Consider using named parameters in listOf as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="49" column="24" severity="error" message="Consider using named parameters in listOf as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="50" column="5" severity="error" message="Consider using named parameters in genList as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="51" column="5" severity="error" message="Consider using named parameters in listsOf as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="52" column="5" severity="error" message="Consider using named parameters in intDouble as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="53" column="5" severity="error" message="Consider using named parameters in three as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="54" column="5" severity="error" message="Consider using named parameters in three as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="55" column="5" severity="error" message="Consider using named parameters in three as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="56" column="5" severity="error" message="Consider using named parameters in lambdas as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="57" column="5" severity="error" message="Consider using named parameters in withDefault as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="58" column="5" severity="error" message="Consider using named parameters in withDefault as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="59" column="5" severity="error" message="Consider using named parameters in withDefault as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="60" column="5" severity="error" message="Consider using named parameters in withDefault as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="61" column="5" severity="error" message="Consider using named parameters in withDefault as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="62" column="5" severity="error" message="Consider using named parameters in op as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="63" column="7" severity="error" message="Consider using named parameters in op as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="66" column="5" severity="error" message="Consider using named parameters in Ctor as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="67" column="5" severity="error" message="Consider using named parameters in Ctor as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="68" column="7" severity="error" message="Consider using named parameters in ext as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="69" column="7" severity="error" message="Consider using named parameters in ext as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="70" column="5" severity="error" message="Consider using named parameters in overloaded as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="71" column="5" severity="error" message="Consider using named parameters in overloaded as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="72" column="5" severity="error" message="Consider using named parameters in maxOf as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="73" column="5" severity="error" message="Consider using named parameters in minOf as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="74" column="7" severity="error" message="Consider using named parameters in subList as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="75" column="7" severity="error" message="Consider using named parameters in substring as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="76" column="7" severity="error" message="Consider using named parameters in replace as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="77" column="7" severity="error" message="Consider using named parameters in replace as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="78" column="7" severity="error" message="Consider using named parameters in getOrDefault as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="81" column="12" severity="error" message="Consider using named parameters in format as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="82" column="5" severity="error" message="Consider using named parameters in Pair as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="83" column="5" severity="error" message="Consider using named parameters in Pair as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="84" column="5" severity="error" message="Consider using named parameters in Pair as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="85" column="5" severity="error" message="Consider using named parameters in Triple as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="86" column="5" severity="error" message="Consider using named parameters in mapOf as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="87" column="5" severity="error" message="Consider using named parameters in listOf as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="88" column="5" severity="error" message="Consider using named parameters in arrayOf as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="89" column="5" severity="error" message="Consider using named parameters in check as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="90" column="5" severity="error" message="Consider using named parameters in require as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="92" column="7" severity="error" message="Consider using named parameters in padStart as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="93" column="7" severity="error" message="Consider using named parameters in removeRange as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="94" column="13" severity="error" message="Consider using named parameters in coerceIn as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="95" column="7" severity="error" message="Consider using named parameters in coerceIn as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="96" column="7" severity="error" message="Consider using named parameters in coerceAtLeast as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="97" column="7" severity="error" message="Consider using named parameters in take as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="97" column="15" severity="error" message="Consider using named parameters in drop as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="98" column="7" severity="error" message="Consider using named parameters in joinToString as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="99" column="7" severity="error" message="Consider using named parameters in split as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="100" column="7" severity="error" message="Consider using named parameters in startsWith as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="101" column="7" severity="error" message="Consider using named parameters in regionMatches as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="102" column="16" severity="error" message="Consider using named parameters in three as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="103" column="5" severity="error" message="Consider using named parameters in three as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="104" column="5" severity="error" message="Consider using named parameters in longLong as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="105" column="5" severity="error" message="Consider using named parameters in longLong as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+<file name="Own02Unresolved.kt">
+	<error line="8" column="5" severity="error" message="Consider using named parameters in intInt as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="9" column="5" severity="error" message="Consider using named parameters in intInt as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="10" column="5" severity="error" message="Consider using named parameters in strInt as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="11" column="5" severity="error" message="Consider using named parameters in anyAny as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="12" column="5" severity="error" message="Consider using named parameters in anyAny as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+	<error line="13" column="5" severity="error" message="Consider using named parameters in anyAny as they make usage of the function more safe." source="detekt.UnnamedParameterUse" />
+</file>
+</checkstyle>

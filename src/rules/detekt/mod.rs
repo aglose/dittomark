@@ -6,6 +6,7 @@
 
 use crate::rules::{KtRule, Registry, RuleMeta};
 
+pub mod call_args;
 pub mod compose_common;
 
 macro_rules! rules {
@@ -209,6 +210,7 @@ rules! {
     undocumented_public_class,
     undocumented_public_function,
     undocumented_public_property,
+    unnamed_parameter_use,
     unnecessary_backticks,
     unnecessary_filter,
     unnecessary_inheritance,
