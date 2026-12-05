@@ -268,22 +268,24 @@ unknown, which is safe and loses recall); an oracle for a multiplatform project 
 per target. Not built yet from the T0 scope: the model command (the classpath came from a
 Gradle init script kept outside the repository) and module visibility in the symbol table.
 
-**Ports so far (2026-12-04): nine of the 102.** NoNameShadowing, UnusedPrivateProperty,
-ImplicitDefaultLocale, then, in #17's order, UnusedParameter, VarCouldBeVal,
-DoubleMutabilityForCollection, InjectDispatcher, ForbiddenVoid and ArrayPrimitive. How a port
-is done, and what the oracle gets wrong, is in `docs/PORTING-TYPES.md`; the scripts are in
-`tools/types/`.
+**Ports so far (2026-12-04): sixteen of the 102.** NoNameShadowing, UnusedPrivateProperty,
+ImplicitDefaultLocale, UnusedParameter, VarCouldBeVal, DoubleMutabilityForCollection,
+InjectDispatcher, ArrayPrimitive, ForbiddenVoid; then UnusedPrivateFunction, UnusedVariable,
+UnusedImport, LongParameterList, UseOrEmpty, BooleanPropertyNaming and
+NonBooleanPropertyPrefixedWithIs. How a port is done, and what the oracle gets wrong, is in
+`docs/PORTING-TYPES.md`; the scripts are in `tools/types/`.
 
-| | detekt's test cases and our own | Element X | HomeSafe |
+| The sixteen rules, of the real detekt's findings | Fixtures | Element X | HomeSafe |
 |---|---|---|---|
-| The nine rules, of the real detekt's findings | 602 of 694 | 20 of 20 | 168 of 180 outside the files of one target |
+| Decided | 1,059 of 1,151 | 1,465 of 1,549 | 2,348 of 2,437 outside the files of one target |
 | Over-reports | 0 | 0 | 0 |
 
-With nine rules on and the libraries kept, the type rules' share of a run is 28 ms on HomeSafe
-and 38 ms on Element X. What is left to the real tool needs a type inferred from a call's
-arguments (`with(x) { … }`, `arrayOf(1, 2)`) or a lambda's result, or a declaration the
-resolver does not look for yet; ForbiddenVoid's 55 are mostly positions where the port cannot
-tell that detekt sees the type reference. HomeSafe's other 54 are in `*.ios.kt` and
+The resolver now infers a generic call's type arguments from its arguments, lambda results and
+an expected type it can read, gives scope functions' lambdas their receivers, and types `if`,
+`when`, `try`, elvis and indexing expressions; resolving every call and lambda costs 0 to 10%
+more than before it did. What is left to the real tool needs smart casts, the most specific of
+several fitting overloads, callable references, delegated properties, or a declaration the
+resolver does not look for yet. HomeSafe's other findings are in `*.ios.kt` and
 `*.desktop.kt`, where an oracle run over all targets at once cannot resolve the classes each
 target declares.
 
