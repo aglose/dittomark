@@ -17,7 +17,8 @@ dittomark: detekt's and Android lint's rules as one fast check.
 
 Usage:
   dittomark check [ROOT] [options]      Check the project; exit 1 if there are findings the baseline doesn't hold
-  dittomark baseline [ROOT] [options]   Write the baseline from the current findings
+  dittomark baseline [ROOT] [options]   Write the baseline from the current findings, or with
+                                     --import GLOB, from the baselines of detekt, lint and ktlint
   dittomark rules [--unported]          List every rule, and whether it is implemented (or only those
                                      that are not, with the reason)
   dittomark parity [ROOT] [options]     Compare with detekt's / lint's own reports
@@ -39,6 +40,11 @@ Options:
   --baseline FILE        The baseline file (default: from dittomark.toml)
   --no-baseline          Report every finding
   --strict               Also fail if the baseline holds findings that are gone
+  --import GLOB          baseline: take the entries of existing detekt-baseline.xml, lint-baseline.xml
+                         and ktlint-baseline.xml files (told apart by content; GLOB is a path or a glob
+                         over the root, `**/*baseline.xml`, may repeat) into the baseline, each matched
+                         as its tool matches; the entries of rules that do not run are kept, and those
+                         that match nothing listed. --output FILE writes that report to a file
   --only RULE[,RULE]     Run only these rules
   --only-set SET         Run only the rules of one rule set (e.g. Compose, style)
   --min-sdk N            minSdkVersion, for the lint checks that need it (default: the manifest's)
@@ -77,6 +83,7 @@ struct Args {
     baseline: Option<PathBuf>,
     no_baseline: bool,
     strict: bool,
+    import: Vec<String>,
     only: Vec<String>,
     only_sets: Vec<String>,
     min_sdk: Option<u32>,
@@ -118,6 +125,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         baseline: None,
         no_baseline: false,
         strict: false,
+        import: Vec::new(),
         only: Vec::new(),
         only_sets: Vec::new(),
         min_sdk: None,
@@ -163,6 +171,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--baseline" => a.baseline = Some(PathBuf::from(value()?)),
             "--no-baseline" => a.no_baseline = true,
             "--strict" => a.strict = true,
+            "--import" => a.import.extend(split_globs(&value()?)),
             "--only" => a.only = value()?.split(',').map(|s| s.trim().to_string()).collect(),
             "--only-set" => a.only_sets.extend(value()?.split(',').map(|s| s.trim().to_string())),
             "--min-sdk" => a.min_sdk = Some(value()?.parse().map_err(|_| "--min-sdk needs a number".to_string())?),
@@ -392,6 +401,9 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     let t0 = Instant::now();
     let mut cfg = build_config(a)?;
     cfg.last_run = std::env::var_os("DITTOMARK_SEM_REPEAT").is_none();
+    if write_baseline && crate::baseline_import::has_ktlint_baseline(&a.import, &cfg.root) {
+        cfg.ktlint_enabled = true;
+    }
     let baseline_path = cfg.baseline.clone();
     let mut engine = Engine::new(cfg);
     if !engine.config_errors.is_empty() {
@@ -425,16 +437,27 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
             }
         }
     }
+    let active = |o: Origin, id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.origin == o && m.id == id && st.active);
     if write_baseline {
         let path = baseline_path.ok_or("no baseline file: pass --baseline FILE or set `baseline` in dittomark.toml")?;
-        let n = Baseline::write(&run, &path).map_err(|e| format!("{}: {e}", path.display()))?;
+        if !a.import.is_empty() {
+            let report = crate::baseline_import::import(&run, &root, &a.import, &path, &active)?;
+            emit(a, &report.text)?;
+            return Ok(0);
+        }
+        let keep = Baseline::carried(&path, &active);
+        let n = Baseline::write_keeping(&run, &path, &keep).map_err(|e| format!("{}: {e}", path.display()))?;
         if !a.quiet {
             eprintln!("dittomark: wrote {} findings to {}", n, path.display());
         }
         return Ok(0);
     }
     let (fresh, stale): (Vec<usize>, usize) = match &baseline_path {
-        Some(p) if p.exists() => Baseline::load(p)?.diff(&run),
+        Some(p) if p.exists() => {
+            let b = Baseline::load(p)?;
+            let (fresh, stale) = b.diff(&run);
+            b.diff_pending(&run, &root, &active, fresh, stale)
+        }
         _ => ((0..run.findings.len()).collect(), 0),
     };
     let format = if a.format == Format::Text && a.output.is_none() && std::env::var_os("GITHUB_ACTIONS").is_some() {

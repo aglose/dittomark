@@ -393,6 +393,9 @@ impl KtRule for Rule {
         if let Some(at) = at {
             // `Entity.from(defaultSection)`: the section is inside the declaration.
             out.at(n, at, "The first sentence of this KDoc does not end with the correct punctuation.");
+            if let Some((s, e)) = crate::signature::kdoc_default_section(f.src, c.start, c.end) {
+                out.sig_span(s, e);
+            }
         }
     }
 }

@@ -141,6 +141,9 @@ impl KtRule for Rule {
                 // One finding per `when`, at its keyword.
                 if braces && no_braces {
                     out.node(f, n, "Inconsistent braces, make sure all branches either have or don't have braces.");
+                    // `Entity.from(whenKeyword)`.
+                    let k = f.first_tok(n);
+                    out.sig_span(k.start, k.end);
                 }
             }
         }

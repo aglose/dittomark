@@ -64,6 +64,11 @@ pub struct Finding {
     pub anchor: u32,
     /// The finding's own severity, when it is not its rule's (lint's `Incident.overrideSeverity`).
     pub severity: Option<Severity>,
+    /// The syntax node of the file it is about (what detekt takes the entity's signature from),
+    /// `u32::MAX` for none: a lint finding, a finding about a file as a whole, an imported one.
+    pub node: u32,
+    /// Bytes of the file whose text is the signature of the entity, if a leaf (`Raw::sig`).
+    pub sig: (u32, u32),
 }
 
 #[derive(Default, Clone, Copy)]
@@ -1167,7 +1172,7 @@ impl<'e> Worker<'e> {
                 l => (l, raw.col),
             };
             let anchor = if line == 0 { 0 } else { anchor_hash(src, &self.kt.lexed.line_starts, line) };
-            self.findings.push(Finding { rule: raw.rule, file: id, line, col, msg: raw.msg, anchor, severity: raw.severity });
+            self.findings.push(Finding { rule: raw.rule, file: id, line, col, msg: raw.msg, anchor, severity: raw.severity, node: raw.node, sig: raw.sig });
         }
     }
 
@@ -1393,7 +1398,7 @@ impl<'e> Worker<'e> {
                             l => (l, raw.col),
                         };
                         let anchor = if line == 0 { 0 } else { anchor_hash(&self.buf, &self.kt.lexed.line_starts, line) };
-                        self.findings.push(Finding { rule: raw.rule, file: id, line, col, msg: raw.msg, anchor, severity: raw.severity });
+                        self.findings.push(Finding { rule: raw.rule, file: id, line, col, msg: raw.msg, anchor, severity: raw.severity, node: raw.node, sig: raw.sig });
                     }
                     if any_ktlint {
                         // ktlint collects a file's errors in a set: the same error twice is one.
@@ -1522,7 +1527,7 @@ impl<'e> Worker<'e> {
                         FILE_LEVEL => 0,
                         l => anchor_hash(&self.buf, &self.xml.line_starts, l.min(self.xml.line_starts.len() as u32)),
                     };
-                    self.findings.push(Finding { rule: raw.rule, file: id, line, col, msg: raw.msg, anchor, severity: raw.severity });
+                    self.findings.push(Finding { rule: raw.rule, file: id, line, col, msg: raw.msg, anchor, severity: raw.severity, node: raw.node, sig: raw.sig });
                 }
                 for i in first_fact..self.sink.facts.facts.len() {
                     let (off, node) = {

@@ -119,6 +119,26 @@ them); the fixture test allows misses there and nothing else.
 - An imported report's absolute path outside the root loses its leading `/` and is reported under
   that path, though the import means to skip it.
 
+## Importing baselines (`baseline --import`)
+
+- **detekt signatures** come from the node a rule reports about (`Finding::node`), or the leaf or
+  other node it names with `Sink::sig_span` / `sig_node` (`tok()` names its token). A rule that
+  reports about one element and takes the entity from another needs one of those calls, else its
+  entries match nothing and are listed as such. On a project of 4,457 files and 23,911 entries
+  all but one match; the one is a `MaxLineLength` entry whose element is an expression with the
+  comment after it. Findings imported from a detekt report have no node: their entries stay
+  unmatched.
+- **detekt** looks a finding up by file *name* in the module's baseline, so does dittomark; a
+  module is the nearest directory with a `build.gradle[.kts]` from the baseline's, else the
+  baseline's own.
+- **lint** is matched on id, exact message and path only. lint's tolerance for messages that
+  changed between versions (`sameMessage`) and an issue's second and later locations are not
+  modelled.
+- **ktlint** paths are read relative to the module, then to the root; an absolute path is
+  reduced against the root.
+- Entries for rules found only in a deep-tier report (`[import]`) are kept pending, not matched
+  to the imported findings.
+
 ## Code to consolidate
 
 Not wrong, but copied: three private Compose helper modules; `uast_visits` vs `uast_times`

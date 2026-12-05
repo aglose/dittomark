@@ -6,6 +6,7 @@
 //! `report` decide what is new and say so.
 
 pub mod baseline;
+pub mod baseline_import;
 pub mod catalog;
 pub mod classpath;
 pub mod cli;
@@ -26,5 +27,6 @@ pub mod regex;
 pub mod report;
 pub mod rules;
 pub mod sem;
+pub mod signature;
 pub mod xml;
 pub mod yaml;

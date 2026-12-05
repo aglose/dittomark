@@ -1,0 +1,42 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ClassNaming:Shop.kt:bad_name</ID>
+    <ID>ClassOrdering:Shop.kt:Shop$Companion</ID>
+    <ID>EmptyCatchBlock:Shop.kt:Shop${ }</ID>
+    <ID>EmptyCatchBlock:Shop.kt:Shop.Nested${ }</ID>
+    <ID>EmptyCatchBlock:Util.kt:{ }</ID>
+    <ID>ExpressionBodySyntax:Shop.kt:return x * 1234 + 1234</ID>
+    <ID>FunctionNaming:Shop.kt:Shop.Companion$fun Other_Name</ID>
+    <ID>FunctionNaming:Shop.kt:fun String.Bad_Name: Int</ID>
+    <ID>MagicNumber:Shop.kt:1234</ID>
+    <ID>MagicNumber:Shop.kt:Shop$42</ID>
+    <ID>MagicNumber:Shop.kt:Shop$7</ID>
+    <ID>MagicNumber:Util.kt:1000</ID>
+    <ID>MayBeConstant:Shop.kt:Shop.Companion$val magic = 1337</ID>
+    <ID>OneTopLevelClassOrObjectPerFile:Shop.kt:Kind</ID>
+    <ID>SwallowedException:Shop.kt:Shop$e: Exception</ID>
+    <ID>SwallowedException:Shop.kt:Shop.Nested$e: Exception</ID>
+    <ID>SwallowedException:Util.kt:e: Exception</ID>
+    <ID>TooGenericExceptionCaught:Shop.kt:Shop$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:Shop.kt:Shop.Nested$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:Util.kt:e: Exception</ID>
+    <ID>UndocumentedPublicClass:Greeter.kt:Greeter</ID>
+    <ID>UndocumentedPublicClass:Shop.kt:Kind</ID>
+    <ID>UndocumentedPublicClass:Shop.kt:Shop</ID>
+    <ID>UndocumentedPublicClass:Shop.kt:Shop$Companion</ID>
+    <ID>UndocumentedPublicClass:Shop.kt:Shop$Nested</ID>
+    <ID>UndocumentedPublicClass:Shop.kt:bad_name</ID>
+    <ID>UndocumentedPublicFunction:Greeter.kt:Greeter$fun greet : String</ID>
+    <ID>UndocumentedPublicFunction:Shop.kt:Shop$fun total: Int</ID>
+    <ID>UndocumentedPublicFunction:Shop.kt:Shop.Companion$fun Other_Name</ID>
+    <ID>UndocumentedPublicFunction:Shop.kt:Shop.Nested$fun again</ID>
+    <ID>UndocumentedPublicFunction:Shop.kt:fun String.Bad_Name: Int</ID>
+    <ID>UndocumentedPublicFunction:Util.kt:fun util: Int</ID>
+    <ID>UndocumentedPublicProperty:Shop.kt:Kind$LARGE : Kind</ID>
+    <ID>UndocumentedPublicProperty:Shop.kt:Kind$SMALL : Kind</ID>
+    <ID>UndocumentedPublicProperty:Shop.kt:Kind$val label: String</ID>
+    <ID>UndocumentedPublicProperty:Shop.kt:Shop.Companion$val magic = 1337</ID>
+  </CurrentIssues>
+</SmellBaseline>
