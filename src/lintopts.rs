@@ -420,28 +420,50 @@ fn set(f: &KtFile, name: &str, value: u32, assign: bool, dir: &str, s: &mut Scri
 
 const SKIP_DIRS: &[&str] = &["build", "node_modules", "Pods", "DerivedData"];
 
-fn walk_modules(root: &Path, rel: &mut String, out: &mut Vec<String>) {
-    let Ok(rd) = std::fs::read_dir(root.join(&*rel)) else { return };
-    let mut subs = Vec::new();
-    for e in rd.flatten() {
-        let Some(name) = e.file_name().to_str().map(str::to_string) else { continue };
-        let Ok(ft) = e.file_type() else { continue };
-        if ft.is_dir() {
-            if !(name.starts_with('.') || SKIP_DIRS.contains(&name.as_str())) {
-                subs.push(name);
+fn walk_modules(root: &Path, out: &mut Vec<String>) {
+    // One directory: its subdirectories worth walking, and whether it has a build script.
+    let list = |rel: &String| -> (Vec<String>, bool) {
+        let mut subs = Vec::new();
+        let mut script = false;
+        let Ok(rd) = std::fs::read_dir(root.join(rel)) else { return (subs, false) };
+        for e in rd.flatten() {
+            let Some(name) = e.file_name().to_str().map(str::to_string) else { continue };
+            let Ok(ft) = e.file_type() else { continue };
+            if ft.is_dir() {
+                // A source tree holds no build script, and it is most of the directories: not
+                // walking into `src` keeps this scan to the build's own layout.
+                if !(name.starts_with('.') || name == "src" || SKIP_DIRS.contains(&name.as_str())) {
+                    subs.push(if rel.is_empty() { name } else { format!("{rel}/{name}") });
+                }
+            } else if name == "build.gradle.kts" || name == "build.gradle" {
+                script = true;
             }
-        } else if name == "build.gradle.kts" || name == "build.gradle" {
-            out.push(rel.clone());
         }
-    }
-    for name in subs {
-        let len = rel.len();
-        if !rel.is_empty() {
-            rel.push('/');
+        (subs, script)
+    };
+    // Level by level, each level's directories listed on several threads: a large build has
+    // hundreds of them, and listing one is a system call or two.
+    let threads = std::thread::available_parallelism().map_or(1, |n| n.get());
+    let mut level = vec![String::new()];
+    while !level.is_empty() {
+        let n = threads.min(level.len() / 8 + 1);
+        let listed: Vec<(Vec<String>, bool)> = if n <= 1 {
+            level.iter().map(list).collect()
+        } else {
+            let chunk = level.len().div_ceil(n);
+            std::thread::scope(|scope| {
+                let handles: Vec<_> = level.chunks(chunk).map(|part| scope.spawn(move || part.iter().map(list).collect::<Vec<_>>())).collect();
+                handles.into_iter().flat_map(|h| h.join().expect("directory walk panicked")).collect()
+            })
+        };
+        let mut next = Vec::new();
+        for (dir, (subs, script)) in level.iter().zip(listed) {
+            if script {
+                out.push(dir.clone());
+            }
+            next.extend(subs);
         }
-        rel.push_str(&name);
-        walk_modules(root, rel, out);
-        rel.truncate(len);
+        level = next;
     }
 }
 
@@ -464,7 +486,7 @@ pub fn scan(cfg: &mut Config) {
         return;
     }
     let mut modules = Vec::new();
-    walk_modules(&root, &mut String::new(), &mut modules);
+    walk_modules(&root, &mut modules);
     modules.sort();
     modules.dedup();
     let mut found = Found { modules: modules.clone(), ..Found::default() };
@@ -493,20 +515,24 @@ pub fn scan(cfg: &mut Config) {
     };
     let mut groovy = false;
     let mut parsed: HashSet<String> = HashSet::new();
-    for dir in &modules {
-        let kts = root.join(dir).join("build.gradle.kts");
-        let Ok(src) = std::fs::read(&kts) else {
-            if let Ok(g) = std::fs::read_to_string(root.join(dir).join("build.gradle")) {
-                groovy |= g.contains("lintOptions") || g.contains("lint {");
+    // Each module's script read and, where it may set lint's options, parsed: on several threads,
+    // since a large build has hundreds. The results are taken in module order below.
+    let scripts = read_scripts(&root, &modules);
+    for (dir, read) in modules.iter().zip(scripts) {
+        let script = match read {
+            ModuleScript::None => continue,
+            ModuleScript::Groovy(has_lint) => {
+                groovy |= has_lint;
+                continue;
             }
-            continue;
+            ModuleScript::Kts(script, lintish) => {
+                if lintish {
+                    parsed.insert(dir.clone());
+                }
+                script
+            }
         };
-        let lintish = src.windows(4).any(|w| w.eq_ignore_ascii_case(b"lint"));
         let file = if dir.is_empty() { "build.gradle.kts".to_string() } else { format!("{dir}/build.gradle.kts") };
-        if lintish {
-            parsed.insert(dir.clone());
-        }
-        let script = if lintish { read_script(&src, dir, &file) } else { Script { opts: LintOptions::default(), deps: Vec::new(), warnings: Vec::new() } };
         warnings.extend(script.warnings.iter().map(|w| format!("{file}: {w}")));
         // The module's lint.xml, then its `lintConfig`, then those of the directories above.
         let mut xml: Vec<XmlConfig> = Vec::new();
@@ -574,6 +600,41 @@ pub fn scan(cfg: &mut Config) {
     }
     cfg.warnings.extend(warnings);
     cfg.lint_found = found;
+}
+
+/// What a module's build script says, as far as the scan reads it.
+enum ModuleScript {
+    /// No build script that could be read.
+    None,
+    /// A Groovy script; whether it has a lint block, which is not read.
+    Groovy(bool),
+    /// A Kotlin script, parsed if it mentions lint at all (the flag).
+    Kts(Script, bool),
+}
+
+/// The build scripts of `modules`, in their order, read on several threads.
+fn read_scripts(root: &Path, modules: &[String]) -> Vec<ModuleScript> {
+    let read = |dir: &String| -> ModuleScript {
+        let Ok(src) = std::fs::read(root.join(dir).join("build.gradle.kts")) else {
+            return match std::fs::read_to_string(root.join(dir).join("build.gradle")) {
+                Ok(g) => ModuleScript::Groovy(g.contains("lintOptions") || g.contains("lint {")),
+                Err(_) => ModuleScript::None,
+            };
+        };
+        let lintish = src.windows(4).any(|w| w.eq_ignore_ascii_case(b"lint"));
+        let file = if dir.is_empty() { "build.gradle.kts".to_string() } else { format!("{dir}/build.gradle.kts") };
+        let script = if lintish { read_script(&src, dir, &file) } else { Script { opts: LintOptions::default(), deps: Vec::new(), warnings: Vec::new() } };
+        ModuleScript::Kts(script, lintish)
+    };
+    let threads = std::thread::available_parallelism().map_or(1, |n| n.get()).min(modules.len() / 16 + 1);
+    if threads <= 1 {
+        return modules.iter().map(read).collect();
+    }
+    let chunk = modules.len().div_ceil(threads);
+    std::thread::scope(|scope| {
+        let handles: Vec<_> = modules.chunks(chunk).map(|part| scope.spawn(move || part.iter().map(read).collect::<Vec<_>>())).collect();
+        handles.into_iter().flat_map(|h| h.join().expect("build script reader panicked")).collect()
+    })
 }
 
 /// The module directory a Gradle project path (`:core:ui`) is: `core/ui`, or the one module
