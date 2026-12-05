@@ -1,0 +1,4 @@
+# The options of ../disable-and-enable, stated here instead of in the build script.
+[lint]
+disable = ["HardcodedText", "UnusedResources"]
+enable = ["LogConditional"]

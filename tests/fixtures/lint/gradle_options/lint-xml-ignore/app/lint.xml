@@ -1,0 +1,4 @@
+<lint>
+    <issue id="HardcodedText" severity="ignore"/>
+    <issue id="UnusedResources" severity="ignore"/>
+</lint>

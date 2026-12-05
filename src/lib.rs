@@ -17,6 +17,7 @@ pub mod glob;
 pub mod import;
 pub mod java;
 pub mod kotlin;
+pub mod lintopts;
 pub mod model;
 pub mod oracle;
 pub mod plugin;

@@ -1,0 +1,4 @@
+# The options of ../check-all-warnings, stated here instead of in the build script.
+[lint]
+check-all-warnings = true
+disable = ["HardcodedText"]

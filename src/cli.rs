@@ -7,7 +7,7 @@ use crate::engine::{Engine, Run};
 use crate::kotlin::{KtFile, KtWorkspace, K};
 use crate::oracle;
 use crate::report::{self, Format};
-use crate::rules::{Origin, Severity};
+use crate::rules::Origin;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
@@ -443,7 +443,8 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
         a.format
     };
     emit(a, &report::render(&run, Some(&fresh), format))?;
-    let errors = fresh.iter().filter(|&&i| run.severity(&run.findings[i]) == Severity::Error).count();
+    // An error fails the run, except one lint was told not to abort on (`abortOnError = false`).
+    let errors = crate::lintopts::failing(&run, &engine.cfg, &fresh);
     if !a.quiet {
         let held = run.findings.len() - fresh.len();
         eprintln!(

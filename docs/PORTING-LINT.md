@@ -323,6 +323,12 @@ A case whose lint run needed options keeps them in its own `dittomark.toml` besi
 (`[lint] check-test-sources = true`, `config = "lint.xml"`, `min-sdk`, `target-sdk`); the fixture
 test reads it. One `expected.xml` per case: a second configuration is a second case.
 
+Options that only a Gradle build has (`lint { warningsAsErrors … }`, severity lists, `abortOnError`,
+`baseline`) have their cases in `tests/fixtures/lint/gradle_options/`, run by `tests/lint_options.rs`:
+a small AGP project (`app/build.gradle.kts` holds the `lint { }` block; or a `dittomark.toml` states
+the same options), `expected.xml` from a real `./gradlew :app:lintDebug` (its absolute paths made
+relative) and `expected-exit`, that run's exit status, which dittomark's gate must reproduce.
+
 `--check` runs only those issues (and turns on ones that are off by default). The table lists, per
 issue, findings both made, those only lint made (`missed`), those only dittomark made (`extra`), and
 how many of the matches agree on column (`col ok`) and message (`msg ok`). A rule is `exact` only
