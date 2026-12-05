@@ -43,6 +43,7 @@ macro_rules! ported {
 ported! {
     annotation,
     annotation_spacing,
+    argument_list_wrapping,
     backing_property_naming,
     blank_line_before_declaration,
     blank_line_between_when_conditions,

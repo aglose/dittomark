@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="3" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="3" column="13" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="4" column="5" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="4" column="6" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="6" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="12" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="12" column="13" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="12" column="15" severity="error" message="Missing newline after &quot;,&quot;" source="standard:wrapping" />
+        <error line="12" column="16" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="14" column="1" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="16" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="16" column="13" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="16" column="15" severity="error" message="Missing newline after &quot;,&quot;" source="standard:wrapping" />
+        <error line="16" column="16" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="17" column="5" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="19" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="19" column="13" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="19" column="15" severity="error" message="Missing newline after &quot;,&quot;" source="standard:wrapping" />
+        <error line="19" column="16" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="21" column="1" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="23" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="23" column="13" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="23" column="16" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="24" column="5" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="24" column="6" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="26" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="26" column="13" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="27" column="5" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="27" column="6" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="29" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="29" column="13" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="30" column="9" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="30" column="10" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="32" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="32" column="13" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="32" column="14" severity="error" message="Line break before assignment is not allowed" source="standard:no-line-break-before-assignment" />
+        <error line="33" column="9" severity="error" message="Missing newline after &quot;,&quot;" source="standard:wrapping" />
+        <error line="33" column="14" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="35" column="13" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="37" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="37" column="13" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="38" column="6" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="38" column="7" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="40" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="40" column="13" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="41" column="5" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="41" column="6" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="45" column="6" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="47" column="3" severity="error" message="Missing newline after &quot;,&quot;" source="standard:wrapping" />
+        <error line="47" column="8" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="50" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="50" column="13" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="50" column="15" severity="error" message="Missing newline after &quot;,&quot;" source="standard:wrapping" />
+        <error line="50" column="16" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="51" column="6" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="53" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="53" column="13" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="54" column="5" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="56" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="56" column="13" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="56" column="15" severity="error" message="Unexpected spacing before &quot;)&quot;" source="standard:paren-spacing" />
+        <error line="59" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="59" column="17" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="60" column="9" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="60" column="10" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="60" column="10" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="60" column="13" severity="error" message="Expected a newline" source="standard:if-else-wrapping" />
+        <error line="60" column="13" severity="error" message="Missing { ... }" source="standard:multiline-if-else" />
+        <error line="60" column="15" severity="error" message="Expected a newline" source="standard:if-else-wrapping" />
+        <error line="60" column="20" severity="error" message="Expected a newline" source="standard:if-else-wrapping" />
+        <error line="60" column="20" severity="error" message="Missing { ... }" source="standard:multiline-if-else" />
+        <error line="63" column="11" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="63" column="15" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="64" column="9" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="64" column="10" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="65" column="9" severity="error" message="A newline was expected before &apos;Int&apos;" source="standard:wrapping" />
+        <error line="66" column="15" severity="error" message="A newline was expected before &apos;&gt;&apos;" source="standard:wrapping" />
+        <error line="66" column="15" severity="error" message="Missing trailing comma before &quot;&gt;&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="66" column="17" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="67" column="9" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="67" column="10" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="70" column="14" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="70" column="26" severity="error" message="Parameter should start on a newline" source="standard:class-signature" />
+        <error line="70" column="36" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="71" column="7" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="72" column="9" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="72" column="10" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="75" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="75" column="13" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="75" column="22" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="76" column="5" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="76" column="6" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="76" column="8" severity="error" message="Missing newline after &quot;,&quot;" source="standard:wrapping" />
+        <error line="76" column="9" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+    </file>
+</checkstyle>
