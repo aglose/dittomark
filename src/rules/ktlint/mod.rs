@@ -49,6 +49,7 @@ ported! {
     block_comment_initial_star_alignment,
     chain_method_continuation,
     class_naming,
+    class_signature,
     colon_spacing,
     comma_spacing,
     comment_spacing,
