@@ -1,0 +1,6 @@
+# The options of ../severity-lists, stated here instead of in the build script.
+[lint]
+informational = ["UnusedResources"]
+warning = ["MissingTranslation"]
+error = ["HardcodedText"]
+fatal = ["IgnoreWithoutReason"]

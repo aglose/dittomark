@@ -40,6 +40,13 @@ pub struct Config {
     pub lint_issues: Vec<LintIssue>,
     /// lint's `checkTestSources`: off by default, as in lint, so test source sets are skipped.
     pub lint_check_tests: bool,
+    /// The other `[lint]` options (`warnings-as-errors`, `informational`, …), which apply to every
+    /// module; see `lintopts`.
+    pub lint_opts: crate::lintopts::LintOptions,
+    /// What the modules' build scripts say about lint (unless `[lint] gradle = false`).
+    pub lint_found: crate::lintopts::Found,
+    /// Whether the build scripts are read for lint's options.
+    pub lint_gradle: bool,
     /// Reports of the real tools to take findings from (the deep tier): detekt checkstyle XML
     /// and lint XML. A report that does not exist is skipped, so a pull request without the
     /// deep job's artifact is still checked by the native rules.
@@ -103,6 +110,9 @@ impl Config {
             lint_enable: Vec::new(),
             lint_issues: Vec::new(),
             lint_check_tests: false,
+            lint_opts: Default::default(),
+            lint_found: Default::default(),
+            lint_gradle: true,
             import_detekt: Vec::new(),
             rule_packs: Vec::new(),
             plugins: Vec::new(),
@@ -202,6 +212,8 @@ impl Config {
                 }
                 ("lint", "target-sdk") => cfg.target_sdk = value.parse().ok(),
                 ("lint", "check-test-sources") => cfg.lint_check_tests = value == "true",
+                ("lint", "gradle") => cfg.lint_gradle = value != "false",
+                ("lint", k) if cfg.set_lint_option(k, value) => {}
                 ("import", "detekt") => cfg.import_detekt = toml_list(value).iter().map(|p| cfg.root.join(p)).collect(),
                 ("import", "lint") => cfg.import_lint = toml_list(value).iter().map(|p| cfg.root.join(p)).collect(),
                 ("lint", "config") => {
@@ -258,44 +270,34 @@ impl Config {
     }
 
     pub fn load_lint_xml(&mut self, path: &Path) -> Result<(), String> {
-        let src = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
-        let mut doc = crate::xml::XmlDoc::default();
-        doc.parse(&src);
-        let f = crate::xml::XmlFile { path: "lint.xml", src: &src, doc: &doc, kind: crate::rules::XmlKind::Other };
-        for e in f.elems() {
-            if f.name(e) != b"issue" {
-                continue;
-            }
-            let Some(ids) = f.attr_str(e, b"id") else { continue };
-            let severity = f.attr_str(e, b"severity").map(|s| match s {
-                b"ignore" | b"hide" => None,
-                b"error" | b"fatal" => Some(Severity::Error),
-                b"informational" | b"info" => Some(Severity::Info),
-                _ => Some(Severity::Warning),
-            });
-            let mut ignore_paths = Vec::new();
-            for c in f.children(e) {
-                if f.name(c) != b"ignore" {
-                    continue;
-                }
-                if let Some(p) = f.attr_str(c, b"path") {
-                    ignore_paths.push(String::from_utf8_lossy(p).into_owned());
-                } else if let Some(r) = f.attr_str(c, b"regexp") {
-                    self.warnings.push(format!(
-                        "{}: <ignore regexp=\"{}\"> for {} is not supported; use a path",
-                        path.display(),
-                        String::from_utf8_lossy(r),
-                        String::from_utf8_lossy(ids)
-                    ));
-                }
-            }
-            // One element may name several issues, comma-separated.
-            for id in ids.split(|&b| b == b',') {
-                let id = String::from_utf8_lossy(id).trim().to_string();
-                self.lint_issues.push(LintIssue { id, severity, ignore_paths: ignore_paths.clone() });
-            }
-        }
+        let (issues, warnings) = parse_lint_xml(path)?;
+        self.lint_issues.extend(issues);
+        self.warnings.extend(warnings);
         Ok(())
+    }
+
+    /// One of the `[lint]` keys that are lint's Gradle options; false for any other key.
+    fn set_lint_option(&mut self, key: &str, value: &str) -> bool {
+        let b = value == "true";
+        let o = &mut self.lint_opts;
+        match key {
+            "warnings-as-errors" => o.warnings_as_errors = Some(b),
+            "ignore-warnings" => o.ignore_warnings = Some(b),
+            "check-all-warnings" => o.check_all_warnings = Some(b),
+            "ignore-test-sources" => o.ignore_test_sources = Some(b),
+            "ignore-test-fixtures-sources" => o.ignore_test_fixtures_sources = Some(b),
+            "check-dependencies" => o.check_dependencies = Some(b),
+            "abort-on-error" => o.abort_on_error = Some(b),
+            "check-release-builds" => o.check_release_builds = Some(b),
+            "check-only" => o.check_only = toml_list(value),
+            "informational" => o.informational = toml_list(value),
+            "warning" => o.warning = toml_list(value),
+            "error" => o.error = toml_list(value),
+            "fatal" => o.fatal = toml_list(value),
+            "baseline" => o.baseline = Some(toml_str(value)),
+            _ => return false,
+        }
+        true
     }
 
     /// Fill in the SDK levels the configuration does not state from the project's own
@@ -474,7 +476,7 @@ impl Config {
                     st.active = false;
                     return st;
                 }
-                if !self.lint_check_tests && !LINT_TEST_SCOPE.contains(&meta.id) {
+                if !self.lint_check_tests && !LINT_TEST_SCOPE.contains(&meta.id) && !crate::lintopts::tests_anywhere(self) {
                     st.excludes = LINT_TEST_SOURCES.iter().map(|s| s.to_string()).collect();
                 }
                 for issue in self.lint_issues.iter().filter(|i| i.id == meta.id || i.id == "all") {
@@ -512,6 +514,12 @@ impl Config {
                     if self.lint_disable.iter().any(|i| i == meta.id) {
                         st.active = false;
                     }
+                    // lint's other options, from `[lint]` and the build scripts: an issue that is
+                    // off by default runs if some module turns it on; what each module turns off
+                    // is dropped from the findings afterwards (`lintopts::apply`).
+                    if crate::lintopts::in_play(self) && !st.active && crate::lintopts::may_be_enabled(self, meta.id) {
+                        st.active = true;
+                    }
                 }
             }
         }
@@ -545,6 +553,50 @@ impl Config {
             errors: std::cell::RefCell::new(Vec::new()),
         }
     }
+}
+
+/// Read a `lint.xml`: per issue, its severity (`ignore` turns it off; anything else turns it
+/// on) and the paths it is not reported in; and what in it is not read.
+pub fn parse_lint_xml(path: &Path) -> Result<(Vec<LintIssue>, Vec<String>), String> {
+    let src = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let mut doc = crate::xml::XmlDoc::default();
+    doc.parse(&src);
+    let f = crate::xml::XmlFile { path: "lint.xml", src: &src, doc: &doc, kind: crate::rules::XmlKind::Other };
+    let (mut issues, mut warnings) = (Vec::new(), Vec::new());
+    for e in f.elems() {
+        if f.name(e) != b"issue" {
+            continue;
+        }
+        let Some(ids) = f.attr_str(e, b"id") else { continue };
+        let severity = f.attr_str(e, b"severity").map(|s| match s {
+            b"ignore" | b"hide" => None,
+            b"error" | b"fatal" => Some(Severity::Error),
+            b"informational" | b"info" => Some(Severity::Info),
+            _ => Some(Severity::Warning),
+        });
+        let mut ignore_paths = Vec::new();
+        for c in f.children(e) {
+            if f.name(c) != b"ignore" {
+                continue;
+            }
+            if let Some(p) = f.attr_str(c, b"path") {
+                ignore_paths.push(String::from_utf8_lossy(p).into_owned());
+            } else if let Some(r) = f.attr_str(c, b"regexp") {
+                warnings.push(format!(
+                    "{}: <ignore regexp=\"{}\"> for {} is not supported; use a path",
+                    path.display(),
+                    String::from_utf8_lossy(r),
+                    String::from_utf8_lossy(ids)
+                ));
+            }
+        }
+        // One element may name several issues, comma-separated.
+        for id in ids.split(|&b| b == b',') {
+            let id = String::from_utf8_lossy(id).trim().to_string();
+            issues.push(LintIssue { id, severity, ignore_paths: ignore_paths.clone() });
+        }
+    }
+    Ok((issues, warnings))
 }
 
 /// One `<issue>` of a `lint.xml`.

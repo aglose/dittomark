@@ -1,0 +1,4 @@
+# The options of ../abort-on-error-false, stated here instead of in the build script.
+[lint]
+abort-on-error = false
+warnings-as-errors = true

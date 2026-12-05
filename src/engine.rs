@@ -262,6 +262,7 @@ const SKIP_DIRS: &[&str] = &["build", "node_modules", "Pods", "DerivedData"];
 impl Engine {
     pub fn new(mut cfg: Config) -> Engine {
         cfg.read_manifest_sdk();
+        crate::lintopts::scan(&mut cfg);
         if cfg.detekt_enabled {
             cfg.check_detekt_rule_sets();
         }
@@ -915,6 +916,9 @@ impl Engine {
         findings.sort_by(|a, b| {
             (a.file, a.line, a.col, metas[a.rule as usize].id, &a.msg).cmp(&(b.file, b.line, b.col, metas[b.rule as usize].id, &b.msg))
         });
+        // lint's own options (`lint { }` in the build scripts, `[lint]`): which findings stay and
+        // with which severity.
+        let findings = crate::lintopts::apply(&self.cfg, &files, &metas, findings);
         let severities = self.metas.iter().zip(&self.states).map(|(m, s)| s.severity.unwrap_or(m.severity)).collect();
         Run { files, findings, stats, metas, severities }
     }

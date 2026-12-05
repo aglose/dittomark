@@ -1,0 +1,4 @@
+# The options of ../check-only, stated here instead of in the build script.
+[lint]
+check-only = ["HardcodedText", "LogConditional"]
+error = ["UnusedResources"]

@@ -1,0 +1,3 @@
+# The options of ../warnings-as-errors, stated here instead of in the build script.
+[lint]
+warnings-as-errors = true

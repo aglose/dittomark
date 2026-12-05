@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="HardcodedText"
+        severity="Error"
+        message="Hardcoded string &quot;Hello&quot;, should use `@string` resource"
+        category="Internationalization"
+        priority="5"
+        summary="Hardcoded text"
+        explanation="Hardcoding text attributes directly in layout files is bad for several reasons:&#xA;&#xA;* When creating configuration variations (for example for landscape or portrait) you have to repeat the actual text (and keep it up to date when making changes)&#xA;&#xA;* The application cannot be translated to other languages by just adding new translations for existing string resources.&#xA;&#xA;There are quickfixes to automatically extract this hardcoded string into a resource lookup."
+        errorLine1="    android:text=&quot;Hello&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/src/main/res/layout/app_layout.xml"
+            line="4"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="HardcodedText"
+        severity="Hint"
+        message="Hardcoded string &quot;Hello&quot;, should use `@string` resource"
+        category="Internationalization"
+        priority="5"
+        summary="Hardcoded text"
+        explanation="Hardcoding text attributes directly in layout files is bad for several reasons:&#xA;&#xA;* When creating configuration variations (for example for landscape or portrait) you have to repeat the actual text (and keep it up to date when making changes)&#xA;&#xA;* The application cannot be translated to other languages by just adding new translations for existing string resources.&#xA;&#xA;There are quickfixes to automatically extract this hardcoded string into a resource lookup."
+        errorLine1="    android:text=&quot;Hello&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="lib/src/main/res/layout/lib_layout.xml"
+            line="4"
+            column="5"/>
+    </issue>
+
+</issues>
