@@ -55,7 +55,11 @@ the real tools before it is merged.
     MissingUseCall, MultilineLambdaItParameter, ImplicitUnitReturnType;
   - not merged: Java declarations for the resolver (track J step 1), parked when Java was put out
     of scope; flow typing (smart casts, `Nothing`, reachability, and four rules on it), held
-    because a default run got 30 to 75% slower, mostly from UnreachableCode.
+    because a default run got 30 to 75% slower, mostly from UnreachableCode. The speed work
+    since (bodies that cannot hold dead code are not walked, cheap not-null checks before the
+    walk) brought it to about 5 to 10% on Element X without a classpath; it is on
+    `claude/plan-round-4-5pmj4r`, still slower than it should be, and to be fixed later (see
+    "Flow typing's cost" under track T).
 - **Round 4, wave 2** (after flow typing is made fast enough and merged):
   - speed: each call resolved once and the answer shared between rules; a cheaper question for
     UnusedImport; the first pass's syntax tree kept for the second pass;
@@ -464,6 +468,26 @@ call with a lambda before it, an operator of a class's own). The sixteen earlier
 are where they were: none of them was waiting for a smart cast alone (the ones that involve
 one also need the most specific of several fitting overloads). UnsafeCast is not ported: it
 needs the compiler's rules for a cast that can never succeed.
+
+**Flow typing's cost (2026-12-05, open).** Measured on Element X, release build, 4 cores, a
+default run (flow rules on, as in detekt's defaults), with no classpath (library types unknown):
+
+| | main | with flow typing |
+|---|---|---|
+| Whole run, median of 9 (three rounds) | 858 to 898 ms | 933 to 942 ms (about 5 to 10% slower) |
+| Second pass, wall | 175 ms | 199 ms |
+| Rules and resolver, summed over threads | 543 ms | 658 ms (+21%) |
+| Calls resolved | 57,360 | 75,352 |
+| Findings | 9,659 | the same, byte for byte |
+
+The walk resolves every call of a body it enters, so the cost is in calls asked about that no
+rule needed before (about 18,000 more). Not measured yet: the same with Element X's classpath,
+where more calls resolve and more bodies may hold a call of type `Nothing` (the plan's earlier
+figures were taken with it), and HomeSafe; and which of the four rules the extra calls come
+from. Ideas, none tried yet: the shared resolution of round 4's wave 2 (each call resolved once,
+whichever rule or walk asks), and walking a body only from the first place that can be dead or
+narrowed rather than from its start. A file with a syntax error gets no flow
+answers at all: the compiler's recovery is not this parser's.
 
 The layers, each usable by rules as soon as it lands:
 
