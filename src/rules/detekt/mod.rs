@@ -161,6 +161,7 @@ rules! {
     no_tabs,
     non_boolean_property_prefixed_with_is,
     not_implemented_declaration,
+    object_extends_throwable,
     object_property_naming,
     one_top_level_class_or_object_per_file,
     optional_abstract_keyword,

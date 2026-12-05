@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="3" column="1" severity="error" message="BanException should be a class instead of an object because it is a subtype of Throwable." source="detekt.ObjectExtendsThrowable" />
+	<error line="4" column="1" severity="error" message="AuthException should be a class instead of an object because it is a subtype of Throwable." source="detekt.ObjectExtendsThrowable" />
+	<error line="5" column="1" severity="error" message="ReportedException should be a class instead of an object because it is a subtype of Throwable." source="detekt.ObjectExtendsThrowable" />
+	<error line="6" column="1" severity="error" message="FatalException should be a class instead of an object because it is a subtype of Throwable." source="detekt.ObjectExtendsThrowable" />
+</file>
+<file name="Case02.kt">
+	<error line="6" column="5" severity="error" message="Exception3 should be a class instead of an object because it is a subtype of Throwable." source="detekt.ObjectExtendsThrowable" />
+</file>
+<file name="Case03.kt">
+	<error line="3" column="1" severity="error" message="ObjectCustomException should be a class instead of an object because it is a subtype of Throwable." source="detekt.ObjectExtendsThrowable" />
+</file>
+<file name="Case04.kt">
+	<error line="4" column="5" severity="error" message="Companion should be a class instead of an object because it is a subtype of Throwable." source="detekt.ObjectExtendsThrowable" />
+	<error line="10" column="5" severity="error" message="Companion should be a class instead of an object because it is a subtype of Throwable." source="detekt.ObjectExtendsThrowable" />
+	<error line="16" column="5" severity="error" message="Named should be a class instead of an object because it is a subtype of Throwable." source="detekt.ObjectExtendsThrowable" />
+	<error line="22" column="5" severity="error" message="Named should be a class instead of an object because it is a subtype of Throwable." source="detekt.ObjectExtendsThrowable" />
+</file>
+<file name="Own01Supers.kt">
+	<error line="5" column="1" severity="error" message="ViaAlias should be a class instead of an object because it is a subtype of Throwable." source="detekt.ObjectExtendsThrowable" />
+	<error line="7" column="1" severity="error" message="ViaJava should be a class instead of an object because it is a subtype of Throwable." source="detekt.ObjectExtendsThrowable" />
+	<error line="9" column="1" severity="error" message="ViaQualifiedKotlin should be a class instead of an object because it is a subtype of Throwable." source="detekt.ObjectExtendsThrowable" />
+	<error line="11" column="1" severity="error" message="ViaJavaLang should be a class instead of an object because it is a subtype of Throwable." source="detekt.ObjectExtendsThrowable" />
+	<error line="17" column="1" severity="error" message="Deep should be a class instead of an object because it is a subtype of Throwable." source="detekt.ObjectExtendsThrowable" />
+	<error line="19" column="1" severity="error" message="ViaGeneric should be a class instead of an object because it is a subtype of Throwable." source="detekt.ObjectExtendsThrowable" />
+	<error line="33" column="1" severity="error" message="ExcAndMarker should be a class instead of an object because it is a subtype of Throwable." source="detekt.ObjectExtendsThrowable" />
+	<error line="35" column="1" severity="error" message="DataObj should be a class instead of an object because it is a subtype of Throwable." source="detekt.ObjectExtendsThrowable" />
+	<error line="37" column="1" severity="error" message="WithBody should be a class instead of an object because it is a subtype of Throwable." source="detekt.ObjectExtendsThrowable" />
+	<error line="44" column="5" severity="error" message="LocalObj should be a class instead of an object because it is a subtype of Throwable." source="detekt.ObjectExtendsThrowable" />
+	<error line="49" column="5" severity="error" message="Nested should be a class instead of an object because it is a subtype of Throwable." source="detekt.ObjectExtendsThrowable" />
+	<error line="51" column="5" severity="error" message="Named should be a class instead of an object because it is a subtype of Throwable." source="detekt.ObjectExtendsThrowable" />
+	<error line="59" column="5" severity="error" message="Companion should be a class instead of an object because it is a subtype of Throwable." source="detekt.ObjectExtendsThrowable" />
+	<error line="62" column="1" severity="error" message="Documented should be a class instead of an object because it is a subtype of Throwable." source="detekt.ObjectExtendsThrowable" />
+	<error line="66" column="1" severity="error" message="Back Tick should be a class instead of an object because it is a subtype of Throwable." source="detekt.ObjectExtendsThrowable" />
+	<error line="69" column="5" severity="error" message="A should be a class instead of an object because it is a subtype of Throwable." source="detekt.ObjectExtendsThrowable" />
+</file>
+</checkstyle>

@@ -17,7 +17,6 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Detekt, "coroutines", "SuspendFunWithFlowReturnType", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "exceptions", "ErrorUsageWithThrowable", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "exceptions", "InstanceOfCheckForException", true, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "exceptions", "ObjectExtendsThrowable", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "exceptions", "ReturnFromFinally", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "naming", "MemberNameEqualsClassName", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "performance", "SpreadOperator", true, "needs type resolution (detekt runs it only with a classpath)"),
