@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case09.kt">
+	<error line="5" column="1" severity="error" message="The import &apos;t06.tasks.undefined&apos; is unused." source="detekt.UnusedImport" />
+</file>
+<file name="Case11.kt">
+	<error line="2" column="1" severity="error" message="The import &apos;t07.test.SomeClass&apos; is unused." source="detekt.UnusedImport" />
+</file>
+<file name="Case20.kt">
+	<error line="5" column="1" severity="error" message="The import &apos;t11.android.text.afterTextChanged&apos; is unused." source="detekt.UnusedImport" />
+</file>
+<file name="Case23.kt">
+	<error line="4" column="1" severity="error" message="The import &apos;t12.p.B6&apos; is unused." source="detekt.UnusedImport" />
+	<error line="5" column="1" severity="error" message="The import &apos;t12.p.B&apos; is unused." source="detekt.UnusedImport" />
+	<error line="9" column="1" severity="error" message="The import &apos;t12.escaped.foo&apos; is unused." source="detekt.UnusedImport" />
+</file>
+<file name="Case33.kt">
+	<error line="3" column="1" severity="error" message="The import &apos;t16.tasks.success&apos; is unused." source="detekt.UnusedImport" />
+</file>
+<file name="Case35.kt">
+	<error line="3" column="1" severity="error" message="The import &apos;t17.tasks.success&apos; is unused." source="detekt.UnusedImport" />
+</file>
+<file name="Case48.kt">
+	<error line="3" column="1" severity="error" message="The import &apos;t23.com.example.TestComponent&apos; is unused." source="detekt.UnusedImport" />
+	<error line="4" column="1" severity="error" message="The import &apos;t23.com.example.component1.Unused&apos; is unused." source="detekt.UnusedImport" />
+	<error line="5" column="1" severity="error" message="The import &apos;t23.com.example.components&apos; is unused." source="detekt.UnusedImport" />
+	<error line="6" column="1" severity="error" message="The import &apos;t23.com.example.component1AndSomethingElse&apos; is unused." source="detekt.UnusedImport" />
+</file>
+<file name="Case51.kt">
+	<error line="4" column="1" severity="error" message="The import &apos;t24.bar.test&apos; is unused." source="detekt.UnusedImport" />
+</file>
+<file name="Case55.kt">
+	<error line="3" column="1" severity="error" message="The import &apos;t26.x.y.z.Foo&apos; is unused." source="detekt.UnusedImport" />
+</file>
+<file name="Case79.kt">
+	<error line="3" column="1" severity="error" message="The import &apos;x.y.z.foo&apos; is unused." source="detekt.UnusedImport" />
+	<error line="4" column="1" severity="error" message="The import &apos;x.y.z.Bar&apos; is unused." source="detekt.UnusedImport" />
+</file>
+<file name="Case85.kt">
+	<error line="4" column="1" severity="error" message="The import &apos;kotlin.io.path.Path&apos; is unused." source="detekt.UnusedImport" />
+</file>
+<file name="OwnAliases.kt">
+	<error line="6" column="1" severity="error" message="The import &apos;own.decl.shadowed&apos; is unused." source="detekt.UnusedImport" />
+	<error line="10" column="1" severity="error" message="The import &apos;own.decl.topVal&apos; is unused." source="detekt.UnusedImport" />
+</file>
+<file name="OwnDuplicate.kt">
+	<error line="5" column="1" severity="error" message="The import &apos;own.decl.Holder&apos; is unused." source="detekt.UnusedImport" />
+	<error line="6" column="1" severity="error" message="The import &apos;own.decl.Holder&apos; is unused." source="detekt.UnusedImport" />
+</file>
+<file name="OwnExtensions.kt">
+	<error line="8" column="1" severity="error" message="The import &apos;own.decl.v2&apos; is unused." source="detekt.UnusedImport" />
+</file>
+<file name="OwnJava.kt">
+	<error line="4" column="1" severity="error" message="The import &apos;java.lang.Math.min&apos; is unused." source="detekt.UnusedImport" />
+</file>
+<file name="OwnKDoc.kt">
+	<error line="4" column="1" severity="error" message="The import &apos;own.decl.FreeDocTarget&apos; is unused." source="detekt.UnusedImport" />
+	<error line="9" column="1" severity="error" message="The import &apos;own.decl.SeeTarget&apos; is unused." source="detekt.UnusedImport" />
+</file>
+<file name="OwnMemberCall.kt">
+	<error line="3" column="1" severity="error" message="The import &apos;own.decl.topFun&apos; is unused." source="detekt.UnusedImport" />
+	<error line="4" column="1" severity="error" message="The import &apos;own.decl.topVal&apos; is unused." source="detekt.UnusedImport" />
+</file>
+<file name="OwnObjects.kt">
+	<error line="4" column="1" severity="error" message="The import &apos;own.decl.Child.inherited&apos; is unused." source="detekt.UnusedImport" />
+	<error line="9" column="1" severity="error" message="The import &apos;own.decl.Obj.foo&apos; is unused." source="detekt.UnusedImport" />
+</file>
+<file name="OwnOpLoop.kt">
+	<error line="4" column="1" severity="error" message="The import &apos;own.decl.hasNext&apos; is unused." source="detekt.UnusedImport" />
+</file>
+<file name="OwnRoot.kt">
+	<error line="1" column="1" severity="error" message="The import &apos;RootThing&apos; is unused." source="detekt.UnusedImport" />
+</file>
+<file name="OwnSamePackage.kt">
+	<error line="4" column="1" severity="error" message="The import &apos;own.decl.Holder&apos; is unused." source="detekt.UnusedImport" />
+</file>
+<file name="OwnShadowing.kt">
+	<error line="9" column="1" severity="error" message="The import &apos;own.decl.topVal&apos; is unused." source="detekt.UnusedImport" />
+</file>
+<file name="OwnStar.kt">
+	<error line="4" column="1" severity="error" message="The import &apos;own.decl.Obj.foo&apos; is unused." source="detekt.UnusedImport" />
+</file>
+<file name="OwnTypealias.kt">
+	<error line="7" column="1" severity="error" message="The import &apos;own.decl.Obj.prop&apos; is unused." source="detekt.UnusedImport" />
+</file>
+<file name="OwnTypes.kt">
+	<error line="7" column="1" severity="error" message="The import &apos;own.decl2.Holder&apos; is unused." source="detekt.UnusedImport" />
+</file>
+</checkstyle>

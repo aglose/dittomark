@@ -95,7 +95,6 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Detekt, "style", "UnnecessaryCompanionObjectAccess", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "style", "UnnecessaryFullyQualifiedName", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "style", "UnnecessaryInnerClass", false, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "style", "UnusedImport", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "style", "UnusedPrivateFunction", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "style", "UnusedVariable", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "style", "UseDataClass", false, "needs type resolution (detekt runs it only with a classpath)"),
