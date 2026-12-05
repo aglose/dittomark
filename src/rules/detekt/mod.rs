@@ -187,6 +187,7 @@ rules! {
     trailing_whitespace,
     trim_multiline_raw_string,
     unused_parameter,
+    array_primitive,
     var_could_be_val,
     unused_private_property,
     unconditional_jump_statement_in_loop,
