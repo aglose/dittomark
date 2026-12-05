@@ -5,7 +5,7 @@
 //! something asks, in the declaring file's own context (its package and imports), because that
 //! needs every file's declarations to be known first.
 
-use crate::classpath::Classpath;
+use crate::classpath::{Classpath, Variance};
 use crate::kotlin::{KtFile, Soft, K, T};
 use crate::rules::android::{imports, package_name};
 use crate::rules::psi;
@@ -91,6 +91,11 @@ pub struct Decl {
     pub parent: u32,
     pub flags: u32,
     pub type_params: Vec<Box<str>>,
+    /// The declaration-site variance of each type parameter (`out T`).
+    pub type_param_variance: Vec<Variance>,
+    /// The upper bounds of the type parameters as written, inline and in `where`: (parameter,
+    /// bound).
+    pub type_param_bounds: Vec<(Box<str>, Box<str>)>,
     pub receiver: Option<Box<str>>,
     pub params: Vec<ParamStub>,
     pub ret: Hint,
@@ -159,6 +164,31 @@ fn modifiers(f: &KtFile, d: u32) -> u32 {
 fn type_params(f: &KtFile, d: u32) -> Vec<Box<str>> {
     let Some(list) = f.tree.child(d, K::TypeParameterList) else { return Vec::new() };
     f.tree.children(list).filter(|&c| f.tree.k(c) == K::TypeParameter).filter_map(|c| f.name(c)).map(ident).collect()
+}
+
+/// The type parameters' variances and bounds, as `Decl` keeps them.
+fn type_param_info(f: &KtFile, d: u32, decl: &mut Decl) {
+    let Some(list) = f.tree.child(d, K::TypeParameterList) else { return };
+    for c in f.tree.children(list).filter(|&c| f.tree.k(c) == K::TypeParameter) {
+        let Some(name) = f.name(c) else { continue };
+        let v = if f.has_modifier(c, Soft::Out) {
+            Variance::Out
+        } else if f.tree.child(c, K::ModifierList).is_some_and(|m| f.own_token(m, T::In).is_some()) {
+            Variance::In
+        } else {
+            Variance::Inv
+        };
+        decl.type_param_variance.push(v);
+        if let Some(b) = f.tree.child(c, K::TypeReference) {
+            decl.type_param_bounds.push((ident(name), text(f, b)));
+        }
+    }
+    if let Some(cl) = f.tree.child(d, K::TypeConstraintList) {
+        for tc in f.tree.children(cl).filter(|&c| f.tree.k(c) == K::TypeConstraint) {
+            let (Some(n), Some(b)) = (f.tree.child(tc, K::NameRef), f.tree.child(tc, K::TypeReference)) else { continue };
+            decl.type_param_bounds.push((ident(f.text(n)), text(f, b)));
+        }
+    }
 }
 
 fn params(f: &KtFile, d: u32) -> Vec<ParamStub> {
@@ -269,6 +299,8 @@ fn members(f: &KtFile, container: u32, parent: u32, s: &mut FileStub) {
         parent,
         flags: 0,
         type_params: Vec::new(),
+        type_param_variance: Vec::new(),
+        type_param_bounds: Vec::new(),
         receiver: None,
         params: Vec::new(),
         ret: Hint::None,
@@ -310,6 +342,7 @@ fn members(f: &KtFile, container: u32, parent: u32, s: &mut FileStub) {
                     d.flags |= flag::FUN_INTERFACE;
                 }
                 d.type_params = type_params(f, c);
+                type_param_info(f, c, &mut d);
                 if let Some(list) = f.tree.child(c, K::SuperTypeList) {
                     for e in f.tree.children(list) {
                         if let Some(t) = f.tree.child(e, K::TypeReference) {
@@ -363,6 +396,7 @@ fn members(f: &KtFile, container: u32, parent: u32, s: &mut FileStub) {
                 d.node = c;
                 d.flags = modifiers(f, c);
                 d.type_params = type_params(f, c);
+                type_param_info(f, c, &mut d);
                 d.params = params(f, c);
                 let (recv, ty) = receiver_and_type(f, c);
                 d.receiver = recv.map(|t| text(f, t));

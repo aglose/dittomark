@@ -26,8 +26,9 @@
 //!   argument has the same primitive type or every argument is an integer literal (`null`
 //!   arguments aside, which only make it nullable).
 //!
-//! Everything else (an expected type from a call's parameter, a lambda's result, a branch of an
-//! `if`, a projected or aliased expected type) stays silent: misses, not extras.
+//! Otherwise the call's type is the resolver's (`Sem::call_type`), which infers the type argument
+//! from an expected type it can read (a parameter's, a projected one) and is unknown elsewhere
+//! (a lambda's result, a branch of an `if`): misses, not extras.
 
 use crate::rules::prelude::*;
 use crate::rules::psi;
@@ -320,7 +321,12 @@ fn call_answer(cx: &mut Sem, call: u32) -> Ans {
             Some(_) => return Ans::Unknown,
         }
     }
-    out.unwrap_or(Ans::Unknown)
+    match out {
+        // What the resolver infers of the call's type arguments (from an expected type the
+        // cases above do not read, among others).
+        Some(Ans::Unknown) => result_answer(&cx.call_type(call), &[]).unwrap_or(Ans::Unknown),
+        o => o.unwrap_or(Ans::Unknown),
+    }
 }
 
 /// The type argument of a factory call that does not write it.
