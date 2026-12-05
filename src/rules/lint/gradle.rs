@@ -47,8 +47,9 @@
 //! - OldTargetApi: Target SDK attribute is not targeting latest version (gradle)
 //!
 //! Ported: the checks of `dsl.rs` (one walk of each module's `build.gradle.kts`, see there), and
-//! `UseTomlInstead` for Kotlin module build scripts (`build.gradle.kts`; Groovy scripts are
-//! not parsed, and lint does not visit other `*.gradle.kts` scripts), as lint's
+//! `UseTomlInstead` for the build scripts of Android modules (`build.gradle.kts` that applies an
+//! Android plugin or has `android { }`; Groovy scripts are not parsed, and lint does not visit
+//! other `*.gradle.kts` scripts), as lint's
 //! `UastGradleVisitor` feeds `checkDslPropertyAssignment`: a call with one unnamed, non-lambda
 //! argument that is a statement of a `dependencies { }` block (or `implementation(…)` one block
 //! deeper, `constraints { }`), outside `settings.gradle.kts`, in a project with a version catalog.
@@ -140,6 +141,8 @@ const SCRIPT_TARGET: u16 = 2;
 const MANIFEST_TARGET: u16 = 3;
 /// A manifest declares `uses-feature android.hardware.type.watch`.
 const WATCH: u16 = 4;
+/// A build script that itself applies an Android plugin or configures `android { }`.
+const ANDROID_SCRIPT: u16 = 5;
 
 #[derive(Default)]
 pub struct Check;
@@ -187,7 +190,9 @@ impl LintCheck for Check {
         }
         let tree = f.tree;
         if tree.k(n) == K::File {
-            dsl::script(f, out);
+            if dsl::script(f, out) {
+                out.fact(ANDROID_SCRIPT, n, 0, b"", b"", b"", 0);
+            }
             return;
         }
         let Some(property) = callee_name(f, n) else { return };
@@ -311,8 +316,14 @@ impl LintCheck for Check {
         if !p.has_version_catalog {
             return;
         }
+        // Not the root's script or a JVM module's, which lint does not analyse. The engine drops
+        // those when some module names an Android plugin; with convention plugins only, none does.
+        let android_scripts: Vec<u32> = p.own(ANDROID_SCRIPT).iter().map(|f| f.file).collect();
         for fact in p.own(DEPENDENCY) {
-            out.report(&USE_TOML_INSTEAD, fact, "Use version catalog instead");
+            let plugin = || p.module_info.get(p.module(fact.file) as usize).is_some_and(|m| m.plugins.iter().any(|id| id.starts_with("com.android.")));
+            if android_scripts.contains(&fact.file) || plugin() {
+                out.report(&USE_TOML_INSTEAD, fact, "Use version catalog instead");
+            }
         }
     }
 }

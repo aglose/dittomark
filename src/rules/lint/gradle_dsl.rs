@@ -153,7 +153,8 @@ struct Visit<'a, 'f> {
     found: Vec<(u32, Out)>,
 }
 
-pub fn script(f: &KtFile, out: &mut Sink) {
+/// The checks of one build script; whether it is one lint analyses by what it says itself.
+pub fn script(f: &KtFile, out: &mut Sink) -> bool {
     let mut v = Visit { f, state: State::default(), found: Vec::new() };
     let tree = f.tree;
     for n in 0..tree.len() {
@@ -177,7 +178,7 @@ pub fn script(f: &KtFile, out: &mut Sink) {
         }
     }
     if !v.state.linted {
-        return;
+        return false;
     }
     for (node, found) in v.found {
         match found {
@@ -185,6 +186,7 @@ pub fn script(f: &KtFile, out: &mut Sink) {
             Out::Target(at) => out.fact(super::SCRIPT_TARGET, node, f.span(at).0, b"", b"", b"", 0),
         }
     }
+    true
 }
 
 impl Visit<'_, '_> {
@@ -220,6 +222,20 @@ impl Visit<'_, '_> {
             a = tree.parent_of(a)?;
         }
         (tree.k(a) == K::Call).then_some(a)
+    }
+
+    /// `id("…") version "…" apply false`: declared for other scripts.
+    fn is_not_applied(&self, call: u32) -> bool {
+        let tree = self.f.tree;
+        let mut x = call;
+        while let Some(p) = tree.parent_of(x).filter(|&p| tree.k(p) == K::Binary) {
+            let apply = tree.child(p, K::OperationRef).is_some_and(|o| self.f.text(o) == b"apply");
+            if apply && tree.last_child(p).is_some_and(|v| self.f.text(v) == b"false") {
+                return true;
+            }
+            x = p;
+        }
+        false
     }
 
     /// `isMethodCallInClosure`: the call is a statement of a lambda, alone or inside a binary
@@ -298,7 +314,7 @@ impl Visit<'_, '_> {
         }
         if name == b"id" && parent.as_deref() == Some(b"plugins") || name == b"apply" && parent.is_none() {
             let first = value_args(f, call).next().and_then(|a| arg_expression(f, a));
-            if first.and_then(|a| literal(f, a)).is_some_and(|id| id.starts_with(b"com.android.")) {
+            if first.and_then(|a| literal(f, a)).is_some_and(|id| id.starts_with(b"com.android.")) && !self.is_not_applied(call) {
                 self.state.linted = true;
             }
         }
