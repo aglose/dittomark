@@ -218,6 +218,7 @@ rules! {
     use_empty_counterpart,
     use_if_instead_of_when,
     use_check_or_error,
+    use_is_null_or_empty,
     use_let,
     use_or_empty,
     useless_postfix_expression,

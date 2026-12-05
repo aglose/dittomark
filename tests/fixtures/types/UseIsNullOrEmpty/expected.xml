@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="4" column="9" severity="error" message="This &apos;x == null || x.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+</file>
+<file name="Case02.kt">
+	<error line="4" column="9" severity="error" message="This &apos;x == null || x.count() == 0&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+</file>
+<file name="Case03.kt">
+	<error line="4" column="9" severity="error" message="This &apos;x == null || x.size == 0&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+</file>
+<file name="Case04.kt">
+	<error line="4" column="9" severity="error" message="This &apos;null == x || x.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+</file>
+<file name="Case05.kt">
+	<error line="4" column="9" severity="error" message="This &apos;x == null || 0 == x.count()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+</file>
+<file name="Case06.kt">
+	<error line="4" column="9" severity="error" message="This &apos;x == null || 0 == x.size&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+</file>
+<file name="Case07.kt">
+	<error line="8" column="9" severity="error" message="This &apos;a.t == null || a.t.length == 0&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+</file>
+<file name="Case08.kt">
+	<error line="4" column="9" severity="error" message="This &apos;java.io.File.separator == null || java.io.File.separator.length == 0&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+</file>
+<file name="Case09.kt">
+	<error line="4" column="9" severity="error" message="This &apos;x == null || x.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+</file>
+<file name="Case10.kt">
+	<error line="4" column="9" severity="error" message="This &apos;x == null || x.count() == 0&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+</file>
+<file name="Case11.kt">
+	<error line="4" column="9" severity="error" message="This &apos;x == null || x.size == 0&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+</file>
+<file name="Case12.kt">
+	<error line="4" column="9" severity="error" message="This &apos;x == null || x.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+</file>
+<file name="Case13.kt">
+	<error line="4" column="9" severity="error" message="This &apos;x == null || x.count() == 0&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+</file>
+<file name="Case14.kt">
+	<error line="4" column="9" severity="error" message="This &apos;x == null || x.size == 0&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+</file>
+<file name="Case15.kt">
+	<error line="4" column="9" severity="error" message="This &apos;x == null || x.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+</file>
+<file name="Case16.kt">
+	<error line="4" column="9" severity="error" message="This &apos;x == null || x.count() == 0&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+</file>
+<file name="Case17.kt">
+	<error line="4" column="9" severity="error" message="This &apos;x == null || x.size == 0&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+</file>
+<file name="Case18.kt">
+	<error line="4" column="9" severity="error" message="This &apos;x == null || x.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+</file>
+<file name="Case19.kt">
+	<error line="4" column="9" severity="error" message="This &apos;x == null || x.count() == 0&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+</file>
+<file name="Case20.kt">
+	<error line="4" column="9" severity="error" message="This &apos;x == null || x.size == 0&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+</file>
+<file name="Case21.kt">
+	<error line="4" column="9" severity="error" message="This &apos;x == null || x.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+</file>
+<file name="Case22.kt">
+	<error line="4" column="9" severity="error" message="This &apos;x == null || x.count() == 0&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+</file>
+<file name="Case23.kt">
+	<error line="4" column="9" severity="error" message="This &apos;x == null || x.length == 0&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+</file>
+<file name="Case24.kt">
+	<error line="4" column="9" severity="error" message="This &apos;x == null || x == &quot;&quot;&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+</file>
+<file name="Case25.kt">
+	<error line="4" column="9" severity="error" message="This &apos;x == null || x.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+</file>
+<file name="Case26.kt">
+	<error line="4" column="9" severity="error" message="This &apos;x == null || x.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+</file>
+<file name="Case27.kt">
+	<error line="4" column="9" severity="error" message="This &apos;x == null || x.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+</file>
+<file name="Case28.kt">
+	<error line="4" column="9" severity="error" message="This &apos;x == null || x.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+</file>
+<file name="OwnShadow.kt">
+	<error line="8" column="29" severity="error" message="This &apos;x == null || x.count() == 0&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="10" column="24" severity="error" message="This &apos;x == null || x.count() == 0&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="11" column="22" severity="error" message="This &apos;x == null || x.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="12" column="25" severity="error" message="This &apos;x == null || x.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="16" column="29" severity="error" message="This &apos;x == null || x.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="17" column="28" severity="error" message="This &apos;x == null || x.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="22" column="12" severity="error" message="This &apos;x == null || x.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="27" column="12" severity="error" message="This &apos;x == null || x.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="31" column="12" severity="error" message="This &apos;x == null || x.count() == 0&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+</file>
+<file name="OwnShapes.kt">
+	<error line="9" column="26" severity="error" message="This &apos;x == null || x.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="12" column="37" severity="error" message="This &apos;x == null || x.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="13" column="25" severity="error" message="This &apos;x == null ||
+    x.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="15" column="25" severity="error" message="This &apos;x == null || x.count { it &gt; 1 } == 0&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="16" column="25" severity="error" message="This &apos;x == null || x.count({ it &gt; 1 }) == 0&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="25" column="23" severity="error" message="This &apos;x == null || x.length == 0&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="26" column="23" severity="error" message="This &apos;x == null || &quot;&quot; == x&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="34" column="30" severity="error" message="This &apos;x == null || x.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="35" column="30" severity="error" message="This &apos;x == null || x.size == 0&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="39" column="21" severity="error" message="This &apos;x == null || x.anything == 0&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="40" column="21" severity="error" message="This &apos;x == null || x.n == 0&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="42" column="26" severity="error" message="This &apos;x == null || x.lastIndex == 0&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="43" column="23" severity="error" message="This &apos;x == null || x.lastIndex == 0&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="44" column="20" severity="error" message="This &apos;x == null || x.hashCode == 0&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="48" column="26" severity="error" message="This &apos;null == x || x.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="52" column="26" severity="error" message="This &apos;x == null || x.size == 0&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="53" column="26" severity="error" message="This &apos;x == null || x.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="61" column="20" severity="error" message="This &apos;x == null || x.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="62" column="19" severity="error" message="This &apos;x == null || x.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="64" column="21" severity="error" message="This &apos;h.items == null || h.items.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="65" column="21" severity="error" message="This &apos;h.text == null || h.text.length == 0&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="66" column="21" severity="error" message="This &apos;h.inner?.items == null || h.inner?.items.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="68" column="21" severity="error" message="This &apos;h.mutable == null || h.mutable.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="70" column="22" severity="error" message="This &apos;h?.items == null || h?.items.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="71" column="19" severity="error" message="This &apos;this.items == null || this.items.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="72" column="19" severity="error" message="This &apos;items == null || items.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="77" column="22" severity="error" message="This &apos;h.inner!!.items == null || h.inner!!.items.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="82" column="14" severity="error" message="This &apos;topVar == null || topVar.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="83" column="14" severity="error" message="This &apos;topVal == null || topVal.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="84" column="14" severity="error" message="This &apos;topStr == null || topStr.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="90" column="16" severity="error" message="This &apos;v == null || v.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="91" column="16" severity="error" message="This &apos;w == null || w.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="92" column="16" severity="error" message="This &apos;p == null || p.length == 0&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="93" column="16" severity="error" message="This &apos;this.w == null || this.w.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="111" column="9" severity="error" message="This &apos;x == null || x.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="120" column="13" severity="error" message="This &apos;x == null || x.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="124" column="27" severity="error" message="This &apos;x == null || x.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="125" column="22" severity="error" message="This &apos;it == null || it.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="126" column="17" severity="error" message="This &apos;it == null || it.size == 0&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="127" column="19" severity="error" message="This &apos;x == null || x.count() == 0&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="131" column="9" severity="error" message="This &apos;x == null || x.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="134" column="12" severity="error" message="This &apos;x == null || x.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="138" column="9" severity="error" message="This &apos;y == null || y.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="141" column="9" severity="error" message="This &apos;z == null || z.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="145" column="9" severity="error" message="This &apos;x == null || x.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="147" column="9" severity="error" message="This &apos;v == null || v.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="156" column="28" severity="error" message="This &apos;x == null || x.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="160" column="12" severity="error" message="This &apos;java.io.File.separator == null || java.io.File.separator.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="161" column="12" severity="error" message="This &apos;java.io.File.pathSeparator == null || java.io.File.pathSeparator.length == 0&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="163" column="27" severity="error" message="This &apos;f.name == null || f.name.isEmpty()&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+	<error line="165" column="27" severity="error" message="This &apos;f.parent == null || f.parent == &quot;&quot;&apos; can be replaced with &apos;isNullOrEmpty()&apos; call" source="detekt.UseIsNullOrEmpty" />
+</file>
+</checkstyle>

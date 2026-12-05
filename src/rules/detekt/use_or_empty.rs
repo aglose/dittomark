@@ -185,7 +185,7 @@ const CONTRACT_CALLEES: &[&str] = &[
 /// or assigned, tested with `is`, `!!`, the left side of `?: return`, or in a call to a function with a
 /// contract of the standard library (`requireNotNull(x)`, `x.isNullOrEmpty()`). A function of
 /// the project with a contract about it is not looked for.
-fn may_be_smart_cast(f: &KtFile, left: u32) -> bool {
+pub(crate) fn may_be_smart_cast(f: &KtFile, left: u32) -> bool {
     let left = deparenthesize(f, left);
     // A call is not stable, so it is never smart cast; neither is an indexing expression.
     if matches!(f.tree.k(left), K::Call | K::ArrayAccess) || (matches!(f.tree.k(left), K::DotQualified | K::SafeQualified) && f.tree.last_child(left).is_some_and(|c| f.tree.k(c) == K::Call)) {
