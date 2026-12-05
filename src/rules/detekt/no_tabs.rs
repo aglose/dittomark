@@ -180,7 +180,7 @@ mod tests {
     /// `DITTOMARK_KDOC_CORPUS`. Without the variable there is nothing to compare.
     #[test]
     fn kdoc_whitespace_agrees_with_the_compiler() {
-        let Ok(path) = std::env::var("DITTOMARK_KDOC_CORPUS") else { return };
+        let Ok(path) = std::env::var("DITTOMARK_KDOC_CORPUS") else { println!("kdoc corpus: skipped (DITTOMARK_KDOC_CORPUS, a file made with a JVM, is not set)"); return };
         let text = std::fs::read_to_string(path).unwrap();
         let mut wrong = 0;
         for row in text.split('\n') {

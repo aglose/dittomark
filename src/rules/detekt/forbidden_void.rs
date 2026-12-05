@@ -321,7 +321,7 @@ mod tests {
     /// Needs `DITTOMARK_TEST_CLASSPATH`, as that test does.
     #[test]
     fn options_never_over_report() {
-        let Some(classpath) = std::env::var_os("DITTOMARK_TEST_CLASSPATH") else { return };
+        let Some(classpath) = crate::test_support::classpath_file("forbidden_void::options_never_over_report") else { return };
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/types/ForbiddenVoid");
         for (name, allowed) in [("ignore-overridden", 55), ("ignore-usage-in-generics", 10)] {
             let mut cfg = Config::new(dir.clone());

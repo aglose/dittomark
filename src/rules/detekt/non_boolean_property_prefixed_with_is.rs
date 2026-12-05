@@ -138,9 +138,10 @@ mod tests {
     /// options.) Needs `DITTOMARK_TEST_CLASSPATH` with kotlinx-coroutines, as that test does.
     #[test]
     fn single_typed_generics_never_over_report() {
-        let Some(classpath) = std::env::var_os("DITTOMARK_TEST_CLASSPATH") else { return };
+        let Some(classpath) = crate::test_support::classpath_file("non_boolean_property_prefixed_with_is::single_typed_generics_never_over_report") else { return };
         let text = std::fs::read_to_string(&classpath).unwrap_or_default();
         if !text.contains("kotlinx-coroutines") {
+            crate::test_support::skipped("non_boolean_property_prefixed_with_is::single_typed_generics_never_over_report", "the classpath has no kotlinx-coroutines", true);
             return;
         }
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/types/NonBooleanPropertyPrefixedWithIs");

@@ -283,7 +283,7 @@ mod tests {
     /// doc comments separated by lines of `\u{1}`, `KDOC_DUMP` the file to write the tokens to.
     #[test]
     fn dump_kdoc_tokens() {
-        let (Ok(cases), Ok(dump)) = (std::env::var("KDOC_CASES"), std::env::var("KDOC_DUMP")) else { return };
+        let (Ok(cases), Ok(dump)) = (std::env::var("KDOC_CASES"), std::env::var("KDOC_DUMP")) else { println!("kdoc cases: skipped (KDOC_CASES and KDOC_DUMP, files made with a JVM, are not set)"); return };
         let src = std::fs::read(cases).unwrap();
         let mut out = String::new();
         for (i, case) in src.split(|&b| b == 1).enumerate() {

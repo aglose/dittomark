@@ -266,7 +266,7 @@ mod tests {
     /// options.) Needs `DITTOMARK_TEST_CLASSPATH`, as that test does.
     #[test]
     fn allowed_pattern_never_over_reports() {
-        let Some(classpath) = std::env::var_os("DITTOMARK_TEST_CLASSPATH") else { return };
+        let Some(classpath) = crate::test_support::classpath_file("boolean_property_naming::allowed_pattern_never_over_reports") else { return };
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/types/BooleanPropertyNaming");
         let mut cfg = Config::new(dir.clone());
         cfg.only = vec!["BooleanPropertyNaming".to_string()];

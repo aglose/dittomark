@@ -408,7 +408,7 @@ mod tests {
     /// words, one per line, `URL_DUMP` the file to write the verdicts to.
     #[test]
     fn dump_url_verdicts() {
-        let (Ok(cases), Ok(dump)) = (std::env::var("URL_CASES"), std::env::var("URL_DUMP")) else { return };
+        let (Ok(cases), Ok(dump)) = (std::env::var("URL_CASES"), std::env::var("URL_DUMP")) else { println!("url cases: skipped (URL_CASES and URL_DUMP, files made with a JVM, are not set)"); return };
         let src = std::fs::read_to_string(cases).unwrap();
         let mut out = String::new();
         for line in src.lines() {

@@ -196,7 +196,7 @@ mod tests {
     /// from the imports. Needs `DITTOMARK_TEST_CLASSPATH`.
     #[test]
     fn options_never_over_report() {
-        let Some(classpath) = std::env::var_os("DITTOMARK_TEST_CLASSPATH") else { return };
+        let Some(classpath) = crate::test_support::classpath_file("long_parameter_list::options_never_over_report") else { return };
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/types/LongParameterList");
         for (name, allowed) in [("small", 0), ("annotated", 1), ("options", 0)] {
             let mut cfg = Config::new(dir.clone());

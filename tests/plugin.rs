@@ -15,7 +15,11 @@ fn plugin_path() -> Option<PathBuf> {
 #[test]
 fn a_plugin_runs_in_the_same_pass() {
     let Some(plugin) = plugin_path() else {
-        eprintln!("example plugin not built (cargo test builds examples; skipping)");
+        // `cargo test` builds the example. Where the libraries are required (CI), a plugin that
+        // is not there is a failure rather than a skip.
+        let required = ["CI", "DITTOMARK_REQUIRE_CLASSPATH"].iter().any(|v| std::env::var(v).is_ok_and(|v| !matches!(v.trim(), "" | "0" | "false")));
+        assert!(!required, "the example plugin is not built, and CI or DITTOMARK_REQUIRE_CLASSPATH is set");
+        eprintln!("a_plugin_runs_in_the_same_pass: skipped (example plugin not built; run `cargo build --release --examples`)");
         return;
     };
     let dir = std::env::temp_dir().join(format!("dittomark-plugin-test-{}", std::process::id()));
