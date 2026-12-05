@@ -69,6 +69,35 @@ pub struct Module {
 }
 
 impl Model {
+
+    /// Whether the module at `module_dir` transitively depends on `group_artifact`
+    /// (`"group:artifact"`, e.g. `"androidx.appcompat:appcompat"`), according to its resolved
+    /// compile classpaths. Returns `None` when the module is unknown or has no resolved
+    /// classpaths in the model.
+    pub fn depends_on(&self, module_dir: &str, group_artifact: &str) -> Option<bool> {
+        let norm = module_dir.trim_matches('/');
+        let norm = if norm.is_empty() { "." } else { norm };
+        let m = self.modules.iter().find(|m| {
+            let d = m.dir.trim_matches('/');
+            let d = if d.is_empty() { "." } else { d };
+            d == norm
+        })?;
+        if m.classpaths.is_empty() {
+            return None;
+        }
+        let prefix = format!("{group_artifact}:");
+        for (_, indices) in &m.classpaths {
+            for &idx in indices {
+                if let Some(art) = self.artifacts.get(idx) {
+                    if art.coordinates.starts_with(&prefix) {
+                        return Some(true);
+                    }
+                }
+            }
+        }
+        Some(false)
+    }
+
     pub fn parse(text: &str) -> Result<Model, String> {
         let mut lines = text.lines().enumerate().filter(|(_, l)| !l.is_empty() && !l.starts_with('#'));
         let first = lines.next().map(|(_, l)| l.split('\t').collect::<Vec<_>>()).unwrap_or_default();
@@ -439,5 +468,23 @@ mod tests {
         let (cp, warnings) = run();
         assert!(cp.is_empty() && warnings.len() == 1 && warnings[0].contains("out of date"), "{warnings:?}");
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn depends_on_checks_transitive_artifacts() {
+        let text = "\
+dittomark-model\t1
+key\t0123456789abcdef0123456789abcdef
+artifact\tandroidx.appcompat:appcompat:1.7.0\t/cache/appcompat-1.7.0.aar
+artifact\torg.jetbrains.kotlin:kotlin-stdlib:2.0.0\t/cache/kotlin-stdlib.jar
+module\t:app\tapp
+classpath\tdebugCompileClasspath\t0-1
+module\t:core\tcore
+classpath\tdebugCompileClasspath\t1
+";
+        let m = Model::parse(text).unwrap();
+        assert_eq!(m.depends_on("app", "androidx.appcompat:appcompat"), Some(true));
+        assert_eq!(m.depends_on("core", "androidx.appcompat:appcompat"), Some(false));
+        assert_eq!(m.depends_on("missing", "androidx.appcompat:appcompat"), None);
     }
 }
