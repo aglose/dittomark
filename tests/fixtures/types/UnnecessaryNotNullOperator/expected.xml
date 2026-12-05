@@ -1,0 +1,483 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="4" column="9" severity="error" message="a!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+</file>
+<file name="Case02.kt">
+	<error line="4" column="9" severity="error" message="a!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+</file>
+<file name="Case03.kt">
+	<error line="4" column="9" severity="error" message="a!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="4" column="9" severity="error" message="a!!.plus(42)!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+</file>
+<file name="Own01Basics.kt">
+	<error line="67" column="5" severity="error" message="a!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="70" column="5" severity="error" message="b!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+</file>
+<file name="Own04.kt">
+	<error line="8" column="20" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="13" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="18" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="23" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="28" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="32" column="22" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="34" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="42" column="5" severity="error" message="y!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="46" column="36" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="48" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="53" column="13" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="58" column="20" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="59" column="20" severity="error" message="y!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="65" column="9" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="70" column="5" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="96" column="15" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="97" column="19" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="137" column="17" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="140" column="22" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="141" column="17" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="147" column="22" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="149" column="17" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="154" column="13" severity="error" message="y!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="155" column="13" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="164" column="9" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="170" column="5" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="174" column="14" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="175" column="14" severity="error" message="it!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="176" column="24" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="182" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="184" column="5" severity="error" message="y!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="186" column="5" severity="error" message="z!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="188" column="5" severity="error" message="w!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="190" column="5" severity="error" message="u!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="194" column="19" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="195" column="17" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="196" column="18" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="199" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="203" column="30" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="204" column="23" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="205" column="22" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="207" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="211" column="20" severity="error" message="b!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="212" column="21" severity="error" message="b!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="221" column="9" severity="error" message="t!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="227" column="5" severity="error" message="t!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="239" column="9" severity="error" message="p!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="249" column="5" severity="error" message="a!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="255" column="20" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="257" column="5" severity="error" message="m!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="261" column="25" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+</file>
+<file name="Own05.kt">
+	<error line="14" column="31" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="15" column="36" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="16" column="31" severity="error" message="this.v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="20" column="32" severity="error" message="pv!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="21" column="46" severity="error" message="o.v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="22" column="34" severity="error" message="o!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="23" column="35" severity="error" message="o.v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="24" column="38" severity="error" message="o.o!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="25" column="48" severity="error" message="other.v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="27" column="50" severity="error" message="other!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="28" column="33" severity="error" message="iv!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="33" column="32" severity="error" message="fv!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="37" column="32" severity="error" message="ov!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="38" column="40" severity="error" message="s.ov!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="40" column="39" severity="error" message="s.fv!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="46" column="37" severity="error" message="i.iv!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="51" column="31" severity="error" message="ov!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="53" column="32" severity="error" message="Obj.ov!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="60" column="31" severity="error" message="cv!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="69" column="30" severity="error" message="topV!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="72" column="33" severity="error" message="topV!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="77" column="72" severity="error" message="f.o.o.v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="78" column="61" severity="error" message="f.v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="79" column="61" severity="error" message="f.v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="81" column="38" severity="error" message="f!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="82" column="32" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="83" column="37" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="84" column="36" severity="error" message="this!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="85" column="39" severity="error" message="this!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="86" column="44" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="88" column="44" severity="error" message="this.v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="89" column="55" severity="error" message="it.v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="90" column="57" severity="error" message="f.v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="91" column="59" severity="error" message="a!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="92" column="73" severity="error" message="e!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+</file>
+<file name="Own06.kt">
+	<error line="104" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="113" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="122" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="138" column="23" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="139" column="36" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="140" column="29" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="180" column="13" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="200" column="13" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="202" column="9" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="221" column="13" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="246" column="17" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="254" column="19" severity="error" message="y!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="274" column="9" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="279" column="31" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="283" column="32" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="291" column="25" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="299" column="28" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+</file>
+<file name="Own07.kt">
+	<error line="11" column="20" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="16" column="20" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="22" column="20" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="28" column="20" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="44" column="13" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="67" column="9" severity="error" message="y!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="80" column="9" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="82" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="89" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="95" column="9" severity="error" message="e!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="116" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="123" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="129" column="5" severity="error" message="s!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="144" column="5" severity="error" message="y!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="155" column="17" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="155" column="22" severity="error" message="y!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="163" column="18" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="165" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="171" column="20" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="205" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="209" column="34" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="210" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="214" column="25" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="224" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="225" column="5" severity="error" message="y!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="232" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="245" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+</file>
+<file name="Own09DeadCode.kt">
+	<error line="17" column="22" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="29" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="40" column="9" severity="error" message="s!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="66" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="76" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="103" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+</file>
+<file name="Own10.kt">
+	<error line="28" column="5" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="46" column="5" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="51" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="61" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="66" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="71" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="81" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="86" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="128" column="20" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="134" column="20" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="158" column="20" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="164" column="21" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="192" column="5" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="211" column="22" severity="error" message="it!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="213" column="15" severity="error" message="it!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="214" column="14" severity="error" message="this!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="215" column="16" severity="error" message="this!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="220" column="19" severity="error" message="y!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="222" column="27" severity="error" message="it!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="287" column="13" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="296" column="20" severity="error" message="y!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="303" column="9" severity="error" message="y!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="304" column="9" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="313" column="20" severity="error" message="y!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="319" column="5" severity="error" message="y!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="327" column="5" severity="error" message="c!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="329" column="5" severity="error" message="d!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="331" column="5" severity="error" message="e!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="333" column="5" severity="error" message="f!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="337" column="5" severity="error" message="h!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="343" column="5" severity="error" message="l[0]!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="354" column="20" severity="error" message="t!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="355" column="20" severity="error" message="u!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+</file>
+<file name="Own11.kt">
+	<error line="16" column="44" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="22" column="31" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="28" column="42" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="34" column="71" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="41" column="5" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="88" column="9" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="99" column="28" severity="error" message="it!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="103" column="17" severity="error" message="it!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="107" column="16" severity="error" message="it!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="111" column="30" severity="error" message="it!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="115" column="40" severity="error" message="it!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="119" column="30" severity="error" message="it!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="127" column="30" severity="error" message="this!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="131" column="28" severity="error" message="this!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="137" column="30" severity="error" message="e!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="140" column="33" severity="error" message="it!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="144" column="32" severity="error" message="b!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="148" column="22" severity="error" message="it!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="156" column="20" severity="error" message="o!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="161" column="20" severity="error" message="o.v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="166" column="20" severity="error" message="o.v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="171" column="22" severity="error" message="n!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="177" column="9" severity="error" message="o!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="184" column="9" severity="error" message="o.o!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="198" column="34" severity="error" message="f.v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="199" column="34" severity="error" message="f.v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="201" column="34" severity="error" message="f.w!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="202" column="34" severity="error" message="f.w!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="204" column="34" severity="error" message="f.v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="206" column="34" severity="error" message="f.v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="207" column="35" severity="error" message="f.w!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="208" column="46" severity="error" message="f.w!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="215" column="13" severity="error" message="p!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="217" column="9" severity="error" message="p!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="221" column="9" severity="error" message="p!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="234" column="24" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="241" column="32" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="250" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="262" column="5" severity="error" message="y!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="264" column="5" severity="error" message="z!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="268" column="5" severity="error" message="u!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="273" column="9" severity="error" message="a!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="274" column="9" severity="error" message="b!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="284" column="9" severity="error" message="a!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="285" column="9" severity="error" message="b!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="291" column="20" severity="error" message="b!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="293" column="20" severity="error" message="c!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="303" column="5" severity="error" message="l!![0]!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="304" column="5" severity="error" message="l.first()!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="311" column="5" severity="error" message="s!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+</file>
+<file name="Own12Aliases.kt">
+	<error line="38" column="13" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="110" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="170" column="13" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="175" column="12" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="179" column="39" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="184" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="185" column="5" severity="error" message="y!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="190" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="191" column="5" severity="error" message="s!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="197" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="208" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="213" column="13" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="220" column="15" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+</file>
+<file name="Own13JavaAndChains.kt">
+	<error line="16" column="5" severity="error" message="m.getOrDefault(&quot;a&quot;, &quot;b&quot;)!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="17" column="5" severity="error" message="m.size!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="18" column="5" severity="error" message="m.keys!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="19" column="5" severity="error" message="m.values.first()!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="25" column="5" severity="error" message="m.getOrPut(&quot;a&quot;) { &quot;b&quot; }!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="26" column="5" severity="error" message="m.entries.first().value!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="31" column="5" severity="error" message="l[0]!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="32" column="5" severity="error" message="l.get(0)!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="33" column="5" severity="error" message="l.first()!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="34" column="5" severity="error" message="l.removeAt(0)!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="35" column="5" severity="error" message="s.toString()!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="45" column="5" severity="error" message="java.util.UUID.randomUUID().toString()!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="47" column="5" severity="error" message="String.format(&quot;a&quot;)!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="54" column="23" severity="error" message="n!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="59" column="35" severity="error" message="n!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="65" column="9" severity="error" message="o!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="66" column="9" severity="error" message="o.v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="73" column="22" severity="error" message="n!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="74" column="20" severity="error" message="o.v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="80" column="24" severity="error" message="o.v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="81" column="26" severity="error" message="n!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="87" column="14" severity="error" message="it!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="111" column="9" severity="error" message="p!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="112" column="9" severity="error" message="p.q!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="113" column="9" severity="error" message="p.q.v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="120" column="5" severity="error" message="n!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="121" column="5" severity="error" message="o!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+</file>
+<file name="Own14Suppress.kt">
+	<error line="41" column="5" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="85" column="9" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+</file>
+<file name="Own16Nullness.kt">
+	<error line="26" column="9" severity="error" message="q!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="28" column="9" severity="error" message="p!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="41" column="9" severity="error" message="z!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="60" column="9" severity="error" message="b!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="61" column="9" severity="error" message="d!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="62" column="9" severity="error" message="e!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="65" column="9" severity="error" message="i!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="84" column="5" severity="error" message="c.b!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="85" column="5" severity="error" message="c.d!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="86" column="5" severity="error" message="c.e!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="89" column="5" severity="error" message="c.i!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="94" column="5" severity="error" message="C.cb!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="96" column="5" severity="error" message="tb!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="97" column="5" severity="error" message="tc!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="116" column="5" severity="error" message="h2()!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="119" column="5" severity="error" message="h5()!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="121" column="5" severity="error" message="h7()!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="122" column="5" severity="error" message="h7()[0]!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="130" column="5" severity="error" message="listOf(&quot;a&quot;).first()!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="135" column="5" severity="error" message="arrayOf(&quot;a&quot;)[0]!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="139" column="5" severity="error" message="&quot;a&quot;.also { }!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="141" column="5" severity="error" message="&quot;a&quot;.let { it.length }!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="142" column="5" severity="error" message="with(&quot;a&quot;) { length }!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="145" column="5" severity="error" message="y.let { it }!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="146" column="5" severity="error" message="y.run { this }!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="147" column="5" severity="error" message="y.apply { }!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="148" column="5" severity="error" message="listOf(y).map { it }!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="149" column="5" severity="error" message="listOf(y).map { it }[0]!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="151" column="5" severity="error" message="listOf(y).first { true }!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="161" column="5" severity="error" message="(1 + 2)!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="162" column="5" severity="error" message="(&quot;a&quot; + x)!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="163" column="5" severity="error" message="(n == 1)!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="164" column="5" severity="error" message="(x as String)!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="166" column="5" severity="error" message="(x is String)!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="167" column="5" severity="error" message="&quot;$x&quot;!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="169" column="5" severity="error" message="object {}!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="171" column="5" severity="error" message="String::class!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="172" column="5" severity="error" message="(-n)!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="173" column="5" severity="error" message="(!cond())!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="174" column="5" severity="error" message="(n..3)!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="175" column="5" severity="error" message="(n in 1..3)!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="176" column="5" severity="error" message="(s[0])!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="177" column="5" severity="error" message="(n + 1L)!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="180" column="5" severity="error" message="(n until 3)!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="181" column="5" severity="error" message="(s to n)!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="182" column="5" severity="error" message="(n shl 1)!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="183" column="5" severity="error" message="1!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="184" column="5" severity="error" message="1.5!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="185" column="5" severity="error" message="&apos;c&apos;!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="186" column="5" severity="error" message="true!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="206" column="5" severity="error" message="(1 in q)!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="207" column="5" severity="error" message="(q &lt; q)!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="208" column="5" severity="error" message="(q == q)!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="209" column="5" severity="error" message="(q === q)!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="216" column="5" severity="error" message="u!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="218" column="5" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="224" column="5" severity="error" message="z!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="228" column="5" severity="error" message="m!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="231" column="13" severity="error" message="x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="232" column="5" severity="error" message="o!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="237" column="18" severity="error" message="e!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="239" column="19" severity="error" message="e!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="241" column="9" severity="error" message="k!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="242" column="9" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="244" column="21" severity="error" message="i!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="245" column="26" severity="error" message="i!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="247" column="9" severity="error" message="i!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="248" column="9" severity="error" message="e!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="250" column="22" severity="error" message="c!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="251" column="17" severity="error" message="it!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="253" column="9" severity="error" message="i!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="254" column="9" severity="error" message="e!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="257" column="9" severity="error" message="k!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="258" column="9" severity="error" message="v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="260" column="22" severity="error" message="e.value!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="261" column="35" severity="error" message="it!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="262" column="28" severity="error" message="it!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="263" column="38" severity="error" message="it!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="264" column="33" severity="error" message="it!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+</file>
+<file name="Own17Generics.kt">
+	<error line="17" column="5" severity="error" message="listOf(&quot;a&quot;, &quot;b&quot;)[0]!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="19" column="5" severity="error" message="listOf(y, y).first()!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="23" column="5" severity="error" message="listOfNotNull(foo())[0]!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="24" column="5" severity="error" message="listOfNotNull(foo()).first()!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="27" column="5" severity="error" message="emptyList&lt;String&gt;()[0]!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="30" column="5" severity="error" message="mutableListOf(&quot;a&quot;).first()!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="34" column="5" severity="error" message="Pair(&quot;a&quot;, foo()).first!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="35" column="5" severity="error" message="Triple(1, foo(), &quot;a&quot;).third!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="37" column="5" severity="error" message="maxOf(1, 2)!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="38" column="5" severity="error" message="minOf(y, y)!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="39" column="5" severity="error" message="id(y)!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="43" column="5" severity="error" message="nn(x)!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="46" column="5" severity="error" message="pick(y, y)!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="48" column="5" severity="error" message="first(listOf(y))!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="51" column="5" severity="error" message="value(mapOf(x to y))!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="52" column="5" severity="error" message="id(id(y))!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="64" column="5" severity="error" message="y.let { it }!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="66" column="5" severity="error" message="y.let { 1 }!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="67" column="5" severity="error" message="y.let { }!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="70" column="5" severity="error" message="y.let { val z = 1 }!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="71" column="5" severity="error" message="y.let { use(it) }!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="72" column="5" severity="error" message="y.let { var z = 1; z = 2 }!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="74" column="5" severity="error" message="y.run { length }!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="77" column="5" severity="error" message="run { y }!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="78" column="5" severity="error" message="run { x }!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="79" column="5" severity="error" message="run { }!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="80" column="5" severity="error" message="with(y) { length }!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="82" column="5" severity="error" message="with(x) { this }!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="83" column="5" severity="error" message="y.let { a -&gt; a }!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="84" column="5" severity="error" message="y.let { a -&gt; x }!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="85" column="5" severity="error" message="y.let { it }.let { it }!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="89" column="5" severity="error" message="y.let { return }!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="95" column="9" severity="error" message="id(x)!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="96" column="9" severity="error" message="listOf(x).first()!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="97" column="9" severity="error" message="listOf(x)[0]!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="98" column="9" severity="error" message="pick(x, y)!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="99" column="9" severity="error" message="x.let { it }!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="100" column="9" severity="error" message="run { x }!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="106" column="5" severity="error" message="b!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="110" column="5" severity="error" message="d[0]!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="111" column="5" severity="error" message="d.first()!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="113" column="5" severity="error" message="e[0]!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="115" column="5" severity="error" message="f!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="120" column="5" severity="error" message="h[0]!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="130" column="5" severity="error" message="b.v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="134" column="5" severity="error" message="b.get()!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="141" column="5" severity="error" message="Box(&quot;a&quot;, null).v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="143" column="5" severity="error" message="Box(&quot;a&quot;, null).get()!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="151" column="9" severity="error" message="e.v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="152" column="9" severity="error" message="e.get()!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="153" column="9" severity="error" message="Box(x, null).v!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="155" column="5" severity="error" message="b.map { it.length }!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+</file>
+<file name="Own18OtherFile.kt">
+	<error line="7" column="5" severity="error" message="ty!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="10" column="5" severity="error" message="tz0!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="12" column="5" severity="error" message="tg!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="14" column="5" severity="error" message="tl!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="16" column="5" severity="error" message="ts!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="18" column="5" severity="error" message="ti!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="19" column="5" severity="error" message="tc!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="31" column="5" severity="error" message="inf2()!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="33" column="5" severity="error" message="inf4()!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="38" column="5" severity="error" message="mk2()!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="41" column="5" severity="error" message="Foo(&quot;a&quot;)!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="43" column="5" severity="error" message="gen(&quot;a&quot;)!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="49" column="5" severity="error" message="h.b!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="50" column="5" severity="error" message="h.c!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="52" column="5" severity="error" message="h.e!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="54" column="5" severity="error" message="h.g!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="60" column="5" severity="error" message="h.m2()!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="62" column="5" severity="error" message="h.sure!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="64" column="5" severity="error" message="Holder.cb!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="65" column="5" severity="error" message="Holder.CC!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="67" column="5" severity="error" message="Single.b!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="74" column="22" severity="error" message="h.a!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="75" column="22" severity="error" message="h.f!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="76" column="29" severity="error" message="h.declared!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="80" column="27" severity="error" message="Single.a!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="81" column="27" severity="error" message="Single.c!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="82" column="21" severity="error" message="tx!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="83" column="28" severity="error" message="Holder.ca!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="87" column="9" severity="error" message="n.sure!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="88" column="9" severity="error" message="n.declared!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="92" column="5" severity="error" message="s!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="94" column="9" severity="error" message="n!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="95" column="9" severity="error" message="n.declared!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="102" column="26" severity="error" message="e.label!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="104" column="5" severity="error" message="d.y!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="105" column="22" severity="error" message="d.x!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="108" column="5" severity="error" message="y!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="117" column="32" severity="error" message="it.y!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="121" column="5" severity="error" message="d.copy().y!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="123" column="5" severity="error" message="d.component2()!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="124" column="5" severity="error" message="d.toString()!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="125" column="5" severity="error" message="d.hashCode()!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="126" column="5" severity="error" message="e.name!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="127" column="5" severity="error" message="e.ordinal!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="128" column="5" severity="error" message="E.valueOf(&quot;A&quot;)!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="129" column="5" severity="error" message="E.values()!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="130" column="5" severity="error" message="E.entries!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+	<error line="131" column="5" severity="error" message="E.entries.first()!! contains an unnecessary not-null (!!) operators" source="detekt.UnnecessaryNotNullOperator" />
+</file>
+</checkstyle>

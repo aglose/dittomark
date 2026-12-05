@@ -71,7 +71,7 @@ pub enum ArgPos {
     Named(Box<str>),
 }
 
-enum Exp {
+pub(crate) enum Exp {
     None,
     Ty(Ty),
     Arg(u32, ArgPos),
@@ -277,10 +277,15 @@ impl<'a> Sem<'a> {
                 Level::Unknown(w) => return Val::Unknown(w),
                 Level::Recv(r) => {
                     let (mems, nodes, complete) = self.recv_members(&r, name);
+                    // Which receiver it is, for `flow`: the class itself (its stage is not over)
+                    // or its companion.
+                    let companion = cur.stage == 0 && matches!(self.f.tree.k(cur.n), K::Class | K::ObjectDeclaration | K::EnumEntry);
                     if let Some(&nd) = nodes.iter().find(|&&c| self.f.tree.k(c) != K::Fun) {
+                        self.last_owner = Some((cur.n, companion));
                         return Val::NodeMember(nd);
                     }
                     if let Some(m) = mems.iter().find(|m| m.sig.kind == SigKind::Prop && m.sig.recv.is_none()) {
+                        self.last_owner = Some((cur.n, companion));
                         return Val::Member(m.clone());
                     }
                     if mems.iter().any(|m| m.sig.kind == SigKind::Prop) {
@@ -381,6 +386,7 @@ impl<'a> Sem<'a> {
         if self.busy.contains(&e) || self.busy.len() > 64 {
             return Ty::Unknown;
         }
+        let vague = self.vague;
         self.busy.push(e);
         let t = self.type_of_inner(e);
         self.busy.pop();
@@ -391,7 +397,9 @@ impl<'a> Sem<'a> {
         if self.trace.is_some() {
             self.tr(e, "type", &t);
         }
-        self.types.insert(e, t.clone());
+        if self.vague == vague {
+            self.types.insert(e, t.clone());
+        }
         t
     }
 
@@ -414,14 +422,23 @@ impl<'a> Sem<'a> {
             },
             K::NameRef => {
                 let v = self.resolve_value(e, f.text(e));
-                if !matches!(v, Val::Classifier(_) | Val::EnumEntry(_) | Val::Package(_) | Val::Unknown(_)) && self.may_be_smart_cast(e, f.text(e)) {
-                    return Ty::Unknown;
+                if !matches!(v, Val::Classifier(_) | Val::EnumEntry(_) | Val::Package(_) | Val::Unknown(_)) && (self.may_be_smart_cast(e, f.text(e)) || self.stands_for_cast(&v, 0)) {
+                    // The type the flow gives it there (`flow`), or unknown.
+                    return match self.flow_ref(e) {
+                        Some(Some(t)) => t,
+                        Some(None) => self.val_type(&v),
+                        None => Ty::Unknown,
+                    };
                 }
                 self.val_type(&v)
             }
             K::This => {
                 if f.tree.child(e, K::LabelQualifier).is_none() && self.may_be_smart_cast(e, b"this") {
-                    return Ty::Unknown;
+                    return match self.flow_ref(e) {
+                        Some(Some(t)) => t,
+                        Some(None) => self.this_type(e),
+                        None => Ty::Unknown,
+                    };
                 }
                 self.this_type(e)
             }
@@ -494,6 +511,29 @@ impl<'a> Sem<'a> {
         }
     }
 
+    /// Whether a local variable was given its value by a name that may be smart cast
+    /// (`val y = x`): it is smart cast with it.
+    fn stands_for_cast(&mut self, v: &Val, depth: u32) -> bool {
+        let Val::Local(Local::Var(n)) = v else { return false };
+        let f = self.f;
+        if depth > 4 || f.tree.k(*n) != K::Property || super::stub::receiver_and_type(f, *n).1.is_some() {
+            return false;
+        }
+        let Some(i) = psi::initializer(f, *n) else { return false };
+        let d = psi::deparenthesize(f, i);
+        match f.tree.k(d) {
+            K::NameRef => {
+                if self.may_be_smart_cast(d, f.text(d)) {
+                    return true;
+                }
+                let from = self.resolve_value(d, f.text(d));
+                self.stands_for_cast(&from, depth + 1)
+            }
+            K::This => self.may_be_smart_cast(d, b"this"),
+            _ => false,
+        }
+    }
+
     pub fn val_type(&mut self, v: &Val) -> Ty {
         match v {
             Val::Local(l) => self.local_type(*l),
@@ -534,7 +574,7 @@ impl<'a> Sem<'a> {
     }
 
     /// A class name used as a value: the object itself, or the class's companion.
-    fn object_type(&mut self, fq: &str) -> Ty {
+    pub(crate) fn object_type(&mut self, fq: &str) -> Ty {
         match self.class(fq) {
             Some(Cls::Proj(id)) => {
                 let fsd = &self.w.files[id.0 as usize];
@@ -598,7 +638,20 @@ impl<'a> Sem<'a> {
                         return Ty::Unknown;
                     }
                     match psi::initializer(f, n) {
-                        Some(i) => self.type_of(i),
+                        Some(i) => {
+                            // `val y = x` where `x` is smart cast: the variable has the declared
+                            // type of `x`, and is smart cast as `x` is wherever it is read
+                            // (`flow`).
+                            let d = psi::deparenthesize(f, i);
+                            match f.tree.k(d) {
+                                K::NameRef => {
+                                    let v = self.resolve_value(d, f.text(d));
+                                    self.val_type(&v)
+                                }
+                                K::This if f.tree.child(d, K::LabelQualifier).is_none() => self.this_type(d),
+                                _ => self.type_of(i),
+                            }
+                        }
                         None => Ty::Unknown,
                     }
                 }
@@ -873,7 +926,7 @@ impl<'a> Sem<'a> {
         }
     }
 
-    fn is_java(&mut self, fq: &str) -> bool {
+    pub(crate) fn is_java(&mut self, fq: &str) -> bool {
         matches!(self.class(fq), Some(Cls::Lib(l)) if l.origin == cp::Origin::Java)
     }
 
@@ -1142,8 +1195,11 @@ impl<'a> Sem<'a> {
             }
             return r.map(|v| (*v).clone());
         }
+        let vague = self.vague;
         let r = self.call_cands_inner(call);
-        self.cands.insert(call, r.clone().map(Rc::new));
+        if self.vague == vague {
+            self.cands.insert(call, r.clone().map(Rc::new));
+        }
         if r.is_ok() {
             self.c.stats.calls_known += 1;
         }
@@ -1583,7 +1639,7 @@ impl<'a> Sem<'a> {
         }
     }
 
-    fn expected(&mut self, lambda: u32) -> Exp {
+    pub(crate) fn expected(&mut self, lambda: u32) -> Exp {
         let f = self.f;
         let mut e = lambda;
         let mut p = match f.tree.parent_of(e) {
@@ -1661,6 +1717,7 @@ impl<'a> Sem<'a> {
         if self.busy.contains(&lambda) || self.busy.len() > 64 {
             return unknown;
         }
+        let vague = self.vague;
         self.busy.push(lambda);
         let sig = self.lambda_sig_inner(lambda);
         self.busy.pop();
@@ -1673,7 +1730,9 @@ impl<'a> Sem<'a> {
             self.tr(lambda, "lambda", &d);
         }
         let sig = Rc::new(sig);
-        self.lams.insert(lambda, sig.clone());
+        if self.vague == vague {
+            self.lams.insert(lambda, sig.clone());
+        }
         sig
     }
 

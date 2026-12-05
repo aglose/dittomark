@@ -181,6 +181,13 @@ pub mod callable_flags {
     pub const LATEINIT: u32 = 1 << 16;
     /// A Kotlin constructor that is not the primary one.
     pub const SECONDARY: u32 = 1 << 17;
+    /// A Kotlin function with a contract (`returns() implies …`, `callsInPlace`).
+    pub const CONTRACT: u32 = 1 << 18;
+    /// An inline function one of whose parameters is `noinline` or `crossinline`.
+    pub const INLINE_MIXED: u32 = 1 << 19;
+    /// A Java member whose type or result is annotated nullable or not null by an annotation
+    /// the compiler takes as it stands (not one it only warns about, nor one it does not know).
+    pub const NULL_EXACT: u32 = 1 << 20;
 }
 
 #[derive(Debug, Clone, PartialEq)]

@@ -436,6 +436,35 @@ and constants followed through local variables for WrongConstant; the using modu
 group for RestrictedApi's library-group scopes; whether the using code is itself test code or
 `@VisibleForTesting`, which the bridge has, for VisibleForTests.
 
+**Flow typing (layer 6, 2026-12-04).** `src/sem/flow.rs` walks a function's body once, when a
+rule first asks about it, and answers three questions for a place in it: the type of a name
+there with smart casts applied, whether the value can be `null` (not null, nullable, platform,
+unknown), and whether the place is reached (`Sem::flow_type`, `Sem::reach`). It follows the
+compiler's own rules as the real detekt's reports show them: which values are stable, what a
+condition, `!!`, `as`, `is`, `?.`, `?:`, an assignment, a loop, `try`, a `when`, a jump and a
+call of type `Nothing` leave known, the standard library's contracts, lambdas called in place,
+local classes and object expressions, and what a `val` says about the value it was made from.
+Where it cannot tell what the compiler knows, the answer is unknown. Four rules read it:
+UnreachableCode, UnnecessarySafeCall, UnnecessaryNotNullOperator and
+UnsafeCallOnNullableType.
+
+| The four rules, of the real detekt's findings | Fixtures | First project | Second project, outside the files of one target |
+|---|---|---|---|
+| UnreachableCode | 229 of 241 | 0 of 5 | 0 of 11 |
+| UnnecessarySafeCall | 72 of 78 | 11 of 11 | 0 of 4 |
+| UnnecessaryNotNullOperator | 362 of 446 | none to find | 1 of 3 |
+| UnsafeCallOnNullableType | 306 of 365 | none to find | 41 of 81 |
+| Over-reports | 0 | 0 | 0 |
+
+The projects' unreachable code is all in places where the oracle's compiler could not resolve
+a name (generated resources, a class declared once per target) and took what followed for
+dead; dittomark says unknown there. The other misses need a type the resolver does not infer
+yet (a property without a declared type in another file, the parameter of a lambda given to a
+call with a lambda before it, an operator of a class's own). The sixteen earlier rules' misses
+are where they were: none of them was waiting for a smart cast alone (the ones that involve
+one also need the most specific of several fitting overloads). UnsafeCast is not ported: it
+needs the compiler's rules for a cast that can never succeed.
+
 The layers, each usable by rules as soon as it lands:
 
 1. **Two-pass engine.** Pass one is today's, plus a stub per file (package, imports, classes

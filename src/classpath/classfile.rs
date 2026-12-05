@@ -160,6 +160,8 @@ struct MemberAttrs<'a> {
     constant: bool,
     /// What a nullability annotation on the member says of its type or result.
     null: Option<Null>,
+    /// That annotation is one the compiler takes as it stands (`null_exact`).
+    null_exact: bool,
     /// `Runtime(In)VisibleParameterAnnotations`, `MethodParameters`, `Runtime(In)VisibleTypeAnnotations`.
     param_annotations: [Option<&'a [u8]>; 2],
     method_parameters: Option<&'a [u8]>,
@@ -175,6 +177,28 @@ fn nullness(descriptor: &[u8]) -> Option<Null> {
         b"Nullable" | b"RecentlyNullable" | b"CheckForNull" | b"NullableDecl" | b"NullableType" => Some(Null::Nullable),
         b"NonNull" | b"NotNull" | b"Nonnull" | b"RecentlyNonNull" | b"NonNullDecl" => Some(Null::NotNull),
         _ => None,
+    }
+}
+
+/// Whether a nullability annotation is one the compiler takes as it stands: those it knows by
+/// their full names and gives a type that is nullable or not, and no platform type with a
+/// warning (as it does for `RecentlyNullable`) or nothing at all (an annotation of the same
+/// simple name it has never heard of). `plain`: the annotation has no arguments.
+fn null_exact(descriptor: &[u8], plain: bool) -> bool {
+    let Some(name) = descriptor.strip_prefix(b"L").and_then(|d| d.strip_suffix(b";")) else { return false };
+    let Some(at) = name.iter().rposition(|&c| c == b'/') else { return false };
+    let (package, simple) = (&name[..at], &name[at + 1..]);
+    match package {
+        b"org/jetbrains/annotations" => matches!(simple, b"Nullable" | b"NotNull"),
+        b"androidx/annotation" | b"android/support/annotation" | b"android/annotation" | b"com/android/annotations" | b"org/eclipse/jdt/annotation"
+        | b"org/checkerframework/checker/nullness/qual" | b"io/reactivex/annotations" | b"io/reactivex/rxjava3/annotations" => {
+            matches!(simple, b"Nullable" | b"NonNull")
+        }
+        b"javax/annotation" => matches!(simple, b"Nullable" | b"CheckForNull") || (simple == b"Nonnull" && plain),
+        b"edu/umd/cs/findbugs/annotations" => matches!(simple, b"Nullable" | b"CheckForNull" | b"NonNull"),
+        b"org/checkerframework/checker/nullness/compatqual" => matches!(simple, b"NullableDecl" | b"NonNullDecl"),
+        b"lombok" => simple == b"NonNull",
+        _ => false,
     }
 }
 
@@ -309,13 +333,15 @@ impl<'a> ClassFile<'a> {
 
     /// The annotations that start at `c` (a count, then each): what they say about nullability,
     /// and whether one is `@Deprecated`.
-    fn annotations(&self, c: &mut Cur<'a>, null: &mut Option<Null>, deprecated: &mut bool) -> Res<()> {
+    fn annotations(&self, c: &mut Cur<'a>, null: &mut Option<Null>, exact: &mut bool, deprecated: &mut bool) -> Res<()> {
         for _ in 0..c.u2()? {
             let ty = self.utf8(c.u2()?)?;
             if ty == b"Ljava/lang/Deprecated;" {
                 *deprecated = true;
             } else if null.is_none() {
                 *null = nullness(ty);
+                // (The count of the annotation's arguments is what comes next.)
+                *exact = null.is_some() && null_exact(ty, c.d.get(c.p..c.p + 2) == Some(&[0, 0]));
             }
             self.annotation_values(c, None)?;
         }
@@ -381,7 +407,7 @@ impl<'a> ClassFile<'a> {
                         b"Deprecated" => a.deprecated = true,
                         b"ConstantValue" => a.constant = true,
                         b"RuntimeVisibleAnnotations" | b"RuntimeInvisibleAnnotations" => {
-                            self.annotations(&mut b, &mut a.null, &mut a.deprecated)?
+                            self.annotations(&mut b, &mut a.null, &mut a.null_exact, &mut a.deprecated)?
                         }
                         b"RuntimeVisibleParameterAnnotations" => a.param_annotations[0] = Some(body),
                         b"RuntimeInvisibleParameterAnnotations" => a.param_annotations[1] = Some(body),
@@ -402,7 +428,7 @@ impl<'a> ClassFile<'a> {
     /// say: `on` is given the target (0x13 a field's type, 0x14 a method's result, 0x16 a
     /// parameter's type, with its index) and the nullability, for annotations on the type itself
     /// (not on a type argument or an array's element).
-    fn type_annotations(&self, body: &'a [u8], mut on: impl FnMut(u8, usize, Null)) -> Res<()> {
+    fn type_annotations(&self, body: &'a [u8], mut on: impl FnMut(u8, usize, Null, bool)) -> Res<()> {
         let mut c = Cur { d: body, p: 0 };
         for _ in 0..c.u2()? {
             let target = c.u1()?;
@@ -423,9 +449,10 @@ impl<'a> ClassFile<'a> {
                 c.u1()?;
             }
             let ty = self.utf8(c.u2()?)?;
+            let plain = c.d.get(c.p..c.p + 2) == Some(&[0, 0]);
             self.annotation_values(&mut c, None)?;
             if let (true, Some(null)) = (whole, nullness(ty)) {
-                on(target, index, null);
+                on(target, index, null, null_exact(ty, plain));
             }
         }
         Ok(())
@@ -551,15 +578,20 @@ impl<'a> ClassFile<'a> {
                 _ => Sig::new(desc, &names).ty()?,
             };
             let mut null = a.null;
+            let mut exact = a.null_exact;
             for body in a.type_annotations.into_iter().flatten() {
-                self.type_annotations(body, |target, _, n| {
-                    if target == 0x13 {
-                        null.get_or_insert(n);
+                self.type_annotations(body, |target, _, n, x| {
+                    if target == 0x13 && null.is_none() {
+                        null = Some(n);
+                        exact = x;
                     }
                 })?;
             }
             apply_null(&mut ty, null);
             let mut flags = member_visibility(access);
+            if null.is_some() && exact {
+                flags |= cf::NULL_EXACT;
+            }
             flags |= if access & ACC_FINAL != 0 { cf::FINAL } else { cf::VAR };
             if access & ACC_STATIC != 0 {
                 flags |= cf::STATIC;
@@ -638,8 +670,8 @@ impl<'a> ClassFile<'a> {
                 let mut c = Cur { d: body, p: 0 };
                 let lists = c.u1()? as usize;
                 for at in 0..lists {
-                    let (mut null, mut deprecated) = (None, false);
-                    self.annotations(&mut c, &mut null, &mut deprecated)?;
+                    let (mut null, mut exact, mut deprecated) = (None, false, false);
+                    self.annotations(&mut c, &mut null, &mut exact, &mut deprecated)?;
                     let param = (at + count).checked_sub(lists).and_then(|i| params.get_mut(i));
                     if let Some(p) = param.filter(|p| !p.vararg) {
                         apply_null(&mut p.ty, null);
@@ -647,9 +679,15 @@ impl<'a> ClassFile<'a> {
                 }
             }
             let mut ret_null = a.null;
+            let mut ret_exact = a.null_exact;
             for body in a.type_annotations.into_iter().flatten() {
-                self.type_annotations(body, |target, index, n| match target {
-                    0x14 => drop(ret_null.get_or_insert(n)),
+                self.type_annotations(body, |target, index, n, x| match target {
+                    0x14 => {
+                        if ret_null.is_none() {
+                            ret_null = Some(n);
+                            ret_exact = x;
+                        }
+                    }
                     0x16 => {
                         if let Some(p) = params.get_mut(index).filter(|p| !p.vararg) {
                             apply_null(&mut p.ty, Some(n));
@@ -676,6 +714,9 @@ impl<'a> ClassFile<'a> {
             }
             if a.deprecated {
                 flags |= cf::DEPRECATED;
+            }
+            if !is_ctor && ret_null.is_some() && ret_exact {
+                flags |= cf::NULL_EXACT;
             }
             members.push(Callable {
                 name: mutf8(name).into(),
