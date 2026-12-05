@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="3" column="14" severity="error" message="Single newline expected after context receiver list" source="standard:modifier-list-spacing" />
+        <error line="3" column="15" severity="error" message="Expected a newline after the context receiver" source="standard:context-receiver-wrapping" />
+        <error line="11" column="9" severity="error" message="Newline expected before context receiver as max line length is violated" source="standard:context-receiver-wrapping" />
+        <error line="11" column="42" severity="error" message="Newline expected before context receiver as max line length is violated" source="standard:context-receiver-wrapping" />
+        <error line="11" column="78" severity="error" message="Newline expected before context receiver as max line length is violated" source="standard:context-receiver-wrapping" />
+        <error line="11" column="80" severity="error" message="Exceeded max line length (80)" source="standard:max-line-length" />
+        <error line="11" column="83" severity="error" message="Newline expected before closing parenthesis as max line length is violated" source="standard:context-receiver-wrapping" />
+        <error line="14" column="9" severity="error" message="Newline expected before context receiver as max line length is violated" source="standard:context-receiver-wrapping" />
+        <error line="14" column="80" severity="error" message="Exceeded max line length (80)" source="standard:max-line-length" />
+        <error line="14" column="88" severity="error" message="Newline expected before closing parenthesis as max line length is violated" source="standard:context-receiver-wrapping" />
+        <error line="19" column="19" severity="error" message="Expected a newline after the context receiver" source="standard:context-receiver-wrapping" />
+        <error line="21" column="14" severity="error" message="Single newline expected after context receiver list" source="standard:modifier-list-spacing" />
+        <error line="21" column="15" severity="error" message="Expected a newline after the context parameter" source="standard:context-receiver-list-wrapping" />
+        <error line="23" column="9" severity="error" message="Newline expected before context parameter as max line length is violated" source="standard:context-receiver-list-wrapping" />
+        <error line="23" column="61" severity="error" message="Newline expected before context parameter as max line length is violated" source="standard:context-receiver-list-wrapping" />
+        <error line="23" column="80" severity="error" message="Exceeded max line length (80)" source="standard:max-line-length" />
+        <error line="23" column="89" severity="error" message="Newline expected before closing parenthesis as max line length is violated" source="standard:context-receiver-list-wrapping" />
+        <error line="26" column="9" severity="error" message="Newline expected before context parameter as max line length is violated" source="standard:context-receiver-list-wrapping" />
+        <error line="26" column="80" severity="error" message="Exceeded max line length (80)" source="standard:max-line-length" />
+        <error line="26" column="87" severity="error" message="Newline expected before closing parenthesis as max line length is violated" source="standard:context-receiver-list-wrapping" />
+        <error line="34" column="11" severity="error" message="Single newline expected after context receiver list" source="standard:modifier-list-spacing" />
+        <error line="34" column="12" severity="error" message="Expected a newline after the context receiver" source="standard:context-receiver-wrapping" />
+    </file>
+</checkstyle>

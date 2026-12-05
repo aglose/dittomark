@@ -58,6 +58,8 @@ ported! {
     comment_spacing,
     comment_wrapping,
     condition_wrapping,
+    context_receiver_list_wrapping,
+    context_receiver_wrapping,
     curly_spacing,
     discouraged_comment_location,
     dot_spacing,
