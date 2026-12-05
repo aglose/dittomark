@@ -29,6 +29,39 @@ plan was written):
   detekt, lint or ktlint reads a project's `.java` files. Java in libraries (class files) is read
   as before. The AGP project model is partial.
 
+## Priorities
+
+Set 2026-12-05, from a test of dittomark on a large Android project that is not one of the oracle
+projects, with a lint baseline, more than one lint gate, and a lint jar of its own checks. The
+counts are findings in that project's lint baseline. These come first, ahead of the rounds and
+the order below.
+
+1. **ConvertToWebp** (88 findings; an error in one of the project's gates). Ported except where
+   a `res` directory has two largest files of one size: lint reports the first in a
+   `HashMap<File, Long>`'s order, which follows the absolute paths' hash codes where lint ran,
+   and dittomark leaves the case undecided (track W, #19). Match lint's tie-break.
+2. **Ported checks that miss on that project:** IconMissingDensityFolder (132), VectorPath (42),
+   TrustAllX509TrustManager (28), MissingTranslation (13). A baseline can hold stale entries, so
+   start with one real lint run on the project to tell real misses from stale entries, then fix
+   the misses. That run settles the open decision on a real lint report (under "Rounds").
+3. **Three checks shown as unported:** UnclosedTrace, PictureInPictureIssue and
+   AppBundleLocaleChanges showed as unported on that project, though `main` has a detector for
+   each. Find out why. A first look: on `main` each detector is `IMPLEMENTED = true` but reports
+   no issue, and lists its one issue in `UNPORTED` (UnclosedTrace needs a control-flow graph over
+   resolved calls; the other two need resolved calls, and PictureInPictureIssue the merged
+   manifest too). So check whether the run was right, and what says they are implemented.
+4. **Track M's merged manifest (#16) moves ahead of the remaining type rules**, for
+   MissingPermission (38); then the transitive dependency graph, for AppCompatCustomView (13).
+5. **StaticFieldLeak (#46), then DiscouragedPrivateApi (#45)**, once the decision on the data
+   lint ships is made ("Still open" under track T).
+6. **Custom lint jars.** Now: `[import]` of a real lint report, so the findings of the project's
+   own checks are merged like those of other unported checks. Later: rule packs, or #26's worked
+   examples ([CUSTOM-RULES.md](CUSTOM-RULES.md)).
+7. **Parity on that project for the androidx and Compose checks ported natively** (#47, #48).
+
+Everything else comes after: the rest of the port checklists (#41 to #50), layer 7, wave 2's
+speed work, fix mode, and #26.
+
 ## Rounds
 
 Work goes in rounds of parallel agents, each on its own branch, each branch checked again against
@@ -76,8 +109,8 @@ the real tools before it is merged.
   `Detector`-shaped API (#26), fix mode for detekt and lint. Not planned: Java sources (#15).
 
 Open decisions: a per-file result cache (speed rule 4 says caches hold only immutable inputs;
-decide after the shared-resolution work shows what is still needed), and a real lint report with
-types on for both oracle projects (a Gradle run that may download dependencies).
+decide after the shared-resolution work shows what is still needed). A real lint report with
+types on (a Gradle run that may download dependencies) is settled by priority 2, which makes one.
 
 What the 102 detekt rules ask of the compiler, from a grep of detekt's sources (approximate; the
 first task of track T confirms it rule by rule):
@@ -648,6 +681,9 @@ adversarial passes. Three additions:
 3. ktlint fix mode; layer 5 and the bulk of #17 and #18; the lint upgrade pass.
 4. Layers 6 and 7, #26, the manifest merger.
 
+The priorities at the top come before this order: the merged manifest, step 4 here, moves ahead
+of the remaining type rules.
+
 This matches the order in #27 except that ktlint and track W start at once instead of waiting on
 the resolver, since nothing in them depends on it.
 
@@ -672,7 +708,7 @@ the resolver, since nothing in them depends on it.
 | #13 type resolution | Track T, layers 1 and 3 to 7; per-file source cache deferred (speed rule 4) |
 | #14 library and SDK types | Track T layer 2; classpath from track M |
 | #15 Java | Track J; out of scope for now |
-| #16 AGP model | Track M |
+| #16 AGP model | Track M; the merged manifest is priority 4 |
 | #17 detekt type rules | Track T rule ports, in #17's order |
 | #18 lint resolved checks | Track T rule ports, plus the upgrade of existing partial ports |
 | #19 binary and bytecode | Track W (headers, sizes); track T layer 2 (bytecode) |
