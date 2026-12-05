@@ -174,6 +174,7 @@ rules! {
     protected_member_in_final_class,
     range_until_instead_of_range_to,
     redundant_constructor_keyword,
+    redundant_suspend_modifier,
     redundant_visibility_modifier,
     rethrow_caught_exception,
     return_count,

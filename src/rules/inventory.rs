@@ -9,7 +9,6 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Detekt, "complexity", "NamedArguments", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "coroutines", "CoroutineLaunchedInTestWithoutRunTest", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "coroutines", "MissingStackTraceRecoverable", false, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "coroutines", "RedundantSuspendModifier", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "coroutines", "SleepInsteadOfDelay", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "coroutines", "SuspendFunInFinallySection", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "coroutines", "SuspendFunSwallowedCancellation", false, "needs type resolution (detekt runs it only with a classpath)"),
