@@ -24,6 +24,7 @@ pub(crate) mod imports;
 pub mod inventory;
 mod line_util;
 mod naming_util;
+pub mod psi_ast;
 mod spacing2_util;
 mod trailing_comma;
 mod tree_util;

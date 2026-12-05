@@ -352,7 +352,9 @@ pub fn psi_start(f: &KtFile, n: u32) -> u32 {
         return first;
     }
     let t = tree.tok_start[n as usize];
-    let prev_end = if t == 0 { 0 } else { f.tok(t - 1).end };
+    // The file's text starts after a byte-order mark: a comment right there sits against the start.
+    let bom = if f.src.starts_with(&[0xEF, 0xBB, 0xBF]) { 3 } else { 0 };
+    let prev_end = if t == 0 { bom } else { f.tok(t - 1).end };
     let comments = &f.lexed.comments;
     let hi = comments.partition_point(|c| c.start < first);
     if hi == 0 || comments[hi - 1].start < prev_end {
