@@ -34,7 +34,6 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Detekt, "potential-bugs", "UnsafeCallOnNullableType", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "potential-bugs", "UnsafeCast", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "potential-bugs", "UnusedUnaryOperator", true, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "standard-library", "CharArrayToStringCall", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "standard-library", "CouldBeSequence", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "standard-library", "DontDowncastCollectionTypes", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "standard-library", "MapGetWithNotNullAssertionOperator", true, "needs type resolution (detekt runs it only with a classpath)"),

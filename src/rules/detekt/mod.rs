@@ -37,6 +37,7 @@ rules! {
     braces_on_if_statements,
     braces_on_when_statements,
     cascading_call_wrapping,
+    char_array_to_string_call,
     class_naming,
     class_ordering,
     cognitive_complex_method,
