@@ -1,0 +1,32 @@
+#!/bin/sh
+# Everything CI runs, in one command: .github/workflows/ci.yml calls this script, so the two
+# cannot drift.
+#
+#   tools/ci/test.sh [-- extra arguments for the test binaries]
+#
+# It makes the library list the type fixtures need (tools/ci/classpath.sh: fetches two jars on
+# first use, then keeps them), then builds with warnings as errors and runs every test binary
+# (unit tests, tests/*.rs, the doc tests) without stopping at the first failure. With the
+# libraries required, a missing classpath fails the type tests instead of skipping them.
+#
+# Needs a JDK (JAVA_HOME or `java` on the PATH) for java.base.jmod, and `curl` the first time.
+set -eu
+cd "$(dirname "$0")/../.."
+
+# `cargo test` builds the library, the binary, the example plugin and every test: all of it with this.
+RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }-D warnings"
+export RUSTFLAGS
+
+DITTOMARK_TEST_CLASSPATH=$(tools/ci/classpath.sh)
+export DITTOMARK_TEST_CLASSPATH
+export DITTOMARK_REQUIRE_CLASSPATH=1
+
+# Nothing a test does may depend on, or touch, the user's own cache of library answers.
+DITTOMARK_CACHE_DIR=$(mktemp -d "${TMPDIR:-/tmp}/dittomark-ci-cache.XXXXXX")
+export DITTOMARK_CACHE_DIR
+trap 'rm -rf "$DITTOMARK_CACHE_DIR"' EXIT
+
+[ "${1:-}" != -- ] || shift
+
+echo "== build with warnings as errors, then every test binary"
+cargo test --release --locked --no-fail-fast -- --nocapture "$@"

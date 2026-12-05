@@ -11,10 +11,26 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - name: Unit tests
-        run: cargo test --release --lib
-      - name: Every fixture against its saved real-tool report
-        run: cargo test --release --test fixtures -- --nocapture
+      # The JDK the type fixtures were recorded with: its java.base.jmod is one of the three
+      # libraries they read. setup-java sets JAVA_HOME, which tools/ci/classpath.sh reads.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          # Temurin 21.0.6+7. setup-java lists that build as 21.0.6+7.0.LTS and does not match
+          # '21.0.6+7' against it; 21.0.6 has only this one build.
+          java-version: '21.0.6'
+      # The two jars (kotlin-stdlib, kotlinx-coroutines) are fetched by tools/ci/classpath.sh and
+      # checked against the sums in tools/ci/classpath.sha256; the cache is keyed by those sums,
+      # and a cached jar is checked again before it is used.
+      - name: Library jars for the type fixtures
+        uses: actions/cache@v4
+        with:
+          path: target/ci-libs
+          key: ci-libs-${{ hashFiles('tools/ci/classpath.sha256') }}
+      # Build with warnings as errors, then every test binary: the library's unit tests, every
+      # file in tests/, and the type fixtures, which fail (not skip) without their libraries.
+      - name: Build and test everything
+        run: tools/ci/test.sh

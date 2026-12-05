@@ -30,3 +30,5 @@ pub mod sem;
 pub mod signature;
 pub mod xml;
 pub mod yaml;
+#[cfg(test)]
+mod test_support;

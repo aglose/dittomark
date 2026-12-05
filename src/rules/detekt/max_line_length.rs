@@ -1455,7 +1455,7 @@ mod tests {
     /// `DITTOMARK_MLL_CORPUS`. Without the variable there is nothing to compare.
     #[test]
     fn url_exemptions_agree_with_the_jvm() {
-        let Ok(path) = std::env::var("DITTOMARK_MLL_CORPUS") else { return };
+        let Ok(path) = std::env::var("DITTOMARK_MLL_CORPUS") else { println!("url exemptions: skipped (DITTOMARK_MLL_CORPUS, a file made with a JVM, is not set)"); return };
         let text = std::fs::read_to_string(path).unwrap();
         let mut wrong = 0;
         for row in text.split('\n') {

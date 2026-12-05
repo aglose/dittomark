@@ -1,6 +1,9 @@
-//! Tests of the readers on data made here, and of the whole on the jars of this machine: the
-//! Kotlin standard library from the Gradle cache, an Android SDK's `android.jar`, a JDK's
-//! `java.base.jmod`. A test whose jars are not there passes without checking anything.
+//! Tests of the readers on data made here, and of the whole on jars: the Kotlin standard library,
+//! kotlinx-coroutines and a JDK's `java.base.jmod` from the list `DITTOMARK_TEST_CLASSPATH` names,
+//! else from this machine's Gradle cache and JDKs; an Android SDK's `android.jar` and an `aar` from
+//! the Gradle cache. A test whose jars are not there says so and passes without checking anything,
+//! except where the libraries are required (`CI`, `DITTOMARK_REQUIRE_CLASSPATH`): then the
+//! standard library, coroutines and `java.base` must be there, and a missing one fails.
 
 use super::java_sig::{JavaNames, Sig};
 use super::zip::{crc32, Store, Zip};
@@ -195,12 +198,39 @@ fn gradle_artifact(group: &str, artifact: &str, ext: &str) -> Option<PathBuf> {
     versions.pop().map(|(_, p)| p)
 }
 
+/// The entry of the `DITTOMARK_TEST_CLASSPATH` list whose file name starts with `prefix` (and, if
+/// given, ends with `suffix`).
+fn listed(prefix: &str, suffix: &str) -> Option<PathBuf> {
+    crate::test_support::classpath_entries()
+        .into_iter()
+        .find(|p| p.file_name().is_some_and(|n| n.to_string_lossy().starts_with(prefix) && n.to_string_lossy().ends_with(suffix)))
+}
+
+/// Says why the jar is missing (failing where the libraries are required), and gives `None`.
+fn missing<T>(what: &str, needed: bool) -> Option<T> {
+    crate::test_support::skipped("classpath tests", &format!("no {what}"), needed);
+    None
+}
+
 fn stdlib() -> Option<PathBuf> {
-    gradle_artifact("org.jetbrains.kotlin", "kotlin-stdlib", "jar")
+    listed("kotlin-stdlib-", ".jar")
+        .or_else(|| gradle_artifact("org.jetbrains.kotlin", "kotlin-stdlib", "jar"))
+        .or_else(|| missing("kotlin-stdlib jar in DITTOMARK_TEST_CLASSPATH or the Gradle cache", true))
+}
+
+fn coroutines_jar() -> Option<PathBuf> {
+    listed("kotlinx-coroutines-core-jvm-", ".jar")
+        .or_else(|| gradle_artifact("org.jetbrains.kotlinx", "kotlinx-coroutines-core-jvm", "jar"))
+        .or_else(|| missing("kotlinx-coroutines-core-jvm jar in DITTOMARK_TEST_CLASSPATH or the Gradle cache", true))
 }
 
 /// `android.jar` of the newest installed platform.
 fn android_jar() -> Option<PathBuf> {
+    let found = android_jar_in_sdk();
+    found.or_else(|| missing("Android SDK platform (ANDROID_HOME, or ~/Library/Android/sdk)", false))
+}
+
+fn android_jar_in_sdk() -> Option<PathBuf> {
     let sdk = match std::env::var_os("ANDROID_HOME") {
         Some(home) => PathBuf::from(home),
         None => Path::new(&std::env::var_os("HOME")?).join("Library/Android/sdk"),
@@ -218,6 +248,12 @@ fn android_jar() -> Option<PathBuf> {
 }
 
 fn java_base() -> Option<PathBuf> {
+    listed("java.base", ".jmod")
+        .or_else(|| java_base_of_a_jdk())
+        .or_else(|| missing("java.base.jmod in DITTOMARK_TEST_CLASSPATH, JAVA_HOME or /Library/Java", true))
+}
+
+fn java_base_of_a_jdk() -> Option<PathBuf> {
     let mut homes: Vec<PathBuf> = std::env::var_os("JAVA_HOME").map(PathBuf::from).into_iter().collect();
     if let Ok(jvms) = std::fs::read_dir("/Library/Java/JavaVirtualMachines") {
         homes.extend(jvms.flatten().map(|j| j.path().join("Contents/Home")));
@@ -426,7 +462,16 @@ fn java_classes() {
     ] {
         assert!(members.contains(&expected.to_string()), "{expected} not in {members:?}");
     }
-    assert_eq!(list.supertypes.iter().map(|t| t.to_string()).collect::<Vec<_>>(), ["kotlin.collections.MutableCollection<E!>"]);
+    // What `List` extends depends on the JDK read: up to 20 it is `Collection`, from 21 (JEP 431)
+    // `SequencedCollection`, which extends `Collection` in turn.
+    let supers = list.supertypes.iter().map(|t| t.to_string()).collect::<Vec<_>>();
+    if supers == ["java.util.SequencedCollection<E!>"] {
+        let sequenced = cp.class("java.util.SequencedCollection").unwrap();
+        let above = sequenced.supertypes.iter().map(|t| t.to_string()).collect::<Vec<_>>();
+        assert_eq!(above, ["kotlin.collections.MutableCollection<E!>"]);
+    } else {
+        assert_eq!(supers, ["kotlin.collections.MutableCollection<E!>"]);
+    }
     let string = cp.class("java.lang.String").unwrap();
     assert!(shown(&string.members).contains(&"static fun format(p0: kotlin.String!, vararg p1: kotlin.Any!): kotlin.String!".to_string()));
     assert!(shown(&string.members).contains(&"open fun toCharArray(): kotlin.CharArray!".to_string()));
@@ -467,9 +512,7 @@ fn android_classes() {
 
 #[test]
 fn coroutines() {
-    let (Some(stdlib), Some(coroutines)) = (stdlib(), gradle_artifact("org.jetbrains.kotlinx", "kotlinx-coroutines-core-jvm", "jar")) else {
-        return;
-    };
+    let (Some(stdlib), Some(coroutines)) = (stdlib(), coroutines_jar()) else { return };
     let cp = Jars::open(&[stdlib, coroutines]);
     let launch = cp.callables("kotlinx.coroutines", "launch");
     let scope = class_ty("kotlinx.coroutines.CoroutineScope", Null::NotNull);
@@ -562,7 +605,7 @@ fn aar() {
     let found = ["androidx.activity/activity", "androidx.core/core", "androidx.fragment/fragment", "androidx.lifecycle/lifecycle-runtime"]
         .iter()
         .find_map(|ga| ga.split_once('/').and_then(|(group, artifact)| gradle_artifact(group, artifact, "aar")));
-    let Some(aar) = found else { return };
+    let Some(aar) = found.or_else(|| missing("androidx aar in the Gradle cache", false)) else { return };
     let cp = Jars::open(&[aar.clone()]);
     assert_eq!(cp.stats().archives, 1);
     let names = cp.class_file_names();

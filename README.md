@@ -166,6 +166,18 @@ findings of those rules, each tool's way, as soon as the rules run. `dittomark b
 what dittomark reports in a file of that name: they are code that was fixed since, or something
 dittomark misses. Importing again adds to the baseline file; delete it to start afresh.
 
+## Tests
+
+`tools/ci/test.sh` runs exactly what CI runs (`.github/workflows/ci.yml` calls it): a build with
+warnings as errors, then every test binary with `cargo test --release --no-fail-fast`. The type
+fixtures (`tests/fixtures/types/`) read three libraries they were recorded with: kotlin-stdlib,
+kotlinx-coroutines and the JDK's `java.base.jmod`. `tools/ci/classpath.sh` fetches the two jars from
+Maven Central, checks them against the SHA-256 sums in `tools/ci/classpath.sha256` (a mismatch stops
+it), keeps them in `target/ci-libs`, and writes the list `DITTOMARK_TEST_CLASSPATH` names; the JDK is
+the one in `JAVA_HOME` (CI uses Temurin 21.0.6+7). Under `tools/ci/test.sh`, and wherever `CI` is set,
+a missing classpath fails those tests; a plain `cargo test` without `DITTOMARK_TEST_CLASSPATH` skips
+them and prints why. Tests that need an Android SDK or a Gradle cache skip the same way.
+
 ## Docs
 
 - [docs/CUSTOM-RULES.md](docs/CUSTOM-RULES.md): your own rules (YAML rule packs, Rust rule crates, plugins), and keeping detekt and lint jars

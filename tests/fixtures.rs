@@ -206,14 +206,19 @@ fn lint_fixtures_match_lint() {
 /// one detekt does not, nor at another place or with another message.
 ///
 /// Needs the libraries: `DITTOMARK_TEST_CLASSPATH` names a file listing kotlin-stdlib's jar and
-/// the JDK's `java.base.jmod`. Skipped without it. A fixture that needs another library says so
-/// in `requires.txt`, and is skipped when the classpath does not have it.
+/// the JDK's `java.base.jmod` (`tools/ci/classpath.sh` makes one). Skipped without it, with the
+/// reason printed, unless the libraries are required (`CI` or `DITTOMARK_REQUIRE_CLASSPATH` is
+/// set): then a missing classpath, a missing archive or a fixture skipped for lacking a library
+/// fails the test. A fixture that needs another library says so in `requires.txt`, and is skipped
+/// when the classpath does not have it.
 ///
 /// Each rule runs three times: reading the libraries and keeping nothing, reading them and
 /// keeping what was read, and from what was kept. The three must find the same.
 #[test]
 fn type_fixtures_never_over_report() {
+    let required = ["CI", "DITTOMARK_REQUIRE_CLASSPATH"].iter().any(|v| std::env::var(v).is_ok_and(|v| !matches!(v.trim(), "" | "0" | "false")));
     let Some(cp) = std::env::var_os("DITTOMARK_TEST_CLASSPATH") else {
+        assert!(!required, "types fixtures: DITTOMARK_TEST_CLASSPATH is not set, and the libraries are required here (CI or DITTOMARK_REQUIRE_CLASSPATH is set); run tools/ci/classpath.sh");
         println!("types fixtures: skipped (DITTOMARK_TEST_CLASSPATH is not set)");
         return;
     };
@@ -223,6 +228,11 @@ fn type_fixtures_never_over_report() {
     let kept = std::env::temp_dir().join(format!("dittomark-test-{}-fixtures", std::process::id()));
     let _ = std::fs::remove_dir_all(&kept);
     let cp_text = std::fs::read_to_string(&cp).unwrap_or_default();
+    if required {
+        let entries: Vec<&str> = cp_text.split(|c| c == '\n' || c == ':').map(str::trim).filter(|p| !p.is_empty()).collect();
+        let gone: Vec<&&str> = entries.iter().filter(|e| !Path::new(e).is_file()).collect();
+        assert!(entries.len() >= 3 && gone.is_empty(), "types fixtures: the classpath list {} must name existing archives (kotlin-stdlib, java.base.jmod, kotlinx-coroutines), missing: {gone:?}", cp.to_string_lossy());
+    }
     for dir in dirs(&base) {
         let rule = dir.file_name().unwrap().to_string_lossy().to_string();
         // `requires.txt`: libraries the fixture compiles against besides the standard library,
@@ -230,6 +240,7 @@ fn type_fixtures_never_over_report() {
         let requires = std::fs::read_to_string(dir.join("requires.txt")).unwrap_or_default();
         let lacking: Vec<&str> = requires.lines().map(str::trim).filter(|r| !r.is_empty() && !cp_text.lines().any(|l| Path::new(l.trim()).file_name().is_some_and(|n| n.to_string_lossy().contains(r)))).collect();
         if !lacking.is_empty() {
+            assert!(!required, "types fixtures: {rule} needs {}, which the classpath does not have, and the libraries are required here", lacking.join(", "));
             println!("types fixtures: {rule} skipped (the classpath has no {})", lacking.join(", "));
             continue;
         }
