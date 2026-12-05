@@ -114,7 +114,6 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Lint, "Correctness", "ValidFragment", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "ViewBindingType", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "WebViewApiAvailability", true, "needs resolved types or calls"),
-    (Origin::Lint, "Correctness", "WrongThread", false, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "WrongThreadInterprocedural", false, "needs resolved types or calls"),
     (Origin::Lint, "Lint Implementation Issues", "KotlincFE10", false, "needs resolved types or calls"),
     (Origin::Lint, "Lint Implementation Issues", "UElementAsPsi", true, "needs resolved types or calls"),

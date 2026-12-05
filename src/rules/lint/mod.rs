@@ -258,6 +258,7 @@ checks! {
     text_concat,
     text_field,
     text_view,
+    thread,
     thread_priority,
     tile_provider,
     tile_service_activity,
