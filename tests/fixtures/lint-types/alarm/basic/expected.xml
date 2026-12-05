@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="ShortAlarm"
+        severity="Warning"
+        message="Value will be forced up to 5000 as of Android 5.1; don&apos;t rely on this to be exact"
+        category="Correctness"
+        priority="6"
+        summary="Short or Frequent Alarm"
+        explanation="Frequent alarms are bad for battery life. As of API 22, the `AlarmManager` will override near-future and high-frequency alarm requests, delaying the alarm at least 5 seconds into the future and ensuring that the repeat interval is at least 60 seconds.&#xA;&#xA;If you really need to do work sooner than 5 seconds, post a delayed message or runnable to a Handler."
+        errorLine1="    am.setRepeating(AlarmManager.ELAPSED_REALTIME, 1000L, 60000L, pi)"
+        errorLine2="                                                   ~~~~~">
+        <location
+            file="src/test/pkg/ShortAlarmCases.kt"
+            line="7"
+            column="52"/>
+    </issue>
+
+    <issue
+        id="ShortAlarm"
+        severity="Warning"
+        message="Value will be forced up to 60000 as of Android 5.1; don&apos;t rely on this to be exact"
+        category="Correctness"
+        priority="6"
+        summary="Short or Frequent Alarm"
+        explanation="Frequent alarms are bad for battery life. As of API 22, the `AlarmManager` will override near-future and high-frequency alarm requests, delaying the alarm at least 5 seconds into the future and ensuring that the repeat interval is at least 60 seconds.&#xA;&#xA;If you really need to do work sooner than 5 seconds, post a delayed message or runnable to a Handler."
+        errorLine1="    am.setRepeating(AlarmManager.ELAPSED_REALTIME, 5000L, 10000L, pi)"
+        errorLine2="                                                          ~~~~~~">
+        <location
+            file="src/test/pkg/ShortAlarmCases.kt"
+            line="8"
+            column="59"/>
+    </issue>
+
+    <issue
+        id="ShortAlarm"
+        severity="Warning"
+        message="Value will be forced up to 5000 as of Android 5.1; don&apos;t rely on this to be exact"
+        category="Correctness"
+        priority="6"
+        summary="Short or Frequent Alarm"
+        explanation="Frequent alarms are bad for battery life. As of API 22, the `AlarmManager` will override near-future and high-frequency alarm requests, delaying the alarm at least 5 seconds into the future and ensuring that the repeat interval is at least 60 seconds.&#xA;&#xA;If you really need to do work sooner than 5 seconds, post a delayed message or runnable to a Handler."
+        errorLine1="    am.setRepeating(AlarmManager.ELAPSED_REALTIME, 1000L, 10000L, pi)"
+        errorLine2="                                                   ~~~~~">
+        <location
+            file="src/test/pkg/ShortAlarmCases.kt"
+            line="9"
+            column="52"/>
+    </issue>
+
+    <issue
+        id="ShortAlarm"
+        severity="Warning"
+        message="Value will be forced up to 60000 as of Android 5.1; don&apos;t rely on this to be exact"
+        category="Correctness"
+        priority="6"
+        summary="Short or Frequent Alarm"
+        explanation="Frequent alarms are bad for battery life. As of API 22, the `AlarmManager` will override near-future and high-frequency alarm requests, delaying the alarm at least 5 seconds into the future and ensuring that the repeat interval is at least 60 seconds.&#xA;&#xA;If you really need to do work sooner than 5 seconds, post a delayed message or runnable to a Handler."
+        errorLine1="    am.setRepeating(AlarmManager.ELAPSED_REALTIME, 1000L, 10000L, pi)"
+        errorLine2="                                                          ~~~~~~">
+        <location
+            file="src/test/pkg/ShortAlarmCases.kt"
+            line="9"
+            column="59"/>
+    </issue>
+
+</issues>
