@@ -66,6 +66,7 @@ ported! {
     double_colon_spacing,
     enum_entry_name_case,
     enum_wrapping,
+    expression_operand_wrapping,
     filename,
     final_newline,
     fun_keyword_spacing,
