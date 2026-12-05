@@ -215,6 +215,7 @@ rules! {
     unused_private_class,
     unused_import,
     use_array_literals_in_annotations,
+    use_empty_counterpart,
     use_if_instead_of_when,
     use_check_or_error,
     use_let,
