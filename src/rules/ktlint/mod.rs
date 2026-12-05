@@ -93,6 +93,7 @@ ported! {
     spacing_between_function_name_and_opening_parenthesis,
     square_brackets_spacing,
     string_template,
+    then_spacing,
     try_catch_finally_spacing,
     type_argument_comment,
     type_argument_list_spacing,
