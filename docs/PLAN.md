@@ -118,7 +118,12 @@ lexes as two tokens. Lint mode does report against the unmodified file (one pass
 parse error for a file the compiler rejects, so no ktlint rule runs on a file with a syntax error
 or one of the newer constructs dittomark accepts (`ktlint::compiler_rejects`). Not done:
 `ktlint-disable` comments, formatter tags, `no-unused-imports`, and the other groups. Cost of the
-48 rules on all cores: HomeSafe 121 to 142 ms, Element X 386 to 421 ms.
+48 rules on all cores: HomeSafe 121 to 142 ms, Element X 386 to 421 ms. The comment and spacing
+group (comment-spacing, no-consecutive-comments, no-single-line-block-comment,
+block-comment-initial-star-alignment, comment-wrapping, discouraged-comment-location (a no-op in
+1.8.0), the four `*-comment` rules, kdoc, kdoc-wrapping, then-spacing, try-catch-finally-spacing,
+string-template, unnecessary-parentheses-before-trailing-lambda, mixed-condition-operators) adds no
+measurable cost; a comment's parent node is `ktlint/comment_util.rs`.
 
 ### Track M: the project model (#14 classpath, #16, parts of #21)
 

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="1" column="1" severity="error" message="A dangling toplevel KDoc is not allowed" source="standard:kdoc" />
+        <error line="3" column="1" severity="error" message="a KDoc may not be preceded by a KDoc" source="standard:no-consecutive-comments" />
+        <error line="7" column="27" severity="error" message="A KDoc comment may not be followed by any other element on that same line" source="standard:kdoc-wrapping" />
+        <error line="8" column="12" severity="error" message="A KDoc is not allowed inside &apos;value_parameter_list&apos;" source="standard:kdoc" />
+        <error line="8" column="12" severity="error" message="A KDoc comment after any other element on the same line must be separated by a new line" source="standard:kdoc-wrapping" />
+        <error line="8" column="24" severity="error" message="A KDoc comment may not be followed by any other element on that same line" source="standard:kdoc-wrapping" />
+        <error line="12" column="9" severity="error" message="A KDoc is not allowed inside &apos;block&apos;" source="standard:kdoc" />
+        <error line="16" column="9" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="16" column="9" severity="error" message="Declarations and declarations with comments should have an empty space between." source="standard:spacing-between-declarations-with-comments" />
+        <error line="18" column="9" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="18" column="9" severity="error" message="Declarations and declarations with comments should have an empty space between." source="standard:spacing-between-declarations-with-comments" />
+        <error line="20" column="17" severity="error" message="A KDoc is allowed only at start of &apos;property&apos;" source="standard:kdoc" />
+        <error line="20" column="17" severity="error" message="A KDoc comment after any other element on the same line must be separated by a new line" source="standard:kdoc-wrapping" />
+        <error line="20" column="41" severity="error" message="A KDoc comment may not be followed by any other element on that same line" source="standard:kdoc-wrapping" />
+        <error line="21" column="13" severity="error" message="A KDoc is not allowed inside &apos;value_argument_list&apos;" source="standard:kdoc" />
+        <error line="21" column="13" severity="error" message="A KDoc comment after any other element on the same line must be separated by a new line" source="standard:kdoc-wrapping" />
+        <error line="21" column="31" severity="error" message="A KDoc comment may not be followed by any other element on that same line" source="standard:kdoc-wrapping" />
+        <error line="22" column="20" severity="error" message="No comment expected at this location" source="standard:if-else-wrapping" />
+        <error line="22" column="20" severity="error" message="A KDoc is not allowed inside &apos;if&apos;" source="standard:kdoc" />
+        <error line="22" column="20" severity="error" message="A KDoc comment after any other element on the same line must be separated by a new line" source="standard:kdoc-wrapping" />
+        <error line="22" column="34" severity="error" message="A KDoc comment may not be followed by any other element on that same line" source="standard:kdoc-wrapping" />
+        <error line="23" column="16" severity="error" message="A KDoc is not allowed inside &apos;block&apos;" source="standard:kdoc" />
+        <error line="23" column="16" severity="error" message="A KDoc comment after any other element on the same line must be separated by a new line" source="standard:kdoc-wrapping" />
+        <error line="26" column="5" severity="error" message="A KDoc is not allowed inside &apos;class_body&apos;" source="standard:kdoc" />
+        <error line="34" column="5" severity="error" message="A KDoc is not allowed inside &apos;class_initializer&apos;" source="standard:kdoc" />
+        <error line="49" column="9" severity="error" message="A KDoc is not allowed inside &apos;property_accessor&apos;" source="standard:kdoc" />
+        <error line="65" column="5" severity="error" message="Unnecessary semicolon" source="standard:no-semi" />
+        <error line="67" column="5" severity="error" message="A KDoc is not allowed inside &apos;class_body&apos;" source="standard:kdoc" />
+        <error line="76" column="1" severity="error" message="A dangling toplevel KDoc is not allowed" source="standard:kdoc" />
+        <error line="77" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="77" column="1" severity="error" message="a KDoc may not be preceded by a KDoc" source="standard:no-consecutive-comments" />
+        <error line="77" column="1" severity="error" message="Declarations and declarations with comments should have an empty space between." source="standard:spacing-between-declarations-with-comments" />
+        <error line="84" column="15" severity="error" message="Annotations should occur immediately before the annotated construct" source="standard:annotation-spacing" />
+        <error line="85" column="1" severity="error" message="A KDoc is allowed only at start of &apos;fun&apos;" source="standard:kdoc" />
+        <error line="88" column="16" severity="error" message="A KDoc is allowed only at start of &apos;fun&apos;" source="standard:kdoc" />
+        <error line="88" column="16" severity="error" message="A KDoc comment after any other element on the same line must be separated by a new line" source="standard:kdoc-wrapping" />
+        <error line="88" column="34" severity="error" message="A KDoc comment may not be followed by any other element on that same line" source="standard:kdoc-wrapping" />
+        <error line="88" column="34" severity="error" message="Expected newline after last annotation" source="standard:annotation" />
+        <error line="90" column="11" severity="error" message="A KDoc comment may not be followed by any other element on that same line" source="standard:kdoc-wrapping" />
+        <error line="92" column="7" severity="error" message="A KDoc comment after any other element on the same line must be separated by a new line" source="standard:kdoc-wrapping" />
+        <error line="92" column="7" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="92" column="29" severity="error" message="A KDoc comment may not be followed by any other element on that same line" source="standard:kdoc-wrapping" />
+        <error line="92" column="38" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="92" column="45" severity="error" message="A KDoc is not allowed inside &apos;value_parameter_list&apos;" source="standard:kdoc" />
+        <error line="92" column="45" severity="error" message="A KDoc comment after any other element on the same line must be separated by a new line" source="standard:kdoc-wrapping" />
+        <error line="92" column="63" severity="error" message="A KDoc comment may not be followed by any other element on that same line" source="standard:kdoc-wrapping" />
+        <error line="92" column="63" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="95" column="20" severity="error" message="A KDoc is not allowed inside &apos;block&apos;" source="standard:kdoc" />
+        <error line="95" column="20" severity="error" message="A KDoc comment after any other element on the same line must be separated by a new line" source="standard:kdoc-wrapping" />
+        <error line="95" column="40" severity="error" message="A KDoc comment may not be followed by any other element on that same line" source="standard:kdoc-wrapping" />
+        <error line="95" column="41" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />
+        <error line="95" column="47" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="97" column="9" severity="error" message="A KDoc is not allowed inside &apos;block&apos;" source="standard:kdoc" />
+        <error line="100" column="21" severity="error" message="A KDoc is not allowed inside &apos;function_literal&apos;" source="standard:kdoc" />
+        <error line="100" column="21" severity="error" message="A KDoc comment after any other element on the same line must be separated by a new line" source="standard:kdoc-wrapping" />
+        <error line="100" column="40" severity="error" message="A KDoc comment may not be followed by any other element on that same line" source="standard:kdoc-wrapping" />
+        <error line="100" column="41" severity="error" message="Parameter list should not be preceded by a comment" source="standard:parameter-list-wrapping" />
+        <error line="101" column="31" severity="error" message="A KDoc is not allowed inside &apos;block&apos;" source="standard:kdoc" />
+        <error line="101" column="31" severity="error" message="A KDoc comment after any other element on the same line must be separated by a new line" source="standard:kdoc-wrapping" />
+        <error line="101" column="53" severity="error" message="A KDoc comment may not be followed by any other element on that same line" source="standard:kdoc-wrapping" />
+        <error line="101" column="54" severity="error" message="Missing newline after &apos;-&gt;&apos;" source="standard:statement-wrapping" />
+        <error line="101" column="56" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="102" column="21" severity="error" message="A KDoc is not allowed inside &apos;block&apos;" source="standard:kdoc" />
+        <error line="102" column="21" severity="error" message="A KDoc comment after any other element on the same line must be separated by a new line" source="standard:kdoc-wrapping" />
+        <error line="102" column="47" severity="error" message="A KDoc comment may not be followed by any other element on that same line" source="standard:kdoc-wrapping" />
+        <error line="103" column="31" severity="error" message="Missing newline after &apos;-&gt;&apos;" source="standard:statement-wrapping" />
+        <error line="103" column="33" severity="error" message="A KDoc is not allowed inside &apos;block&apos;" source="standard:kdoc" />
+        <error line="103" column="33" severity="error" message="A KDoc comment after any other element on the same line must be separated by a new line" source="standard:kdoc-wrapping" />
+        <error line="103" column="54" severity="error" message="A KDoc comment may not be followed by any other element on that same line" source="standard:kdoc-wrapping" />
+        <error line="103" column="55" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="106" column="9" severity="error" message="A KDoc is not allowed inside &apos;block&apos;" source="standard:kdoc" />
+        <error line="109" column="21" severity="error" message="A KDoc is not allowed inside &apos;block&apos;" source="standard:kdoc" />
+        <error line="109" column="21" severity="error" message="A KDoc comment after any other element on the same line must be separated by a new line" source="standard:kdoc-wrapping" />
+        <error line="109" column="35" severity="error" message="A KDoc comment may not be followed by any other element on that same line" source="standard:kdoc-wrapping" />
+        <error line="109" column="36" severity="error" message="A KDoc comment after any other element on the same line must be separated by a new line" source="standard:kdoc-wrapping" />
+        <error line="109" column="36" severity="error" message="a KDoc may not be preceded by a KDoc" source="standard:no-consecutive-comments" />
+        <error line="109" column="50" severity="error" message="A KDoc comment may not be followed by any other element on that same line" source="standard:kdoc-wrapping" />
+        <error line="109" column="51" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />
+        <error line="109" column="61" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="111" column="9" severity="error" message="A KDoc is not allowed inside &apos;when&apos;" source="standard:kdoc" />
+        <error line="113" column="1" severity="error" message="Add a blank line between all when-conditions in case at least one multiline when-condition is found in the statement" source="standard:blank-line-between-when-conditions" />
+        <error line="113" column="14" severity="error" message="A KDoc is not allowed inside &apos;when_entry&apos;" source="standard:kdoc" />
+        <error line="113" column="14" severity="error" message="A KDoc comment after any other element on the same line must be separated by a new line" source="standard:kdoc-wrapping" />
+        <error line="113" column="36" severity="error" message="A KDoc comment may not be followed by any other element on that same line" source="standard:kdoc-wrapping" />
+        <error line="116" column="9" severity="error" message="A KDoc is not allowed inside &apos;block&apos;" source="standard:kdoc" />
+        <error line="118" column="14" severity="error" message="A KDoc comment after any other element on the same line must be separated by a new line" source="standard:kdoc-wrapping" />
+        <error line="118" column="33" severity="error" message="A KDoc comment may not be followed by any other element on that same line" source="standard:kdoc-wrapping" />
+        <error line="120" column="10" severity="error" message="A KDoc is not allowed inside &apos;for&apos;" source="standard:kdoc" />
+        <error line="120" column="10" severity="error" message="A KDoc comment after any other element on the same line must be separated by a new line" source="standard:kdoc-wrapping" />
+        <error line="120" column="27" severity="error" message="A KDoc comment may not be followed by any other element on that same line" source="standard:kdoc-wrapping" />
+        <error line="121" column="13" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="127" column="14" severity="error" message="A KDoc comment after any other element on the same line must be separated by a new line" source="standard:kdoc-wrapping" />
+        <error line="127" column="14" severity="error" message="Declarations and declarations with comments should have an empty space between." source="standard:spacing-between-declarations-with-comments" />
+        <error line="129" column="1" severity="error" message="A dangling toplevel KDoc is not allowed" source="standard:kdoc" />
+    </file>
+</checkstyle>

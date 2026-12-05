@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="7" column="5" severity="error" message="Unexpected newline before &quot;finally&quot;" source="standard:keyword-spacing" />
+        <error line="7" column="5" severity="error" message="A single space is required before &apos;finally&apos;" source="standard:try-catch-finally-spacing" />
+        <error line="10" column="10" severity="error" message="Expected a newline after &apos;{&apos;" source="standard:try-catch-finally-spacing" />
+        <error line="10" column="11" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />
+        <error line="10" column="17" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="10" column="17" severity="error" message="Expected a newline before &apos;}&apos;" source="standard:try-catch-finally-spacing" />
+        <error line="13" column="14" severity="error" message="Missing newline before &quot;}&quot;" source="standard:wrapping" />
+        <error line="13" column="15" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="13" column="15" severity="error" message="Expected a newline before &apos;}&apos;" source="standard:try-catch-finally-spacing" />
+    </file>
+</checkstyle>

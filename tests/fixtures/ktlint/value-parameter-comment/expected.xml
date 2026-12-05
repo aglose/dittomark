@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="1" column="14" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="1" column="14" severity="error" message="A comment inside or on same line after a &apos;value_parameter&apos; is not allowed. It may be placed on a separate line above." source="standard:value-parameter-comment" />
+        <error line="2" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="2" column="7" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="3" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="3" column="9" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="3" column="9" severity="error" message="A comment inside or on same line after a &apos;value_parameter&apos; is not allowed. It may be placed on a separate line above." source="standard:value-parameter-comment" />
+        <error line="3" column="27" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="3" column="28" severity="error" message="Unexpected spacing before &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="4" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="4" column="10" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="4" column="10" severity="error" message="A comment inside or on same line after a &apos;value_parameter&apos; is not allowed. It may be placed on a separate line above." source="standard:value-parameter-comment" />
+        <error line="5" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="5" column="15" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="6" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="6" column="14" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="6" column="14" severity="error" message="A comment inside or on same line after a &apos;value_parameter&apos; is not allowed. It may be placed on a separate line above." source="standard:value-parameter-comment" />
+        <error line="7" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="11" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="12" column="11" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="12" column="12" severity="error" message="A comment inside or on same line after a &apos;value_parameter&apos; is not allowed. It may be placed on a separate line above." source="standard:value-parameter-comment" />
+        <error line="14" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="17" column="5" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="20" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="23" column="15" severity="error" message="A KDoc comment may not be followed by any other element on that same line" source="standard:kdoc-wrapping" />
+        <error line="25" column="5" severity="error" message="an EOL comment may not be preceded by a KDoc. Reversed order is allowed though when separated by a newline." source="standard:no-consecutive-comments" />
+        <error line="25" column="5" severity="error" message="A comment inside or on same line after a &apos;value_parameter&apos; is not allowed. It may be placed on a separate line above." source="standard:value-parameter-comment" />
+        <error line="27" column="5" severity="error" message="A KDoc is not allowed inside &apos;value_parameter_list&apos;" source="standard:kdoc" />
+        <error line="28" column="5" severity="error" message="a KDoc may not be preceded by a KDoc" source="standard:no-consecutive-comments" />
+        <error line="30" column="5" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="31" column="5" severity="error" message="a KDoc may not be preceded by a block comment unless separated by a blank line" source="standard:no-consecutive-comments" />
+        <error line="34" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="35" column="15" severity="error" message="A KDoc comment may not be followed by any other element on that same line" source="standard:kdoc-wrapping" />
+        <error line="35" column="27" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="35" column="27" severity="error" message="A comment inside or on same line after a &apos;value_parameter&apos; is not allowed. It may be placed on a separate line above." source="standard:value-parameter-comment" />
+        <error line="36" column="14" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="36" column="14" severity="error" message="A comment inside or on same line after a &apos;value_parameter&apos; is not allowed. It may be placed on a separate line above." source="standard:value-parameter-comment" />
+        <error line="41" column="5" severity="error" message="a KDoc may not be preceded by an EOL comment unless separated by a blank line" source="standard:no-consecutive-comments" />
+        <error line="43" column="24" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="43" column="24" severity="error" message="A comment inside or on same line after a &apos;value_parameter&apos; is not allowed. It may be placed on a separate line above." source="standard:value-parameter-comment" />
+        <error line="44" column="20" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="44" column="20" severity="error" message="A comment inside or on same line after a &apos;value_parameter&apos; is not allowed. It may be placed on a separate line above." source="standard:value-parameter-comment" />
+        <error line="45" column="12" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="45" column="12" severity="error" message="A comment inside or on same line after a &apos;value_parameter&apos; is not allowed. It may be placed on a separate line above." source="standard:value-parameter-comment" />
+        <error line="48" column="9" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="48" column="9" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="48" column="9" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="48" column="19" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="48" column="20" severity="error" message="A comment inside or on same line after a &apos;value_parameter&apos; is not allowed. It may be placed on a separate line above." source="standard:value-parameter-comment" />
+        <error line="48" column="37" severity="error" message="Unexpected spacing before &quot;)&quot;" source="standard:paren-spacing" />
+        <error line="52" column="18" severity="error" message="A block comment may not be followed by any other element on that same line" source="standard:comment-wrapping" />
+        <error line="52" column="18" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="52" column="18" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="57" column="22" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="57" column="23" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="58" column="17" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="59" column="17" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="59" column="17" severity="error" message="Newline expected before parameter" source="standard:function-literal" />
+        <error line="60" column="1" severity="error" message="Unexpected indentation (4) (should be 8)" source="standard:indent" />
+        <error line="60" column="11" severity="error" message="Missing trailing comma and newline before &quot;-&gt;&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="60" column="12" severity="error" message="Newline expected before arrow" source="standard:function-literal" />
+        <error line="60" column="13" severity="error" message="Missing newline after &quot;-&gt;&quot;" source="standard:wrapping" />
+        <error line="60" column="13" severity="error" message="Newline expected after arrow" source="standard:function-literal" />
+        <error line="60" column="15" severity="error" message="Missing newline after &apos;-&gt;&apos;" source="standard:statement-wrapping" />
+        <error line="60" column="20" severity="error" message="Missing newline before &quot;}&quot;" source="standard:wrapping" />
+        <error line="60" column="21" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="60" column="21" severity="error" message="Newline expected before closing brace" source="standard:function-literal" />
+        <error line="64" column="14" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="67" column="27" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="67" column="27" severity="error" message="A comment inside or on same line after a &apos;value_parameter&apos; is not allowed. It may be placed on a separate line above." source="standard:value-parameter-comment" />
+        <error line="69" column="10" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="70" column="12" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="74" column="13" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="74" column="28" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="74" column="28" severity="error" message="A comment inside or on same line after a &apos;value_parameter&apos; is not allowed. It may be placed on a separate line above." source="standard:value-parameter-comment" />
+        <error line="77" column="10" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="77" column="23" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="77" column="38" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="77" column="38" severity="error" message="A comment inside or on same line after a &apos;value_parameter&apos; is not allowed. It may be placed on a separate line above." source="standard:value-parameter-comment" />
+        <error line="80" column="24" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="80" column="24" severity="error" message="A comment inside or on same line after a &apos;value_parameter&apos; is not allowed. It may be placed on a separate line above." source="standard:value-parameter-comment" />
+        <error line="81" column="17" severity="error" message="A KDoc comment after any other element on the same line must be separated by a new line" source="standard:kdoc-wrapping" />
+        <error line="81" column="27" severity="error" message="A KDoc comment may not be followed by any other element on that same line" source="standard:kdoc-wrapping" />
+        <error line="81" column="43" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="81" column="43" severity="error" message="A comment inside or on same line after a &apos;value_parameter&apos; is not allowed. It may be placed on a separate line above." source="standard:value-parameter-comment" />
+        <error line="81" column="52" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="85" column="9" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="85" column="26" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />
+        <error line="85" column="40" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="88" column="15" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="88" column="26" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />
+        <error line="88" column="40" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="90" column="16" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="90" column="16" severity="error" message="A comment inside or on same line after a &apos;value_parameter&apos; is not allowed. It may be placed on a separate line above." source="standard:value-parameter-comment" />
+        <error line="92" column="9" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+    </file>
+</checkstyle>

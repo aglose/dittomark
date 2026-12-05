@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="2" column="17" severity="error" message="Empty parentheses in function call followed by lambda are unnecessary" source="standard:unnecessary-parentheses-before-trailing-lambda" />
+        <error line="3" column="18" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="4" column="18" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="5" column="17" severity="error" message="Empty parentheses in function call followed by lambda are unnecessary" source="standard:unnecessary-parentheses-before-trailing-lambda" />
+        <error line="5" column="20" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="6" column="17" severity="error" message="Empty parentheses in function call followed by lambda are unnecessary" source="standard:unnecessary-parentheses-before-trailing-lambda" />
+        <error line="7" column="1" severity="error" message="Unexpected indentation (4) (should be 8)" source="standard:indent" />
+        <error line="12" column="13" severity="error" message="Empty parentheses in function call followed by lambda are unnecessary" source="standard:unnecessary-parentheses-before-trailing-lambda" />
+        <error line="12" column="29" severity="error" message="Empty parentheses in function call followed by lambda are unnecessary" source="standard:unnecessary-parentheses-before-trailing-lambda" />
+        <error line="13" column="8" severity="error" message="Empty parentheses in function call followed by lambda are unnecessary" source="standard:unnecessary-parentheses-before-trailing-lambda" />
+        <error line="18" column="8" severity="error" message="Empty parentheses in function call followed by lambda are unnecessary" source="standard:unnecessary-parentheses-before-trailing-lambda" />
+        <error line="18" column="10" severity="error" message="Missing spacing before &quot;{&quot;" source="standard:curly-spacing" />
+        <error line="19" column="8" severity="error" message="Empty parentheses in function call followed by lambda are unnecessary" source="standard:unnecessary-parentheses-before-trailing-lambda" />
+        <error line="19" column="11" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="21" column="14" severity="error" message="Empty parentheses in function call followed by lambda are unnecessary" source="standard:unnecessary-parentheses-before-trailing-lambda" />
+        <error line="22" column="13" severity="error" message="Empty parentheses in function call followed by lambda are unnecessary" source="standard:unnecessary-parentheses-before-trailing-lambda" />
+        <error line="23" column="13" severity="error" message="Empty parentheses in function call followed by lambda are unnecessary" source="standard:unnecessary-parentheses-before-trailing-lambda" />
+        <error line="24" column="15" severity="error" message="Empty parentheses in function call followed by lambda are unnecessary" source="standard:unnecessary-parentheses-before-trailing-lambda" />
+        <error line="25" column="10" severity="error" message="Empty parentheses in function call followed by lambda are unnecessary" source="standard:unnecessary-parentheses-before-trailing-lambda" />
+        <error line="26" column="10" severity="error" message="Empty parentheses in function call followed by lambda are unnecessary" source="standard:unnecessary-parentheses-before-trailing-lambda" />
+        <error line="27" column="13" severity="error" message="Empty parentheses in function call followed by lambda are unnecessary" source="standard:unnecessary-parentheses-before-trailing-lambda" />
+        <error line="28" column="13" severity="error" message="Empty parentheses in function call followed by lambda are unnecessary" source="standard:unnecessary-parentheses-before-trailing-lambda" />
+        <error line="29" column="14" severity="error" message="Empty parentheses in function call followed by lambda are unnecessary" source="standard:unnecessary-parentheses-before-trailing-lambda" />
+        <error line="30" column="16" severity="error" message="Empty parentheses in function call followed by lambda are unnecessary" source="standard:unnecessary-parentheses-before-trailing-lambda" />
+        <error line="31" column="16" severity="error" message="Empty parentheses in function call followed by lambda are unnecessary" source="standard:unnecessary-parentheses-before-trailing-lambda" />
+        <error line="32" column="20" severity="error" message="Empty parentheses in function call followed by lambda are unnecessary" source="standard:unnecessary-parentheses-before-trailing-lambda" />
+        <error line="35" column="15" severity="error" message="Unnecessary block (&quot;{}&quot;)" source="standard:no-empty-class-body" />
+        <error line="37" column="8" severity="error" message="No parenthesis expected" source="standard:class-signature" />
+        <error line="39" column="12" severity="error" message="Empty parentheses in function call followed by lambda are unnecessary" source="standard:unnecessary-parentheses-before-trailing-lambda" />
+        <error line="43" column="7" severity="error" message="Expected newline after last annotation" source="standard:annotation" />
+        <error line="44" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="44" column="1" severity="error" message="Declarations and declarations with annotations should have an empty space between." source="standard:spacing-between-declarations-with-annotations" />
+        <error line="44" column="7" severity="error" message="Expected newline after last annotation" source="standard:annotation" />
+        <error line="45" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="45" column="11" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="45" column="11" severity="error" message="Newline expected before expression body" source="standard:function-signature" />
+        <error line="45" column="19" severity="error" message="Empty parentheses in function call followed by lambda are unnecessary" source="standard:unnecessary-parentheses-before-trailing-lambda" />
+    </file>
+</checkstyle>

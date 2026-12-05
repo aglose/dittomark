@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="2" column="15" severity="error" message="Redundant curly braces" source="standard:string-template" />
+        <error line="3" column="1" severity="error" message="Declarations and declarations with annotations should have an empty space between." source="standard:spacing-between-declarations-with-annotations" />
+        <error line="5" column="1" severity="error" message="Declarations and declarations with annotations should have an empty space between." source="standard:spacing-between-declarations-with-annotations" />
+        <error line="7" column="1" severity="error" message="Declarations and declarations with annotations should have an empty space between." source="standard:spacing-between-declarations-with-annotations" />
+    </file>
+</checkstyle>

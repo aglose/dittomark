@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="1" column="1" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="4" column="1" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="5" column="24" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="9" column="15" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="10" column="15" severity="error" message="A block comment after any other element on the same line must be separated by a new line" source="standard:comment-wrapping" />
+        <error line="12" column="13" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="13" column="15" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="13" column="23" severity="error" message="a block comment may not be preceded by a block comment" source="standard:no-consecutive-comments" />
+        <error line="13" column="23" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="14" column="15" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="14" column="23" severity="error" message="an EOL comment may not be preceded by a block comment unless separated by a blank line" source="standard:no-consecutive-comments" />
+        <error line="15" column="15" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="16" column="5" severity="error" message="a block comment may not be preceded by a block comment" source="standard:no-consecutive-comments" />
+        <error line="16" column="5" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="17" column="5" severity="error" message="a block comment may not be preceded by a block comment" source="standard:no-consecutive-comments" />
+        <error line="20" column="5" severity="error" message="a block comment may not be preceded by a block comment" source="standard:no-consecutive-comments" />
+        <error line="20" column="5" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="21" column="5" severity="error" message="A KDoc is not allowed inside &apos;block&apos;" source="standard:kdoc" />
+        <error line="21" column="5" severity="error" message="a KDoc may not be preceded by a block comment unless separated by a blank line" source="standard:no-consecutive-comments" />
+        <error line="22" column="9" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="23" column="9" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="24" column="9" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="24" column="10" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="25" column="12" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="26" column="11" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="27" column="12" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="30" column="11" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="31" column="15" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="32" column="5" severity="error" message="a block comment may not be preceded by a block comment" source="standard:no-consecutive-comments" />
+        <error line="32" column="16" severity="error" message="A block comment may not be followed by any other element on that same line" source="standard:comment-wrapping" />
+        <error line="34" column="11" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+    </file>
+</checkstyle>

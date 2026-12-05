@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="1" column="20" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="1" column="20" severity="error" message="A comment in a &apos;type_argument_list&apos; is only allowed when placed on a separate line" source="standard:type-argument-comment" />
+        <error line="2" column="13" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="2" column="13" severity="error" message="A comment in a &apos;type_argument_list&apos; is only allowed when placed on a separate line" source="standard:type-argument-comment" />
+        <error line="3" column="17" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="3" column="17" severity="error" message="A (block or EOL) comment inside or on same line after a &apos;type_projection&apos; is not allowed. It may be placed on a separate line above." source="standard:type-argument-comment" />
+        <error line="4" column="24" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="4" column="24" severity="error" message="A comment in a &apos;type_argument_list&apos; is only allowed when placed on a separate line" source="standard:type-argument-comment" />
+        <error line="5" column="20" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="5" column="20" severity="error" message="A comment in a &apos;type_argument_list&apos; is only allowed when placed on a separate line" source="standard:type-argument-comment" />
+        <error line="6" column="19" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="6" column="19" severity="error" message="A comment in a &apos;type_argument_list&apos; is only allowed when placed on a separate line" source="standard:type-argument-comment" />
+        <error line="7" column="12" severity="error" message="A newline was expected before &apos;String&apos;" source="standard:wrapping" />
+        <error line="7" column="20" severity="error" message="A comment in a &apos;type_argument_list&apos; is only allowed when placed on a separate line" source="standard:type-argument-comment" />
+        <error line="8" column="8" severity="error" message="A newline was expected before &apos;&gt;&apos;" source="standard:wrapping" />
+        <error line="8" column="8" severity="error" message="Missing trailing comma before &quot;&gt;&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="12" column="5" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="16" column="13" severity="error" message="A comment in a &apos;type_argument_list&apos; is only allowed when placed on a separate line" source="standard:type-argument-comment" />
+        <error line="17" column="10" severity="error" message="A comment in a &apos;type_argument_list&apos; is only allowed when placed on a separate line" source="standard:type-argument-comment" />
+        <error line="17" column="10" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="20" column="11" severity="error" message="Missing trailing comma before &quot;&gt;&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="25" column="8" severity="error" message="Missing trailing comma before &quot;&gt;&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="25" column="9" severity="error" message="A comment in a &apos;type_argument_list&apos; is only allowed when placed on a separate line" source="standard:type-argument-comment" />
+        <error line="27" column="16" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="27" column="16" severity="error" message="A (block or EOL) comment inside or on same line after a &apos;type_projection&apos; is not allowed. It may be placed on a separate line above." source="standard:type-argument-comment" />
+        <error line="28" column="15" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="28" column="15" severity="error" message="A comment in a &apos;type_argument_list&apos; is only allowed when placed on a separate line" source="standard:type-argument-comment" />
+        <error line="29" column="13" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="29" column="13" severity="error" message="A comment in a &apos;type_argument_list&apos; is only allowed when placed on a separate line" source="standard:type-argument-comment" />
+        <error line="30" column="18" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="30" column="18" severity="error" message="A comment in a &apos;type_argument_list&apos; is only allowed when placed on a separate line" source="standard:type-argument-comment" />
+        <error line="31" column="25" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="31" column="25" severity="error" message="A comment in a &apos;type_argument_list&apos; is only allowed when placed on a separate line" source="standard:type-argument-comment" />
+        <error line="32" column="26" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="32" column="26" severity="error" message="A comment in a &apos;type_argument_list&apos; is only allowed when placed on a separate line" source="standard:type-argument-comment" />
+        <error line="33" column="27" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="34" column="16" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="34" column="16" severity="error" message="A comment in a &apos;type_argument_list&apos; is only allowed when placed on a separate line" source="standard:type-argument-comment" />
+        <error line="35" column="23" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="35" column="23" severity="error" message="A comment in a &apos;type_argument_list&apos; is only allowed when placed on a separate line" source="standard:type-argument-comment" />
+        <error line="36" column="26" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="36" column="26" severity="error" message="A comment in a &apos;type_argument_list&apos; is only allowed when placed on a separate line" source="standard:type-argument-comment" />
+        <error line="37" column="13" severity="error" message="A newline was expected before &apos;Pair&lt;
+    String, // c
+    Int,
+&gt;&apos;" source="standard:wrapping" />
+        <error line="38" column="13" severity="error" message="A comment in a &apos;type_argument_list&apos; is only allowed when placed on a separate line" source="standard:type-argument-comment" />
+        <error line="40" column="2" severity="error" message="A newline was expected before &apos;&gt;&apos;" source="standard:wrapping" />
+        <error line="40" column="2" severity="error" message="Missing trailing comma before &quot;&gt;&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="41" column="13" severity="error" message="A KDoc is not allowed inside &apos;type_argument_list&apos;" source="standard:kdoc" />
+        <error line="41" column="13" severity="error" message="A KDoc comment after any other element on the same line must be separated by a new line" source="standard:kdoc-wrapping" />
+        <error line="41" column="23" severity="error" message="A KDoc comment may not be followed by any other element on that same line" source="standard:kdoc-wrapping" />
+        <error line="42" column="20" severity="error" message="A KDoc is not allowed inside &apos;type_argument_list&apos;" source="standard:kdoc" />
+        <error line="42" column="20" severity="error" message="A KDoc comment after any other element on the same line must be separated by a new line" source="standard:kdoc-wrapping" />
+        <error line="42" column="30" severity="error" message="A KDoc comment may not be followed by any other element on that same line" source="standard:kdoc-wrapping" />
+        <error line="44" column="5" severity="error" message="A KDoc is not allowed inside &apos;type_argument_list&apos;" source="standard:kdoc" />
+        <error line="47" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="47" column="19" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="47" column="19" severity="error" message="A comment in a &apos;type_argument_list&apos; is only allowed when placed on a separate line" source="standard:type-argument-comment" />
+        <error line="48" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="48" column="16" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="48" column="16" severity="error" message="A comment in a &apos;type_argument_list&apos; is only allowed when placed on a separate line" source="standard:type-argument-comment" />
+        <error line="49" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="49" column="34" severity="error" message="Line break before assignment is not allowed" source="standard:no-line-break-before-assignment" />
+        <error line="51" column="14" severity="error" message="Unexpected spacing after &quot;&lt;&quot;" source="standard:spacing-around-angle-brackets" />
+        <error line="51" column="14" severity="error" message="No whitespace expected at this position" source="standard:type-argument-list-spacing" />
+        <error line="51" column="15" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="51" column="15" severity="error" message="A comment in a &apos;type_argument_list&apos; is only allowed when placed on a separate line" source="standard:type-argument-comment" />
+        <error line="51" column="30" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="51" column="30" severity="error" message="A comment in a &apos;type_argument_list&apos; is only allowed when placed on a separate line" source="standard:type-argument-comment" />
+        <error line="51" column="37" severity="error" message="Unexpected spacing before &quot;&gt;&quot;" source="standard:spacing-around-angle-brackets" />
+        <error line="51" column="37" severity="error" message="No whitespace expected at this position" source="standard:type-argument-list-spacing" />
+        <error line="52" column="14" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="52" column="14" severity="error" message="A comment in a &apos;type_argument_list&apos; is only allowed when placed on a separate line" source="standard:type-argument-comment" />
+        <error line="52" column="27" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="52" column="27" severity="error" message="A comment in a &apos;type_argument_list&apos; is only allowed when placed on a separate line" source="standard:type-argument-comment" />
+    </file>
+</checkstyle>

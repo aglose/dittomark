@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="1" column="9" severity="error" message="A block comment may not be followed by any other element on that same line" source="standard:comment-wrapping" />
+        <error line="2" column="11" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+    </file>
+</checkstyle>
