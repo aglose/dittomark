@@ -80,7 +80,7 @@ Each closes an issue on its own.
 ktlint works on the syntax tree with white space and comments as leaves. dittomark's tree leaves
 them out but the lexer keeps every token's offsets, so the white space is the gaps.
 
-1. **Tree view.** Extend `tools/psidump` to print ktlint's full AST (white space, comments,
+1. **Tree view.** Print ktlint's full AST (done with `tools/ktlint/run.sh ast` and `leaves`, not `tools/psidump`) (white space, comments,
    KDoc). Add a view over the existing tokens and tree that yields the same leaves. No parser
    change is expected; the comment binders in `psi.rs` already place comments as PSI does.
 2. **`.editorconfig` reader:** sections and globs, walk up to `root = true`, the properties
@@ -106,6 +106,19 @@ them out but the lexer keeps every token's offsets, so the white space is the ga
 Speed: these rules are local to a token or a node and join the one walk. 447 rules cost 100 ms
 on HomeSafe today, so about a hundred more of the same shape should cost in proportion. The
 indentation rule is one linear pass per file.
+
+**Status (steps 1 to 5, first group of step 4).** The oracle is ktlint 1.8.0 run from the Gradle
+cache by `tools/ktlint/run.sh` (its CLI's dependencies are not on disk, so a small driver calls the
+engine and its checkstyle reporter); `tools/ktlint/fixture.sh` makes a fixture's `expected.xml`.
+There is no sources jar, so the rules were ported from decompiled bytecode and the fixtures are
+dittomark's own cases, not ktlint's tests. The leaves (`src/kotlin/leaves.rs`, `dump --leaves`) are
+identical to ktlint's on every file of HomeSafe and Element X but for `$$"`, which the compiler
+lexes as two tokens. Lint mode does report against the unmodified file (one pass,
+`NoneAutocorrectHandler`), and identical findings are reported once. ktlint reports nothing but a
+parse error for a file the compiler rejects, so no ktlint rule runs on a file with a syntax error
+or one of the newer constructs dittomark accepts (`ktlint::compiler_rejects`). Not done:
+`ktlint-disable` comments, formatter tags, `no-unused-imports`, and the other groups. Cost of the
+48 rules on all cores: HomeSafe 121 to 142 ms, Element X 386 to 421 ms.
 
 ### Track M: the project model (#14 classpath, #16, parts of #21)
 
