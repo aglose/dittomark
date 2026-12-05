@@ -1,0 +1,6 @@
+root = true
+
+[*.{kt,kts}]
+indent_size = unset
+max_line_length = 60
+ktlint_code_style = intellij_idea

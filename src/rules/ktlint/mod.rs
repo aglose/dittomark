@@ -127,6 +127,7 @@ ported! {
     value_argument_comment,
     value_parameter_comment,
     when_entry_bracing,
+    wrapping,
 }
 
 /// The meta of a ktlint rule, by id.

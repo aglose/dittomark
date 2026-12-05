@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="3" column="10" severity="error" message="Missing newline after &quot;{&quot;" source="standard:wrapping" />
+        <error line="3" column="11" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />
+        <error line="4" column="10" severity="error" message="Missing newline before &quot;}&quot;" source="standard:wrapping" />
+        <error line="4" column="11" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="11" column="10" severity="error" message="Missing newline before &quot;}&quot;" source="standard:wrapping" />
+        <error line="11" column="11" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="13" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="13" column="23" severity="error" message="Newline expected after opening brace" source="standard:function-literal" />
+        <error line="13" column="24" severity="error" message="Missing newline after &quot;{&quot;" source="standard:wrapping" />
+        <error line="13" column="25" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />
+        <error line="14" column="10" severity="error" message="Missing newline before &quot;}&quot;" source="standard:wrapping" />
+        <error line="14" column="11" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="14" column="11" severity="error" message="Newline expected before closing brace" source="standard:function-literal" />
+        <error line="16" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="16" column="28" severity="error" message="Missing newline after &quot;-&gt;&quot;" source="standard:wrapping" />
+        <error line="16" column="28" severity="error" message="Newline expected after arrow" source="standard:function-literal" />
+        <error line="16" column="30" severity="error" message="Missing newline after &apos;-&gt;&apos;" source="standard:statement-wrapping" />
+        <error line="17" column="10" severity="error" message="Missing newline before &quot;}&quot;" source="standard:wrapping" />
+        <error line="17" column="11" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="17" column="11" severity="error" message="Newline expected before closing brace" source="standard:function-literal" />
+        <error line="19" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="20" column="10" severity="error" message="Missing newline before &quot;}&quot;" source="standard:wrapping" />
+        <error line="20" column="11" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="22" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="22" column="13" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="22" column="13" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="23" column="5" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="23" column="6" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="23" column="6" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="25" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="25" column="13" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="26" column="8" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="26" column="8" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="26" column="9" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="28" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="32" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="32" column="13" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="38" column="9" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="43" column="1" severity="error" message="Unexpected indentation (12) (should be 8)" source="standard:indent" />
+        <error line="48" column="9" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="51" column="22" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="51" column="22" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="52" column="9" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="52" column="10" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="52" column="10" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="55" column="18" severity="error" message="Unexpected spacing after &quot;..&quot;" source="standard:range-spacing" />
+        <error line="61" column="10" severity="error" message="Missing newline after &quot;:&quot;" source="standard:wrapping" />
+        <error line="61" column="11" severity="error" message="Super type should start on a newline" source="standard:class-signature" />
+        <error line="62" column="7" severity="error" message="Missing newline after &quot;,&quot;" source="standard:wrapping" />
+        <error line="62" column="8" severity="error" message="Super type should start on a newline" source="standard:class-signature" />
+        <error line="65" column="8" severity="error" message="Super type call must be first super type" source="standard:class-signature" />
+        <error line="65" column="8" severity="error" message="Super type should start on a newline" source="standard:class-signature" />
+        <error line="69" column="7" severity="error" message="Missing newline after &quot;,&quot;" source="standard:wrapping" />
+        <error line="69" column="8" severity="error" message="Super type should start on a newline" source="standard:class-signature" />
+        <error line="72" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="72" column="13" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="72" column="15" severity="error" message="Missing newline after &quot;,&quot;" source="standard:wrapping" />
+        <error line="72" column="16" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="74" column="3" severity="error" message="Missing newline after &quot;,&quot;" source="standard:wrapping" />
+        <error line="74" column="4" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="76" column="7" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="76" column="7" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="76" column="7" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="76" column="14" severity="error" message="Missing newline after &quot;,&quot;" source="standard:wrapping" />
+        <error line="76" column="15" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="76" column="15" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="78" column="11" severity="error" message="Missing newline after &quot;,&quot;" source="standard:wrapping" />
+        <error line="78" column="12" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="78" column="12" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="78" column="17" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="78" column="18" severity="error" message="Missing newline before &quot;)&quot;" source="standard:parameter-list-wrapping" />
+        <error line="78" column="18" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="78" column="18" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="80" column="12" severity="error" message="A newline was expected before &apos;String&apos;" source="standard:wrapping" />
+        <error line="81" column="8" severity="error" message="A newline was expected before &apos;&gt;&apos;" source="standard:wrapping" />
+        <error line="81" column="8" severity="error" message="Missing trailing comma before &quot;&gt;&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="83" column="6" severity="error" message="A newline was expected before &apos;T&apos;" source="standard:wrapping" />
+        <error line="84" column="6" severity="error" message="A newline was expected before &apos;&gt;&apos;" source="standard:wrapping" />
+        <error line="84" column="6" severity="error" message="Missing trailing comma before &quot;&gt;&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="86" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="87" column="10" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="87" column="10" severity="error" message="Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body" source="standard:when-entry-bracing" />
+        <error line="90" column="1" severity="error" message="Add a blank line between all when-conditions in case at least one multiline when-condition is found in the statement" source="standard:blank-line-between-when-conditions" />
+        <error line="90" column="8" severity="error" message="Missing newline after &quot;-&gt;&quot;" source="standard:wrapping" />
+        <error line="90" column="10" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="90" column="10" severity="error" message="Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body" source="standard:when-entry-bracing" />
+        <error line="92" column="1" severity="error" message="Add a blank line between all when-conditions in case at least one multiline when-condition is found in the statement" source="standard:blank-line-between-when-conditions" />
+        <error line="93" column="9" severity="error" message="Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body" source="standard:when-entry-bracing" />
+        <error line="94" column="1" severity="error" message="Add a blank line between all when-conditions in case at least one multiline when-condition is found in the statement" source="standard:blank-line-between-when-conditions" />
+        <error line="94" column="13" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="94" column="13" severity="error" message="Body of when entry should be surrounded by braces if any when entry body is surrounded by braces or has a multiline body" source="standard:when-entry-bracing" />
+        <error line="101" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="101" column="9" severity="error" message="Expected newline before multiline string template" source="standard:string-template-indent" />
+        <error line="103" column="8" severity="error" message="Missing newline before &quot;&quot;&quot;" source="standard:wrapping" />
+        <error line="103" column="8" severity="error" message="Missing newline before the closing quotes of the raw string literal" source="standard:string-template-indent" />
+        <error line="105" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="105" column="9" severity="error" message="Expected newline before multiline string template" source="standard:string-template-indent" />
+        <error line="107" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="109" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="110" column="8" severity="error" message="Missing newline before &quot;&quot;&quot;" source="standard:wrapping" />
+        <error line="115" column="26" severity="error" message="Newline expected after opening brace" source="standard:function-literal" />
+        <error line="115" column="28" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />
+        <error line="116" column="10" severity="error" message="Missing newline before &quot;}&quot;" source="standard:wrapping" />
+        <error line="116" column="11" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="116" column="11" severity="error" message="Newline expected before closing brace" source="standard:function-literal" />
+        <error line="118" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="118" column="13" severity="error" message="Missing newline after &quot;[&quot;" source="standard:wrapping" />
+        <error line="119" column="5" severity="error" message="Missing newline before &quot;]&quot;" source="standard:wrapping" />
+        <error line="119" column="6" severity="error" message="Missing trailing comma before &quot;]&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="121" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="121" column="13" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="121" column="13" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="121" column="16" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="122" column="5" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="122" column="6" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="122" column="6" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="124" column="10" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="124" column="14" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="124" column="14" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="125" column="5" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="125" column="6" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="125" column="6" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="128" column="13" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="128" column="13" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="129" column="11" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="132" column="12" severity="error" message="Newline expected before expression body" source="standard:function-signature" />
+        <error line="132" column="19" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="132" column="20" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="132" column="26" severity="error" message="Newline expected after opening brace" source="standard:function-literal" />
+        <error line="132" column="27" severity="error" message="Missing newline after &quot;{&quot;" source="standard:wrapping" />
+        <error line="132" column="31" severity="error" message="Newline expected before closing brace" source="standard:function-literal" />
+        <error line="132" column="40" severity="error" message="Newline expected after opening brace" source="standard:function-literal" />
+        <error line="132" column="41" severity="error" message="Missing newline after &quot;{&quot;" source="standard:wrapping" />
+        <error line="132" column="49" severity="error" message="Newline expected before closing brace" source="standard:function-literal" />
+        <error line="132" column="80" severity="error" message="Newline expected after opening brace" source="standard:function-literal" />
+        <error line="132" column="81" severity="error" message="Missing newline after &quot;{&quot;" source="standard:wrapping" />
+        <error line="132" column="100" severity="error" message="Exceeded max line length (100)" source="standard:max-line-length" />
+        <error line="132" column="104" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="132" column="106" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="132" column="108" severity="error" message="Newline expected before closing brace" source="standard:function-literal" />
+    </file>
+</checkstyle>
