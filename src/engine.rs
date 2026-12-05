@@ -1131,6 +1131,8 @@ struct Worker<'e> {
     projects: HashMap<String, bool>,
     /// The files lint's model does not have (`Engine::lint_sees`): no lint check sees them.
     hidden: Vec<u32>,
+    /// Which ktlint rules each `.editorconfig` property set runs.
+    kt_exec: crate::rules::ktlint::Execution,
 }
 
 impl<'e> Worker<'e> {
@@ -1152,6 +1154,7 @@ impl<'e> Worker<'e> {
             sem_cache: crate::sem::Cache::default(),
             projects: HashMap::new(),
             hidden: Vec::new(),
+            kt_exec: Default::default(),
         }
     }
 
@@ -1342,7 +1345,7 @@ impl<'e> Worker<'e> {
                 if !e.ktlint_rules.is_empty() {
                     // ktlint's rules run as the file's `.editorconfig` says.
                     let props = e.editorconfigs.props_for(Path::new(&self.path));
-                    crate::rules::ktlint::apply_execution(&props, &e.ktlint_rules, &e.metas, &mut self.on);
+                    self.kt_exec.apply(&props, &e.ktlint_rules, &e.metas, &mut self.on);
                     let kf = KtFile { path: &file.rel, src: &self.buf, lexed: &self.kt.lexed, tree: &self.kt.tree, root: &e.root_str, script: self.kt.script };
                     if self.kt.syntax_errors > 0 || crate::rules::ktlint::compiler_rejects(&kf) {
                         // ktlint reports nothing on a file the compiler cannot parse.
