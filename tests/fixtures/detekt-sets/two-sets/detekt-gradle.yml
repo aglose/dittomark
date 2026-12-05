@@ -1,0 +1,18 @@
+style:
+  MagicNumber:
+    active: false
+  MaxLineLength:
+    active: true
+    maxLineLength: 140
+  WildcardImport:
+    active: true
+  ForbiddenComment:
+    active: true
+    comments: ['TODO:']
+naming:
+  FunctionNaming:
+    active: false
+  VariableNaming:
+    active: true
+  TopLevelPropertyNaming:
+    active: true

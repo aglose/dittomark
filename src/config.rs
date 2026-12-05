@@ -8,13 +8,34 @@ use crate::rules::{Origin, RuleMeta, Severity};
 use crate::yaml::{self, Yaml};
 use std::path::{Path, PathBuf};
 
+/// One `[[detekt.sets]]` table: the files it takes and the detekt configuration they are checked
+/// with, as a separate detekt run would be (see the README, "A separate detekt configuration").
+pub struct DetektSet {
+    /// Where its table starts in `dittomark.toml`, for messages.
+    pub line: usize,
+    pub include: Vec<String>,
+    /// The configuration files as read, merged in order; `Null` when the table names none.
+    pub yaml: Yaml,
+    /// `build-upon-default-config`, if the table says; else the main configuration's setting.
+    pub defaults: Option<bool>,
+    /// `inherit = true`: the main configuration is the base this set's files are merged over.
+    pub inherit: bool,
+}
+
 pub struct Config {
     pub root: PathBuf,
     /// Globs of files to check, relative to the root. Empty means everything.
     pub include: Vec<String>,
     pub exclude: Vec<String>,
+    /// Not a setting: when not empty, only files matching one of these are checked (as well as
+    /// `include`). A detekt set's own run uses it to see only its files.
+    pub files_within: Vec<String>,
     pub baseline: Option<PathBuf>,
     pub detekt: Yaml,
+    /// `[[detekt.sets]]`, in the order written: each takes the files matching its globs (a file
+    /// goes to the first set that matches it) and is checked by detekt's rules under its own
+    /// configuration, the main one's rules skipping those files.
+    pub detekt_sets: Vec<DetektSet>,
     /// detekt's `buildUponDefaultConfig`: rules active by default stay active unless turned off.
     pub detekt_defaults: bool,
     /// Turns on every detekt rule (detekt's `allRules`), for measuring against detekt itself.
@@ -94,8 +115,10 @@ impl Config {
             root,
             include: Vec::new(),
             exclude: Vec::new(),
+            files_within: Vec::new(),
             baseline: None,
             detekt: Yaml::Null,
+            detekt_sets: Vec::new(),
             detekt_defaults: true,
             detekt_all_rules: false,
             detekt_enabled: true,
@@ -138,6 +161,7 @@ impl Config {
         let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
         let mut cfg = Config::new(root);
         let mut section = String::new();
+        let mut set_tables: Vec<SetTable> = Vec::new();
         // A list may run over several lines: gather them until its bracket closes.
         let mut pending = String::new();
         for (n, raw) in text.lines().enumerate() {
@@ -157,6 +181,15 @@ impl Config {
                 joined = std::mem::take(&mut pending);
                 joined.trim()
             };
+            if line.starts_with("[[") && line.ends_with("]]") {
+                let name = line[2..line.len() - 2].trim();
+                if name != "detekt.sets" {
+                    return Err(format!("{}:{}: unknown table `[[{name}]]` (only `[[detekt.sets]]` may repeat)", path.display(), n + 1));
+                }
+                set_tables.push(SetTable { line: n + 1, ..SetTable::default() });
+                section = "[[detekt.sets]]".to_string();
+                continue;
+            }
             if line.starts_with('[') && line.ends_with(']') {
                 section = line[1..line.len() - 1].trim().to_string();
                 continue;
@@ -166,6 +199,17 @@ impl Config {
             };
             let key = line[..eq].trim();
             let value = line[eq + 1..].trim();
+            if section == "[[detekt.sets]]" {
+                let t = set_tables.last_mut().expect("a set table is open");
+                match key {
+                    "include" => t.include = toml_list(value),
+                    "config" => t.config = toml_list(value),
+                    "build-upon-default-config" => t.defaults = Some(value == "true"),
+                    "inherit" => t.inherit = value == "true",
+                    _ => return Err(format!("{}:{}: unknown key `{key}` in [[detekt.sets]] (known: include, config, build-upon-default-config, inherit)", path.display(), n + 1)),
+                }
+                continue;
+            }
             match (section.as_str(), key) {
                 ("", "include") => cfg.include = toml_list(value),
                 ("", "exclude") => cfg.exclude = toml_list(value),
@@ -223,7 +267,56 @@ impl Config {
                 _ => return Err(format!("{}:{}: unknown key `{key}` in [{section}]", path.display(), n + 1)),
             }
         }
+        for (i, t) in set_tables.into_iter().enumerate() {
+            let which = format!("{}:{}: [[detekt.sets]] number {}", path.display(), t.line, i + 1);
+            if t.include.is_empty() {
+                return Err(format!("{which} has no `include` globs: it would take no file"));
+            }
+            let mut yaml = Yaml::Null;
+            for c in &t.config {
+                let p = cfg.root.join(c);
+                let text = std::fs::read_to_string(&p).map_err(|e| format!("{which}: detekt configuration {}: {e}", p.display()))?;
+                yaml = yaml::merge(yaml, yaml::parse(&text));
+            }
+            cfg.detekt_sets.push(DetektSet { line: t.line, include: t.include, yaml, defaults: t.defaults, inherit: t.inherit });
+        }
         Ok(cfg)
+    }
+
+    /// The configuration of the detekt run over the files of `[[detekt.sets]]` number `i`: only
+    /// detekt's rules, only the files of its globs that no earlier set took (and that `include` /
+    /// `exclude` leave in), and nothing of the main run's own `[detekt] include` / `exclude`,
+    /// custom rules or plugins. A separate run shares nothing with the main one, so its
+    /// configuration is the set's own files alone, unless the set says `inherit = true`.
+    pub fn detekt_set_config(&self, i: usize) -> Config {
+        let set = &self.detekt_sets[i];
+        let mut c = Config::new(self.root.clone());
+        c.include = self.include.clone();
+        c.exclude = self.exclude.clone();
+        for earlier in &self.detekt_sets[..i] {
+            c.exclude.extend(earlier.include.iter().cloned());
+        }
+        c.files_within = set.include.clone();
+        c.detekt = if set.inherit { yaml::merge(self.detekt.clone(), set.yaml.clone()) } else { set.yaml.clone() };
+        c.detekt_defaults = set.defaults.unwrap_or(self.detekt_defaults);
+        c.detekt_all_rules = self.detekt_all_rules;
+        c.detekt_enabled = self.detekt_enabled;
+        c.detekt_version = self.detekt_version;
+        c.lint_enabled = false;
+        c.lint_gradle = false;
+        c.ktlint_enabled = false;
+        c.only = self.only.clone();
+        c.only_sets = self.only_sets.clone();
+        c.threads = self.threads;
+        c.classpath = self.classpath.clone();
+        c.classpath_given = self.classpath_given;
+        c.lib_cache = self.lib_cache.clone();
+        c.lib_cache_set = self.lib_cache_set;
+        c.last_run = self.last_run;
+        c.min_sdk = self.min_sdk;
+        c.min_sdk_known = self.min_sdk_known;
+        c.target_sdk = self.target_sdk;
+        c
     }
 
     /// Read detekt configuration files, merged in order as detekt merges several `--config`
@@ -870,6 +963,16 @@ fn strip_toml_comment(line: &str) -> &str {
         }
     }
     line
+}
+
+/// A `[[detekt.sets]]` table while `dittomark.toml` is being read.
+#[derive(Default)]
+struct SetTable {
+    line: usize,
+    include: Vec<String>,
+    config: Vec<String>,
+    defaults: Option<bool>,
+    inherit: bool,
 }
 
 fn toml_str(v: &str) -> String {

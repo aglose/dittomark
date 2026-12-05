@@ -253,6 +253,8 @@ pub struct Engine {
     /// The root is a Gradle build and a lint check is on: which files lint's model has is
     /// decided by `lint_sees`.
     gradle: Option<GradleView>,
+    /// Some `[[detekt.sets]]` has rules of the second pass on, so the libraries are needed.
+    sets_need_types: bool,
 }
 
 /// What lint's Gradle model knows of the build at the root.
@@ -278,6 +280,29 @@ impl Engine {
         if !gradle_root && cfg.root.join("AndroidManifest.xml").is_file() {
             cfg.lint_check_tests = true;
         }
+        // `[[detekt.sets]]`: each set is a run of its own (an `Engine` over its files, under its
+        // configuration), built here once to find what is wrong with it; `run` builds them again
+        // when the libraries are known. The main run's detekt rules skip the files the sets take.
+        let (mut set_errors, mut set_warnings, mut sets_need_types) = (Vec::new(), Vec::new(), false);
+        if cfg.detekt_enabled && !cfg.detekt_sets.is_empty() {
+            for i in 0..cfg.detekt_sets.len() {
+                let sub = Engine::new(cfg.detekt_set_config(i));
+                let which = format!("[[detekt.sets]] number {} (line {} of dittomark.toml)", i + 1, cfg.detekt_sets[i].line);
+                set_errors.extend(sub.config_errors.iter().map(|e| format!("{which}: {e}")));
+                set_warnings.extend(sub.cfg.warnings.iter().map(|w| format!("{which}: {w}")));
+                sets_need_types |= sub.needs_types();
+                let any = sub.discover().files.iter().any(|f| matches!(f.kind, FileKind::Kotlin | FileKind::Script | FileKind::Gradle));
+                if !any {
+                    set_errors.push(format!(
+                        "{which} takes no file: no Kotlin file or script matches {:?} (files an earlier set took, or `include` / `exclude`, leave out are not counted)",
+                        cfg.detekt_sets[i].include
+                    ));
+                }
+            }
+            let taken: Vec<String> = cfg.detekt_sets.iter().flat_map(|s| s.include.iter().cloned()).collect();
+            cfg.detekt_exclude.extend(taken);
+        }
+        cfg.warnings.extend(set_warnings);
         let mut registry = Registry::all();
         // Custom rule packs; `Config` users load them once first (`custom::load`) to report errors.
         for p in &cfg.plugins {
@@ -305,7 +330,7 @@ impl Engine {
             st.excludes.extend(ex.iter().cloned());
         }
         let enabled: Vec<bool> = states.iter().map(|s| s.active).collect();
-        let mut config_errors = Vec::new();
+        let mut config_errors = set_errors;
         let kt_count = registry.kt.len();
         for (i, r) in registry.kt.iter_mut().enumerate() {
             if states[i].active {
@@ -469,12 +494,18 @@ impl Engine {
             ktlint_rules,
             editorconfigs: crate::editorconfig::EditorConfigs::default(),
             gradle,
+            sets_need_types,
         }
+    }
+
+    /// Whether a `[[detekt.sets]]` run takes this file.
+    fn in_detekt_set(&self, rel: &str) -> bool {
+        self.cfg.detekt_sets.iter().any(|s| s.include.iter().any(|g| glob_match(g.as_bytes(), rel.as_bytes())))
     }
 
     /// Whether a rule of the second pass is on: only then are the libraries read.
     pub fn needs_types(&self) -> bool {
-        !self.sem_active.is_empty()
+        !self.sem_active.is_empty() || self.sets_need_types
     }
 
     /// Whether lint's model of the build has this file. In a Gradle build lint reads the source
@@ -563,13 +594,28 @@ impl Engine {
         if self.cfg.exclude.iter().any(|g| glob_match(g.as_bytes(), b)) {
             return false;
         }
-        self.cfg.include.is_empty() || self.cfg.include.iter().any(|g| glob_match(g.as_bytes(), b))
+        (self.cfg.include.is_empty() || self.cfg.include.iter().any(|g| glob_match(g.as_bytes(), b)))
+            && (self.cfg.files_within.is_empty() || self.cfg.files_within.iter().any(|g| glob_match(g.as_bytes(), b)))
     }
 
     /// Check the project: list its files and check them, both at once and on every core. A
     /// thread that reads a directory hands its sub-directories and its files to whichever
     /// threads are free, so no file waits for the listing to finish.
     pub fn run(&self) -> Run {
+        let mut run = self.run_one();
+        if self.cfg.detekt_enabled && !self.cfg.detekt_sets.is_empty() {
+            // Each set is its own detekt run, as the real tool's separate runs are: its rules see
+            // its files and nothing else, so what looks across files (the second pass) does too.
+            for i in 0..self.cfg.detekt_sets.len() {
+                let sub = Engine::new(self.cfg.detekt_set_config(i));
+                merge_run(&mut run, sub.run_one());
+            }
+        }
+        run
+    }
+
+    /// One run over the files this engine's configuration takes.
+    fn run_one(&self) -> Run {
         let threads = self.threads();
         let want_assets = !self.project_checks.is_empty();
         let queue = Queue { state: Mutex::new(QueueState { tasks: vec![Task::Dir(String::new())], active: 0 }), ready: Condvar::new() };
@@ -954,6 +1000,34 @@ impl Engine {
     }
 }
 
+/// Put the findings of a detekt set's run into the main run: its files join the list (in path
+/// order), and its rules are found again among the main run's by origin and id.
+fn merge_run(main: &mut Run, sub: Run) {
+    let mut files: Vec<(String, FileKind)> = main.files.iter().chain(&sub.files).map(|f| (f.rel.clone(), f.kind)).collect();
+    files.sort_by(|a, b| a.0.cmp(&b.0));
+    files.dedup_by(|a, b| a.0 == b.0);
+    let place = |rel: &str| files.binary_search_by(|f| f.0.as_str().cmp(rel)).expect("every file is in the list") as u32;
+    let main_at: Vec<u32> = main.files.iter().map(|f| place(&f.rel)).collect();
+    let sub_at: Vec<u32> = sub.files.iter().map(|f| place(&f.rel)).collect();
+    let rule_at: Vec<Option<u16>> = sub.metas.iter().map(|m| main.metas.iter().position(|o| o.origin == m.origin && o.id == m.id).map(|i| i as u16)).collect();
+    for f in &mut main.findings {
+        f.file = main_at[f.file as usize];
+    }
+    for f in &sub.findings {
+        let Some(rule) = rule_at[f.rule as usize] else { continue };
+        let mut g = f.clone();
+        g.rule = rule;
+        g.file = sub_at[f.file as usize];
+        let sev = sub.severity(f);
+        g.severity = (sev != main.severities[rule as usize]).then_some(sev);
+        main.findings.push(g);
+    }
+    let metas = &main.metas;
+    main.findings.sort_by(|a, b| (a.file, a.line, a.col, metas[a.rule as usize].id, &a.msg).cmp(&(b.file, b.line, b.col, metas[b.rule as usize].id, &b.msg)));
+    main.files = files.into_iter().map(|(rel, kind)| SourceFile { rel, kind }).collect();
+    main.stats.sem_files += sub.stats.sem_files;
+}
+
 #[inline]
 fn file_on(st: &RuleState, rel: &[u8]) -> bool {
     in_scope(&st.excludes, &st.includes, &st.within, rel)
@@ -1285,7 +1359,8 @@ impl<'e> Worker<'e> {
                     FileKind::Script => self.stats.kotlin_files += 1,
                     _ => self.stats.gradle_files += 1,
                 }
-                if !e.sem_active.is_empty() && file.kind == FileKind::Kotlin {
+                // A file a `[[detekt.sets]]` run checks is not in the main run's world.
+                if !e.sem_active.is_empty() && file.kind == FileKind::Kotlin && !e.in_detekt_set(&file.rel) {
                     let t = std::time::Instant::now();
                     let mut stub = crate::sem::stub::extract(&kf, id);
                     stub.src = self.buf.clone();

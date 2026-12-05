@@ -1,0 +1,15 @@
+# The sources are checked under main.yml, Gradle build scripts under detekt-gradle.yml, any other
+# script under detekt-scripts.yml. A file goes to the first set whose globs match it.
+exclude = ["expected.xml", "main.yml", "detekt-*.yml"]
+
+[detekt]
+config = "main.yml"
+build-upon-default-config = false
+
+[[detekt.sets]]
+include = ["**/*.gradle.kts"]
+config = "detekt-gradle.yml"
+
+[[detekt.sets]]
+include = ["**/*.kts"]
+config = "detekt-scripts.yml"
