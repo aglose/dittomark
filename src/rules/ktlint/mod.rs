@@ -24,6 +24,8 @@ pub(crate) mod imports;
 pub mod inventory;
 mod naming_util;
 mod spacing2_util;
+mod trailing_comma;
+mod tree_util;
 pub mod util;
 
 /// The ported rules: one file each, named after the rule, each with a `Rule` that has `new()`.
@@ -38,7 +40,11 @@ macro_rules! ported {
 }
 
 ported! {
+    annotation,
+    annotation_spacing,
     backing_property_naming,
+    blank_line_before_declaration,
+    blank_line_between_when_conditions,
     block_comment_initial_star_alignment,
     class_naming,
     colon_spacing,
@@ -58,6 +64,7 @@ ported! {
     function_start_of_body_spacing,
     function_type_modifier_spacing,
     function_type_reference_spacing,
+    if_else_bracing,
     import_ordering,
     kdoc,
     kdoc_wrapping,
@@ -66,7 +73,10 @@ ported! {
     mixed_condition_operators,
     modifier_list_spacing,
     modifier_order,
+    multiline_if_else,
+    multiline_loop,
     no_blank_line_before_rbrace,
+    no_blank_line_in_list,
     no_blank_lines_in_chained_method_calls,
     no_consecutive_blank_lines,
     no_consecutive_comments,
@@ -91,10 +101,14 @@ ported! {
     property_naming,
     range_spacing,
     spacing_around_angle_brackets,
+    spacing_between_declarations_with_annotations,
+    spacing_between_declarations_with_comments,
     spacing_between_function_name_and_opening_parenthesis,
     square_brackets_spacing,
     string_template,
     then_spacing,
+    trailing_comma_on_call_site,
+    trailing_comma_on_declaration_site,
     try_catch_finally_spacing,
     type_argument_comment,
     type_argument_list_spacing,
@@ -104,6 +118,7 @@ ported! {
     unnecessary_parentheses_before_trailing_lambda,
     value_argument_comment,
     value_parameter_comment,
+    when_entry_bracing,
 }
 
 /// The meta of a ktlint rule, by id.

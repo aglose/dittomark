@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="17" column="13" severity="error" message="Unnecessary trailing comma before &quot;}&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="20" column="11" severity="error" message="Unnecessary trailing comma before &quot;]&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="22" column="13" severity="error" message="Unnecessary trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="25" column="9" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="27" column="10" severity="error" message="Unnecessary trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="27" column="12" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="28" column="30" severity="error" message="Unnecessary trailing comma before &quot;&gt;&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="29" column="21" severity="error" message="Unnecessary trailing comma before &quot;]&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="45" column="10" severity="error" message="Unnecessary trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="47" column="9" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="48" column="12" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="48" column="12" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="48" column="13" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="49" column="9" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="49" column="9" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="50" column="9" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="50" column="10" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="51" column="9" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="51" column="9" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="51" column="12" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="51" column="13" severity="error" message="Unexpected spacing before &quot;)&quot;" source="standard:paren-spacing" />
+        <error line="59" column="9" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="59" column="9" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="59" column="12" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="59" column="24" severity="error" message="Unexpected spacing before &quot;)&quot;" source="standard:paren-spacing" />
+        <error line="61" column="9" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="61" column="9" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="61" column="12" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="61" column="13" severity="error" message="Unnecessary trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="61" column="25" severity="error" message="Unexpected spacing before &quot;)&quot;" source="standard:paren-spacing" />
+        <error line="63" column="9" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="63" column="14" severity="error" message="A block comment starting on same line as another element and ending on another line before another element is disallowed" source="standard:comment-wrapping" />
+        <error line="64" column="6" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="64" column="6" severity="error" message="Initial star should align with start of block comment" source="standard:block-comment-initial-star-alignment" />
+        <error line="65" column="9" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="65" column="9" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="66" column="13" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="66" column="14" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="73" column="12" severity="error" message="Unnecessary trailing comma before &quot;&gt;&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="79" column="17" severity="error" message="Missing newline after &quot;[&quot;" source="standard:wrapping" />
+        <error line="81" column="5" severity="error" message="Missing newline before &quot;]&quot;" source="standard:wrapping" />
+        <error line="82" column="25" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="82" column="25" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="82" column="28" severity="error" message="Unexpected spacing before &quot;)&quot;" source="standard:paren-spacing" />
+        <error line="86" column="6" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="86" column="6" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="87" column="1" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="87" column="2" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+    </file>
+</checkstyle>

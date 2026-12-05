@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="3" column="11" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="3" column="25" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="3" column="35" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="6" column="9" severity="error" message="Missing { ... }" source="standard:multiline-loop" />
+        <error line="7" column="20" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />
+        <error line="7" column="31" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="8" column="18" severity="error" message="Missing { ... }" source="standard:multiline-loop" />
+        <error line="13" column="1" severity="error" message="Unexpected indentation (4) (should be 8)" source="standard:indent" />
+        <error line="13" column="7" severity="error" message="Missing { ... }" source="standard:multiline-loop" />
+        <error line="16" column="9" severity="error" message="Missing { ... }" source="standard:multiline-loop" />
+        <error line="22" column="1" severity="error" message="Unexpected indentation (8) (should be 4)" source="standard:indent" />
+        <error line="22" column="9" severity="error" message="Missing { ... }" source="standard:multiline-loop" />
+        <error line="24" column="8" severity="error" message="Missing { ... }" source="standard:multiline-loop" />
+        <error line="27" column="9" severity="error" message="Missing { ... }" source="standard:multiline-loop" />
+        <error line="28" column="18" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="29" column="18" severity="error" message="Missing { ... }" source="standard:multiline-loop" />
+        <error line="29" column="26" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="31" column="7" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="33" column="9" severity="error" message="Missing { ... }" source="standard:multiline-loop" />
+        <error line="35" column="18" severity="error" message="Missing { ... }" source="standard:multiline-loop" />
+        <error line="36" column="9" severity="error" message="Missing { ... }" source="standard:multiline-if-else" />
+    </file>
+</checkstyle>

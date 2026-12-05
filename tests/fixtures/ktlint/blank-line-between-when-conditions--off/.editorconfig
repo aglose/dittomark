@@ -1,0 +1,4 @@
+root = true
+
+[*.{kt,kts}]
+ij_kotlin_line_break_after_multiline_when_entry = false

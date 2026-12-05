@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="7" column="20" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="7" column="34" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="9" column="3" severity="error" message="Annotations should occur immediately before the annotated construct" source="standard:annotation-spacing" />
+        <error line="9" column="3" severity="error" message="Single newline expected after annotation" source="standard:modifier-list-spacing" />
+        <error line="13" column="3" severity="error" message="Annotations should occur immediately before the annotated construct" source="standard:annotation-spacing" />
+        <error line="20" column="4" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="23" column="3" severity="error" message="Annotations should occur immediately before the annotated construct" source="standard:annotation-spacing" />
+        <error line="24" column="1" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="27" column="3" severity="error" message="Annotations should occur immediately before the annotated construct" source="standard:annotation-spacing" />
+        <error line="28" column="1" severity="error" message="A KDoc is allowed only at start of &apos;fun&apos;" source="standard:kdoc" />
+        <error line="31" column="3" severity="error" message="Annotations should occur immediately before the annotated construct" source="standard:annotation-spacing" />
+        <error line="36" column="6" severity="error" message="Annotations should occur immediately before the annotated construct" source="standard:annotation-spacing" />
+        <error line="36" column="6" severity="error" message="Single newline expected after annotation" source="standard:modifier-list-spacing" />
+        <error line="40" column="3" severity="error" message="Single newline expected after annotation" source="standard:modifier-list-spacing" />
+        <error line="42" column="3" severity="error" message="Annotations should occur immediately before the annotated construct" source="standard:annotation-spacing" />
+        <error line="45" column="10" severity="error" message="Single whitespace expected after modifier" source="standard:modifier-list-spacing" />
+        <error line="49" column="3" severity="error" message="Single newline expected after annotation" source="standard:modifier-list-spacing" />
+        <error line="51" column="7" severity="error" message="Annotations should occur immediately before the annotated construct" source="standard:annotation-spacing" />
+        <error line="58" column="7" severity="error" message="Annotations should occur immediately before the annotated construct" source="standard:annotation-spacing" />
+        <error line="58" column="7" severity="error" message="Single newline expected after annotation" source="standard:modifier-list-spacing" />
+        <error line="61" column="7" severity="error" message="Annotations should occur immediately before the annotated construct" source="standard:annotation-spacing" />
+        <error line="62" column="5" severity="error" message="A comment inside or on same line after a &apos;value_parameter&apos; is not allowed. It may be placed on a separate line above." source="standard:value-parameter-comment" />
+        <error line="65" column="7" severity="error" message="Annotations should occur immediately before the annotated construct" source="standard:annotation-spacing" />
+        <error line="65" column="7" severity="error" message="Single newline expected after annotation" source="standard:modifier-list-spacing" />
+        <error line="69" column="1" severity="error" message="Unexpected indentation (4) (should be 8)" source="standard:indent" />
+        <error line="70" column="1" severity="error" message="Unexpected indentation (4) (should be 8)" source="standard:indent" />
+        <error line="72" column="11" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="72" column="11" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="72" column="11" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="72" column="13" severity="error" message="Annotations should occur immediately before the annotated construct" source="standard:annotation-spacing" />
+        <error line="72" column="13" severity="error" message="Single newline expected after annotation" source="standard:modifier-list-spacing" />
+        <error line="74" column="1" severity="error" message="Unexpected indentation (4) (should be 8)" source="standard:indent" />
+        <error line="74" column="10" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="74" column="11" severity="error" message="Missing newline before &quot;)&quot;" source="standard:parameter-list-wrapping" />
+        <error line="74" column="11" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="74" column="11" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="77" column="7" severity="error" message="Single newline expected after annotation" source="standard:modifier-list-spacing" />
+        <error line="82" column="7" severity="error" message="Annotations should occur immediately before the annotated construct" source="standard:annotation-spacing" />
+        <error line="82" column="7" severity="error" message="Single newline expected after annotation" source="standard:modifier-list-spacing" />
+    </file>
+</checkstyle>
