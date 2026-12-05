@@ -511,6 +511,11 @@ impl<'a> Sem<'a> {
                         self.c.depth += 1;
                         let expanded = self.resolve_text(text, &actx);
                         self.c.depth -= 1;
+                        // `typealias Id<T> = T`: detekt's types name the alias itself, not what it
+                        // stands for here, so nothing is said of it.
+                        if matches!(expanded, Ty::Param { .. }) {
+                            return Ty::Unknown;
+                        }
                         let env: Env = d.type_params.iter().cloned().map(Arc::from).zip(args.iter().map(|a| self.resolve_texpr(a, ctx))).collect();
                         let t = subst(&expanded, &env);
                         if null == Null::Nullable {

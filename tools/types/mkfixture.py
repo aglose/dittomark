@@ -6,7 +6,7 @@ rule, ruleset, spec, out = sys.argv[1:5]
 src = open(spec).read()
 os.makedirs(out, exist_ok=True)
 n = 0
-for m in re.finditer(r'"""(.*?)"""\s*\.trimIndent\(\)', src, re.S):
+for m in re.finditer(r'"""(.*?)"""(?:\s*\.trimIndent\(\))?', src, re.S):
     code = textwrap.dedent(m.group(1)).strip('\n')
     if not code.strip() or '${' in code:
         continue
