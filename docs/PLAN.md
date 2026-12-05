@@ -16,8 +16,8 @@ Measured on this branch, release build, 12 cores:
 What is missing (`dittomark rules --unported`, 286 entries after round 4's lint bridge tracks; it
 was 377 when this plan was written):
 
-- **ktlint**: nothing in check mode. All 101 standard rules are implemented; fix mode (#23) is in
-  progress.
+- **ktlint**: nothing in check mode. All 101 standard rules are implemented; fix mode (#23) step 1
+  (23 standard fixers + `dittomark fix` CLI) is merged (#68).
 - **detekt**: 54 rules that need type resolution (11 of them on by default), and the 9
   compose-rules placeholders, which detekt runs only in full analysis mode. 48 type rules are
   ported.
@@ -60,12 +60,14 @@ the real tools before it is merged.
     of scope; flow typing (smart casts, `Nothing`, reachability, and four rules on it), held
     because a default run got 30 to 75% slower, mostly from UnreachableCode.
 - **Round 4, wave 2**:
-  - merged (#65 to #67):
+  - merged (#65 to #68):
     - lint on the bridge: Range, WrongConstant, RestrictedApi, VisibleForTests (#65); SetTextI18n
       and UnspecifiedRegisterReceiverFlag (#66);
     - lint API levels on `ApiDb`: UnusedAttribute, InlinedApi and NewApi (#67; `WrongSdkInt`
       waits on API 36's `android.jar` for `SDK_INT_FULL` / `VERSION_CODES_FULL` oracle fixtures);
-  - in progress: ktlint fix mode, first step (#23);
+    - ktlint fix mode, step 1 (#68, #23): `dittomark fix` CLI + 23 standard autofixers verified
+      byte-for-byte against ktlint 1.8.0;
+  - in progress: lint `ResourceType` and `ResourceAsColor` on `Typed`;
   - remaining (after flow typing is made fast enough and merged):
     - speed: each call resolved once and the answer shared between rules; a cheaper question for
       UnusedImport; the first pass's syntax tree kept for the second pass;
