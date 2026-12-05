@@ -1,0 +1,368 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;inherit&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="inherit"/>
+    </issue>
+
+    <issue
+        id="CheckResult"
+        severity="Warning"
+        message="The result of `read` is not used"
+        category="Correctness"
+        priority="6"
+        summary="Ignoring results"
+        explanation="Some methods have no side effects, and calling them without doing something with the result is suspicious."
+        errorLine1="    source.read()"
+        errorLine2="    ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inherit.kt"
+            line="121"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CheckResult"
+        severity="Warning"
+        message="The result of `convert` is not used"
+        category="Correctness"
+        priority="6"
+        summary="Ignoring results"
+        explanation="Some methods have no side effects, and calling them without doing something with the result is suspicious."
+        errorLine1="    source.convert(1)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inherit.kt"
+            line="122"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CheckResult"
+        severity="Warning"
+        message="The result of `read` is not used"
+        category="Correctness"
+        priority="6"
+        summary="Ignoring results"
+        explanation="Some methods have no side effects, and calling them without doing something with the result is suspicious."
+        errorLine1="    base.read()"
+        errorLine2="    ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inherit.kt"
+            line="124"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CheckResult"
+        severity="Warning"
+        message="The result of `convert` is not used"
+        category="Correctness"
+        priority="6"
+        summary="Ignoring results"
+        explanation="Some methods have no side effects, and calling them without doing something with the result is suspicious."
+        errorLine1="    base.convert(&quot;a&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inherit.kt"
+            line="125"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CheckResult"
+        severity="Warning"
+        message="The result of `own` is not used"
+        category="Correctness"
+        priority="6"
+        summary="Ignoring results"
+        explanation="Some methods have no side effects, and calling them without doing something with the result is suspicious."
+        errorLine1="    base.own()"
+        errorLine2="    ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inherit.kt"
+            line="127"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CheckResult"
+        severity="Warning"
+        message="The result of `overload` is not used"
+        category="Correctness"
+        priority="6"
+        summary="Ignoring results"
+        explanation="Some methods have no side effects, and calling them without doing something with the result is suspicious."
+        errorLine1="    base.overload(1)"
+        errorLine2="    ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inherit.kt"
+            line="128"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CheckResult"
+        severity="Warning"
+        message="The result of `read` is not used"
+        category="Correctness"
+        priority="6"
+        summary="Ignoring results"
+        explanation="Some methods have no side effects, and calling them without doing something with the result is suspicious."
+        errorLine1="    derived.read()"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inherit.kt"
+            line="130"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CheckResult"
+        severity="Warning"
+        message="The result of `own` is not used"
+        category="Correctness"
+        priority="6"
+        summary="Ignoring results"
+        explanation="Some methods have no side effects, and calling them without doing something with the result is suspicious."
+        errorLine1="    derived.own()"
+        errorLine2="    ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inherit.kt"
+            line="131"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CheckResult"
+        severity="Warning"
+        message="The result of `overload` is not used"
+        category="Correctness"
+        priority="6"
+        summary="Ignoring results"
+        explanation="Some methods have no side effects, and calling them without doing something with the result is suspicious."
+        errorLine1="    derived.overload(1)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inherit.kt"
+            line="132"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CheckResult"
+        severity="Warning"
+        message="The result of `plain` is not used"
+        category="Correctness"
+        priority="6"
+        summary="Ignoring results"
+        explanation="Some methods have no side effects, and calling them without doing something with the result is suspicious."
+        errorLine1="    derived.plain()"
+        errorLine2="    ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inherit.kt"
+            line="134"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CheckResult"
+        severity="Warning"
+        message="The result of `convert` is not used"
+        category="Correctness"
+        priority="6"
+        summary="Ignoring results"
+        explanation="Some methods have no side effects, and calling them without doing something with the result is suspicious."
+        errorLine1="    derived.convert(2)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inherit.kt"
+            line="135"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CheckResult"
+        severity="Warning"
+        message="The result of `value` is not used"
+        category="Correctness"
+        priority="6"
+        summary="Ignoring results"
+        explanation="Some methods have no side effects, and calling them without doing something with the result is suspicious."
+        errorLine1="    checked.value()"
+        errorLine2="    ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inherit.kt"
+            line="139"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CheckResult"
+        severity="Warning"
+        message="The result of `both` is not used"
+        category="Correctness"
+        priority="6"
+        summary="Ignoring results"
+        explanation="Some methods have no side effects, and calling them without doing something with the result is suspicious."
+        errorLine1="    checked.both()"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inherit.kt"
+            line="142"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CheckResult"
+        severity="Warning"
+        message="The result of `both` is not used"
+        category="Correctness"
+        priority="6"
+        summary="Ignoring results"
+        explanation="Some methods have no side effects, and calling them without doing something with the result is suspicious."
+        errorLine1="    checked.both()"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inherit.kt"
+            line="142"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CheckResult"
+        severity="Warning"
+        message="The result of `nestedValue` is not used"
+        category="Correctness"
+        priority="6"
+        summary="Ignoring results"
+        explanation="Some methods have no side effects, and calling them without doing something with the result is suspicious."
+        errorLine1="    nested.nestedValue()"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inherit.kt"
+            line="145"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CheckResult"
+        severity="Warning"
+        message="The result of `create` is not used"
+        category="Correctness"
+        priority="6"
+        summary="Ignoring results"
+        explanation="Some methods have no side effects, and calling them without doing something with the result is suspicious."
+        errorLine1="    Checked.create()"
+        errorLine2="    ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inherit.kt"
+            line="147"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CheckResult"
+        severity="Warning"
+        message="The result of `value` is not used"
+        category="Correctness"
+        priority="6"
+        summary="Ignoring results"
+        explanation="Some methods have no side effects, and calling them without doing something with the result is suspicious."
+        errorLine1="    child.value()"
+        errorLine2="    ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inherit.kt"
+            line="149"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CheckResult"
+        severity="Warning"
+        message="The result of `checked` is not used"
+        category="Correctness"
+        priority="6"
+        summary="Ignoring results"
+        explanation="Some methods have no side effects, and calling them without doing something with the result is suspicious."
+        errorLine1="    ignorable.checked()"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inherit.kt"
+            line="153"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CheckResult"
+        severity="Warning"
+        message="The result of `checkedToo` is not used"
+        category="Correctness"
+        priority="6"
+        summary="Ignoring results"
+        explanation="Some methods have no side effects, and calling them without doing something with the result is suspicious."
+        errorLine1="    ignorable.checkedToo()"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inherit.kt"
+            line="154"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CheckResult"
+        severity="Warning"
+        message="The result of `sameSimpleName` is not used"
+        category="Correctness"
+        priority="6"
+        summary="Ignoring results"
+        explanation="Some methods have no side effects, and calling them without doing something with the result is suspicious."
+        errorLine1="    custom.sameSimpleName()"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inherit.kt"
+            line="158"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CheckResult"
+        severity="Warning"
+        message="The result of `pure` is not used"
+        category="Correctness"
+        priority="6"
+        summary="Ignoring results"
+        explanation="Some methods have no side effects, and calling them without doing something with the result is suspicious."
+        errorLine1="    custom.pure()"
+        errorLine2="    ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inherit.kt"
+            line="161"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CheckResult"
+        severity="Warning"
+        message="The result of `null` is not used"
+        category="Correctness"
+        priority="6"
+        summary="Ignoring results"
+        explanation="Some methods have no side effects, and calling them without doing something with the result is suspicious."
+        errorLine1="    custom.property"
+        errorLine2="           ~~~~~~~~">
+        <location
+            file="src/test/pkg/Inherit.kt"
+            line="164"
+            column="12"/>
+    </issue>
+
+</issues>

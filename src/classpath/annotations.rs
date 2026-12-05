@@ -134,6 +134,8 @@ pub struct ClassAnns {
 pub struct TopAnns {
     /// The file facade or multi-file part: `kotlin/collections/CollectionsKt___CollectionsKt`.
     pub facade: Box<str>,
+    /// The annotations of that class file: those written on the source file (`@file:`).
+    pub file: Vec<Ann>,
     pub member: MemberAnns,
 }
 
@@ -712,9 +714,10 @@ impl Jars {
                     files.push((*part, bytes));
                 }
                 let bytes = files.iter().find(|(p, _)| p == part)?.1.as_ref()?;
-                let raw = ClassFile::parse(bytes).and_then(|f| f.annotated_members()).ok()?;
+                let class_file = ClassFile::parse(bytes).ok()?;
+                let raw = class_file.annotated_members().ok()?;
                 let member = kept(kotlin_member(&raw, &callable, sig.as_ref())?);
-                Some(TopAnns { facade: facade.into(), member })
+                Some(TopAnns { facade: facade.into(), file: class_file.class_annotations().ok()?, member })
             })();
             out.push(found);
         }

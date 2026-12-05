@@ -179,6 +179,21 @@ pub trait LintCheck: Send + Sync {
     }
     fn kt_file(&self, _f: &KtFile, _out: &mut Sink) {}
 
+    // Kotlin sources with names and types resolved: the second pass, when every file's
+    // declarations are known (`lint::types`). `cx.f` is the file, `cx.sem` the resolver the
+    // detekt rules use. A check that asks for neither hook costs a run nothing; one that does
+    // makes the run read the libraries. What `cx` cannot say is unknown, and unknown is silent.
+    /// The node kinds `sem_node` should be called for, in `.kt` files.
+    fn sem_kinds(&self) -> &'static [K] {
+        &[]
+    }
+    fn sem_node(&self, _cx: &mut lint::types::Typed, _n: u32, _out: &mut Sink) {}
+    /// Whether `sem_file` should be called, once per `.kt` file before its nodes.
+    fn wants_sem_file(&self) -> bool {
+        false
+    }
+    fn sem_file(&self, _cx: &mut lint::types::Typed, _out: &mut Sink) {}
+
     // Gradle Kotlin scripts (`*.gradle.kts`), parsed as Kotlin.
     fn gradle_kinds(&self) -> &'static [K] {
         &[]

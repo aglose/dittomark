@@ -1,0 +1,1075 @@
+//! What a lint check that needs names and types resolved can ask: the second pass's handle.
+//!
+//! A check gets a `Typed` in `LintCheck::sem_node` and `sem_file`. It holds the resolver the
+//! detekt rules use (`cx.sem`: `call_cands`, `type_of`, `resolve_value`…), and on top of it
+//! what lint's detectors ask of UAST and its evaluator:
+//!
+//! - which declarations a call can mean (`callees`), each with what it overrides;
+//! - the annotations around such a declaration as lint's `AnnotationHandler` lists them
+//!   (`context`, then `relevant` for the names a detector registered): on the method and the
+//!   methods it overrides, on its class and that class's supertypes, on the outer classes, on
+//!   the Kotlin file and on the package, with the origin of each and whether it is inherited.
+//!   Library declarations answer from their class files and the SDK's external annotations
+//!   (`classpath::annotations`), project declarations from their source;
+//! - the annotations of the parameter an argument is passed for (`arguments`, `parameter`);
+//! - lint's API database for the classpath's `android.jar` (`api`).
+//!
+//! Every answer is three-valued: yes, no, or unknown (`None`, or an `Err` with the resolver's
+//! reason). A check reports only on a yes or a no it can stand behind; on unknown it says
+//! nothing, exactly as the detekt rules of the second pass do. What is unknown here: a callee
+//! the resolver cannot name, a declaration in Java source, an annotation whose class cannot be
+//! resolved, a supertype that is missing, a property (its accessors' annotations are not read).
+//!
+//! Nothing here is read or built unless a check asks: a run whose lint checks ask for neither
+//! second-pass hook never constructs a `Typed`.
+
+use crate::classpath::{self as cp, Ann, AnnSource, AnnValue, ApiDb};
+use crate::config::Config;
+use crate::kotlin::{KtFile, KtWorkspace, K};
+use crate::rules::psi;
+use crate::sem::fx::FxMap;
+use crate::sem::stub::{flag, DeclId, DeclKind, World, NONE};
+use crate::sem::ty::{self, subst, Env, Ty};
+use crate::sem::{Cls, Ctx, Sem, Sig, SigKind, Why};
+use std::rc::Rc;
+use std::sync::{Arc, OnceLock};
+
+/// Where an annotation around a declaration is written (lint's `AnnotationOrigin`).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Origin {
+    Parameter,
+    Method,
+    Class,
+    OuterClass,
+    File,
+    Package,
+}
+
+/// One annotation around a declaration.
+#[derive(Clone, Debug)]
+pub struct Info {
+    pub ann: Arc<Ann>,
+    pub origin: Origin,
+    /// It is on a declaration this one overrides or extends, not on this one itself
+    /// (`AnnotationInfo.isInherited`).
+    pub inherited: bool,
+    /// The annotations before this one that are on the same declaration level
+    /// (`origin`) but come from another supertype: lint's order among them is not modelled, so
+    /// a check that asks what is "closer" must not rely on it.
+    pub unordered: bool,
+}
+
+impl Info {
+    pub fn fq(&self) -> &str {
+        &self.ann.fq
+    }
+
+    /// The last segment of the annotation's name.
+    pub fn simple(&self) -> &str {
+        self.ann.fq.rsplit('.').next().unwrap_or(&self.ann.fq)
+    }
+
+    /// From the SDK's or a library's external annotations, not from a class file or source.
+    pub fn external(&self) -> bool {
+        self.ann.source == AnnSource::External
+    }
+}
+
+/// The annotations written on one declaration (and, where they count, on what it overrides).
+#[derive(Debug)]
+struct Group {
+    origin: Origin,
+    /// Each with whether it is inherited.
+    anns: Vec<(Arc<Ann>, bool)>,
+    /// Added without lint's relevance filter (a Kotlin file's annotations): matched by name
+    /// alone, never through an annotation's own annotations.
+    plain: bool,
+}
+
+/// The annotations around a declaration, nearest first.
+#[derive(Debug, Default)]
+pub struct Context {
+    groups: Vec<Rc<Group>>,
+}
+
+impl Context {
+    /// Whether nothing at all is written around the declaration.
+    pub fn is_empty(&self) -> bool {
+        self.groups.iter().all(|g| g.anns.is_empty())
+    }
+}
+
+/// A declaration a call can mean.
+#[derive(Clone, Debug)]
+pub struct Callee {
+    pub sig: Arc<Sig>,
+    /// The receiver's type arguments for the owner's parameters.
+    pub env: Env,
+}
+
+/// An annotation as a source file has it.
+#[derive(Debug)]
+struct SrcAnn {
+    /// The type as written: `CheckResult`, `androidx.annotation.CheckResult`.
+    name: Box<str>,
+    /// The use-site target (`get`, `param`, `file`…), if one is written.
+    target: Option<Box<str>>,
+    /// The arguments in order: the name if one is given, and the value where it is a literal
+    /// (`AnnValue::Expr` with the text otherwise).
+    args: Vec<(Option<Box<str>>, AnnValue)>,
+}
+
+/// The annotations of one project file's declarations.
+#[derive(Debug, Default)]
+struct FileAnns {
+    file: Vec<SrcAnn>,
+    /// By the declaration's index in the file's stub.
+    decls: FxMap<u32, Vec<SrcAnn>>,
+    /// By declaration and value parameter.
+    params: FxMap<(u32, u32), Vec<SrcAnn>>,
+}
+
+/// What the checks of the second pass share for a run. Everything is read when first asked.
+pub struct Shared {
+    /// The root is a Gradle build: its test source sets are test sources. (In lint's
+    /// command-line layout no folder is.)
+    gradle: bool,
+    api: OnceLock<Option<ApiDb>>,
+    /// Per project file, as the world numbers them.
+    sources: OnceLock<Vec<OnceLock<Arc<FileAnns>>>>,
+    /// The project's `package-info.java` files, relative to the root, when the run listed its
+    /// Java files; and the packages of those that annotate theirs.
+    java_infos: OnceLock<Option<Vec<String>>>,
+    java_packages: OnceLock<Vec<Box<str>>>,
+}
+
+impl Shared {
+    pub fn new(gradle: bool) -> Shared {
+        Shared { gradle, api: OnceLock::new(), sources: OnceLock::new(), java_infos: OnceLock::new(), java_packages: OnceLock::new() }
+    }
+
+    /// Before the second pass: the run's Java files, if it listed them (`listed`).
+    pub fn begin<'f>(&self, listed: bool, java: impl Iterator<Item = &'f str>) {
+        self.java_infos.get_or_init(|| listed.then(|| java.filter(|rel| rel.rsplit('/').next() == Some("package-info.java")).map(str::to_string).collect()));
+    }
+
+    /// The packages a `package-info.java` of the project annotates. Java source is not read
+    /// further: what such a package's annotations are is unknown.
+    fn java_packages(&self, cfg: &Config) -> &[Box<str>] {
+        self.java_packages.get_or_init(|| {
+            let files = match self.java_infos.get().cloned().flatten() {
+                Some(files) => files,
+                None => {
+                    // The run did not list Java files: look for them.
+                    let mut found = Vec::new();
+                    find_package_infos(&cfg.root, &mut String::new(), 0, &mut found);
+                    found
+                }
+            };
+            let mut out: Vec<Box<str>> = Vec::new();
+            for rel in files {
+                let Ok(text) = std::fs::read(cfg.root.join(&rel)) else { continue };
+                if !text.contains(&b'@') {
+                    continue;
+                }
+                // `package a.b;` after its annotations.
+                let text = String::from_utf8_lossy(&text);
+                let package = text.lines().map(str::trim).find_map(|l| l.strip_prefix("package ")).map(|l| l.trim_end_matches(';').trim().to_string());
+                // One whose package cannot be read: any package may be meant.
+                out.push(package.unwrap_or_default().into());
+            }
+            out
+        })
+    }
+}
+
+fn find_package_infos(dir: &std::path::Path, rel: &mut String, depth: u32, out: &mut Vec<String>) {
+    if depth > 40 {
+        return;
+    }
+    let Ok(rd) = std::fs::read_dir(dir) else { return };
+    for e in rd.flatten() {
+        let name = e.file_name();
+        let Some(name) = name.to_str() else { continue };
+        let Ok(ft) = e.file_type() else { continue };
+        let len = rel.len();
+        if !rel.is_empty() {
+            rel.push('/');
+        }
+        rel.push_str(name);
+        if ft.is_dir() {
+            if !name.starts_with('.') && !matches!(name, "build" | "node_modules" | "Pods" | "DerivedData") {
+                find_package_infos(&e.path(), rel, depth + 1, out);
+            }
+        } else if name == "package-info.java" {
+            out.push(rel.clone());
+        }
+        rel.truncate(len);
+    }
+}
+
+/// What a worker keeps from file to file.
+#[derive(Default)]
+pub struct Cache {
+    proj: FxMap<DeclId, Option<Rc<Context>>>,
+    /// Library declarations, by owner then name.
+    lib: FxMap<Box<str>, FxMap<Box<str>, Vec<(Arc<Sig>, Option<Rc<Context>>)>>>,
+    /// The part of a context a class gives its members: its own annotations and its
+    /// supertypes', its outer classes', its file's and its package's.
+    classes: FxMap<Box<str>, Option<Rc<Vec<Rc<Group>>>>>,
+    /// An annotation class's own annotations.
+    metas: FxMap<Box<str>, Option<Rc<Vec<Arc<Ann>>>>>,
+}
+
+pub struct Typed<'s, 'a> {
+    pub sem: &'s mut Sem<'a>,
+    pub f: &'a KtFile<'a>,
+    shared: &'a Shared,
+    cfg: &'a Config,
+    cache: &'s mut Cache,
+    test_source: Option<bool>,
+}
+
+/// A type's class, for telling overloads apart. `None`: a type parameter, or not known.
+fn param_key(sig: &Sig, env: &Env) -> Vec<Option<Box<str>>> {
+    sig.params.iter().map(|p| ty::fq_of(&subst(&p.ty, env)).map(Box::from)).collect()
+}
+
+/// Kotlin sees one Java collection type as two (`List` and `MutableList`).
+fn same_but_mutability(a: &str, b: &str) -> bool {
+    let strip = |s: &str| s.strip_prefix("kotlin.collections.").map(|r| r.replace("Mutable", ""));
+    match (strip(a), strip(b)) {
+        (Some(x), Some(y)) => x == y,
+        _ => false,
+    }
+}
+
+enum Same {
+    Yes,
+    No,
+    Maybe,
+}
+
+/// Whether two parameter lists are the same signature (one method overriding the other).
+fn same_params(a: &[Option<Box<str>>], b: &[Option<Box<str>>]) -> Same {
+    if a.len() != b.len() {
+        return Same::No;
+    }
+    let mut maybe = false;
+    for (x, y) in a.iter().zip(b) {
+        match (x, y) {
+            (Some(x), Some(y)) if x == y => {}
+            (Some(x), Some(y)) if same_but_mutability(x, y) => maybe = true,
+            (Some(_), Some(_)) => return Same::No,
+            (None, None) => {}
+            _ => maybe = true,
+        }
+    }
+    if maybe {
+        Same::Maybe
+    } else {
+        Same::Yes
+    }
+}
+
+/// The member of a library class, or the top-level callable of a library package, a signature
+/// was made from: its place in the list.
+fn lib_index(members: &[cp::Callable], sig: &Sig) -> Option<usize> {
+    let mut found = None;
+    for (i, m) in members.iter().enumerate() {
+        let kind = match m.kind {
+            cp::CallableKind::Fun => SigKind::Fun,
+            cp::CallableKind::Ctor => SigKind::Ctor,
+            cp::CallableKind::Prop | cp::CallableKind::JavaField => SigKind::Prop,
+        };
+        if kind != sig.kind || (kind != SigKind::Ctor && (m.name != sig.name || m.ret != sig.ret)) || m.receiver != sig.recv || m.params.len() != sig.params.len() {
+            continue;
+        }
+        if !m.params.iter().zip(&sig.params).all(|(p, s)| p.ty == s.ty && p.vararg == s.vararg) {
+            continue;
+        }
+        if found.is_some() {
+            return None;
+        }
+        found = Some(i);
+    }
+    found
+}
+
+/// A literal as an annotation's value.
+fn literal(f: &KtFile, e: u32) -> AnnValue {
+    let e = psi::deparenthesize(f, e);
+    let text = f.text_str(e);
+    let as_text = || AnnValue::Expr(text.into());
+    match f.tree.k(e) {
+        K::BoolConst => AnnValue::Bool(text == "true"),
+        K::IntConst => {
+            let t = text.replace('_', "");
+            let t = t.trim_end_matches(['L', 'l', 'u', 'U']);
+            let parsed = if let Some(h) = t.strip_prefix("0x").or_else(|| t.strip_prefix("0X")) {
+                i64::from_str_radix(h, 16).ok()
+            } else if let Some(b) = t.strip_prefix("0b").or_else(|| t.strip_prefix("0B")) {
+                i64::from_str_radix(b, 2).ok()
+            } else {
+                t.parse().ok()
+            };
+            parsed.map_or_else(as_text, AnnValue::Int)
+        }
+        K::FloatConst => text.replace('_', "").trim_end_matches(['f', 'F']).parse().map_or_else(|_| as_text(), AnnValue::Float),
+        K::StringTemplate => match psi::plain_string(f, e) {
+            Some(s) if !s.contains(&b'\\') => AnnValue::Str(String::from_utf8_lossy(s).into()),
+            _ => as_text(),
+        },
+        K::Prefix if text.starts_with('-') => match f.tree.first_child(e).map(|c| literal(f, c)) {
+            Some(AnnValue::Int(i)) => AnnValue::Int(-i),
+            Some(AnnValue::Float(x)) => AnnValue::Float(-x),
+            _ => as_text(),
+        },
+        _ => as_text(),
+    }
+}
+
+fn src_ann(f: &KtFile, entry: u32) -> SrcAnn {
+    let tree = f.tree;
+    let name: Box<str> = tree.child(entry, K::TypeReference).map(|t| f.text_str(t)).unwrap_or("").split('<').next().unwrap_or("").trim().into();
+    // `@get:Name`, or `@file:[Name Other]` where the target is the list's.
+    let holder = match tree.parent_of(entry) {
+        Some(p) if tree.k(p) == K::Annotation => p,
+        _ => entry,
+    };
+    let text = f.text_str(holder);
+    let target = text.strip_prefix('@').and_then(|t| {
+        let end = t.find(|c: char| !c.is_ascii_alphabetic())?;
+        (end > 0 && t[end..].trim_start().starts_with(':')).then(|| t[..end].into())
+    });
+    let mut args = Vec::new();
+    if let Some(list) = tree.child(entry, K::ValueArgumentList) {
+        for a in tree.children(list).filter(|&a| tree.k(a) == K::ValueArgument) {
+            let name = tree.child(a, K::ValueArgumentName).map(|n| f.text_str(n).trim_matches('`').into());
+            let value = psi::arg_expression(f, a).map_or(AnnValue::Expr("".into()), |e| literal(f, e));
+            args.push((name, value));
+        }
+    }
+    SrcAnn { name, target, args }
+}
+
+/// The annotations a file's declarations carry, from its text.
+fn file_anns(world: &World, fi: u32) -> FileAnns {
+    let fs = &world.files[fi as usize];
+    let mut out = FileAnns::default();
+    if !fs.src.contains(&b'@') {
+        return out;
+    }
+    let mut ws = KtWorkspace::default();
+    ws.parse(&fs.src);
+    let f = KtFile::new("", &fs.src, &ws.lexed, &ws.tree);
+    let tree = f.tree;
+    if let Some(list) = tree.child(0, K::FileAnnotationList) {
+        out.file = tree.descendants(list).filter(|&n| tree.k(n) == K::AnnotationEntry).map(|n| src_ann(&f, n)).collect();
+    }
+    for (i, d) in fs.decls.iter().enumerate() {
+        if d.node >= tree.len() {
+            continue;
+        }
+        let anns: Vec<SrcAnn> = f.annotations(d.node).map(|a| src_ann(&f, a)).collect();
+        if !anns.is_empty() {
+            out.decls.insert(i as u32, anns);
+        }
+        if matches!(d.kind, DeclKind::Fun | DeclKind::Ctor) {
+            for (pi, p) in psi::value_params(&f, d.node).enumerate() {
+                let anns: Vec<SrcAnn> = f.annotations(p).map(|a| src_ann(&f, a)).collect();
+                if !anns.is_empty() {
+                    out.params.insert((i as u32, pi as u32), anns);
+                }
+            }
+        }
+    }
+    out
+}
+
+/// `android.annotation.X` is `androidx.annotation.X` to lint (`AndroidPlatformAnnotations`).
+fn from_platform(fq: &str) -> Option<String> {
+    fq.strip_prefix("android.annotation.").map(|rest| format!("androidx.annotation.{rest}"))
+}
+
+/// Whether a detector that registered `names` (qualified names, or simple ones without a dot)
+/// is told of an annotation of this name.
+fn named(fq: &str, names: &[&str]) -> bool {
+    let simple = fq.rsplit('.').next().unwrap_or(fq);
+    names.iter().any(|n| *n == fq || *n == simple)
+}
+
+impl<'s, 'a> Typed<'s, 'a> {
+    pub fn new(sem: &'s mut Sem<'a>, shared: &'a Shared, cfg: &'a Config, cache: &'s mut Cache) -> Typed<'s, 'a> {
+        let f = sem.f;
+        Typed { sem, f, shared, cfg, cache, test_source: None }
+    }
+
+    /// Whether the file is in a test source set (`JavaContext.isTestSource`).
+    pub fn is_test_source(&mut self) -> bool {
+        let (shared, path) = (self.shared, self.f.path);
+        *self.test_source.get_or_insert_with(|| shared.gradle && crate::config::LINT_TEST_SOURCES.iter().any(|g| crate::glob::glob_match(g.as_bytes(), path.as_bytes())))
+    }
+
+    /// lint's API database for the classpath's `android.jar`; `None` without one.
+    pub fn api(&self) -> Option<&'a ApiDb> {
+        let (shared, cfg) = (self.shared, self.cfg);
+        shared.api.get_or_init(|| ApiDb::for_classpath(&cfg.classpath, cfg.lib_cache.as_deref())).as_ref().filter(|db| db.available())
+    }
+
+    // --- callees --------------------------------------------------------------------------
+
+    /// The declarations a call can mean, without those another of them overrides. More than
+    /// one: overloads the resolver does not choose between; a check reports only what holds
+    /// for all of them.
+    pub fn callees(&mut self, call: u32) -> Result<Vec<Callee>, Why> {
+        let cands = self.sem.call_cands(call)?;
+        if cands.is_empty() {
+            return Err(Why::Unresolved);
+        }
+        let keys: Vec<Vec<Option<Box<str>>>> = cands.iter().map(|c| param_key(&c.sig, &c.env)).collect();
+        let mut out = Vec::new();
+        'cands: for (i, c) in cands.iter().enumerate() {
+            for (j, d) in cands.iter().enumerate() {
+                if i == j || !c.sig.member || !d.sig.member || c.sig.kind != SigKind::Fun || d.sig.kind != SigKind::Fun || c.sig.owner == d.sig.owner {
+                    continue;
+                }
+                // `d` is declared in a subtype of `c`'s class with the same parameters: `c`
+                // is what `d` overrides, and the call means `d`.
+                if !self.is_subclass(&d.sig.owner, &c.sig.owner) {
+                    continue;
+                }
+                match same_params(&keys[i], &keys[j]) {
+                    Same::Yes => continue 'cands,
+                    Same::Maybe => return Err(Why::Overload),
+                    Same::No => {}
+                }
+            }
+            out.push(Callee { sig: c.sig.clone(), env: c.env.clone() });
+        }
+        Ok(out)
+    }
+
+    /// What holds for every declaration a call can mean: `ask` answers for one (`None`:
+    /// unknown), and the answers must be equal.
+    pub fn for_all_callees<X: PartialEq>(&mut self, call: u32, mut ask: impl FnMut(&mut Self, &Callee) -> Option<X>) -> Option<X> {
+        let callees = self.callees(call).ok()?;
+        let mut out: Option<X> = None;
+        for c in &callees {
+            let x = ask(self, c)?;
+            match &out {
+                None => out = Some(x),
+                Some(o) if *o == x => {}
+                Some(_) => return None,
+            }
+        }
+        out
+    }
+
+    fn is_subclass(&mut self, sub: &str, sup: &str) -> bool {
+        sub != sup && self.sem.lin(sub).items.iter().any(|t| ty::is_class(t, sup))
+    }
+
+    // --- annotations ----------------------------------------------------------------------
+
+    fn sources(&mut self, fi: u32) -> Arc<FileAnns> {
+        let world = self.sem.w;
+        let all = self.shared.sources.get_or_init(|| (0..world.files.len()).map(|_| OnceLock::new()).collect());
+        match all.get(fi as usize) {
+            Some(cell) => cell.get_or_init(|| Arc::new(file_anns(world, fi))).clone(),
+            None => Arc::new(file_anns(world, fi)),
+        }
+    }
+
+    /// A source annotation with its class resolved where it is written. `None`: the class is
+    /// not known.
+    fn resolve(&mut self, a: &SrcAnn, ctx: &Ctx) -> Option<Arc<Ann>> {
+        let t = self.sem.resolve_text(&a.name, ctx);
+        let fq = ty::fq_of(&t)?;
+        let values = a.args.iter().enumerate().map(|(i, (name, v))| (name.clone().unwrap_or_else(|| if i == 0 { "value".into() } else { format!("#{i}").into() }), v.clone())).collect();
+        Some(Arc::new(Ann { fq: fq.into(), values, source: AnnSource::Visible }))
+    }
+
+    /// The annotations written on a project declaration itself (without a use-site target),
+    /// or on one of its value parameters.
+    fn decl_anns(&mut self, id: DeclId, param: Option<u32>, inherited: bool, out: &mut Vec<(Arc<Ann>, bool)>) -> Option<()> {
+        let src = self.sources(id.0);
+        let list = match param {
+            None => src.decls.get(&id.1),
+            Some(p) => src.params.get(&(id.1, p)),
+        };
+        let Some(list) = list else { return Some(()) };
+        let ctx = self.sem.decl_ctx(id, false);
+        for a in list {
+            match (a.target.as_deref(), param) {
+                (None, _) | (Some("param"), Some(_)) => out.push((self.resolve(a, &ctx)?, inherited)),
+                _ => {}
+            }
+        }
+        Some(())
+    }
+
+    /// The method a library signature is, with its annotations.
+    fn lib_member(&mut self, sig: &Sig) -> Option<cp::MemberAnns> {
+        let cp = &self.sem.w.cp;
+        if sig.member {
+            if self.sem.w.classifier(&sig.owner).is_some() || self.sem.w.is_ambiguous(&sig.owner) {
+                return None;
+            }
+            let class = cp.class(&sig.owner)?;
+            let i = lib_index(&class.members, sig)?;
+            cp.class_anns(&sig.owner)?.members.get(i)?.clone()
+        } else {
+            if sig.owner.is_empty() && sig.decl.is_none() {
+                // A local function.
+                return None;
+            }
+            let i = lib_index(&cp.callables(&sig.owner, &sig.name), sig)?;
+            Some(cp.callable_anns(&sig.owner, &sig.name).get(i)?.as_ref()?.member.clone())
+        }
+    }
+
+    /// The annotations on a method itself.
+    fn method_anns(&mut self, sig: &Sig, inherited: bool, out: &mut Vec<(Arc<Ann>, bool)>) -> Option<()> {
+        match sig.decl {
+            Some(id) => self.decl_anns(id, None, inherited, out),
+            None => {
+                let m = self.lib_member(sig)?;
+                out.extend(m.anns.into_iter().map(|a| (Arc::new(a), inherited)));
+                Some(())
+            }
+        }
+    }
+
+    /// The methods `sig` overrides, in its class's supertypes.
+    fn overridden(&mut self, sig: &Sig) -> Option<Vec<Arc<Sig>>> {
+        if !sig.member || sig.kind != SigKind::Fun || sig.flags & (flag::STATIC | flag::PRIVATE) != 0 {
+            return Some(Vec::new());
+        }
+        // A Kotlin function says when it overrides.
+        if sig.decl.is_some_and(|id| self.sem.w.decl(id).flags & flag::OVERRIDE == 0) {
+            return Some(Vec::new());
+        }
+        let me = self.sem.self_type(&sig.owner);
+        let (members, complete) = self.sem.members(&me, &sig.name);
+        if !complete {
+            return None;
+        }
+        let key = param_key(sig, &Env::new());
+        let mut out = Vec::new();
+        for m in members {
+            if m.sig.owner == sig.owner || m.sig.kind != SigKind::Fun || m.sig.flags & (flag::STATIC | flag::PRIVATE) != 0 {
+                continue;
+            }
+            match same_params(&key, &param_key(&m.sig, &m.env)) {
+                Same::Yes => out.push(m.sig.clone()),
+                Same::Maybe => return None,
+                Same::No => {}
+            }
+        }
+        Some(out)
+    }
+
+    /// A class's own annotations.
+    fn own_class_anns(&mut self, fq: &str, inherited: bool, out: &mut Vec<(Arc<Ann>, bool)>) -> Option<()> {
+        match self.sem.class(fq)? {
+            Cls::Proj(id) => self.decl_anns(id, None, inherited, out),
+            Cls::Lib(l) => {
+                // A builtin has no class file; to lint it is the Java class it maps to, which
+                // no annotation a detector asks for is on.
+                if l.origin == cp::Origin::Builtin {
+                    return Some(());
+                }
+                let anns = self.sem.w.cp.class_anns(fq)?;
+                out.extend(anns.anns.iter().map(|a| (Arc::new(a.clone()), inherited)));
+                Some(())
+            }
+        }
+    }
+
+    /// A class's annotations and those of all its supertypes (`getAnnotations(…, inHierarchy)`).
+    fn class_group(&mut self, fq: &str, origin: Origin) -> Option<Group> {
+        let mut anns = Vec::new();
+        self.own_class_anns(fq, false, &mut anns)?;
+        let lin = self.sem.lin(fq);
+        if !lin.complete {
+            return None;
+        }
+        for t in lin.items.iter().skip(1) {
+            let sup = ty::fq_of(t)?;
+            if sup == "kotlin.Any" {
+                continue;
+            }
+            self.own_class_anns(sup, true, &mut anns)?;
+        }
+        Some(Group { origin, anns, plain: false })
+    }
+
+    /// The class a nested class is in.
+    fn outer_class(&mut self, fq: &str) -> Option<Option<Box<str>>> {
+        match self.sem.class(fq)? {
+            Cls::Proj(id) => {
+                let fs = &self.sem.w.files[id.0 as usize];
+                let parent = fs.decls[id.1 as usize].parent;
+                Some((parent != NONE).then(|| fs.decls[parent as usize].fq.clone()))
+            }
+            Cls::Lib(_) => {
+                let Some((before, last)) = fq.rsplit_once('.') else { return Some(None) };
+                match self.sem.w.cp.class(before) {
+                    Some(outer) if outer.nested.iter().any(|n| &**n == last) => Some(Some(before.into())),
+                    _ => Some(None),
+                }
+            }
+        }
+    }
+
+    /// A Kotlin source file's annotations: lint adds each as it is, by name.
+    fn file_group(&mut self, fi: u32) -> Option<Group> {
+        let src = self.sources(fi);
+        let ctx = Ctx { fs: &self.sem.w.files[fi as usize], classes: Vec::new(), tparams: Vec::new() };
+        let mut anns = Vec::new();
+        for a in &src.file {
+            anns.push((self.resolve(a, &ctx)?, false));
+        }
+        Some(Group { origin: Origin::File, anns, plain: true })
+    }
+
+    fn package_group(&mut self, package: &str) -> Option<Group> {
+        let (shared, cfg) = (self.shared, self.cfg);
+        if shared.java_packages(cfg).iter().any(|p| p.is_empty() || &**p == package) {
+            return None;
+        }
+        let anns = self.sem.w.cp.package_anns(package).iter().map(|a| (Arc::new(a.clone()), false)).collect();
+        Some(Group { origin: Origin::Package, anns, plain: false })
+    }
+
+    /// What a class gives the context of its members.
+    fn class_part(&mut self, fq: &str) -> Option<Rc<Vec<Rc<Group>>>> {
+        if let Some(known) = self.cache.classes.get(fq) {
+            return known.clone();
+        }
+        let found = (|| {
+            let mut out = Vec::new();
+            let annotation = match self.sem.class(fq)? {
+                Cls::Proj(id) => self.sem.w.decl(id).kind == DeclKind::AnnotationClass,
+                Cls::Lib(l) => l.kind == cp::ClassKind::AnnotationClass,
+            };
+            // Annotations are not inherited inside annotation classes (`getMemberAnnotations`).
+            if !annotation {
+                out.push(Rc::new(self.class_group(fq, Origin::Class)?));
+            }
+            let mut top: Box<str> = fq.into();
+            while let Some(outer) = self.outer_class(&top)? {
+                out.push(Rc::new(self.class_group(&outer, Origin::OuterClass)?));
+                top = outer;
+            }
+            let package = match self.sem.class(&top)? {
+                Cls::Proj(id) => {
+                    out.push(Rc::new(self.file_group(id.0)?));
+                    self.sem.w.files[id.0 as usize].package.clone()
+                }
+                Cls::Lib(_) => top.rsplit_once('.').map_or("", |(p, _)| p).into(),
+            };
+            out.push(Rc::new(self.package_group(&package)?));
+            Some(Rc::new(out))
+        })();
+        self.cache.classes.insert(fq.into(), found.clone());
+        found
+    }
+
+    /// The annotations around a declaration, as `AnnotationHandler.getMemberAnnotations` lists
+    /// them for a method: its own and those of the methods it overrides, its class's (with
+    /// supertypes), the outer classes', the file's, the package's. `None`: not known.
+    pub fn context(&mut self, callee: &Callee) -> Option<Rc<Context>> {
+        let sig = &callee.sig;
+        if sig.kind == SigKind::Prop {
+            return None;
+        }
+        match sig.decl {
+            Some(id) => {
+                if let Some(known) = self.cache.proj.get(&id) {
+                    return known.clone();
+                }
+            }
+            None => {
+                if let Some(known) = self.cache.lib.get(&*sig.owner).and_then(|m| m.get(&*sig.name)).and_then(|v| v.iter().find(|(s, _)| Arc::ptr_eq(s, sig))) {
+                    return known.1.clone();
+                }
+            }
+        }
+        let found = self.context_of(sig).map(Rc::new);
+        match sig.decl {
+            Some(id) => drop(self.cache.proj.insert(id, found.clone())),
+            None => {
+                if !self.cache.lib.contains_key(&*sig.owner) {
+                    self.cache.lib.insert(sig.owner.clone(), FxMap::default());
+                }
+                let by_name = self.cache.lib.get_mut(&*sig.owner).unwrap();
+                if !by_name.contains_key(&*sig.name) {
+                    by_name.insert(sig.name.clone(), Vec::new());
+                }
+                by_name.get_mut(&*sig.name).unwrap().push((sig.clone(), found.clone()));
+            }
+        }
+        found
+    }
+
+    fn context_of(&mut self, sig: &Arc<Sig>) -> Option<Context> {
+        let mut method = Vec::new();
+        self.method_anns(sig, false, &mut method)?;
+        for s in self.overridden(sig)? {
+            self.method_anns(&s, true, &mut method)?;
+        }
+        let mut groups = vec![Rc::new(Group { origin: Origin::Method, anns: method, plain: false })];
+        if sig.member {
+            groups.extend(self.class_part(&sig.owner)?.iter().cloned());
+        } else {
+            // A top-level function: its file's class, the file, the package.
+            match sig.decl {
+                Some(id) => groups.push(Rc::new(self.file_group(id.0)?)),
+                None => {
+                    let cp = &self.sem.w.cp;
+                    let i = lib_index(&cp.callables(&sig.owner, &sig.name), sig)?;
+                    let tops = cp.callable_anns(&sig.owner, &sig.name);
+                    let file = &tops.get(i)?.as_ref()?.file;
+                    groups.push(Rc::new(Group { origin: Origin::Class, anns: file.iter().map(|a| (Arc::new(a.clone()), false)).collect(), plain: false }));
+                }
+            }
+            groups.push(Rc::new(self.package_group(&sig.owner)?));
+        }
+        Some(Context { groups })
+    }
+
+    /// An annotation class's own annotations (not its supertypes'). `Some(empty)` for a class
+    /// that is not on the classpath, as lint ignores an annotation it cannot resolve.
+    fn metas(&mut self, fq: &str) -> Option<Rc<Vec<Arc<Ann>>>> {
+        if let Some(known) = self.cache.metas.get(fq) {
+            return known.clone();
+        }
+        let found = (|| {
+            let mut anns = Vec::new();
+            match self.sem.class(fq) {
+                Some(Cls::Proj(id)) => {
+                    if self.sem.w.decl(id).kind != DeclKind::AnnotationClass {
+                        return Some(Rc::new(Vec::new()));
+                    }
+                    self.decl_anns(id, None, false, &mut anns)?;
+                }
+                Some(Cls::Lib(l)) => {
+                    if l.kind != cp::ClassKind::AnnotationClass {
+                        return Some(Rc::new(Vec::new()));
+                    }
+                    if let Some(c) = self.sem.w.cp.class_anns(fq) {
+                        anns.extend(c.anns.iter().map(|a| (Arc::new(a.clone()), false)));
+                    }
+                }
+                None => {
+                    if self.sem.w.is_ambiguous(fq) {
+                        return None;
+                    }
+                }
+            }
+            Some(Rc::new(anns.into_iter().map(|(a, _)| a).collect()))
+        })();
+        self.cache.metas.insert(fq.into(), found.clone());
+        found
+    }
+
+    /// Whether going on through the annotations of `anns`' classes would reach one `names`
+    /// has. lint does that only when it has found nothing for any detector that is on, which
+    /// depends on the run: a hit there is unknown here.
+    fn deeper_hit(&mut self, anns: &[Arc<Ann>], names: &[&str], depth: u32) -> Option<bool> {
+        if depth > 4 {
+            return Some(false);
+        }
+        for a in anns {
+            if named(&a.fq, names) || from_platform(&a.fq).is_some_and(|p| named(&p, names)) {
+                return Some(true);
+            }
+            if a.fq.starts_with("java.") || a.fq.starts_with("kotlin.") || a.fq.starts_with("android.annotation.") {
+                continue;
+            }
+            let metas = self.metas(&a.fq)?;
+            if self.deeper_hit(&metas, names, depth + 1)? {
+                return Some(true);
+            }
+        }
+        Some(false)
+    }
+
+    /// The annotations of a context a detector that registered `names` is told of
+    /// (`applicableAnnotations`: qualified names, or simple names without a dot), nearest
+    /// first: lint's `filterRelevantAnnotations`, with the annotations that annotation classes
+    /// carry themselves and `android.annotation.X` read as `androidx.annotation.X`. An
+    /// annotation whose name already came nearer is left out, as lint does not visit it.
+    pub fn relevant(&mut self, context: &Context, names: &[&str]) -> Option<Vec<Info>> {
+        let mut out: Vec<Info> = Vec::new();
+        for g in &context.groups {
+            let first = out.len();
+            let mut metas_seen: Vec<Arc<Ann>> = Vec::new();
+            for (a, inherited) in &g.anns {
+                let push = |ann: Arc<Ann>, out: &mut Vec<Info>| {
+                    if !out.iter().any(|i| i.ann.fq == ann.fq) {
+                        let unordered = *inherited && out[first..].iter().any(|i| i.inherited);
+                        out.push(Info { ann, origin: g.origin, inherited: *inherited, unordered });
+                    }
+                };
+                if named(&a.fq, names) {
+                    push(a.clone(), &mut out);
+                    continue;
+                }
+                if g.plain || a.fq.starts_with("java.") || a.fq.starts_with("kotlin.") {
+                    continue;
+                }
+                if let Some(platform) = from_platform(&a.fq) {
+                    if named(&platform, names) {
+                        push(Arc::new(Ann { fq: platform.into(), values: a.values.clone(), source: a.source }), &mut out);
+                    }
+                    continue;
+                }
+                // An annotation class's own annotations count (a typedef's `@IntDef`).
+                let metas = self.metas(&a.fq)?;
+                for m in metas.iter() {
+                    if names.contains(&&*m.fq) {
+                        push(m.clone(), &mut out);
+                    } else if let Some(platform) = from_platform(&m.fq) {
+                        if named(&platform, names) {
+                            push(Arc::new(Ann { fq: platform.into(), values: m.values.clone(), source: m.source }), &mut out);
+                        }
+                    }
+                }
+                metas_seen.extend(metas.iter().cloned());
+            }
+            if out.len() == first && !metas_seen.is_empty() {
+                let unseen: Vec<Arc<Ann>> = metas_seen.into_iter().filter(|m| !names.contains(&&*m.fq)).collect();
+                if self.deeper_hit(&unseen, names, 0)? {
+                    return None;
+                }
+            }
+        }
+        Some(out)
+    }
+
+    // --- arguments and parameters ---------------------------------------------------------
+
+    /// Which parameter of `callee` each argument of a call is passed for, as (the argument's
+    /// expression, the parameter's index); a trailing lambda is the last. `None` where the
+    /// arguments do not fit the parameters.
+    pub fn arguments(&self, call: u32, callee: &Callee) -> Option<Vec<(u32, usize)>> {
+        let f = self.f;
+        let params = &callee.sig.params;
+        let mut out = Vec::new();
+        let mut next = 0usize;
+        let mut named_seen = false;
+        for a in psi::value_args(f, call) {
+            let e = psi::arg_expression(f, a)?;
+            if let Some(n) = f.tree.child(a, K::ValueArgumentName) {
+                let name = f.text_str(n).trim_matches('`');
+                let i = params.iter().position(|p| &*p.name == name)?;
+                // Java parameters have no names a call can use.
+                if callee.sig.decl.is_none() && params[i].name.starts_with('p') && params[i].name[1..].parse::<u32>().is_ok() {
+                    return None;
+                }
+                named_seen = true;
+                out.push((e, i));
+                continue;
+            }
+            if named_seen {
+                return None;
+            }
+            let p = params.get(next)?;
+            out.push((e, next));
+            if !p.vararg {
+                next += 1;
+            }
+        }
+        for l in f.tree.children(call).filter(|&c| f.tree.k(c) == K::LambdaArgument) {
+            let e = f.tree.first_child(l)?;
+            out.push((e, params.len().checked_sub(1)?));
+        }
+        Some(out)
+    }
+
+    /// The annotations of a parameter of `callee`: its own and those of the same parameter of
+    /// the methods it overrides, then the annotations around the declaration without the
+    /// method's own (to lint those are the result's, not the parameters').
+    pub fn parameter(&mut self, callee: &Callee, index: usize, names: &[&str]) -> Option<Vec<Info>> {
+        let sig = &callee.sig;
+        let mut own = Vec::new();
+        self.param_anns(sig, index, false, &mut own)?;
+        for s in self.overridden(sig)? {
+            self.param_anns(&s, index, true, &mut own)?;
+        }
+        let around = self.context(callee)?;
+        let mut groups = vec![Rc::new(Group { origin: Origin::Parameter, anns: own, plain: false })];
+        groups.extend(around.groups.iter().skip(1).cloned());
+        self.relevant(&Context { groups }, names)
+    }
+
+    fn param_anns(&mut self, sig: &Sig, index: usize, inherited: bool, out: &mut Vec<(Arc<Ann>, bool)>) -> Option<()> {
+        match sig.decl {
+            Some(id) => self.decl_anns(id, Some(index as u32), inherited, out),
+            None => {
+                let m = self.lib_member(sig)?;
+                // The descriptor's parameters: an extension's receiver first, a suspend
+                // function's continuation last; a constructor's may start with ones the
+                // source does not have.
+                let extra = sig.recv.is_some() as usize;
+                let suspend = (sig.flags & flag::SUSPEND != 0) as usize;
+                let at = if sig.kind == SigKind::Ctor {
+                    (m.params.len() >= sig.params.len()).then(|| m.params.len() - sig.params.len() + index)?
+                } else {
+                    if m.params.len() != sig.params.len() + extra + suspend {
+                        return None;
+                    }
+                    index + extra
+                };
+                out.extend(m.params.get(at)?.iter().map(|a| (Arc::new(a.clone()), inherited)));
+                Some(())
+            }
+        }
+    }
+
+    // --- lambdas --------------------------------------------------------------------------
+
+    /// What a type a lambda is passed or assigned to makes of the lambda's result. `None`:
+    /// not known (a type parameter, which the lambda's own body decides).
+    fn function_result(&mut self, t: &Ty) -> Option<LambdaResult> {
+        let Ty::Class { fq, args, suspend_fn, .. } = t else { return None };
+        if is_function_type(fq) {
+            if *suspend_fn || fq.starts_with("kotlin.coroutines.") {
+                return Some(LambdaResult::Suspend);
+            }
+            return match &args.last()?.ty {
+                Ty::Class { fq, .. } if &**fq == "kotlin.Unit" => Some(LambdaResult::Unit),
+                Ty::Class { .. } => Some(LambdaResult::Value),
+                _ => None,
+            };
+        }
+        // A functional interface: what its one abstract method returns.
+        let lin = self.sem.lin(fq);
+        if !lin.complete {
+            return None;
+        }
+        let mut result: Option<(Box<str>, Ty)> = None;
+        for item in lin.items.iter() {
+            let Some(ifq) = ty::fq_of(item) else { continue };
+            let found: Vec<(Box<str>, Ty)> = match self.sem.class(ifq)? {
+                Cls::Proj(id) => {
+                    let d = self.sem.w.decl(id);
+                    if d.kind != DeclKind::Interface {
+                        continue;
+                    }
+                    // Which of an interface's functions have a body is not in the stub: a
+                    // `fun interface` with one function is the plain case, the rest unknown.
+                    let fs = &self.sem.w.files[id.0 as usize];
+                    let funs: Vec<u32> = d.children.iter().copied().filter(|&k| fs.decls[k as usize].kind == DeclKind::Fun).collect();
+                    match funs.as_slice() {
+                        [] => continue,
+                        [one] if d.flags & flag::FUN_INTERFACE != 0 => {
+                            let sig = self.sem.proj_sig((id.0, *one));
+                            vec![(sig.name.clone(), sig.ret.clone())]
+                        }
+                        _ => return None,
+                    }
+                }
+                Cls::Lib(l) => {
+                    if l.kind != cp::ClassKind::Interface {
+                        continue;
+                    }
+                    l.members
+                        .iter()
+                        .filter(|m| m.kind == cp::CallableKind::Fun && m.flags & cp::callable_flags::ABSTRACT != 0 && m.flags & cp::callable_flags::STATIC == 0 && !matches!(&*m.name, "equals" | "hashCode" | "toString"))
+                        .map(|m| (m.name.clone(), m.ret.clone()))
+                        .collect()
+                }
+            };
+            for (name, ret) in found {
+                match &result {
+                    None => result = Some((name, ret)),
+                    // The same method declared again in a subinterface.
+                    Some((n, r)) if *n == name && ty::fq_of(r) == ty::fq_of(&ret) => {}
+                    Some(_) => return None,
+                }
+            }
+        }
+        match result?.1 {
+            Ty::Class { fq, .. } if &*fq == "kotlin.Unit" => Some(LambdaResult::Unit),
+            Ty::Class { .. } => Some(LambdaResult::Value),
+            _ => None,
+        }
+    }
+
+    /// What a lambda is typed as returning, from where it is written: the parameter it is
+    /// passed for (of every declaration the call can mean), or the declared type of the
+    /// property it initializes. `None` where that is not known, and for a lambda written
+    /// anywhere else: its body decides then, which is not worked out.
+    pub fn lambda_result(&mut self, lambda: u32) -> Option<LambdaResult> {
+        let f = self.f;
+        let tree = f.tree;
+        let mut e = lambda;
+        let mut p = tree.parent_of(e)?;
+        while matches!(tree.k(p), K::Labeled | K::Parenthesized | K::Annotated) {
+            e = p;
+            p = tree.parent_of(p)?;
+        }
+        match tree.k(p) {
+            K::LambdaArgument | K::ValueArgument => {
+                let call = if tree.k(p) == K::LambdaArgument { tree.parent_of(p)? } else { tree.parent_of(tree.parent_of(p)?)? };
+                if tree.k(call) != K::Call {
+                    return None;
+                }
+                let arg = if tree.k(p) == K::LambdaArgument { tree.first_child(p)? } else { psi::arg_expression(f, p)? };
+                self.for_all_callees(call, |cx, callee| {
+                    let sig = &callee.sig;
+                    match sig.kind {
+                        SigKind::Fun => {}
+                        SigKind::Ctor => {
+                            // The constructor of an interface is the conversion of a lambda.
+                            let interface = match cx.sem.class(&sig.owner)? {
+                                Cls::Proj(id) => cx.sem.w.decl(id).kind == DeclKind::Interface,
+                                Cls::Lib(l) => l.kind == cp::ClassKind::Interface,
+                            };
+                            if interface {
+                                return Some(LambdaResult::SamConstructor);
+                            }
+                        }
+                        SigKind::Prop => return None,
+                    }
+                    let args = cx.arguments(call, callee)?;
+                    let (_, i) = args.iter().find(|(x, _)| *x == arg)?;
+                    let t = subst(&sig.params.get(*i)?.ty, &callee.env);
+                    cx.function_result(&t)
+                })
+            }
+            K::Property => {
+                let type_ref = psi::declared_type(f, p)?;
+                if psi::initializer(f, p) != Some(e) {
+                    return None;
+                }
+                let t = self.sem.type_of_ref(type_ref);
+                self.function_result(&t)
+            }
+            _ => None,
+        }
+    }
+}
+
+/// What a lambda is typed as returning, from where it is written.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum LambdaResult {
+    /// `(…) -> Unit`, or a functional interface whose method returns nothing.
+    Unit,
+    /// Something else.
+    Value,
+    /// A suspend function type, whatever it returns.
+    Suspend,
+    /// The argument of a functional interface's constructor (`Runnable { … }`), which lint
+    /// does not resolve as a call.
+    SamConstructor,
+}
+
+fn is_function_type(fq: &str) -> bool {
+    let n = fq.strip_prefix("kotlin.Function").or_else(|| fq.strip_prefix("kotlin.coroutines.SuspendFunction")).or_else(|| fq.strip_prefix("kotlin.jvm.functions.Function"));
+    n.is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+}

@@ -44,7 +44,7 @@ cd "$dir"
 rm -f expected.xml
 # lint's exit status says whether it found errors, not whether it ran: the report does.
 "$LINT" --quiet --sdk-home "$ANDROID_HOME" --compile-sdk-version "$sdk" --libraries "$libraries" \
-    --check "$issues" --xml expected.xml "$@" . > expected.log 2>&1 || true
+    --check "$issues" --xml expected.xml "$@" "$dir" > expected.log 2>&1 || true
 [ -f expected.xml ] || { echo "lint wrote no report: see $dir/expected.log" >&2; exit 1; }
 rm -f expected.log
 echo "$(grep -c '<issue$' expected.xml || true) findings in $dir/expected.xml"

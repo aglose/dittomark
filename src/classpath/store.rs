@@ -26,7 +26,7 @@ use std::sync::{Arc, OnceLock};
 
 const MAGIC: &[u8; 8] = b"dittolib";
 /// Changes with the layout of the file or of an answer in it.
-const FORMAT: u64 = 2;
+const FORMAT: u64 = 3;
 /// The fixed fields before the key.
 const HEADER: usize = 88;
 /// One entry of the answers' index: where its key and its answer are.
@@ -847,6 +847,7 @@ impl W {
                 Some(t) => {
                     self.u(1);
                     self.s(&t.facade);
+                    self.anns(&t.file);
                     self.member_anns(&t.member);
                 }
                 None => self.u(0),
@@ -967,7 +968,8 @@ impl R<'_> {
                 0 => None,
                 _ => {
                     let facade = self.s();
-                    Some(TopAnns { facade, member: self.member_anns() })
+                    let file = self.anns();
+                    Some(TopAnns { facade, file, member: self.member_anns() })
                 }
             });
         }
