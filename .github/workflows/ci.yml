@@ -19,7 +19,9 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21.0.6+7'
+          # Temurin 21.0.6+7. setup-java lists that build as 21.0.6+7.0.LTS and does not match
+          # '21.0.6+7' against it; 21.0.6 has only this one build.
+          java-version: '21.0.6'
       # The two jars (kotlin-stdlib, kotlinx-coroutines) are fetched by tools/ci/classpath.sh and
       # checked against the sums in tools/ci/classpath.sha256; the cache is keyed by those sums,
       # and a cached jar is checked again before it is used.
