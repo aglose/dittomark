@@ -13,15 +13,16 @@ Measured on this branch, release build, 12 cores:
 | Element X | 4,462 Kotlin, 2,538 XML, 281 Gradle | 501k | 0.38 to 0.51 s | 1.2 s | 262 MB |
 | Large app (from #27) | about 12k Kotlin | | about 2 s | | |
 
-What is missing (`dittomark rules --unported`, 329 entries on 2026-12-05; it was 377 when this
+What is missing (`dittomark rules --unported`, 295 entries after round 4; it was 377 when this
 plan was written):
 
 - **ktlint**: nothing in check mode. All 101 standard rules are implemented; fix mode (#23) is not.
-- **detekt**: 76 rules that need type resolution (28 of them on by default), and the 9
-  compose-rules placeholders. 26 type rules are ported.
-- **lint**: 244 issues: about 160 need resolved types, calls or annotations (the bridge to the
-  resolver exists since round 3, with CheckResult ported on it), about 20 need binary files or
-  bytecode, about 15 need data from outside the project (the Play SDK index, Maven), 14 need the
+- **detekt**: 54 rules that need type resolution (11 of them on by default), and the 9
+  compose-rules placeholders, which detekt runs only in full analysis mode. 48 type rules are
+  ported.
+- **lint**: 232 issues: about 160 need resolved types, calls or annotations (the bridge to the
+  resolver exists since round 3, with CheckResult ported on it), about 10 need bytecode or other
+  binary files (images and file headers are read since round 4), about 15 need data from outside the project (the Play SDK index, Maven), 14 need the
   merged manifest or variants, and 4 run only on Java sources.
 - **Java sources** are not parsed, and are out of scope for now (decided 2026-12-05): no rule of
   detekt, lint or ktlint reads a project's `.java` files. Java in libraries (class files) is read
@@ -40,7 +41,10 @@ the real tools before it is merged.
   second pass's overhead won back in part; lint checks on the resolver with library annotations and
   lint's API database (CheckResult, UseCheckPermission); ktlint `indent`, the wrapping rules and
   suppression. Flow typing (smart casts, `Nothing`, reachability) was started and is not merged.
-- **Round 4, wave 1** (started 2026-12-05, paused to save usage, nothing merged yet):
+- **Round 4, wave 1** (#58 to #62): 22 detekt type rules (below), with three small resolver changes;
+  an image reader and nine of lint's icon issues; UnsafeNativeCodeLocation and PackagedPrivateKey
+  from file headers; `<ignore regexp>` in `lint.xml`. NamedArguments and MissingUseCall became
+  exact by staying silent where an argument's type is not certain.
   - detekt call idioms: UseRequire, UseRequireNotNull, UseCheckNotNull, UseAnyOrNoneInsteadOfFind,
     UnnecessaryApply, RedundantHigherOrderMapUsage, ExplicitCollectionElementAccessMethod,
     CharArrayToStringCall;
@@ -49,10 +53,10 @@ the real tools before it is merged.
     SleepInsteadOfDelay, AvoidReferentialEquality, ReturnFromFinally;
   - the detekt rules with the most findings when turned on: UnnamedParameterUse, NamedArguments,
     MissingUseCall, MultilineLambdaItParameter, ImplicitUnitReturnType;
-  - Java declarations for the resolver (track J step 1), parked unmerged when Java was put out
-    of scope;
-  - an image reader and lint's icon checks (#19, first half).
-- **Round 4, wave 2** (after flow typing merges):
+  - not merged: Java declarations for the resolver (track J step 1), parked when Java was put out
+    of scope; flow typing (smart casts, `Nothing`, reachability, and four rules on it), held
+    because a default run got 30 to 75% slower, mostly from UnreachableCode.
+- **Round 4, wave 2** (after flow typing is made fast enough and merged):
   - speed: each call resolved once and the answer shared between rules; a cheaper question for
     UnusedImport; the first pass's syntax tree kept for the second pass;
   - detekt nullability rules on flow typing (UselessCallOnNotNull,
