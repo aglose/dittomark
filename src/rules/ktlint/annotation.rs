@@ -190,7 +190,7 @@ fn should_wrap(f: &KtFile, c: &Cfg, list: u32) -> bool {
     false
 }
 
-/// The leaf before the leaf `l` (`prevLeaf`).
+/// The leaf before token `t` (`prevLeaf`).
 fn leaf_before_tok(f: &KtFile, t: u32) -> Option<Leaf> {
     prev_leaf_of_tok(f, t)
 }
@@ -203,8 +203,7 @@ fn leaf_ws_newline(f: &KtFile, l: Option<Leaf>) -> bool {
 /// annotation: white space in a class after its `:`, which follows a `)` on a line of its own.
 fn after_class_parameter_list(f: &KtFile, prev: Option<Leaf>) -> bool {
     let tree = f.tree;
-    let Some(l @ Leaf::Ws(s, _)) = prev else { return false };
-    let _ = l;
+    let Some(Leaf::Ws(s, _)) = prev else { return false };
     // The white space lies between two tokens; its parent is the node holding both.
     let t = f.lexed.toks.partition_point(|x| x.start < s) as u32;
     let Some(a) = t.checked_sub(1) else { return false };
