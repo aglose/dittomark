@@ -3,9 +3,10 @@
 //! type, after the `=`, or before a call that is its default value.
 //!
 //! Each length is the indent of the parameter's line plus the text from the first leaf of the
-//! name's line through the part in question (and the comma after it), cut at a line break; for a
-//! parameter without a name (of a function type), the text after the parameter up to a line
-//! break. `property-wrapping` is the same for properties, without the comma.
+//! name's line through the part in question (and the comma after it), cut at a line break. For a
+//! parameter without a name (of a function type) ktlint measures from the leaf after the parameter,
+//! which counts nothing when the part ends the parameter, and up to the line break otherwise.
+//! `property-wrapping` is the same for properties, without the comma.
 
 use super::util::*;
 use crate::rules::prelude::*;
@@ -25,14 +26,12 @@ fn length_until(f: &KtFile, from: u32, through: u32) -> i32 {
     let mut n = 0;
     let mut cur = super::line_util::leaf_at(f, from);
     while let Some(l) = cur {
-        if l.is_ws_with_newline(f) {
+        // `takeWhile { prevLeaf != stop }`: a stop before the start is never reached, unless it
+        // is the leaf right before it.
+        if l.is_ws_with_newline(f) || l.start(f) == through {
             break;
         }
         n += super::spacing2_util::u16_len(l.text(f)) as i32;
-        // (A stop before the start is never reached: ktlint then sums to the line break.)
-        if through > from && l.end(f) >= through {
-            break;
-        }
         cur = next_leaf(f, l);
     }
     n

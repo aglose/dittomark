@@ -56,3 +56,7 @@ fun o(
         Int,
     ) -> Unit,
 ) {}
+
+private inline fun vertices(color: (Int) -> Color): Vertices = Vertices(VertexMode.Triangles, positions)
+
+fun q(f: (Int, (Long) -> Unit) -> String?): Int = 1

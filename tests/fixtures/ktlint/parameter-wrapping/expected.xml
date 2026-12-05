@@ -49,5 +49,11 @@
         <error line="50" column="61" severity="error" message="Missing newline before &quot;SomeTypeName&quot;" source="standard:property-wrapping" />
         <error line="50" column="61" severity="error" message="Exceeded max line length (60)" source="standard:max-line-length" />
         <error line="55" column="61" severity="error" message="Exceeded max line length (60)" source="standard:max-line-length" />
+        <error line="60" column="29" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="60" column="50" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="60" column="60" severity="error" message="Exceeded max line length (60)" source="standard:max-line-length" />
+        <error line="60" column="73" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="60" column="95" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="60" column="104" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
     </file>
 </checkstyle>
