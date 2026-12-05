@@ -39,6 +39,7 @@ macro_rules! ported {
 }
 
 ported! {
+    annotation,
     annotation_spacing,
     backing_property_naming,
     blank_line_before_declaration,
