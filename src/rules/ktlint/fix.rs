@@ -203,6 +203,27 @@ pub fn fix_source(path: &str, src: &str, props: &Props, only: &[String]) -> FixR
         if rule_active(props, only, "standard:no-line-break-before-assignment") {
             fix_no_line_break_before_assignment(&f, &supp, &mut edits);
         }
+        if rule_active(props, only, "standard:no-unused-imports") {
+            fix_no_unused_imports(&f, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:no-line-break-after-else") {
+            fix_no_line_break_after_else(&f, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:then-spacing") {
+            fix_then_spacing(&f, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:type-argument-list-spacing") {
+            fix_type_argument_list_spacing(&f, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:type-parameter-list-spacing") {
+            fix_type_parameter_list_spacing(&f, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:annotation-spacing") {
+            fix_annotation_spacing(&f, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:parameter-list-spacing") {
+            fix_parameter_list_spacing(&f, &supp, &mut edits);
+        }
         if rule_active(props, only, "standard:no-multi-spaces") {
             fix_no_multi_spaces(&f, &supp, &mut edits);
         }
@@ -1209,6 +1230,289 @@ fn fix_no_line_break_before_assignment(f: &KtFile, supp: &Suppressions, edits: &
                 end: next_start,
                 replacement: format!(" ={before_str}"),
             });
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Step 4 fixers
+
+fn fix_no_unused_imports(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    let src = f.src;
+    let mut nodes = super::no_unused_imports::unused_import_nodes(f);
+    nodes.sort_unstable();
+    nodes.dedup();
+    for node in nodes {
+        let (s, e) = f.span(node);
+        if supp.suppressed(s, "standard:no-unused-imports") {
+            continue;
+        }
+        let mut start = s as usize;
+        let mut end = e as usize;
+        // Include leading horizontal whitespace on the same line.
+        while start > 0 && (src[start - 1] == b' ' || src[start - 1] == b'\t') {
+            start -= 1;
+        }
+        // Include trailing horizontal whitespace and newline if present.
+        while end < src.len() && (src[end] == b' ' || src[end] == b'\t' || src[end] == b'\r') {
+            end += 1;
+        }
+        if end < src.len() && src[end] == b'\n' {
+            end += 1;
+        } else if start > 0 && src[start - 1] == b'\n' {
+            start -= 1;
+        }
+        edits.push(Edit { start, end, replacement: String::new() });
+    }
+}
+
+fn fix_no_line_break_after_else(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    let toks = &f.lexed.toks;
+    for (i, tok) in toks.iter().enumerate() {
+        if tok.kind != T::Else || i + 1 >= toks.len() {
+            continue;
+        }
+        let next = &toks[i + 1];
+        if !matches!(next.kind, T::If | T::LBrace) {
+            continue;
+        }
+        if has_comment_between(f, tok.end, next.start) {
+            continue;
+        }
+        let gap = &f.src[tok.end as usize..next.start as usize];
+        if !gap.contains(&b'\n') {
+            continue;
+        }
+        if supp.suppressed(tok.end + 1, "standard:no-line-break-after-else") {
+            continue;
+        }
+        edits.push(Edit {
+            start: tok.end as usize,
+            end: next.start as usize,
+            replacement: " ".to_string(),
+        });
+    }
+}
+
+fn fix_then_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    let tree = f.tree;
+    let toks = &f.lexed.toks;
+    for n in 0..tree.len() {
+        if tree.k(n) != K::Then {
+            continue;
+        }
+        let ts = tree.tok_start[n as usize] as usize;
+        let te = tree.tok_end[n as usize] as usize;
+        if ts >= te || te > toks.len() {
+            continue;
+        }
+        let first_start = toks[ts].start as usize;
+        let last_end = toks[te - 1].end as usize;
+        if ts > 0 && toks[ts - 1].end as usize == first_start && !supp.suppressed(first_start as u32, "standard:then-spacing") {
+            edits.push(Edit { start: first_start, end: first_start, replacement: " ".to_string() });
+        }
+        if let Some(parent) = tree.parent_of(n) {
+            if (te as u32) < tree.tok_end[parent as usize]
+                && te < toks.len()
+                && toks[te].start as usize == last_end
+                && !supp.suppressed(last_end as u32, "standard:then-spacing")
+            {
+                edits.push(Edit { start: last_end, end: last_end, replacement: " ".to_string() });
+            }
+        }
+    }
+}
+
+fn fix_type_argument_list_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    let tree = f.tree;
+    let toks = &f.lexed.toks;
+    for n in 0..tree.len() {
+        if tree.k(n) != K::TypeArgumentList {
+            continue;
+        }
+        let ts = tree.tok_start[n as usize] as usize;
+        let te = tree.tok_end[n as usize] as usize;
+        if ts + 1 >= te || te > toks.len() {
+            continue;
+        }
+        let lt = ts;
+        let gt = te - 1;
+        if toks[lt].kind != T::Lt || toks[gt].kind != T::Gt {
+            continue;
+        }
+        // Remove whitespace before `<`.
+        if lt > 0 && toks[lt - 1].end < toks[lt].start && !has_comment_between(f, toks[lt - 1].end, toks[lt].start) {
+            if !supp.suppressed(toks[lt - 1].end, "standard:type-argument-list-spacing") {
+                edits.push(Edit { start: toks[lt - 1].end as usize, end: toks[lt].start as usize, replacement: String::new() });
+            }
+        }
+        // Remove whitespace after `>` when not in TypeReference and not followed by trailing lambda.
+        let in_type = tree.ancestor(n, &[K::TypeReference]).is_some();
+        let lambda = tree.ancestor(n, &[K::Call]).is_some_and(|c| tree.child(c, K::LambdaArgument).is_some());
+        if !in_type && !lambda && gt + 1 < toks.len() && toks[gt].end < toks[gt + 1].start && !has_comment_between(f, toks[gt].end, toks[gt + 1].start) {
+            if !supp.suppressed(toks[gt].end, "standard:type-argument-list-spacing") {
+                edits.push(Edit { start: toks[gt].end as usize, end: toks[gt + 1].start as usize, replacement: String::new() });
+            }
+        }
+        // Inside `<...>` on a single line.
+        if !f.text(n).contains(&b'\n') {
+            if lt + 1 < gt && toks[lt].end < toks[lt + 1].start && !has_comment_between(f, toks[lt].end, toks[lt + 1].start) {
+                if !supp.suppressed(toks[lt].end, "standard:type-argument-list-spacing") {
+                    edits.push(Edit { start: toks[lt].end as usize, end: toks[lt + 1].start as usize, replacement: String::new() });
+                }
+            }
+            if gt > lt + 1 && toks[gt - 1].end < toks[gt].start && !has_comment_between(f, toks[gt - 1].end, toks[gt].start) {
+                if !supp.suppressed(toks[gt - 1].end, "standard:type-argument-list-spacing") {
+                    edits.push(Edit { start: toks[gt - 1].end as usize, end: toks[gt].start as usize, replacement: String::new() });
+                }
+            }
+        }
+    }
+}
+
+fn fix_type_parameter_list_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    let tree = f.tree;
+    let toks = &f.lexed.toks;
+    for n in 0..tree.len() {
+        if tree.k(n) != K::TypeParameterList {
+            continue;
+        }
+        let ts = tree.tok_start[n as usize] as usize;
+        let te = tree.tok_end[n as usize] as usize;
+        if ts + 1 >= te || te > toks.len() {
+            continue;
+        }
+        let lt = ts;
+        let gt = te - 1;
+        if toks[lt].kind != T::Lt || toks[gt].kind != T::Gt {
+            continue;
+        }
+        let parent = tree.parent_of(n).unwrap_or(0);
+        let pk = tree.k(parent);
+        match pk {
+            K::Class | K::TypeAlias => {
+                if lt > 0
+                    && (lt as u32) > tree.tok_start[parent as usize]
+                    && toks[lt - 1].end < toks[lt].start
+                    && !has_comment_between(f, toks[lt - 1].end, toks[lt].start)
+                    && !supp.suppressed(toks[lt - 1].end, "standard:type-parameter-list-spacing")
+                {
+                    edits.push(Edit { start: toks[lt - 1].end as usize, end: toks[lt].start as usize, replacement: String::new() });
+                }
+            }
+            K::Fun => {
+                if lt > 0 && !has_comment_between(f, toks[lt - 1].end, toks[lt].start) {
+                    let gap = &f.src[toks[lt - 1].end as usize..toks[lt].start as usize];
+                    if gap != b" " && !supp.suppressed(toks[lt - 1].end, "standard:type-parameter-list-spacing") {
+                        edits.push(Edit { start: toks[lt - 1].end as usize, end: toks[lt].start as usize, replacement: " ".to_string() });
+                    }
+                }
+                if gt + 1 < toks.len() && !has_comment_between(f, toks[gt].end, toks[gt + 1].start) {
+                    let gap = &f.src[toks[gt].end as usize..toks[gt + 1].start as usize];
+                    if gap != b" " && !supp.suppressed(toks[gt].end, "standard:type-parameter-list-spacing") {
+                        edits.push(Edit { start: toks[gt].end as usize, end: toks[gt + 1].start as usize, replacement: " ".to_string() });
+                    }
+                }
+            }
+            _ => {}
+        }
+        // Inside `<...>` on a single line.
+        if !f.text(n).contains(&b'\n') {
+            if lt + 1 < gt && toks[lt].end < toks[lt + 1].start && !has_comment_between(f, toks[lt].end, toks[lt + 1].start) {
+                if !supp.suppressed(toks[lt].end, "standard:type-parameter-list-spacing") {
+                    edits.push(Edit { start: toks[lt].end as usize, end: toks[lt + 1].start as usize, replacement: String::new() });
+                }
+            }
+            if gt > lt + 1 && toks[gt - 1].end < toks[gt].start && !has_comment_between(f, toks[gt - 1].end, toks[gt].start) {
+                if !supp.suppressed(toks[gt - 1].end, "standard:type-parameter-list-spacing") {
+                    edits.push(Edit { start: toks[gt - 1].end as usize, end: toks[gt].start as usize, replacement: String::new() });
+                }
+            }
+        }
+    }
+}
+
+fn fix_annotation_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    let tree = f.tree;
+    let toks = &f.lexed.toks;
+    for n in 0..tree.len() {
+        if tree.k(n) != K::ModifierList {
+            continue;
+        }
+        let anns: Vec<u32> = tree.children(n).filter(|&c| tree.k(c) == K::AnnotationEntry).collect();
+        if anns.is_empty() {
+            continue;
+        }
+        if supp.suppressed(f.span(n).1, "standard:annotation-spacing") {
+            continue;
+        }
+        // Collapse blank lines after each annotation entry and after the modifier list itself.
+        let mut check_after = anns;
+        check_after.push(n);
+        for item in check_after {
+            let te = tree.tok_end[item as usize] as usize;
+            if te == 0 || te >= toks.len() {
+                continue;
+            }
+            let s = toks[te - 1].end as usize;
+            let e = toks[te].start as usize;
+            if s >= e || has_comment_between(f, s as u32, e as u32) {
+                continue;
+            }
+            let gap = &f.src[s..e];
+            if gap.iter().filter(|&&b| b == b'\n').count() > 1 {
+                let last_nl = gap.iter().rposition(|&b| b == b'\n').unwrap();
+                let Ok(indent) = std::str::from_utf8(&gap[last_nl + 1..]) else { continue };
+                edits.push(Edit { start: s, end: e, replacement: format!("\n{indent}") });
+            }
+        }
+    }
+}
+
+fn fix_parameter_list_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    let tree = f.tree;
+    let toks = &f.lexed.toks;
+    for n in 0..tree.len() {
+        if tree.k(n) != K::ValueParameterList {
+            continue;
+        }
+        let ts = tree.tok_start[n as usize] as usize;
+        let te = tree.tok_end[n as usize] as usize;
+        if ts + 1 >= te || te > toks.len() {
+            continue;
+        }
+        let lp = ts;
+        let rp = te - 1;
+        if toks[lp].kind != T::LPar || toks[rp].kind != T::RPar {
+            continue;
+        }
+        if !f.text(n).contains(&b'\n') {
+            if lp + 1 < rp && toks[lp].end < toks[lp + 1].start && !has_comment_between(f, toks[lp].end, toks[lp + 1].start) {
+                if !supp.suppressed(toks[lp].end, "standard:parameter-list-spacing") {
+                    edits.push(Edit { start: toks[lp].end as usize, end: toks[lp + 1].start as usize, replacement: String::new() });
+                }
+            }
+            if rp > lp + 1 && toks[rp - 1].end < toks[rp].start && !has_comment_between(f, toks[rp - 1].end, toks[rp].start) {
+                if !supp.suppressed(toks[rp - 1].end, "standard:parameter-list-spacing") {
+                    edits.push(Edit { start: toks[rp - 1].end as usize, end: toks[rp].start as usize, replacement: String::new() });
+                }
+            }
+        }
+        // Single-space after comma and no space before comma inside the parameter list.
+        for i in (lp + 1)..rp {
+            if toks[i].kind == T::Comma {
+                if toks[i - 1].end < toks[i].start && !has_comment_between(f, toks[i - 1].end, toks[i].start) {
+                    if !supp.suppressed(toks[i - 1].end, "standard:parameter-list-spacing") {
+                        edits.push(Edit { start: toks[i - 1].end as usize, end: toks[i].start as usize, replacement: String::new() });
+                    }
+                }
+                if i + 1 < rp && !has_comment_between(f, toks[i].end, toks[i + 1].start) {
+                    let gap = &f.src[toks[i].end as usize..toks[i + 1].start as usize];
+                    if !gap.contains(&b'\n') && gap != b" " && !supp.suppressed(toks[i].end, "standard:parameter-list-spacing") {
+                        edits.push(Edit { start: toks[i].end as usize, end: toks[i + 1].start as usize, replacement: " ".to_string() });
+                    }
+                }
+            }
         }
     }
 }
