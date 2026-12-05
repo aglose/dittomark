@@ -1259,6 +1259,17 @@ impl<'a> Sem<'a> {
         if fitting.is_empty() {
             return Err(self.why(Why::Overload));
         }
+        // The same top-level function declared twice in one package (an `expect` and its
+        // `actual`s, a copy per source set): with every source set analysed as one module, as
+        // the real tool does, the call is ambiguous.
+        for (i, a) in fitting.iter().enumerate() {
+            if a.sig.decl.is_some() && !a.sig.member && a.sig.kind == SigKind::Fun && a.sig.flags & flag::PRIVATE == 0 {
+                let same = |b: &Cand| b.sig.decl.is_some() && b.sig.flags & flag::PRIVATE == 0 && b.sig.decl != a.sig.decl && !b.sig.member && b.sig.owner == a.sig.owner && b.sig.recv == a.sig.recv && b.sig.params.len() == a.sig.params.len() && b.sig.params.iter().zip(&a.sig.params).all(|(x, y)| x.ty == y.ty && x.vararg == y.vararg);
+                if fitting[i + 1..].iter().any(same) {
+                    return Err(self.why(Why::Overload));
+                }
+            }
+        }
         Ok(self.narrow(call, fitting))
     }
 
