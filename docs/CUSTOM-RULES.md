@@ -377,8 +377,9 @@ so does a local run that finds an old report under `build/`.
   Its paths must also lie under the checked root (absolute, or relative to it, as `--base-path`
   makes them); a report made in a checkout at another path does not match.
 - **Move the old baselines over once.** dittomark does not read `lint-baseline.xml` or
-  `detekt-baseline.xml` as baselines, and a tool run with its baseline on leaves those findings out
-  of the report. Run the JVM step above without them, then
+  `detekt-baseline.xml` as baselines (`dittomark baseline --import` takes their entries over, for the
+  rules dittomark runs and the findings of its own; see the README), and a tool run with its baseline
+  on leaves those findings out of the report. Run the JVM step above without them, then
   `dittomark baseline . --baseline dittomark-baseline.txt` with the same reports. Don't list an old
   baseline under `[import]`: its entries would count as current findings after they are fixed.
 - **Without the reports**, as on the pull request, the baseline's imported entries are counted as

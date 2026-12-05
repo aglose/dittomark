@@ -236,7 +236,17 @@ pub struct Raw {
     pub col: u32,
     /// The severity of this finding, when it is not its rule's (lint's `Incident.overrideSeverity`).
     pub severity: Option<Severity>,
+    /// The byte range whose text is the signature of the entity detekt gives the finding, when it
+    /// is not the node's own: a leaf (a keyword, an arrow, white space). `NO_SIG` otherwise.
+    pub sig: (u32, u32),
 }
+
+/// `Raw::sig` for a finding whose entity is the node it is about.
+pub const NO_SIG: (u32, u32) = (u32::MAX, 0);
+
+/// `Raw::sig.0` for a finding whose entity is another node, `Raw::sig.1`: detekt's rules that report
+/// about one element and name another (`Entity.from(element, elementForSignature)`).
+pub const SIG_NODE: u32 = u32::MAX - 1;
 
 /// `Raw::line` for a finding about a whole file: lint's `Location.create(file)`, reported without a
 /// line or column.
@@ -358,7 +368,23 @@ impl Sink {
 
     #[inline]
     fn push(&mut self, rule: u16, node: u32, off: u32, line: u32, col: u32, severity: Option<Severity>, msg: String) {
-        self.raw.push(Raw { rule, off, node, msg, line, col, severity });
+        self.raw.push(Raw { rule, off, node, msg, line, col, severity, sig: NO_SIG });
+    }
+
+    /// The finding just reported has the entity of another node (`Entity.from(reported, node)`):
+    /// its signature, in a detekt baseline, is that node's.
+    pub fn sig_node(&mut self, node: u32) {
+        if let Some(r) = self.raw.last_mut() {
+            r.sig = (SIG_NODE, node);
+        }
+    }
+
+    /// The finding just reported has the entity of the leaf at these bytes (`Entity.from(leaf)`):
+    /// its signature, in a detekt baseline, is the leaf's text.
+    pub fn sig_span(&mut self, start: u32, end: u32) {
+        if let Some(r) = self.raw.last_mut() {
+            r.sig = (start, end);
+        }
     }
 
     // --- detekt rules: one rule, one id -----------------------------------------------------
@@ -391,6 +417,7 @@ impl Sink {
     /// Report at a token of a node.
     pub fn tok(&mut self, f: &KtFile, n: u32, tok: u32, msg: impl Into<String>) {
         self.at(n, f.tok(tok).start, msg);
+        self.sig_span(f.tok(tok).start, f.tok(tok).end);
     }
 
     /// Report a ktlint finding at a byte offset (ktlint's `emit(offset, …)`): ktlint decides

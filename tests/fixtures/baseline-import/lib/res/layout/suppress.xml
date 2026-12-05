@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:t="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="match_parent">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="by prefix t" t:ignore="HardcodedText" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="lower case id" t:ignore="hardcodedtext" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="category" t:ignore="Internationalization" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="studio prefix" t:ignore="AndroidLintHardcodedText" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="untrimmed single" t:ignore=" HardcodedText" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="trimmed in a list" t:ignore="Foo, HardcodedText" />
+    <!--suppress HardcodedText -->
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="comment directive" />
+    <!--suppress SomethingElse -->
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="other directive" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="not suppressed" tools:ignore="HardcodedText" xmlns:tools="urn:not-tools" />
+</LinearLayout>

@@ -85,6 +85,38 @@ Not in the model yet: the classpaths of included builds and `buildSrc`, each mod
 its own (the rules see their union), merged manifests, `resValue`, lint options and compiler
 plugins.
 
+### Taking over existing baselines
+
+```bash
+./target/release/dittomark baseline PROJECT_DIR --baseline dittomark-baseline.txt --import '**/*baseline.xml'
+```
+
+reads detekt's `detekt-baseline.xml`, lint's `lint-baseline.xml` and ktlint's `ktlint-baseline.xml`
+(one per module; the pattern is a path or a glob over the project root, and may repeat; the kind is
+told by what is inside, not by the name) and writes the findings they hold into dittomark's baseline,
+so that adopting dittomark changes nothing about what is suppressed. Run it with the configuration
+dittomark will run with (`--detekt-config`, `--all-rules`, ...); ktlint's rules are switched on when a
+ktlint baseline is among the files. Each entry is matched to dittomark's findings the way its tool
+matches its own:
+
+- **detekt**: an entry is `Rule:File.kt:signature`. A finding is held when its rule, its file's *name*
+  and its entity's signature (detekt's own: the declaration's header, a class's name, type
+  parameters and supertypes, an expression's text, with the names of the classes around it) are the
+  entry's, within the module the baseline sits in (the nearest directory with a `build.gradle[.kts]`).
+  Findings that share a signature share an entry, and all of them are held.
+- **lint**: an entry is an issue id, a message and a file, and the line is not looked at. The entry
+  holds one finding of that id and message in that file, wherever it is now; if several could be
+  held, the one on the line that reads like the entry's `errorLine1` is.
+- **ktlint**: an entry is a file, a line, a column and a rule; it holds the findings there.
+
+Entries for rules that dittomark does not run (not ported, or off in this configuration) are not
+lost: they are kept in the baseline as they are, in a `#pending` section at its end, and hold the
+findings of those rules, each tool's way, as soon as the rules run. `dittomark baseline` without
+`--import` keeps them while the rule still does not run. The report (printed, or written by
+`--output FILE`) counts the entries read, matched, kept and matched nothing, and lists the last, with
+what dittomark reports in a file of that name: they are code that was fixed since, or something
+dittomark misses. Importing again adds to the baseline file; delete it to start afresh.
+
 ## Docs
 
 - [docs/CUSTOM-RULES.md](docs/CUSTOM-RULES.md): your own rules (YAML rule packs, Rust rule crates, plugins), and keeping detekt and lint jars

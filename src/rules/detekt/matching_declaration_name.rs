@@ -119,6 +119,7 @@ impl KtRule for Rule {
         };
         let name = name.map_or(std::borrow::Cow::Borrowed("null"), String::from_utf8_lossy);
         out.at(file, off, format!("The file name '{filename}' does not match the name of the single top-level declaration '{name}'."));
+        out.sig_node(declaration);
     }
 }
 
