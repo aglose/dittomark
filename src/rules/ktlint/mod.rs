@@ -71,6 +71,7 @@ ported! {
     function_type_modifier_spacing,
     function_type_reference_spacing,
     if_else_bracing,
+    if_else_wrapping,
     import_ordering,
     kdoc,
     kdoc_wrapping,
