@@ -1015,7 +1015,7 @@ impl<'a> Sem<'a> {
                 ret: ret.clone(),
                 tparams: Vec::new(),
                 bounds: Vec::new(),
-                flags: 0,
+                flags: flag::FN_INVOKE,
                 decl: None,
             }),
             env: Env::new(),
