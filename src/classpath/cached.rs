@@ -10,7 +10,7 @@
 //! the question that was asked.
 
 use super::store::{self, Loaded, R, W};
-use super::{function_class, hash, parallel, slashed, threads, ByName, Callable, Class, Failure, Jars, RawMember, Stats, Totals, Ty, TypeAlias, MEMO_SHARDS};
+use super::{function_class, hash, parallel, slashed, threads, Ann, AnnotatedNames, ByName, Callable, Class, ClassAnns, Failure, Jars, RawMember, Stats, TopAnns, Totals, Ty, TypeAlias, MEMO_SHARDS};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -48,6 +48,13 @@ pub struct Classpath {
     fresh: Mutex<Vec<(Vec<u8>, Vec<u8>)>>,
     classes: Vec<RwLock<ByName<Option<Arc<Class>>>>>,
     pkgs: Vec<RwLock<ByName<Arc<Pkg>>>>,
+    /// The annotations asked for so far: of classes, of top-level declarations (by package,
+    /// a NUL and the name) and of packages.
+    class_anns: Vec<RwLock<ByName<Option<Arc<ClassAnns>>>>>,
+    top_anns: RwLock<ByName<Arc<[Option<TopAnns>]>>>,
+    package_anns: RwLock<ByName<Arc<[Ann]>>>,
+    /// By the annotations asked for, joined. Held while one is made: it is made once.
+    annotated_names: Mutex<ByName<Arc<AnnotatedNames>>>,
     no_callables: Arc<[Callable]>,
     serial: AtomicBool,
     stat_cached: AtomicU64,
@@ -90,6 +97,11 @@ fn file_key(entries: &[PathBuf]) -> Option<Vec<u8>> {
         key.push(0);
         key.extend_from_slice(stamp.as_deref().unwrap_or("missing").as_bytes());
         key.push(b'\n');
+        // The SDK's external annotations are read with its `android.jar`.
+        if let Some(zip) = super::annotations::sdk_annotations_zip(e) {
+            key.extend_from_slice(self::stamp(&zip).as_deref().unwrap_or("missing").as_bytes());
+            key.push(b'\n');
+        }
     }
     Some(key)
 }
@@ -144,6 +156,10 @@ impl Classpath {
             fresh: Mutex::new(Vec::new()),
             classes: (0..MEMO_SHARDS).map(|_| RwLock::default()).collect(),
             pkgs: (0..MEMO_SHARDS).map(|_| RwLock::default()).collect(),
+            class_anns: (0..MEMO_SHARDS).map(|_| RwLock::default()).collect(),
+            top_anns: RwLock::default(),
+            package_anns: RwLock::default(),
+            annotated_names: Mutex::default(),
             no_callables: Arc::from(Vec::new()),
             serial: AtomicBool::new(false),
             stat_cached: AtomicU64::new(0),
@@ -411,6 +427,126 @@ impl Classpath {
         });
         let kept = pkg.aliases.write().unwrap_or_else(|e| e.into_inner()).entry(name.into()).or_insert(found).clone();
         kept
+    }
+
+    /// See `Jars::class_anns`.
+    pub fn class_anns(&self, fq: &str) -> Option<Arc<ClassAnns>> {
+        let shard = &self.class_anns[(hash(fq.as_bytes()) >> 58) as usize % MEMO_SHARDS];
+        if let Some(known) = shard.read().unwrap_or_else(|e| e.into_inner()).get(fq) {
+            return known.clone();
+        }
+        let found = if self.file.is_none() {
+            self.jars().class_anns(fq)
+        } else {
+            self.timed(|| {
+                let key = key1(b'X', fq);
+                let kept = self.kept(&key, |r| match r.u() {
+                    0 => None,
+                    _ => Some(Arc::new(r.class_anns())),
+                });
+                if let Some(found) = kept {
+                    return found;
+                }
+                if self.no_such_class(fq) {
+                    return None;
+                }
+                let found = self.jars().class_anns(fq);
+                let mut w = W::new();
+                match &found {
+                    Some(c) => {
+                        w.u(1);
+                        w.class_anns(c);
+                    }
+                    None => w.u(0),
+                }
+                self.record(key, w.finish());
+                found
+            })
+        };
+        shard.write().unwrap_or_else(|e| e.into_inner()).entry(fq.into()).or_insert(found).clone()
+    }
+
+    /// See `Jars::callable_anns`: one for each of `callables(package, name)`.
+    pub fn callable_anns(&self, package: &str, name: &str) -> Arc<[Option<TopAnns>]> {
+        let memo = format!("{package}\0{name}");
+        if let Some(known) = self.top_anns.read().unwrap_or_else(|e| e.into_inner()).get(&*memo) {
+            return known.clone();
+        }
+        let found = if self.file.is_none() {
+            self.jars().callable_anns(package, name)
+        } else if self.callables(package, name).is_empty() {
+            Arc::from(Vec::new())
+        } else {
+            self.timed(|| {
+                let key = key2(b'Y', package, name);
+                if let Some(found) = self.kept(&key, |r| Arc::from(r.top_anns())) {
+                    return found;
+                }
+                let found = self.jars().callable_anns(package, name);
+                let mut w = W::new();
+                w.top_anns(&found);
+                self.record(key, w.finish());
+                found
+            })
+        };
+        self.top_anns.write().unwrap_or_else(|e| e.into_inner()).entry(memo.into()).or_insert(found).clone()
+    }
+
+    /// See `Jars::package_anns`.
+    pub fn package_anns(&self, package: &str) -> Arc<[Ann]> {
+        if let Some(known) = self.package_anns.read().unwrap_or_else(|e| e.into_inner()).get(package) {
+            return known.clone();
+        }
+        let found = if self.file.is_none() {
+            self.jars().package_anns(package)
+        } else if !self.has_package(package) {
+            Arc::from(Vec::new())
+        } else {
+            self.timed(|| {
+                let key = key1(b'K', package);
+                if let Some(found) = self.kept(&key, |r| Arc::from(r.anns())) {
+                    return found;
+                }
+                let found = self.jars().package_anns(package);
+                let mut w = W::new();
+                w.anns(&found);
+                self.record(key, w.finish());
+                found
+            })
+        };
+        self.package_anns.write().unwrap_or_else(|e| e.into_inner()).entry(package.into()).or_insert(found).clone()
+    }
+
+    /// See `Jars::annotated_names`. It takes reading every archive once, so it is made only
+    /// where it can be kept: without a file to keep answers in, the list is not complete and
+    /// says so (every name may be annotated, which is true and costs the caller its shortcut).
+    pub fn annotated_names(&self, wanted: &[&str]) -> Arc<AnnotatedNames> {
+        let memo = wanted.join("\0");
+        let mut known = self.annotated_names.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(found) = known.get(&*memo) {
+            return found.clone();
+        }
+        let found = if self.file.is_none() {
+            AnnotatedNames::default()
+        } else {
+            self.timed(|| {
+                let key = key1(b'N', &memo);
+                let kept = self.kept(&key, |r| AnnotatedNames { complete: r.u() == 1, names: r.names(), packages: r.names() });
+                if let Some(found) = kept {
+                    return found;
+                }
+                let found = self.jars().annotated_names(wanted);
+                let mut w = W::new();
+                w.u(found.complete as u64);
+                w.names(&found.names);
+                w.names(&found.packages);
+                self.record(key, w.finish());
+                found
+            })
+        };
+        let found = Arc::new(found);
+        known.insert(memo.into(), found.clone());
+        found
     }
 
     /// See `Jars::typealias`.

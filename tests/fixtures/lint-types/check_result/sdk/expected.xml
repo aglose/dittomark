@@ -1,0 +1,448 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;sdk&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="sdk"/>
+    </issue>
+
+    <issue
+        id="CheckResult"
+        severity="Warning"
+        message="The result of `checkSignatures` is not used"
+        category="Correctness"
+        priority="6"
+        summary="Ignoring results"
+        explanation="Some methods have no side effects, and calling them without doing something with the result is suspicious."
+        errorLine1="    pm.checkSignatures(1, 2)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Sdk.kt"
+            line="21"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CheckResult"
+        severity="Warning"
+        message="The result of `checkSignatures` is not used"
+        category="Correctness"
+        priority="6"
+        summary="Ignoring results"
+        explanation="Some methods have no side effects, and calling them without doing something with the result is suspicious."
+        errorLine1="    pm.checkSignatures(&quot;a&quot;, &quot;b&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Sdk.kt"
+            line="22"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CheckResult"
+        severity="Warning"
+        message="The result of `isPermissionRevokedByPolicy` is not used"
+        category="Correctness"
+        priority="6"
+        summary="Ignoring results"
+        explanation="Some methods have no side effects, and calling them without doing something with the result is suspicious."
+        errorLine1="    pm.isPermissionRevokedByPolicy(&quot;android.permission.CAMERA&quot;, &quot;test.pkg&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Sdk.kt"
+            line="23"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CheckResult"
+        severity="Warning"
+        message="The result of `intersect` is not used. If the rectangles do not intersect, no change is made and the original rectangle is not modified. These methods return false to indicate that this has happened."
+        category="Correctness"
+        priority="6"
+        summary="Ignoring results"
+        explanation="Some methods have no side effects, and calling them without doing something with the result is suspicious."
+        errorLine1="    rect.intersect(other)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Sdk.kt"
+            line="31"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CheckResult"
+        severity="Warning"
+        message="The result of `intersect` is not used. If the rectangles do not intersect, no change is made and the original rectangle is not modified. These methods return false to indicate that this has happened."
+        category="Correctness"
+        priority="6"
+        summary="Ignoring results"
+        explanation="Some methods have no side effects, and calling them without doing something with the result is suspicious."
+        errorLine1="    rect.intersect(1, 2, 3, 4)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Sdk.kt"
+            line="32"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CheckResult"
+        severity="Warning"
+        message="The result of `setIntersect` is not used"
+        category="Correctness"
+        priority="6"
+        summary="Ignoring results"
+        explanation="Some methods have no side effects, and calling them without doing something with the result is suspicious."
+        errorLine1="    rect.setIntersect(rect, other)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Sdk.kt"
+            line="33"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CheckResult"
+        severity="Warning"
+        message="The result of `extractAlpha` is not used"
+        category="Correctness"
+        priority="6"
+        summary="Ignoring results"
+        explanation="Some methods have no side effects, and calling them without doing something with the result is suspicious."
+        errorLine1="    bitmap.extractAlpha()"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Sdk.kt"
+            line="36"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CheckResult"
+        severity="Warning"
+        message="The result of `extractAlpha` is not used"
+        category="Correctness"
+        priority="6"
+        summary="Ignoring results"
+        explanation="Some methods have no side effects, and calling them without doing something with the result is suspicious."
+        errorLine1="    bitmap.extractAlpha(paint, IntArray(2))"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Sdk.kt"
+            line="37"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CheckResult"
+        severity="Warning"
+        message="The result of `checkSignatures` is not used"
+        category="Correctness"
+        priority="6"
+        summary="Ignoring results"
+        explanation="Some methods have no side effects, and calling them without doing something with the result is suspicious."
+        errorLine1="        packageManager.checkSignatures(1, 2)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Sdk.kt"
+            line="49"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseCheckPermission"
+        severity="Warning"
+        message="The result of `checkCallingPermission` is not used; did you mean to call `#enforceCallingPermission(String,String)`?"
+        category="Security"
+        priority="6"
+        summary="Using the result of check permission calls"
+        explanation="You normally want to use the result of checking a permission; these methods return whether the permission is held; they do not throw an error if the permission is not granted. Code which does not do anything with the return value probably meant to be calling the enforce methods instead, e.g. rather than `Context#checkCallingPermission` it should call `Context#enforceCallingPermission`."
+        errorLine1="    context.checkCallingPermission(&quot;android.permission.CAMERA&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Sdk.kt"
+            line="12"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UseCheckPermission"
+        severity="Warning"
+        message="The result of `checkCallingOrSelfPermission` is not used; did you mean to call `#enforceCallingOrSelfPermission(String,String)`?"
+        category="Security"
+        priority="6"
+        summary="Using the result of check permission calls"
+        explanation="You normally want to use the result of checking a permission; these methods return whether the permission is held; they do not throw an error if the permission is not granted. Code which does not do anything with the return value probably meant to be calling the enforce methods instead, e.g. rather than `Context#checkCallingPermission` it should call `Context#enforceCallingPermission`."
+        errorLine1="    context.checkCallingOrSelfPermission(&quot;android.permission.CAMERA&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Sdk.kt"
+            line="13"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UseCheckPermission"
+        severity="Warning"
+        message="The result of `checkPermission` is not used; did you mean to call `#enforcePermission(String,int,int,String)`?"
+        category="Security"
+        priority="6"
+        summary="Using the result of check permission calls"
+        explanation="You normally want to use the result of checking a permission; these methods return whether the permission is held; they do not throw an error if the permission is not granted. Code which does not do anything with the return value probably meant to be calling the enforce methods instead, e.g. rather than `Context#checkCallingPermission` it should call `Context#enforceCallingPermission`."
+        errorLine1="    context.checkPermission(&quot;android.permission.CAMERA&quot;, 1, 2)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Sdk.kt"
+            line="14"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UseCheckPermission"
+        severity="Warning"
+        message="The result of `checkCallingUriPermission` is not used; did you mean to call `#enforceCallingUriPermission(Uri,int,String)`?"
+        category="Security"
+        priority="6"
+        summary="Using the result of check permission calls"
+        explanation="You normally want to use the result of checking a permission; these methods return whether the permission is held; they do not throw an error if the permission is not granted. Code which does not do anything with the return value probably meant to be calling the enforce methods instead, e.g. rather than `Context#checkCallingPermission` it should call `Context#enforceCallingPermission`."
+        errorLine1="    context.checkCallingUriPermission(uri, 1)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Sdk.kt"
+            line="15"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UseCheckPermission"
+        severity="Warning"
+        message="The result of `checkUriPermission` is not used; did you mean to call `#enforceUriPermission(Uri,int,int,String)`?"
+        category="Security"
+        priority="6"
+        summary="Using the result of check permission calls"
+        explanation="You normally want to use the result of checking a permission; these methods return whether the permission is held; they do not throw an error if the permission is not granted. Code which does not do anything with the return value probably meant to be calling the enforce methods instead, e.g. rather than `Context#checkCallingPermission` it should call `Context#enforceCallingPermission`."
+        errorLine1="    context.checkUriPermission(uri, 1, 2, 3)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Sdk.kt"
+            line="16"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UseCheckPermission"
+        severity="Warning"
+        message="The result of `checkUriPermission` is not used; did you mean to call `#enforceUriPermission(Uri,String,String,int,int,int,String)`?"
+        category="Security"
+        priority="6"
+        summary="Using the result of check permission calls"
+        explanation="You normally want to use the result of checking a permission; these methods return whether the permission is held; they do not throw an error if the permission is not granted. Code which does not do anything with the return value probably meant to be calling the enforce methods instead, e.g. rather than `Context#checkCallingPermission` it should call `Context#enforceCallingPermission`."
+        errorLine1="    context.checkUriPermission(uri, &quot;a&quot;, &quot;b&quot;, 1, 2, 3)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Sdk.kt"
+            line="17"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UseCheckPermission"
+        severity="Warning"
+        message="The result of `checkPermission` is not used"
+        category="Security"
+        priority="6"
+        summary="Using the result of check permission calls"
+        explanation="You normally want to use the result of checking a permission; these methods return whether the permission is held; they do not throw an error if the permission is not granted. Code which does not do anything with the return value probably meant to be calling the enforce methods instead, e.g. rather than `Context#checkCallingPermission` it should call `Context#enforceCallingPermission`."
+        errorLine1="    pm.checkPermission(&quot;android.permission.CAMERA&quot;, &quot;test.pkg&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Sdk.kt"
+            line="20"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UseCheckPermission"
+        severity="Warning"
+        message="The result of `checkCallingPermission` is not used; did you mean to call `#enforceCallingPermission(String,String)`?"
+        category="Security"
+        priority="6"
+        summary="Using the result of check permission calls"
+        explanation="You normally want to use the result of checking a permission; these methods return whether the permission is held; they do not throw an error if the permission is not granted. Code which does not do anything with the return value probably meant to be calling the enforce methods instead, e.g. rather than `Context#checkCallingPermission` it should call `Context#enforceCallingPermission`."
+        errorLine1="        checkCallingPermission(&quot;android.permission.CAMERA&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Sdk.kt"
+            line="45"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseCheckPermission"
+        severity="Warning"
+        message="The result of `checkCallingPermission` is not used; did you mean to call `#enforceCallingPermission(String,String)`?"
+        category="Security"
+        priority="6"
+        summary="Using the result of check permission calls"
+        explanation="You normally want to use the result of checking a permission; these methods return whether the permission is held; they do not throw an error if the permission is not granted. Code which does not do anything with the return value probably meant to be calling the enforce methods instead, e.g. rather than `Context#checkCallingPermission` it should call `Context#enforceCallingPermission`."
+        errorLine1="        this.checkCallingPermission(&quot;android.permission.CAMERA&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Sdk.kt"
+            line="46"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseCheckPermission"
+        severity="Warning"
+        message="The result of `checkCallingUriPermission` is not used; did you mean to call `#enforceCallingUriPermission(Uri,int,String)`?"
+        category="Security"
+        priority="6"
+        summary="Using the result of check permission calls"
+        explanation="You normally want to use the result of checking a permission; these methods return whether the permission is held; they do not throw an error if the permission is not granted. Code which does not do anything with the return value probably meant to be calling the enforce methods instead, e.g. rather than `Context#checkCallingPermission` it should call `Context#enforceCallingPermission`."
+        errorLine1="        checkCallingUriPermission(uri, 1)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Sdk.kt"
+            line="47"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseCheckPermission"
+        severity="Warning"
+        message="The result of `checkCallingPermission` is not used; did you mean to call `#enforceCallingPermission(String,String)`?"
+        category="Security"
+        priority="6"
+        summary="Using the result of check permission calls"
+        explanation="You normally want to use the result of checking a permission; these methods return whether the permission is held; they do not throw an error if the permission is not granted. Code which does not do anything with the return value probably meant to be calling the enforce methods instead, e.g. rather than `Context#checkCallingPermission` it should call `Context#enforceCallingPermission`."
+        errorLine1="        applicationContext.checkCallingPermission(&quot;android.permission.CAMERA&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Sdk.kt"
+            line="48"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseCheckPermission"
+        severity="Warning"
+        message="The result of `checkCallingPermission` is not used; did you mean to call `#enforceCallingPermission(String,String)`?"
+        category="Security"
+        priority="6"
+        summary="Using the result of check permission calls"
+        explanation="You normally want to use the result of checking a permission; these methods return whether the permission is held; they do not throw an error if the permission is not granted. Code which does not do anything with the return value probably meant to be calling the enforce methods instead, e.g. rather than `Context#checkCallingPermission` it should call `Context#enforceCallingPermission`."
+        errorLine1="            checkCallingPermission(&quot;android.permission.CAMERA&quot;)"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Sdk.kt"
+            line="54"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UseCheckPermission"
+        severity="Warning"
+        message="The result of `checkCallingPermission` is not used; did you mean to call `#enforceCallingPermission(String,String)`?"
+        category="Security"
+        priority="6"
+        summary="Using the result of check permission calls"
+        explanation="You normally want to use the result of checking a permission; these methods return whether the permission is held; they do not throw an error if the permission is not granted. Code which does not do anything with the return value probably meant to be calling the enforce methods instead, e.g. rather than `Context#checkCallingPermission` it should call `Context#enforceCallingPermission`."
+        errorLine1="            it.checkCallingPermission(&quot;android.permission.CAMERA&quot;)"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Sdk.kt"
+            line="63"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UseCheckPermission"
+        severity="Warning"
+        message="The result of `checkCallingPermission` is not used; did you mean to call `#enforceCallingPermission(String,String)`?"
+        category="Security"
+        priority="6"
+        summary="Using the result of check permission calls"
+        explanation="You normally want to use the result of checking a permission; these methods return whether the permission is held; they do not throw an error if the permission is not granted. Code which does not do anything with the return value probably meant to be calling the enforce methods instead, e.g. rather than `Context#checkCallingPermission` it should call `Context#enforceCallingPermission`."
+        errorLine1="        checkCallingPermission(&quot;android.permission.CAMERA&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Sdk.kt"
+            line="74"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseCheckPermission"
+        severity="Warning"
+        message="The result of `checkCallingOrSelfPermission` is not used; did you mean to call `#enforceCallingOrSelfPermission(String,String)`?"
+        category="Security"
+        priority="6"
+        summary="Using the result of check permission calls"
+        explanation="You normally want to use the result of checking a permission; these methods return whether the permission is held; they do not throw an error if the permission is not granted. Code which does not do anything with the return value probably meant to be calling the enforce methods instead, e.g. rather than `Context#checkCallingPermission` it should call `Context#enforceCallingPermission`."
+        errorLine1="        checkCallingOrSelfPermission(&quot;android.permission.CAMERA&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Sdk.kt"
+            line="75"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseCheckPermission"
+        severity="Warning"
+        message="The result of `checkCallingPermission` is not used; did you mean to call `#enforceCallingPermission(String,String)`?"
+        category="Security"
+        priority="6"
+        summary="Using the result of check permission calls"
+        explanation="You normally want to use the result of checking a permission; these methods return whether the permission is held; they do not throw an error if the permission is not granted. Code which does not do anything with the return value probably meant to be calling the enforce methods instead, e.g. rather than `Context#checkCallingPermission` it should call `Context#enforceCallingPermission`."
+        errorLine1="    context.checkCallingPermission(&quot;android.permission.CAMERA&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Sdk.kt"
+            line="80"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UseCheckPermission"
+        severity="Warning"
+        message="The result of `checkCallingPermission` is not used; did you mean to call `#enforceCallingPermission(String,String)`?"
+        category="Security"
+        priority="6"
+        summary="Using the result of check permission calls"
+        explanation="You normally want to use the result of checking a permission; these methods return whether the permission is held; they do not throw an error if the permission is not granted. Code which does not do anything with the return value probably meant to be calling the enforce methods instead, e.g. rather than `Context#checkCallingPermission` it should call `Context#enforceCallingPermission`."
+        errorLine1="    wrapper.checkCallingPermission(&quot;android.permission.CAMERA&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Sdk.kt"
+            line="81"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UseCheckPermission"
+        severity="Warning"
+        message="The result of `checkCallingOrSelfPermission` is not used; did you mean to call `#enforceCallingOrSelfPermission(String,String)`?"
+        category="Security"
+        priority="6"
+        summary="Using the result of check permission calls"
+        explanation="You normally want to use the result of checking a permission; these methods return whether the permission is held; they do not throw an error if the permission is not granted. Code which does not do anything with the return value probably meant to be calling the enforce methods instead, e.g. rather than `Context#checkCallingPermission` it should call `Context#enforceCallingPermission`."
+        errorLine1="    wrapper.checkCallingOrSelfPermission(&quot;android.permission.CAMERA&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Sdk.kt"
+            line="82"
+            column="5"/>
+    </issue>
+
+</issues>

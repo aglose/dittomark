@@ -7,6 +7,7 @@
 //! their generic signatures, nullability annotations and parameter names where the file has them.
 //! Method bodies are never looked at.
 
+use super::annotations::{Ann, AnnSource, AnnValue, Const};
 use super::java_sig::{count_params, JavaNames, Sig};
 use super::{callable_flags as cf, class_flags as kf};
 use super::{Callable, CallableKind, Class, ClassKind, Null, Origin, Param, RawMember, Res, Ty, TyArg, Variance};
@@ -745,5 +746,224 @@ fn apply_null(ty: &mut Ty, null: Option<Null>) {
     match ty {
         Ty::Class { null, .. } | Ty::Param { null, .. } if *null == Null::Platform => *null = n,
         _ => {}
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Annotations in full, for the checks that read them (`super::annotations`).
+
+/// A field or method with what is annotated on it, as the file has it.
+pub(crate) struct Annotated<'a> {
+    pub access: u16,
+    pub name: &'a [u8],
+    pub desc: &'a [u8],
+    pub method: bool,
+    pub anns: Vec<Ann>,
+    /// For a method: its parameters' annotations, one list per parameter of the descriptor.
+    pub params: Vec<Vec<Ann>>,
+    /// A field's `ConstantValue`.
+    pub constant: Option<Const>,
+    /// An annotation interface's element: its default.
+    pub default: Option<AnnValue>,
+}
+
+/// `Lcom/x/Outer$Inner;` as `com.x.Outer.Inner`; an array or a primitive as Java writes it
+/// (`int[]`, `void`).
+pub(crate) fn descriptor_name(desc: &[u8]) -> String {
+    let dims = desc.iter().take_while(|&&b| b == b'[').count();
+    let base = &desc[dims..];
+    let mut out = match base.first() {
+        Some(b'L') => mutf8(base[1..].strip_suffix(b";").unwrap_or(&base[1..])).replace(['/', '$'], "."),
+        Some(b'Z') => "boolean".to_string(),
+        Some(b'B') => "byte".to_string(),
+        Some(b'C') => "char".to_string(),
+        Some(b'S') => "short".to_string(),
+        Some(b'I') => "int".to_string(),
+        Some(b'J') => "long".to_string(),
+        Some(b'F') => "float".to_string(),
+        Some(b'D') => "double".to_string(),
+        Some(b'V') => "void".to_string(),
+        _ => mutf8(base).into_owned(),
+    };
+    for _ in 0..dims {
+        out.push_str("[]");
+    }
+    out
+}
+
+impl<'a> ClassFile<'a> {
+    fn long(&self, index: u16) -> Res<i64> {
+        let b = self.constant(index, 5)?.take(8)?;
+        Ok(i64::from_be_bytes(b.try_into().unwrap()))
+    }
+
+    fn float(&self, index: u16) -> Res<f32> {
+        Ok(f32::from_bits(self.constant(index, 4)?.u4()?))
+    }
+
+    fn double(&self, index: u16) -> Res<f64> {
+        let b = self.constant(index, 6)?.take(8)?;
+        Ok(f64::from_bits(u64::from_be_bytes(b.try_into().unwrap())))
+    }
+
+    /// One `element_value`.
+    fn ann_value(&self, c: &mut Cur<'a>, source: AnnSource, depth: u32) -> Res<AnnValue> {
+        if depth > 32 {
+            return Err("class file: annotation nested too deep");
+        }
+        Ok(match c.u1()? {
+            b'Z' => AnnValue::Bool(self.int(c.u2()?)? != 0),
+            b'B' | b'S' | b'I' => AnnValue::Int(self.int(c.u2()?)? as i64),
+            b'C' => AnnValue::Char(self.int(c.u2()?)? as u16),
+            b'J' => AnnValue::Int(self.long(c.u2()?)?),
+            b'F' => AnnValue::Float(self.float(c.u2()?)? as f64),
+            b'D' => AnnValue::Float(self.double(c.u2()?)?),
+            b's' => AnnValue::Str(mutf8(self.utf8(c.u2()?)?).into()),
+            b'e' => {
+                let ty = self.utf8(c.u2()?)?;
+                AnnValue::Enum(descriptor_name(ty).into(), mutf8(self.utf8(c.u2()?)?).into())
+            }
+            b'c' => AnnValue::Class(descriptor_name(self.utf8(c.u2()?)?).into()),
+            b'@' => AnnValue::Ann(Box::new(self.annotation(c, source, depth + 1)?)),
+            b'[' => {
+                let n = c.u2()?;
+                let mut items = Vec::with_capacity(n as usize);
+                for _ in 0..n {
+                    items.push(self.ann_value(c, source, depth + 1)?);
+                }
+                AnnValue::Array(items)
+            }
+            _ => return Err("class file: unknown annotation value"),
+        })
+    }
+
+    /// One `annotation`: its type and its element-value pairs.
+    fn annotation(&self, c: &mut Cur<'a>, source: AnnSource, depth: u32) -> Res<Ann> {
+        let fq = descriptor_name(self.utf8(c.u2()?)?).into();
+        let n = c.u2()?;
+        let mut values = Vec::with_capacity(n as usize);
+        for _ in 0..n {
+            let name = mutf8(self.utf8(c.u2()?)?).into();
+            values.push((name, self.ann_value(c, source, depth)?));
+        }
+        Ok(Ann { fq, values, source })
+    }
+
+    /// The annotations that start at `c` (a count, then each), added to `out`. `@kotlin.Metadata`
+    /// is passed over: it is the class's description, read elsewhere, and large.
+    fn annotation_list(&self, c: &mut Cur<'a>, source: AnnSource, out: &mut Vec<Ann>) -> Res<()> {
+        for _ in 0..c.u2()? {
+            let mut peek = c.clone();
+            if self.utf8(peek.u2()?)? == b"Lkotlin/Metadata;" {
+                c.take(2)?;
+                self.annotation_values(c, None)?;
+                continue;
+            }
+            out.push(self.annotation(c, source, 0)?);
+        }
+        Ok(())
+    }
+
+    /// The annotations on the class itself, those the JVM keeps at run time first.
+    pub(crate) fn class_annotations(&self) -> Res<Vec<Ann>> {
+        let (mut visible, mut invisible) = (Vec::new(), Vec::new());
+        let mut c = Cur { d: self.data, p: self.attributes };
+        c.attributes(|name, body| {
+            let mut b = Cur { d: body, p: 0 };
+            match self.utf8(name)? {
+                b"RuntimeVisibleAnnotations" => self.annotation_list(&mut b, AnnSource::Visible, &mut visible)?,
+                b"RuntimeInvisibleAnnotations" => self.annotation_list(&mut b, AnnSource::Invisible, &mut invisible)?,
+                _ => {}
+            }
+            Ok(())
+        })?;
+        visible.append(&mut invisible);
+        Ok(visible)
+    }
+
+    /// The internal names of the superclass (none for `Object`) and of the interfaces.
+    pub(crate) fn supers(&self) -> Res<(Option<&'a [u8]>, Vec<&'a [u8]>)> {
+        let superclass = if self.super_class == 0 { None } else { Some(self.class_name(self.super_class)?) };
+        let mut c = Cur { d: self.data, p: self.interfaces };
+        let mut interfaces = Vec::new();
+        for _ in 0..c.u2()? {
+            interfaces.push(self.class_name(c.u2()?)?);
+        }
+        Ok((superclass, interfaces))
+    }
+
+    /// Every field, then every method, in the file's order, with its annotations.
+    pub(crate) fn annotated_members(&self) -> Res<Vec<Annotated<'a>>> {
+        let mut out = Vec::new();
+        let mut c = Cur { d: self.data, p: self.members };
+        for pass in 0..2 {
+            for _ in 0..c.u2()? {
+                let (access, name, desc) = (c.u2()?, self.utf8(c.u2()?)?, self.utf8(c.u2()?)?);
+                let method = pass == 1;
+                let count = if method { count_params(desc) } else { 0 };
+                let (mut visible, mut invisible) = (Vec::new(), Vec::new());
+                let mut params: Vec<Vec<Ann>> = vec![Vec::new(); count];
+                let mut param_bodies: [Option<&'a [u8]>; 2] = [None, None];
+                let (mut constant, mut default) = (None, None);
+                c.attributes(|attribute, body| {
+                    let mut b = Cur { d: body, p: 0 };
+                    match self.utf8(attribute)? {
+                        b"RuntimeVisibleAnnotations" => self.annotation_list(&mut b, AnnSource::Visible, &mut visible)?,
+                        b"RuntimeInvisibleAnnotations" => self.annotation_list(&mut b, AnnSource::Invisible, &mut invisible)?,
+                        b"RuntimeVisibleParameterAnnotations" => param_bodies[0] = Some(body),
+                        b"RuntimeInvisibleParameterAnnotations" => param_bodies[1] = Some(body),
+                        b"AnnotationDefault" => default = Some(self.ann_value(&mut b, AnnSource::Visible, 0)?),
+                        b"ConstantValue" if !method => {
+                            let index = b.u2()?;
+                            let at = *self.pool.get(index as usize).ok_or("class file: constant index out of range")? as usize;
+                            constant = Some(match self.data.get(at) {
+                                Some(3) => Const::Int(self.int(index)? as i64),
+                                Some(4) => Const::Float(self.float(index)? as f64),
+                                Some(5) => Const::Int(self.long(index)?),
+                                Some(6) => Const::Float(self.double(index)?),
+                                Some(8) => Const::Str(mutf8(self.utf8(self.constant(index, 8)?.u2()?)?).into()),
+                                _ => return Err("class file: constant of the wrong kind"),
+                            });
+                        }
+                        _ => {}
+                    }
+                    Ok(())
+                })?;
+                // One list per parameter; compilers disagree on whether a constructor's leading
+                // synthetic parameters have one, so the lists are counted from the last.
+                for (body, source) in param_bodies.into_iter().zip([AnnSource::Visible, AnnSource::Invisible]) {
+                    let Some(body) = body else { continue };
+                    let mut b = Cur { d: body, p: 0 };
+                    let lists = b.u1()? as usize;
+                    for at in 0..lists {
+                        let mut list = Vec::new();
+                        self.annotation_list(&mut b, source, &mut list)?;
+                        if let Some(p) = (at + count).checked_sub(lists).and_then(|i| params.get_mut(i)) {
+                            p.append(&mut list);
+                        }
+                    }
+                }
+                visible.append(&mut invisible);
+                out.push(Annotated { access, name, desc, method, anns: visible, params, constant, default });
+            }
+        }
+        Ok(out)
+    }
+
+    /// Which of `annotated_members` each member `java_class` gives is, in its order: the same
+    /// fields and methods are left out here as there.
+    pub(crate) fn java_member_order(members: &[Annotated<'a>]) -> Vec<usize> {
+        let mut order = Vec::new();
+        for (i, m) in members.iter().enumerate() {
+            let kept = if m.method {
+                m.access & (ACC_SYNTHETIC | ACC_BRIDGE) == 0 && m.name != b"<clinit>"
+            } else {
+                m.access & (ACC_SYNTHETIC | ACC_ENUM) == 0
+            };
+            if kept {
+                order.push(i);
+            }
+        }
+        order
     }
 }

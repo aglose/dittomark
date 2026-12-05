@@ -214,6 +214,13 @@ pub struct Engine {
     sem_active: Vec<u16>,
     sem_file_rules: Vec<u16>,
     sem_dispatch: Vec<Vec<u16>>,
+    /// The lint checks of the second pass (`LintCheck::sem_node`, `sem_file`), as check indices:
+    /// the active ones, those of them with a per-file hook, and who wants each node kind.
+    lint_sem_active: Vec<u16>,
+    lint_sem_file: Vec<u16>,
+    lint_sem_dispatch: Vec<Vec<u16>>,
+    /// What those checks share for the run (`rules::lint::types`); nothing is read until asked.
+    lint_types: crate::rules::lint::types::Shared,
     /// Per lint check: the index of its first issue among the metas.
     issue_base: Vec<u16>,
     /// Per lint check: whether any of its issues is active.
@@ -395,11 +402,26 @@ impl Engine {
         let (mut elem_all, mut attr_all) = (Vec::new(), Vec::new());
         let (mut xml_file_checks, mut kt_file_checks, mut project_checks) = (Vec::new(), Vec::new(), Vec::new());
         let mut any_gradle = false;
+        let (mut lint_sem_active, mut lint_sem_file) = (Vec::new(), Vec::new());
+        // With `[[detekt.sets]]` the main run's world leaves out the files the sets take, as each
+        // detekt run sees only its own. lint sees every file, so its checks that ask the resolver
+        // would ask a world with holes in it: they stay off rather than answer from it.
+        let lint_sem_ok = !(cfg.detekt_enabled && !cfg.detekt_sets.is_empty());
+        let mut lint_sem_dispatch: Vec<Vec<u16>> = (0..256).map(|_| Vec::new()).collect();
         for (i, c) in registry.checks.iter().enumerate() {
             if !check_active[i] {
                 continue;
             }
             let ci = i as u16;
+            if lint_sem_ok && (!c.sem_kinds().is_empty() || c.wants_sem_file()) {
+                lint_sem_active.push(ci);
+                if c.wants_sem_file() {
+                    lint_sem_file.push(ci);
+                }
+                for &k in c.sem_kinds() {
+                    lint_sem_dispatch[k as usize].push(ci);
+                }
+            }
             for &k in c.kinds() {
                 dispatch[k as usize].push((kt_count + i) as u16);
             }
@@ -471,6 +493,11 @@ impl Engine {
             sem_active,
             sem_file_rules,
             sem_dispatch,
+            lint_sem_active,
+            lint_sem_file,
+            lint_sem_dispatch,
+            // In lint's command-line layout no source folder is a test folder.
+            lint_types: crate::rules::lint::types::Shared::new(gradle_root),
             issue_base,
             check_active,
             xml_mask,
@@ -505,7 +532,7 @@ impl Engine {
 
     /// Whether a rule of the second pass is on: only then are the libraries read.
     pub fn needs_types(&self) -> bool {
-        !self.sem_active.is_empty() || self.sets_need_types
+        !self.sem_active.is_empty() || !self.lint_sem_active.is_empty() || self.sets_need_types
     }
 
     /// Whether lint's model of the build has this file. In a Gradle build lint reads the source
@@ -815,6 +842,10 @@ impl Engine {
             let l = world.cp.stats();
             eprintln!("timing: classpath open {:.1} ms, symbol table and default imports {:.1} ms (libraries so far: {} classes, {} packages, {:.1} ms summed)", t_open.as_secs_f64() * 1e3, (t0.elapsed() - t_open).as_secs_f64() * 1e3, l.classes, l.packages, l.decode_nanos as f64 / 1e6);
         }
+        if !self.lint_sem_active.is_empty() {
+            // Java files are listed only when a project check wants them.
+            self.lint_types.begin(!self.project_checks.is_empty(), files.iter().filter(|f| f.kind == FileKind::Java).map(|f| f.rel.as_str()));
+        }
         let t1 = std::time::Instant::now();
         world.cp.set_serial(true);
         let threads = self.threads().min(files.len().max(1));
@@ -882,7 +913,7 @@ impl Engine {
     /// does not have (`lint_sees`).
     #[allow(clippy::too_many_arguments)]
     fn conclude(&self, files: Vec<SourceFile>, modules: Vec<String>, has_version_catalog: bool, mut findings: Vec<Finding>, mut stats: Stats, mut fact_bufs: Vec<FactBuf>, stubs: Vec<crate::sem::stub::FileStub>, hidden: Vec<u32>) -> Run {
-        if !self.sem_active.is_empty() {
+        if self.needs_types() {
             // `DITTOMARK_SEM_REPEAT=n`: run the second pass n more times and throw those runs
             // away, so that a sampling profiler has something to look at.
             let repeat: u32 = std::env::var("DITTOMARK_SEM_REPEAT").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
@@ -1127,6 +1158,8 @@ struct Worker<'e> {
     /// What each Kotlin file declares, for the second pass (kept only when a rule needs it).
     stubs: Vec<crate::sem::stub::FileStub>,
     sem_cache: crate::sem::Cache,
+    /// What the lint checks of the second pass keep from file to file.
+    lint_cache: crate::rules::lint::types::Cache,
     /// Per directory met, whether it holds a Gradle build script (`Engine::lint_sees`).
     projects: HashMap<String, bool>,
     /// The files lint's model does not have (`Engine::lint_sees`): no lint check sees them.
@@ -1152,6 +1185,7 @@ impl<'e> Worker<'e> {
             stats: Stats::default(),
             stubs: Vec::new(),
             sem_cache: crate::sem::Cache::default(),
+            lint_cache: crate::rules::lint::types::Cache::default(),
             projects: HashMap::new(),
             hidden: Vec::new(),
             kt_exec: Default::default(),
@@ -1187,7 +1221,21 @@ impl<'e> Worker<'e> {
             self.on[r as usize] = st.active && self.scope_on[e.rule_scope[r as usize] as usize];
             any |= self.on[r as usize];
         }
-        if !any {
+        // The lint checks of this pass: on where one of their issues is, in files lint sees.
+        let mut any_lint = false;
+        if !e.lint_sem_active.is_empty() && e.lint_sees(&file.rel, &mut self.projects) {
+            for &ci in &e.lint_sem_active {
+                let base = e.issue_base[ci as usize] as usize;
+                let mut check_on = false;
+                for i in base..base + e.registry.checks[ci as usize].issues().len() {
+                    self.on[i] = e.states[i].active && self.scope_on[e.rule_scope[i] as usize];
+                    check_on |= self.on[i];
+                }
+                self.check_on[ci as usize] = check_on;
+                any_lint |= check_on;
+            }
+        }
+        if !any && !any_lint {
             return;
         }
         let t0 = std::time::Instant::now();
@@ -1231,16 +1279,41 @@ impl<'e> Worker<'e> {
                     }
                 }
             }
+            if any_lint {
+                let mut lx = crate::rules::lint::types::Typed::new(&mut cx, &e.lint_types, &e.cfg, &mut self.lint_cache);
+                for &ci in &e.lint_sem_file {
+                    if self.check_on[ci as usize] {
+                        enter(&mut self.sink, e, ci);
+                        e.registry.checks[ci as usize].sem_file(&mut lx, &mut self.sink);
+                    }
+                }
+                for n in 0..kinds.len() {
+                    for &ci in &e.lint_sem_dispatch[kinds[n] as usize] {
+                        if self.check_on[ci as usize] {
+                            enter(&mut self.sink, e, ci);
+                            e.registry.checks[ci as usize].sem_node(&mut lx, n as u32, &mut self.sink);
+                        }
+                    }
+                }
+            }
         }
         self.stats.sem_rules_us += t1.elapsed().as_micros() as u64;
         if self.sink.raw.is_empty() {
             return;
         }
         let suppressions = may_suppress(src);
+        let comments = any_lint && has_noinspection(src);
         for raw in self.sink.raw.drain(..) {
             let meta = e.metas[raw.rule as usize];
             let st = &e.states[raw.rule as usize];
+            // A lint check reports any of its issues: one that is off for this file says nothing.
+            if any_lint && !self.on[raw.rule as usize] {
+                continue;
+            }
             if raw.node != u32::MAX && (suppressions || !st.ignore_annotated.is_empty() || !st.ignore_function.is_empty()) && kt_suppressed(&kf, raw.node, meta, st, suppressions) {
+                continue;
+            }
+            if raw.node != u32::MAX && comments && meta.origin == Origin::Lint && kt_comment_suppressed(&kf, raw.node, meta) {
                 continue;
             }
             let (line, col) = match raw.line {
@@ -1363,7 +1436,7 @@ impl<'e> Worker<'e> {
                     _ => self.stats.gradle_files += 1,
                 }
                 // A file a `[[detekt.sets]]` run checks is not in the main run's world.
-                if !e.sem_active.is_empty() && file.kind == FileKind::Kotlin && !e.in_detekt_set(&file.rel) {
+                if (!e.sem_active.is_empty() || !e.lint_sem_active.is_empty()) && file.kind == FileKind::Kotlin && !e.in_detekt_set(&file.rel) {
                     let t = std::time::Instant::now();
                     let mut stub = crate::sem::stub::extract(&kf, id);
                     stub.src = self.buf.clone();

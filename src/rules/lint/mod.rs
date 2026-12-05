@@ -5,6 +5,8 @@
 
 use crate::rules::{LintCheck, Registry, RuleMeta};
 
+pub mod types;
+
 macro_rules! checks {
     ($($m:ident),* $(,)?) => {
         $(pub mod $m;)*
@@ -90,6 +92,7 @@ checks! {
     byte_order_mark,
     c2dm,
     canvas_size,
+    check_result,
     child_count,
     child_in_non_view_group,
     chrome_os,
