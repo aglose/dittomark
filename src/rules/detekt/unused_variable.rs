@@ -21,7 +21,7 @@
 use crate::rules::prelude::*;
 use crate::sem::infer::Val;
 use crate::sem::{Local, Sem};
-use std::collections::HashMap;
+use crate::sem::fx::FxMap;
 
 pub const IMPLEMENTED: bool = true;
 
@@ -132,7 +132,7 @@ impl KtRule for Rule {
             return;
         }
         // Every name reference of the file with a candidate's name.
-        let mut refs: HashMap<&[u8], Vec<u32>> = cands.iter().map(|&(_, name)| (name, Vec::new())).collect();
+        let mut refs: FxMap<&[u8], Vec<u32>> = cands.iter().map(|&(_, name)| (name, Vec::new())).collect();
         for n in 0..f.tree.len() {
             if f.tree.k(n) == K::NameRef {
                 if let Some(v) = refs.get_mut(unquote(f.text(n))) {
