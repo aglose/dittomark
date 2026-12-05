@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;int_range&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="int_range"/>
+    </issue>
+
+    <issue
+        id="Range"
+        severity="Error"
+        message="Value must be ≥ 0 (was -1)"
+        category="Correctness"
+        priority="6"
+        summary="Outside Range"
+        explanation="Some parameters are required to be in a particular numerical range; this check makes sure that arguments passed fall within the range. For arrays, Strings and collections this refers to the size or length."
+        errorLine1="    setAlpha(-1)"
+        errorLine2="             ~~">
+        <location
+            file="src/test/pkg/IntRangeCases.kt"
+            line="27"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="Range"
+        severity="Error"
+        message="Value must be ≤ 255 (was 256)"
+        category="Correctness"
+        priority="6"
+        summary="Outside Range"
+        explanation="Some parameters are required to be in a particular numerical range; this check makes sure that arguments passed fall within the range. For arrays, Strings and collections this refers to the size or length."
+        errorLine1="    setAlpha(256)"
+        errorLine2="             ~~~">
+        <location
+            file="src/test/pkg/IntRangeCases.kt"
+            line="28"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="Range"
+        severity="Error"
+        message="Value must be ≤ 255 (was 256)"
+        category="Correctness"
+        priority="6"
+        summary="Outside Range"
+        explanation="Some parameters are required to be in a particular numerical range; this check makes sure that arguments passed fall within the range. For arrays, Strings and collections this refers to the size or length."
+        errorLine1="    setAlpha(0x100)"
+        errorLine2="             ~~~~~">
+        <location
+            file="src/test/pkg/IntRangeCases.kt"
+            line="29"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="Range"
+        severity="Error"
+        message="Value must be ≤ 255 (was 1000)"
+        category="Correctness"
+        priority="6"
+        summary="Outside Range"
+        explanation="Some parameters are required to be in a particular numerical range; this check makes sure that arguments passed fall within the range. For arrays, Strings and collections this refers to the size or length."
+        errorLine1="    setAlpha(1_000)"
+        errorLine2="             ~~~~~">
+        <location
+            file="src/test/pkg/IntRangeCases.kt"
+            line="30"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="Range"
+        severity="Error"
+        message="Value must be ≥ 10 (was 9)"
+        category="Correctness"
+        priority="6"
+        summary="Outside Range"
+        explanation="Some parameters are required to be in a particular numerical range; this check makes sure that arguments passed fall within the range. For arrays, Strings and collections this refers to the size or length."
+        errorLine1="    setMinOnly(9)"
+        errorLine2="               ~">
+        <location
+            file="src/test/pkg/IntRangeCases.kt"
+            line="36"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="Range"
+        severity="Error"
+        message="Value must be ≤ 100 (was 101)"
+        category="Correctness"
+        priority="6"
+        summary="Outside Range"
+        explanation="Some parameters are required to be in a particular numerical range; this check makes sure that arguments passed fall within the range. For arrays, Strings and collections this refers to the size or length."
+        errorLine1="    setMaxOnly(101)"
+        errorLine2="               ~~~">
+        <location
+            file="src/test/pkg/IntRangeCases.kt"
+            line="38"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="Range"
+        severity="Error"
+        message="Value must be ≥ 0 (was -1)"
+        category="Correctness"
+        priority="6"
+        summary="Outside Range"
+        explanation="Some parameters are required to be in a particular numerical range; this check makes sure that arguments passed fall within the range. For arrays, Strings and collections this refers to the size or length."
+        errorLine1="    setLong(-1L)"
+        errorLine2="            ~~~">
+        <location
+            file="src/test/pkg/IntRangeCases.kt"
+            line="41"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="Range"
+        severity="Error"
+        message="Value must be ≤ 10 (was 11)"
+        category="Correctness"
+        priority="6"
+        summary="Outside Range"
+        explanation="Some parameters are required to be in a particular numerical range; this check makes sure that arguments passed fall within the range. For arrays, Strings and collections this refers to the size or length."
+        errorLine1="    setLong(11L)"
+        errorLine2="            ~~~">
+        <location
+            file="src/test/pkg/IntRangeCases.kt"
+            line="42"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="Range"
+        severity="Error"
+        message="Value must be ≥ 1 (was 0)"
+        category="Correctness"
+        priority="6"
+        summary="Outside Range"
+        explanation="Some parameters are required to be in a particular numerical range; this check makes sure that arguments passed fall within the range. For arrays, Strings and collections this refers to the size or length."
+        errorLine1="    setNamed(b = 0, a = 1)"
+        errorLine2="                 ~">
+        <location
+            file="src/test/pkg/IntRangeCases.kt"
+            line="45"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="Range"
+        severity="Error"
+        message="Value must be ≤ 5 (was 6)"
+        category="Correctness"
+        priority="6"
+        summary="Outside Range"
+        explanation="Some parameters are required to be in a particular numerical range; this check makes sure that arguments passed fall within the range. For arrays, Strings and collections this refers to the size or length."
+        errorLine1="    setNamed(b = 6, a = 1)"
+        errorLine2="                 ~">
+        <location
+            file="src/test/pkg/IntRangeCases.kt"
+            line="46"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="Range"
+        severity="Error"
+        message="Value must be ≥ 0 (was -1)"
+        category="Correctness"
+        priority="6"
+        summary="Outside Range"
+        explanation="Some parameters are required to be in a particular numerical range; this check makes sure that arguments passed fall within the range. For arrays, Strings and collections this refers to the size or length."
+        errorLine1="    CtorBox(-1)"
+        errorLine2="            ~~">
+        <location
+            file="src/test/pkg/IntRangeCases.kt"
+            line="49"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="Range"
+        severity="Error"
+        message="Value must be ≤ 10 (was 11)"
+        category="Correctness"
+        priority="6"
+        summary="Outside Range"
+        explanation="Some parameters are required to be in a particular numerical range; this check makes sure that arguments passed fall within the range. For arrays, Strings and collections this refers to the size or length."
+        errorLine1="    CtorBox(11)"
+        errorLine2="            ~~">
+        <location
+            file="src/test/pkg/IntRangeCases.kt"
+            line="50"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="Range"
+        severity="Error"
+        message="Value must be ≥ 0 (was -1)"
+        category="Correctness"
+        priority="6"
+        summary="Outside Range"
+        explanation="Some parameters are required to be in a particular numerical range; this check makes sure that arguments passed fall within the range. For arrays, Strings and collections this refers to the size or length."
+        errorLine1="    Sub().inherited(-1)"
+        errorLine2="                    ~~">
+        <location
+            file="src/test/pkg/IntRangeCases.kt"
+            line="53"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="Range"
+        severity="Error"
+        message="Value must be ≤ 100 (was 101)"
+        category="Correctness"
+        priority="6"
+        summary="Outside Range"
+        explanation="Some parameters are required to be in a particular numerical range; this check makes sure that arguments passed fall within the range. For arrays, Strings and collections this refers to the size or length."
+        errorLine1="    Sub().inherited(101)"
+        errorLine2="                    ~~~">
+        <location
+            file="src/test/pkg/IntRangeCases.kt"
+            line="54"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="Range"
+        severity="Error"
+        message="Value must be ≥ 0 (was -5)"
+        category="Correctness"
+        priority="6"
+        summary="Outside Range"
+        explanation="Some parameters are required to be in a particular numerical range; this check makes sure that arguments passed fall within the range. For arrays, Strings and collections this refers to the size or length."
+        errorLine1="    setAlpha(CONST_LOW)"
+        errorLine2="             ~~~~~~~~~">
+        <location
+            file="src/test/pkg/IntRangeCases.kt"
+            line="57"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="Range"
+        severity="Error"
+        message="Value must be ≤ 255 (was 300)"
+        category="Correctness"
+        priority="6"
+        summary="Outside Range"
+        explanation="Some parameters are required to be in a particular numerical range; this check makes sure that arguments passed fall within the range. For arrays, Strings and collections this refers to the size or length."
+        errorLine1="    setAlpha(CONST_HIGH)"
+        errorLine2="             ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/IntRangeCases.kt"
+            line="59"
+            column="14"/>
+    </issue>
+
+</issues>

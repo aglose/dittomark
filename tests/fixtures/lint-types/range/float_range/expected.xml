@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;float_range&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="float_range"/>
+    </issue>
+
+    <issue
+        id="Range"
+        severity="Error"
+        message="Value must be ≥ 0.0 (was -0.10000000149011612)"
+        category="Correctness"
+        priority="6"
+        summary="Outside Range"
+        explanation="Some parameters are required to be in a particular numerical range; this check makes sure that arguments passed fall within the range. For arrays, Strings and collections this refers to the size or length."
+        errorLine1="    fInc(-0.1f)"
+        errorLine2="         ~~~~~">
+        <location
+            file="src/test/pkg/FloatRangeCases.kt"
+            line="16"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="Range"
+        severity="Error"
+        message="Value must be ≤ 1.0 (was 1.1)"
+        category="Correctness"
+        priority="6"
+        summary="Outside Range"
+        explanation="Some parameters are required to be in a particular numerical range; this check makes sure that arguments passed fall within the range. For arrays, Strings and collections this refers to the size or length."
+        errorLine1="    fInc(1.1f)"
+        errorLine2="         ~~~~">
+        <location
+            file="src/test/pkg/FloatRangeCases.kt"
+            line="19"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="Range"
+        severity="Error"
+        message="Value must be > 0.0 (was 0.0)"
+        category="Correctness"
+        priority="6"
+        summary="Outside Range"
+        explanation="Some parameters are required to be in a particular numerical range; this check makes sure that arguments passed fall within the range. For arrays, Strings and collections this refers to the size or length."
+        errorLine1="    fExcFrom(0.0f)"
+        errorLine2="             ~~~~">
+        <location
+            file="src/test/pkg/FloatRangeCases.kt"
+            line="23"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="Range"
+        severity="Error"
+        message="Value must be &lt; 1.0 (was 1.0)"
+        category="Correctness"
+        priority="6"
+        summary="Outside Range"
+        explanation="Some parameters are required to be in a particular numerical range; this check makes sure that arguments passed fall within the range. For arrays, Strings and collections this refers to the size or length."
+        errorLine1="    fExcTo(1.0f)"
+        errorLine2="           ~~~~">
+        <location
+            file="src/test/pkg/FloatRangeCases.kt"
+            line="29"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="Range"
+        severity="Error"
+        message="Value must be > 0.0 (was 0.0)"
+        category="Correctness"
+        priority="6"
+        summary="Outside Range"
+        explanation="Some parameters are required to be in a particular numerical range; this check makes sure that arguments passed fall within the range. For arrays, Strings and collections this refers to the size or length."
+        errorLine1="    fExcBoth(0.0f)"
+        errorLine2="             ~~~~">
+        <location
+            file="src/test/pkg/FloatRangeCases.kt"
+            line="31"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="Range"
+        severity="Error"
+        message="Value must be &lt; 1.0 (was 1.0)"
+        category="Correctness"
+        priority="6"
+        summary="Outside Range"
+        explanation="Some parameters are required to be in a particular numerical range; this check makes sure that arguments passed fall within the range. For arrays, Strings and collections this refers to the size or length."
+        errorLine1="    fExcBoth(1.0f)"
+        errorLine2="             ~~~~">
+        <location
+            file="src/test/pkg/FloatRangeCases.kt"
+            line="33"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="Range"
+        severity="Error"
+        message="Value must be ≥ 0.0 (was -0.5)"
+        category="Correctness"
+        priority="6"
+        summary="Outside Range"
+        explanation="Some parameters are required to be in a particular numerical range; this check makes sure that arguments passed fall within the range. For arrays, Strings and collections this refers to the size or length."
+        errorLine1="    fMinOnly(-0.5)"
+        errorLine2="             ~~~~">
+        <location
+            file="src/test/pkg/FloatRangeCases.kt"
+            line="35"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="Range"
+        severity="Error"
+        message="Value must be > 0.0 (was 0.0)"
+        category="Correctness"
+        priority="6"
+        summary="Outside Range"
+        explanation="Some parameters are required to be in a particular numerical range; this check makes sure that arguments passed fall within the range. For arrays, Strings and collections this refers to the size or length."
+        errorLine1="    fMinExc(0.0)"
+        errorLine2="            ~~~">
+        <location
+            file="src/test/pkg/FloatRangeCases.kt"
+            line="37"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="Range"
+        severity="Error"
+        message="Value must be ≤ 1.0 (was 1.5)"
+        category="Correctness"
+        priority="6"
+        summary="Outside Range"
+        explanation="Some parameters are required to be in a particular numerical range; this check makes sure that arguments passed fall within the range. For arrays, Strings and collections this refers to the size or length."
+        errorLine1="    fMaxOnly(1.5)"
+        errorLine2="             ~~~">
+        <location
+            file="src/test/pkg/FloatRangeCases.kt"
+            line="40"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="Range"
+        severity="Error"
+        message="Value must be &lt; 1.0 (was 1.0)"
+        category="Correctness"
+        priority="6"
+        summary="Outside Range"
+        explanation="Some parameters are required to be in a particular numerical range; this check makes sure that arguments passed fall within the range. For arrays, Strings and collections this refers to the size or length."
+        errorLine1="    fMaxExc(1.0)"
+        errorLine2="            ~~~">
+        <location
+            file="src/test/pkg/FloatRangeCases.kt"
+            line="42"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="Range"
+        severity="Error"
+        message="Value must be ≥ 0.0 (was -0.5)"
+        category="Correctness"
+        priority="6"
+        summary="Outside Range"
+        explanation="Some parameters are required to be in a particular numerical range; this check makes sure that arguments passed fall within the range. For arrays, Strings and collections this refers to the size or length."
+        errorLine1="    v.setAlpha(-0.5f)"
+        errorLine2="               ~~~~~">
+        <location
+            file="src/test/pkg/FloatRangeCases.kt"
+            line="48"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="Range"
+        severity="Error"
+        message="Value must be ≤ 1.0 (was 1.5)"
+        category="Correctness"
+        priority="6"
+        summary="Outside Range"
+        explanation="Some parameters are required to be in a particular numerical range; this check makes sure that arguments passed fall within the range. For arrays, Strings and collections this refers to the size or length."
+        errorLine1="    v.setAlpha(1.5f)"
+        errorLine2="               ~~~~">
+        <location
+            file="src/test/pkg/FloatRangeCases.kt"
+            line="49"
+            column="16"/>
+    </issue>
+
+</issues>
