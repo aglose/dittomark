@@ -194,9 +194,9 @@ fn ktlint_entries_hold_by_position_and_those_of_rules_not_run_are_kept() {
     let (engine, run) = analyse(&root, false, true, &[]);
     let out = root.join("db.txt");
     let report = import(&root, &engine, &run, &["ktlint-baseline.xml"], &out);
-    assert_eq!((report.read, report.matched, report.pending, report.unmatched), (20, 11, 9, 0), "{}", report.text);
+    assert_eq!((report.read, report.matched, report.pending, report.unmatched), (23, 13, 10, 0), "{}", report.text);
     let text = std::fs::read_to_string(&out).unwrap();
-    assert_eq!(text.matches("\n#pending\tktlint\t").count(), 9);
+    assert_eq!(text.matches("\n#pending\tktlint\t").count(), 10);
     assert!(text.contains("standard:class-signature"));
     let ktlint_fresh: Vec<String> = fresh(&engine, &run, &out).into_iter().filter(|f| f.starts_with("standard:")).collect();
     assert_eq!(ktlint_fresh, Vec::<String>::new());
@@ -204,9 +204,9 @@ fn ktlint_entries_hold_by_position_and_those_of_rules_not_run_are_kept() {
     // Rewriting the baseline from the findings keeps the entries of rules that still do not run,
     // and drops them for a rule that does.
     let b: Vec<Foreign> = Baseline::carried(&out, &active(&engine));
-    assert_eq!(b.len(), 9);
+    assert_eq!(b.len(), 10);
     let b = Baseline::carried(&out, &|o, id| o == Origin::Ktlint && id == "standard:class-signature");
-    assert_eq!(b.len(), 5);
+    assert_eq!(b.len(), 6);
     let _ = std::fs::remove_dir_all(&root);
 }
 
@@ -246,11 +246,11 @@ fn the_command_reads_baselines_told_apart_by_what_is_in_them() {
     // The manifest and the layouts are XML but no baseline: skipped, and said so.
     assert!(text.contains("(detekt)") && text.contains("(lint)") && text.contains("(ktlint)"), "{text}");
     assert!(text.contains("not a detekt, lint or ktlint baseline, skipped"), "{text}");
-    assert!(text.contains("entries read 74, matched 65"), "{text}");
+    assert!(text.contains("entries read 77, matched 67"), "{text}");
     // `dittomark baseline` without `--import` writes the baseline again and keeps the entries kept.
-    assert_eq!(count(&db, "#pending\t"), 9);
+    assert_eq!(count(&db, "#pending\t"), 10);
     let code = dittomark::cli::run(args(&["--ktlint", "--quiet"]));
     assert_eq!(code, 0);
-    assert_eq!(count(&db, "#pending\t"), 9);
+    assert_eq!(count(&db, "#pending\t"), 10);
     let _ = std::fs::remove_dir_all(&root);
 }
