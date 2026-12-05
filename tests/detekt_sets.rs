@@ -32,9 +32,18 @@ fn project(name: &str, files: &[(&str, &str)]) -> PathBuf {
 fn detekt_sets_match_one_real_run_per_set() {
     let (mut ran, mut failures) = (0, Vec::new());
     for dir in cases() {
-        ran += 1;
         let mut cfg = Config::load(dir.clone(), &dir.join("dittomark.toml")).unwrap();
         cfg.lint_enabled = false;
+        // A case made with a full analysis needs the libraries (as the types fixtures do).
+        if dir.join("needs-classpath.txt").is_file() {
+            let Some(cp) = std::env::var_os("DITTOMARK_TEST_CLASSPATH") else {
+                eprintln!("detekt sets: {} skipped (DITTOMARK_TEST_CLASSPATH is not set)", dir.display());
+                continue;
+            };
+            cfg.read_classpath_file(Path::new(&cp));
+            cfg.lib_cache = None;
+        }
+        ran += 1;
         let expected = oracle::read_detekt(&dir.join("expected.xml"), &dir).unwrap();
         let engine = Engine::new(cfg);
         assert!(engine.config_errors.is_empty(), "{:?}", engine.config_errors);

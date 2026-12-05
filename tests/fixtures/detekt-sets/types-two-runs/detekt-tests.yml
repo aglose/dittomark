@@ -1,0 +1,7 @@
+potential-bugs:
+  ImplicitDefaultLocale:
+    active: true
+style:
+  MaxLineLength:
+    active: true
+    maxLineLength: 60

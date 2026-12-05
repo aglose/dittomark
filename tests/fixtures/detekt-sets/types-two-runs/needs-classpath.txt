@@ -1,0 +1,1 @@
+The real detekt ran this fixture in full analysis mode: it needs DITTOMARK_TEST_CLASSPATH.

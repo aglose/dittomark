@@ -1,0 +1,2 @@
+main.yml src/main
+detekt-tests.yml src/test
