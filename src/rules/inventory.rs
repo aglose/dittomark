@@ -59,7 +59,6 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Lint, "Correctness", "ApplySharedPref", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "BlockedPrivateApi", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "BrokenIterator", true, "needs resolved types or calls"),
-    (Origin::Lint, "Correctness", "CheckResult", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "CommitPrefEdits", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "CommitTransaction", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "DefaultEncoding", false, "needs resolved types or calls"),
@@ -127,8 +126,37 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Lint, "Security", "UnsafeImplicitIntentLaunch", true, "needs resolved types or calls"),
     (Origin::Lint, "Security", "UnsafeIntentLaunch", true, "needs resolved types or calls"),
     (Origin::Lint, "Security", "UnsanitizedFilenameFromContentProvider", true, "needs resolved types or calls"),
-    (Origin::Lint, "Security", "UseCheckPermission", true, "needs resolved types or calls"),
     (Origin::Lint, "Security", "VulnerableCordovaVersion", false, "needs bytecode or binary files"),
     (Origin::Lint, "Usability", "WearRecents", true, "needs resolved types or calls"),
     (Origin::Lint, "Usability:Icons", "ActivityIconColor", true, "needs resolved calls: the icon passed to OngoingActivity.Builder.setAnimatedIcon/setStaticIcon"),
 ];
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A rule that dittomark runs is not also listed as not ported: `rules --unported` would list
+    /// it and count it twice. Ported rules are removed from this table (and from a check's
+    /// `UNPORTED` list) when they land.
+    #[test]
+    fn no_entry_names_an_implemented_rule() {
+        let mut implemented: Vec<(Origin, &str)> = Vec::new();
+        for (m, imp) in crate::rules::detekt::known().into_iter().chain(crate::rules::lint::known()).chain(crate::rules::ktlint::known()) {
+            if imp {
+                implemented.push((m.origin, m.id));
+            }
+        }
+        let mut stale: Vec<String> = Vec::new();
+        for (o, _, id, _, _) in NOT_PORTED {
+            if implemented.contains(&(*o, *id)) {
+                stale.push(format!("inventory: {id}"));
+            }
+        }
+        for (id, _) in crate::rules::lint::unported() {
+            if implemented.contains(&(Origin::Lint, id)) {
+                stale.push(format!("lint UNPORTED: {id}"));
+            }
+        }
+        assert!(stale.is_empty(), "implemented, but still listed as not ported: {stale:?}");
+    }
+}
