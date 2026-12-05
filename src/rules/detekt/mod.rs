@@ -134,6 +134,7 @@ rules! {
     function_parameter_naming,
     global_coroutine_usage,
     implicit_default_locale,
+    implicit_unit_return_type,
     inject_dispatcher,
     instance_of_check_for_exception,
     invalid_package_declaration,

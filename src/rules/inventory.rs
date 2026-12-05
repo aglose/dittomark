@@ -26,7 +26,6 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Detekt, "potential-bugs", "HasPlatformType", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "potential-bugs", "IgnoredJavaDefaultMethod", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "potential-bugs", "IgnoredReturnValue", true, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "potential-bugs", "ImplicitUnitReturnType", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "potential-bugs", "MissingSuperCall", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "potential-bugs", "NullCheckOnMutableProperty", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "potential-bugs", "NullableToStringCall", false, "needs type resolution (detekt runs it only with a classpath)"),
