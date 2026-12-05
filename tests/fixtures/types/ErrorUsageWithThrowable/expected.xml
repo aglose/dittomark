@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="8" column="15" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+</file>
+<file name="Case04.kt">
+	<error line="9" column="21" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="10" column="21" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+</file>
+<file name="Case05.kt">
+	<error line="9" column="21" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="10" column="21" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+</file>
+<file name="Own01Shapes.kt">
+	<error line="9" column="11" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="10" column="11" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="11" column="11" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="15" column="11" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="16" column="11" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="18" column="11" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="19" column="21" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="20" column="11" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="21" column="11" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="22" column="11" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="24" column="11" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="25" column="11" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="26" column="11" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="27" column="11" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="29" column="18" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="30" column="11" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="31" column="11" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="35" column="11" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="36" column="11" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="37" column="11" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="42" column="11" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="43" column="11" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="58" column="15" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="70" column="17" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="71" column="31" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="72" column="21" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="73" column="36" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="81" column="22" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="103" column="17" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+</file>
+<file name="Own02Package.kt">
+	<error line="7" column="18" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+</file>
+<file name="Own03Alias.kt">
+	<error line="6" column="10" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="9" column="18" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+</file>
+<file name="Own04Reachable.kt">
+	<error line="5" column="11" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="9" column="11" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="13" column="34" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="14" column="11" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="18" column="26" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="22" column="31" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="24" column="11" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="29" column="15" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="34" column="11" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="38" column="11" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="39" column="11" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="40" column="11" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="41" column="11" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="42" column="11" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="46" column="11" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="47" column="11" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="52" column="15" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="56" column="15" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="60" column="15" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="64" column="15" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="68" column="26" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+	<error line="69" column="17" severity="error" message="Passing `Throwable` in `error` method is ambiguous. Use `error(throwable.message ?: &quot;No error message provided&quot;)` instead." source="detekt.ErrorUsageWithThrowable" />
+</file>
+</checkstyle>

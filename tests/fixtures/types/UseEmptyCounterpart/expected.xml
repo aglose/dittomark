@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="3" column="13" severity="error" message="arrayOf can be replaced with emptyArray" source="detekt.UseEmptyCounterpart" />
+	<error line="4" column="12" severity="error" message="listOf can be replaced with emptyList" source="detekt.UseEmptyCounterpart" />
+	<error line="5" column="19" severity="error" message="listOfNotNull can be replaced with emptyList" source="detekt.UseEmptyCounterpart" />
+	<error line="6" column="11" severity="error" message="mapOf can be replaced with emptyMap" source="detekt.UseEmptyCounterpart" />
+	<error line="7" column="16" severity="error" message="sequenceOf can be replaced with emptySequence" source="detekt.UseEmptyCounterpart" />
+	<error line="8" column="11" severity="error" message="setOf can be replaced with emptySet" source="detekt.UseEmptyCounterpart" />
+</file>
+<file name="Case02.kt">
+	<error line="3" column="25" severity="error" message="arrayOf can be replaced with emptyArray" source="detekt.UseEmptyCounterpart" />
+	<error line="4" column="23" severity="error" message="listOf can be replaced with emptyList" source="detekt.UseEmptyCounterpart" />
+	<error line="5" column="24" severity="error" message="listOfNotNull can be replaced with emptyList" source="detekt.UseEmptyCounterpart" />
+	<error line="6" column="26" severity="error" message="mapOf can be replaced with emptyMap" source="detekt.UseEmptyCounterpart" />
+	<error line="7" column="31" severity="error" message="sequenceOf can be replaced with emptySequence" source="detekt.UseEmptyCounterpart" />
+	<error line="8" column="21" severity="error" message="setOf can be replaced with emptySet" source="detekt.UseEmptyCounterpart" />
+</file>
+<file name="OwnAlias.kt">
+	<error line="15" column="18" severity="error" message="mapOf can be replaced with emptyMap" source="detekt.UseEmptyCounterpart" />
+</file>
+<file name="OwnCalls.kt">
+	<error line="4" column="16" severity="error" message="listOf can be replaced with emptyList" source="detekt.UseEmptyCounterpart" />
+	<error line="5" column="21" severity="error" message="arrayOf can be replaced with emptyArray" source="detekt.UseEmptyCounterpart" />
+	<error line="6" column="19" severity="error" message="mapOf can be replaced with emptyMap" source="detekt.UseEmptyCounterpart" />
+	<error line="9" column="36" severity="error" message="listOf can be replaced with emptyList" source="detekt.UseEmptyCounterpart" />
+	<error line="10" column="29" severity="error" message="arrayOf can be replaced with emptyArray" source="detekt.UseEmptyCounterpart" />
+	<error line="11" column="30" severity="error" message="listOf can be replaced with emptyList" source="detekt.UseEmptyCounterpart" />
+	<error line="39" column="13" severity="error" message="listOf can be replaced with emptyList" source="detekt.UseEmptyCounterpart" />
+	<error line="40" column="26" severity="error" message="setOf can be replaced with emptySet" source="detekt.UseEmptyCounterpart" />
+	<error line="41" column="13" severity="error" message="sequenceOf can be replaced with emptySequence" source="detekt.UseEmptyCounterpart" />
+	<error line="42" column="13" severity="error" message="listOfNotNull can be replaced with emptyList" source="detekt.UseEmptyCounterpart" />
+	<error line="43" column="30" severity="error" message="listOf can be replaced with emptyList" source="detekt.UseEmptyCounterpart" />
+</file>
+</checkstyle>

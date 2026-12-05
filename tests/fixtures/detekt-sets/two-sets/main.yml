@@ -1,0 +1,18 @@
+style:
+  MagicNumber:
+    active: true
+  MaxLineLength:
+    active: true
+    maxLineLength: 60
+  WildcardImport:
+    active: false
+  NewLineAtEndOfFile:
+    active: true
+  ForbiddenComment:
+    active: true
+    comments: ['FIXME:']
+naming:
+  FunctionNaming:
+    active: true
+  VariableNaming:
+    active: true

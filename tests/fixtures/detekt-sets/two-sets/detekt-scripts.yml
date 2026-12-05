@@ -1,0 +1,10 @@
+style:
+  MagicNumber:
+    active: true
+    ignoreNumbers: ['-1', '0', '1', '2', '100']
+  MaxLineLength:
+    active: true
+    maxLineLength: 50
+  ForbiddenComment:
+    active: true
+    comments: ['FIXME:', 'TODO:']

@@ -1,0 +1,3 @@
+standard-library:
+  UseEmptyCounterpart:
+    active: true
