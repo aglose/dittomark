@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="&quot;ok&quot; is usually capitalized as &quot;OK&quot;"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="        context.report(issue, location, &quot;Is this ok&quot;)"
+        errorLine2="                                                 ~~">
+        <location
+            file="src/main/kotlin/test/pkg/GapDetector.kt"
+            line="12"
+            column="50"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="&quot;Recieve&quot; is a common misspelling; did you mean &quot;Receive&quot;?"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="        context.report(issue, location, &quot;Recieve the message&quot;)"
+        errorLine2="                                         ~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/GapDetector.kt"
+            line="13"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="&quot;someCamelCase&quot; looks like a code reference; surround with backtics in string to display as symbol, e.g. \`someCamelCase\`"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="        context.report(issue, location, local)"
+        errorLine2="                                        ~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/GapDetector.kt"
+            line="15"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="LintImplTextFormat"
+        severity="Warning"
+        message="Single sentence error messages should not end with a period"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Lint Text Format"
+        explanation="Lint supports various markdown like formatting directives in all of its strings (issue explanations, reported error messages, etc).&#xA;&#xA;This lint check looks for strings that look like they may benefit from additional formatting. For example, if a snippet looks like code it should be surrounded with backticks.&#xA;&#xA;Note: Be careful changing **existing** strings; this may stop baseline file matching from working, so consider suppressing existing violations of this check if this is an error many users may be filtering in baselines. (This is only an issue for strings used in `report` calls; for issue registration strings like summaries and explanations there&apos;s no risk changing the text contents.)"
+        errorLine1="        context.report(issue, location, &quot;Reported by both.&quot;)"
+        errorLine2="                                         ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/GapDetector.kt"
+            line="16"
+            column="42"/>
+    </issue>
+
+</issues>
