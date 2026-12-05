@@ -1,0 +1,3 @@
+{
+  "install": "tools/lint/setup-cloud.sh"
+}
