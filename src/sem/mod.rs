@@ -10,6 +10,7 @@
 
 pub mod fx;
 pub mod infer;
+pub mod solve;
 pub mod stub;
 pub mod ty;
 
@@ -105,6 +106,9 @@ pub struct Sig {
     pub params: Vec<SParam>,
     pub ret: Ty,
     pub tparams: Vec<Box<str>>,
+    /// The upper bounds of `tparams`: (parameter, bound). Only those that name another of them
+    /// matter to inference, and only those need be here.
+    pub bounds: Vec<(Box<str>, Ty)>,
     /// `stub::flag` bits.
     pub flags: u32,
     pub decl: Option<DeclId>,
@@ -138,7 +142,7 @@ enum TypeRes {
     Param,
     Class(String),
     AliasProj(DeclId),
-    AliasLib(Ty),
+    AliasLib(Arc<cp::TypeAlias>),
     Unknown,
 }
 
@@ -259,6 +263,16 @@ pub struct Sem<'a> {
     inner_exts: Option<Vec<Box<[u8]>>>,
     /// The line whose expressions are explained on standard error (`DITTOMARK_TRACE`).
     pub(crate) trace: Option<(u32, u32)>,
+    /// What `solve::infer_env` found, by call, candidate and whether lambdas counted.
+    pub(crate) envs: FxMap<(u32, usize, bool), (Arc<Sig>, Rc<Env>)>,
+    /// What each lambda gives as its result.
+    pub(crate) lres: FxMap<u32, solve::Value>,
+    /// The names the file checks with `is` or casts (`solve::smart_cast_names`).
+    pub(crate) casts: Option<Rc<FxMap<Box<[u8]>, Vec<(u32, u32)>>>>,
+    /// The file's local classifiers (in a block) and its local and anonymous classes.
+    locals: Option<Rc<(Vec<u32>, Vec<u32>)>>,
+    /// `call_cands`' answers, by call.
+    cands: FxMap<u32, Result<Rc<Vec<infer::Cand>>, Why>>,
 }
 
 /// `DITTOMARK_TRACE=<end of a file's path>:<line>` or `…:<from>-<to>`: what the resolver finds
@@ -300,7 +314,7 @@ pub(crate) fn name_str(b: &[u8]) -> &str {
 
 impl<'a> Sem<'a> {
     pub fn new(f: &'a KtFile<'a>, w: &'a World, fs: &'a FileStub, c: &'a mut Cache) -> Sem<'a> {
-        Sem { f, w, fs, c, types: FxMap::default(), lams: FxMap::default(), busy: Vec::new(), scopes: FxMap::default(), recvs: FxMap::default(), node_decl: None, inner_exts: None, trace: trace_line(f.path) }
+        Sem { f, w, fs, c, types: FxMap::default(), lams: FxMap::default(), busy: Vec::new(), scopes: FxMap::default(), recvs: FxMap::default(), node_decl: None, inner_exts: None, trace: trace_line(f.path), envs: FxMap::default(), lres: FxMap::default(), casts: None, locals: None, cands: FxMap::default() }
     }
 
     pub fn why(&mut self, w: Why) -> Why {
@@ -411,6 +425,8 @@ impl<'a> Sem<'a> {
         let mut classes = Vec::new();
         let mut tparams: Vec<Box<str>> = Vec::new();
         let mut p = Some(n);
+        let mut from = n;
+        let mut in_args = false;
         while let Some(a) = p {
             if matches!(f.tree.k(a), K::Fun | K::Class | K::Property | K::TypeAlias | K::ObjectDeclaration) {
                 if let Some(list) = f.tree.child(a, K::TypeParameterList) {
@@ -420,12 +436,20 @@ impl<'a> Sem<'a> {
                         }
                     }
                 }
-                if matches!(f.tree.k(a), K::Class | K::ObjectDeclaration) {
+                // A class's header (its supertypes, its type parameters' bounds, its
+                // annotations) is outside its own scope.
+                // A supertype constructor's arguments are inside it.
+                let header = a != n && (matches!(f.tree.k(from), K::TypeParameterList | K::TypeConstraintList | K::ModifierList) || (f.tree.k(from) == K::SuperTypeList && !in_args));
+                if matches!(f.tree.k(a), K::Class | K::ObjectDeclaration) && !header {
                     if let Some(fq) = self.class_fq_of_node(a) {
                         classes.push(fq.into());
                     }
                 }
             }
+            if matches!(f.tree.k(a), K::ValueArgumentList | K::LambdaArgument) {
+                in_args = true;
+            }
+            from = a;
             p = f.tree.parent_of(a);
         }
         Ctx { fs: self.fs, classes, tparams }
@@ -459,11 +483,89 @@ impl<'a> Sem<'a> {
         Some(fq)
     }
 
-    /// The type a `TypeReference` node of this file names.
+    /// The type a `TypeReference` node of this file names. Unknown where a local class, or a
+    /// local or anonymous class's member or supertype, may declare a name it uses.
     pub fn type_of_ref(&mut self, type_ref: u32) -> Ty {
+        if self.local_classifier_may_mean(type_ref) {
+            return Ty::Unknown;
+        }
         let ctx = self.node_ctx(type_ref);
         let text = self.f.text_str(type_ref);
         self.resolve_text(text, &ctx)
+    }
+
+    /// Whether a name the type reference uses first may mean a classifier the symbol table does
+    /// not have: a local class declared before it in a block around, a classifier declared in
+    /// a local or anonymous class around, or inherited by one.
+    fn local_classifier_may_mean(&mut self, type_ref: u32) -> bool {
+        let f = self.f;
+        // The first names of the user types inside: `A` of `A.B<C>`, and `C`.
+        let mut firsts: Vec<&[u8]> = Vec::new();
+        for n in type_ref..f.tree.end[type_ref as usize] {
+            if f.tree.k(n) == K::UserType && f.tree.first_child(n).is_some_and(|c| f.tree.k(c) == K::NameRef) {
+                firsts.push(name_b(f.text(f.tree.first_child(n).unwrap())));
+            }
+        }
+        if firsts.is_empty() {
+            return false;
+        }
+        if self.locals.is_none() {
+            let mut decls = Vec::new();
+            let mut classes = Vec::new();
+            for n in 0..f.tree.len() as u32 {
+                if !matches!(f.tree.k(n), K::Class | K::ObjectDeclaration | K::TypeAlias) {
+                    continue;
+                }
+                if f.tree.parent_of(n).is_some_and(|p| f.tree.k(p) == K::Block) {
+                    decls.push(n);
+                }
+                if f.tree.k(n) != K::TypeAlias && self.class_fq_of_node(n).is_none() {
+                    classes.push(n);
+                }
+            }
+            self.locals = Some(Rc::new((decls, classes)));
+        }
+        let locals = self.locals.clone().unwrap();
+        let within = |a: u32| a < type_ref && type_ref < f.tree.end[a as usize];
+        // A local classifier of that name declared before, in a block around.
+        for &d in &locals.0 {
+            if d < type_ref && f.name(d).is_some_and(|nm| firsts.contains(&name_b(nm))) && f.tree.parent_of(d).is_some_and(within) {
+                return true;
+            }
+        }
+        if !locals.1.iter().any(|&c| within(c)) {
+            return false;
+        }
+        let mut from = type_ref;
+        let mut p = f.tree.parent_of(type_ref);
+        while let Some(a) = p {
+            match f.tree.k(a) {
+                K::Class | K::ObjectDeclaration if matches!(f.tree.k(from), K::ClassBody | K::PrimaryConstructor) && self.class_fq_of_node(a).is_none() => {
+                    if let Some(body) = f.tree.child(a, K::ClassBody) {
+                        if f.tree.children(body).any(|m| matches!(f.tree.k(m), K::Class | K::ObjectDeclaration | K::TypeAlias) && f.name(m).is_some_and(|nm| firsts.contains(&name_b(nm)))) {
+                            return true;
+                        }
+                    }
+                    let (supers, complete) = self.node_supers(a);
+                    if !complete {
+                        return true;
+                    }
+                    for s in supers {
+                        let Some(sfq) = ty::fq_of(&s).map(str::to_string) else { return true };
+                        for nm in &firsts {
+                            if !matches!(self.scope_nested(&sfq, name_str(nm)), Ok(None)) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+                K::ObjectLiteral => {}
+                _ => {}
+            }
+            from = a;
+            p = f.tree.parent_of(a);
+        }
+        false
     }
 
     pub fn resolve_text(&mut self, text: &str, ctx: &Ctx) -> Ty {
@@ -498,7 +600,7 @@ impl<'a> Sem<'a> {
                 match self.resolve_classifier(ctx, &names) {
                     TypeRes::Param => Ty::Param { name: segs[0].as_str().into(), null },
                     TypeRes::Class(fq) => {
-                        let args = args.iter().map(|a| TyArg { variance: Variance::Inv, ty: self.resolve_texpr(a, ctx) }).collect();
+                        let args = args.iter().map(|(v, a)| TyArg { variance: *v, ty: self.resolve_texpr(a, ctx) }).collect();
                         Ty::Class { fq: fq.into(), args, null, ext_fn: false, suspend_fn: false }
                     }
                     TypeRes::AliasProj(id) => {
@@ -516,7 +618,11 @@ impl<'a> Sem<'a> {
                         if matches!(expanded, Ty::Param { .. }) {
                             return Ty::Unknown;
                         }
-                        let env: Env = d.type_params.iter().cloned().map(Arc::from).zip(args.iter().map(|a| self.resolve_texpr(a, ctx))).collect();
+                        // A projection of an alias's argument is not carried into the expansion.
+                        if args.iter().any(|(v, _)| *v != Variance::Inv) {
+                            return Ty::Unknown;
+                        }
+                        let env: Env = d.type_params.iter().cloned().map(Arc::from).zip(args.iter().map(|(_, a)| self.resolve_texpr(a, ctx))).collect();
                         let t = subst(&expanded, &env);
                         if null == Null::Nullable {
                             ty::with_null(t, Null::Nullable)
@@ -524,7 +630,12 @@ impl<'a> Sem<'a> {
                             t
                         }
                     }
-                    TypeRes::AliasLib(t) => {
+                    TypeRes::AliasLib(a) => {
+                        if args.len() != a.type_params.len() || args.iter().any(|(v, _)| *v != Variance::Inv) {
+                            return Ty::Unknown;
+                        }
+                        let env: Env = a.type_params.iter().map(|p| Arc::from(&*p.name)).zip(args.iter().map(|(_, x)| self.resolve_texpr(x, ctx))).collect();
+                        let t = subst(&a.expansion, &env);
                         if null == Null::Nullable {
                             ty::with_null(t, Null::Nullable)
                         } else {
@@ -554,42 +665,87 @@ impl<'a> Sem<'a> {
             return TypeRes::Class(fq);
         }
         if self.w.has_cp {
-            if let Some(t) = self.w.cp.typealias(&fq) {
+            if let Some(t) = self.w.cp.typealias_decl(&fq) {
                 return TypeRes::AliasLib(t);
             }
         }
         TypeRes::Unknown
     }
 
-    /// A classifier nested in a class (or inherited by it), by simple name.
-    fn nested(&mut self, class_fq: &str, name: &str) -> Option<String> {
-        let own = |s: &mut Self, fq: &str| -> bool {
-            match s.class(fq) {
-                Some(Cls::Proj(id)) => {
-                    let fsd = &s.w.files[id.0 as usize];
-                    fsd.decls[id.1 as usize].children.iter().any(|&c| fsd.decls[c as usize].kind.is_classifier() && &*fsd.decls[c as usize].name == name)
-                }
-                Some(Cls::Lib(l)) => l.nested.iter().any(|n| &**n == name),
-                None => false,
+    /// Whether the class `fq` itself declares a classifier `name`.
+    fn declares_nested(&mut self, fq: &str, name: &str) -> bool {
+        match self.class(fq) {
+            Some(Cls::Proj(id)) => {
+                let fsd = &self.w.files[id.0 as usize];
+                fsd.decls[id.1 as usize].children.iter().any(|&c| fsd.decls[c as usize].kind.is_classifier() && &*fsd.decls[c as usize].name == name)
             }
-        };
-        if own(self, class_fq) {
-            return Some(format!("{class_fq}.{name}"));
+            Some(Cls::Lib(l)) => l.nested.iter().any(|n| &**n == name),
+            None => false,
         }
-        let lin = self.lin(class_fq);
-        for item in lin.items.iter().skip(1) {
-            if let Some(fq) = ty::fq_of(item) {
-                if own(self, fq) {
-                    return Some(format!("{fq}.{name}"));
-                }
-            }
+    }
+
+    /// `Outer.name`: a classifier the class declares. `None` also where only a supertype
+    /// declares one (whether that is reachable so is not worked out).
+    fn nested(&mut self, class_fq: &str, name: &str) -> Option<String> {
+        if self.declares_nested(class_fq, name) {
+            return Some(format!("{class_fq}.{name}"));
         }
         None
     }
 
-    /// Whether a class's inherited nested classifiers are all known.
-    fn nested_complete(&mut self, class_fq: &str) -> bool {
-        self.lin(class_fq).complete
+    /// What the simple name `name` means as a classifier inside the body of the class `fq`:
+    /// what the class declares, else what its companion object declares or one of its
+    /// superclasses declares (not its interfaces, nor its superclasses' companions). `Err` when
+    /// that cannot be told.
+    fn scope_nested(&mut self, class_fq: &str, name: &str) -> Result<Option<String>, ()> {
+        if self.declares_nested(class_fq, name) {
+            return Ok(Some(format!("{class_fq}.{name}")));
+        }
+        let mut found: Option<String> = None;
+        let companion = match self.class(class_fq) {
+            Some(Cls::Proj(id)) => {
+                let fsd = &self.w.files[id.0 as usize];
+                fsd.decls[id.1 as usize].children.iter().find(|&&c| fsd.decls[c as usize].kind == DeclKind::Companion).map(|&c| fsd.decls[c as usize].fq.to_string())
+            }
+            Some(Cls::Lib(l)) => l.companion.as_ref().map(|c| format!("{class_fq}.{c}")),
+            None => None,
+        };
+        if let Some(c) = companion {
+            if self.declares_nested(&c, name) {
+                found = Some(format!("{c}.{name}"));
+            }
+        }
+        let lin = self.lin(class_fq);
+        for item in lin.items.iter().skip(1) {
+            let Some(fq) = ty::fq_of(item) else { continue };
+            let fq = fq.to_string();
+            if !self.declares_nested(&fq, name) {
+                continue;
+            }
+            let interface = match self.class(&fq) {
+                Some(Cls::Proj(id)) => self.w.decl(id).kind == DeclKind::Interface,
+                // A Java interface's nested class: whether it is in scope is not worked out.
+                Some(Cls::Lib(l)) if l.kind == cp::ClassKind::Interface => {
+                    if l.origin == cp::Origin::Java {
+                        return Err(());
+                    }
+                    true
+                }
+                _ => false,
+            };
+            if interface {
+                continue;
+            }
+            if found.is_some() {
+                return Err(());
+            }
+            found = Some(format!("{fq}.{name}"));
+            break;
+        }
+        if found.is_none() && !lin.complete {
+            return Err(());
+        }
+        Ok(found)
     }
 
     fn resolve_classifier(&mut self, ctx: &Ctx, names: &[&str]) -> TypeRes {
@@ -608,13 +764,12 @@ impl<'a> Sem<'a> {
     }
 
     fn resolve_classifier_inner(&mut self, ctx: &Ctx, first: &str, rest: &[&str]) -> TypeRes {
-        // Classifiers nested in the classes around, or inherited by them.
+        // Classifiers nested in the classes around, their companions, or their superclasses.
         for c in &ctx.classes {
-            if let Some(fq) = self.nested(c, first) {
-                return self.finish_classifier(fq, rest);
-            }
-            if !self.nested_complete(c) {
-                return TypeRes::Unknown;
+            match self.scope_nested(c, first) {
+                Ok(Some(fq)) => return self.finish_classifier(fq, rest),
+                Ok(None) => {}
+                Err(()) => return TypeRes::Unknown,
             }
         }
         let fs = ctx.fs;
@@ -788,15 +943,34 @@ impl<'a> Sem<'a> {
                     t
                 };
                 let kind = if d.kind == DeclKind::Prop { SigKind::Prop } else { SigKind::Fun };
-                let sig = Arc::new(Sig { name: d.name.clone(), kind, owner, member, recv, params, ret, tparams: d.type_params.clone(), flags: d.flags, decl: Some(id) });
+                let bounds = self.bounds_of(id, &ctx);
+                let sig = Arc::new(Sig { name: d.name.clone(), kind, owner, member, recv, params, ret, tparams: d.type_params.clone(), bounds, flags: d.flags, decl: Some(id) });
                 if again {
                     return sig;
                 }
                 return self.w.sig_cell(id).get_or_init(|| sig).clone();
             }
         };
-        let sig = Arc::new(Sig { name: d.name.clone(), kind, owner, member, recv, params, ret, tparams, flags: d.flags, decl: Some(id) });
+        let parent_fq = if d.parent == NONE { None } else { Some(fsd.decls[d.parent as usize].fq.clone()) };
+        let bounds = match parent_fq.and_then(|fq| self.w.classifier(&fq)) {
+            Some(cid) => {
+                let cctx = self.decl_ctx(cid, false);
+                self.bounds_of(cid, &cctx)
+            }
+            _ => Vec::new(),
+        };
+        let sig = Arc::new(Sig { name: d.name.clone(), kind, owner, member, recv, params, ret, tparams, bounds, flags: d.flags, decl: Some(id) });
         self.w.sig_cell(id).get_or_init(|| sig).clone()
+    }
+
+    /// A project declaration's type parameters' bounds, resolved.
+    fn bounds_of(&mut self, id: DeclId, ctx: &Ctx) -> Vec<(Box<str>, Ty)> {
+        let d = self.w.decl(id);
+        if d.type_param_bounds.is_empty() {
+            return Vec::new();
+        }
+        let raw = d.type_param_bounds.clone();
+        raw.into_iter().map(|(n, b)| (n, self.resolve_text(&b, ctx))).collect()
     }
 
     fn hint_ty(&mut self, id: DeclId, ctx: &Ctx) -> Ty {
@@ -903,6 +1077,7 @@ impl<'a> Sem<'a> {
             params: c.params.iter().map(|p| SParam { name: p.name.clone(), ty: p.ty.clone(), has_default: p.has_default, vararg: p.vararg }).collect(),
             ret: c.ret.clone(),
             tparams: c.type_params.iter().map(|t| t.name.clone()).collect(),
+            bounds: c.type_params.iter().flat_map(|t| t.bounds.iter().map(move |b| (t.name.clone(), b.clone()))).collect(),
             flags,
             decl: None,
         }
@@ -1019,6 +1194,7 @@ impl<'a> Sem<'a> {
                         if s.kind == SigKind::Ctor {
                             s.name = "<init>".into();
                             s.tparams = l.type_params.iter().map(|t| t.name.clone()).collect();
+                            s.bounds = l.type_params.iter().flat_map(|t| t.bounds.iter().map(move |b| (t.name.clone(), b.clone()))).collect();
                             s.ret = Ty::Class {
                                 fq: l.fq.clone().into(),
                                 args: l.type_params.iter().map(|t| TyArg { variance: Variance::Inv, ty: Ty::Param { name: t.name.clone().into(), null: Null::NotNull } }).collect(),

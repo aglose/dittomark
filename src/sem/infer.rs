@@ -47,6 +47,8 @@ pub enum Val {
 pub struct Cand {
     pub sig: Arc<Sig>,
     pub env: Env,
+    /// The receiver an extension was found applicable to (explicit or implicit).
+    pub recv: Option<Ty>,
 }
 
 enum Tri<X> {
@@ -186,6 +188,39 @@ impl<'a> Sem<'a> {
         }
     }
 
+    /// `ext_applies` for an implicit receiver. A local or anonymous class's `this` has no type
+    /// here, but its supertypes do: an extension applies when it applies to one of them.
+    fn recv_ext_applies(&mut self, sig: &Sig, r: &Recv) -> Tri<Env> {
+        let (Ty::Unknown, Some(node)) = (&r.ty, r.node) else { return self.ext_applies(sig, &r.ty) };
+        match &sig.recv {
+            Some(Ty::Param { name, .. }) if sig.tparams.iter().any(|t| **t == **name) => return Tri::Yes(Env::new()),
+            Some(Ty::Class { fq, null, .. }) if &**fq == "kotlin.Any" || (*null == Null::Nullable && &**fq == "kotlin.Any") => return Tri::Yes(Env::new()),
+            Some(Ty::Class { .. }) => {}
+            _ => return Tri::Maybe,
+        }
+        let (supers, complete) = self.node_supers(node);
+        let mut any_maybe = !complete;
+        let mut yes: Option<Env> = None;
+        for s in &supers {
+            match self.ext_applies(sig, s) {
+                // Supertypes that bind the extension's parameters differently: not worked out.
+                Tri::Yes(env) => match &yes {
+                    None => yes = Some(env),
+                    Some(e) if *e == env => {}
+                    Some(_) => return Tri::Maybe,
+                },
+                Tri::Maybe => any_maybe = true,
+                Tri::No => {}
+            }
+        }
+        match yes {
+            Some(env) if env.is_empty() || !any_maybe => Tri::Yes(env),
+            Some(_) => Tri::Maybe,
+            None if any_maybe => Tri::Maybe,
+            None => Tri::No,
+        }
+    }
+
     /// Bind the type parameters `tparams` that `pat` mentions to what `actual` has in their place.
     fn unify(&mut self, pat: &Ty, actual: &Ty, tparams: &[Box<str>], env: &mut Env) {
         match pat {
@@ -266,7 +301,7 @@ impl<'a> Sem<'a> {
                     }
                     let mut found = Vec::new();
                     for e in exts.iter().filter(|e| e.kind == SigKind::Prop) {
-                        match self.ext_applies(e, &r.ty) {
+                        match self.recv_ext_applies(e, &r) {
                             Tri::Yes(_) => found.push(e.clone()),
                             Tri::Maybe => return Val::Unknown(self.why(Why::Receiver)),
                             Tri::No => {}
@@ -379,9 +414,17 @@ impl<'a> Sem<'a> {
             },
             K::NameRef => {
                 let v = self.resolve_value(e, f.text(e));
+                if !matches!(v, Val::Classifier(_) | Val::EnumEntry(_) | Val::Package(_) | Val::Unknown(_)) && self.may_be_smart_cast(e, f.text(e)) {
+                    return Ty::Unknown;
+                }
                 self.val_type(&v)
             }
-            K::This => self.this_type(e),
+            K::This => {
+                if f.tree.child(e, K::LabelQualifier).is_none() && self.may_be_smart_cast(e, b"this") {
+                    return Ty::Unknown;
+                }
+                self.this_type(e)
+            }
             K::DotQualified | K::SafeQualified => {
                 let mut kids = f.tree.children(e);
                 let (Some(recv), Some(sel)) = (kids.next(), kids.next()) else { return Ty::Unknown };
@@ -402,8 +445,17 @@ impl<'a> Sem<'a> {
             K::Binary => self.binary_type(e),
             K::Prefix => match f.op_kind(e) {
                 T::Excl => cls("kotlin.Boolean"),
+                // `-1L`, `-1.5`: the literal's type.
+                T::Minus | T::Plus => match f.tree.last_child(e) {
+                    Some(c) if matches!(f.tree.k(c), K::IntConst | K::FloatConst) => self.type_of(c),
+                    _ => Ty::Unknown,
+                },
                 _ => Ty::Unknown,
             },
+            K::ArrayAccess => self.index_type(e),
+            K::If => self.if_type(e),
+            K::When => self.when_type(e),
+            K::Try => self.try_type(e),
             K::Postfix => {
                 if f.op_kind(e) == T::ExclExcl {
                     match f.tree.first_child(e) {
@@ -436,21 +488,7 @@ impl<'a> Sem<'a> {
             T::Elvis => {
                 let mut kids = f.tree.children(e).filter(|&c| f.tree.k(c) != K::OperationRef);
                 let (Some(l), Some(r)) = (kids.next(), kids.next()) else { return Ty::Unknown };
-                let lt = ty::with_null(self.type_of(l), Null::NotNull);
-                if matches!(lt, Ty::Unknown) {
-                    return Ty::Unknown;
-                }
-                // `a ?: return`, `a ?: throw …`, `a ?: error(…)`-like right sides do not change it;
-                // otherwise both sides must be the same type.
-                if matches!(f.tree.k(r), K::Return | K::Throw | K::Break | K::Continue) {
-                    return lt;
-                }
-                let rt = self.type_of(r);
-                if rt == lt {
-                    lt
-                } else {
-                    Ty::Unknown
-                }
+                self.elvis_type(l, r)
             }
             _ => Ty::Unknown,
         }
@@ -459,12 +497,29 @@ impl<'a> Sem<'a> {
     pub fn val_type(&mut self, v: &Val) -> Ty {
         match v {
             Val::Local(l) => self.local_type(*l),
-            Val::Member(m) => ty::erase_params(&subst(&m.sig.ret, &m.env)),
+            Val::Member(m) => {
+                if matches!(m.sig.ret, Ty::Unknown) {
+                    // A property of this file without a declared type: its initializer's.
+                    if let Some(n) = self.node_of_sig(&m.sig) {
+                        let t = self.own_body_type(n);
+                        return ty::erase_params(&subst(&t, &m.env));
+                    }
+                }
+                ty::erase_params(&subst(&m.sig.ret, &m.env))
+            }
             Val::NodeMember(n) => match self.f.tree.k(*n) {
                 K::Property | K::ValueParameter => self.local_type(Local::Var(*n)),
                 _ => Ty::Unknown,
             },
             Val::Top(sigs) => {
+                if let [one] = sigs.as_slice() {
+                    if matches!(one.ret, Ty::Unknown) {
+                        if let Some(n) = self.node_of_sig(one) {
+                            let t = self.own_body_type(n);
+                            return ty::erase_params(&t);
+                        }
+                    }
+                }
                 let first = ty::erase_params(&sigs[0].ret);
                 if sigs.iter().all(|s| ty::erase_params(&s.ret) == first) {
                     first
@@ -635,15 +690,22 @@ impl<'a> Sem<'a> {
         let f = self.f;
         let label = name_str(f.text(q).strip_prefix(b"@").unwrap_or(f.text(q)));
         let mut p = f.tree.parent_of(at);
+        // The outermost lambda seen so far on the way up.
+        let mut lambda: Option<u32> = None;
         while let Some(a) = p {
             p = f.tree.parent_of(a);
             match f.tree.k(a) {
                 K::Class | K::ObjectDeclaration | K::EnumEntry if f.name(a).map(name_str) == Some(label) => return self.class_recv(a).ty,
                 K::Fun if f.name(a).map(name_str) == Some(label) => return Ty::Unknown,
+                K::Lambda => lambda = Some(a),
                 K::Labeled => {
                     let t = f.text(a);
                     if t.len() > label.len() && t.starts_with(label.as_bytes()) && t[label.len()] == b'@' {
-                        return Ty::Unknown;
+                        // `label@{ … this@label … }`: that lambda's receiver.
+                        return match f.tree.last_child(a).filter(|&l| f.tree.k(l) == K::Lambda && Some(l) == lambda) {
+                            Some(l) => self.lambda_recv_of(l),
+                            None => Ty::Unknown,
+                        };
                     }
                 }
                 K::Call => {
@@ -652,7 +714,10 @@ impl<'a> Sem<'a> {
                         let t = f.text(callee);
                         let last = t.rsplit(|&b| b == b'.').next().unwrap_or(t);
                         if name_str(last) == label {
-                            return Ty::Unknown;
+                            return match lambda {
+                                Some(l) if f.tree.k(callee) == K::NameRef && f.tree.parent_of(l).is_some_and(|lp| f.tree.k(lp) == K::LambdaArgument || f.tree.k(lp) == K::ValueArgument) => self.lambda_recv_of(l),
+                                _ => Ty::Unknown,
+                            };
                         }
                     }
                 }
@@ -660,6 +725,15 @@ impl<'a> Sem<'a> {
             }
         }
         Ty::Unknown
+    }
+
+    /// The receiver a lambda is given, if it is known to have one.
+    fn lambda_recv_of(&mut self, lambda: u32) -> Ty {
+        let sig = self.lambda_sig(lambda);
+        match (&sig.recv, sig.known) {
+            (Some(r), true) => r.clone(),
+            _ => Ty::Unknown,
+        }
     }
 
     /// What an expression before a `.` is: a value, or the name of a class or a package.
@@ -751,10 +825,10 @@ impl<'a> Sem<'a> {
             return Ty::Unknown;
         }
         let (mems, complete) = self.members(&t, n);
-        let props: Vec<&Mem> = mems.iter().filter(|m| m.sig.kind == SigKind::Prop && m.sig.recv.is_none() && m.sig.flags & flag::STATIC == 0).collect();
+        let props: Vec<Mem> = mems.iter().filter(|m| m.sig.kind == SigKind::Prop && m.sig.recv.is_none() && m.sig.flags & flag::STATIC == 0).cloned().collect();
         if let Some(first) = props.first() {
             // The most derived declaration comes first; overrides may only narrow the type.
-            return ty::erase_params(&subst(&first.sig.ret, &first.env));
+            return self.val_type(&Val::Member(first.clone()));
         }
         if !complete {
             self.why(Why::Supertype);
@@ -882,7 +956,7 @@ impl<'a> Sem<'a> {
         true
     }
 
-    fn param_at<'s>(sig: &'s Sig, pos: &ArgPos) -> Option<&'s SParam> {
+    pub(crate) fn param_at<'s>(sig: &'s Sig, pos: &ArgPos) -> Option<&'s SParam> {
         match pos {
             ArgPos::Trailing => sig.params.last(),
             ArgPos::Named(n) => sig.params.iter().find(|p| p.name == *n),
@@ -911,7 +985,7 @@ impl<'a> Sem<'a> {
                 }
                 if ctors.is_empty() {
                     let me = self.self_type(fq);
-                    out.push(Cand { sig: Arc::new(Sig { name: "<init>".into(), kind: SigKind::Ctor, owner: fq.into(), member: true, recv: None, params: Vec::new(), ret: me, tparams: d.type_params.clone(), flags: 0, decl: None }), env: Env::new() });
+                    out.push(Cand { sig: Arc::new(Sig { name: "<init>".into(), kind: SigKind::Ctor, owner: fq.into(), member: true, recv: None, params: Vec::new(), ret: me, tparams: d.type_params.clone(), bounds: Vec::new(), flags: 0, decl: None }), env: Env::new(), recv: None });
                 }
             }
             Cls::Lib(l) => {
@@ -920,7 +994,7 @@ impl<'a> Sem<'a> {
                 }
             }
         }
-        out.extend(ctors.iter().map(|s| Cand { sig: s.clone(), env: Env::new() }));
+        out.extend(ctors.iter().map(|s| Cand { sig: s.clone(), env: Env::new(), recv: None }));
         Ok(())
     }
 
@@ -940,10 +1014,12 @@ impl<'a> Sem<'a> {
                 params: params.into_iter().enumerate().map(|(i, p)| SParam { name: format!("p{i}").into(), ty: p.clone(), has_default: false, vararg: false }).collect(),
                 ret: ret.clone(),
                 tparams: Vec::new(),
+                bounds: Vec::new(),
                 flags: 0,
                 decl: None,
             }),
             env: Env::new(),
+            recv: None,
         })
     }
 
@@ -969,7 +1045,7 @@ impl<'a> Sem<'a> {
                 return Err(self.why(Why::Unsupported));
             }
             if self.fits(&m.sig, shape) {
-                out.push(Cand { sig: m.sig, env: m.env });
+                out.push(Cand { sig: m.sig, env: m.env, recv: None });
             }
         }
         let (exts, known) = self.exts(b"invoke");
@@ -980,7 +1056,7 @@ impl<'a> Sem<'a> {
             match self.ext_applies(e, t) {
                 Tri::Yes(env) => {
                     if self.fits(e, shape) {
-                        out.push(Cand { sig: e.clone(), env });
+                        out.push(Cand { sig: e.clone(), env, recv: Some(t.clone()) });
                     }
                 }
                 Tri::Maybe => return Err(self.why(Why::Receiver)),
@@ -1032,13 +1108,13 @@ impl<'a> Sem<'a> {
         let ret = match ret {
             Some(t) => self.type_of_ref(t),
             None if psi::body_block(f, n).is_some() => cls("kotlin.Unit"),
-            None => Ty::Unknown,
+            None => self.own_body_type(n),
         };
         let tparams = match f.tree.child(n, K::TypeParameterList) {
             Some(l) => f.tree.children(l).filter_map(|c| f.name(c)).map(|b| name_str(b).into()).collect(),
             None => Vec::new(),
         };
-        Some(Cand { sig: Arc::new(Sig { name: f.name(n).map(name_str).unwrap_or("").into(), kind: SigKind::Fun, owner: "".into(), member: false, recv: None, params, ret, tparams, flags: 0, decl: None }), env: Env::new() })
+        Some(Cand { sig: Arc::new(Sig { name: f.name(n).map(name_str).unwrap_or("").into(), kind: SigKind::Fun, owner: "".into(), member: false, recv: None, params, ret, tparams, bounds: Vec::new(), flags: 0, decl: None }), env: Env::new(), recv: None })
     }
 
     /// The explicit receiver of a call: `r` in `r.f()` or `r?.f()`.
@@ -1059,7 +1135,15 @@ impl<'a> Sem<'a> {
     /// Every function a call can mean (by name, receiver and argument count).
     pub fn call_cands(&mut self, call: u32) -> Result<Vec<Cand>, Why> {
         self.c.stats.calls += 1;
+        if let Some(r) = self.cands.get(&call) {
+            let r = r.clone();
+            if r.is_ok() {
+                self.c.stats.calls_known += 1;
+            }
+            return r.map(|v| (*v).clone());
+        }
         let r = self.call_cands_inner(call);
+        self.cands.insert(call, r.clone().map(Rc::new));
         if r.is_ok() {
             self.c.stats.calls_known += 1;
         }
@@ -1088,7 +1172,7 @@ impl<'a> Sem<'a> {
                     Qual::Package(p) => {
                         let mut sigs: Vec<Arc<Sig>> = Vec::new();
                         self.package_callables(self.fs, &p, n, &mut sigs);
-                        out.extend(sigs.into_iter().filter(|s| s.kind == SigKind::Fun && s.recv.is_none()).map(|s| Cand { sig: s, env: Env::new() }));
+                        out.extend(sigs.into_iter().filter(|s| s.kind == SigKind::Fun && s.recv.is_none()).map(|s| Cand { sig: s, env: Env::new(), recv: None }));
                         let fq = format!("{p}.{n}");
                         if self.class(&fq).is_some() {
                             self.ctor_cands(&fq, &mut out)?;
@@ -1104,7 +1188,7 @@ impl<'a> Sem<'a> {
                         if let Some(Cls::Lib(l)) = self.class(&c) {
                             if l.origin == cp::Origin::Java {
                                 let own = self.own_members(&Cls::Lib(l), n);
-                                out.extend(own.iter().filter(|s| s.kind == SigKind::Fun && s.flags & flag::STATIC != 0).map(|s| Cand { sig: s.clone(), env: Env::new() }));
+                                out.extend(own.iter().filter(|s| s.kind == SigKind::Fun && s.flags & flag::STATIC != 0).map(|s| Cand { sig: s.clone(), env: Env::new(), recv: None }));
                             }
                         }
                         match self.object_type(&c) {
@@ -1126,7 +1210,7 @@ impl<'a> Sem<'a> {
                         // A property called through `invoke`.
                         return self.property_invoke(&mems, n, &shape);
                     }
-                    out.extend(mems.into_iter().filter(|m| m.sig.flags & flag::STATIC == 0 && m.sig.recv.is_none()).map(|m| Cand { sig: m.sig, env: m.env }));
+                    out.extend(mems.into_iter().filter(|m| m.sig.flags & flag::STATIC == 0 && m.sig.recv.is_none()).map(|m| Cand { sig: m.sig, env: m.env, recv: Some(t.clone()) }));
                     let (exts, known) = self.exts_but(name, true);
                     if !known {
                         return Err(self.why(Why::Import));
@@ -1141,7 +1225,7 @@ impl<'a> Sem<'a> {
                         match self.ext_applies(&e, &t) {
                             Tri::Yes(mut env) => {
                                 env.extend(base);
-                                out.push(Cand { sig: e, env });
+                                out.push(Cand { sig: e, env, recv: Some(t.clone()) });
                             }
                             Tri::Maybe => return Err(self.why(Why::Receiver)),
                             Tri::No => {}
@@ -1175,7 +1259,7 @@ impl<'a> Sem<'a> {
         if fitting.is_empty() {
             return Err(self.why(Why::Overload));
         }
-        Ok(fitting)
+        Ok(self.narrow(call, fitting))
     }
 
     fn unqualified_cands(&mut self, call: u32, name: &[u8], shape: &ArgShape, out: &mut Vec<Cand>) -> Result<(), Why> {
@@ -1231,7 +1315,7 @@ impl<'a> Sem<'a> {
                         out.extend(self.property_invoke(&mems, n, shape)?);
                         return Ok(());
                     }
-                    let funs: Vec<Cand> = mems.into_iter().filter(|m| m.sig.kind == SigKind::Fun).map(|m| Cand { sig: m.sig, env: m.env }).collect();
+                    let funs: Vec<Cand> = mems.into_iter().filter(|m| m.sig.kind == SigKind::Fun).map(|m| Cand { sig: m.sig, env: m.env, recv: Some(r.ty.clone()) }).collect();
                     let mut here: Vec<Cand> = Vec::new();
                     for c in funs {
                         if self.fits(&c.sig, shape) {
@@ -1252,10 +1336,10 @@ impl<'a> Sem<'a> {
                         return Err(self.why(Why::Import));
                     }
                     for e in exts.iter().filter(|e| e.kind == SigKind::Fun) {
-                        match self.ext_applies(e, &r.ty) {
+                        match self.recv_ext_applies(e, &r) {
                             Tri::Yes(env) => {
                                 if self.fits(e, shape) {
-                                    here.push(Cand { sig: e.clone(), env });
+                                    here.push(Cand { sig: e.clone(), env, recv: Some(r.ty.clone()) });
                                 }
                             }
                             Tri::Maybe => return Err(self.why(Why::Receiver)),
@@ -1279,7 +1363,7 @@ impl<'a> Sem<'a> {
                         if sc.levels[lvl].iter().any(|s| s.kind == SigKind::Prop && s.recv.is_none()) {
                             return Err(self.why(Why::Unsupported));
                         }
-                        let mut here: Vec<Cand> = sc.levels[lvl].iter().filter(|s| s.kind == SigKind::Fun && s.recv.is_none()).map(|s| Cand { sig: s.clone(), env: Env::new() }).collect();
+                        let mut here: Vec<Cand> = sc.levels[lvl].iter().filter(|s| s.kind == SigKind::Fun && s.recv.is_none()).map(|s| Cand { sig: s.clone(), env: Env::new(), recv: None }).collect();
                         if let Some(c) = &sc.classes[lvl] {
                             self.class_call_cands(c, &mut here)?;
                         }
@@ -1341,8 +1425,9 @@ impl<'a> Sem<'a> {
                         None => Vec::new(),
                     };
                     out.push(Cand {
-                        sig: Arc::new(Sig { name: "<init>".into(), kind: SigKind::Ctor, owner: fq.into(), member: true, recv: None, params: vec![SParam { name: "function".into(), ty: fnty, has_default: false, vararg: false }], ret: me, tparams, flags: 0, decl: None }),
+                        sig: Arc::new(Sig { name: "<init>".into(), kind: SigKind::Ctor, owner: fq.into(), member: true, recv: None, params: vec![SParam { name: "function".into(), ty: fnty, has_default: false, vararg: false }], ret: me, tparams, bounds: Vec::new(), flags: 0, decl: None }),
                         env: Env::new(),
+                        recv: None,
                     });
                     Ok(())
                 }
@@ -1352,41 +1437,22 @@ impl<'a> Sem<'a> {
         self.ctor_cands(fq, out)
     }
 
-    /// The type of a call: what every candidate returns, if they agree.
+    /// The type of a call: what every candidate returns, if they agree. The function's own
+    /// type parameters are bound as `solve::infer_env` binds them; the rest is unknown.
     pub fn call_type(&mut self, call: u32) -> Ty {
         let Ok(cands) = self.call_cands(call) else { return Ty::Unknown };
-        let f = self.f;
-        let args: Vec<u32> = psi::value_args(f, call).collect();
         let mut out: Option<Ty> = None;
         for c in &cands {
-            let mut env = c.env.clone();
-            // Bind what the arguments say about the function's own type parameters, where the
-            // result depends on them.
-            if c.sig.tparams.iter().any(|t| !env.iter().any(|(n, _)| **n == **t)) && mentions_param(&c.sig.ret) {
-                let mut i = 0;
-                for &a in &args {
-                    let pos = match f.tree.child(a, K::ValueArgumentName) {
-                        Some(n) => ArgPos::Named(name_str(f.text(n)).into()),
-                        None => {
-                            i += 1;
-                            ArgPos::Index(i - 1)
-                        }
-                    };
-                    let Some(p) = Self::param_at(&c.sig, &pos) else { continue };
-                    if !mentions_param(&p.ty) {
-                        continue;
-                    }
-                    let Some(e) = psi::arg_expression(f, a) else { continue };
-                    if f.tree.k(psi::deparenthesize(f, e)) == K::Lambda || f.own_token(a, T::Mul).is_some() {
-                        continue;
-                    }
-                    let at = self.type_of(e);
-                    let pt = p.ty.clone();
-                    let tps = c.sig.tparams.clone();
-                    self.unify(&pt, &at, &tps, &mut env);
-                }
-            }
-            let t = ty::erase_params(&subst(&c.sig.ret, &env));
+            let ret = match &c.sig.ret {
+                // A function of this file without a declared type: its expression body's.
+                Ty::Unknown => match self.node_of_sig(&c.sig) {
+                    Some(n) if c.sig.kind == SigKind::Fun => self.own_body_type(n),
+                    _ => Ty::Unknown,
+                },
+                r => r.clone(),
+            };
+            let env = if c.sig.tparams.is_empty() || !super::solve::mentions_param(&ret) { c.env.clone() } else { self.infer_env(call, c, true) };
+            let t = ty::erase_params(&subst(&ret, &env));
             match &out {
                 None => out = Some(t),
                 Some(o) if *o == t => {}
@@ -1599,7 +1665,8 @@ impl<'a> Sem<'a> {
                 let mut v = Vec::new();
                 for c in &cands {
                     let Some(p) = Self::param_at(&c.sig, &pos) else { continue };
-                    let t = subst(&p.ty, &c.env);
+                    let env = if c.sig.tparams.is_empty() { c.env.clone() } else { self.infer_env(call, c, false) };
+                    let t = subst(&p.ty, &env);
                     v.push(self.shape_of(&t));
                 }
                 v
@@ -1661,10 +1728,3 @@ impl<'a> Sem<'a> {
     }
 }
 
-fn mentions_param(t: &Ty) -> bool {
-    match t {
-        Ty::Param { .. } => true,
-        Ty::Unknown => false,
-        Ty::Class { args, .. } => args.iter().any(|a| mentions_param(&a.ty)),
-    }
-}
