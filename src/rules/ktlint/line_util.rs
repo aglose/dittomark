@@ -1,4 +1,3 @@
-#![allow(dead_code)]
 //! ktlint's line measures (`ASTNodeExtension.kt`): `leavesOnLine20`, `dropTrailingEolComment`,
 //! `lineLength`, over dittomark's leaves, as byte ranges of the file.
 //!
@@ -44,12 +43,6 @@ pub fn leaf_at(f: &KtFile, off: u32) -> Option<Leaf> {
     let to = if (t as usize) < toks.len() { f.tok(t).start } else { f.src.len() as u32 };
     let to = if c < cs.len() { to.min(cs[c].start) } else { to };
     (to > off).then_some(Leaf::Ws(off, to))
-}
-
-/// The leaf that ends at byte `off`, if any.
-pub fn leaf_ending_at(f: &KtFile, off: u32) -> Option<Leaf> {
-    let l = leaf_at(f, off)?;
-    prev_leaf(f, l)
 }
 
 /// The first leaf of the line of a node or leaf that starts at byte `start` (where the leaf that

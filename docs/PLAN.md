@@ -118,8 +118,9 @@ identical to ktlint's on every file of HomeSafe and Element X but for `$$"`, whi
 lexes as two tokens. Lint mode does report against the unmodified file (one pass,
 `NoneAutocorrectHandler`), and identical findings are reported once. ktlint reports nothing but a
 parse error for a file the compiler rejects, so no ktlint rule runs on a file with a syntax error
-or one of the newer constructs dittomark accepts (`ktlint::compiler_rejects`). Not done:
-`ktlint-disable` comments, formatter tags, `no-unused-imports`, and the other groups. Cost of the
+or one of the newer constructs dittomark accepts (`ktlint::compiler_rejects`). Not done then:
+`ktlint-disable` comments, formatter tags, `no-unused-imports`, and the other groups (all done
+since, `indent` aside: see the third group below). Cost of the
 48 rules on all cores: HomeSafe 121 to 142 ms, Element X 386 to 421 ms. The comment and spacing
 group (comment-spacing, no-consecutive-comments, no-single-line-block-comment,
 block-comment-initial-star-alignment, comment-wrapping, discouraged-comment-location (a no-op in
@@ -140,6 +141,27 @@ comments between its elements, the code sibling before it) come from `ktlint/tre
 there is nothing to match there; dittomark skips the trailing-comma rules. Exact (no miss, no
 extra) on every fixture and on both real projects, also on copies of them with the code style
 set to `ktlint_official` (and one to `android_studio`) and on one's generated sources.
+
+**Status (third group: wrapping and signatures; suppression).** Ported, check only, every
+standard rule of 1.8.0 but `indent`: `function-expression-body`, `function-literal`,
+`multiline-expression-wrapping`, `chain-method-continuation`, `class-signature`,
+`argument-list-wrapping`, `wrapping`, `statement-wrapping`, `parameter-list-wrapping`,
+`string-template-indent`, `if-else-wrapping`, `chain-wrapping`, `binary-expression-wrapping`,
+`condition-wrapping` (a no-op in 1.8.0), `enum-wrapping`, `context-receiver-wrapping`,
+`context-receiver-list-wrapping`, `parameter-wrapping`, `property-wrapping`,
+`expression-operand-wrapping` (experimental) and `function-signature`. Lint mode reports against
+the unmodified file for all of them: a rule's dry runs (`class-signature`, `function-signature`)
+compute lengths as if fixed but change nothing, and no finding depends on another rule's fix. Their
+line measures are ktlint's own (`ktlint/line_util.rs`: `leavesOnLine20`, `dropTrailingEolComment`,
+`lineLength`, quirks included), and the indents some compare against are ktlint's `indent20`.
+Suppression as 1.8.0 does it: `@Suppress`/`@SuppressWarnings` as before, and, with
+`ij_formatter_tags_enabled`, the ranges between formatter tag comments; `ktlint-disable` comments
+suppress nothing any more. The engine's own rule `internal:ktlint-suppression` reports
+`ktlint-disable`/`ktlint-enable` directives and `ktlint:` ids in annotations that name no rule or
+lack the rule set; ids of other rule sets (`ktlint:compose:…`) are taken as loaded, since ktlint's
+answer depends on which rule sets the run loads. Not matched: with `indent_size = unset`,
+`string-template-indent` crashes ktlint on a raw string with `.trimIndent()` and ktlint then
+reports only that error for the file.
 
 ### Track M: the project model (#14 classpath, #16, parts of #21)
 
