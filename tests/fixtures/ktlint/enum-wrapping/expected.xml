@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="5" column="16" severity="error" message="Enum entry should start on a separate line" source="standard:enum-wrapping" />
+        <error line="5" column="16" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />
+        <error line="6" column="6" severity="error" message="Missing trailing comma before &quot;}&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="6" column="7" severity="error" message="Expected newline before &apos;}&apos;" source="standard:enum-wrapping" />
+        <error line="6" column="7" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="9" column="8" severity="error" message="Enum entry should start on a separate line" source="standard:enum-wrapping" />
+        <error line="22" column="6" severity="error" message="Missing trailing comma before &quot;;&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="23" column="1" severity="error" message="Expected blank line between enum entries and other declaration(s)" source="standard:enum-wrapping" />
+        <error line="23" column="5" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="26" column="16" severity="error" message="Enum entry should start on a separate line" source="standard:enum-wrapping" />
+        <error line="26" column="24" severity="error" message="Enum entry should start on a separate line" source="standard:enum-wrapping" />
+        <error line="26" column="26" severity="error" message="Expected newline before &apos;}&apos;" source="standard:enum-wrapping" />
+        <error line="28" column="14" severity="error" message="Expected a (single) newline before comment" source="standard:enum-wrapping" />
+        <error line="28" column="16" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="28" column="24" severity="error" message="Enum entry should start on a separate line" source="standard:enum-wrapping" />
+        <error line="28" column="27" severity="error" message="Enum entry should start on a separate line" source="standard:enum-wrapping" />
+        <error line="28" column="29" severity="error" message="Expected newline before &apos;}&apos;" source="standard:enum-wrapping" />
+        <error line="36" column="16" severity="error" message="Enum entry should start on a separate line" source="standard:enum-wrapping" />
+        <error line="36" column="16" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />
+        <error line="36" column="19" severity="error" message="Enum entry should start on a separate line" source="standard:enum-wrapping" />
+        <error line="39" column="17" severity="error" message="Expected newline before &apos;}&apos;" source="standard:enum-wrapping" />
+        <error line="39" column="17" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="44" column="10" severity="error" message="Missing trailing comma before &quot;}&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="45" column="1" severity="error" message="Unexpected indentation (8) (should be 4)" source="standard:indent" />
+        <error line="45" column="9" severity="error" message="Expected newline before &apos;}&apos;" source="standard:enum-wrapping" />
+        <error line="48" column="16" severity="error" message="Enum entry should start on a separate line" source="standard:enum-wrapping" />
+        <error line="48" column="19" severity="error" message="Enum entry should start on a separate line" source="standard:enum-wrapping" />
+        <error line="48" column="22" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="48" column="37" severity="error" message="Expected newline before &apos;}&apos;" source="standard:enum-wrapping" />
+        <error line="55" column="14" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="55" column="24" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="56" column="11" severity="error" message="Enum entry should start on a separate line" source="standard:enum-wrapping" />
+    </file>
+</checkstyle>

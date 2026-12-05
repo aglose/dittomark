@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="5" column="16" severity="error" message="Enum entry should start on a separate line" source="standard:enum-wrapping" />
+        <error line="5" column="16" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />
+        <error line="6" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="6" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="6" column="6" severity="error" message="Missing trailing comma before &quot;}&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="6" column="7" severity="error" message="Expected newline before &apos;}&apos;" source="standard:enum-wrapping" />
+        <error line="6" column="7" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="9" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="9" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="9" column="8" severity="error" message="Enum entry should start on a separate line" source="standard:enum-wrapping" />
+        <error line="13" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="13" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="14" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="14" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="15" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="15" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="16" column="1" severity="error" message="Expected blank line between enum entries and other declaration(s)" source="standard:enum-wrapping" />
+        <error line="17" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="17" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="21" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="21" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="22" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="22" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="22" column="6" severity="error" message="Missing trailing comma before &quot;;&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="23" column="1" severity="error" message="Expected blank line between enum entries and other declaration(s)" source="standard:enum-wrapping" />
+        <error line="23" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="23" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="26" column="16" severity="error" message="Enum entry should start on a separate line" source="standard:enum-wrapping" />
+        <error line="26" column="24" severity="error" message="Enum entry should start on a separate line" source="standard:enum-wrapping" />
+        <error line="26" column="26" severity="error" message="Expected newline before &apos;}&apos;" source="standard:enum-wrapping" />
+        <error line="28" column="14" severity="error" message="Expected a (single) newline before comment" source="standard:enum-wrapping" />
+        <error line="28" column="16" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="28" column="24" severity="error" message="Enum entry should start on a separate line" source="standard:enum-wrapping" />
+        <error line="28" column="27" severity="error" message="Enum entry should start on a separate line" source="standard:enum-wrapping" />
+        <error line="28" column="29" severity="error" message="Expected newline before &apos;}&apos;" source="standard:enum-wrapping" />
+        <error line="31" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="31" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="32" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="32" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="33" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="33" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="36" column="16" severity="error" message="Enum entry should start on a separate line" source="standard:enum-wrapping" />
+        <error line="36" column="16" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />
+        <error line="36" column="19" severity="error" message="Enum entry should start on a separate line" source="standard:enum-wrapping" />
+        <error line="37" column="1" severity="error" message="Expected blank line between enum entries and other declaration(s)" source="standard:enum-wrapping" />
+        <error line="38" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="38" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="39" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="39" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="39" column="17" severity="error" message="Expected newline before &apos;}&apos;" source="standard:enum-wrapping" />
+        <error line="39" column="17" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="42" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="42" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="43" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="43" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="44" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="44" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="44" column="10" severity="error" message="Missing trailing comma before &quot;}&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="45" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="45" column="1" severity="error" message="Unexpected indentation (8) (should be 1)" source="standard:indent" />
+        <error line="45" column="9" severity="error" message="Expected newline before &apos;}&apos;" source="standard:enum-wrapping" />
+        <error line="48" column="16" severity="error" message="Enum entry should start on a separate line" source="standard:enum-wrapping" />
+        <error line="48" column="19" severity="error" message="Enum entry should start on a separate line" source="standard:enum-wrapping" />
+        <error line="48" column="22" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="48" column="37" severity="error" message="Expected newline before &apos;}&apos;" source="standard:enum-wrapping" />
+        <error line="51" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="51" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="52" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="52" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="56" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="56" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="56" column="11" severity="error" message="Enum entry should start on a separate line" source="standard:enum-wrapping" />
+        <error line="57" column="1" severity="error" message="Expected blank line between enum entries and other declaration(s)" source="standard:enum-wrapping" />
+        <error line="58" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="58" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+    </file>
+</checkstyle>
