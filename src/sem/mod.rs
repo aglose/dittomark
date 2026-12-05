@@ -273,6 +273,8 @@ pub struct Sem<'a> {
     locals: Option<Rc<(Vec<u32>, Vec<u32>)>>,
     /// `call_cands`' answers, by call.
     cands: FxMap<u32, Result<Rc<Vec<infer::Cand>>, Why>>,
+    /// The candidates of each call before `solve::narrow` chose among them, where it did.
+    pub(crate) fitting: FxMap<u32, Rc<Vec<infer::Cand>>>,
 }
 
 /// `DITTOMARK_TRACE=<end of a file's path>:<line>` or `…:<from>-<to>`: what the resolver finds
@@ -314,7 +316,7 @@ pub(crate) fn name_str(b: &[u8]) -> &str {
 
 impl<'a> Sem<'a> {
     pub fn new(f: &'a KtFile<'a>, w: &'a World, fs: &'a FileStub, c: &'a mut Cache) -> Sem<'a> {
-        Sem { f, w, fs, c, types: FxMap::default(), lams: FxMap::default(), busy: Vec::new(), scopes: FxMap::default(), recvs: FxMap::default(), node_decl: None, inner_exts: None, trace: trace_line(f.path), envs: FxMap::default(), lres: FxMap::default(), casts: None, locals: None, cands: FxMap::default() }
+        Sem { f, w, fs, c, types: FxMap::default(), lams: FxMap::default(), busy: Vec::new(), scopes: FxMap::default(), recvs: FxMap::default(), node_decl: None, inner_exts: None, trace: trace_line(f.path), envs: FxMap::default(), lres: FxMap::default(), casts: None, locals: None, cands: FxMap::default(), fitting: FxMap::default() }
     }
 
     pub fn why(&mut self, w: Why) -> Why {

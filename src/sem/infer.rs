@@ -1270,7 +1270,25 @@ impl<'a> Sem<'a> {
                 }
             }
         }
-        Ok(self.narrow(call, fitting))
+        let n = fitting.len();
+        let all = if n > 1 { Some(fitting.clone()) } else { None };
+        let out = self.narrow(call, fitting);
+        if let Some(all) = all.filter(|_| out.len() < n) {
+            self.fitting.insert(call, Rc::new(all));
+        }
+        Ok(out)
+    }
+
+    /// Every candidate of a call that fits it by argument count and names, before those the
+    /// compiler certainly does not choose were dropped by the arguments' types: what a call with
+    /// an argument the compiler cannot type stays ambiguous between. `None` when the call is not
+    /// resolved.
+    pub fn call_fitting(&mut self, call: u32) -> Option<Rc<Vec<Cand>>> {
+        let cands = self.call_cands(call).ok()?;
+        match self.fitting.get(&call) {
+            Some(all) => Some(all.clone()),
+            None => Some(Rc::new(cands)),
+        }
     }
 
     fn unqualified_cands(&mut self, call: u32, name: &[u8], shape: &ArgShape, out: &mut Vec<Cand>) -> Result<(), Why> {
