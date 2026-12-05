@@ -109,8 +109,9 @@ pub fn erase_params(t: &Ty) -> Ty {
 /// A type as written, before its names are resolved.
 #[derive(Debug, Clone, PartialEq)]
 pub enum TExpr {
-    /// `a.b.C<X>?`: the name's segments, the type arguments of the last, nullable or not.
-    User { segs: Vec<String>, args: Vec<TExpr>, null: bool },
+    /// `a.b.C<X>?`: the name's segments, the type arguments of the last with their use-site
+    /// variance (`*` is `Variance::Star` with `TExpr::Unknown`), nullable or not.
+    User { segs: Vec<String>, args: Vec<(Variance, TExpr)>, null: bool },
     Fun { recv: Option<Box<TExpr>>, params: Vec<TExpr>, ret: Box<TExpr>, null: bool, suspend: bool },
     /// `*`, `dynamic`, or something this parser does not read.
     Unknown,
@@ -336,10 +337,16 @@ impl P<'_> {
                         break;
                     }
                     if self.eat(b"*") {
-                        args.push(TExpr::Unknown);
+                        args.push((Variance::Star, TExpr::Unknown));
                     } else {
-                        let _ = self.keyword(b"in") || self.keyword(b"out");
-                        args.push(self.ty());
+                        let v = if self.keyword(b"in") {
+                            Variance::In
+                        } else if self.keyword(b"out") {
+                            Variance::Out
+                        } else {
+                            Variance::Inv
+                        };
+                        args.push((v, self.ty()));
                     }
                     if !self.eat(b",") {
                         if !self.eat(b">") {
@@ -384,8 +391,9 @@ mod tests {
     fn parses_types() {
         assert_eq!(parse_type("Int"), user("Int"));
         assert_eq!(parse_type("a.b.C?"), TExpr::User { segs: vec!["a".into(), "b".into(), "C".into()], args: vec![], null: true });
-        assert_eq!(parse_type("List<out String>"), TExpr::User { segs: vec!["List".into()], args: vec![user("String")], null: false });
-        assert_eq!(parse_type("Map<K, *>"), TExpr::User { segs: vec!["Map".into()], args: vec![user("K"), TExpr::Unknown], null: false });
+        assert_eq!(parse_type("List<out String>"), TExpr::User { segs: vec!["List".into()], args: vec![(Variance::Out, user("String"))], null: false });
+        assert_eq!(parse_type("Map<K, *>"), TExpr::User { segs: vec!["Map".into()], args: vec![(Variance::Inv, user("K")), (Variance::Star, TExpr::Unknown)], null: false });
+        assert_eq!(parse_type("Array<in Int>"), TExpr::User { segs: vec!["Array".into()], args: vec![(Variance::In, user("Int"))], null: false });
         assert_eq!(parse_type("(Int, b: String) -> Unit"), TExpr::Fun { recv: None, params: vec![user("Int"), user("String")], ret: Box::new(user("Unit")), null: false, suspend: false });
         assert_eq!(parse_type("suspend T.() -> R"), TExpr::Fun { recv: Some(Box::new(user("T"))), params: vec![], ret: Box::new(user("R")), null: false, suspend: true });
         assert_eq!(parse_type("((Int) -> Unit)?"), TExpr::Fun { recv: None, params: vec![user("Int")], ret: Box::new(user("Unit")), null: true, suspend: false });
