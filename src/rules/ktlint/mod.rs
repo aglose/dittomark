@@ -20,6 +20,7 @@ use crate::rules::psi::{comment_binder, psi_start, trailing_end, Binds};
 use crate::rules::{KtRule, Registry, RuleMeta, Sink};
 
 mod comment_util;
+pub mod fix;
 pub(crate) mod imports;
 pub mod inventory;
 mod line_util;
