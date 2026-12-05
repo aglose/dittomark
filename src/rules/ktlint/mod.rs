@@ -116,6 +116,7 @@ ported! {
     square_brackets_spacing,
     statement_wrapping,
     string_template,
+    string_template_indent,
     then_spacing,
     trailing_comma_on_call_site,
     trailing_comma_on_declaration_site,

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="3" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="3" column="9" severity="error" message="Expected newline before multiline string template" source="standard:string-template-indent" />
+        <error line="5" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="14" column="9" severity="error" message="Unexpected indent of raw string literal" source="standard:string-template-indent" />
+        <error line="15" column="9" severity="error" message="Unexpected indent of raw string literal" source="standard:string-template-indent" />
+        <error line="19" column="11" severity="error" message="Missing newline after the opening quotes of the raw string literal" source="standard:string-template-indent" />
+        <error line="20" column="8" severity="error" message="Missing newline before &quot;&quot;&quot;" source="standard:wrapping" />
+        <error line="20" column="8" severity="error" message="Missing newline before the closing quotes of the raw string literal" source="standard:string-template-indent" />
+        <error line="22" column="17" severity="error" message="Function body should be replaced with body expression" source="standard:function-expression-body" />
+        <error line="28" column="8" severity="error" message="Unexpected whitespace" source="standard:function-start-of-body-spacing" />
+        <error line="28" column="8" severity="error" message="Line break before assignment is not allowed" source="standard:no-line-break-before-assignment" />
+        <error line="29" column="1" severity="error" message="Unexpected indentation (0) (should be 4)" source="standard:indent" />
+        <error line="29" column="3" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="29" column="3" severity="error" message="Newline expected before expression body" source="standard:function-signature" />
+        <error line="29" column="3" severity="error" message="Expected newline before multiline string template" source="standard:string-template-indent" />
+        <error line="31" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="31" column="1" severity="error" message="Unexpected indent of raw string literal" source="standard:string-template-indent" />
+        <error line="33" column="11" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="33" column="11" severity="error" message="Newline expected before expression body" source="standard:function-signature" />
+        <error line="33" column="15" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="33" column="15" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="33" column="15" severity="error" message="Expected newline before multiline string template" source="standard:string-template-indent" />
+        <error line="35" column="1" severity="error" message="Unexpected indent of raw string literal" source="standard:string-template-indent" />
+        <error line="35" column="18" severity="error" message="Missing newline after &quot;,&quot;" source="standard:wrapping" />
+        <error line="35" column="19" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="38" column="5" severity="error" message="Indentation of multiline string should not contain both tab(s) and space(s)" source="standard:indent" />
+        <error line="38" column="5" severity="error" message="Indentation of multiline raw string literal should not contain both tab(s) and space(s)" source="standard:string-template-indent" />
+        <error line="45" column="3" severity="error" message="Redundant curly braces" source="standard:string-template" />
+        <error line="54" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="54" column="9" severity="error" message="Expected newline before multiline string template" source="standard:string-template-indent" />
+        <error line="68" column="21" severity="error" message="Expected newline after multiline string template" source="standard:string-template-indent" />
+        <error line="74" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="74" column="5" severity="error" message="Unexpected indent of raw string literal" source="standard:string-template-indent" />
+    </file>
+</checkstyle>
