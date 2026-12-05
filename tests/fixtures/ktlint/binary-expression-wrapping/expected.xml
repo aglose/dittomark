@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="3" column="9" severity="error" message="Line is exceeding max line length. Break line between assignment and expression" source="standard:binary-expression-wrapping" />
+        <error line="3" column="34" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="3" column="35" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="3" column="67" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="3" column="68" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="3" column="71" severity="error" message="Line is exceeding max line length. Break line after &apos;+&apos; in binary expression" source="standard:binary-expression-wrapping" />
+        <error line="3" column="80" severity="error" message="Exceeded max line length (80)" source="standard:max-line-length" />
+        <error line="3" column="86" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="3" column="87" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="6" column="30" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="6" column="31" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="6" column="63" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="6" column="64" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="6" column="67" severity="error" message="Line is exceeding max line length. Break line after &apos;+&apos; in binary expression" source="standard:binary-expression-wrapping" />
+        <error line="6" column="81" severity="error" message="Exceeded max line length (80)" source="standard:max-line-length" />
+        <error line="6" column="82" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="6" column="83" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="8" column="11" severity="error" message="Line is exceeding max line length. Break line between assignment and expression" source="standard:binary-expression-wrapping" />
+        <error line="8" column="11" severity="error" message="Newline expected before expression body" source="standard:function-signature" />
+        <error line="8" column="36" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="8" column="37" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="8" column="69" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="8" column="70" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="8" column="73" severity="error" message="Line is exceeding max line length. Break line after &apos;+&apos; in binary expression" source="standard:binary-expression-wrapping" />
+        <error line="8" column="80" severity="error" message="Exceeded max line length (80)" source="standard:max-line-length" />
+        <error line="10" column="8" severity="error" message="Missing newline before &quot;foo(1, someVeryLongFunctionName(1) + anotherVeryLongFunctionName(2) + yetAnother)&quot;" source="standard:property-wrapping" />
+        <error line="10" column="13" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="10" column="16" severity="error" message="Line is exceeding max line length. Break line before expression" source="standard:binary-expression-wrapping" />
+        <error line="10" column="16" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="10" column="41" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="10" column="42" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="10" column="74" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="10" column="75" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="10" column="78" severity="error" message="Line is exceeding max line length. Break line after &apos;+&apos; in binary expression" source="standard:binary-expression-wrapping" />
+        <error line="10" column="80" severity="error" message="Exceeded max line length (80)" source="standard:max-line-length" />
+        <error line="10" column="89" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="12" column="9" severity="error" message="Line is exceeding max line length. Break line between assignment and expression" source="standard:binary-expression-wrapping" />
+        <error line="12" column="39" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="12" column="40" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="12" column="73" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="12" column="74" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="12" column="76" severity="error" message="Line is exceeding max line length. Break line before &apos;?:&apos;" source="standard:binary-expression-wrapping" />
+        <error line="12" column="80" severity="error" message="Exceeded max line length (80)" source="standard:max-line-length" />
+        <error line="14" column="9" severity="error" message="Line is exceeding max line length. Break line between assignment and expression" source="standard:binary-expression-wrapping" />
+        <error line="14" column="16" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="14" column="17" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="14" column="23" severity="error" message="Newline expected after opening brace" source="standard:function-literal" />
+        <error line="14" column="24" severity="error" message="Missing newline after &quot;{&quot;" source="standard:wrapping" />
+        <error line="14" column="32" severity="error" message="Newline expected before closing brace" source="standard:function-literal" />
+        <error line="14" column="72" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="14" column="73" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="14" column="76" severity="error" message="Line is exceeding max line length. Break line after &apos;+&apos; in binary expression" source="standard:binary-expression-wrapping" />
+        <error line="14" column="80" severity="error" message="Exceeded max line length (80)" source="standard:max-line-length" />
+        <error line="16" column="9" severity="error" message="Line is exceeding max line length. Break line between assignment and expression" source="standard:binary-expression-wrapping" />
+        <error line="16" column="13" severity="error" message="Newline expected after opening brace" source="standard:function-literal" />
+        <error line="16" column="14" severity="error" message="Missing newline after &quot;{&quot;" source="standard:wrapping" />
+        <error line="16" column="40" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="16" column="41" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="16" column="43" severity="error" message="Newline expected before closing brace" source="standard:function-literal" />
+        <error line="16" column="75" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="16" column="76" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="16" column="79" severity="error" message="Line is exceeding max line length. Break line after &apos;+&apos; in binary expression" source="standard:binary-expression-wrapping" />
+        <error line="16" column="80" severity="error" message="Exceeded max line length (80)" source="standard:max-line-length" />
+        <error line="19" column="34" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="19" column="35" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="19" column="68" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="19" column="69" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="19" column="73" severity="error" message="Line is exceeding max line length. Break line after &apos;&amp;&amp;&apos; in binary expression" source="standard:binary-expression-wrapping" />
+        <error line="19" column="81" severity="error" message="Exceeded max line length (80)" source="standard:max-line-length" />
+        <error line="22" column="37" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="22" column="38" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="22" column="71" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="22" column="72" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="22" column="76" severity="error" message="Line is exceeding max line length. Break line after &apos;||&apos; in binary expression" source="standard:binary-expression-wrapping" />
+        <error line="22" column="81" severity="error" message="Exceeded max line length (80)" source="standard:max-line-length" />
+        <error line="27" column="37" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="27" column="38" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="27" column="70" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="27" column="71" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="27" column="80" severity="error" message="Exceeded max line length (80)" source="standard:max-line-length" />
+        <error line="31" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="32" column="33" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="32" column="34" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="32" column="37" severity="error" message="Line is exceeding max line length. Break line after &apos;+&apos; in binary expression" source="standard:binary-expression-wrapping" />
+        <error line="32" column="80" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="32" column="81" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+        <error line="32" column="81" severity="error" message="Exceeded max line length (80)" source="standard:max-line-length" />
+        <error line="32" column="84" severity="error" message="Line is exceeding max line length. Break line after &apos;+&apos; in binary expression" source="standard:binary-expression-wrapping" />
+        <error line="34" column="80" severity="error" message="Exceeded max line length (80)" source="standard:max-line-length" />
+    </file>
+</checkstyle>
