@@ -71,7 +71,8 @@ the order below.
    unclaimed for a project-wide check).
 5. **StaticFieldLeak (#46), then DiscouragedPrivateApi (#45)**, once the decision on the data
    lint ships is made ("Still open" under track T). **StaticFieldLeak claimed (2026-12-05) by
-   the same session**, after priority 4's first step; DiscouragedPrivateApi is not claimed.
+   the same session**, after priority 4's first step; **StaticFieldLeak is in #85**.
+   DiscouragedPrivateApi is not claimed.
 6. **Custom lint jars.** Now: `[import]` of a real lint report, so the findings of the project's
    own checks are merged like those of other unported checks. This works today (`[import] lint`,
    documented in [CUSTOM-RULES.md](CUSTOM-RULES.md)); what is left is setting it up on the project.
