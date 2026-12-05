@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="3" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="14" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="17" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="23" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="28" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="34" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="38" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="42" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="45" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="45" column="13" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="59" column="2" severity="error" message="Unexpected whitespace" source="standard:function-start-of-body-spacing" />
+        <error line="59" column="2" severity="error" message="Line break before assignment is not allowed" source="standard:no-line-break-before-assignment" />
+        <error line="60" column="1" severity="error" message="Unexpected indentation (0) (should be 4)" source="standard:indent" />
+        <error line="61" column="1" severity="error" message="Unexpected indentation (4) (should be 8)" source="standard:indent" />
+        <error line="62" column="1" severity="error" message="Unexpected indentation (0) (should be 4)" source="standard:indent" />
+        <error line="66" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="69" column="10" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="72" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="72" column="9" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="74" column="5" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="75" column="9" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="77" column="5" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="78" column="9" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="78" column="16" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="80" column="5" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="81" column="19" severity="error" message="Newline expected after opening brace" source="standard:function-literal" />
+        <error line="81" column="20" severity="error" message="Missing newline after &quot;{&quot;" source="standard:wrapping" />
+        <error line="81" column="21" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="81" column="21" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />
+        <error line="83" column="6" severity="error" message="Missing newline before &quot;}&quot;" source="standard:wrapping" />
+        <error line="83" column="7" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="83" column="7" severity="error" message="Newline expected before closing brace" source="standard:function-literal" />
+        <error line="84" column="24" severity="error" message="Newline expected after arrow" source="standard:function-literal" />
+        <error line="84" column="24" severity="error" message="Missing newline after &quot;-&gt;&quot;" source="standard:wrapping" />
+        <error line="84" column="26" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="84" column="26" severity="error" message="Missing newline after &apos;-&gt;&apos;" source="standard:statement-wrapping" />
+        <error line="86" column="6" severity="error" message="Missing newline before &quot;}&quot;" source="standard:wrapping" />
+        <error line="86" column="7" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="86" column="7" severity="error" message="Newline expected before closing brace" source="standard:function-literal" />
+        <error line="87" column="19" severity="error" message="Newline expected after opening brace" source="standard:function-literal" />
+        <error line="87" column="20" severity="error" message="Missing newline after &quot;{&quot;" source="standard:wrapping" />
+        <error line="87" column="21" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="87" column="29" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />
+        <error line="89" column="6" severity="error" message="Missing newline before &quot;}&quot;" source="standard:wrapping" />
+        <error line="89" column="7" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="89" column="7" severity="error" message="Newline expected before closing brace" source="standard:function-literal" />
+        <error line="91" column="14" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="94" column="1" severity="error" message="Add a blank line between all when-conditions in case at least one multiline when-condition is found in the statement" source="standard:blank-line-between-when-conditions" />
+        <error line="94" column="17" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="102" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="106" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="110" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="113" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="117" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="121" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="124" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="128" column="9" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="128" column="23" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="132" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="133" column="5" severity="error" message="A KDoc is not allowed inside &apos;value_argument_list&apos;" source="standard:kdoc" />
+        <error line="133" column="15" severity="error" message="A KDoc comment may not be followed by any other element on that same line" source="standard:kdoc-wrapping" />
+        <error line="136" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="142" column="13" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="147" column="18" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+    </file>
+</checkstyle>

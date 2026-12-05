@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="3" column="1" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="3" column="4" severity="error" message="Directive &apos;ktlint-disable&apos; is deprecated. Replace with @Suppress annotation" source="internal:ktlint-suppression" />
+        <error line="5" column="14" severity="error" message="Unnecessary semicolon" source="standard:no-semi" />
+        <error line="7" column="1" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="7" column="4" severity="error" message="Directive &apos;ktlint-enable&apos; is obsolete after migrating to suppress annotations" source="internal:ktlint-suppression" />
+        <error line="10" column="19" severity="error" message="Directive &apos;ktlint-disable&apos; is deprecated. Replace with @Suppress annotation" source="internal:ktlint-suppression" />
+        <error line="11" column="19" severity="error" message="Directive &apos;ktlint-disable&apos; is deprecated. Replace with @Suppress annotation" source="internal:ktlint-suppression" />
+        <error line="21" column="14" severity="error" message="Unnecessary semicolon" source="standard:no-semi" />
+        <error line="22" column="5" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="23" column="14" severity="error" message="Unnecessary semicolon" source="standard:no-semi" />
+        <error line="24" column="5" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="25" column="14" severity="error" message="Unnecessary semicolon" source="standard:no-semi" />
+        <error line="31" column="14" severity="error" message="Unnecessary semicolon" source="standard:no-semi" />
+        <error line="36" column="14" severity="error" message="Unnecessary semicolon" source="standard:no-semi" />
+        <error line="37" column="5" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="38" column="18" severity="error" message="Unnecessary semicolon" source="standard:no-semi" />
+        <error line="42" column="14" severity="error" message="Unnecessary semicolon" source="standard:no-semi" />
+        <error line="44" column="13" severity="error" message="Unnecessary semicolon" source="standard:no-semi" />
+        <error line="45" column="14" severity="error" message="Unnecessary semicolon" source="standard:no-semi" />
+    </file>
+    <file name="More.kt">
+        <error line="4" column="14" severity="error" message="Unnecessary semicolon" source="standard:no-semi" />
+        <error line="5" column="5" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="7" column="5" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="8" column="14" severity="error" message="Unnecessary semicolon" source="standard:no-semi" />
+        <error line="10" column="14" severity="error" message="Unnecessary semicolon" source="standard:no-semi" />
+        <error line="12" column="14" severity="error" message="Unnecessary semicolon" source="standard:no-semi" />
+        <error line="16" column="14" severity="error" message="Unnecessary semicolon" source="standard:no-semi" />
+        <error line="24" column="12" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="24" column="12" severity="error" message="Newline expected before expression body" source="standard:function-signature" />
+        <error line="25" column="14" severity="error" message="Unnecessary semicolon" source="standard:no-semi" />
+        <error line="27" column="14" severity="error" message="Unnecessary semicolon" source="standard:no-semi" />
+        <error line="28" column="14" severity="error" message="Unnecessary semicolon" source="standard:no-semi" />
+        <error line="34" column="22" severity="error" message="Unnecessary semicolon" source="standard:no-semi" />
+        <error line="36" column="1" severity="error" message="Add a blank line between all when-conditions in case at least one multiline when-condition is found in the statement" source="standard:blank-line-between-when-conditions" />
+        <error line="41" column="14" severity="error" message="Unnecessary semicolon" source="standard:no-semi" />
+        <error line="51" column="14" severity="error" message="Unnecessary semicolon" source="standard:no-semi" />
+        <error line="54" column="5" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="55" column="14" severity="error" message="Unnecessary semicolon" source="standard:no-semi" />
+        <error line="59" column="10" severity="error" message="Unnecessary semicolon" source="standard:no-semi" />
+    </file>
+</checkstyle>

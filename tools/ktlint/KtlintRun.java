@@ -87,8 +87,11 @@ public class KtlintRun {
                     continue;
                 }
                 StringBuilder sb = new StringBuilder();
-                if (mode.equals("ast")) dump(root, 0, sb);
-                else {
+                if (mode.equals("ast")) {
+                    // Several files: say which tree is whose.
+                    if (files.size() > 1) sb.append("== ").append(f).append('\n');
+                    dump(root, 0, sb);
+                } else {
                     sb.append("== ").append(f).append('\n');
                     leaves(root, sb);
                 }

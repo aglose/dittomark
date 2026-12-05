@@ -1,0 +1,8 @@
+root = true
+
+[*.{kt,kts}]
+ktlint_standard = disabled
+ktlint_standard_indent = enabled
+ktlint_code_style = intellij_idea
+indent_style = TAB
+indent_size = 2

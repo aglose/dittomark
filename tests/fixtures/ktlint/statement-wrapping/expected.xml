@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="3" column="11" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />
+        <error line="3" column="17" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="6" column="10" severity="error" message="Missing newline before &quot;}&quot;" source="standard:wrapping" />
+        <error line="6" column="11" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="8" column="10" severity="error" message="Missing newline after &quot;{&quot;" source="standard:wrapping" />
+        <error line="8" column="11" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />
+        <error line="15" column="25" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />
+        <error line="15" column="31" severity="error" message="Missing newline after &apos;;&apos;" source="standard:statement-wrapping" />
+        <error line="15" column="38" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="17" column="30" severity="error" message="Missing newline after &apos;-&gt;&apos;" source="standard:statement-wrapping" />
+        <error line="17" column="36" severity="error" message="Missing newline after &apos;;&apos;" source="standard:statement-wrapping" />
+        <error line="17" column="43" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="19" column="25" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />
+        <error line="19" column="31" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="19" column="39" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="23" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="24" column="10" severity="error" message="Missing newline before &quot;}&quot;" source="standard:wrapping" />
+        <error line="24" column="11" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="26" column="11" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />
+        <error line="26" column="21" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="29" column="15" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="35" column="21" severity="error" message="Missing newline after &apos;;&apos;" source="standard:statement-wrapping" />
+        <error line="35" column="22" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="35" column="22" severity="error" message="Expected blank line between enum entries and other declaration(s)" source="standard:enum-wrapping" />
+        <error line="37" column="21" severity="error" message="Enum entry should start on a separate line" source="standard:enum-wrapping" />
+        <error line="37" column="21" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />
+        <error line="38" column="6" severity="error" message="Missing trailing comma before &quot;}&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="38" column="7" severity="error" message="Expected newline before &apos;}&apos;" source="standard:enum-wrapping" />
+        <error line="38" column="7" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="41" column="8" severity="error" message="Enum entry should start on a separate line" source="standard:enum-wrapping" />
+        <error line="46" column="20" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />
+        <error line="46" column="37" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="48" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="50" column="15" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="53" column="15" severity="error" message="Missing newline after &apos;;&apos;" source="standard:statement-wrapping" />
+        <error line="54" column="14" severity="error" message="Unnecessary semicolon" source="standard:no-semi" />
+        <error line="56" column="11" severity="error" message="Missing newline after &apos;;&apos;" source="standard:statement-wrapping" />
+        <error line="56" column="12" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="59" column="10" severity="error" message="Missing newline after &quot;{&quot;" source="standard:wrapping" />
+        <error line="59" column="11" severity="error" message="A block comment starting on same line as another element and ending on another line before another element is disallowed" source="standard:comment-wrapping" />
+        <error line="60" column="9" severity="error" message="Missing newline before &quot;}&quot;" source="standard:wrapping" />
+        <error line="60" column="10" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="62" column="9" severity="error" message="Unnecessary block (&quot;{}&quot;)" source="standard:no-empty-class-body" />
+        <error line="64" column="12" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />
+        <error line="64" column="22" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="66" column="18" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />
+        <error line="66" column="28" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="68" column="11" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="68" column="11" severity="error" message="Newline expected before expression body" source="standard:function-signature" />
+        <error line="69" column="6" severity="error" message="Missing newline before &quot;}&quot;" source="standard:wrapping" />
+        <error line="69" column="7" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+    </file>
+</checkstyle>

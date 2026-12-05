@@ -8,6 +8,7 @@ for d in "$@"; do
   d=${d%/}
   name=$(basename "$d")
   rule="standard:${name%%--*}"
+  if [ "${name%%--*}" = ktlint-suppression ]; then rule="internal:ktlint-suppression"; fi
   [ -f "$d/.editorconfig" ] || printf 'root = true\n\n[*.{kt,kts}]\n' > "$d/.editorconfig"
   tools/ktlint/run.sh lint --out "$d/expected.xml" "$d" 2>/dev/null
   # File names relative to the fixture, so the fixture holds in any checkout.

@@ -24,7 +24,8 @@ Usage:
   dittomark parity [ROOT] [options]     Compare with detekt's / lint's own reports
   dittomark model [ROOT]                Ask Gradle for the compile classpaths the type rules read
                                      (`dittomark model --help`)
-  dittomark dump FILE [--leaves]        Print a Kotlin file's syntax tree (or ktlint's leaves)
+  dittomark dump FILE [--leaves|--psi]  Print a Kotlin file's syntax tree (or ktlint's leaves, or
+                                     the compiler's tree as ktlint walks it)
   dittomark parse-check PATH...         Parse Kotlin files and report syntax errors
   dittomark test-rules PACK...          Run the examples in custom rule packs
 
@@ -110,6 +111,8 @@ struct Args {
     unported: bool,
     /// `dump --leaves`: print ktlint's leaves (white space and comments included) instead of the tree.
     leaves: bool,
+    /// `dump --psi`: print the compiler's tree as ktlint walks it (every element and leaf).
+    psi: bool,
     rest: Vec<String>,
 }
 
@@ -151,6 +154,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         examples: false,
         unported: false,
         leaves: false,
+        psi: false,
         rest: Vec::new(),
     };
     let mut i = 0;
@@ -199,6 +203,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--all" => a.all = true,
             "--unported" => a.unported = true,
             "--leaves" => a.leaves = true,
+            "--psi" => a.psi = true,
             "--examples" => a.examples = true,
             _ if arg.starts_with("--") => return Err(format!("unknown option `{arg}`")),
             _ => {
@@ -724,7 +729,9 @@ fn cmd_dump(a: &Args) -> Result<i32, String> {
     let mut f = KtFile::new(path, &src, &ws.lexed, &ws.tree);
     f.script = ws.script;
     let mut out = String::new();
-    if a.leaves {
+    if a.psi {
+        out = crate::rules::ktlint::psi_ast::dump(&f);
+    } else if a.leaves {
         out = crate::kotlin::leaves::dump(&f);
     } else {
         dump(&f, 0, 0, &mut out);

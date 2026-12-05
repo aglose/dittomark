@@ -352,7 +352,9 @@ pub fn psi_start(f: &KtFile, n: u32) -> u32 {
         return first;
     }
     let t = tree.tok_start[n as usize];
-    let prev_end = if t == 0 { 0 } else { f.tok(t - 1).end };
+    // The file's text starts after a byte-order mark: a comment right there sits against the start.
+    let bom = if f.src.starts_with(&[0xEF, 0xBB, 0xBF]) { 3 } else { 0 };
+    let prev_end = if t == 0 { bom } else { f.tok(t - 1).end };
     let comments = &f.lexed.comments;
     let hi = comments.partition_point(|c| c.start < first);
     if hi == 0 || comments[hi - 1].start < prev_end {
@@ -375,7 +377,12 @@ pub fn psi_start(f: &KtFile, n: u32) -> u32 {
     }
     let mut from = prev_end;
     match tree.parent_of(n) {
-        Some(p) if tree.tok_start[p as usize] == t && tree.k(p) != K::File => {
+        // (A script's block starts after the import list, before any comment, like the file.)
+        Some(p)
+            if tree.tok_start[p as usize] == t
+                && tree.k(p) != K::File
+                && !(tree.k(p) == K::Block && tree.parent_of(p).map(|g| tree.k(g)) == Some(K::Script)) =>
+        {
             if tree.k(p) != K::Block || tree.parent_of(p).map(|g| tree.k(g)) != Some(K::FunctionLiteral) {
                 return first;
             }

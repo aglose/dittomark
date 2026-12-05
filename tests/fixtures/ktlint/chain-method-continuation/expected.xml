@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="5" column="18" severity="error" message="Expected newline before &apos;.&apos;" source="standard:chain-method-continuation" />
+        <error line="5" column="29" severity="error" message="Expected newline before &apos;.&apos;" source="standard:chain-method-continuation" />
+        <error line="5" column="47" severity="error" message="Expected newline before &apos;.&apos;" source="standard:chain-method-continuation" />
+        <error line="5" column="55" severity="error" message="Expected newline before &apos;.&apos;" source="standard:chain-method-continuation" />
+        <error line="9" column="20" severity="error" message="Expected newline before &apos;.&apos;" source="standard:chain-method-continuation" />
+        <error line="11" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="11" column="18" severity="error" message="Line must not end with &quot;.&quot;" source="standard:chain-wrapping" />
+        <error line="11" column="18" severity="error" message="Unexpected newline after &apos;.&apos;" source="standard:chain-method-continuation" />
+        <error line="11" column="19" severity="error" message="Unexpected spacing after &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="14" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="18" column="5" severity="error" message="Unexpected newline before &apos;.&apos;" source="standard:chain-method-continuation" />
+        <error line="20" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="20" column="18" severity="error" message="Expected newline before &apos;.&apos;" source="standard:chain-method-continuation" />
+        <error line="24" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="27" column="5" severity="error" message="Unexpected newline before &apos;.&apos;" source="standard:chain-method-continuation" />
+        <error line="35" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="35" column="9" severity="error" message="Expected newline before multiline string template" source="standard:string-template-indent" />
+        <error line="37" column="1" severity="error" message="Unexpected indent of raw string literal" source="standard:string-template-indent" />
+        <error line="39" column="10" severity="error" message="Expected newline before &apos;?.&apos;" source="standard:chain-method-continuation" />
+        <error line="39" column="13" severity="error" message="Expected newline before &apos;?.&apos;" source="standard:chain-method-continuation" />
+        <error line="39" column="16" severity="error" message="Expected newline before &apos;?.&apos;" source="standard:chain-method-continuation" />
+        <error line="39" column="19" severity="error" message="Expected newline before &apos;?.&apos;" source="standard:chain-method-continuation" />
+        <error line="41" column="11" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="41" column="18" severity="error" message="Unexpected spacing before &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="43" column="11" severity="error" message="Unexpected spacing after &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="43" column="12" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="43" column="12" severity="error" message="No comment expected at this location in method chain" source="standard:chain-method-continuation" />
+        <error line="45" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="48" column="13" severity="error" message="Expected newline before &apos;.&apos;" source="standard:chain-method-continuation" />
+        <error line="62" column="33" severity="error" message="Expected newline before &apos;.&apos;" source="standard:chain-method-continuation" />
+        <error line="62" column="60" severity="error" message="Expected newline before &apos;.&apos;" source="standard:chain-method-continuation" />
+        <error line="62" column="90" severity="error" message="Expected newline before &apos;.&apos;" source="standard:chain-method-continuation" />
+        <error line="62" column="100" severity="error" message="Exceeded max line length (100)" source="standard:max-line-length" />
+        <error line="62" column="110" severity="error" message="Newline expected after opening brace" source="standard:function-literal" />
+        <error line="62" column="111" severity="error" message="Missing newline after &quot;{&quot;" source="standard:wrapping" />
+        <error line="62" column="115" severity="error" message="Newline expected before closing brace" source="standard:function-literal" />
+        <error line="64" column="33" severity="error" message="Expected newline before &apos;.&apos;" source="standard:chain-method-continuation" />
+        <error line="64" column="60" severity="error" message="Expected newline before &apos;.&apos;" source="standard:chain-method-continuation" />
+        <error line="64" column="90" severity="error" message="Expected newline before &apos;.&apos;" source="standard:chain-method-continuation" />
+        <error line="64" column="100" severity="error" message="Exceeded max line length (100)" source="standard:max-line-length" />
+        <error line="68" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="69" column="16" severity="error" message="Expected newline before &apos;.&apos;" source="standard:chain-method-continuation" />
+        <error line="71" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="72" column="11" severity="error" message="Expected newline before &apos;.&apos;" source="standard:chain-method-continuation" />
+        <error line="74" column="10" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="74" column="15" severity="error" message="Line must not end with &quot;.&quot;" source="standard:chain-wrapping" />
+        <error line="74" column="15" severity="error" message="Unexpected newline after &apos;.&apos;" source="standard:chain-method-continuation" />
+        <error line="74" column="16" severity="error" message="Unexpected spacing after &quot;.&quot;" source="standard:dot-spacing" />
+        <error line="79" column="10" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="83" column="10" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="90" column="5" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="90" column="15" severity="error" message="Newline expected before expression body" source="standard:function-signature" />
+        <error line="90" column="40" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="90" column="50" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="90" column="84" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="90" column="97" severity="error" message="Expected newline before &apos;.&apos;" source="standard:chain-method-continuation" />
+        <error line="90" column="101" severity="error" message="Exceeded max line length (100)" source="standard:max-line-length" />
+        <error line="90" column="110" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="90" column="117" severity="error" message="Expected newline before &apos;.&apos;" source="standard:chain-method-continuation" />
+        <error line="90" column="121" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
+    </file>
+</checkstyle>

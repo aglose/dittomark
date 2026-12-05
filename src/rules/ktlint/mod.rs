@@ -22,7 +22,9 @@ use crate::rules::{KtRule, Registry, RuleMeta, Sink};
 mod comment_util;
 pub(crate) mod imports;
 pub mod inventory;
+mod line_util;
 mod naming_util;
+pub mod psi_ast;
 mod spacing2_util;
 mod trailing_comma;
 mod tree_util;
@@ -42,38 +44,55 @@ macro_rules! ported {
 ported! {
     annotation,
     annotation_spacing,
+    argument_list_wrapping,
     backing_property_naming,
+    binary_expression_wrapping,
     blank_line_before_declaration,
     blank_line_between_when_conditions,
     block_comment_initial_star_alignment,
+    chain_method_continuation,
+    chain_wrapping,
     class_naming,
+    class_signature,
     colon_spacing,
     comma_spacing,
     comment_spacing,
     comment_wrapping,
+    condition_wrapping,
+    context_receiver_list_wrapping,
+    context_receiver_wrapping,
     curly_spacing,
     discouraged_comment_location,
     dot_spacing,
     double_colon_spacing,
     enum_entry_name_case,
+    enum_wrapping,
+    expression_operand_wrapping,
     filename,
     final_newline,
     fun_keyword_spacing,
+    function_expression_body,
+    function_literal,
     function_naming,
+    function_signature,
     function_return_type_spacing,
     function_start_of_body_spacing,
     function_type_modifier_spacing,
     function_type_reference_spacing,
     if_else_bracing,
+    if_else_wrapping,
     import_ordering,
+    indent,
     kdoc,
     kdoc_wrapping,
+    ktlint_suppression,
     keyword_spacing,
     max_line_length,
     mixed_condition_operators,
     modifier_list_spacing,
     modifier_order,
     multiline_if_else,
+    multiline_expression_wrapping,
     multiline_loop,
     no_blank_line_before_rbrace,
     no_blank_line_in_list,
@@ -97,15 +116,20 @@ ported! {
     op_spacing,
     package_name,
     parameter_list_spacing,
+    parameter_list_wrapping,
+    parameter_wrapping,
     paren_spacing,
     property_naming,
+    property_wrapping,
     range_spacing,
     spacing_around_angle_brackets,
     spacing_between_declarations_with_annotations,
     spacing_between_declarations_with_comments,
     spacing_between_function_name_and_opening_parenthesis,
     square_brackets_spacing,
+    statement_wrapping,
     string_template,
+    string_template_indent,
     then_spacing,
     trailing_comma_on_call_site,
     trailing_comma_on_declaration_site,
@@ -119,6 +143,7 @@ ported! {
     value_argument_comment,
     value_parameter_comment,
     when_entry_bracing,
+    wrapping,
 }
 
 /// The meta of a ktlint rule, by id.
@@ -361,8 +386,11 @@ fn is_annotated(k: K) -> bool {
 }
 
 impl Suppressions {
-    pub fn of(f: &KtFile) -> Suppressions {
+    pub fn of(f: &KtFile, props: Option<&Props>) -> Suppressions {
         let mut s = Suppressions::default();
+        if let Some((off, on)) = formatter_tags(props) {
+            s.hints.extend(formatter_tag_hints(f, &off, &on));
+        }
         if !f.src.windows(8).any(|w| w == b"Suppress") {
             return s;
         }
@@ -423,11 +451,79 @@ impl Suppressions {
 
     pub fn suppressed(&self, off: u32, id: &str) -> bool {
         // `IgnoreKtlintSuppressions`: `no-unused-imports` reports whatever `@Suppress` says.
-        if id == "standard:no-unused-imports" {
+        if id == "standard:no-unused-imports" || id == "internal:ktlint-suppression" {
             return false;
         }
         self.hints.iter().any(|(s, e, ids)| *s <= off && off <= *e && (ids.is_empty() || ids.iter().any(|i| i == id)))
     }
+}
+
+/// The formatter tags (`ij_formatter_off_tag`, `ij_formatter_on_tag`, lower-cased as ktlint reads
+/// them) when `ij_formatter_tags_enabled` is true.
+pub fn formatter_tags(props: Option<&Props>) -> Option<(String, String)> {
+    let p = props?;
+    let ec = EcView { props: p };
+    if !ec.bool("ij_formatter_tags_enabled", false) {
+        return None;
+    }
+    let off = ec.get("ij_formatter_off_tag").unwrap_or("@formatter:off").to_lowercase();
+    let on = ec.get("ij_formatter_on_tag").unwrap_or("@formatter:on").to_lowercase();
+    Some((off, on))
+}
+
+/// The ranges between formatter tags (`SuppressionLocator`): a comment whose first word is the off
+/// tag opens one, for the rule ids that follow it (none: every rule); the next comment with the on
+/// tag and the same ids closes it. One left open runs to the `}` of the node holding the comment,
+/// or else to the end of the element after it.
+fn formatter_tag_hints(f: &KtFile, off: &str, on: &str) -> Vec<(u32, u32, Vec<String>)> {
+    use crate::kotlin::token::CommentKind;
+    let mut hints = Vec::new();
+    let mut open: Vec<(u32, Vec<String>)> = Vec::new();
+    for (c, cm) in f.lexed.comments.iter().enumerate() {
+        if !matches!(cm.kind, CommentKind::Line | CommentKind::Block) {
+            continue;
+        }
+        let Ok(raw) = std::str::from_utf8(&f.src[cm.start as usize..cm.end as usize]) else { continue };
+        let t = raw.strip_prefix("//").unwrap_or(raw);
+        let t = t.strip_prefix("/*").unwrap_or(t);
+        let t = t.strip_suffix("*/").unwrap_or(t);
+        let t = t.trim_matches(util::kt_whitespace);
+        let mut parts = t.split(' ');
+        let first = parts.next().unwrap_or("");
+        let mut ids: Vec<String> = parts.map(|p| p.to_string()).collect();
+        ids.sort();
+        ids.dedup();
+        if first == off {
+            open.push((c as u32, ids));
+        } else if first == on {
+            if let Some(i) = open.iter().rposition(|(_, o)| *o == ids) {
+                let (oc, _) = open.remove(i);
+                hints.push((f.lexed.comments[oc as usize].start, cm.start.saturating_sub(1), ids));
+            }
+        }
+    }
+    for (oc, ids) in open {
+        let cm = f.lexed.comments[oc as usize];
+        let parent = comment_util::comment_parent_bound(f, oc);
+        let tree = f.tree;
+        let rbrace = (!util::is_empty(f, parent))
+            .then(|| tree.tok_end[parent as usize] - 1)
+            .filter(|&t| f.tok(t).kind == T::RBrace && util::is_own(f, parent, t));
+        let end = match rbrace {
+            Some(t) => f.tok(t).start.saturating_sub(1),
+            None => match util::next_leaf(f, util::Leaf::Comment(oc)) {
+                // The element after the comment among its parent's children.
+                Some(util::Leaf::Tok(t)) => match tree_util::child_of(f, parent, t) {
+                    tree_util::Elem::Node(n) => f.span(n).1,
+                    tree_util::Elem::Tok(t) => f.tok(t).end,
+                },
+                Some(l) => l.end(f),
+                None => cm.end,
+            },
+        };
+        hints.push((cm.start, end, ids));
+    }
+    hints
 }
 
 /// Whether a token is one of these kinds.

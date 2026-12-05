@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="5" column="9" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="9" column="9" severity="error" message="Line must not begin with &quot;&amp;&amp;&quot;" source="standard:chain-wrapping" />
+        <error line="9" column="12" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="12" column="13" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+    </file>
+</checkstyle>

@@ -79,6 +79,9 @@ impl EcFile {
                 }
             }
         }
+        for s in &mut f.sections {
+            apply_defaults(&mut s.props);
+        }
         f
     }
 
@@ -90,6 +93,32 @@ impl EcFile {
                     props.set(k, v);
                 }
             }
+        }
+    }
+}
+
+/// What ec4j adds to a section when it ends (`Section.Builder.applyDefaults`), from the section's
+/// own properties alone: `indent_style = tab` without an `indent_size` sets `indent_size = tab`; an
+/// `indent_size` other than `tab` without a `tab_width` sets `tab_width` to it; and `indent_size =
+/// tab` with a `tab_width` takes the width's value (`unset` too). `tab` is compared as written.
+fn apply_defaults(props: &mut Vec<(String, String)>) {
+    let last = |props: &[(String, String)], key: &str| props.iter().rev().find(|(k, _)| k == key).map(|(_, v)| v.clone());
+    let style = last(props, "indent_style");
+    let mut size = last(props, "indent_size");
+    let mut width = last(props, "tab_width");
+    if style.as_deref() == Some("tab") && size.is_none() {
+        size = Some("tab".to_string());
+        props.push(("indent_size".to_string(), "tab".to_string()));
+    }
+    if let Some(s) = size.as_ref().filter(|s| *s != "tab") {
+        if width.is_none() {
+            width = Some(s.clone());
+            props.push(("tab_width".to_string(), s.clone()));
+        }
+    }
+    if size.as_deref() == Some("tab") {
+        if let Some(w) = width {
+            props.push(("indent_size".to_string(), w));
         }
     }
 }
@@ -386,6 +415,25 @@ mod tests {
         assert!(m("{a,b}{1..2}.kt", "b2.kt"));
         assert!(m("[a-c]?.kt", "bx.kt"));
         assert!(!m("[a-c]?.kt", "dx.kt"));
+    }
+
+    #[test]
+    fn a_section_s_indent_defaults() {
+        let of = |text: &str| {
+            let mut p = Props::default();
+            EcFile::parse(text).apply("A.kt", &mut p);
+            (p.raw("indent_size").map(str::to_string), p.raw("tab_width").map(str::to_string))
+        };
+        let s = |a: &str, b: &str| (Some(a.to_string()), Some(b.to_string()));
+        assert_eq!(of("[*]\nindent_size = tab\ntab_width = 2\n"), s("2", "2"));
+        assert_eq!(of("[*]\ntab_width = unset\nindent_size = tab\n"), s("unset", "unset"));
+        assert_eq!(of("[*]\nindent_size = TAB\ntab_width = 2\n"), s("TAB", "2"));
+        assert_eq!(of("[*]\nindent_size = 3\n"), s("3", "3"));
+        // Each section by itself: the width of another section does not count, and a tab style
+        // sets the size over an earlier section's.
+        assert_eq!(of("[*]\ntab_width = 2\n[*.kt]\nindent_size = tab\n"), s("tab", "2"));
+        assert_eq!(of("[*]\nindent_size = unset\n[*.kt]\nindent_style = tab\n"), s("tab", "unset"));
+        assert_eq!(of("[*]\nindent_style = tab\nindent_size = unset\n"), s("unset", "unset"));
     }
 
     #[test]

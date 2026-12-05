@@ -1,0 +1,6 @@
+root = true
+
+[*.{kt,kts}]
+ij_formatter_tags_enabled = true
+ij_formatter_off_tag = @formatter:off no-semi
+ij_formatter_on_tag = @Formatter:On

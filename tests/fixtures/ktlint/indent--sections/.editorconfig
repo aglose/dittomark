@@ -1,0 +1,16 @@
+root = true
+
+[*.{kt,kts}]
+ktlint_standard = disabled
+ktlint_standard_indent = enabled
+indent_size = 2
+
+[Tabs.kt]
+indent_style = tab
+
+[W*.kt]
+indent_size = 3
+ktlint_code_style = intellij_idea
+
+[Basics.kt]
+ktlint_standard_indent = disabled

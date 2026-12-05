@@ -1,0 +1,4 @@
+root = true
+
+[*.{kt,kts}]
+ij_formatter_tags_enabled = true
