@@ -9,7 +9,8 @@ Read `docs/PORTING.md` first for the Kotlin tree; this page is what is different
 ## What dittomark can and cannot know
 
 dittomark reads source files: Kotlin, resource XML, manifests, Gradle Kotlin scripts. It has no
-compiler, no classpath and no bytecode. So, per issue of the detector you are porting:
+compiler and reads no bytecode of the project; the libraries' class files it reads only for the
+checks of the second pass. So, per issue of the detector you are porting:
 
 - **XML, resources, manifest**: port it. Everything lint reads there, dittomark reads.
 - **Kotlin, decided by syntax and names**: port it. Where lint resolves a call or a type to check
@@ -19,9 +20,12 @@ compiler, no classpath and no bytecode. So, per issue of the detector you are po
   is right for code written the usual way, and that is the bar.
 - **Kotlin, decided by types** (the type of an expression, an overload, a supertype from a
   library, an annotation on a library declaration, data flow through calls lint follows by
-  resolving them): do not approximate. Leave that issue out of `ISSUES` and add it to `UNPORTED`
-  with one line saying what it needs: `("NewApi", "needs the API database and resolved calls")`.
-  A check that guesses is worse than one that is absent, because its findings fail builds.
+  resolving them): do not approximate from syntax. Such a check runs in the second pass, on
+  the resolver, and says nothing where the resolver does not know: see "A check that needs
+  types" below. What that cannot do either (data flow through calls, the merged manifest,
+  Java sources) stays out of `ISSUES` and goes into `UNPORTED` with one line saying what it
+  needs. A check that guesses is worse than one that is absent, because its findings fail
+  builds.
 - **Class files, images' pixels, the network, the Play SDK index**: `UNPORTED`, with the reason.
 - Java sources: dittomark does not parse Java. Port the check for Kotlin and say so in the notes.
 
@@ -350,6 +354,88 @@ library's classes and its `lint.jar`: both are under `~/.gradle/caches/` (search
 artifact's AAR transform directory; `lint.jar` sits beside `classes.jar`), passed with
 `--libraries <classes.jar>` and `--lint-rule-jars <lint.jar>`. If you cannot get lint to run them
 on a fixture, compare against the project oracle your brief names instead, and say so.
+
+## A check that needs types
+
+A lint check may ask for the second pass, the one the detekt rules of `docs/PORTING-TYPES.md`
+run in: every file's declarations are known by then, and the libraries are read from the
+classpath. Read that page first; this section is what a lint check has on top. A run in which
+no enabled lint check asks for the pass pays nothing for its existence; one that does needs a
+classpath (the project model's, or `--classpath`), and without one every answer is unknown and
+the check is silent.
+
+    fn sem_kinds(&self) -> &'static [K] { &[K::Call] }
+    fn sem_node(&self, cx: &mut Typed, call: u32, out: &mut Sink) { … }
+    // and wants_sem_file / sem_file, once per file before its nodes
+
+`cx` is `rules::lint::types::Typed`. `cx.f` is the file, `cx.sem` the resolver itself
+(`call_cands`, `type_of`, `resolve_value`, `lambda_sig`, `type_of_ref`…). Findings are reported
+as in the first pass (`out.report(&ISSUE, node, offset, message)`), and `@Suppress`,
+`@SuppressLint`, `//noinspection`, `lint.xml`, the baseline and test-source scoping apply to
+them unchanged. What `Typed` adds is what lint's detectors ask of UAST and its evaluator:
+
+| lint | here |
+|---|---|
+| `call.resolve()` | `cx.callees(call)`: the declarations the call can mean, without those another of them overrides. More than one are overloads the resolver does not choose between: use `cx.for_all_callees(call, \|cx, callee\| …)`, which gives an answer only when it is the same for all of them |
+| the annotations the `AnnotationHandler` passes to `visitAnnotationUsage` for a call | `cx.context(&callee)`, then `cx.relevant(&context, NAMES)` with the detector's `applicableAnnotations()`: nearest first, each with its `origin` (`Method`, `Class`, `OuterClass`, `File`, `Package`), `inherited` (lint's `isInherited()`), and its values (`info.ann.value("suggest")`) |
+| the same for an argument (`METHOD_CALL_PARAMETER`) | `cx.arguments(call, &callee)` maps each argument to its parameter; `cx.parameter(&callee, index, NAMES)` lists that parameter's annotations, then those around the method |
+| `usageInfo.anyCloser { … }` | the entries before this one in the list |
+| `lambda.getExpressionType()` ending in `Unit>` | `cx.lambda_result(lambda)`: what the parameter or declared type the lambda is written for makes of its result |
+| `context.isTestSource` | `cx.is_test_source()` |
+| `ApiLookup` | `cx.api()`: `class`, `method(owner, name, descriptor)`, `field`, `valid_cast`, with lint's own answers (since, deprecated, removed, SDK extensions) |
+| `ExternalAnnotationsManager`, `PsiModifierListOwner.annotations` on a compiled class | nothing to do: `context` and `parameter` read class files (visible and invisible annotations), the SDK's `data/annotations.zip` beside `android.jar`, an AAR's `annotations.zip`, and the project's source alike |
+
+Where the annotations come from: `classpath::Classpath::class_anns` (a class, its members in the
+order of `Class::members`, parameters, constant values, an annotation interface's defaults),
+`callable_anns` (top-level Kotlin functions, with their file's annotations) and `package_anns`
+(`package-info`). All three answer from the library cache, so a warm run opens no archive.
+
+**Unknown is silent.** Every one of these answers is three-valued: a value, a certain "none", or
+unknown (`None`, or `Err(Why)` from the resolver). Report only on what is certain. Unknown here
+covers: a callee the resolver cannot name; a declaration in Java source; an annotation whose
+class does not resolve where it is written; a supertype that is missing, so that an overridden
+method's annotations cannot be listed; a property (its accessors' annotations are not read); a
+package that a `package-info.java` of the project annotates; an annotation reached only through
+another annotation's class beyond the first level (lint goes on there only when no detector
+that is on found anything, which depends on the run). Do not fill a gap from syntax.
+
+**Ask the cheap question first.** Resolving a call is the cost of this pass. A check about
+annotations should begin with `cx.may_be_annotated(name, NAMES)`: `false` is certain (no
+declaration of that name, in the libraries or the project, carries one of them, overrides one
+that does, or sits in a class, file or package that does) and the call need not be resolved at
+all. It reads a list kept with the library cache; making that list reads every archive once.
+After that comes whatever syntax decides (CheckResult: is the value unused?), then `callees`.
+
+**The oracle.** `tools/lint/oracle.sh DIR ISSUES [CLASSPATH.txt]` runs the real lint on a
+fixture with `android.jar`, kotlin-stdlib and the jars the file lists on `--libraries`, and
+writes the fixture's `expected.xml`. It takes `LINT`, `ANDROID_HOME`, `JAVA_HOME`,
+`KOTLIN_STDLIB` and `COMPILE_SDK` from the environment. A check of androidx's annotations needs
+androidx.annotation's jar in that list, or lint resolves nothing and reports nothing. Fixtures
+of these checks live in `tests/fixtures/lint-types/<module>/<case>/` (the layout of
+`tests/fixtures/lint`), with two optional files: `requires.txt`, the start of the file name of
+each jar the case needs besides the two, and `missed.txt`, how many of lint's findings dittomark
+is known to leave to lint. `tests/lint_types.rs` runs every case three times (no cache, cold
+cache, warm cache), requires the three to agree and the warm one to open no archive, and fails
+on any finding lint does not have, at another column or with another message, or on more
+misses than `missed.txt` allows. It needs `DITTOMARK_TEST_LINT_CLASSPATH`: a file listing the
+`android.jar` of the platform the reports were made against, kotlin-stdlib and the cases' jars.
+
+Write the fixture before the check: lint's answer on forty shapes of a statement tells more
+than its source does. (CheckResult: a `when` branch's block is not a block to UAST, so only its
+last expression counts; a lambda passed to `Thread { }` is unused but one passed to
+`Runnable { }` is not; an annotation on the class and one on the method are two findings.)
+
+Two more tools check the readers themselves. `tools/lint/apidump.sh API-VERSIONS.xml OUT`
+writes every answer of lint's own `ApiLookup` for a platform, and `DITTOMARK_TEST_API_XML` with
+`DITTOMARK_TEST_API_DUMP` make `cargo test api_database_agrees_with_lint` compare the reader of
+the API database against it. `DITTOMARK_TEST_JAVAP=<jdk>/bin/javap` makes
+`annotations_agree_with_javap` compare the class-file annotations against `javap -v`.
+
+What these checks still cannot have, and which stays `UNPORTED`: values that flow through
+calls or fields (lint's `DataFlowAnalyzer`, a typedef constant passed through a variable of
+another function), the merged manifest (`MissingPermission`'s granted permissions), anything
+declared in Java source, and the surrounding code's own annotations where lint compares both
+sides (`RestrictedApi`'s "same library group" needs the module's Maven coordinates).
 
 ## Shared helpers detekt rules use too
 

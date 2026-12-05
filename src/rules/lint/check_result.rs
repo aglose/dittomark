@@ -57,6 +57,9 @@ pub static UNPORTED: &[(&str, &str)] = &[];
 /// `CheckResultDetector.applicableAnnotations`.
 const ANNOTATIONS: &[&str] = &["CheckResult", "CheckReturnValue", "CanIgnoreReturnValue", "org.jetbrains.annotations.Contract"];
 
+/// Those of them that ask for a result to be used.
+const ASKING: &[&str] = &["CheckResult", "CheckReturnValue", "org.jetbrains.annotations.Contract"];
+
 #[derive(Default)]
 pub struct Check;
 
@@ -121,8 +124,13 @@ fn value_unused(cx: &mut Typed, e: u32) -> Option<bool> {
 
 /// What lint reports for a call of `callee`: for each annotation that asks, whether the issue
 /// is `UseCheckPermission` and the message. `None`: not known.
-fn asked(cx: &mut Typed, call: u32, callee: &Callee) -> Option<Vec<(bool, String)>> {
+fn asked(cx: &mut Typed, call: u32, written: &str, callee: &Callee) -> Option<Vec<(bool, String)>> {
     let sig = &callee.sig;
+    // A function called by another name (an import's alias, `invoke` on a value): which name
+    // lint's message has is not known.
+    if &*sig.name != written {
+        return None;
+    }
     match sig.kind {
         SigKind::Fun => {}
         SigKind::Ctor => return Some(Vec::new()),
@@ -210,7 +218,10 @@ impl LintCheck for Check {
     fn sem_node(&self, cx: &mut Typed, call: u32, out: &mut Sink) {
         let f = cx.f;
         let tree = f.tree;
-        if tree.first_child(call).is_none_or(|c| tree.k(c) != K::NameRef) {
+        let Some(callee) = tree.first_child(call).filter(|&c| tree.k(c) == K::NameRef) else { return };
+        let written = f.text_str(callee).trim_matches('`');
+        // No declaration of this name is asked to have its result used: nothing to resolve.
+        if !cx.may_be_annotated(written, ASKING) {
             return;
         }
         // In a test, lint lets a call go whose failing is the point (`expectsSideEffect`: a
@@ -222,7 +233,7 @@ impl LintCheck for Check {
         if value_unused(cx, call) != Some(true) {
             return;
         }
-        let Some(reports) = cx.for_all_callees(call, |cx, callee| asked(cx, call, callee)) else { return };
+        let Some(reports) = cx.for_all_callees(call, |cx, callee| asked(cx, call, written, callee)) else { return };
         // lint's place for a call is its qualified expression's.
         let mut at = call;
         while let Some(p) = tree.parent_of(at) {

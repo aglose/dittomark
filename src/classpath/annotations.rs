@@ -746,3 +746,301 @@ impl Jars {
         Arc::from(Vec::new())
     }
 }
+
+// ---------------------------------------------------------------------------------------------
+// Which names carry an annotation at all
+
+/// The names of the library declarations within reach of some annotations: the functions,
+/// fields and properties that carry one (themselves or on a parameter; a constructor under its
+/// class's name), and every member of a class, of a class nested in it, or of a package that
+/// carries one. A check about those annotations need not look at a use of any other name:
+/// a declaration that overrides an annotated one has its name.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct AnnotatedNames {
+    /// False: not every name could be told, or no list was made. Any name may be in reach then.
+    pub complete: bool,
+    /// As Kotlin source writes them; sorted.
+    pub names: Vec<Box<str>>,
+    /// The packages that carry one themselves; sorted.
+    pub packages: Vec<Box<str>>,
+}
+
+impl AnnotatedNames {
+    /// Whether a declaration of this name may be in reach of the annotations.
+    pub fn may_have(&self, name: &str) -> bool {
+        !self.complete || self.names.binary_search_by(|n| (**n).cmp(name)).is_ok()
+    }
+}
+
+/// Whether an annotation of this name is one of `wanted` (qualified names, or simple names
+/// without a dot), as lint matches the names a detector registers.
+pub fn annotation_named(fq: &str, wanted: &[&str]) -> bool {
+    let simple = fq.rsplit('.').next().unwrap_or(fq);
+    wanted.iter().any(|w| *w == fq || *w == simple)
+}
+
+/// Whether `needle` is in `hay`: by its last byte, a needle's length at a time where that
+/// byte is not in it (Horspool's search).
+pub(crate) fn contains(hay: &[u8], needle: &[u8]) -> bool {
+    let n = needle.len();
+    if n == 0 {
+        return true;
+    }
+    let mut skip = [n; 256];
+    for (i, &b) in needle[..n - 1].iter().enumerate() {
+        skip[b as usize] = n - 1 - i;
+    }
+    let mut at = 0;
+    while at + n <= hay.len() {
+        if hay[at..at + n] == *needle {
+            return true;
+        }
+        at += skip[hay[at + n - 1] as usize];
+    }
+    false
+}
+
+/// The names Kotlin source can have for a JVM member whose metadata is not at hand: the name
+/// itself, without a mangling suffix (`name-hash`, `name$module`), and as the property an
+/// accessor or an annotation holder (`getName$annotations`) is of.
+fn source_names(jvm: &str, out: &mut Vec<Box<str>>) {
+    let mut bases = vec![jvm];
+    if let Some((b, _)) = jvm.split_once('-') {
+        bases.push(b);
+    }
+    if let Some((b, _)) = jvm.split_once('$') {
+        bases.push(b);
+    }
+    for b in bases {
+        out.push(b.into());
+        for prefix in ["get", "set", "is"] {
+            if let Some(rest) = b.strip_prefix(prefix).filter(|r| r.chars().next().is_some_and(|c| c.is_uppercase())) {
+                let mut cs = rest.chars();
+                let first = cs.next().unwrap();
+                out.push(format!("{}{}", first.to_lowercase(), cs.as_str()).into());
+                // `getURL` is the property `URL` or `url`.
+                out.push(rest.into());
+                out.push(rest.to_lowercase().into());
+                if prefix == "is" {
+                    out.push(b.into());
+                }
+            }
+        }
+    }
+}
+
+/// A class file with a wanted annotation somewhere in it.
+struct Hit {
+    internal: String,
+    on_class: bool,
+    /// The members that carry one, as (name, descriptor).
+    members: Vec<(Box<str>, Box<str>)>,
+}
+
+impl Jars {
+    /// See `AnnotatedNames`. Reads every class file of every archive once (and the external
+    /// annotations): the answer is one to keep.
+    pub fn annotated_names(&self, wanted: &[&str]) -> AnnotatedNames {
+        let is_wanted = |a: &Ann| annotation_named(&a.fq, wanted);
+        // A class file that names such an annotation has its descriptor: `L…/Simple;`.
+        let needles: Vec<Vec<u8>> = wanted.iter().map(|w| format!("{};", w.rsplit('.').next().unwrap_or(w)).into_bytes()).collect();
+        let layers: Vec<&super::Layer> = self.layers().collect();
+        let mut work = Vec::new();
+        for (l, layer) in layers.iter().enumerate() {
+            for (a, archive) in layer.archives.iter().enumerate() {
+                work.extend(archive.zip.entries().filter(|(_, name)| name.ends_with(b".class")).map(|(at, _)| (l, a, at)));
+            }
+        }
+        let threads = std::thread::available_parallelism().map_or(1, |n| n.get());
+        let chunks: Vec<&[(usize, usize, u32)]> = work.chunks(256).collect();
+        let found = super::parallel(&chunks, threads, |chunk| {
+            let mut hits = Vec::new();
+            let mut failed = false;
+            for &(l, a, at) in *chunk {
+                let archive = &layers[l].archives[a];
+                let Some(name) = archive.zip.name(at).strip_prefix(archive.prefix).and_then(|n| n.strip_suffix(b".class")) else { continue };
+                let Ok(bytes) = self.read(archive, at) else {
+                    failed = true;
+                    continue;
+                };
+                if !needles.iter().any(|n| contains(&bytes, n)) {
+                    continue;
+                }
+                let parsed = ClassFile::parse(&bytes).and_then(|f| Ok((f.class_annotations()?.iter().any(is_wanted), f.annotated_members()?.into_iter().filter(|m| m.anns.iter().chain(m.params.iter().flatten()).any(is_wanted)).map(|m| (mutf8(m.name).into(), mutf8(m.desc).into())).collect::<Vec<(Box<str>, Box<str>)>>())));
+                match parsed {
+                    Ok((on_class, members)) => {
+                        if on_class || !members.is_empty() {
+                            hits.push(Hit { internal: String::from_utf8_lossy(name).into_owned(), on_class, members });
+                        }
+                    }
+                    Err(_) => failed = true,
+                }
+            }
+            (hits, failed)
+        });
+        let mut out = AnnotatedNames { complete: true, ..Default::default() };
+        let mut names: Vec<Box<str>> = Vec::new();
+        // Classes (internal names) and packages (with slashes) whose every member is in reach.
+        let (mut whole, mut packages): (Vec<String>, Vec<String>) = (Vec::new(), Vec::new());
+        // Per file's class with a hit: its top-level callables as (name, method, descriptor),
+        // and the names of those whose method is not known.
+        type Tops = (Vec<(Box<str>, Box<str>, Box<str>)>, Vec<Box<str>>);
+        let mut tops: std::collections::HashMap<String, Tops> = std::collections::HashMap::new();
+        let simple_of = |internal: &str| -> Box<str> { internal.rsplit(['/', '$']).next().unwrap_or(internal).into() };
+        for (hits, failed) in found {
+            out.complete &= !failed;
+            for hit in hits {
+                let (dir, file) = hit.internal.rsplit_once('/').unwrap_or(("", &hit.internal));
+                if file == "package-info" {
+                    if hit.on_class {
+                        packages.push(dir.to_string());
+                    }
+                    continue;
+                }
+                if hit.on_class {
+                    whole.push(hit.internal.clone());
+                }
+                if hit.members.is_empty() {
+                    continue;
+                }
+                let fq = hit.internal.replace(['/', '$'], ".");
+                let mut covered = vec![false; hit.members.len()];
+                // The declarations of the file no method is known for: a member left over may
+                // be one of them under another name (`@JvmName`), so their names go in with it.
+                let mut unplaced: Vec<Box<str>> = Vec::new();
+                let at = |name: &str, desc: &str| hit.members.iter().position(|(n, d)| **n == *name && **d == *desc);
+                if let (Some(class), Some(anns)) = (self.class(&fq), self.class_anns(&fq)) {
+                    for (i, c) in class.members.iter().enumerate() {
+                        let name = if c.kind == CallableKind::Ctor { simple_of(&hit.internal) } else { c.name.clone() };
+                        match anns.members.get(i).and_then(|m| m.as_ref()) {
+                            Some(m) => {
+                                if let Some(h) = at(&m.name, &m.desc) {
+                                    covered[h] = true;
+                                    names.push(name);
+                                }
+                            }
+                            None => unplaced.push(name),
+                        }
+                    }
+                } else {
+                    // A file's class (not a class nested in one, nor an interface's
+                    // `DefaultImpls`): its functions are the package's.
+                    let package = dir.replace('/', ".");
+                    let (list, lost) = tops.entry(hit.internal.clone()).or_insert_with(|| {
+                        let in_file: Vec<Box<str>> = match self.has_package(&package).then(|| self.package(&package)).as_ref().and_then(|cell| cell.get()) {
+                            Some(data) => data.names.iter().filter(|(_, slot)| slot.decls.iter().any(|(part, _)| data.part_names.get(*part as usize).and_then(|n| n.as_deref()) == Some(&hit.internal))).map(|(name, _)| name.clone()).collect(),
+                            None => Vec::new(),
+                        };
+                        let (mut list, mut lost) = (Vec::new(), Vec::new());
+                        for name in &in_file {
+                            for t in self.callable_anns(&package, name).iter() {
+                                match t {
+                                    Some(t) if *t.facade == *hit.internal => list.push((name.clone(), t.member.name.clone(), t.member.desc.clone())),
+                                    Some(_) => {}
+                                    None => lost.push(name.clone()),
+                                }
+                            }
+                        }
+                        (list, lost)
+                    });
+                    for (name, method, desc) in list.iter() {
+                        if let Some(h) = at(method, desc) {
+                            covered[h] = true;
+                            names.push(name.clone());
+                        }
+                    }
+                    unplaced = lost.clone();
+                }
+                let mut left_over = false;
+                for (h, (name, _)) in hit.members.iter().enumerate() {
+                    if covered[h] {
+                        continue;
+                    }
+                    left_over = true;
+                    if &**name == "<init>" {
+                        names.push(simple_of(&hit.internal));
+                    } else {
+                        source_names(name, &mut names);
+                    }
+                }
+                if left_over {
+                    names.extend(unplaced);
+                }
+            }
+        }
+        // The external annotations: every file that mentions a wanted name.
+        for z in self.external_zips() {
+            for (dir, &at) in z.dirs.iter() {
+                let mut inflated = 0;
+                let Ok(bytes) = z.zip.read(at, &mut inflated) else {
+                    out.complete = false;
+                    continue;
+                };
+                if !wanted.iter().any(|w| contains(&bytes, w.rsplit('.').next().unwrap_or(w).as_bytes())) {
+                    continue;
+                }
+                let mut pkg = ExtPackage::default();
+                parse_external(&String::from_utf8_lossy(&bytes), &mut pkg);
+                for (class, items) in &pkg.classes {
+                    for item in items.iter().filter(|i| i.anns.iter().any(is_wanted)) {
+                        match &item.target {
+                            // A nested class is written with dots there: its file is not known
+                            // from the name, so its members are looked for under each reading.
+                            ExtTarget::Class => {
+                                let rest = class.strip_prefix(&format!("{}.", dir.replace('/', "."))).unwrap_or(class);
+                                whole.push(format!("{dir}/{}", rest.replace('.', "$")));
+                            }
+                            ExtTarget::Field(name) => names.push(name.clone()),
+                            ExtTarget::Method { name, .. } => names.push(name.clone()),
+                        }
+                    }
+                }
+            }
+        }
+        // Every member of the classes and packages annotated as a whole.
+        if !whole.is_empty() || !packages.is_empty() {
+            let wanted_entry = |name: &[u8]| {
+                let Ok(name) = std::str::from_utf8(name) else { return false };
+                let dir = name.rsplit_once('/').map_or("", |(d, _)| d);
+                packages.iter().any(|p| p == dir) || whole.iter().any(|w| name == w || name.strip_prefix(w.as_str()).is_some_and(|rest| rest.starts_with('$')))
+            };
+            let listed = super::parallel(&chunks, threads, |chunk| {
+                let mut names: Vec<Box<str>> = Vec::new();
+                let mut failed = false;
+                for &(l, a, at) in *chunk {
+                    let archive = &layers[l].archives[a];
+                    let Some(name) = archive.zip.name(at).strip_prefix(archive.prefix).and_then(|n| n.strip_suffix(b".class")) else { continue };
+                    if !wanted_entry(name) {
+                        continue;
+                    }
+                    let internal = String::from_utf8_lossy(name);
+                    names.push(simple_of(&internal));
+                    if let Some(class) = self.class(&internal.replace(['/', '$'], ".")) {
+                        names.extend(class.members.iter().filter(|m| m.kind != CallableKind::Ctor).map(|m| m.name.clone()));
+                    }
+                    // The methods as the class file has them too: accessors, and what a
+                    // class without a description (a file's class) declares.
+                    match self.read(archive, at).and_then(|bytes| Ok(ClassFile::parse(&bytes)?.annotated_members()?.iter().map(|m| mutf8(m.name).into_owned()).collect::<Vec<String>>())) {
+                        Ok(members) => members.iter().filter(|m| *m != "<init>" && *m != "<clinit>").for_each(|m| source_names(m, &mut names)),
+                        Err(_) => failed = true,
+                    }
+                }
+                (names, failed)
+            });
+            for (more, failed) in listed {
+                names.extend(more);
+                out.complete &= !failed;
+            }
+            for p in &packages {
+                names.extend(self.names_in(&p.replace('/', ".")));
+            }
+        }
+        names.sort_unstable();
+        names.dedup();
+        out.names = names;
+        out.packages = packages.iter().map(|p| p.replace('/', ".").into()).collect();
+        out.packages.sort_unstable();
+        out.packages.dedup();
+        out
+    }
+}

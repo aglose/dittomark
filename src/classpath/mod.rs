@@ -40,7 +40,8 @@ mod store;
 mod tests;
 mod zip;
 
-pub use annotations::{Ann, AnnSource, AnnValue, ClassAnns, Const, MemberAnns, TopAnns};
+pub(crate) use annotations::contains;
+pub use annotations::{annotation_named, Ann, AnnSource, AnnValue, AnnotatedNames, ClassAnns, Const, MemberAnns, TopAnns};
 pub use apidb::{ApiDb, ApiInfo, ApiVersion, ExtensionSdk};
 pub use cached::Classpath;
 

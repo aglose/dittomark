@@ -157,6 +157,39 @@ fn annotations_of_the_sdk() {
 }
 
 /// Everything `class_anns` and the like say of a few things, as text.
+/// The names within reach of an annotation: what carries it in the SDK's external annotations
+/// and in class files, kept between runs, and not made where it cannot be kept.
+#[test]
+fn annotated_names_of_the_sdk() {
+    let Some(jar) = android_jar() else { return };
+    if !jar.with_file_name("data").join("annotations.zip").exists() {
+        return;
+    }
+    let wanted = ["CheckResult", "java.lang.Deprecated"];
+    // Without a place to keep it, no list: every name may be annotated.
+    let plain = Classpath::open(std::slice::from_ref(&jar));
+    let none = plain.annotated_names(&wanted);
+    assert!(!none.complete && none.may_have("anything"));
+    let dir = std::env::temp_dir().join(format!("dittomark-test-{}-names", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let cold = Classpath::open_cached(std::slice::from_ref(&jar), Some(&dir));
+    let names = cold.annotated_names(&wanted);
+    assert!(names.complete);
+    // `@CheckResult` in the external annotations; `@Deprecated` in the class files, on a
+    // method, a field and a constructor (under its class's name).
+    for name in ["checkCallingPermission", "intersect", "extractAlpha", "getDrawable", "ACTION_DEVICE_STORAGE_LOW", "Date"] {
+        assert!(names.may_have(name), "{name}");
+    }
+    for name in ["checkSelfPermission", "noSuchName"] {
+        assert!(!names.may_have(name), "{name}");
+    }
+    assert!(cold.save());
+    let warm = Classpath::open_cached(std::slice::from_ref(&jar), Some(&dir));
+    assert_eq!(*warm.annotated_names(&wanted), *names);
+    assert!(!warm.opened(), "the list is read from what was kept");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 fn annotation_answers(cp: &Classpath) -> Vec<String> {
     let mut out = Vec::new();
     for fq in ["android.content.Context", "android.view.View", "android.app.Notification.Builder", "android.graphics.Color", "androidx.collection.LruCache", "androidx.annotation.IntRange", "kotlin.Pair", "no.Such"] {

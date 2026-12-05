@@ -10,7 +10,7 @@
 //! the question that was asked.
 
 use super::store::{self, Loaded, R, W};
-use super::{function_class, hash, parallel, slashed, threads, Ann, ByName, Callable, Class, ClassAnns, Failure, Jars, RawMember, Stats, TopAnns, Totals, Ty, TypeAlias, MEMO_SHARDS};
+use super::{function_class, hash, parallel, slashed, threads, Ann, AnnotatedNames, ByName, Callable, Class, ClassAnns, Failure, Jars, RawMember, Stats, TopAnns, Totals, Ty, TypeAlias, MEMO_SHARDS};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -53,6 +53,8 @@ pub struct Classpath {
     class_anns: Vec<RwLock<ByName<Option<Arc<ClassAnns>>>>>,
     top_anns: RwLock<ByName<Arc<[Option<TopAnns>]>>>,
     package_anns: RwLock<ByName<Arc<[Ann]>>>,
+    /// By the annotations asked for, joined. Held while one is made: it is made once.
+    annotated_names: Mutex<ByName<Arc<AnnotatedNames>>>,
     no_callables: Arc<[Callable]>,
     serial: AtomicBool,
     stat_cached: AtomicU64,
@@ -157,6 +159,7 @@ impl Classpath {
             class_anns: (0..MEMO_SHARDS).map(|_| RwLock::default()).collect(),
             top_anns: RwLock::default(),
             package_anns: RwLock::default(),
+            annotated_names: Mutex::default(),
             no_callables: Arc::from(Vec::new()),
             serial: AtomicBool::new(false),
             stat_cached: AtomicU64::new(0),
@@ -512,6 +515,38 @@ impl Classpath {
             })
         };
         self.package_anns.write().unwrap_or_else(|e| e.into_inner()).entry(package.into()).or_insert(found).clone()
+    }
+
+    /// See `Jars::annotated_names`. It takes reading every archive once, so it is made only
+    /// where it can be kept: without a file to keep answers in, the list is not complete and
+    /// says so (every name may be annotated, which is true and costs the caller its shortcut).
+    pub fn annotated_names(&self, wanted: &[&str]) -> Arc<AnnotatedNames> {
+        let memo = wanted.join("\0");
+        let mut known = self.annotated_names.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(found) = known.get(&*memo) {
+            return found.clone();
+        }
+        let found = if self.file.is_none() {
+            AnnotatedNames::default()
+        } else {
+            self.timed(|| {
+                let key = key1(b'N', &memo);
+                let kept = self.kept(&key, |r| AnnotatedNames { complete: r.u() == 1, names: r.names(), packages: r.names() });
+                if let Some(found) = kept {
+                    return found;
+                }
+                let found = self.jars().annotated_names(wanted);
+                let mut w = W::new();
+                w.u(found.complete as u64);
+                w.names(&found.names);
+                w.names(&found.packages);
+                self.record(key, w.finish());
+                found
+            })
+        };
+        let found = Arc::new(found);
+        known.insert(memo.into(), found.clone());
+        found
     }
 
     /// See `Jars::typealias`.

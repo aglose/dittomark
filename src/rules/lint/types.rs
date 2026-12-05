@@ -12,6 +12,10 @@
 //!   Library declarations answer from their class files and the SDK's external annotations
 //!   (`classpath::annotations`), project declarations from their source;
 //! - the annotations of the parameter an argument is passed for (`arguments`, `parameter`);
+//! - whether a name can be within reach of some annotations at all (`may_be_annotated`), from
+//!   a list of the libraries' annotated names kept with the library cache and the project's
+//!   own text: the cheap question a check asks before it has a call resolved;
+//! - what a lambda is typed as returning where it is written (`lambda_result`);
 //! - lint's API database for the classpath's `android.jar` (`api`).
 //!
 //! Every answer is three-valued: yes, no, or unknown (`None`, or an `Err` with the resolver's
@@ -32,7 +36,7 @@ use crate::sem::stub::{flag, DeclId, DeclKind, World, NONE};
 use crate::sem::ty::{self, subst, Env, Ty};
 use crate::sem::{Cls, Ctx, Sem, Sig, SigKind, Why};
 use std::rc::Rc;
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock};
 
 /// Where an annotation around a declaration is written (lint's `AnnotationOrigin`).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -141,11 +145,69 @@ pub struct Shared {
     /// Java files; and the packages of those that annotate theirs.
     java_infos: OnceLock<Option<Vec<String>>>,
     java_packages: OnceLock<Vec<Box<str>>>,
+    /// The project's names within reach of some annotations, by the annotations (joined).
+    project_names: Mutex<Vec<(String, Arc<ProjectNames>)>>,
+}
+
+/// The names of the project's declarations that may be within reach of some annotations.
+#[derive(Default)]
+struct ProjectNames {
+    /// Any name may be.
+    all: bool,
+    names: crate::sem::fx::FxSet<Box<str>>,
+}
+
+fn mentions(src: &[u8], words: &[Vec<u8>]) -> bool {
+    words.iter().any(|w| cp::contains(src, w))
+}
+
+/// See `Typed::may_be_annotated`: the project's side.
+fn project_names(world: &World, wanted: &[&str], lib_packages: &[Box<str>], java_packages: &[Box<str>]) -> ProjectNames {
+    let mut out = ProjectNames { all: !java_packages.is_empty(), ..Default::default() };
+    if out.all {
+        return out;
+    }
+    // A file can put a declaration within reach only by naming the annotation: as it is
+    // called, or as an alias the project gives it (an import's alias is in the same file).
+    let mut words: Vec<Vec<u8>> = wanted.iter().map(|w| w.rsplit('.').next().unwrap_or(w).as_bytes().to_vec()).filter(|w| !w.is_empty()).collect();
+    let mut mentioning = vec![false; world.files.len()];
+    let threads = std::thread::available_parallelism().map_or(1, |n| n.get()).min(8);
+    loop {
+        let chunk = world.files.len().div_ceil(threads).max(1);
+        std::thread::scope(|s| {
+            for (files, flags) in world.files.chunks(chunk).zip(mentioning.chunks_mut(chunk)) {
+                let words = &words;
+                s.spawn(move || {
+                    for (f, flag) in files.iter().zip(flags) {
+                        *flag = *flag || mentions(&f.src, words);
+                    }
+                });
+            }
+        });
+        let mut grew = false;
+        for (f, _) in world.files.iter().zip(&mentioning).filter(|(_, m)| **m) {
+            for d in f.decls.iter().filter(|d| d.kind == DeclKind::TypeAlias) {
+                if !d.name.is_empty() && !words.iter().any(|w| w == d.name.as_bytes()) {
+                    words.push(d.name.as_bytes().to_vec());
+                    grew = true;
+                }
+            }
+        }
+        if !grew {
+            break;
+        }
+    }
+    for (f, m) in world.files.iter().zip(&mentioning) {
+        if *m || lib_packages.iter().any(|p| *p == f.package) {
+            out.names.extend(f.decls.iter().filter(|d| !d.name.is_empty()).map(|d| d.name.clone()));
+        }
+    }
+    out
 }
 
 impl Shared {
     pub fn new(gradle: bool) -> Shared {
-        Shared { gradle, api: OnceLock::new(), sources: OnceLock::new(), java_infos: OnceLock::new(), java_packages: OnceLock::new() }
+        Shared { gradle, api: OnceLock::new(), sources: OnceLock::new(), java_infos: OnceLock::new(), java_packages: OnceLock::new(), project_names: Mutex::new(Vec::new()) }
     }
 
     /// Before the second pass: the run's Java files, if it listed them (`listed`).
@@ -219,6 +281,9 @@ pub struct Cache {
     classes: FxMap<Box<str>, Option<Rc<Vec<Rc<Group>>>>>,
     /// An annotation class's own annotations.
     metas: FxMap<Box<str>, Option<Rc<Vec<Arc<Ann>>>>>,
+    /// The names within reach of some annotations, by the list asked with (its address: the
+    /// lists are constants of the checks).
+    reach: Vec<(usize, Arc<cp::AnnotatedNames>, Arc<ProjectNames>)>,
 }
 
 pub struct Typed<'s, 'a> {
@@ -415,6 +480,44 @@ impl<'s, 'a> Typed<'s, 'a> {
     pub fn api(&self) -> Option<&'a ApiDb> {
         let (shared, cfg) = (self.shared, self.cfg);
         shared.api.get_or_init(|| ApiDb::for_classpath(&cfg.classpath, cfg.lib_cache.as_deref())).as_ref().filter(|db| db.available())
+    }
+
+    /// Whether a declaration called `name` may be within reach of one of the annotations
+    /// `wanted` (as for `relevant`): carry one, override a declaration that does, or be in a
+    /// class, file or package that does. `false` is certain, and lets a check pass a use by
+    /// without having it resolved. It answers for the declaration's own name: a use under
+    /// another (an import's alias, `invoke` called as a value) is not what is asked. An
+    /// annotation reached only through another annotation's class is not followed.
+    pub fn may_be_annotated(&mut self, name: &str, wanted: &'static [&'static str]) -> bool {
+        let key = wanted.as_ptr() as usize;
+        let at = match self.cache.reach.iter().position(|(k, _, _)| *k == key) {
+            Some(at) => at,
+            None => {
+                let world = self.sem.w;
+                let lib = world.cp.annotated_names(wanted);
+                let joined = wanted.join("\0");
+                let (shared, cfg) = (self.shared, self.cfg);
+                let mut known = shared.project_names.lock().unwrap_or_else(|e| e.into_inner());
+                let project = match known.iter().find(|(k, _)| *k == joined) {
+                    Some((_, p)) => p.clone(),
+                    None => {
+                        let t = std::time::Instant::now();
+                        let p = Arc::new(project_names(world, wanted, &lib.packages, shared.java_packages(cfg)));
+                        // `DITTOMARK_TIMING=1`: what the shortcut has to go on.
+                        if std::env::var_os("DITTOMARK_TIMING").is_some() {
+                            eprintln!("timing: names within reach of {}: {} in the libraries ({}, {} packages), {} in the project{} ({:.1} ms)", wanted.join(", "), lib.names.len(), if lib.complete { "complete" } else { "not complete: every name may be" }, lib.packages.len(), p.names.len(), if p.all { ", where every name may be" } else { "" }, t.elapsed().as_secs_f64() * 1e3);
+                        }
+                        known.push((joined, p.clone()));
+                        p
+                    }
+                };
+                drop(known);
+                self.cache.reach.push((key, lib, project));
+                self.cache.reach.len() - 1
+            }
+        };
+        let (_, lib, project) = &self.cache.reach[at];
+        project.all || lib.may_have(name) || project.names.contains(name)
     }
 
     // --- callees --------------------------------------------------------------------------
