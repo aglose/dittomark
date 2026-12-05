@@ -1,0 +1,6 @@
+complexity:
+  NamedArguments:
+    active: true
+    allowedArguments: 3
+    ignoreMethods: []
+    ignoreArgumentsMatchingNames: false

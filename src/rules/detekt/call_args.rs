@@ -324,7 +324,17 @@ fn call_robust(cx: &mut Sem, call: u32, depth: u32) -> bool {
         }
     }
     match cx.call_fitting(call) {
-        Some(all) if all.len() > 1 => decidable(cx, &all, &args, depth + 1),
+        // Several candidates: an argument the compiler cannot type leaves even ones that differ
+        // only in a `vararg` unchosen, so every argument must be such.
+        Some(all) if all.len() > 1 => {
+            for &a in &args {
+                let Some(e) = arg_expression(f, a) else { return false };
+                if matches!(cx.type_of(e), Ty::Unknown) || !robust(cx, e, depth + 1) {
+                    return false;
+                }
+            }
+            decidable(cx, &all, &args, depth + 1)
+        }
         Some(_) => true,
         None => false,
     }
