@@ -483,12 +483,23 @@ impl<'a> Sem<'a> {
     /// The type of the expression `e` where it stands, as the compiler has it: smart casts
     /// applied to it and to what it is made of. Unknown where that is not certain.
     pub fn flow_type(&mut self, e: u32) -> FlowTy {
+        if !self.flow_ok() {
+            return FlowTy::unknown();
+        }
         let t = self.ftype(e);
         if self.traced(e) {
             let r = self.reach(e);
             self.tr(e, "flow type", &format!("{} ({:?}), reached: {:?}", t.ty, t.nn, r));
         }
         t
+    }
+
+    /// Whether flow typing answers for this file at all: not where it has a syntax error. The
+    /// compiler's recovery from one is not this parser's, and what it then reports (unreachable
+    /// code, smart casts) follows its own tree, so every answer there is unknown.
+    fn flow_ok(&mut self) -> bool {
+        let f = self.f;
+        *self.parsed_clean.get_or_insert_with(|| !f.tree.kind.contains(&K::Error))
     }
 
     /// `false` where `flow_type(e)` cannot say `Nn::NotNull`, worked out without walking the
@@ -498,21 +509,10 @@ impl<'a> Sem<'a> {
     /// (smart cast where it is declared, or standing for another value). A call is not null only
     /// by a candidate that does not declare a nullable type; a safe call never.
     pub fn may_be_not_null(&mut self, e: u32) -> bool {
-        let r = self.may_be_not_null_inner(e, e, 0);
-        if r && std::env::var_os("XDBG_FLOW").is_some() {
-            let f = self.f;
-            let d = psi::deparenthesize(f, e);
-            let pt = self.plain_type(d);
-            let mut why = String::new();
-            if f.tree.k(d) == K::NameRef {
-                if let Some(idx) = self.name_idx(d) {
-                    let name = name_b(f.text(d));
-                    if let Some(&p) = idx.first.get(name) { if p < d { why = format!("first@{}", f.text_str(f.tree.parent_of(p).unwrap_or(p)).lines().next().unwrap_or("")); } }
-                    for (n, decl, init) in idx.locals.iter() { if **n == *name && *decl < d { why.push_str(&format!(" local:{:?}:{}", init.map(|i| if i >= LAMBDA { K::Null } else { f.tree.k(i) }), f.text_str(*decl).lines().next().unwrap_or(""))); } }
-                }
-            }
-            eprintln!("XNN {:?} {} :: {} :: {}", f.tree.k(d), f.text_str(d).lines().next().unwrap_or(""), pt, why);
+        if !self.flow_ok() {
+            return false;
         }
+        let r = self.may_be_not_null_inner(e, e, 0);
         r
     }
 
@@ -696,6 +696,9 @@ impl<'a> Sem<'a> {
     /// Whether the node `n` is reached: for an expression, whether the compiler's graph reaches
     /// the point where it is evaluated (a call after its arguments, a loop at its start).
     pub fn reach(&mut self, n: u32) -> Reach {
+        if !self.flow_ok() {
+            return Reach::Maybe;
+        }
         match self.flow_code(n) {
             1 => Reach::Alive,
             2 => Reach::Dead,
@@ -1215,9 +1218,6 @@ impl<'a> Sem<'a> {
     fn flow_run(&mut self, root: u32) -> usize {
         let f = self.f;
         let end = f.tree.end[root as usize];
-        if std::env::var_os("XDBG_FLOW").is_some() {
-            eprintln!("XFLOW {} {} {}", f.path, f.text_str(root).lines().next().unwrap_or(""), end - root);
-        }
         let ti = self.flows.len();
         self.flows.push(Tab { root, at: vec![0; (end - root) as usize], refs: FxMap::default(), diffs: Vec::new(), decl_ty: FxMap::default(), loose: Vec::new(), done: false });
         self.flow_idx.insert(root, ti);

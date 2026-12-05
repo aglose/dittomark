@@ -404,13 +404,6 @@ fn may_have_dead(cx: &mut Sem, s: &mut Suspects, root: u32) -> bool {
         i < places.len() && places[i] < f.tree.end[a as usize]
     };
     let r = places.iter().find(|&&c| !is_last(f, c, root, &has));
-    if let Some(&c) = r {
-        if std::env::var_os("XDBG_FLOW").is_some() {
-            let t = f.text_str(c).lines().next().unwrap_or("").to_string();
-            let src = if s.project.names.contains(&*t) { "proj" } else if s.project.types.contains(&*t) { "type" } else if s.file.contains(t.as_bytes()) { "file" } else { "lib" };
-            eprintln!("XWHY {:?} {} in {:?} {src}", f.tree.k(c), t, f.tree.parent_of(c).map(|p| f.tree.k(p)));
-        }
-    }
     r.is_some()
 }
 

@@ -288,6 +288,8 @@ pub struct Sem<'a> {
     pub(crate) last_owner: Option<(u32, bool)>,
     /// `flow::NameIdx` of each body asked about, by its root.
     pub(crate) name_idx: FxMap<u32, Rc<flow::NameIdx>>,
+    /// Whether the file parsed without errors, once asked (`flow::Sem::flow_ok`).
+    pub(crate) parsed_clean: Option<bool>,
 }
 
 /// `DITTOMARK_TRACE=<end of a file's path>:<line>` or `…:<from>-<to>`: what the resolver finds
@@ -329,7 +331,7 @@ pub(crate) fn name_str(b: &[u8]) -> &str {
 
 impl<'a> Sem<'a> {
     pub fn new(f: &'a KtFile<'a>, w: &'a World, fs: &'a FileStub, c: &'a mut Cache) -> Sem<'a> {
-        Sem { f, w, fs, c, types: FxMap::default(), lams: FxMap::default(), busy: Vec::new(), scopes: FxMap::default(), recvs: FxMap::default(), node_decl: None, inner_exts: None, trace: trace_line(f.path), envs: FxMap::default(), lres: FxMap::default(), casts: None, locals: None, cands: FxMap::default(), fitting: FxMap::default(), flows: Vec::new(), flow_idx: FxMap::default(), flow_depth: 0, vague: 0, last_owner: None, name_idx: FxMap::default() }
+        Sem { f, w, fs, c, types: FxMap::default(), lams: FxMap::default(), busy: Vec::new(), scopes: FxMap::default(), recvs: FxMap::default(), node_decl: None, inner_exts: None, trace: trace_line(f.path), envs: FxMap::default(), lres: FxMap::default(), casts: None, locals: None, cands: FxMap::default(), fitting: FxMap::default(), flows: Vec::new(), flow_idx: FxMap::default(), flow_depth: 0, vague: 0, last_owner: None, name_idx: FxMap::default(), parsed_clean: None }
     }
 
     pub fn why(&mut self, w: Why) -> Why {

@@ -659,9 +659,6 @@ impl World {
                                 out.names.insert(d.name.clone());
                             }
                             (DeclKind::Fun | DeclKind::Prop, Hint::CallOf(c)) if !out.names.contains(&d.name) && (out.names.contains(c) || self.lib_may_be_nothing(fs, c)) => {
-                                if std::env::var_os("XDBG_FLOW").is_some() {
-                                    eprintln!("XNAME {} <- {c}", d.name);
-                                }
                                 out.names.insert(d.name.clone());
                             }
                             _ => {}
