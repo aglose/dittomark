@@ -239,6 +239,7 @@ checks! {
     selected_photo_access,
     service_cast,
     set_java_script_enabled,
+    set_text_i18n,
     shared_prefs,
     shortcut_usage,
     signature_or_system,
