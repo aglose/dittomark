@@ -51,5 +51,15 @@
         <error line="74" column="16" severity="error" message="Unexpected spacing after &quot;.&quot;" source="standard:dot-spacing" />
         <error line="79" column="10" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
         <error line="83" column="10" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="90" column="5" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="90" column="15" severity="error" message="Newline expected before expression body" source="standard:function-signature" />
+        <error line="90" column="40" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="90" column="50" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="90" column="84" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="90" column="97" severity="error" message="Expected newline before &apos;.&apos;" source="standard:chain-method-continuation" />
+        <error line="90" column="101" severity="error" message="Exceeded max line length (100)" source="standard:max-line-length" />
+        <error line="90" column="110" severity="error" message="Argument should be on a separate line (unless all arguments can fit a single line)" source="standard:argument-list-wrapping" />
+        <error line="90" column="117" severity="error" message="Expected newline before &apos;.&apos;" source="standard:chain-method-continuation" />
+        <error line="90" column="121" severity="error" message="Missing newline before &quot;)&quot;" source="standard:argument-list-wrapping" />
     </file>
 </checkstyle>

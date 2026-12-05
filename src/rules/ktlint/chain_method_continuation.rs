@@ -264,7 +264,11 @@ fn is_reference_expression(f: &KtFile, op: u32) -> bool {
     if tree.k(p) != K::DotQualified {
         return false;
     }
-    let rhs_ref = |n: u32| tree.children(n).last().is_some_and(|c| tree.k(c) == K::NameRef);
+    // In ktlint's tree a plain `this` or `super` ends in a reference expression of its own.
+    let rhs_ref = |n: u32| match tree.k(n) {
+        K::This | K::Super => tree.first_child(n).is_none(),
+        _ => tree.children(n).last().is_some_and(|c| tree.k(c) == K::NameRef),
+    };
     let Some(first) = tree.first_child(p) else { return false };
     (tree.k(first) == K::NameRef || rhs_ref(first)) && rhs_ref(p)
 }

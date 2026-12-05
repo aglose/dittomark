@@ -84,3 +84,8 @@ val dd = foo {
 }.bar().baz()
 
 val ee = listOf(1)!!.map { it }!!.first()
+
+class Ff {
+    val now = 1
+    fun g() = someVeryLongFunctionName(this.now, someOtherVeryLongName = this.now, third = super.hashCode(), this@Ff.now)
+}

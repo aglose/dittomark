@@ -63,5 +63,6 @@
         <error line="83" column="10" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
         <error line="86" column="21" severity="error" message="Expected newline before &apos;.&apos;" source="standard:chain-method-continuation" />
         <error line="86" column="34" severity="error" message="Expected newline before &apos;.&apos;" source="standard:chain-method-continuation" />
+        <error line="90" column="5" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
     </file>
 </checkstyle>

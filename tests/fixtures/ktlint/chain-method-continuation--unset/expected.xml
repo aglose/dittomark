@@ -31,5 +31,6 @@
         <error line="74" column="16" severity="error" message="Unexpected spacing after &quot;.&quot;" source="standard:dot-spacing" />
         <error line="79" column="10" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
         <error line="83" column="10" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="90" column="5" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
     </file>
 </checkstyle>
