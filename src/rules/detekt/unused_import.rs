@@ -393,12 +393,24 @@ impl KtRule for Rule {
         // Only references written as an import's name or alias are compared with anything below:
         // the others are not kept.
         let wanted: FxSet<&[u8]> = imps.iter().flat_map(|i| std::iter::once(i.name.as_bytes()).chain(i.alias.as_deref().map(str::as_bytes))).collect();
+        // A first sieve, by the length of the text without backticks: `name_str` is that text,
+        // or "" when it is no UTF-8 (then nothing is sieved out).
+        let lengths: u64 = wanted.iter().fold(0, |m, w| m | 1 << w.len().min(63));
+        let sieve = |t: &[u8]| {
+            let ticks = |b: &&u8| **b == b'`';
+            let len = t.len() - t.iter().take_while(ticks).count();
+            let len = if len == 0 { 0 } else { len - t.iter().rev().take_while(ticks).count() };
+            lengths & (1 << len.min(63)) != 0 || lengths & 1 != 0
+        };
         let mut named: Vec<Named> = Vec::new();
         let mut statics: FxSet<&[u8]> = FxSet::default();
         let mut rem = false;
         for n in 0..f.tree.len() {
             let k = f.tree.k(n);
             if !matches!(k, K::NameRef | K::OperationRef) || skip.iter().any(|r| r.contains(&n)) {
+                continue;
+            }
+            if k == K::NameRef && !sieve(f.text(n)) {
                 continue;
             }
             if k == K::OperationRef {
