@@ -169,4 +169,4 @@ Measured against `./gradlew lintDebug` (AGP 9.6.0-alpha02); fixtures in `tests/f
 - `checkOnly` was checked with severity lists only; with a `lint.xml` severity it is untested.
 - A finding a check reports with its own severity (`Incident.overrideSeverity`) and no option
   naming the issue keeps it; whether lint lets `lint.xml` override it was not measured.
-- `<option>` elements of `lint.xml` are still not read; `<ignore regexp>` is not either.
+- `<option>` elements of `lint.xml` are still not read.

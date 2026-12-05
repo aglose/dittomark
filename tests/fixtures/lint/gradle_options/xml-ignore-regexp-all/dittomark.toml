@@ -1,0 +1,4 @@
+# The options of lint's command line: `--config lint.xml`.
+[lint]
+gradle = false
+config = "lint.xml"

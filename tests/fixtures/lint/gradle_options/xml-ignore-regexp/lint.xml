@@ -1,0 +1,19 @@
+<lint>
+    <issue id="all" severity="ignore"/>
+    <issue id="HardcodedText" severity="warning">
+        <ignore regexp="Hell"/>
+        <ignore regexp="world"/>
+        <ignore regexp="^Hardcoded string &quot;Bye"/>
+    </issue>
+    <issue id="SdCardPath" severity="warning">
+        <ignore regexp="^src/zz/"/>
+        <ignore regexp="/other/c"/>
+        <ignore regexp="^other/"/>
+    </issue>
+    <issue id="MissingApplicationIcon" severity="warning">
+        <ignore regexp="there is no default$"/>
+    </issue>
+    <issue id="OldTargetApi" severity="warning">
+        <ignore regexp="there is no default$"/>
+    </issue>
+</lint>

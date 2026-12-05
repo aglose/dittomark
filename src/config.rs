@@ -668,6 +668,7 @@ pub fn parse_lint_xml(path: &Path) -> Result<(Vec<LintIssue>, Vec<String>), Stri
             _ => Some(Severity::Warning),
         });
         let mut ignore_paths = Vec::new();
+        let mut ignore_regexps = Vec::new();
         for c in f.children(e) {
             if f.name(c) != b"ignore" {
                 continue;
@@ -675,21 +676,60 @@ pub fn parse_lint_xml(path: &Path) -> Result<(Vec<LintIssue>, Vec<String>), Stri
             if let Some(p) = f.attr_str(c, b"path") {
                 ignore_paths.push(String::from_utf8_lossy(p).into_owned());
             } else if let Some(r) = f.attr_str(c, b"regexp") {
-                warnings.push(format!(
-                    "{}: <ignore regexp=\"{}\"> for {} is not supported; use a path",
-                    path.display(),
-                    String::from_utf8_lossy(r),
-                    String::from_utf8_lossy(ids)
-                ));
+                // lint compiles it with `Pattern.compile` and drops one that does not.
+                let r = xml_attr_text(&String::from_utf8_lossy(r));
+                match crate::regex::Regex::new(&r) {
+                    Ok(re) => ignore_regexps.push((r.to_string(), re)),
+                    Err(e) => warnings.push(format!("{}: invalid <ignore regexp=\"{r}\"> under {}: {e}", path.display(), String::from_utf8_lossy(ids))),
+                }
             }
         }
         // One element may name several issues, comma-separated.
         for id in ids.split(|&b| b == b',') {
             let id = String::from_utf8_lossy(id).trim().to_string();
-            issues.push(LintIssue { id, severity, ignore_paths: ignore_paths.clone() });
+            issues.push(LintIssue { id, severity, ignore_paths: ignore_paths.clone(), ignore_regexps: ignore_regexps.clone() });
         }
     }
     Ok((issues, warnings))
+}
+
+/// An attribute's value with the five predefined entities and character references replaced
+/// (the XML parser's own work, which the raw text of `XmlFile::attr_str` has not had).
+fn xml_attr_text(raw: &str) -> String {
+    if !raw.contains('&') {
+        return raw.to_string();
+    }
+    let mut out = String::with_capacity(raw.len());
+    let mut rest = raw;
+    while let Some(i) = rest.find('&') {
+        out.push_str(&rest[..i]);
+        rest = &rest[i..];
+        let Some(end) = rest.find(';') else { break };
+        let ent = &rest[1..end];
+        let c = match ent {
+            "quot" => Some('"'),
+            "amp" => Some('&'),
+            "lt" => Some('<'),
+            "gt" => Some('>'),
+            "apos" => Some('\''),
+            _ => ent.strip_prefix('#').and_then(|n| match n.strip_prefix(['x', 'X']) {
+                Some(h) => u32::from_str_radix(h, 16).ok(),
+                None => n.parse().ok(),
+            }).and_then(char::from_u32),
+        };
+        match c {
+            Some(c) => {
+                out.push(c);
+                rest = &rest[end + 1..];
+            }
+            None => {
+                out.push('&');
+                rest = &rest[1..];
+            }
+        }
+    }
+    out.push_str(rest);
+    out
 }
 
 /// One `<issue>` of a `lint.xml`.
@@ -699,6 +739,9 @@ pub struct LintIssue {
     /// `None`: not stated. `Some(None)`: `ignore`. `Some(Some(s))`: reported with severity `s`.
     pub severity: Option<Option<Severity>>,
     pub ignore_paths: Vec<String>,
+    /// `<ignore regexp>`: matched (a search, not a whole match) against the message and against the
+    /// file's path relative to the `lint.xml`'s directory.
+    pub ignore_regexps: Vec<(String, crate::regex::Regex)>,
 }
 
 /// lint issues whose scope includes `Scope.TEST_SOURCES`: lint runs their detectors on test sources
