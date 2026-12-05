@@ -5,7 +5,9 @@
 #   tools/ktlint/run.sh rules
 set -eu
 cd "$(dirname "$0")/../.."
-JAVA=${JAVA:-/Users/aglose/.gradle/jdks/eclipse_adoptium-21-aarch64-os_x.2/jdk-21.0.6+7/Contents/Home/bin/java}
+# A JDK 17 or later: $JAVA, else $JAVA_HOME/bin/java, else `java` on the PATH (javac beside it).
+JAVA=${JAVA:-${JAVA_HOME:+$JAVA_HOME/bin/}java}
+case $JAVA in */*) JAVAC=$(dirname "$JAVA")/javac ;; *) JAVAC=javac ;; esac
 C=${GRADLE_CACHE:-$HOME/.gradle/caches/modules-2/files-2.1}
 jar() { find "$C/$1/$2" -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' | head -1; }
 CP=""
@@ -25,6 +27,6 @@ CP=${CP#:}
 CLASSES=target/ktlintrun
 mkdir -p "$CLASSES"
 if [ tools/ktlint/KtlintRun.java -nt "$CLASSES/KtlintRun.class" ]; then
-  "$(dirname "$JAVA")/javac" -nowarn -cp "$CP" -d "$CLASSES" tools/ktlint/KtlintRun.java
+  "$JAVAC" -nowarn -cp "$CP" -d "$CLASSES" tools/ktlint/KtlintRun.java
 fi
 exec "$JAVA" -cp "$CP:$CLASSES" KtlintRun "$@"
