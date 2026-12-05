@@ -860,7 +860,9 @@ impl<'a> Sem<'a> {
             return (**e).clone();
         }
         let e = self.infer_env_inner(call, c, lambdas);
-        self.envs.insert(key, (c.sig.clone(), Rc::new(e.clone())));
+        if self.keep() {
+            self.envs.insert(key, (c.sig.clone(), Rc::new(e.clone())));
+        }
         e
     }
 
@@ -1084,7 +1086,9 @@ impl<'a> Sem<'a> {
             return v.clone();
         }
         let v = self.lambda_result_inner(lambda);
-        self.lres.insert(lambda, v.clone());
+        if self.keep() {
+            self.lres.insert(lambda, v.clone());
+        }
         v
     }
 

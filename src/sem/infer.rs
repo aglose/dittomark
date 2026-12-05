@@ -14,6 +14,9 @@ use crate::rules::psi;
 use std::rc::Rc;
 use std::sync::Arc;
 
+/// Set on a lambda's node in `busy` while its signature, not its type, is worked out.
+const SIG_MARK: u32 = 1 << 31;
+
 /// What a lambda gets from where it is passed.
 #[derive(Debug, Default)]
 pub struct LamSig {
@@ -378,7 +381,7 @@ impl<'a> Sem<'a> {
         if let Some(t) = self.types.get(&e) {
             return t.clone();
         }
-        if self.busy.contains(&e) || self.busy.len() > 64 {
+        if self.cycle(e) {
             return Ty::Unknown;
         }
         self.busy.push(e);
@@ -391,7 +394,9 @@ impl<'a> Sem<'a> {
         if self.trace.is_some() {
             self.tr(e, "type", &t);
         }
-        self.types.insert(e, t.clone());
+        if self.keep() {
+            self.types.insert(e, t.clone());
+        }
         t
     }
 
@@ -482,7 +487,7 @@ impl<'a> Sem<'a> {
                 if ty::is_class(&lt, "kotlin.String") && !matches!(lt, Ty::Class { null: Null::Nullable | Null::Platform, .. }) {
                     cls("kotlin.String")
                 } else {
-                    Ty::Unknown
+                    self.arithmetic_type(e)
                 }
             }
             T::Elvis => {
@@ -490,8 +495,42 @@ impl<'a> Sem<'a> {
                 let (Some(l), Some(r)) = (kids.next(), kids.next()) else { return Ty::Unknown };
                 self.elvis_type(l, r)
             }
+            T::Minus | T::Mul | T::Div | T::Perc => self.arithmetic_type(e),
             _ => Ty::Unknown,
         }
+    }
+
+    /// `a + b`, `a - b`, `a * b`, `a / b`, `a % b` of two numbers: the built-in operator's type,
+    /// the wider of `Int` (for `Byte` and `Short` too), `Long`, `Float` and `Double`. Unknown for
+    /// other types (an `operator fun` of their own) and for literals alone, which take the type
+    /// that is expected.
+    fn arithmetic_type(&mut self, e: u32) -> Ty {
+        let f = self.f;
+        let mut kids = f.tree.children(e).filter(|&c| f.tree.k(c) != K::OperationRef);
+        let (Some(l), Some(r), None) = (kids.next(), kids.next(), kids.next()) else { return Ty::Unknown };
+        let literal = |n: u32| {
+            let n = psi::deparenthesize(f, n);
+            match f.tree.k(n) {
+                K::IntConst => true,
+                K::Prefix => f.tree.last_child(n).is_some_and(|c| f.tree.k(c) == K::IntConst),
+                _ => false,
+            }
+        };
+        if literal(l) && literal(r) {
+            return Ty::Unknown;
+        }
+        const RANKS: [&str; 6] = ["kotlin.Byte", "kotlin.Short", "kotlin.Int", "kotlin.Long", "kotlin.Float", "kotlin.Double"];
+        let mut rank = 2;
+        for n in [l, r] {
+            let t = self.type_of(n);
+            let Ty::Class { fq, args, null, .. } = &t else { return Ty::Unknown };
+            if *null == Null::Nullable || !args.is_empty() {
+                return Ty::Unknown;
+            }
+            let Some(i) = RANKS.iter().position(|x| *x == &**fq) else { return Ty::Unknown };
+            rank = rank.max(i);
+        }
+        cls(RANKS[rank])
     }
 
     pub fn val_type(&mut self, v: &Val) -> Ty {
@@ -1143,7 +1182,9 @@ impl<'a> Sem<'a> {
             return r.map(|v| (*v).clone());
         }
         let r = self.call_cands_inner(call);
-        self.cands.insert(call, r.clone().map(Rc::new));
+        if self.keep() {
+            self.cands.insert(call, r.clone().map(Rc::new));
+        }
         if r.is_ok() {
             self.c.stats.calls_known += 1;
         }
@@ -1273,7 +1314,7 @@ impl<'a> Sem<'a> {
         let n = fitting.len();
         let all = if n > 1 { Some(fitting.clone()) } else { None };
         let out = self.narrow(call, fitting);
-        if let Some(all) = all.filter(|_| out.len() < n) {
+        if let Some(all) = all.filter(|_| out.len() < n && self.cut >= self.busy.len()) {
             self.fitting.insert(call, Rc::new(all));
         }
         Ok(out)
@@ -1658,10 +1699,12 @@ impl<'a> Sem<'a> {
             return s.clone();
         }
         let unknown = Rc::new(LamSig::default());
-        if self.busy.contains(&lambda) || self.busy.len() > 64 {
+        // Marked apart from the lambda's own type, which may be asked while it is being given.
+        let key = lambda | SIG_MARK;
+        if self.cycle(key) {
             return unknown;
         }
-        self.busy.push(lambda);
+        self.busy.push(key);
         let sig = self.lambda_sig_inner(lambda);
         self.busy.pop();
         self.c.stats.lambdas += 1;
@@ -1673,7 +1716,9 @@ impl<'a> Sem<'a> {
             self.tr(lambda, "lambda", &d);
         }
         let sig = Rc::new(sig);
-        self.lams.insert(lambda, sig.clone());
+        if self.keep() {
+            self.lams.insert(lambda, sig.clone());
+        }
         sig
     }
 

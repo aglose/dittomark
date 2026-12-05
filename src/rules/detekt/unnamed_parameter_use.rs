@@ -115,7 +115,10 @@ fn literal_typed(f: &KtFile, e: u32) -> bool {
         return true;
     }
     match f.tree.k(e) {
-        K::If | K::Then | K::Else | K::When | K::WhenEntry | K::Try | K::Catch | K::Finally | K::Binary | K::Block | K::Parenthesized | K::Labeled | K::Annotated => f.tree.children(e).any(|c| literal_typed(f, c)),
+        // An operator's type comes from its operands: only a constant expression of literals
+        // alone (`1 + 2`) is typed by what is expected.
+        K::Binary => f.tree.children(e).filter(|&c| f.tree.k(c) != K::OperationRef).all(|c| literal_typed(f, c)),
+        K::If | K::Then | K::Else | K::When | K::WhenEntry | K::Try | K::Catch | K::Finally | K::Block | K::Parenthesized | K::Labeled | K::Annotated => f.tree.children(e).any(|c| literal_typed(f, c)),
         _ => false,
     }
 }
