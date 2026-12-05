@@ -115,6 +115,9 @@ struct Ctx {
     child_indent: S,
     last_child_indent: S,
     activated: bool,
+    /// The indent of the context once activated (its own and its children's), when it has been
+    /// asked for.
+    indent: Option<S>,
 }
 
 /// The arguments of `startIndentContext` that have defaults.
@@ -212,8 +215,16 @@ impl Run<'_, '_> {
     /// `currentIndent()`: the indent of the context on top (`IndentContext.indent()`).
     fn current_indent(&mut self) -> Option<S> {
         let top = self.stack.last()?;
-        let (n, c, activated) = (top.node_indent, top.child_indent, top.activated);
-        Some(if activated { self.concat(n, c) } else { n })
+        if !top.activated {
+            return Some(top.node_indent);
+        }
+        if let Some(s) = top.indent {
+            return Some(s);
+        }
+        let (n, c) = (top.node_indent, top.child_indent);
+        let s = self.concat(n, c);
+        self.stack.last_mut()?.indent = Some(s);
+        Some(s)
     }
 
     /// `startIndentContext`.
@@ -226,7 +237,7 @@ impl Run<'_, '_> {
         let child = o.child.unwrap_or(self.unit);
         let first = o.first.unwrap_or(child);
         let last = o.last.unwrap_or(child);
-        self.stack.push(Ctx { from, to, node_indent, first_child_indent: first, child_indent: child, last_child_indent: last, activated: o.activated });
+        self.stack.push(Ctx { from, to, node_indent, first_child_indent: first, child_indent: child, last_child_indent: last, activated: o.activated, indent: None });
         Some(())
     }
 
@@ -248,7 +259,7 @@ impl Run<'_, '_> {
                 self.emit(a.n[node as usize].start, "Unexpected indentation");
             }
             // `startNoIndentZone`.
-            self.stack.push(Ctx { from: node, to: a.last_leaf(node), node_indent: EMPTY, first_child_indent: EMPTY, child_indent: EMPTY, last_child_indent: EMPTY, activated: true });
+            self.stack.push(Ctx { from: node, to: a.last_leaf(node), node_indent: EMPTY, first_child_indent: EMPTY, child_indent: EMPTY, last_child_indent: EMPTY, activated: true, indent: None });
         }
         if ty == et::WHITE_SPACE {
             if !a.text(f, node).contains(&b'\n') {
