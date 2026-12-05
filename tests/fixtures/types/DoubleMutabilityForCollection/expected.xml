@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="4" column="5" severity="error" message="Variable myList is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case02.kt">
+	<error line="7" column="5" severity="error" message="Variable myList is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case03.kt">
+	<error line="4" column="5" severity="error" message="Variable mySet is declared as `var` with a mutable type kotlin.collections.MutableSet. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case04.kt">
+	<error line="4" column="5" severity="error" message="Variable myMap is declared as `var` with a mutable type kotlin.collections.MutableMap. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case05.kt">
+	<error line="4" column="5" severity="error" message="Variable myArrayList is declared as `var` with a mutable type java.util.ArrayList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case06.kt">
+	<error line="4" column="5" severity="error" message="Variable myLinkedHashSet is declared as `var` with a mutable type java.util.LinkedHashSet. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case07.kt">
+	<error line="4" column="5" severity="error" message="Variable myHashSet is declared as `var` with a mutable type java.util.HashSet. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case08.kt">
+	<error line="4" column="5" severity="error" message="Variable myLinkedHashMap is declared as `var` with a mutable type java.util.LinkedHashMap. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case09.kt">
+	<error line="4" column="5" severity="error" message="Variable myHashMap is declared as `var` with a mutable type java.util.HashMap. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case10.kt">
+	<error line="5" column="5" severity="error" message="Variable myState is declared as `var` with a mutable type c10.MutableState. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case11.kt">
+	<error line="6" column="5" severity="error" message="Variable myState is declared as `var` with a mutable type c11.MutableState. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case12.kt">
+	<error line="7" column="5" severity="error" message="Variable myState is declared as `var` with a mutable type c12.MutableState. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case25.kt">
+	<error line="3" column="1" severity="error" message="Variable myList is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case26.kt">
+	<error line="3" column="1" severity="error" message="Variable mySet is declared as `var` with a mutable type kotlin.collections.MutableSet. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case27.kt">
+	<error line="3" column="1" severity="error" message="Variable myMap is declared as `var` with a mutable type kotlin.collections.MutableMap. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case28.kt">
+	<error line="3" column="1" severity="error" message="Variable myArrayList is declared as `var` with a mutable type java.util.ArrayList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case29.kt">
+	<error line="3" column="1" severity="error" message="Variable myLinkedHashSet is declared as `var` with a mutable type java.util.LinkedHashSet. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case30.kt">
+	<error line="3" column="1" severity="error" message="Variable myHashSet is declared as `var` with a mutable type java.util.HashSet. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case31.kt">
+	<error line="3" column="1" severity="error" message="Variable myLinkedHashMap is declared as `var` with a mutable type java.util.LinkedHashMap. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case32.kt">
+	<error line="3" column="1" severity="error" message="Variable myHashMap is declared as `var` with a mutable type java.util.HashMap. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case33.kt">
+	<error line="4" column="1" severity="error" message="Variable myState is declared as `var` with a mutable type c33.MutableState. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case34.kt">
+	<error line="5" column="1" severity="error" message="Variable myState is declared as `var` with a mutable type c34.MutableState. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case35.kt">
+	<error line="6" column="1" severity="error" message="Variable myState is declared as `var` with a mutable type c35.MutableState. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case48.kt">
+	<error line="4" column="5" severity="error" message="Variable myOtherList is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case49.kt">
+	<error line="4" column="5" severity="error" message="Variable mySet is declared as `var` with a mutable type kotlin.collections.MutableSet. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case50.kt">
+	<error line="4" column="5" severity="error" message="Variable myMap is declared as `var` with a mutable type kotlin.collections.MutableMap. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case51.kt">
+	<error line="4" column="5" severity="error" message="Variable myArrayList is declared as `var` with a mutable type java.util.ArrayList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case52.kt">
+	<error line="4" column="5" severity="error" message="Variable myLinkedHashSet is declared as `var` with a mutable type java.util.LinkedHashSet. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case53.kt">
+	<error line="4" column="5" severity="error" message="Variable myHashSet is declared as `var` with a mutable type java.util.HashSet. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case54.kt">
+	<error line="4" column="5" severity="error" message="Variable myLinkedHashMap is declared as `var` with a mutable type java.util.LinkedHashMap. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case55.kt">
+	<error line="4" column="5" severity="error" message="Variable myHashMap is declared as `var` with a mutable type java.util.HashMap. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case56.kt">
+	<error line="5" column="5" severity="error" message="Variable myState is declared as `var` with a mutable type c56.MutableState. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case57.kt">
+	<error line="6" column="5" severity="error" message="Variable myState is declared as `var` with a mutable type c57.MutableState. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Case58.kt">
+	<error line="7" column="5" severity="error" message="Variable myState is declared as `var` with a mutable type c58.MutableState. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Own01Declared.kt">
+	<error line="8" column="5" severity="error" message="Variable items is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="12" column="14" severity="error" message="Variable map is declared as `var` with a mutable type kotlin.collections.MutableMap. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="16" column="14" severity="error" message="Variable items is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="17" column="14" severity="error" message="Variable map is declared as `var` with a mutable type kotlin.collections.MutableMap. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="18" column="5" severity="error" message="Variable nullableList is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="19" column="14" severity="error" message="Variable late is declared as `var` with a mutable type kotlin.collections.MutableSet. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="22" column="5" severity="error" message="Variable aliased is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="23" column="5" severity="error" message="Variable kotlinArrayList is declared as `var` with a mutable type java.util.ArrayList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="24" column="5" severity="error" message="Variable kotlinHashMap is declared as `var` with a mutable type java.util.HashMap. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="25" column="5" severity="error" message="Variable javaHashSet is declared as `var` with a mutable type java.util.HashSet. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="26" column="5" severity="error" message="Variable fullyQualified is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="28" column="5" severity="error" message="Variable back ticked is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="29" column="5" severity="error" message="Variable withAccessors is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="38" column="1" severity="error" message="Variable extension is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="48" column="5" severity="error" message="Variable inObject is declared as `var` with a mutable type kotlin.collections.MutableSet. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="49" column="5" severity="error" message="Variable inferredInObject is declared as `var` with a mutable type java.util.HashSet. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="54" column="9" severity="error" message="Variable inCompanion is declared as `var` with a mutable type java.util.LinkedHashMap. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Own02Inferred.kt">
+	<error line="6" column="5" severity="error" message="Variable a is declared as `var` with a mutable type java.util.ArrayList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="7" column="5" severity="error" message="Variable b is declared as `var` with a mutable type java.util.HashMap. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="8" column="5" severity="error" message="Variable c is declared as `var` with a mutable type java.util.LinkedHashMap. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="9" column="5" severity="error" message="Variable d is declared as `var` with a mutable type java.util.HashSet. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="10" column="5" severity="error" message="Variable e is declared as `var` with a mutable type java.util.LinkedHashSet. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="12" column="5" severity="error" message="Variable g is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="13" column="5" severity="error" message="Variable h is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="14" column="5" severity="error" message="Variable i is declared as `var` with a mutable type kotlin.collections.MutableSet. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="15" column="5" severity="error" message="Variable j is declared as `var` with a mutable type kotlin.collections.MutableMap. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="18" column="5" severity="error" message="Variable m is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="19" column="5" severity="error" message="Variable n is declared as `var` with a mutable type kotlin.collections.MutableSet. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="20" column="5" severity="error" message="Variable o is declared as `var` with a mutable type kotlin.collections.MutableSet. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="21" column="5" severity="error" message="Variable p is declared as `var` with a mutable type java.util.ArrayList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="22" column="5" severity="error" message="Variable q is declared as `var` with a mutable type java.util.LinkedHashMap. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="23" column="5" severity="error" message="Variable r is declared as `var` with a mutable type java.util.ArrayList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="24" column="5" severity="error" message="Variable s is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="25" column="5" severity="error" message="Variable t is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="26" column="5" severity="error" message="Variable u is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="28" column="5" severity="error" message="Variable w is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="29" column="5" severity="error" message="Variable x is declared as `var` with a mutable type java.util.ArrayList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="30" column="5" severity="error" message="Variable y is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="31" column="5" severity="error" message="Variable z is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="37" column="5" severity="error" message="Variable a is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="38" column="5" severity="error" message="Variable b is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="39" column="5" severity="error" message="Variable c is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="40" column="5" severity="error" message="Variable d is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="41" column="5" severity="error" message="Variable e is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="43" column="5" severity="error" message="Variable g is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="48" column="5" severity="error" message="Variable copy is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="49" column="5" severity="error" message="Variable lazyList is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="52" column="5" severity="error" message="Variable fromFun is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="53" column="5" severity="error" message="Variable fromInferredFun is declared as `var` with a mutable type java.util.HashMap. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="54" column="5" severity="error" message="Variable fromThis is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="63" column="5" severity="error" message="Variable f is declared as `var` with a mutable type java.util.HashMap. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="75" column="25" severity="error" message="Variable inLambda is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Own03Shadow.kt">
+	<error line="9" column="5" severity="error" message="Variable c is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Own04Delegates.kt">
+	<error line="6" column="5" severity="error" message="Variable declared is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="7" column="5" severity="error" message="Variable observed is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="8" column="5" severity="error" message="Variable map is declared as `var` with a mutable type kotlin.collections.MutableMap. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="9" column="5" severity="error" message="Variable fromMap is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Own05Resolution.kt">
+	<error line="29" column="5" severity="error" message="Variable a is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="46" column="9" severity="error" message="Variable b is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="51" column="5" severity="error" message="Variable a is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="64" column="5" severity="error" message="Variable a is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="65" column="5" severity="error" message="Variable b is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="66" column="5" severity="error" message="Variable c is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="67" column="5" severity="error" message="Variable d is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="68" column="5" severity="error" message="Variable e is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+<file name="Own07Alias.kt">
+	<error line="7" column="5" severity="error" message="Variable a is declared as `var` with a mutable type java.util.HashMap. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+	<error line="8" column="5" severity="error" message="Variable b is declared as `var` with a mutable type kotlin.collections.MutableList. Consider using `val` or an immutable collection or value type" source="detekt.DoubleMutabilityForCollection" />
+</file>
+</checkstyle>
