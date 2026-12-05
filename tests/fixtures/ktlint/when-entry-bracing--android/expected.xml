@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="10" column="16" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />
+        <error line="10" column="19" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="17" column="1" severity="error" message="Add a blank line between all when-conditions in case at least one multiline when-condition is found in the statement" source="standard:blank-line-between-when-conditions" />
+        <error line="18" column="1" severity="error" message="Add a blank line between all when-conditions in case at least one multiline when-condition is found in the statement" source="standard:blank-line-between-when-conditions" />
+        <error line="22" column="15" severity="error" message="Unnecessary trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-call-site" />
+        <error line="24" column="1" severity="error" message="Add a blank line between all when-conditions in case at least one multiline when-condition is found in the statement" source="standard:blank-line-between-when-conditions" />
+        <error line="25" column="1" severity="error" message="Add a blank line between all when-conditions in case at least one multiline when-condition is found in the statement" source="standard:blank-line-between-when-conditions" />
+        <error line="30" column="1" severity="error" message="Add a blank line between all when-conditions in case at least one multiline when-condition is found in the statement" source="standard:blank-line-between-when-conditions" />
+        <error line="30" column="14" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="31" column="1" severity="error" message="Add a blank line between all when-conditions in case at least one multiline when-condition is found in the statement" source="standard:blank-line-between-when-conditions" />
+        <error line="34" column="14" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="35" column="16" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />
+        <error line="35" column="19" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="42" column="1" severity="error" message="Add a blank line between all when-conditions in case at least one multiline when-condition is found in the statement" source="standard:blank-line-between-when-conditions" />
+        <error line="44" column="24" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />
+        <error line="44" column="32" severity="error" message="Missing newline after &apos;;&apos;" source="standard:statement-wrapping" />
+        <error line="44" column="40" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />
+        <error line="44" column="43" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="44" column="45" severity="error" message="Missing newline after &apos;;&apos;" source="standard:statement-wrapping" />
+        <error line="44" column="57" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="46" column="17" severity="error" message="Add a blank line between all when-conditions in case at least one multiline when-condition is found in the statement" source="standard:blank-line-between-when-conditions" />
+        <error line="48" column="1" severity="error" message="Add a blank line between all when-conditions in case at least one multiline when-condition is found in the statement" source="standard:blank-line-between-when-conditions" />
+        <error line="51" column="12" severity="error" message="Missing newline after &quot;-&gt;&quot;" source="standard:wrapping" />
+        <error line="54" column="1" severity="error" message="Add a blank line between all when-conditions in case at least one multiline when-condition is found in the statement" source="standard:blank-line-between-when-conditions" />
+    </file>
+</checkstyle>

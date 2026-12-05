@@ -54,6 +54,7 @@ ported! {
     function_start_of_body_spacing,
     function_type_modifier_spacing,
     function_type_reference_spacing,
+    if_else_bracing,
     import_ordering,
     keyword_spacing,
     max_line_length,
@@ -90,6 +91,7 @@ ported! {
     type_argument_list_spacing,
     type_parameter_list_spacing,
     unary_op_spacing,
+    when_entry_bracing,
 }
 
 /// The meta of a ktlint rule, by id.
