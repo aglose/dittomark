@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="6" column="6" severity="error" message="Initial star should align with start of block comment" source="standard:block-comment-initial-star-alignment" />
+        <error line="7" column="8" severity="error" message="Initial star should align with start of block comment" source="standard:block-comment-initial-star-alignment" />
+        <error line="10" column="15" severity="error" message="A block comment after any other element on the same line must be separated by a new line" source="standard:comment-wrapping" />
+        <error line="11" column="8" severity="error" message="Initial star should align with start of block comment" source="standard:block-comment-initial-star-alignment" />
+        <error line="12" column="8" severity="error" message="Initial star should align with start of block comment" source="standard:block-comment-initial-star-alignment" />
+    </file>
+</checkstyle>

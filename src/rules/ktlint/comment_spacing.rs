@@ -30,7 +30,9 @@ impl KtRule for Rule {
                 continue;
             }
             // Any leaf directly before it but white space (a token or another comment).
-            if cm.start > 0 && !is_ws_byte(f.src[cm.start as usize - 1]) {
+            // (The byte-order mark is not part of ktlint's text.)
+            let bom = if f.src.starts_with(&[0xEF, 0xBB, 0xBF]) { 3 } else { 0 };
+            if cm.start > bom && !is_ws_byte(f.src[cm.start as usize - 1]) {
                 out.ktlint(cm.start, "Missing space before //");
             }
             let text = &f.src[cm.start as usize..cm.end as usize];

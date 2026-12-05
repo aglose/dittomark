@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="1" column="11" severity="error" message="Missing space after //" source="standard:comment-spacing" />
+        <error line="2" column="1" severity="error" message="Missing space after //" source="standard:comment-spacing" />
+        <error line="2" column="1" severity="error" message="Declarations and declarations with comments should have an empty space between." source="standard:spacing-between-declarations-with-comments" />
+        <error line="4" column="10" severity="error" message="Missing space before //" source="standard:comment-spacing" />
+        <error line="4" column="10" severity="error" message="Missing space after //" source="standard:comment-spacing" />
+    </file>
+</checkstyle>
