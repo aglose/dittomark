@@ -59,6 +59,7 @@ ported! {
     filename,
     final_newline,
     fun_keyword_spacing,
+    function_expression_body,
     function_naming,
     function_return_type_spacing,
     function_start_of_body_spacing,
