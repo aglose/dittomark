@@ -63,7 +63,11 @@ impl KtRule for Rule {
                     return;
                 }
                 let safe = f.tree.k(n) == K::SafeQualified;
-                match cx.type_of(receiver) {
+                // A receiver smart cast to `CharArray` does not count here: the call resolves
+                // on the declared type (`"$a"` and `"" + a` count it).
+                let d = deparenthesize(f, receiver);
+                let t = if matches!(f.tree.k(d), K::NameRef | K::This) { cx.plain_type(d) } else { cx.type_of(receiver) };
+                match t {
                     Ty::Class { fq, null, .. } if &*fq == "kotlin.CharArray" => match null {
                         Null::NotNull => {}
                         // The extension `Any?.toString()` is the one a plain `.` calls on a nullable.
