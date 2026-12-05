@@ -299,6 +299,8 @@ UnusedImport, LongParameterList, UseOrEmpty, BooleanPropertyNaming and
 NonBooleanPropertyPrefixedWithIs; in round 3 UseEmptyCounterpart, UseIsNullOrEmpty, UnnecessaryFilter, AbstractClassCanBeConcreteClass and RedundantSuspendModifier. How a port is done, and what the oracle gets wrong, is in
 `docs/PORTING-TYPES.md`; the scripts are in `tools/types/`.
 
+Round 4, declarations: AvoidReferentialEquality.
+
 Round 3, throwables and spreads: ObjectExtendsThrowable, SpreadOperator,
 InstanceOfCheckForException, ErrorUsageWithThrowable and UseCheckOrError. Against the real
 tool on both projects: 39 and 2, 2 and 12 (Element X's other two are in a `build.gradle.kts`),

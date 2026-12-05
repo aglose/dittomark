@@ -17,7 +17,6 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Detekt, "exceptions", "ReturnFromFinally", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "naming", "MemberNameEqualsClassName", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "performance", "UnnecessarySubjectlessWhen", false, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "potential-bugs", "AvoidReferentialEquality", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "potential-bugs", "CastNullableToNonNullableType", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "potential-bugs", "CastToNullableType", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "potential-bugs", "Deprecation", false, "needs type resolution (detekt runs it only with a classpath)"),
