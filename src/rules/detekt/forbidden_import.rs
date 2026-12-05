@@ -34,13 +34,13 @@ impl Default for Rule {
 /// pattern holds goes to the regex engine as it is. A pattern of nothing but literals and those
 /// two wildcards is matched here without building anything; any other is compiled as detekt
 /// compiles it.
-enum Glob {
+pub(crate) enum Glob {
     Simple(String),
     Regex(Regex),
 }
 
 impl Glob {
-    fn new(pattern: &str) -> Option<Glob> {
+    pub(crate) fn new(pattern: &str) -> Option<Glob> {
         if !pattern.contains(|c| matches!(c, '\\' | '^' | '$' | '|' | '+' | '(' | ')' | '[' | ']' | '{' | '}')) {
             return Some(Glob::Simple(pattern.to_string()));
         }
@@ -48,7 +48,7 @@ impl Glob {
         Regex::new(&pattern.replace('.', "\\.").replace('*', ".*").replace('?', ".")).ok().map(Glob::Regex)
     }
 
-    fn matches(&self, text: &str) -> bool {
+    pub(crate) fn matches(&self, text: &str) -> bool {
         match self {
             Glob::Simple(p) => wildcard(p.as_bytes(), text.as_bytes()),
             Glob::Regex(r) => r.matches(text),

@@ -40,7 +40,10 @@ are, and does not report.
        tests/fixtures/types/VarCouldBeVal
    ```
 
-   Each code block of the spec becomes `CaseNN.kt` in a package of its own. Then put the rule's
+   Each code block of the spec becomes `CaseNN.kt` in a package of its own, unless it declares
+   its own `package` line, which is kept: check that no two cases then share a package
+   (IgnoredReturnValue's spec has eight in `package foo`, whose redeclared classes made the
+   oracle report a case its spec says is clean), and give each its own. Then put the rule's
    options and its `aliases` from detekt's default configuration into the fixture's `config.yml`:
    detekt takes aliases from the configuration, and without them `@Suppress("unused")`
    suppresses nothing in the oracle while it does in dittomark.
@@ -104,7 +107,28 @@ are, and does not report.
 ## What the resolver does not do yet
 
 Each is a reason for unknown, and so for misses: types inferred from a call's arguments or from
-a lambda's result; smart casts and the other flow-sensitive typing; the visibility of one
+a lambda's result where the resolver does not follow them; the visibility of one
 module's declarations from another; a symbol table per target of a multiplatform project.
+
+## Flow typing
+
+`Sem::type_of` gives a name its declared type. A rule that needs what the compiler knows at a
+place asks the flow (`src/sem/flow.rs`):
+
+- `cx.flow_type(e)`: the type of an expression where it stands, smart casts applied, and
+  whether it can be `null` (`Nn::NotNull`, `Nullable`, `Platform`, `Unknown`). `Nullable` is
+  what detekt's `isMarkedNullable` says; `NotNull` is where the compiler warns about `?.`, `!!`
+  and `?:`.
+- `cx.reach(n)`: whether a statement is reached (`Reach::Alive`, `Dead`, `Maybe`), as the
+  compiler reports `UNREACHABLE_CODE`.
+- `flow::compiler_suppressed(f, n, "NAME")`: whether `@Suppress` takes a warning of the
+  compiler away at a node. A rule that reports the compiler's warnings must ask: detekt sees
+  none there.
+
+The walk of a body happens once, the first time a rule asks about it. Unknown and `Maybe` mean
+what they mean everywhere: say nothing. What the flow does not know yet: a value the compiler
+knows to be `null` and then reads (a smart cast to `Nothing`), `crossinline` and `noinline`
+lambdas, what a loop leaves known in code that is never reached, and the stability of a
+property declared once per target.
 `dittomark check --stats` prints how many names, calls and types were known and why the rest
 were not; `DITTOMARK_TRACE=<path suffix>:<line>` prints how each name on a line was resolved.

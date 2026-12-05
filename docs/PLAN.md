@@ -13,15 +13,16 @@ Measured on this branch, release build, 12 cores:
 | Element X | 4,462 Kotlin, 2,538 XML, 281 Gradle | 501k | 0.38 to 0.51 s | 1.2 s | 262 MB |
 | Large app (from #27) | about 12k Kotlin | | about 2 s | | |
 
-What is missing (`dittomark rules --unported`, 329 entries on 2026-12-05; it was 377 when this
+What is missing (`dittomark rules --unported`, 295 entries after round 4; it was 377 when this
 plan was written):
 
 - **ktlint**: nothing in check mode. All 101 standard rules are implemented; fix mode (#23) is not.
-- **detekt**: 76 rules that need type resolution (28 of them on by default), and the 9
-  compose-rules placeholders. 26 type rules are ported.
-- **lint**: 244 issues: about 160 need resolved types, calls or annotations (the bridge to the
-  resolver exists since round 3, with CheckResult ported on it), about 20 need binary files or
-  bytecode, about 15 need data from outside the project (the Play SDK index, Maven), 14 need the
+- **detekt**: 44 rules that need type resolution (one of them, UnsafeCast, on by default), and
+  the 9 compose-rules placeholders, which detekt runs only in full analysis mode. 58 type rules
+  are ported (counting the ten on `claude/plan-round-4-5pmj4r`: four on flow typing and six more, not merged).
+- **lint**: 232 issues: about 160 need resolved types, calls or annotations (the bridge to the
+  resolver exists since round 3, with CheckResult ported on it), about 10 need bytecode or other
+  binary files (images and file headers are read since round 4), about 15 need data from outside the project (the Play SDK index, Maven), 14 need the
   merged manifest or variants, and 4 run only on Java sources.
 - **Java sources** are not parsed, and are out of scope for now (decided 2026-12-05): no rule of
   detekt, lint or ktlint reads a project's `.java` files. Java in libraries (class files) is read
@@ -40,7 +41,10 @@ the real tools before it is merged.
   second pass's overhead won back in part; lint checks on the resolver with library annotations and
   lint's API database (CheckResult, UseCheckPermission); ktlint `indent`, the wrapping rules and
   suppression. Flow typing (smart casts, `Nothing`, reachability) was started and is not merged.
-- **Round 4, wave 1** (started 2026-12-05, paused to save usage, nothing merged yet):
+- **Round 4, wave 1** (#58 to #62): 22 detekt type rules (below), with three small resolver changes;
+  an image reader and nine of lint's icon issues; UnsafeNativeCodeLocation and PackagedPrivateKey
+  from file headers; `<ignore regexp>` in `lint.xml`. NamedArguments and MissingUseCall became
+  exact by staying silent where an argument's type is not certain.
   - detekt call idioms: UseRequire, UseRequireNotNull, UseCheckNotNull, UseAnyOrNoneInsteadOfFind,
     UnnecessaryApply, RedundantHigherOrderMapUsage, ExplicitCollectionElementAccessMethod,
     CharArrayToStringCall;
@@ -49,15 +53,20 @@ the real tools before it is merged.
     SleepInsteadOfDelay, AvoidReferentialEquality, ReturnFromFinally;
   - the detekt rules with the most findings when turned on: UnnamedParameterUse, NamedArguments,
     MissingUseCall, MultilineLambdaItParameter, ImplicitUnitReturnType;
-  - Java declarations for the resolver (track J step 1), parked unmerged when Java was put out
-    of scope;
-  - an image reader and lint's icon checks (#19, first half).
-- **Round 4, wave 2** (after flow typing merges):
+  - not merged: Java declarations for the resolver (track J step 1), parked when Java was put out
+    of scope; flow typing (smart casts, `Nothing`, reachability, and four rules on it), held
+    because a default run got 30 to 75% slower, mostly from UnreachableCode. The speed work
+    since (bodies that cannot hold dead code are not walked, cheap not-null checks before the
+    walk) brought it to about 5 to 10% on Element X without a classpath; it is on
+    `claude/plan-round-4-5pmj4r`, still slower than it should be, and to be fixed later (see
+    "Flow typing's cost" under track T).
+- **Round 4, wave 2** (after flow typing is made fast enough and merged):
   - speed: each call resolved once and the answer shared between rules; a cheaper question for
     UnusedImport; the first pass's syntax tree kept for the second pass;
   - detekt nullability rules on flow typing (UselessCallOnNotNull,
     MapGetWithNotNullAssertionOperator, HasPlatformType, UnusedUnaryOperator,
-    UnreachableCatchBlock, IgnoredReturnValue);
+    UnreachableCatchBlock, IgnoredReturnValue): done on `claude/plan-round-4-5pmj4r`, on top of
+    flow typing (fidelity and cost under track T);
   - lint on the bridge: Range, WrongConstant, RestrictedApi, VisibleForTests, then SetTextI18n and
     UnspecifiedRegisterReceiverFlag;
   - lint API levels: NewApi, InlinedApi, UnusedAttribute, WrongSdkInt, with lint's version checks;
@@ -431,6 +440,82 @@ VisibleForTests. What they need beyond the bridge: constant values of arguments 
 and constants followed through local variables for WrongConstant; the using module's Maven
 group for RestrictedApi's library-group scopes; whether the using code is itself test code or
 `@VisibleForTesting`, which the bridge has, for VisibleForTests.
+
+**Flow typing (layer 6, 2026-12-04).** `src/sem/flow.rs` walks a function's body once, when a
+rule first asks about it, and answers three questions for a place in it: the type of a name
+there with smart casts applied, whether the value can be `null` (not null, nullable, platform,
+unknown), and whether the place is reached (`Sem::flow_type`, `Sem::reach`). It follows the
+compiler's own rules as the real detekt's reports show them: which values are stable, what a
+condition, `!!`, `as`, `is`, `?.`, `?:`, an assignment, a loop, `try`, a `when`, a jump and a
+call of type `Nothing` leave known, the standard library's contracts, lambdas called in place,
+local classes and object expressions, and what a `val` says about the value it was made from.
+Where it cannot tell what the compiler knows, the answer is unknown. Four rules read it:
+UnreachableCode, UnnecessarySafeCall, UnnecessaryNotNullOperator and
+UnsafeCallOnNullableType.
+
+| The four rules, of the real detekt's findings | Fixtures | First project | Second project, outside the files of one target |
+|---|---|---|---|
+| UnreachableCode | 229 of 241 | 0 of 5 | 0 of 11 |
+| UnnecessarySafeCall | 72 of 78 | 11 of 11 | 0 of 4 |
+| UnnecessaryNotNullOperator | 362 of 446 | none to find | 1 of 3 |
+| UnsafeCallOnNullableType | 306 of 365 | none to find | 41 of 81 |
+| Over-reports | 0 | 0 | 0 |
+
+The projects' unreachable code is all in places where the oracle's compiler could not resolve
+a name (generated resources, a class declared once per target) and took what followed for
+dead; dittomark says unknown there. The other misses need a type the resolver does not infer
+yet (a property without a declared type in another file, the parameter of a lambda given to a
+call with a lambda before it, an operator of a class's own). The sixteen earlier rules' misses
+are where they were: none of them was waiting for a smart cast alone (the ones that involve
+one also need the most specific of several fitting overloads). UnsafeCast is not ported: it
+needs the compiler's rules for a cast that can never succeed.
+
+**Flow typing's cost (2026-12-05, open).** Measured on Element X, release build, 4 cores, a
+default run (flow rules on, as in detekt's defaults), with no classpath (library types unknown):
+
+| | main | with flow typing |
+|---|---|---|
+| Whole run, median of 9 (three rounds) | 858 to 898 ms | 933 to 942 ms (about 5 to 10% slower) |
+| Second pass, wall | 175 ms | 199 ms |
+| Rules and resolver, summed over threads | 543 ms | 658 ms (+21%) |
+| Calls resolved | 57,360 | 75,352 |
+| Findings | 9,659 | the same, byte for byte |
+
+The walk resolves every call of a body it enters, so the cost is in calls asked about that no
+rule needed before (about 18,000 more). Not measured yet: the same with Element X's classpath,
+where more calls resolve and more bodies may hold a call of type `Nothing` (the plan's earlier
+figures were taken with it), and HomeSafe; and which of the four rules the extra calls come
+from. Ideas, none tried yet: the shared resolution of round 4's wave 2 (each call resolved once,
+whichever rule or walk asks), and walking a body only from the first place that can be dead or
+narrowed rather than from its start. A file with a syntax error gets no flow
+answers at all: the compiler's recovery is not this parser's.
+
+**Six more rules on the resolver and flow typing (round 4, wave 2).** Against the real detekt
+(2.0.0-alpha.7, full analysis), on detekt's own test cases and cases of our own for every
+reading that was not certain:
+
+| Rule | Fixture, of the real detekt's findings | Over-reports | What the misses need |
+|---|---|---|---|
+| UselessCallOnNotNull | 16 of 16 | 0 | |
+| MapGetWithNotNullAssertionOperator | 6 of 10 | 0 | Java's `LinkedHashMap.get(Object)` seen as `Map.get(key: K)` |
+| HasPlatformType | 19 of 22 | 0 | a delegate's type (`by lazy`); an override's visibility |
+| UnusedUnaryOperator | 10 of 11 | 0 | the last statement of a lambda whose result is `Unit` |
+| UnreachableCatchBlock | 11 of 11 | 0 | |
+| IgnoredReturnValue | 38 of 42 | 0 | a callee's annotations in another file (stubs hold none), a parenthesized statement, `run label@{ return@label … }`, one Flow call through a lambda |
+
+Readings the oracle settled: UnusedUnaryOperator reports a sign only before an `Int` literal
+(K2 folds it; on `- 3L`, `- 3.0` or a variable it calls `unaryMinus`, and detekt reports
+nothing); IgnoredReturnValue matches `returnValueTypes` against a class type only (not a Java
+method's flexible type, not `suspend () -> Unit`, which is `SuspendFunction0`). IgnoredReturnValue
+reads a callee's annotations only for a function declared in the same file, or a function of
+`kotlin.*` or `kotlinx.coroutines.*` with the default `ignoreReturnValueAnnotations`; any other
+callee is left alone, since an ignoring annotation could be on it.
+
+Cost on Element X (4 cores, no classpath, findings unchanged): the second pass's wall time,
+median of seven, 193 ms on main and 238 ms with flow typing and these six. Run alone,
+IgnoredReturnValue asks 74,000 calls (it must resolve every call whose value is not used before
+it can tell) and UnreachableCode 7,600; the other five under 6,000 each. The shared resolution
+of wave 2 is the first thing to try for both.
 
 The layers, each usable by rules as soon as it lands:
 

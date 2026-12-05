@@ -707,10 +707,16 @@ impl<'a> Decoder<'a> {
         let (mut tparams, mut params) = (Vec::new(), Vec::new());
         let (mut table, mut jvm) = (None, None);
         let mut deprecated = false;
+        let mut contract = false;
         let mut r = Reader::new(msg);
         while let Some((f, w)) = r.field()? {
             match f {
                 9 => flags = Some(r.int(w)?),
+                // `contract`: what a call of the function tells the compiler's flow analysis.
+                32 => {
+                    contract = true;
+                    r.skip(w)?
+                }
                 1 => old = r.int(w)?,
                 2 => name = r.int(w)?,
                 3 => ret = TypeRef::Inline(r.bytes(w)?),
@@ -737,7 +743,17 @@ impl<'a> Decoder<'a> {
             r => Some(self.ty_ref(r)?),
         };
         let mut out_params = Vec::with_capacity(params.len());
+        let mut mixed = false;
         for p in params {
+            // Bits 2 and 3 of a parameter's flags: crossinline, noinline.
+            let mut pr = Reader::new(p);
+            while let Some((f, w)) = pr.field()? {
+                if f == 1 {
+                    mixed |= pr.int(w)? & 12 != 0;
+                } else {
+                    pr.skip(w)?;
+                }
+            }
             out_params.push(self.value_param(p)?);
         }
         let ret = self.ty_ref(ret)?;
@@ -747,6 +763,9 @@ impl<'a> Decoder<'a> {
         }
         // From bit 8: operator, infix, inline, tailrec, external, suspend.
         let mut bits = visibility(flags) | modality(flags);
+        if mixed {
+            bits |= cf::INLINE_MIXED;
+        }
         for (bit, flag) in [(8, cf::OPERATOR), (9, cf::INFIX), (10, cf::INLINE), (13, cf::SUSPEND)] {
             if flags & (1 << bit) != 0 {
                 bits |= flag;
@@ -754,6 +773,9 @@ impl<'a> Decoder<'a> {
         }
         if deprecated {
             bits |= cf::DEPRECATED;
+        }
+        if contract {
+            bits |= cf::CONTRACT;
         }
         Ok(Callable { name: self.name(name)?, kind: CallableKind::Fun, receiver, params: out_params, ret, type_params, flags: bits })
     }
