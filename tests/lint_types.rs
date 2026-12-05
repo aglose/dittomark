@@ -37,6 +37,13 @@ fn manifest_min_sdk(root: &Path) -> Option<u32> {
     text[at..].split('"').next()?.parse().ok()
 }
 
+/// `android:targetSdkVersion` of the fixture's manifest, if it has one.
+fn manifest_target_sdk(root: &Path) -> Option<u32> {
+    let text = std::fs::read_to_string(root.join("AndroidManifest.xml")).ok()?;
+    let at = text.find("targetSdkVersion=\"")? + "targetSdkVersion=\"".len();
+    text[at..].split('"').next()?.parse().ok()
+}
+
 #[test]
 fn lint_type_fixtures_never_over_report() {
     let Some(cp) = std::env::var_os("DITTOMARK_TEST_LINT_CLASSPATH") else {
@@ -74,6 +81,9 @@ fn lint_type_fixtures_never_over_report() {
                 if let (false, Some(sdk)) = (cfg.min_sdk_known, manifest_min_sdk(&case)) {
                     cfg.min_sdk = sdk;
                     cfg.min_sdk_known = true;
+                }
+                if cfg.target_sdk.is_none() {
+                    cfg.target_sdk = manifest_target_sdk(&case);
                 }
                 cfg.read_classpath_file(Path::new(&cp));
                 cfg.lib_cache = lib_cache.map(Path::to_path_buf);
