@@ -113,6 +113,7 @@ ported! {
     spacing_between_declarations_with_comments,
     spacing_between_function_name_and_opening_parenthesis,
     square_brackets_spacing,
+    statement_wrapping,
     string_template,
     then_spacing,
     trailing_comma_on_call_site,
