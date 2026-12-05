@@ -85,10 +85,11 @@ fn detekt_baselines_hold_what_detekt_held_and_no_more() {
     // sharing an entry, so more findings than entries are held.
     assert_eq!((report.read, report.matched, report.pending, report.unmatched), (47, 47, 0, 0), "{}", report.text);
     assert!(report.held > 47, "{}", report.text);
-    // The only finding left is one detekt does not make without a classpath.
-    assert_eq!(fresh(&engine, &run, &out), ["UnusedPrivateProperty app/src/main/kotlin/demo/Shop.kt:5"]);
+    // The findings left are two that detekt does not make without a classpath (its baselines
+    // were made without one).
+    assert_eq!(fresh(&engine, &run, &out), ["UnusedVariable app/src/main/kotlin/demo/Greeter.kt:7", "UnusedPrivateProperty app/src/main/kotlin/demo/Shop.kt:5"]);
     // Without detekt's baseline it would have been all of them.
-    assert_eq!(run.findings.len(), report.held + 1);
+    assert_eq!(run.findings.len(), report.held + 2);
     let _ = std::fs::remove_dir_all(&root);
 }
 
@@ -117,6 +118,7 @@ fn what_the_baseline_did_not_cover_is_new_and_what_moved_is_still_held() {
             "FunctionNaming app/src/main/kotlin/demo/Util.kt:11",
             "UndocumentedPublicFunction app/src/main/kotlin/demo/Util.kt:11",
             "UnusedPrivateProperty app/src/main/kotlin/demo/Shop.kt:8",
+            "UnusedVariable app/src/main/kotlin/demo/Greeter.kt:7",
         ]
     );
     let _ = std::fs::remove_dir_all(&root);
@@ -220,7 +222,7 @@ fn entries_of_rules_that_do_not_run_hold_once_the_rules_run() {
 
     // The rules run now: the kept entries hold the findings of those rules as detekt's baselines did.
     let (engine, run) = analyse(&root, false, false, &[]);
-    assert_eq!(fresh(&engine, &run, &out), ["UnusedPrivateProperty app/src/main/kotlin/demo/Shop.kt:5"]);
+    assert_eq!(fresh(&engine, &run, &out), ["UnusedVariable app/src/main/kotlin/demo/Greeter.kt:7", "UnusedPrivateProperty app/src/main/kotlin/demo/Shop.kt:5"]);
     let _ = std::fs::remove_dir_all(&root);
 }
 
