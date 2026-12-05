@@ -11,6 +11,7 @@ pub mod classpath;
 pub mod cli;
 pub mod config;
 pub mod custom;
+pub mod editorconfig;
 pub mod engine;
 pub mod glob;
 pub mod import;

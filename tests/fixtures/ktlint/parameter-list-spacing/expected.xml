@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="5" column="8" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="5" column="16" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="5" column="25" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="7" column="11" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="7" column="11" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="7" column="11" severity="error" message="No whitespace expected in empty parameter list" source="standard:function-signature" />
+        <error line="9" column="18" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="9" column="18" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="9" column="18" severity="error" message="No whitespace expected in empty parameter list" source="standard:function-signature" />
+        <error line="12" column="13" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="12" column="13" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="12" column="14" severity="error" message="No whitespace expected between opening parenthesis and first parameter name" source="standard:function-signature" />
+        <error line="14" column="20" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="14" column="20" severity="error" message="Unexpected spacing before &quot;)&quot;" source="standard:paren-spacing" />
+        <error line="14" column="20" severity="error" message="No whitespace expected between last parameter and closing parenthesis" source="standard:function-signature" />
+        <error line="16" column="17" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="16" column="23" severity="error" message="Unexpected spacing before &quot;,&quot;" source="standard:comma-spacing" />
+        <error line="16" column="23" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="16" column="26" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="16" column="32" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="19" column="11" severity="error" message="Unexpected spacing before &quot;,&quot;" source="standard:comma-spacing" />
+        <error line="19" column="11" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="20" column="7" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="20" column="7" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="20" column="13" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="23" column="23" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="23" column="29" severity="error" message="Whitespace after &apos;,&apos; is missing" source="standard:parameter-list-spacing" />
+        <error line="23" column="30" severity="error" message="Missing spacing after &quot;,&quot;" source="standard:comma-spacing" />
+        <error line="23" column="30" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="23" column="36" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="25" column="19" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="25" column="26" severity="error" message="Expected a single space" source="standard:parameter-list-spacing" />
+        <error line="25" column="27" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="25" column="28" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="25" column="34" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="32" column="19" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="32" column="27" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="32" column="33" severity="error" message="Unnecessary trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="32" column="34" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="32" column="34" severity="error" message="Unexpected spacing before &quot;)&quot;" source="standard:paren-spacing" />
+        <error line="32" column="35" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="34" column="18" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="34" column="19" severity="error" message="Unexpected spacing before &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="36" column="19" severity="error" message="Whitespace after &apos;:&apos; is missing" source="standard:parameter-list-spacing" />
+        <error line="36" column="20" severity="error" message="Missing spacing after &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="38" column="16" severity="error" message="Expected a single space" source="standard:parameter-list-spacing" />
+        <error line="38" column="17" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="41" column="7" severity="error" message="Expected a single space" source="standard:parameter-list-spacing" />
+        <error line="45" column="21" severity="error" message="Expected a single space" source="standard:parameter-list-spacing" />
+        <error line="45" column="21" severity="error" message="Single whitespace expected after modifier" source="standard:modifier-list-spacing" />
+        <error line="45" column="22" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="47" column="15" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="47" column="15" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="47" column="19" severity="error" message="Expected a single space" source="standard:parameter-list-spacing" />
+        <error line="47" column="19" severity="error" message="Single whitespace or newline expected after annotation" source="standard:modifier-list-spacing" />
+        <error line="47" column="20" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="47" column="27" severity="error" message="Missing newline before &quot;)&quot;" source="standard:parameter-list-wrapping" />
+        <error line="47" column="27" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="54" column="18" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="54" column="18" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="54" column="22" severity="error" message="Expected a single space" source="standard:parameter-list-spacing" />
+        <error line="54" column="22" severity="error" message="Single whitespace or newline expected after annotation" source="standard:modifier-list-spacing" />
+        <error line="54" column="23" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="54" column="35" severity="error" message="Missing newline before &quot;)&quot;" source="standard:parameter-list-wrapping" />
+        <error line="54" column="35" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="62" column="11" severity="error" message="Expected a single space" source="standard:parameter-list-spacing" />
+        <error line="62" column="11" severity="error" message="Single whitespace expected after modifier" source="standard:modifier-list-spacing" />
+        <error line="66" column="17" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="66" column="24" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="66" column="30" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="66" column="38" severity="error" message="Missing spacing after &quot;=&quot;" source="standard:op-spacing" />
+        <error line="66" column="39" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="68" column="13" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="70" column="28" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="70" column="28" severity="error" message="A comment inside or on same line after a &apos;value_parameter&apos; is not allowed. It may be placed on a separate line above." source="standard:value-parameter-comment" />
+        <error line="72" column="28" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="72" column="35" severity="error" message="Expected a single space" source="standard:parameter-list-spacing" />
+        <error line="72" column="36" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="74" column="26" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="74" column="26" severity="error" message="A comment inside or on same line after a &apos;value_parameter&apos; is not allowed. It may be placed on a separate line above." source="standard:value-parameter-comment" />
+        <error line="74" column="33" severity="error" message="Unexpected spacing before &quot;,&quot;" source="standard:comma-spacing" />
+        <error line="74" column="33" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="76" column="26" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="76" column="26" severity="error" message="A comment inside or on same line after a &apos;value_parameter&apos; is not allowed. It may be placed on a separate line above." source="standard:value-parameter-comment" />
+        <error line="78" column="29" severity="error" message="Whitespace after &apos;:&apos; is missing" source="standard:parameter-list-spacing" />
+        <error line="78" column="30" severity="error" message="Missing spacing after &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="78" column="30" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="78" column="30" severity="error" message="A comment inside or on same line after a &apos;value_parameter&apos; is not allowed. It may be placed on a separate line above." source="standard:value-parameter-comment" />
+        <error line="85" column="19" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="85" column="26" severity="error" message="Unexpected spacing before &quot;,&quot;" source="standard:comma-spacing" />
+        <error line="85" column="26" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="85" column="46" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="85" column="50" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="85" column="50" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="85" column="65" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="85" column="72" severity="error" message="Whitespace after &apos;,&apos; is missing" source="standard:parameter-list-spacing" />
+        <error line="85" column="73" severity="error" message="Missing spacing after &quot;,&quot;" source="standard:comma-spacing" />
+        <error line="85" column="88" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="87" column="19" severity="error" message="Expected a single space" source="standard:parameter-list-spacing" />
+        <error line="87" column="20" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="94" column="9" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="94" column="19" severity="error" message="Unexpected spacing before &quot;,&quot;" source="standard:comma-spacing" />
+        <error line="94" column="19" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="94" column="22" severity="error" message="Parameter should start on a newline" source="standard:class-signature" />
+        <error line="94" column="29" severity="error" message="Expected a single space" source="standard:parameter-list-spacing" />
+        <error line="94" column="29" severity="error" message="Single whitespace expected after modifier" source="standard:modifier-list-spacing" />
+        <error line="94" column="30" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="94" column="43" severity="error" message="Parameter should start on a newline" source="standard:class-signature" />
+        <error line="94" column="48" severity="error" message="Whitespace after &apos;:&apos; is missing" source="standard:parameter-list-spacing" />
+        <error line="94" column="49" severity="error" message="Missing spacing after &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="94" column="52" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="95" column="17" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="95" column="17" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="98" column="13" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="98" column="13" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="101" column="22" severity="error" message="Unexpected spacing before &quot;,&quot;" source="standard:comma-spacing" />
+        <error line="101" column="22" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="101" column="23" severity="error" message="Whitespace after &apos;,&apos; is missing" source="standard:parameter-list-spacing" />
+        <error line="101" column="24" severity="error" message="Missing spacing after &quot;,&quot;" source="standard:comma-spacing" />
+        <error line="102" column="18" severity="error" message="Whitespace after &apos;:&apos; is missing" source="standard:parameter-list-spacing" />
+        <error line="102" column="19" severity="error" message="Missing spacing after &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="104" column="24" severity="error" message="Expected a single space" source="standard:parameter-list-spacing" />
+        <error line="104" column="25" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="108" column="15" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="108" column="16" severity="error" message="Unexpected spacing before &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="110" column="12" severity="error" message="Unexpected spacing before &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="118" column="16" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="118" column="23" severity="error" message="Expected a single space" source="standard:parameter-list-spacing" />
+        <error line="118" column="24" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="118" column="25" severity="error" message="A KDoc comment after any other element on the same line must be separated by a new line" source="standard:kdoc-wrapping" />
+        <error line="118" column="25" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="118" column="35" severity="error" message="A KDoc comment may not be followed by any other element on that same line" source="standard:kdoc-wrapping" />
+        <error line="118" column="36" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="118" column="43" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="120" column="15" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="120" column="21" severity="error" message="Whitespace after &apos;,&apos; is missing" source="standard:parameter-list-spacing" />
+        <error line="120" column="22" severity="error" message="Missing spacing after &quot;,&quot;" source="standard:comma-spacing" />
+        <error line="120" column="22" severity="error" message="A KDoc comment after any other element on the same line must be separated by a new line" source="standard:kdoc-wrapping" />
+        <error line="120" column="22" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="120" column="32" severity="error" message="A KDoc comment may not be followed by any other element on that same line" source="standard:kdoc-wrapping" />
+        <error line="120" column="39" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="122" column="18" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="122" column="25" severity="error" message="Unexpected spacing before &quot;)&quot;" source="standard:paren-spacing" />
+        <error line="124" column="30" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="124" column="30" severity="error" message="A comment inside or on same line after a &apos;value_parameter&apos; is not allowed. It may be placed on a separate line above." source="standard:value-parameter-comment" />
+        <error line="124" column="37" severity="error" message="Unexpected spacing before &quot;,&quot;" source="standard:comma-spacing" />
+        <error line="124" column="37" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="124" column="38" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="127" column="11" severity="error" message="Unexpected spacing before &quot;,&quot;" source="standard:comma-spacing" />
+        <error line="127" column="11" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="128" column="11" severity="error" message="Unexpected spacing before &quot;,&quot;" source="standard:comma-spacing" />
+        <error line="128" column="11" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="133" column="12" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="133" column="12" severity="error" message="A comment inside or on same line after a &apos;value_parameter&apos; is not allowed. It may be placed on a separate line above." source="standard:value-parameter-comment" />
+        <error line="133" column="19" severity="error" message="Unexpected spacing before &quot;,&quot;" source="standard:comma-spacing" />
+        <error line="133" column="19" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="134" column="13" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="134" column="20" severity="error" message="Expected a single space" source="standard:parameter-list-spacing" />
+        <error line="134" column="21" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="134" column="22" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="137" column="31" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="137" column="38" severity="error" message="Expected a single space" source="standard:parameter-list-spacing" />
+        <error line="137" column="39" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="138" column="30" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="138" column="31" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="138" column="38" severity="error" message="Unexpected spacing before &quot;,&quot;" source="standard:comma-spacing" />
+        <error line="138" column="38" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="141" column="15" severity="error" message="A KDoc comment may not be followed by any other element on that same line" source="standard:kdoc-wrapping" />
+        <error line="141" column="16" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="142" column="15" severity="error" message="Unexpected spacing before &quot;,&quot;" source="standard:comma-spacing" />
+        <error line="142" column="18" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+    </file>
+</checkstyle>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="1" column="9" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="3" column="8" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="3" column="13" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="4" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="4" column="1" severity="error" message="a KDoc may not be preceded by an EOL comment unless separated by a blank line" source="standard:no-consecutive-comments" />
+        <error line="4" column="4" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="4" column="5" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="5" column="34" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="5" column="35" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="6" column="11" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="6" column="35" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="6" column="36" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="8" column="12" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="9" column="3" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="9" column="4" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="11" column="17" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="11" column="18" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="14" column="9" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="16" column="4" severity="error" message="Single space expected after the fun keyword" source="standard:fun-keyword-spacing" />
+        <error line="16" column="5" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="16" column="10" severity="error" message="Expected a single space" source="standard:parameter-list-spacing" />
+        <error line="16" column="11" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="16" column="17" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="16" column="18" severity="error" message="Expected a single white space before start of function body" source="standard:function-start-of-body-spacing" />
+        <error line="16" column="18" severity="error" message="Expected a single space before body block" source="standard:function-signature" />
+        <error line="16" column="19" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="16" column="20" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="17" column="11" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="17" column="14" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="17" column="17" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="18" column="17" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="18" column="27" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="20" column="10" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="20" column="15" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="21" column="11" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="22" column="14" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="26" column="9" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="26" column="10" severity="error" message="Expected a single space before class body" source="standard:class-signature" />
+        <error line="27" column="14" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="27" column="15" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="29" column="5" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="29" column="17" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="31" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="31" column="1" severity="error" message="Declarations and declarations with comments should have an empty space between." source="standard:spacing-between-declarations-with-comments" />
+        <error line="32" column="1" severity="error" message="Unexpected indentation (3) (should be 1)" source="standard:indent" />
+        <error line="32" column="16" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="32" column="17" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="33" column="1" severity="error" message="Unexpected indentation (3) (should be 1)" source="standard:indent" />
+        <error line="34" column="11" severity="error" message="A dangling toplevel KDoc is not allowed" source="standard:kdoc" />
+        <error line="34" column="11" severity="error" message="A KDoc comment after any other element on the same line must be separated by a new line" source="standard:kdoc-wrapping" />
+        <error line="34" column="22" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="34" column="23" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="35" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="35" column="1" severity="error" message="a KDoc may not be preceded by a KDoc" source="standard:no-consecutive-comments" />
+        <error line="35" column="1" severity="error" message="Declarations and declarations with comments should have an empty space between." source="standard:spacing-between-declarations-with-comments" />
+        <error line="43" column="12" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="44" column="1" severity="error" message="Unexpected indentation (3) (should be 1)" source="standard:indent" />
+        <error line="45" column="11" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="46" column="12" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="47" column="12" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="48" column="10" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="48" column="11" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+    </file>
+    <file name="Crlf.kt">
+        <error line="1" column="13" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="2" column="14" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="2" column="15" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+    </file>
+</checkstyle>

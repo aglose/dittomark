@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="9" column="16" severity="error" message="Identifier to suppress ktlint rule must be fully qualified with the rule set id" source="internal:ktlint-suppression" />
+        <error line="10" column="12" severity="error" message="Unexpected whitespace" source="standard:function-start-of-body-spacing" />
+        <error line="19" column="11" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="21" column="11" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="23" column="11" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="23" column="11" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="23" column="58" severity="error" message="Expected a single space" source="standard:parameter-list-spacing" />
+        <error line="23" column="65" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="23" column="65" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="23" column="67" severity="error" message="Expected a single space" source="standard:parameter-list-spacing" />
+        <error line="23" column="68" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="23" column="72" severity="error" message="Missing newline before &quot;)&quot;" source="standard:parameter-list-wrapping" />
+        <error line="23" column="72" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="28" column="19" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="36" column="19" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="40" column="45" severity="error" message="Annotations should occur immediately before the annotated construct" source="standard:annotation-spacing" />
+        <error line="42" column="8" severity="error" message="Unexpected whitespace" source="standard:function-start-of-body-spacing" />
+        <error line="44" column="11" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+    </file>
+</checkstyle>

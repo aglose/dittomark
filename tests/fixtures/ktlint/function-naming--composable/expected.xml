@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="4" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="4" column="5" severity="error" message="Function name should start with a lowercase letter (except factory methods) and use camel case" source="standard:function-naming" />
+        <error line="5" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="5" column="5" severity="error" message="Function name should start with a lowercase letter (except factory methods) and use camel case" source="standard:function-naming" />
+        <error line="6" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="6" column="5" severity="error" message="Function name should start with a lowercase letter (except factory methods) and use camel case" source="standard:function-naming" />
+        <error line="7" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="8" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="9" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="10" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="10" column="5" severity="error" message="Function name should start with a lowercase letter (except factory methods) and use camel case" source="standard:function-naming" />
+        <error line="11" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="12" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="12" column="5" severity="error" message="Function name should start with a lowercase letter (except factory methods) and use camel case" source="standard:function-naming" />
+        <error line="15" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="16" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="17" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="17" column="5" severity="error" message="Function name should start with a lowercase letter (except factory methods) and use camel case" source="standard:function-naming" />
+        <error line="18" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="19" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="19" column="5" severity="error" message="Function name should start with a lowercase letter (except factory methods) and use camel case" source="standard:function-naming" />
+        <error line="20" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="20" column="5" severity="error" message="Function name should start with a lowercase letter (except factory methods) and use camel case" source="standard:function-naming" />
+        <error line="21" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="21" column="5" severity="error" message="Function name should start with a lowercase letter (except factory methods) and use camel case" source="standard:function-naming" />
+        <error line="22" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="23" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="23" column="5" severity="error" message="Function name should start with a lowercase letter (except factory methods) and use camel case" source="standard:function-naming" />
+        <error line="26" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="29" column="14" severity="error" message="Function name should start with a lowercase letter (except factory methods) and use camel case" source="standard:function-naming" />
+        <error line="37" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="52" column="18" severity="error" message="Class or object name should start with an uppercase letter and use camel case" source="standard:class-naming" />
+        <error line="55" column="5" severity="error" message="Function name should start with a lowercase letter (except factory methods) and use camel case" source="standard:function-naming" />
+        <error line="63" column="12" severity="error" message="Function name should start with a lowercase letter (except factory methods) and use camel case" source="standard:function-naming" />
+        <error line="68" column="9" severity="error" message="Function name should start with a lowercase letter (except factory methods) and use camel case" source="standard:function-naming" />
+        <error line="72" column="9" severity="error" message="Function name should start with a lowercase letter (except factory methods) and use camel case" source="standard:function-naming" />
+        <error line="75" column="5" severity="error" message="Function name should start with a lowercase letter (except factory methods) and use camel case" source="standard:function-naming" />
+    </file>
+    <file name="JUnitTest.kt">
+        <error line="13" column="9" severity="error" message="Function name should start with a lowercase letter (except factory methods) and use camel case" source="standard:function-naming" />
+    </file>
+    <file name="KotestSpec.kt">
+        <error line="6" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="7" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="7" column="5" severity="error" message="Function name should start with a lowercase letter (except factory methods) and use camel case" source="standard:function-naming" />
+    </file>
+    <file name="NotTest.kt">
+        <error line="7" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+    </file>
+</checkstyle>

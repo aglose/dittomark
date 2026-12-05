@@ -23,7 +23,7 @@ Usage:
   dittomark parity [ROOT] [options]     Compare with detekt's / lint's own reports
   dittomark model [ROOT]                Ask Gradle for the compile classpaths the type rules read
                                      (`dittomark model --help`)
-  dittomark dump FILE                   Print a Kotlin file's syntax tree
+  dittomark dump FILE [--leaves]        Print a Kotlin file's syntax tree (or ktlint's leaves)
   dittomark parse-check PATH...         Parse Kotlin files and report syntax errors
   dittomark test-rules PACK...          Run the examples in custom rule packs
 
@@ -32,6 +32,7 @@ Options:
   --detekt-config FILE   A detekt configuration file to read rules' settings from
   --all-rules            Turn on every detekt rule, as detekt's --all-rules does
   --no-default-config    Only rules the detekt configuration turns on are active
+  --ktlint               Run ktlint's rules too, as each file's .editorconfig says
   --include GLOB         Check only files matching (may repeat)
   --exclude GLOB         Skip files matching (may repeat)
   --baseline FILE        The baseline file (default: from dittomark.toml)
@@ -57,6 +58,7 @@ Options:
 Parity options:
   --detekt-report FILE   detekt's checkstyle (XML) report
   --lint-report FILE     A lint XML report or lint baseline
+  --ktlint-report FILE   ktlint's checkstyle (XML) report (ktlint --reporter=checkstyle)
   --lint-base DIR        The module the lint report's relative paths start from
   --all                  List rules dittomark doesn't implement too
   --examples             Show a few of the findings that differ
@@ -91,10 +93,14 @@ struct Args {
     quiet: bool,
     detekt_report: Option<PathBuf>,
     lint_report: Option<PathBuf>,
+    ktlint_report: Option<PathBuf>,
+    ktlint: bool,
     lint_base: String,
     all: bool,
     examples: bool,
     unported: bool,
+    /// `dump --leaves`: print ktlint's leaves (white space and comments included) instead of the tree.
+    leaves: bool,
     rest: Vec<String>,
 }
 
@@ -128,10 +134,13 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         quiet: false,
         detekt_report: None,
         lint_report: None,
+        ktlint_report: None,
+        ktlint: false,
         lint_base: String::new(),
         all: false,
         examples: false,
         unported: false,
+        leaves: false,
         rest: Vec::new(),
     };
     let mut i = 0;
@@ -173,9 +182,12 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--quiet" => a.quiet = true,
             "--detekt-report" => a.detekt_report = Some(PathBuf::from(value()?)),
             "--lint-report" => a.lint_report = Some(PathBuf::from(value()?)),
+            "--ktlint-report" => a.ktlint_report = Some(PathBuf::from(value()?)),
+            "--ktlint" => a.ktlint = true,
             "--lint-base" => a.lint_base = value()?,
             "--all" => a.all = true,
             "--unported" => a.unported = true,
+            "--leaves" => a.leaves = true,
             "--examples" => a.examples = true,
             _ if arg.starts_with("--") => return Err(format!("unknown option `{arg}`")),
             _ => {
@@ -221,6 +233,9 @@ fn build_config(a: &Args) -> Result<Config, String> {
     }
     if a.all_rules {
         cfg.detekt_all_rules = true;
+    }
+    if a.ktlint || a.ktlint_report.is_some() {
+        cfg.ktlint_enabled = true;
     }
     if let Some(p) = &a.lint_config {
         cfg.load_lint_xml(p)?;
@@ -448,6 +463,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
 fn cmd_rules(a: &Args) -> Result<i32, String> {
     let mut known = crate::rules::detekt::known();
     known.extend(crate::rules::lint::known());
+    known.extend(crate::rules::ktlint::known());
     // Rules a crate added (`cli::run_with`) and rules of loaded packs.
     let mut registry = crate::rules::Registry::all();
     for p in &a.rule_packs {
@@ -467,6 +483,7 @@ fn cmd_rules(a: &Args) -> Result<i32, String> {
         Origin::Detekt => "detekt",
         Origin::Lint => "lint",
         Origin::Custom => "custom",
+        Origin::Ktlint => "ktlint",
     };
     let mut out = String::new();
     if a.unported {
@@ -541,6 +558,9 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
     if a.lint_report.is_none() {
         cfg.lint_enabled = false;
     }
+    if a.ktlint_report.is_none() {
+        cfg.ktlint_enabled = false;
+    }
     let root = cfg.root.clone();
     let mut engine = Engine::new(cfg);
     for e in &engine.config_errors {
@@ -559,6 +579,9 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
     }
     if let Some(p) = &a.lint_report {
         expected.extend(oracle::read_lint(p, &root, &a.lint_base)?);
+    }
+    if let Some(p) = &a.ktlint_report {
+        expected.extend(oracle::read_ktlint(p, &root)?);
     }
     let active = |id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.id == id && st.active);
     let table = oracle::compare(&run, &expected, &active, a.all);
@@ -671,7 +694,11 @@ fn cmd_dump(a: &Args) -> Result<i32, String> {
     let mut f = KtFile::new(path, &src, &ws.lexed, &ws.tree);
     f.script = ws.script;
     let mut out = String::new();
-    dump(&f, 0, 0, &mut out);
+    if a.leaves {
+        out = crate::kotlin::leaves::dump(&f);
+    } else {
+        dump(&f, 0, 0, &mut out);
+    }
     print!("{out}");
     eprintln!("syntax errors: {}", ws.syntax_errors);
     Ok(0)

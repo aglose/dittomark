@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="A.kt">
+        <error line="3" column="9" severity="error" message="Line is exceeding max line length. Break line between assignment and expression" source="standard:binary-expression-wrapping" />
+        <error line="3" column="40" severity="error" message="Line is exceeding max line length. Break line after &apos;+&apos; in binary expression" source="standard:binary-expression-wrapping" />
+        <error line="3" column="40" severity="error" message="Exceeded max line length (40)" source="standard:max-line-length" />
+        <error line="3" column="44" severity="error" message="Line is exceeding max line length. Break line after &apos;+&apos; in binary expression" source="standard:binary-expression-wrapping" />
+        <error line="5" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+        <error line="6" column="9" severity="error" message="Line is exceeding max line length. Break line between assignment and expression" source="standard:binary-expression-wrapping" />
+        <error line="6" column="39" severity="error" message="Exceeded max line length (40)" source="standard:max-line-length" />
+        <error line="6" column="40" severity="error" message="Line is exceeding max line length. Break line after &apos;+&apos; in binary expression" source="standard:binary-expression-wrapping" />
+        <error line="6" column="44" severity="error" message="Line is exceeding max line length. Break line after &apos;+&apos; in binary expression" source="standard:binary-expression-wrapping" />
+        <error line="10" column="9" severity="error" message="Line is exceeding max line length. Break line between assignment and expression" source="standard:binary-expression-wrapping" />
+        <error line="10" column="40" severity="error" message="Line is exceeding max line length. Break line after &apos;+&apos; in binary expression" source="standard:binary-expression-wrapping" />
+        <error line="10" column="41" severity="error" message="Exceeded max line length (40)" source="standard:max-line-length" />
+        <error line="10" column="44" severity="error" message="Line is exceeding max line length. Break line after &apos;+&apos; in binary expression" source="standard:binary-expression-wrapping" />
+    </file>
+</checkstyle>

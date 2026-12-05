@@ -236,6 +236,14 @@ pub struct Engine {
     /// Options the rules found invalid while reading their configuration. detekt fails the run
     /// on such a configuration; `dittomark check` does too.
     pub config_errors: Vec<String>,
+    /// Active ktlint rules (their `.editorconfig` decides per file whether they run), and the
+    /// `.editorconfig` files read so far.
+    ktlint_rules: Vec<u16>,
+    editorconfigs: crate::editorconfig::EditorConfigs,
+    /// For each token kind, the rules that asked for it (`KtRule::tokens`).
+    tok_dispatch: Vec<Vec<u16>>,
+    any_tok_rule: bool,
+    gap_rules: Vec<u16>,
 }
 
 const SKIP_DIRS: &[&str] = &["build", "node_modules", "Pods", "DerivedData"];
@@ -271,7 +279,7 @@ impl Engine {
             let (inc, ex) = match m.origin {
                 Origin::Detekt => (&cfg.detekt_include, &cfg.detekt_exclude),
                 Origin::Lint => (&cfg.lint_include, &cfg.lint_exclude),
-                Origin::Custom => continue,
+                Origin::Custom | Origin::Ktlint => continue,
             };
             st.within = inc.clone();
             st.excludes.extend(ex.iter().cloned());
@@ -304,6 +312,9 @@ impl Engine {
         let mut dispatch: Vec<Vec<u16>> = (0..256).map(|_| Vec::new()).collect();
         let mut gradle_dispatch: Vec<Vec<u16>> = (0..256).map(|_| Vec::new()).collect();
         let mut kt_active = Vec::new();
+        let mut tok_dispatch: Vec<Vec<u16>> = (0..256).map(|_| Vec::new()).collect();
+        let mut ktlint_rules = Vec::new();
+        let mut gap_rules = Vec::new();
         let (mut sem_active, mut sem_file_rules) = (Vec::new(), Vec::new());
         let mut sem_dispatch: Vec<Vec<u16>> = (0..256).map(|_| Vec::new()).collect();
         for (i, r) in registry.kt.iter().enumerate() {
@@ -313,6 +324,15 @@ impl Engine {
             kt_active.push(i as u16);
             for &k in r.kinds() {
                 dispatch[k as usize].push(i as u16);
+            }
+            for &t in r.tokens() {
+                tok_dispatch[t as usize].push(i as u16);
+            }
+            if r.wants_gaps() {
+                gap_rules.push(i as u16);
+            }
+            if metas[i].origin == Origin::Ktlint {
+                ktlint_rules.push(i as u16);
             }
             if !r.sem_kinds().is_empty() || r.wants_sem_file() {
                 sem_active.push(i as u16);
@@ -418,6 +438,11 @@ impl Engine {
             root_str,
             enabled,
             config_errors,
+            any_tok_rule: tok_dispatch.iter().any(|d| !d.is_empty()) || !gap_rules.is_empty(),
+            gap_rules,
+            tok_dispatch,
+            ktlint_rules,
+            editorconfigs: crate::editorconfig::EditorConfigs::default(),
         }
     }
 
@@ -1118,6 +1143,19 @@ impl<'e> Worker<'e> {
                     self.stats.syntax_errors += self.kt.syntax_errors;
                     self.stats.files_with_syntax_errors += 1;
                 }
+                if !e.ktlint_rules.is_empty() {
+                    // ktlint's rules run as the file's `.editorconfig` says.
+                    let props = e.editorconfigs.props_for(Path::new(&self.path));
+                    crate::rules::ktlint::apply_execution(&props, &e.ktlint_rules, &e.metas, &mut self.on);
+                    let kf = KtFile { path: &file.rel, src: &self.buf, lexed: &self.kt.lexed, tree: &self.kt.tree, root: &e.root_str, script: self.kt.script };
+                    if self.kt.syntax_errors > 0 || crate::rules::ktlint::compiler_rejects(&kf) {
+                        // ktlint reports nothing on a file the compiler cannot parse.
+                        for &r in &e.ktlint_rules {
+                            self.on[r as usize] = false;
+                        }
+                    }
+                    self.sink.ktlint = Some(props);
+                }
                 let kf = KtFile { path: &file.rel, src: &self.buf, lexed: &self.kt.lexed, tree: &self.kt.tree, root: &e.root_str, script: self.kt.script };
                 let kinds = &self.kt.tree.kind;
                 match file.kind {
@@ -1179,18 +1217,51 @@ impl<'e> Worker<'e> {
                         }
                     }
                 }
+                if e.any_tok_rule {
+                    let toks = &self.kt.lexed.toks;
+                    let any_gap = e.gap_rules.iter().any(|&r| self.on[r as usize]);
+                    for t in 0..toks.len() {
+                        if any_gap {
+                            // The file's text starts after a byte-order mark, as ktlint's does.
+                            let from = if t > 0 { toks[t - 1].end } else if kf.src.starts_with(&[0xEF, 0xBB, 0xBF]) { 3 } else { 0 };
+                            if from < toks[t].start {
+                                for &r in &e.gap_rules {
+                                    if self.on[r as usize] {
+                                        self.sink.rule = r;
+                                        e.registry.kt[r as usize].gap(&kf, t as u32, from, toks[t].start, &mut self.sink);
+                                    }
+                                }
+                            }
+                        }
+                        for &r in &e.tok_dispatch[toks[t].kind as usize] {
+                            if self.on[r as usize] {
+                                self.sink.rule = r;
+                                e.registry.kt[r as usize].token(&kf, t as u32, &mut self.sink);
+                            }
+                        }
+                    }
+                }
                 let has_raw = !self.sink.raw.is_empty();
                 let has_facts = self.sink.facts.facts.len() > first_fact;
                 if has_raw || has_facts {
                     let suppressions = may_suppress(&self.buf);
                     let comments = has_noinspection(&self.buf);
+                    let mut ktlint_sup: Option<crate::rules::ktlint::Suppressions> = None;
+                    let first_finding = self.findings.len();
+                    let mut any_ktlint = false;
                     for raw in self.sink.raw.drain(..) {
                         if !self.on[raw.rule as usize] {
                             continue;
                         }
                         let meta = e.metas[raw.rule as usize];
                         let st = &e.states[raw.rule as usize];
-                        if raw.node != u32::MAX
+                        if meta.origin == Origin::Ktlint {
+                            // ktlint suppresses by offset (`SuppressionLocator`).
+                            any_ktlint = true;
+                            if suppressions && ktlint_sup.get_or_insert_with(|| crate::rules::ktlint::Suppressions::of(&kf)).suppressed(raw.off, meta.id) {
+                                continue;
+                            }
+                        } else if raw.node != u32::MAX
                             && (suppressions || !st.ignore_annotated.is_empty() || !st.ignore_function.is_empty())
                             && kt_suppressed(&kf, raw.node, meta, st, suppressions)
                         {
@@ -1206,6 +1277,19 @@ impl<'e> Worker<'e> {
                         };
                         let anchor = if line == 0 { 0 } else { anchor_hash(&self.buf, &self.kt.lexed.line_starts, line) };
                         self.findings.push(Finding { rule: raw.rule, file: id, line, col, msg: raw.msg, anchor, severity: raw.severity });
+                    }
+                    if any_ktlint {
+                        // ktlint collects a file's errors in a set: the same error twice is one.
+                        let mut seen = std::collections::HashSet::new();
+                        let mut i = first_finding;
+                        while i < self.findings.len() {
+                            let f = &self.findings[i];
+                            if e.metas[f.rule as usize].origin == Origin::Ktlint && !seen.insert((f.rule, f.line, f.col, f.msg.clone())) {
+                                self.findings.remove(i);
+                            } else {
+                                i += 1;
+                            }
+                        }
                     }
                     for i in first_fact..self.sink.facts.facts.len() {
                         let (off, node) = {
@@ -1538,7 +1622,9 @@ fn annotations_around(f: &KtFile, node: u32, mut each: impl FnMut(u32, u32) -> b
 fn is_suppress_annotation(f: &KtFile, a: u32, origin: Origin) -> bool {
     match origin {
         // A pack's rules are suppressed as detekt's are.
-        Origin::Detekt | Origin::Custom => {
+        // ktlint's own suppression is by offset (`crate::rules::ktlint::Suppressions`); it never
+        // comes here, but if it did it would read the same annotations.
+        Origin::Detekt | Origin::Custom | Origin::Ktlint => {
             let written = match f.tree.child(a, K::TypeReference) {
                 Some(t) => f.text(t),
                 None => f.annotation_name(a),
@@ -1747,6 +1833,7 @@ fn suppresses(arg: &[u8], meta: &RuleMeta, st: &RuleState) -> bool {
         // A pack's rules are suppressed as detekt's are: by id, by the pack's name, or `all`.
         Origin::Custom => detekt_suppresses(arg, meta, &[]),
         Origin::Lint => lint_suppresses(arg, meta),
+        Origin::Ktlint => false,
     }
 }
 

@@ -7,13 +7,14 @@
 //! whole project. Rules hold no per-file state, so one instance serves every thread.
 
 use crate::config::RuleConfig;
-use crate::kotlin::{KtFile, K};
+use crate::kotlin::{KtFile, K, T};
 use crate::project::{Project, ProjectSink};
 use crate::xml::{Attr, XmlFile};
 
 pub mod android;
 pub mod detekt;
 pub mod inventory;
+pub mod ktlint;
 pub mod lint;
 pub mod prelude;
 pub mod psi;
@@ -26,6 +27,8 @@ pub enum Origin {
     Lint,
     /// A project's own rule, from a rule pack (`custom`) or a Rust rule crate.
     Custom,
+    /// A rule that reports what ktlint's rule of the same id (`standard:no-semi`) reports.
+    Ktlint,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, PartialOrd, Ord)]
@@ -125,6 +128,19 @@ pub trait KtRule: Send + Sync {
     fn node(&self, _f: &KtFile, _n: u32, _out: &mut Sink) {}
     /// Called once per file, before its nodes; for rules about lines, comments or the file itself.
     fn file(&self, _f: &KtFile, _out: &mut Sink) {}
+    /// The token kinds `token` should be called for (ktlint's rules visit leaves as well as
+    /// nodes): the engine walks the tokens once, after the nodes, for every rule that asks.
+    fn tokens(&self) -> &'static [T] {
+        &[]
+    }
+    fn token(&self, _f: &KtFile, _t: u32, _out: &mut Sink) {}
+    /// Whether `gap` should be called (rules about white space and comments).
+    fn wants_gaps(&self) -> bool {
+        false
+    }
+    /// Called, in the same token walk, for every non-empty run of white space and comments: the
+    /// bytes `from..to` before token `t` (`t` is the end-of-file marker for the file's tail).
+    fn gap(&self, _f: &KtFile, _t: u32, _from: u32, _to: u32, _out: &mut Sink) {}
 
     // Rules that need names and types resolved run in a second pass, when every file's
     // declarations are known (`crate::sem`). `cx.f` is the file.
@@ -329,11 +345,14 @@ pub struct Sink {
     /// Per rule (index as in `Registry::metas`): whether it is on in this run (configuration,
     /// `--only`), whatever file is being checked. What `is_enabled` reads.
     pub enabled: Vec<bool>,
+    /// The `.editorconfig` in effect for the file being checked, when a ktlint rule runs
+    /// (`crate::rules::ktlint::props`).
+    pub ktlint: Option<std::sync::Arc<crate::editorconfig::Props>>,
 }
 
 impl Sink {
     pub fn new() -> Sink {
-        Sink { rule: 0, raw: Vec::new(), issues: &[], base: 0, owner: 0, facts: FactBuf::default(), enabled: Vec::new() }
+        Sink { rule: 0, raw: Vec::new(), issues: &[], base: 0, owner: 0, facts: FactBuf::default(), enabled: Vec::new(), ktlint: None }
     }
 
     #[inline]
@@ -371,6 +390,13 @@ impl Sink {
     /// Report at a token of a node.
     pub fn tok(&mut self, f: &KtFile, n: u32, tok: u32, msg: impl Into<String>) {
         self.at(n, f.tok(tok).start, msg);
+    }
+
+    /// Report a ktlint finding at a byte offset (ktlint's `emit(offset, …)`): ktlint decides
+    /// suppression by the offset, not by a node.
+    #[inline]
+    pub fn ktlint(&mut self, off: u32, msg: impl Into<String>) {
+        self.push(self.rule, u32::MAX, off, 0, 0, None, msg.into());
     }
 
     // --- lint checks: the finding names its issue -------------------------------------------
@@ -509,13 +535,14 @@ impl Registry {
         let mut r = Registry { kt: Vec::new(), checks: Vec::new() };
         detekt::register(&mut r);
         lint::register(&mut r);
+        ktlint::register(&mut r);
         if let Some(extend) = EXTENSION.get() {
             extend(&mut r);
         }
         r
     }
 
-    /// Every rule's metadata: detekt rules first, then each lint check's issues in turn. A rule's
+    /// Every rule's metadata: detekt and ktlint rules first, then each lint check's issues in turn. A rule's
     /// index here is its id everywhere else in the engine.
     pub fn metas(&self) -> Vec<&'static RuleMeta> {
         self.kt.iter().map(|r| r.meta()).chain(self.checks.iter().flat_map(|c| c.issues().iter().copied())).collect()

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Bom.kt">
+        <error line="3" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="Cases.kt">
+        <error line="3" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+        <error line="6" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+        <error line="11" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+        <error line="17" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+        <error line="19" column="2" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="19" column="12" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="22" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+        <error line="23" column="1" severity="error" message="Unexpected indentation (0) (should be 4)" source="standard:indent" />
+        <error line="23" column="13" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="23" column="23" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="25" column="11" severity="error" message="No whitespace expected" source="standard:type-parameter-list-spacing" />
+        <error line="26" column="1" severity="error" message="Unexpected blank line(s) in type parameter list" source="standard:no-blank-line-in-list" />
+        <error line="27" column="2" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="27" column="10" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="29" column="8" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="29" column="9" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="30" column="1" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="30" column="3" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+        <error line="31" column="1" severity="error" message="Unexpected indentation (2) (should be 0)" source="standard:indent" />
+        <error line="31" column="4" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="31" column="14" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="32" column="1" severity="error" message="Class body should not start with blank line" source="standard:no-empty-first-line-in-class-body" />
+        <error line="33" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+        <error line="37" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+        <error line="40" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+        <error line="43" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+        <error line="52" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="Crlf.kt">
+        <error line="4" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+        <error line="7" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="8" column="1" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="8" column="3" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+        <error line="9" column="2" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="9" column="12" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="11" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="Start1.kt">
+        <error line="3" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="Start2.kt">
+        <error line="1" column="1" severity="error" message="File &apos;Start2.kt&apos; should not be empty" source="standard:no-empty-file" />
+    </file>
+    <file name="Start3.kt">
+        <error line="3" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+        <error line="6" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="Start4.kt">
+        <error line="6" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+        <error line="8" column="1" severity="error" message="File annotations should be separated from file contents with a blank line" source="standard:annotation" />
+    </file>
+    <file name="Start5.kts">
+        <error line="6" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+        <error line="10" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+    </file>
+</checkstyle>

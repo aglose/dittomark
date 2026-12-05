@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="5" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+    </file>
+    <file name="Late.kt">
+        <error line="1" column="10" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+        <error line="3" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="4" column="10" severity="error" message="Trailing space(s)" source="standard:no-trailing-spaces" />
+    </file>
+</checkstyle>

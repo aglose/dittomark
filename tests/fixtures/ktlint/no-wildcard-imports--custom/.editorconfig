@@ -1,0 +1,10 @@
+root = true
+
+[*.{kt,kts}]
+ij_kotlin_packages_to_use_import_on_demand = a.b.*,x.**, java.util.concurrent.*
+
+[Other.kt]
+ij_kotlin_packages_to_use_import_on_demand = a.**
+
+[Third.kt]
+ij_kotlin_packages_to_use_import_on_demand = **

@@ -277,3 +277,51 @@ fn type_fixtures_never_over_report() {
     println!("types fixtures: {both} findings decided, {missed} left to the real tool");
     assert!(failures.is_empty(), "type fixtures differ:\n{}", failures.join("\n"));
 }
+
+/// `tests/fixtures/ktlint/<rule>[--<variant>]/`: Kotlin files, a `.editorconfig` (with `root = true`,
+/// so nothing above the fixture counts), and ktlint 1.8.0's checkstyle report of them as
+/// `expected.xml` (`tools/ktlint/run.sh lint --out expected.xml DIR`). `<rule>` is the id in the
+/// `standard` rule set. The report holds every rule's findings; only the fixture's rule is
+/// compared.
+#[test]
+fn ktlint_fixtures_match_ktlint() {
+    let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/ktlint");
+    let known: Vec<&str> = dittomark::rules::ktlint::known().iter().filter(|(_, on)| *on).map(|(m, _)| m.id).collect();
+    let (mut ran, mut failures) = (0, Vec::new());
+    for dir in dirs(&base) {
+        if !dir.join("expected.xml").is_file() {
+            continue;
+        }
+        let name = dir.file_name().unwrap().to_string_lossy().to_string();
+        let rule = format!("standard:{}", name.split("--").next().unwrap());
+        assert!(known.contains(&rule.as_str()), "{name}: {rule} is not implemented");
+        ran += 1;
+        let mut cfg = Config::new(dir.clone());
+        cfg.only = vec![rule.clone()];
+        cfg.detekt_enabled = false;
+        cfg.lint_enabled = false;
+        cfg.ktlint_enabled = true;
+        cfg.exclude.push("expected.xml".into());
+        let expected = oracle::read_ktlint(&dir.join("expected.xml"), &dir).unwrap();
+        let engine = Engine::new(cfg);
+        let run = engine.run();
+        let active = |id: &str| id == rule;
+        for (r, p) in oracle::compare(&run, &expected, &active, false) {
+            if !p.exact() {
+                let mut s = format!("{name}: {r} both {} missed {} extra {} col ok {} msg ok {}\n", p.both, p.missed, p.extra, p.same_col, p.same_msg);
+                for e in p.missed_examples.iter() {
+                    s.push_str(&format!("    missed  {e}\n"));
+                }
+                for e in p.extra_examples.iter() {
+                    s.push_str(&format!("    extra   {e}\n"));
+                }
+                for e in p.msg_examples.iter() {
+                    s.push_str(&format!("    message {e}\n"));
+                }
+                failures.push(s);
+            }
+        }
+    }
+    eprintln!("ktlint fixtures: {ran} run, {} differ", failures.len());
+    assert!(failures.is_empty(), "fixtures that differ from ktlint:\n{}", failures.join("\n"));
+}

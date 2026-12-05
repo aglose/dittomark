@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="2" column="7" severity="error" message="Unexpected spacing before &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="7" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="8" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="8" column="17" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="8" column="27" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="10" column="8" severity="error" message="Missing spacing around &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="10" column="9" severity="error" message="Expected single space before the super type" source="standard:class-signature" />
+        <error line="11" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="12" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="12" column="10" severity="error" message="Missing spacing after &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="12" column="10" severity="error" message="Expected single space before the super type" source="standard:class-signature" />
+        <error line="13" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="13" column="8" severity="error" message="Missing spacing before &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="14" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="14" column="9" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="14" column="19" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="14" column="20" severity="error" message="Missing spacing around &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="14" column="21" severity="error" message="Super type should start on a newline" source="standard:class-signature" />
+        <error line="14" column="30" severity="error" message="Super type should start on a newline" source="standard:class-signature" />
+        <error line="15" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="15" column="9" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="15" column="14" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="15" column="15" severity="error" message="Unexpected spacing before &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="15" column="15" severity="error" message="Whitespace after &apos;:&apos; is missing" source="standard:parameter-list-spacing" />
+        <error line="15" column="16" severity="error" message="Missing spacing after &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="15" column="21" severity="error" message="Parameter should start on a newline" source="standard:class-signature" />
+        <error line="15" column="26" severity="error" message="Whitespace after &apos;:&apos; is missing" source="standard:parameter-list-spacing" />
+        <error line="15" column="27" severity="error" message="Missing spacing after &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="15" column="30" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="16" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="20" column="9" severity="error" message="Missing spacing around &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="21" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="22" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="22" column="15" severity="error" message="Missing spacing before &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="23" column="17" severity="error" message="Missing spacing after &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="25" column="10" severity="error" message="Missing spacing around &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="25" column="35" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="25" column="43" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="25" column="54" severity="error" message="Missing spacing after &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="25" column="60" severity="error" message="Missing spacing before &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="26" column="18" severity="error" message="Missing spacing before &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="27" column="26" severity="error" message="Missing spacing after &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="28" column="25" severity="error" message="Missing spacing around &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="31" column="7" severity="error" message="Missing spacing before &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="31" column="16" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="31" column="17" severity="error" message="Whitespace after &apos;:&apos; is missing" source="standard:parameter-list-spacing" />
+        <error line="31" column="18" severity="error" message="Missing spacing after &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="31" column="23" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="31" column="24" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="31" column="25" severity="error" message="Unexpected spacing before &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="31" column="30" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="31" column="31" severity="error" message="Single space expected between colon and return type" source="standard:function-return-type-spacing" />
+        <error line="31" column="32" severity="error" message="Missing spacing after &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="32" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="32" column="8" severity="error" message="Unexpected whitespace" source="standard:function-return-type-spacing" />
+        <error line="32" column="9" severity="error" message="Unexpected spacing before &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="33" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="33" column="8" severity="error" message="Unexpected newline before &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="33" column="8" severity="error" message="Unexpected whitespace" source="standard:function-return-type-spacing" />
+        <error line="34" column="1" severity="error" message="Unexpected indentation (4) (should be 0)" source="standard:indent" />
+        <error line="35" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="35" column="10" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="36" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="36" column="9" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="37" column="1" severity="error" message="Expected a blank line for this declaration" source="standard:blank-line-before-declaration" />
+        <error line="38" column="11" severity="error" message="Missing spacing after &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="39" column="12" severity="error" message="Whitespace after &apos;:&apos; is missing" source="standard:parameter-list-spacing" />
+        <error line="39" column="13" severity="error" message="Missing spacing after &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="39" column="19" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="39" column="20" severity="error" message="Unexpected spacing before &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="40" column="10" severity="error" message="Whitespace after &apos;:&apos; is missing" source="standard:parameter-list-spacing" />
+        <error line="40" column="11" severity="error" message="Missing spacing after &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="45" column="1" severity="error" message="Declarations and declarations with annotations should have an empty space between." source="standard:spacing-between-declarations-with-annotations" />
+        <error line="45" column="10" severity="error" message="Unexpected spacing before &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="45" column="10" severity="error" message="Unexpected spacing after &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="49" column="1" severity="error" message="Declarations and declarations with annotations should have an empty space between." source="standard:spacing-between-declarations-with-annotations" />
+        <error line="49" column="10" severity="error" message="Unexpected spacing before &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="55" column="15" severity="error" message="Whitespace after &apos;:&apos; is missing" source="standard:parameter-list-spacing" />
+        <error line="55" column="16" severity="error" message="Missing spacing after &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="58" column="15" severity="error" message="Line break before assignment is not allowed" source="standard:no-line-break-before-assignment" />
+        <error line="60" column="12" severity="error" message="Missing spacing after &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="66" column="14" severity="error" message="Missing spacing around &quot;:&quot;" source="standard:colon-spacing" />
+        <error line="66" column="15" severity="error" message="Expected single space before the super type" source="standard:class-signature" />
+    </file>
+</checkstyle>
