@@ -57,7 +57,7 @@ impl KtRule for Rule {
         let style = ec.code_style();
         let arrow = ec.bool("ij_kotlin_indent_before_arrow_on_new_line", false);
         let ast = psi_ast::build(f);
-        let sup = Some(Suppressions::of(f)).filter(|s| !s.hints.is_empty());
+        let sup = Some(Suppressions::of(f, Some(ec.props))).filter(|s| !s.hints.is_empty());
         let mut buf: Vec<u8> = Vec::with_capacity(4096);
         // The indent strings every file uses: one level, a space, six spaces.
         let unit = if tab {

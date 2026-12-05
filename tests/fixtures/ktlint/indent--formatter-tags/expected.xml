@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Tags.kt">
+        <error line="4" column="1" severity="error" message="Unexpected indentation (2) (should be 4)" source="standard:indent" />
+        <error line="15" column="1" severity="error" message="Unexpected indentation (6) (should be 4)" source="standard:indent" />
+        <error line="26" column="1" severity="error" message="Unexpected indentation (6) (should be 8)" source="standard:indent" />
+        <error line="36" column="1" severity="error" message="Unexpected indentation (6) (should be 8)" source="standard:indent" />
+    </file>
+</checkstyle>
