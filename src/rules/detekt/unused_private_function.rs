@@ -576,17 +576,41 @@ impl KtRule for Rule {
         if groups.is_empty() {
             return;
         }
-        // Every reference of the file, by the name detekt files it under.
-        let mut refs: HashMap<Vec<u8>, Vec<Ref>> = HashMap::new();
+        // The names whose references are looked up below: each function's, and for an operator
+        // the operations that stand for it. Only these are collected.
+        let mut wanted: Vec<Vec<u8>> = Vec::new();
+        for (name, funs) in &groups {
+            wanted.push(name.to_vec());
+            if funs.iter().any(|&n| f.has_modifier(n, Soft::Operator)) && *name != b"invoke" {
+                if let Some(op) = operation_of(name) {
+                    wanted.push(op.to_vec());
+                    let mut assign = op.to_vec();
+                    assign.push(b'=');
+                    wanted.push(assign);
+                }
+                if *name == b"contains" {
+                    wanted.push(b"in".to_vec());
+                    wanted.push(b"!in".to_vec());
+                }
+            }
+        }
+        let wants = |name: &[u8]| wanted.iter().any(|w| w == name);
+        let (want_calls, want_delegates) = (wants(b"invoke"), wanted.iter().any(|w| matches!(&w[..], b"getValue" | b"setValue" | b"provideDelegate")));
+        // The references of the file to those names, by the name detekt files them under.
+        let mut refs: HashMap<&[u8], Vec<Ref>> = HashMap::new();
         let mut calls: Vec<u32> = Vec::new();
         let mut delegates: Vec<u32> = Vec::new();
         for n in 0..f.tree.len() {
             match f.tree.k(n) {
-                K::NameRef => refs.entry(unquote(f.text(n)).to_vec()).or_default().push(Ref::Name(n)),
-                K::OperationRef => refs.entry(unquote(f.text(n)).to_vec()).or_default().push(Ref::Op(n)),
-                K::ArrayAccess => refs.entry(b"get".to_vec()).or_default().push(Ref::Index(n)),
-                K::Call => calls.push(n),
-                K::PropertyDelegate => delegates.push(n),
+                K::NameRef | K::OperationRef => {
+                    let name = unquote(f.text(n));
+                    if wants(name) {
+                        refs.entry(name).or_default().push(if f.tree.k(n) == K::NameRef { Ref::Name(n) } else { Ref::Op(n) });
+                    }
+                }
+                K::ArrayAccess if wants(b"get") => refs.entry(&b"get"[..]).or_default().push(Ref::Index(n)),
+                K::Call if want_calls => calls.push(n),
+                K::PropertyDelegate if want_delegates => delegates.push(n),
                 K::ImportDirective | K::PackageDirective => {
                     // The names of the path, each a `KtNameReferenceExpression` in PSI; not an
                     // import's alias.
@@ -599,6 +623,10 @@ impl KtRule for Rule {
                         if t.kind != T::Ident {
                             continue;
                         }
+                        let name = unquote(f.tok_text(i));
+                        if !wants(name) {
+                            continue;
+                        }
                         // Not inside a child (a package directive's annotations).
                         if f.tree.children(n).any(|c| {
                             let (s, e) = f.span(c);
@@ -607,7 +635,7 @@ impl KtRule for Rule {
                             continue;
                         }
                         let r = if package { Ref::Package } else { Ref::Import(n) };
-                        refs.entry(unquote(f.tok_text(i)).to_vec()).or_default().push(r);
+                        refs.entry(name).or_default().push(r);
                     }
                 }
                 _ => {}
@@ -633,7 +661,7 @@ impl KtRule for Rule {
                     if matches!(op, b"+" | b"-" | b"*" | b"/" | b"%") {
                         let mut assign = op.to_vec();
                         assign.push(b'=');
-                        via.extend(refs.get(&assign).into_iter().flatten().copied());
+                        via.extend(refs.get(&assign[..]).into_iter().flatten().copied());
                     }
                 }
                 if *name == b"contains" {

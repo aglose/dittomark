@@ -405,6 +405,9 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
         cfg.ktlint_enabled = true;
     }
     let baseline_path = cfg.baseline.clone();
+    // The model's check against the build files walks the build: on another thread, while the
+    // engine is set up (which walks it too, for lint's options).
+    let model = crate::model::read_ahead(&cfg);
     let mut engine = Engine::new(cfg);
     if !engine.config_errors.is_empty() {
         // detekt fails the run on an invalid configuration, before analysing anything.
@@ -414,7 +417,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
         return Ok(2);
     }
     if engine.needs_types() {
-        crate::model::apply(&mut engine.cfg);
+        crate::model::apply_read(&mut engine.cfg, model);
     }
     let t1 = Instant::now();
     let mut run = engine.run();

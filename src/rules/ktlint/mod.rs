@@ -282,6 +282,32 @@ pub fn apply_execution(props: &Props, rules: &[u16], metas: &[&'static RuleMeta]
     }
 }
 
+/// `apply_execution`, with which of `rules` each set of properties runs worked out once: files
+/// share a handful of `.editorconfig` property sets (`EditorConfigs::props_for` gives each one
+/// `Arc`), and the answer depends on the properties alone.
+#[derive(Default)]
+pub struct Execution {
+    known: Vec<(std::sync::Arc<Props>, Vec<bool>)>,
+}
+
+impl Execution {
+    pub fn apply(&mut self, props: &std::sync::Arc<Props>, rules: &[u16], metas: &[&'static RuleMeta], on: &mut [bool]) {
+        let i = match self.known.iter().position(|(p, _)| std::sync::Arc::ptr_eq(p, props)) {
+            Some(i) => i,
+            None => {
+                let runs = rules.iter().map(|&r| enabled(props, metas[r as usize].id)).collect();
+                self.known.push((props.clone(), runs));
+                self.known.len() - 1
+            }
+        };
+        for (&r, &runs) in rules.iter().zip(&self.known[i].1) {
+            if !runs {
+                on[r as usize] = false;
+            }
+        }
+    }
+}
+
 // --- Suppression ----------------------------------------------------------------------------------
 
 /// `@Suppress` / `@SuppressWarnings` with ktlint's ids, as ranges of the file (ktlint's

@@ -31,6 +31,7 @@ use crate::classpath::ClassKind;
 use crate::sem::infer::{Qual, Val};
 use crate::sem::stub::{flag, DeclKind};
 use crate::sem::ty::{cls, Ty};
+use crate::sem::fx::FxSet;
 use crate::sem::{name_str, Cls, Sem, Sig, SigKind};
 use std::collections::HashSet;
 use std::sync::Arc;
@@ -177,9 +178,9 @@ struct Imp {
 }
 
 /// A named reference: a name not after a `.`'s receiver position, or an operator.
-struct Named {
+struct Named<'a> {
     node: u32,
-    text: Vec<u8>,
+    text: &'a [u8],
     op: bool,
 }
 
@@ -389,22 +390,43 @@ impl KtRule for Rule {
 
         // The references, outside the package and import directives.
         let skip: Vec<std::ops::Range<u32>> = [K::PackageDirective, K::ImportList].iter().filter_map(|&k| f.tree.child(0, k)).map(|c| c..f.tree.end[c as usize]).collect();
+        // Only references written as an import's name or alias are compared with anything below:
+        // the others are not kept.
+        let wanted: FxSet<&[u8]> = imps.iter().flat_map(|i| std::iter::once(i.name.as_bytes()).chain(i.alias.as_deref().map(str::as_bytes))).collect();
+        // A first sieve, by the length of the text without backticks: `name_str` is that text,
+        // or "" when it is no UTF-8 (then nothing is sieved out).
+        let lengths: u64 = wanted.iter().fold(0, |m, w| m | 1 << w.len().min(63));
+        let sieve = |t: &[u8]| {
+            let ticks = |b: &&u8| **b == b'`';
+            let len = t.len() - t.iter().take_while(ticks).count();
+            let len = if len == 0 { 0 } else { len - t.iter().rev().take_while(ticks).count() };
+            lengths & (1 << len.min(63)) != 0 || lengths & 1 != 0
+        };
         let mut named: Vec<Named> = Vec::new();
-        let mut statics: HashSet<Vec<u8>> = HashSet::new();
+        let mut statics: FxSet<&[u8]> = FxSet::default();
         let mut rem = false;
         for n in 0..f.tree.len() {
             let k = f.tree.k(n);
             if !matches!(k, K::NameRef | K::OperationRef) || skip.iter().any(|r| r.contains(&n)) {
                 continue;
             }
+            if k == K::NameRef && !sieve(f.text(n)) {
+                continue;
+            }
             if k == K::OperationRef {
                 let t = f.text(n);
                 // `%` and `%=` call `rem` (or `remAssign`), which is not among the operators.
                 rem |= t == b"%" || t == b"%=";
-                named.push(Named { node: n, text: name_str(t).as_bytes().to_vec(), op: true });
+                let text = name_str(t).as_bytes();
+                if wanted.contains(text) {
+                    named.push(Named { node: n, text, op: true });
+                }
                 continue;
             }
-            let text = name_str(f.text(n)).as_bytes().to_vec();
+            let text = name_str(f.text(n)).as_bytes();
+            if !wanted.contains(text) {
+                continue;
+            }
             let p = f.tree.parent_of(n);
             if p.is_some_and(|p| f.tree.k(p) == K::DotQualified && f.tree.first_child(p) == Some(n)) {
                 statics.insert(text);
@@ -435,8 +457,8 @@ impl KtRule for Rule {
             // alias of any import of the same declaration.
             let texts: Vec<&[u8]> = imps.iter().filter(|o| o.path == imp.path).map(|o| o.name.as_bytes()).collect();
             let mut used = false;
-            for r in named.iter().filter(|r| texts.contains(&r.text.as_slice())) {
-                let name = String::from_utf8_lossy(&r.text).into_owned();
+            for r in named.iter().filter(|r| texts.contains(&r.text)) {
+                let name = String::from_utf8_lossy(r.text).into_owned();
                 if may_count(cx, r, &name, &imp.path) {
                     used = true;
                     break;

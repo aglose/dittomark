@@ -36,7 +36,7 @@ use crate::kotlin::{KtFile, KtWorkspace, K, T};
 use crate::rules::{psi, Origin, RuleMeta, Severity};
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
-use std::sync::Arc;
+use std::sync::{Arc, Condvar, Mutex};
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct LintOptions {
@@ -420,12 +420,18 @@ fn set(f: &KtFile, name: &str, value: u32, assign: bool, dir: &str, s: &mut Scri
 
 const SKIP_DIRS: &[&str] = &["build", "node_modules", "Pods", "DerivedData"];
 
-fn walk_modules(root: &Path, out: &mut Vec<String>) {
-    // One directory: its subdirectories worth walking, and whether it has a build script.
-    let list = |rel: &String| -> (Vec<String>, bool) {
-        let mut subs = Vec::new();
+/// The build's own layout, walked: the module directories (those with a build script), sorted,
+/// with what each one's script says; and every directory listed, with whether it has an entry
+/// named `lint.xml`. Not the source trees. Each directory is listed, and each script read, as
+/// soon as it is met, on several threads once there is enough to share: a large build has
+/// hundreds of directories, and listing one is a system call or two.
+fn walk_modules(root: &Path) -> (Vec<(String, ModuleScript)>, HashMap<String, bool>) {
+    // One directory: its subdirectories worth walking, and whether it has a build script and a
+    // `lint.xml`.
+    let list = |rel: &String, subs: &mut Vec<String>| -> (bool, bool) {
         let mut script = false;
-        let Ok(rd) = std::fs::read_dir(root.join(rel)) else { return (subs, false) };
+        let mut xml = false;
+        let Ok(rd) = std::fs::read_dir(root.join(rel)) else { return (false, false) };
         for e in rd.flatten() {
             let Some(name) = e.file_name().to_str().map(str::to_string) else { continue };
             let Ok(ft) = e.file_type() else { continue };
@@ -437,34 +443,84 @@ fn walk_modules(root: &Path, out: &mut Vec<String>) {
                 }
             } else if name == "build.gradle.kts" || name == "build.gradle" {
                 script = true;
+            } else if name == "lint.xml" {
+                xml = true;
             }
         }
-        (subs, script)
+        (script, xml)
     };
-    // Level by level, each level's directories listed on several threads: a large build has
-    // hundreds of them, and listing one is a system call or two.
+    let mut out: Vec<(String, ModuleScript)> = Vec::new();
+    let mut dirs: Vec<(String, bool)> = Vec::new();
+    // The first levels on this thread, until there is enough to share.
+    let mut todo = vec![String::new()];
     let threads = std::thread::available_parallelism().map_or(1, |n| n.get());
-    let mut level = vec![String::new()];
-    while !level.is_empty() {
-        let n = threads.min(level.len() / 8 + 1);
-        let listed: Vec<(Vec<String>, bool)> = if n <= 1 {
-            level.iter().map(list).collect()
-        } else {
-            let chunk = level.len().div_ceil(n);
-            std::thread::scope(|scope| {
-                let handles: Vec<_> = level.chunks(chunk).map(|part| scope.spawn(move || part.iter().map(list).collect::<Vec<_>>())).collect();
-                handles.into_iter().flat_map(|h| h.join().expect("directory walk panicked")).collect()
-            })
-        };
+    while !todo.is_empty() && (threads == 1 || todo.len() < 16) {
         let mut next = Vec::new();
-        for (dir, (subs, script)) in level.iter().zip(listed) {
+        for dir in todo {
+            let (script, xml) = list(&dir, &mut next);
+            dirs.push((dir.clone(), xml));
             if script {
-                out.push(dir.clone());
+                let script = read_script_of(root, &dir);
+                out.push((dir, script));
             }
-            next.extend(subs);
         }
-        level = next;
+        todo = next;
     }
+    if !todo.is_empty() {
+        // The rest from one queue: a thread lists a directory, reads its script, and queues
+        // its subdirectories for whichever thread is free.
+        struct Queue {
+            todo: Vec<String>,
+            busy: usize,
+        }
+        let queue = Mutex::new(Queue { todo, busy: 0 });
+        let ready = Condvar::new();
+        let found = Mutex::new((Vec::new(), Vec::new()));
+        std::thread::scope(|scope| {
+            for _ in 0..threads {
+                scope.spawn(|| {
+                    let (mut mine, mut listed) = (Vec::new(), Vec::new());
+                    let mut subs = Vec::new();
+                    loop {
+                        let dir = {
+                            let mut g = queue.lock().unwrap();
+                            loop {
+                                if let Some(d) = g.todo.pop() {
+                                    g.busy += 1;
+                                    break Some(d);
+                                }
+                                if g.busy == 0 {
+                                    break None;
+                                }
+                                g = ready.wait(g).unwrap();
+                            }
+                        };
+                        let Some(dir) = dir else { break };
+                        let (script, xml) = list(&dir, &mut subs);
+                        listed.push((dir.clone(), xml));
+                        if script {
+                            let script = read_script_of(root, &dir);
+                            mine.push((dir, script));
+                        }
+                        let mut g = queue.lock().unwrap();
+                        g.todo.append(&mut subs);
+                        g.busy -= 1;
+                        drop(g);
+                        ready.notify_all();
+                    }
+                    let mut g = found.lock().unwrap();
+                    g.0.append(&mut mine);
+                    g.1.append(&mut listed);
+                });
+            }
+        });
+        let (mut more, mut listed) = found.into_inner().unwrap();
+        out.append(&mut more);
+        dirs.append(&mut listed);
+    }
+    out.sort_by(|a, b| a.0.cmp(&b.0));
+    out.dedup_by(|a, b| a.0 == b.0);
+    (out, dirs.into_iter().collect())
 }
 
 fn parent_dir(d: &str) -> Option<&str> {
@@ -485,10 +541,8 @@ pub fn scan(cfg: &mut Config) {
     if !["build.gradle.kts", "build.gradle", "settings.gradle.kts", "settings.gradle"].iter().any(|n| root.join(n).is_file()) {
         return;
     }
-    let mut modules = Vec::new();
-    walk_modules(&root, &mut modules);
-    modules.sort();
-    modules.dedup();
+    let (walked, listed) = walk_modules(&root);
+    let modules: Vec<String> = walked.iter().map(|(d, _)| d.clone()).collect();
     let mut found = Found { modules: modules.clone(), ..Found::default() };
     let mut xml_cache: HashMap<String, Option<Arc<Vec<LintIssue>>>> = HashMap::new();
     let mut warnings = Vec::new();
@@ -496,6 +550,12 @@ pub fn scan(cfg: &mut Config) {
         xml_cache
             .entry(rel.to_string())
             .or_insert_with(|| {
+                // A `lint.xml` of a directory the walk listed is there only if the listing had it.
+                if let Some(dir) = rel.strip_suffix("lint.xml").and_then(|d| if d.is_empty() { Some("") } else { d.strip_suffix('/') }) {
+                    if listed.get(dir) == Some(&false) {
+                        return None;
+                    }
+                }
                 let p = cfg_root.join(rel);
                 if !p.is_file() {
                     return None;
@@ -517,8 +577,8 @@ pub fn scan(cfg: &mut Config) {
     let mut parsed: HashSet<String> = HashSet::new();
     // Each module's script read and, where it may set lint's options, parsed: on several threads,
     // since a large build has hundreds. The results are taken in module order below.
-    let scripts = read_scripts(&root, &modules);
-    for (dir, read) in modules.iter().zip(scripts) {
+    for (dir, read) in walked {
+        let dir = &dir;
         let script = match read {
             ModuleScript::None => continue,
             ModuleScript::Groovy(has_lint) => {
@@ -612,29 +672,18 @@ enum ModuleScript {
     Kts(Script, bool),
 }
 
-/// The build scripts of `modules`, in their order, read on several threads.
-fn read_scripts(root: &Path, modules: &[String]) -> Vec<ModuleScript> {
-    let read = |dir: &String| -> ModuleScript {
-        let Ok(src) = std::fs::read(root.join(dir).join("build.gradle.kts")) else {
-            return match std::fs::read_to_string(root.join(dir).join("build.gradle")) {
-                Ok(g) => ModuleScript::Groovy(g.contains("lintOptions") || g.contains("lint {")),
-                Err(_) => ModuleScript::None,
-            };
+/// What the build script of the module directory `dir` says.
+fn read_script_of(root: &Path, dir: &str) -> ModuleScript {
+    let Ok(src) = std::fs::read(root.join(dir).join("build.gradle.kts")) else {
+        return match std::fs::read_to_string(root.join(dir).join("build.gradle")) {
+            Ok(g) => ModuleScript::Groovy(g.contains("lintOptions") || g.contains("lint {")),
+            Err(_) => ModuleScript::None,
         };
-        let lintish = src.windows(4).any(|w| w.eq_ignore_ascii_case(b"lint"));
-        let file = if dir.is_empty() { "build.gradle.kts".to_string() } else { format!("{dir}/build.gradle.kts") };
-        let script = if lintish { read_script(&src, dir, &file) } else { Script { opts: LintOptions::default(), deps: Vec::new(), warnings: Vec::new() } };
-        ModuleScript::Kts(script, lintish)
     };
-    let threads = std::thread::available_parallelism().map_or(1, |n| n.get()).min(modules.len() / 16 + 1);
-    if threads <= 1 {
-        return modules.iter().map(read).collect();
-    }
-    let chunk = modules.len().div_ceil(threads);
-    std::thread::scope(|scope| {
-        let handles: Vec<_> = modules.chunks(chunk).map(|part| scope.spawn(move || part.iter().map(read).collect::<Vec<_>>())).collect();
-        handles.into_iter().flat_map(|h| h.join().expect("build script reader panicked")).collect()
-    })
+    let lintish = src.windows(4).any(|w| w.eq_ignore_ascii_case(b"lint"));
+    let file = if dir.is_empty() { "build.gradle.kts".to_string() } else { format!("{dir}/build.gradle.kts") };
+    let script = if lintish { read_script(&src, dir, &file) } else { Script { opts: LintOptions::default(), deps: Vec::new(), warnings: Vec::new() } };
+    ModuleScript::Kts(script, lintish)
 }
 
 /// The module directory a Gradle project path (`:core:ui`) is: `core/ui`, or the one module
