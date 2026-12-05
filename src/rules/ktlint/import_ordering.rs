@@ -47,6 +47,22 @@ impl KtRule for Rule {
 
     fn node(&self, f: &KtFile, list: u32, out: &mut Sink) {
         let tree = f.tree;
+        // The directives, each with where it ends in the compiler's tree (the comments after it on
+        // its line are its own), and its path.
+        let mut dirs: Vec<(u32, u32, ImportPath)> = Vec::new();
+        for d in tree.children(list) {
+            if tree.k(d) != K::ImportDirective {
+                return;
+            }
+            let Some(path) = import_path(f, d) else { return };
+            let (s, e) = f.span(d);
+            let next = tree.tok_end[d as usize];
+            let limit = if (next as usize) < f.lexed.toks.len() { f.tok(next).start } else { f.src.len() as u32 };
+            dirs.push((s, trailing_end(f, e, limit), path));
+        }
+        if dirs.is_empty() {
+            return;
+        }
         let ec = super::props(out);
         let idea = parse_imports_layout(IDEA).unwrap();
         let ascii = parse_imports_layout("*").unwrap();
@@ -66,22 +82,6 @@ impl KtRule for Rule {
             CUSTOM_MESSAGE
         };
 
-        // The directives, each with where it ends in the compiler's tree (the comments after it on
-        // its line are its own), and its path.
-        let mut dirs: Vec<(u32, u32, ImportPath)> = Vec::new();
-        for d in tree.children(list) {
-            if tree.k(d) != K::ImportDirective {
-                return;
-            }
-            let Some(path) = import_path(f, d) else { return };
-            let (s, e) = f.span(d);
-            let next = tree.tok_end[d as usize];
-            let limit = if (next as usize) < f.lexed.toks.len() { f.tok(next).start } else { f.src.len() as u32 };
-            dirs.push((s, trailing_end(f, e, limit), path));
-        }
-        if dirs.is_empty() {
-            return;
-        }
 
         // Walk the list's children: directives, and between them white space and comments.
         let mut items: Vec<Item> = Vec::new();

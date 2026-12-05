@@ -129,8 +129,18 @@ impl PatternEntry {
         PatternEntry::new("^", true, true)
     }
 
+    /// `== all_other()`, without making one.
+    fn is_all_other(&self) -> bool {
+        self.package == "*" && self.with_subpackages && !self.has_alias
+    }
+
+    /// `== all_other_alias()`, without making one.
+    fn is_all_other_alias(&self) -> bool {
+        self.package == "^" && self.with_subpackages && self.has_alias
+    }
+
     fn matches_package_name(&self, other: &str) -> bool {
-        if *self == Self::all_other() || *self == Self::all_other_alias() {
+        if self.is_all_other() || self.is_all_other_alias() {
             return true;
         }
         if *self == Self::blank_line() {
@@ -152,16 +162,18 @@ impl PatternEntry {
         self.matches_package_name(p.strip_suffix(".*").unwrap_or(&p))
     }
 
-    pub fn is_better_match_than(&self, entry: Option<&PatternEntry>, import: &ImportPath) -> bool {
-        if self.has_alias != import.alias.is_some() || !self.matches_package_name(&import.path_str()) {
+    /// Whether this entry fits the import (`has_alias`, its path) better than `entry` does
+    /// (`PatternEntry.isBetterMatchForPackageThan`).
+    fn is_better_match_for(&self, entry: Option<&PatternEntry>, has_alias: bool, path: &str) -> bool {
+        if self.has_alias != has_alias || !self.matches_package_name(path) {
             return false;
         }
         let Some(entry) = entry else { return true };
         if entry.has_alias != self.has_alias {
             false
-        } else if *self == Self::all_other() {
+        } else if self.is_all_other() {
             false
-        } else if *entry == Self::all_other() {
+        } else if entry.is_all_other() {
             true
         } else if entry.with_subpackages != self.with_subpackages {
             !self.with_subpackages
@@ -226,14 +238,15 @@ pub fn find_import_index(patterns: &[PatternEntry], path: &ImportPath) -> i32 {
     let mut best_entry: Option<&PatternEntry> = None;
     let mut all_other_alias = -1;
     let mut all_other = -1;
+    let p = path.path_str();
     for (i, e) in patterns.iter().enumerate() {
-        if *e == PatternEntry::all_other_alias() {
+        if e.is_all_other_alias() {
             all_other_alias = i as i32;
         }
-        if *e == PatternEntry::all_other() {
+        if e.is_all_other() {
             all_other = i as i32;
         }
-        if e.is_better_match_than(best_entry, path) {
+        if e.is_better_match_for(best_entry, path.alias.is_some(), &p) {
             best_entry = Some(e);
             best = i as i32;
         }
