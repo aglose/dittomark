@@ -179,6 +179,7 @@ rules! {
     safe_cast,
     serial_version_u_i_d_in_serializable_class,
     spacing_after_package_and_imports,
+    spread_operator,
     string_literal_duplication,
     string_should_be_raw_string,
     swallowed_exception,
