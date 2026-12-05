@@ -19,6 +19,7 @@ use crate::kotlin::{KtFile, K, T};
 use crate::rules::psi::{comment_binder, psi_start, trailing_end, Binds};
 use crate::rules::{KtRule, Registry, RuleMeta, Sink};
 
+mod comment_util;
 mod imports;
 pub mod inventory;
 mod naming_util;
@@ -45,6 +46,7 @@ ported! {
     comment_spacing,
     comment_wrapping,
     curly_spacing,
+    discouraged_comment_location,
     dot_spacing,
     double_colon_spacing,
     enum_entry_name_case,
@@ -87,9 +89,13 @@ ported! {
     spacing_around_angle_brackets,
     spacing_between_function_name_and_opening_parenthesis,
     square_brackets_spacing,
+    type_argument_comment,
     type_argument_list_spacing,
+    type_parameter_comment,
     type_parameter_list_spacing,
     unary_op_spacing,
+    value_argument_comment,
+    value_parameter_comment,
 }
 
 /// The meta of a ktlint rule, by id.
