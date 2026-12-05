@@ -229,6 +229,7 @@ rules! {
     use_array_literals_in_annotations,
     use_empty_counterpart,
     use_if_instead_of_when,
+    use_check_not_null,
     use_check_or_error,
     use_is_null_or_empty,
     use_let,
