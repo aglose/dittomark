@@ -51,7 +51,6 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Detekt, "standard-library", "ReplaceSafeCallChainWithRun", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "standard-library", "UnnecessaryAny", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "standard-library", "UnnecessaryApply", true, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "standard-library", "UnnecessaryFilter", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "standard-library", "UnnecessaryLet", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "standard-library", "UnnecessaryReversed", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "standard-library", "UseAnyOrNoneInsteadOfFind", true, "needs type resolution (detekt runs it only with a classpath)"),

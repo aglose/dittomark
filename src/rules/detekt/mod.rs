@@ -206,6 +206,7 @@ rules! {
     undocumented_public_function,
     undocumented_public_property,
     unnecessary_backticks,
+    unnecessary_filter,
     unnecessary_inheritance,
     unnecessary_init_on_array,
     unnecessary_parentheses,
