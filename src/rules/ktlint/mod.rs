@@ -22,6 +22,7 @@ use crate::rules::{KtRule, Registry, RuleMeta, Sink};
 mod comment_util;
 pub(crate) mod imports;
 pub mod inventory;
+mod line_util;
 mod naming_util;
 mod spacing2_util;
 mod trailing_comma;
@@ -60,6 +61,7 @@ ported! {
     final_newline,
     fun_keyword_spacing,
     function_expression_body,
+    function_literal,
     function_naming,
     function_return_type_spacing,
     function_start_of_body_spacing,

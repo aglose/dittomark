@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="3" column="10" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="4" column="5" severity="error" message="No newline expected before parameter" source="standard:function-literal" />
+        <error line="8" column="10" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="8" column="17" severity="error" message="No newline expected after parameter" source="standard:function-literal" />
+        <error line="8" column="17" severity="error" message="Missing trailing comma before &quot;-&gt;&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="9" column="6" severity="error" message="Missing newline after &quot;-&gt;&quot;" source="standard:wrapping" />
+        <error line="9" column="8" severity="error" message="Missing newline after &apos;-&gt;&apos;" source="standard:statement-wrapping" />
+        <error line="9" column="9" severity="error" message="Missing newline before &quot;}&quot;" source="standard:wrapping" />
+        <error line="9" column="10" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="13" column="10" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="13" column="16" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="13" column="16" severity="error" message="Newline expected before parameter" source="standard:function-literal" />
+        <error line="14" column="1" severity="error" message="Unexpected indentation (4) (should be 15)" source="standard:indent" />
+        <error line="14" column="6" severity="error" message="Missing trailing comma and newline before &quot;-&gt;&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="14" column="7" severity="error" message="Newline expected before arrow" source="standard:function-literal" />
+        <error line="14" column="8" severity="error" message="Missing newline after &quot;-&gt;&quot;" source="standard:wrapping" />
+        <error line="14" column="8" severity="error" message="Newline expected after arrow" source="standard:function-literal" />
+        <error line="14" column="10" severity="error" message="Missing newline after &apos;-&gt;&apos;" source="standard:statement-wrapping" />
+        <error line="14" column="15" severity="error" message="Missing newline before &quot;}&quot;" source="standard:wrapping" />
+        <error line="14" column="16" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="14" column="16" severity="error" message="Newline expected before closing brace" source="standard:function-literal" />
+        <error line="16" column="10" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="17" column="5" severity="error" message="No newline expected before parameter" source="standard:function-literal" />
+        <error line="21" column="10" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="28" column="16" severity="error" message="Arrow is redundant when parameter list is empty" source="standard:function-literal" />
+        <error line="32" column="10" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="39" column="11" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="39" column="20" severity="error" message="Missing newline after &quot;-&gt;&quot;" source="standard:wrapping" />
+        <error line="39" column="20" severity="error" message="Newline expected after arrow" source="standard:function-literal" />
+        <error line="39" column="22" severity="error" message="Missing newline after &apos;-&gt;&apos;" source="standard:statement-wrapping" />
+        <error line="43" column="11" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="43" column="15" severity="error" message="Newline expected after opening brace" source="standard:function-literal" />
+        <error line="43" column="16" severity="error" message="Missing newline after &quot;{&quot;" source="standard:wrapping" />
+        <error line="43" column="17" severity="error" message="Missing newline after &apos;{&apos;" source="standard:statement-wrapping" />
+        <error line="44" column="10" severity="error" message="Missing newline before &quot;}&quot;" source="standard:wrapping" />
+        <error line="44" column="11" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="44" column="11" severity="error" message="Newline expected before closing brace" source="standard:function-literal" />
+        <error line="46" column="11" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="47" column="10" severity="error" message="Missing newline before &quot;}&quot;" source="standard:wrapping" />
+        <error line="47" column="11" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="49" column="17" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="51" column="19" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="53" column="11" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="57" column="11" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="57" column="20" severity="error" message="Newline expected after arrow" source="standard:function-literal" />
+        <error line="61" column="11" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="61" column="15" severity="error" message="Newline expected after opening brace" source="standard:function-literal" />
+        <error line="65" column="11" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="65" column="18" severity="error" message="Missing spacing before &quot;-&gt;&quot;" source="standard:op-spacing" />
+        <error line="65" column="18" severity="error" message="No newline expected after parameter" source="standard:function-literal" />
+        <error line="69" column="11" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="70" column="5" severity="error" message="No newline expected before parameter" source="standard:function-literal" />
+        <error line="70" column="5" severity="error" message="Arrow is redundant when parameter list is empty" source="standard:function-literal" />
+        <error line="70" column="6" severity="error" message="Missing newline after &quot;-&gt;&quot;" source="standard:wrapping" />
+        <error line="70" column="8" severity="error" message="Missing newline after &apos;-&gt;&apos;" source="standard:statement-wrapping" />
+        <error line="75" column="11" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="75" column="17" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="75" column="17" severity="error" message="Newline expected before parameter" source="standard:function-literal" />
+        <error line="76" column="1" severity="error" message="Unexpected indentation (4) (should be 16)" source="standard:indent" />
+        <error line="76" column="6" severity="error" message="Missing trailing comma and newline before &quot;-&gt;&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="76" column="7" severity="error" message="Newline expected before arrow" source="standard:function-literal" />
+        <error line="76" column="8" severity="error" message="Missing newline after &quot;-&gt;&quot;" source="standard:wrapping" />
+        <error line="76" column="8" severity="error" message="Newline expected after arrow" source="standard:function-literal" />
+        <error line="76" column="10" severity="error" message="Missing newline after &apos;-&gt;&apos;" source="standard:statement-wrapping" />
+        <error line="76" column="11" severity="error" message="Missing newline before &quot;}&quot;" source="standard:wrapping" />
+        <error line="76" column="12" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="76" column="12" severity="error" message="Newline expected before closing brace" source="standard:function-literal" />
+        <error line="82" column="11" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="85" column="17" severity="error" message="Arrow is redundant when parameter list is empty" source="standard:function-literal" />
+        <error line="85" column="20" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="87" column="11" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="101" column="11" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="105" column="22" severity="error" message="Missing newline after &apos;-&gt;&apos;" source="standard:statement-wrapping" />
+        <error line="105" column="28" severity="error" message="Missing newline after &apos;;&apos;" source="standard:statement-wrapping" />
+        <error line="105" column="35" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+    </file>
+</checkstyle>
