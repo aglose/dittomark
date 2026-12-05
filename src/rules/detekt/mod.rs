@@ -167,6 +167,7 @@ rules! {
     non_boolean_property_prefixed_with_is,
     not_implemented_declaration,
     object_extends_throwable,
+    object_literal_to_lambda,
     object_property_naming,
     one_top_level_class_or_object_per_file,
     optional_abstract_keyword,

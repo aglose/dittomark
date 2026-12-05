@@ -68,7 +68,6 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Detekt, "style", "MaxChainedCallsOnSameLine", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "style", "MultilineLambdaItParameter", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "style", "NullableBooleanCheck", false, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "style", "ObjectLiteralToLambda", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "style", "OptionalUnit", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "style", "RedundantExplicitType", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "style", "UnnecessaryChainedSafeCall", false, "needs type resolution (detekt runs it only with a classpath)"),
