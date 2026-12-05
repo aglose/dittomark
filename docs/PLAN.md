@@ -63,7 +63,9 @@ the order below.
    MissingPermission on `Typed` for calls of `@RequiresPermission` methods, exact in lint's
    command-line layout and silent on the manifest half in Gradle projects (library manifests can
    add permissions); then the model's library manifests, which turn that half on in Gradle
-   projects. AppCompatCustomView's dependency graph is not claimed.
+   projects. **AppCompatCustomView (and transitive dependency-graph lookup) claimed (2026-12-05)**
+   by a parallel session (alongside `#49` platform `Typed` checks: `GetContentDescriptionOverride`,
+   `ShortAlarm`, `SetWorldReadable`, `SetWorldWritable`, `AppBundleLocaleChanges`).
 5. **StaticFieldLeak (#46), then DiscouragedPrivateApi (#45)**, once the decision on the data
    lint ships is made ("Still open" under track T). **StaticFieldLeak claimed (2026-12-05) by
    the same session**, after priority 4's first step; DiscouragedPrivateApi is not claimed.
