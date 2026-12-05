@@ -188,6 +188,21 @@ pub fn fix_source(path: &str, src: &str, props: &Props, only: &[String]) -> FixR
         if rule_active(props, only, "standard:string-template") {
             fix_string_template(&f, &supp, &mut edits);
         }
+        if rule_active(props, only, "standard:trailing-comma-on-declaration-site") {
+            fix_trailing_comma_decl(&f, props, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:trailing-comma-on-call-site") {
+            fix_trailing_comma_call(&f, props, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:no-blank-line-in-list") {
+            fix_no_blank_line_in_list(&f, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:no-single-line-block-comment") {
+            fix_no_single_line_block_comment(&f, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:no-line-break-before-assignment") {
+            fix_no_line_break_before_assignment(&f, &supp, &mut edits);
+        }
         if rule_active(props, only, "standard:no-multi-spaces") {
             fix_no_multi_spaces(&f, &supp, &mut edits);
         }
@@ -1034,5 +1049,166 @@ fn fix_string_template(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
             end: e as usize,
             replacement: format!("${inner}"),
         });
+    }
+}
+
+fn fix_trailing_comma_in_list(
+    f: &KtFile,
+    list_kind: K,
+    item_kind: K,
+    rule_id: &str,
+    supp: &Suppressions,
+    edits: &mut Vec<Edit>,
+) {
+    let tree = f.tree;
+    for n in 0..tree.len() {
+        if tree.k(n) != list_kind {
+            continue;
+        }
+        let ts = tree.tok_start[n as usize];
+        let te = tree.tok_end[n as usize];
+        if te < ts + 3 || f.tok(ts).kind != T::LPar || f.tok(te - 1).kind != T::RPar {
+            continue;
+        }
+        let Some(last_item) = tree.children(n).filter(|&c| tree.k(c) == item_kind).last() else {
+            continue;
+        };
+        let last_end = f.span(last_item).1;
+        let rpar_start = f.tok(te - 1).start;
+        // Must have a newline between the last item and `)` (multiline list).
+        if !f.src[last_end as usize..rpar_start as usize].contains(&b'\n') {
+            continue;
+        }
+        // Check if there is already a trailing comma between `last_item` and `)`.
+        let has_comma = (tree.tok_end[last_item as usize]..te - 1).any(|t| f.tok(t).kind == T::Comma);
+        if has_comma || supp.suppressed(last_end, rule_id) {
+            continue;
+        }
+        edits.push(Edit {
+            start: last_end as usize,
+            end: last_end as usize,
+            replacement: ",".to_string(),
+        });
+    }
+}
+
+fn fix_trailing_comma_decl(f: &KtFile, props: &Props, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    let ec = EcView { props };
+    if !ec.bool("ij_kotlin_allow_trailing_comma", true) {
+        return;
+    }
+    fix_trailing_comma_in_list(
+        f,
+        K::ValueParameterList,
+        K::ValueParameter,
+        "standard:trailing-comma-on-declaration-site",
+        supp,
+        edits,
+    );
+}
+
+fn fix_trailing_comma_call(f: &KtFile, props: &Props, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    let ec = EcView { props };
+    if !ec.bool("ij_kotlin_allow_trailing_comma_on_call_site", true) {
+        return;
+    }
+    fix_trailing_comma_in_list(
+        f,
+        K::ValueArgumentList,
+        K::ValueArgument,
+        "standard:trailing-comma-on-call-site",
+        supp,
+        edits,
+    );
+}
+
+fn fix_no_blank_line_in_list(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    let tree = f.tree;
+    for n in 0..tree.len() {
+        if !matches!(tree.k(n), K::ValueParameterList | K::ValueArgumentList) {
+            continue;
+        }
+        let ts = tree.tok_start[n as usize];
+        let te = tree.tok_end[n as usize];
+        for t in ts..te.saturating_sub(1) {
+            let a = f.tok(t).end as usize;
+            let b = f.tok(t + 1).start as usize;
+            if a >= b || has_comment_between(f, a as u32, b as u32) {
+                continue;
+            }
+            let gap = &f.src[a..b];
+            let nls = gap.iter().filter(|&&c| c == b'\n').count();
+            if nls >= 2 && !supp.suppressed(a as u32, "standard:no-blank-line-in-list") {
+                if let (Some(first_nl), Some(last_nl)) =
+                    (gap.iter().position(|&c| c == b'\n'), gap.iter().rposition(|&c| c == b'\n'))
+                {
+                    edits.push(Edit {
+                        start: a + first_nl,
+                        end: a + last_nl,
+                        replacement: String::new(),
+                    });
+                }
+            }
+        }
+    }
+}
+
+fn fix_no_single_line_block_comment(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    let src = f.src;
+    for cm in &f.lexed.comments {
+        if cm.kind != CommentKind::Block {
+            continue;
+        }
+        if supp.suppressed(cm.start, "standard:no-single-line-block-comment") {
+            continue;
+        }
+        let raw = &src[cm.start as usize..cm.end as usize];
+        if raw.contains(&b'\n') || raw.starts_with(b"/**") {
+            continue;
+        }
+        let Some(inner) = raw.strip_prefix(b"/*").and_then(|b| b.strip_suffix(b"*/")) else {
+            continue;
+        };
+        // Only standalone block comments (nothing but whitespace before/after on the same line).
+        let line_start = src[..cm.start as usize].iter().rposition(|&b| b == b'\n').map_or(0, |i| i + 1);
+        let line_end = src[cm.end as usize..].iter().position(|&b| b == b'\n').map_or(src.len(), |i| cm.end as usize + i);
+        if !src[line_start..cm.start as usize].iter().all(|&b| b == b' ' || b == b'\t') {
+            continue;
+        }
+        if !src[cm.end as usize..line_end].iter().all(|&b| b == b' ' || b == b'\t' || b == b'\r') {
+            continue;
+        }
+        let Ok(text) = std::str::from_utf8(inner) else { continue };
+        let trimmed = text.trim();
+        let replacement = if trimmed.is_empty() { "//".to_string() } else { format!("// {trimmed}") };
+        edits.push(Edit { start: cm.start as usize, end: cm.end as usize, replacement });
+    }
+}
+
+fn fix_no_line_break_before_assignment(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    let toks = &f.lexed.toks;
+    for (i, tok) in toks.iter().enumerate() {
+        if tok.kind != T::Eq || i == 0 || i + 1 >= toks.len() {
+            continue;
+        }
+        if supp.suppressed(tok.start, "standard:no-line-break-before-assignment") {
+            continue;
+        }
+        let prev_end = toks[i - 1].end as usize;
+        let eq_start = tok.start as usize;
+        let next_start = toks[i + 1].start as usize;
+        if has_comment_between(f, prev_end as u32, next_start as u32) {
+            continue;
+        }
+        let before = &f.src[prev_end..eq_start];
+        if before.contains(&b'\n') {
+            // Move `=` to the end of the previous line, preserving the newline + indentation before RHS.
+            let Ok(before_str) = std::str::from_utf8(before) else { continue };
+            edits.push(Edit {
+                start: prev_end,
+                end: next_start,
+                replacement: format!(" ={before_str}"),
+            });
+        }
     }
 }
