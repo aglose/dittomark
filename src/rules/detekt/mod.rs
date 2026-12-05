@@ -185,6 +185,7 @@ rules! {
     spread_operator,
     string_literal_duplication,
     string_should_be_raw_string,
+    suspend_fun_with_flow_return_type,
     swallowed_exception,
     throwing_exception_from_finally,
     throwing_exception_in_main,

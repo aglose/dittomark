@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="9" column="1" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="14" column="1" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="19" column="1" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+</file>
+<file name="Case02.kt">
+	<error line="6" column="1" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="11" column="1" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="16" column="1" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+</file>
+<file name="Case03.kt">
+	<error line="5" column="1" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="10" column="1" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="15" column="1" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+</file>
+<file name="Case04.kt">
+	<error line="6" column="1" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="7" column="1" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+</file>
+<file name="Case05.kt">
+	<error line="8" column="5" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="9" column="5" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="10" column="5" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+</file>
+<file name="Case06.kt">
+	<error line="10" column="5" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="15" column="5" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="20" column="5" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+</file>
+<file name="Case07.kt">
+	<error line="7" column="5" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="8" column="5" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+</file>
+<file name="Case08.kt">
+	<error line="9" column="1" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="14" column="1" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="19" column="1" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+</file>
+<file name="Case09.kt">
+	<error line="6" column="1" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="7" column="1" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+</file>
+<file name="OwnReturns.kt">
+	<error line="20" column="5" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="21" column="5" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="22" column="5" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="23" column="5" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="24" column="5" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="29" column="5" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="33" column="14" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="34" column="10" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="35" column="5" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="36" column="5" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="37" column="5" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="38" column="5" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="39" column="5" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="40" column="5" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="42" column="5" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="43" column="5" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="44" column="5" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="48" column="14" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="49" column="14" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="60" column="1" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="61" column="1" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="63" column="1" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="64" column="1" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="65" column="1" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="66" column="1" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="67" column="9" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="68" column="10" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="70" column="1" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="75" column="1" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+	<error line="76" column="9" severity="error" message="`suspend` function returns Coroutines Flow." source="detekt.SuspendFunWithFlowReturnType" />
+</file>
+</checkstyle>
