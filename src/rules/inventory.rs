@@ -46,7 +46,6 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Detekt, "standard-library", "UnnecessaryApply", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "standard-library", "UnnecessaryLet", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "standard-library", "UnnecessaryReversed", false, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "standard-library", "UseAnyOrNoneInsteadOfFind", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "standard-library", "UseIfEmptyOrIfBlank", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "standard-library", "UseSumOfInsteadOfFlatMapSize", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "standard-library", "UselessCallOnNotNull", true, "needs type resolution (detekt runs it only with a classpath)"),

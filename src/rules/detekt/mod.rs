@@ -226,6 +226,7 @@ rules! {
     unnecessary_type_casting,
     unused_private_class,
     unused_import,
+    use_any_or_none_instead_of_find,
     use_array_literals_in_annotations,
     use_empty_counterpart,
     use_if_instead_of_when,
