@@ -24,6 +24,7 @@ pub mod inventory;
 mod naming_util;
 mod spacing2_util;
 mod trailing_comma;
+mod tree_util;
 pub mod util;
 
 /// The ported rules: one file each, named after the rule, each with a `Rule` that has `new()`.
@@ -38,6 +39,7 @@ macro_rules! ported {
 }
 
 ported! {
+    annotation_spacing,
     backing_property_naming,
     class_naming,
     colon_spacing,
@@ -84,6 +86,8 @@ ported! {
     property_naming,
     range_spacing,
     spacing_around_angle_brackets,
+    spacing_between_declarations_with_annotations,
+    spacing_between_declarations_with_comments,
     spacing_between_function_name_and_opening_parenthesis,
     square_brackets_spacing,
     trailing_comma_on_call_site,

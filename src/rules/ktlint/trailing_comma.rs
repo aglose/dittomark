@@ -1,42 +1,10 @@
 //! What `TrailingCommaOnCallSiteRule` and `TrailingCommaOnDeclarationSiteRule` share: the state
 //! of the comma before a closing token, and the findings for it.
 
+pub use super::tree_util::{first_own, last_own, own_toks};
 use super::util::*;
 use crate::kotlin::{KtFile, T};
 use crate::rules::Sink;
-
-/// The tokens that are node `n`'s own (not inside one of its children), in order.
-pub fn own_toks<'a>(f: &'a KtFile, n: u32) -> impl Iterator<Item = u32> + 'a {
-    let tree = f.tree;
-    let (start, end) = (tree.tok_start[n as usize], tree.tok_end[n as usize]);
-    let mut kids = tree.children(n).peekable();
-    let mut t = start;
-    std::iter::from_fn(move || {
-        while t < end {
-            if let Some(&c) = kids.peek() {
-                if tree.tok_start[c as usize] <= t {
-                    kids.next();
-                    t = t.max(tree.tok_end[c as usize]);
-                    continue;
-                }
-            }
-            let r = t;
-            t += 1;
-            return Some(r);
-        }
-        None
-    })
-}
-
-/// The first of node `n`'s own tokens of a kind.
-pub fn first_own(f: &KtFile, n: u32, kind: T) -> Option<u32> {
-    own_toks(f, n).find(|&t| f.tok(t).kind == kind)
-}
-
-/// The last of node `n`'s own tokens of a kind.
-pub fn last_own(f: &KtFile, n: u32, kind: T) -> Option<u32> {
-    own_toks(f, n).filter(|&t| f.tok(t).kind == kind).last()
-}
 
 /// Whether the bytes `s..e` hold a line break.
 pub fn has_newline(f: &KtFile, s: u32, e: u32) -> bool {
