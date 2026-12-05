@@ -74,7 +74,14 @@ Each closes an issue on its own.
 - **#25** `dittomark baseline --import`: detekt, lint and ktlint baselines, each matched with its
   tool's own semantics; unmatched entries of unported rules kept in a pending section.
 - **#19, first half** file sizes and header bytes (image dimensions and format, ELF magic, key
-  markers), read lazily in `finish`.
+  markers), read lazily in `finish`. Images: done in round 4. `src/image/` answers as `ImageIO`
+  does (format by content, the size a reader states, `getRGB` pixels of PNG and GIF, JPEG as
+  opaque, lint's WebP header) or says unknown; checked pixel for pixel against JDK 21 on 847
+  files. `Project::read_files` reads each file once, on every core. Ported: IconExtension,
+  IconDipSize, IconDuplicates, IconDuplicatesConfig, IconColors, IconLauncherShape,
+  IconExpectedSize, WebpUnsupported, TilePreviewImageFormat. Left: ConvertToWebp (the first of
+  equal largest files in a `HashMap` keyed by absolute paths), ActivityIconColor (resolved
+  calls). Not started: ELF and other binary formats.
 - The 9 compose-rules placeholders.
 
 ### Track K: ktlint (#22, then #23)

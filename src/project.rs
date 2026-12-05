@@ -769,6 +769,9 @@ pub struct ProjectSink<'p> {
     pub(crate) findings: Vec<Finding>,
     /// Per rule: whether it is on in this run.
     pub(crate) enabled: &'p [bool],
+    /// Per rule and file: whether the configuration (`lint.xml`'s `<ignore path>`, a rule's
+    /// excludes) keeps the rule's findings out of that file.
+    pub(crate) excluded: &'p dyn Fn(u16, u32) -> bool,
 }
 
 impl ProjectSink<'_> {
@@ -783,6 +786,13 @@ impl ProjectSink<'_> {
             Some(i) => self.enabled.get(self.base as usize + i).copied().unwrap_or(true),
             None => false,
         }
+    }
+
+    /// lint's `configuration.isIgnored(context, ISSUE, Location.create(file), message)` for a path
+    /// ignore: whether the configuration keeps this issue's findings out of a file. A finding
+    /// reported there is dropped anyway; a check asks when lint's detector acts on the answer.
+    pub fn ignored_at_file(&self, issue: &'static RuleMeta, file: u32) -> bool {
+        (self.excluded)(self.issue_index(issue), file)
     }
 
     /// Whether the suppressions noted where a fact was recorded (`tools:ignore`, `<!--suppress

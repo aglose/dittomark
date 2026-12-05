@@ -262,10 +262,12 @@ pub static WEBP_UNSUPPORTED: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[
     &ICON_DUPLICATES_CONFIG,
+    &ICON_DUPLICATES,
     &GIF_USAGE,
     &ICON_COLORS,
     &ICON_DENSITIES,
     &ICON_DIP_SIZE,
+    &ICON_EXPECTED_SIZE,
     &ICON_EXTENSION,
     &ICON_LAUNCHER_SHAPE,
     &ICON_LOCATION,
@@ -279,9 +281,7 @@ pub static ISSUES: &[&RuleMeta] = &[
 
 /// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
-    ("IconDuplicates", "a 9-patch (no pixel size) grouped with same-length bitmaps is not yet split into lint's size buckets as lint does: misses on fixtures"),
-    ("IconExpectedSize", "`drawable-nodpi`/`anydpi` densities are not fake values to `checkSize` (lint expects 0xFFFF/160 times the size); not yet followed"),
-    ("ConvertToWebp", "the project's minimum SDK level is not yet read as lint's constraint reads it in the command-line layout: misses on fixtures"),
+    ("ConvertToWebp", "reported at the largest PNG/JPEG of a `res` directory, the first of equal sizes in a `HashMap<File, Long>`'s order, which hangs on the absolute paths' `hashCode` (where lint ran) and the listing order: equal largest files, common, are not decided"),
 ];
 
 /// A Watch Face Format project: its manifest's `<application>` has the WFF version `<property>`,
@@ -367,9 +367,9 @@ impl LintCheck for Check {
             extension: out.is_enabled(&ICON_EXTENSION),
             colors: out.is_enabled(&ICON_COLORS),
             shape: out.is_enabled(&ICON_LAUNCHER_SHAPE),
-            expected: false,
+            expected: out.is_enabled(&ICON_EXPECTED_SIZE),
             dip: out.is_enabled(&ICON_DIP_SIZE),
-            duplicates: out.is_enabled(&ICON_DUPLICATES_CONFIG),
+            duplicates: out.is_enabled(&ICON_DUPLICATES) || out.is_enabled(&ICON_DUPLICATES_CONFIG),
             webp: false,
             webp_unsupported: out.is_enabled(&WEBP_UNSUPPORTED),
         };
@@ -1429,7 +1429,9 @@ fn folder_density(folder: &str) -> Known<Option<u32>> {
             "xhdpi" => Some(320),
             "xxhdpi" => Some(480),
             "xxxhdpi" => Some(640),
-            "nodpi" | "anydpi" => None,
+            // `Density.NODPI` (0xFFFF) and `ANYDPI` (0xFFFE) are not fake values to `checkSize`.
+            "nodpi" => Some(65535),
+            "anydpi" => Some(65534),
             _ => {
                 let n = q.strip_suffix("dpi")?;
                 if n.is_empty() || !n.bytes().all(|b| b.is_ascii_digit()) || n.len() > 5 {
@@ -1597,6 +1599,11 @@ fn check_duplicates(p: &Project, out: &mut ProjectSink, sizes: &Sizes) {
         by_len.entry(e.3).or_default().push(e);
     }
     let dims: HashMap<u32, &Known<Option<(u32, u32)>>> = sizes.pixel.iter().map(|e| (e.0, &e.3)).collect();
+    // What lint reports, held back: it returns from `checkDuplicates` at the first group one of
+    // whose files the configuration ignores, in an order (`HashMap`s of sizes) dittomark does not
+    // follow, so then nothing of this `res` directory is reported.
+    let mut reports: Vec<(&'static RuleMeta, u32, String)> = Vec::new();
+    let mut ignored = false;
     for candidates in by_len.values() {
         if candidates.len() < 2 {
             continue;
@@ -1615,10 +1622,11 @@ fn check_duplicates(p: &Project, out: &mut ProjectSink, sizes: &Sizes) {
                 _ => no_size.push(c),
             }
         }
-        if unknown || (!no_size.is_empty() && parts.len() > 1) {
-            // A file of unknown size, or one in two parts (lint would report its group twice).
+        if unknown {
             continue;
         }
+        let shared = parts.len() > 1;
+        let no_size_ids: Vec<u32> = no_size.iter().map(|n| n.0).collect();
         let sets: Vec<Vec<&(u32, &str, &str, u64)>> = if no_size.is_empty() {
             parts.into_iter().map(|p| p.1).collect()
         } else if parts.is_empty() {
@@ -1663,13 +1671,29 @@ fn check_duplicates(p: &Project, out: &mut ProjectSink, sizes: &Sizes) {
                 }
                 let first_name = set[g[0]].2;
                 let same_names = g.iter().all(|&i| set[i].2 == first_name);
+                let issue: &'static RuleMeta = if same_names { &ICON_DUPLICATES_CONFIG } else { &ICON_DUPLICATES };
+                if g.iter().any(|&i| out.ignored_at_file(issue, set[i].0)) {
+                    ignored = true;
+                }
+                // Files without a pixel size join every part: a group of only those is found
+                // (and reported) once per part.
+                if shared && g.iter().all(|&i| no_size_ids.contains(&set[i].0)) {
+                    continue;
+                }
                 let at = set[*g.last().unwrap()].0;
                 if same_names {
                     let folders: Vec<&str> = g.iter().map(|&i| set[i].1).collect();
-                    out.report_file(&ICON_DUPLICATES_CONFIG, at, format!("The `{first_name}` icon has identical contents in the following configuration folders: {}", folders.join(", ")));
+                    reports.push((issue, at, format!("The `{first_name}` icon has identical contents in the following configuration folders: {}", folders.join(", "))));
+                } else {
+                    let files: Vec<&str> = g.iter().map(|&i| set[i].2).collect();
+                    reports.push((issue, at, format!("The following unrelated icon files have identical contents: {}", files.join(", "))));
                 }
-                // `IconDuplicates` (unrelated names) is not reported yet: see `UNPORTED`.
             }
+        }
+    }
+    if !ignored {
+        for (issue, at, msg) in reports {
+            out.report_file(issue, at, msg);
         }
     }
 }
