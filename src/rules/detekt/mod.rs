@@ -157,6 +157,7 @@ rules! {
     member_name_equals_class_name,
     method_overloading,
     missing_package_declaration,
+    missing_super_call,
     modifier_order,
     multiline_raw_string_indentation,
     nested_block_depth,
