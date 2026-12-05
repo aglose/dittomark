@@ -43,6 +43,11 @@ pub enum FileKind {
     /// (`*.pro`, `*.txt`, `*.cfg`). Listed only when a project check runs; the checks read the
     /// ones lint analyses in `finish`.
     Text,
+    /// A file in a resource or asset folder that lint's whole-file scanners read as bytes
+    /// (`blob_folder`): a direct child of `assets`, and a `.pem` or `.key` file anywhere in an
+    /// `assets` or `res` folder that is not a resource by its place. Listed only when a project
+    /// check runs.
+    Blob,
 }
 
 #[derive(Clone)]
@@ -607,7 +612,7 @@ impl Engine {
                     d.modules.push(rel[..len].to_string());
                 }
                 if let Some(kind) = classify(rel, name) {
-                    if (!matches!(kind, FileKind::Asset | FileKind::Java | FileKind::Text) || want_assets) && self.wanted(rel) {
+                    if (!matches!(kind, FileKind::Asset | FileKind::Java | FileKind::Text | FileKind::Blob) || want_assets) && self.wanted(rel) {
                         d.files.push(SourceFile { rel: rel.clone(), kind });
                     }
                 }
@@ -770,7 +775,7 @@ impl Engine {
                 modules.push(dir.to_string());
             }
             if let Some(kind) = classify(&rel, name) {
-                if (!matches!(kind, FileKind::Asset | FileKind::Java | FileKind::Text) || want_assets) && self.wanted(&rel) {
+                if (!matches!(kind, FileKind::Asset | FileKind::Java | FileKind::Text | FileKind::Blob) || want_assets) && self.wanted(&rel) {
                     batch.push((next_id.fetch_add(1, Ordering::Relaxed), SourceFile { rel, kind }));
                     if batch.len() == BATCH {
                         found.push(Task::Files(std::mem::take(&mut batch)));
@@ -1125,6 +1130,34 @@ fn classify(rel: &str, name: &str) -> Option<FileKind> {
     if is_text_file(rel, name) {
         return Some(FileKind::Text);
     }
+    classify_res(rel, name).or_else(|| blob_folder(rel, name).map(|_| FileKind::Blob))
+}
+
+/// Which folder `rel` is a file of, for the files lint's whole-file scanners read as bytes: a direct
+/// child of an `assets` folder (`assets/tool`, `src/main/assets/tool`), or a file named `*pem` or
+/// `*key` (as `PrivateKeyDetector` takes them) at any depth of an `assets` or `res` folder. The
+/// folder is the one at the project root (lint's command-line layout) or in a source set
+/// (`src/<set>/`). The answer says whether it is `assets` (else `res`) and how many path segments lie below it.
+pub(crate) fn blob_folder(rel: &str, name: &str) -> Option<(bool, usize)> {
+    let b = name.as_bytes();
+    let key = b.len() >= 3 && (b[b.len() - 3..].eq_ignore_ascii_case(b"pem") || b[b.len() - 3..].eq_ignore_ascii_case(b"key"));
+    if !key && !(rel.starts_with("assets/") || rel.contains("/assets/")) {
+        return None;
+    }
+    let segs: Vec<&str> = rel.split('/').collect();
+    for i in 0..segs.len() - 1 {
+        let folder = segs[i];
+        if (folder != "assets" && folder != "res") || !(i == 0 || (i >= 2 && segs[i - 2] == "src")) {
+            continue;
+        }
+        let depth = segs.len() - 1 - i;
+        let is_assets = folder == "assets";
+        return if is_assets { (depth == 1 || key).then_some((true, depth)) } else { (key && depth != 2).then_some((false, depth)) };
+    }
+    None
+}
+
+fn classify_res(rel: &str, name: &str) -> Option<FileKind> {
     // res/<type>[-qualifiers]/<file>
     let mut parts = rel.rsplit('/');
     parts.next();
@@ -1338,7 +1371,7 @@ impl<'e> Worker<'e> {
         // What lint does not see leaves no facts for its project checks either.
         let collect = !e.project_checks.is_empty() && !hidden;
         match file.kind {
-            FileKind::Dir | FileKind::Text => return,
+            FileKind::Dir | FileKind::Text | FileKind::Blob => return,
             FileKind::Asset => {
                 if collect {
                     let mut parts = file.rel.rsplit('/');
@@ -1709,7 +1742,7 @@ impl<'e> Worker<'e> {
                     f.ignore = ignore;
                 }
             }
-            FileKind::Asset | FileKind::Dir | FileKind::Java | FileKind::Text => {}
+            FileKind::Asset | FileKind::Dir | FileKind::Java | FileKind::Text | FileKind::Blob => {}
         }
     }
 }

@@ -203,6 +203,7 @@ checks! {
     plurals,
     power_manager,
     private_compute_core,
+    private_key,
     private_resource,
     proguard,
     proguard_android_txt,
