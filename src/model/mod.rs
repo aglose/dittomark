@@ -233,35 +233,66 @@ fn write_ids(ids: &[usize]) -> String {
 /// command line name no classpath. A model that is absent, unreadable or older than the build
 /// files adds nothing and one warning: the run goes on with library types unknown.
 pub fn apply(cfg: &mut Config) {
+    apply_read(cfg, None);
+}
+
+/// What `apply` reads (the model, checked against the build files, whose walk takes a while in a
+/// large build), read on another thread while the run is set up. `None` when there is no model
+/// to read or a classpath is given.
+pub fn read_ahead(cfg: &Config) -> Option<std::thread::JoinHandle<Read>> {
+    if cfg.classpath_given || !cfg.classpath.is_empty() || !cfg.root.join(MODEL_FILE).is_file() {
+        return None;
+    }
+    let root = cfg.root.clone();
+    std::thread::Builder::new().spawn(move || read(&root)).ok()
+}
+
+/// `apply`, with what `read_ahead` read, if anything.
+pub fn apply_read(cfg: &mut Config, ahead: Option<std::thread::JoinHandle<Read>>) {
     if cfg.classpath_given || !cfg.classpath.is_empty() {
         return;
     }
-    let path = cfg.root.join(MODEL_FILE);
+    let (classpath, warnings) = match ahead.map(|h| h.join()) {
+        Some(Ok(r)) => r,
+        _ => read(&cfg.root),
+    };
+    cfg.warnings.extend(warnings);
+    if let Some(classpath) = classpath {
+        cfg.classpath = classpath;
+    }
+}
+
+/// The model's classpath, if it gives one, and the warnings about it.
+pub type Read = (Option<Vec<PathBuf>>, Vec<String>);
+
+fn read(root: &Path) -> Read {
+    let mut warnings = Vec::new();
+    let path = root.join(MODEL_FILE);
     let unknown = "library types are unknown; run `dittomark model`";
     let text = match std::fs::read_to_string(&path) {
         Ok(t) => t,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
             // Without a Gradle build there is nothing to make a model from.
-            if is_gradle_build(&cfg.root) {
-                cfg.warnings.push(format!("no {MODEL_FILE}: {unknown} (or pass --classpath)"));
+            if is_gradle_build(root) {
+                warnings.push(format!("no {MODEL_FILE}: {unknown} (or pass --classpath)"));
             }
-            return;
+            return (None, warnings);
         }
         Err(e) => {
-            cfg.warnings.push(format!("{MODEL_FILE}: {e}: {unknown}"));
-            return;
+            warnings.push(format!("{MODEL_FILE}: {e}: {unknown}"));
+            return (None, warnings);
         }
     };
     let model = match Model::parse(&text) {
         Ok(m) => m,
         Err(e) => {
-            cfg.warnings.push(format!("{MODEL_FILE}: {e}: {unknown}"));
-            return;
+            warnings.push(format!("{MODEL_FILE}: {e}: {unknown}"));
+            return (None, warnings);
         }
     };
-    if model.key != key::staleness_key(&cfg.root) {
-        cfg.warnings.push(format!("{MODEL_FILE} is out of date (the build files changed since it was made): {unknown}"));
-        return;
+    if model.key != key::staleness_key(root) {
+        warnings.push(format!("{MODEL_FILE} is out of date (the build files changed since it was made): {unknown}"));
+        return (None, warnings);
     }
     let mut classpath = model.union_classpath();
     let all = classpath.len();
@@ -276,9 +307,9 @@ pub fn apply(cfg: &mut Config) {
         notes.push(format!("Gradle could not resolve {} things when it was made", model.failed.len()));
     }
     if !notes.is_empty() {
-        cfg.warnings.push(format!("{MODEL_FILE} is incomplete ({}): some library types are unknown; run `dittomark model`", notes.join("; ")));
+        warnings.push(format!("{MODEL_FILE} is incomplete ({}): some library types are unknown; run `dittomark model`", notes.join("; ")));
     }
-    cfg.classpath = classpath;
+    (Some(classpath), warnings)
 }
 
 fn is_gradle_build(root: &Path) -> bool {
