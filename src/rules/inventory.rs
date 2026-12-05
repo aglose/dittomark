@@ -39,7 +39,6 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Detekt, "standard-library", "MapGetWithNotNullAssertionOperator", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "standard-library", "MissingUseCall", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "standard-library", "NestedScopeFunctions", false, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "standard-library", "RedundantHigherOrderMapUsage", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "standard-library", "ReplaceSafeCallChainWithRun", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "standard-library", "UnnecessaryAny", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "standard-library", "UnnecessaryApply", true, "needs type resolution (detekt runs it only with a classpath)"),
