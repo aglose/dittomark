@@ -277,6 +277,13 @@ UnusedImport, LongParameterList, UseOrEmpty, BooleanPropertyNaming and
 NonBooleanPropertyPrefixedWithIs. How a port is done, and what the oracle gets wrong, is in
 `docs/PORTING-TYPES.md`; the scripts are in `tools/types/`.
 
+Round 3, throwables and spreads: ObjectExtendsThrowable, SpreadOperator,
+InstanceOfCheckForException, ErrorUsageWithThrowable and UseCheckOrError. Against the real
+tool on both projects: 39 and 2, 2 and 12 (Element X's other two are in a `build.gradle.kts`),
+0 and 2, 1 and 0, 0 and 3; no over-reports. What the misses in their fixtures need: smart casts,
+a type parameter's bounds, members of a `vararg` parameter, and typealias or Java constructors
+written with their package.
+
 | The sixteen rules, of the real detekt's findings | Fixtures | Element X | HomeSafe |
 |---|---|---|---|
 | Decided | 1,059 of 1,151 | 1,465 of 1,549 | 2,348 of 2,437 outside the files of one target |
