@@ -94,6 +94,8 @@ pub struct Project<'a> {
     mentions: HashSet<u64, IdHash>,
     file_module: Vec<u32>,
     pub(crate) owner: u16,
+    /// What `read_files` has read, by file.
+    file_bytes: std::sync::Mutex<std::collections::HashMap<u32, Option<std::sync::Arc<[u8]>>>>,
 }
 
 impl<'a> Project<'a> {
@@ -149,6 +151,7 @@ impl<'a> Project<'a> {
             mentions,
             file_module,
             owner: 0,
+            file_bytes: std::sync::Mutex::new(std::collections::HashMap::new()),
         }
     }
 
@@ -382,6 +385,60 @@ impl<'a> Project<'a> {
 
     pub fn path(&self, file: u32) -> &str {
         &self.files[file as usize].rel
+    }
+
+    /// A file's length in bytes, from the file system (the file is not opened).
+    pub fn file_len(&self, file: u32) -> Option<u64> {
+        std::fs::metadata(self.root.join(self.path(file))).ok().map(|m| m.len())
+    }
+
+    /// The contents of files of the project that the engine does not parse (images), read from
+    /// disk on every core, each at most once a run: `f(file, bytes)` for each of `files`, in that
+    /// order. `bytes` is `None` for a file that cannot be read. A file asked for again (by this
+    /// check or another) is not read again.
+    pub fn read_files<T: Send>(&self, files: &[u32], f: impl Fn(u32, Option<&[u8]>) -> T + Sync) -> Vec<T> {
+        let one = |file: u32| -> T {
+            let cached = self.file_bytes.lock().unwrap().get(&file).cloned();
+            let bytes = match cached {
+                Some(b) => b,
+                None => {
+                    let b: Option<std::sync::Arc<[u8]>> = std::fs::read(self.root.join(self.path(file))).ok().map(Into::into);
+                    if std::env::var_os("DITTOMARK_TRACE_READS").is_some() {
+                        eprintln!("read {}", self.path(file));
+                    }
+                    self.file_bytes.lock().unwrap().entry(file).or_insert(b).clone()
+                }
+            };
+            f(file, bytes.as_deref())
+        };
+        let threads = std::thread::available_parallelism().map_or(1, |n| n.get()).min(files.len().div_ceil(4));
+        if threads <= 1 {
+            return files.iter().map(|&file| one(file)).collect();
+        }
+        let next = std::sync::atomic::AtomicUsize::new(0);
+        let mut out: Vec<Option<T>> = (0..files.len()).map(|_| None).collect();
+        let parts: Vec<Vec<(usize, T)>> = std::thread::scope(|scope| {
+            let handles: Vec<_> = (0..threads)
+                .map(|_| {
+                    scope.spawn(|| {
+                        let mut done = Vec::new();
+                        loop {
+                            let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                            if i >= files.len() {
+                                break;
+                            }
+                            done.push((i, one(files[i])));
+                        }
+                        done
+                    })
+                })
+                .collect();
+            handles.into_iter().map(|h| h.join().expect("reader panicked")).collect()
+        });
+        for (i, t) in parts.into_iter().flatten() {
+            out[i] = Some(t);
+        }
+        out.into_iter().map(|t| t.expect("every file was read")).collect()
     }
 }
 

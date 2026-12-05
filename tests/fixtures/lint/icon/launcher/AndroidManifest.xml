@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="test.pkg">
+    <uses-sdk android:minSdkVersion="21" />
+    <application android:icon="@drawable/app_icon" android:roundIcon="@mipmap/roundy">
+        <activity android:name=".A" android:icon="@mipmap/activity_icon" />
+        <activity-alias android:name=".B" android:targetActivity=".A" android:roundIcon="@mipmap/alias_round" />
+        <service android:name=".S" android:roundIcon="@drawable/svc_round" />
+    </application>
+</manifest>

@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="ConvertToWebp"
+        severity="Warning"
+        message="One or more images in this project can be converted to the WebP format which typically results in smaller file sizes, even for lossless conversion"
+        category="Usability:Icons"
+        priority="6"
+        summary="Convert to WebP"
+        explanation="The WebP format is typically more compact than PNG and JPEG. As of Android 4.2.1 it supports transparency and lossless conversion as well. Note that there is a quickfix in the IDE which lets you perform conversion.&#xA;&#xA;Previously, launcher icons were required to be in the PNG format but that restriction is no longer there, so lint now flags these.">
+        <location
+            file="res/mipmap-xxxhdpi/ic_launcher.png"/>
+    </issue>
+
+    <issue
+        id="IconColors"
+        severity="Warning"
+        message="Notification icons must be entirely white"
+        category="Usability:Icons"
+        priority="6"
+        summary="Icon colors do not follow the recommended visual style"
+        explanation="Notification icons and Action Bar icons should only white and shades of gray. See the Android Design Guide for more details. Note that the way Lint decides whether an icon is an action bar icon or a notification icon is based on the filename prefix: `ic_menu_` for action bar icons, `ic_stat_` for notification icons etc. These correspond to the naming conventions documented in https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-mdpi/ic_stat_c.png"/>
+    </issue>
+
+    <issue
+        id="IconColors"
+        severity="Warning"
+        message="Notification icons must be entirely white"
+        category="Usability:Icons"
+        priority="6"
+        summary="Icon colors do not follow the recommended visual style"
+        explanation="Notification icons and Action Bar icons should only white and shades of gray. See the Android Design Guide for more details. Note that the way Lint decides whether an icon is an action bar icon or a notification icon is based on the filename prefix: `ic_menu_` for action bar icons, `ic_stat_` for notification icons etc. These correspond to the naming conventions documented in https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-mdpi/ic_stat_d.png"/>
+    </issue>
+
+    <issue
+        id="IconLauncherShape"
+        severity="Warning"
+        message="Launcher icons should not fill every pixel of their square region; see the design guide for details"
+        category="Usability:Icons"
+        priority="6"
+        summary="The launcher icon shape should use a distinct silhouette"
+        explanation="According to the Android Design Guide (https://d.android.com/r/studio-ui/designer/material/iconography) your launcher icons should &quot;use a distinct silhouette&quot;, a &quot;three-dimensional, front view, with a slight perspective as if viewed from above, so that users perceive some depth.&quot;&#xA;&#xA;The unique silhouette implies that your launcher icon should not be a filled square.">
+        <location
+            file="res/drawable-mdpi/app_icon.png"/>
+    </issue>
+
+    <issue
+        id="IconLauncherShape"
+        severity="Warning"
+        message="Launcher icons should not fill every pixel of their square region; see the design guide for details"
+        category="Usability:Icons"
+        priority="6"
+        summary="The launcher icon shape should use a distinct silhouette"
+        explanation="According to the Android Design Guide (https://d.android.com/r/studio-ui/designer/material/iconography) your launcher icons should &quot;use a distinct silhouette&quot;, a &quot;three-dimensional, front view, with a slight perspective as if viewed from above, so that users perceive some depth.&quot;&#xA;&#xA;The unique silhouette implies that your launcher icon should not be a filled square.">
+        <location
+            file="res/mipmap-anydpi-v26/ic_launcher.png"/>
+    </issue>
+
+    <issue
+        id="IconLauncherShape"
+        severity="Warning"
+        message="Launcher icons should not fill every pixel of their square region; see the design guide for details"
+        category="Usability:Icons"
+        priority="6"
+        summary="The launcher icon shape should use a distinct silhouette"
+        explanation="According to the Android Design Guide (https://d.android.com/r/studio-ui/designer/material/iconography) your launcher icons should &quot;use a distinct silhouette&quot;, a &quot;three-dimensional, front view, with a slight perspective as if viewed from above, so that users perceive some depth.&quot;&#xA;&#xA;The unique silhouette implies that your launcher icon should not be a filled square.">
+        <location
+            file="res/mipmap-hdpi/ic_launcher.png"/>
+    </issue>
+
+    <issue
+        id="IconLauncherShape"
+        severity="Warning"
+        message="Launcher icons should not fill every pixel of their square region; see the design guide for details"
+        category="Usability:Icons"
+        priority="6"
+        summary="The launcher icon shape should use a distinct silhouette"
+        explanation="According to the Android Design Guide (https://d.android.com/r/studio-ui/designer/material/iconography) your launcher icons should &quot;use a distinct silhouette&quot;, a &quot;three-dimensional, front view, with a slight perspective as if viewed from above, so that users perceive some depth.&quot;&#xA;&#xA;The unique silhouette implies that your launcher icon should not be a filled square.">
+        <location
+            file="res/mipmap-xhdpi/ic_launcher.png"/>
+    </issue>
+
+    <issue
+        id="IconLauncherShape"
+        severity="Warning"
+        message="Launcher icons should not fill every pixel of their square region; see the design guide for details"
+        category="Usability:Icons"
+        priority="6"
+        summary="The launcher icon shape should use a distinct silhouette"
+        explanation="According to the Android Design Guide (https://d.android.com/r/studio-ui/designer/material/iconography) your launcher icons should &quot;use a distinct silhouette&quot;, a &quot;three-dimensional, front view, with a slight perspective as if viewed from above, so that users perceive some depth.&quot;&#xA;&#xA;The unique silhouette implies that your launcher icon should not be a filled square.">
+        <location
+            file="res/mipmap-xxhdpi/ic_launcher.png"/>
+    </issue>
+
+    <issue
+        id="IconLauncherShape"
+        severity="Warning"
+        message="Launcher icons should not fill every pixel of their square region; see the design guide for details"
+        category="Usability:Icons"
+        priority="6"
+        summary="The launcher icon shape should use a distinct silhouette"
+        explanation="According to the Android Design Guide (https://d.android.com/r/studio-ui/designer/material/iconography) your launcher icons should &quot;use a distinct silhouette&quot;, a &quot;three-dimensional, front view, with a slight perspective as if viewed from above, so that users perceive some depth.&quot;&#xA;&#xA;The unique silhouette implies that your launcher icon should not be a filled square.">
+        <location
+            file="res/mipmap-xxxhdpi/ic_launcher.png"/>
+    </issue>
+
+    <issue
+        id="GifUsage"
+        severity="Warning"
+        message="Using the `.gif` format for bitmaps is discouraged"
+        category="Usability:Icons"
+        priority="5"
+        summary="Using `.gif` format for bitmaps is discouraged"
+        explanation="The `.gif` file format is discouraged. Consider using `.png` (preferred) or `.jpg` (acceptable) instead."
+        url="https://developer.android.com/guide/topics/resources/drawable-resource.html#Bitmap"
+        urls="https://developer.android.com/guide/topics/resources/drawable-resource.html#Bitmap">
+        <location
+            file="res/drawable-mdpi/ic_action_p.gif"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `drawable-mdpi/app_icon.png`: expected 48x48, but was 47x47"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-mdpi/app_icon.png"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `drawable-hdpi/ic_action_b.png`: expected 48x48, but was 47x48"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-hdpi/ic_action_b.png"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `drawable-xxxhdpi/ic_action_j.png`: expected 128x128, but was 127x128"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-xxxhdpi/ic_action_j.png"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `drawable-tvdpi/ic_action_k.png`: expected 42x42, but was 43x42"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-tvdpi/ic_action_k.png"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `drawable-420dpi/ic_action_l.png`: expected 84x84, but was 84x85"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-420dpi/ic_action_l.png"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `drawable-hdpi-v21/ic_action_m.png`: expected 48x48, but was 47x47"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-hdpi-v21/ic_action_m.png"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `drawable-mdpi/ic_action_o.jpg`: expected 32x32, but was 24x24"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-mdpi/ic_action_o.jpg"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `drawable-nodpi/ic_action_q.png`: expected 13107x13107, but was 1x1"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-nodpi/ic_action_q.png"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `drawable-xhdpi/ic_dialog_e.png`: expected 64x64, but was 64x63"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-xhdpi/ic_dialog_e.png"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `mipmap-anydpi-v26/ic_launcher.png`: expected 19660x19660, but was 5x5"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/mipmap-anydpi-v26/ic_launcher.png"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `mipmap-xhdpi/ic_launcher.png`: expected 96x96, but was 95x96"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/mipmap-xhdpi/ic_launcher.png"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `mipmap-xxhdpi/ic_launcher.png`: expected 144x144, but was 144x143"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/mipmap-xxhdpi/ic_launcher.png"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `mipmap-mdpi/ic_launcher.webp`: expected 48x48, but was 47x48"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/mipmap-mdpi/ic_launcher.webp"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `drawable-mdpi/ic_launcher_foreground.png`: expected 108x108, but was 108x107"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-mdpi/ic_launcher_foreground.png"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `drawable-xxhdpi/ic_menu_i.png`: expected 96x96, but was 96x95"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-xxhdpi/ic_menu_i.png"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `drawable-mdpi/ic_stat_d.png`: expected 24x24, but was 25x24"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-mdpi/ic_stat_d.png"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `drawable-ldpi/ic_tab_g.png`: expected 24x24, but was 25x24"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-ldpi/ic_tab_g.png"/>
+    </issue>
+
+    <issue
+        id="IconDensities"
+        severity="Warning"
+        message="Missing the following drawables in `drawable-hdpi`: app_icon.png, ic_action_j.png, ic_action_n.9.png, ic_action_o.jpg, ic_action_p.gif... (7 more)"
+        category="Usability:Icons"
+        priority="4"
+        summary="Icon densities validation"
+        explanation="Icons will look best if a custom version is provided for each of the major screen density classes (low, medium, high, extra high). This lint check identifies icons which do not have complete coverage across the densities.&#xA;&#xA;Low density is not really used much anymore, so this check ignores the ldpi density. To force lint to include it, set the environment variable `ANDROID_LINT_INCLUDE_LDPI=true`. For more information on current density usage, see https://developer.android.com/about/dashboards"
+        url="https://developer.android.com/guide/practices/screens_support.html"
+        urls="https://developer.android.com/guide/practices/screens_support.html">
+        <location
+            file="res/drawable-hdpi"/>
+    </issue>
+
+    <issue
+        id="IconDensities"
+        severity="Warning"
+        message="Missing the following drawables in `drawable-mdpi`: ic_action_a.png, ic_action_b.png, ic_action_j.png, ic_dialog_e.png, ic_menu_h.png... (1 more)"
+        category="Usability:Icons"
+        priority="4"
+        summary="Icon densities validation"
+        explanation="Icons will look best if a custom version is provided for each of the major screen density classes (low, medium, high, extra high). This lint check identifies icons which do not have complete coverage across the densities.&#xA;&#xA;Low density is not really used much anymore, so this check ignores the ldpi density. To force lint to include it, set the environment variable `ANDROID_LINT_INCLUDE_LDPI=true`. For more information on current density usage, see https://developer.android.com/about/dashboards"
+        url="https://developer.android.com/guide/practices/screens_support.html"
+        urls="https://developer.android.com/guide/practices/screens_support.html">
+        <location
+            file="res/drawable-mdpi"/>
+    </issue>
+
+    <issue
+        id="IconDensities"
+        severity="Warning"
+        message="Missing the following drawables in `drawable-xhdpi`: app_icon.png, ic_action_a.png, ic_action_b.png, ic_action_j.png, ic_action_n.9.png... (8 more)"
+        category="Usability:Icons"
+        priority="4"
+        summary="Icon densities validation"
+        explanation="Icons will look best if a custom version is provided for each of the major screen density classes (low, medium, high, extra high). This lint check identifies icons which do not have complete coverage across the densities.&#xA;&#xA;Low density is not really used much anymore, so this check ignores the ldpi density. To force lint to include it, set the environment variable `ANDROID_LINT_INCLUDE_LDPI=true`. For more information on current density usage, see https://developer.android.com/about/dashboards"
+        url="https://developer.android.com/guide/practices/screens_support.html"
+        urls="https://developer.android.com/guide/practices/screens_support.html">
+        <location
+            file="res/drawable-xhdpi"/>
+    </issue>
+
+    <issue
+        id="IconDensities"
+        severity="Warning"
+        message="Missing the following drawables in `drawable-xxhdpi`: app_icon.png, ic_action_a.png, ic_action_b.png, ic_action_j.png, ic_action_n.9.png... (7 more)"
+        category="Usability:Icons"
+        priority="4"
+        summary="Icon densities validation"
+        explanation="Icons will look best if a custom version is provided for each of the major screen density classes (low, medium, high, extra high). This lint check identifies icons which do not have complete coverage across the densities.&#xA;&#xA;Low density is not really used much anymore, so this check ignores the ldpi density. To force lint to include it, set the environment variable `ANDROID_LINT_INCLUDE_LDPI=true`. For more information on current density usage, see https://developer.android.com/about/dashboards"
+        url="https://developer.android.com/guide/practices/screens_support.html"
+        urls="https://developer.android.com/guide/practices/screens_support.html">
+        <location
+            file="res/drawable-xxhdpi"/>
+    </issue>
+
+</issues>

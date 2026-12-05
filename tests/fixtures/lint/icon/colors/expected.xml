@@ -1,0 +1,458 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="ConvertToWebp"
+        severity="Warning"
+        message="One or more images in this project can be converted to the WebP format which typically results in smaller file sizes, even for lossless conversion"
+        category="Usability:Icons"
+        priority="6"
+        summary="Convert to WebP"
+        explanation="The WebP format is typically more compact than PNG and JPEG. As of Android 4.2.1 it supports transparency and lossless conversion as well. Note that there is a quickfix in the IDE which lets you perform conversion.&#xA;&#xA;Previously, launcher icons were required to be in the PNG format but that restriction is no longer there, so lint now flags these.">
+        <location
+            file="res/drawable-mdpi/ic_action_jpeg.jpg"/>
+    </issue>
+
+    <issue
+        id="IconColors"
+        severity="Warning"
+        message="Action Bar icons should use a single gray color (`#333333` for light themes (with 60%/30% opacity for enabled/disabled), and `#FFFFFF` with opacity 80%/30% for dark themes"
+        category="Usability:Icons"
+        priority="6"
+        summary="Icon colors do not follow the recommended visual style"
+        explanation="Notification icons and Action Bar icons should only white and shades of gray. See the Android Design Guide for more details. Note that the way Lint decides whether an icon is an action bar icon or a notification icon is based on the filename prefix: `ic_menu_` for action bar icons, `ic_stat_` for notification icons etc. These correspond to the naming conventions documented in https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-mdpi/ic_action_gif.gif"/>
+    </issue>
+
+    <issue
+        id="IconColors"
+        severity="Warning"
+        message="Action Bar icons should use a single gray color (`#333333` for light themes (with 60%/30% opacity for enabled/disabled), and `#FFFFFF` with opacity 80%/30% for dark themes"
+        category="Usability:Icons"
+        priority="6"
+        summary="Icon colors do not follow the recommended visual style"
+        explanation="Notification icons and Action Bar icons should only white and shades of gray. See the Android Design Guide for more details. Note that the way Lint decides whether an icon is an action bar icon or a notification icon is based on the filename prefix: `ic_menu_` for action bar icons, `ic_stat_` for notification icons etc. These correspond to the naming conventions documented in https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-mdpi/ic_action_palette.png"/>
+    </issue>
+
+    <issue
+        id="IconColors"
+        severity="Warning"
+        message="Action Bar icons should use a single gray color (`#333333` for light themes (with 60%/30% opacity for enabled/disabled), and `#FFFFFF` with opacity 80%/30% for dark themes"
+        category="Usability:Icons"
+        priority="6"
+        summary="Icon colors do not follow the recommended visual style"
+        explanation="Notification icons and Action Bar icons should only white and shades of gray. See the Android Design Guide for more details. Note that the way Lint decides whether an icon is an action bar icon or a notification icon is based on the filename prefix: `ic_menu_` for action bar icons, `ic_stat_` for notification icons etc. These correspond to the naming conventions documented in https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-mdpi/ic_action_red.png"/>
+    </issue>
+
+    <issue
+        id="IconColors"
+        severity="Warning"
+        message="Action Bar icons should use a single gray color (`#333333` for light themes (with 60%/30% opacity for enabled/disabled), and `#FFFFFF` with opacity 80%/30% for dark themes"
+        category="Usability:Icons"
+        priority="6"
+        summary="Icon colors do not follow the recommended visual style"
+        explanation="Notification icons and Action Bar icons should only white and shades of gray. See the Android Design Guide for more details. Note that the way Lint decides whether an icon is an action bar icon or a notification icon is based on the filename prefix: `ic_menu_` for action bar icons, `ic_stat_` for notification icons etc. These correspond to the naming conventions documented in https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-mdpi/ic_menu_blue.png"/>
+    </issue>
+
+    <issue
+        id="IconColors"
+        severity="Warning"
+        message="Notification icons must be entirely white"
+        category="Usability:Icons"
+        priority="6"
+        summary="Icon colors do not follow the recommended visual style"
+        explanation="Notification icons and Action Bar icons should only white and shades of gray. See the Android Design Guide for more details. Note that the way Lint decides whether an icon is an action bar icon or a notification icon is based on the filename prefix: `ic_menu_` for action bar icons, `ic_stat_` for notification icons etc. These correspond to the naming conventions documented in https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-mdpi/ic_stat_g253.png"/>
+    </issue>
+
+    <issue
+        id="IconColors"
+        severity="Warning"
+        message="Notification icons must be entirely white"
+        category="Usability:Icons"
+        priority="6"
+        summary="Icon colors do not follow the recommended visual style"
+        explanation="Notification icons and Action Bar icons should only white and shades of gray. See the Android Design Guide for more details. Note that the way Lint decides whether an icon is an action bar icon or a notification icon is based on the filename prefix: `ic_menu_` for action bar icons, `ic_stat_` for notification icons etc. These correspond to the naming conventions documented in https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-mdpi/ic_stat_gif2.gif"/>
+    </issue>
+
+    <issue
+        id="IconColors"
+        severity="Warning"
+        message="Notification icons must be entirely white"
+        category="Usability:Icons"
+        priority="6"
+        summary="Icon colors do not follow the recommended visual style"
+        explanation="Notification icons and Action Bar icons should only white and shades of gray. See the Android Design Guide for more details. Note that the way Lint decides whether an icon is an action bar icon or a notification icon is based on the filename prefix: `ic_menu_` for action bar icons, `ic_stat_` for notification icons etc. These correspond to the naming conventions documented in https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-mdpi/ic_stat_gray.png"/>
+    </issue>
+
+    <issue
+        id="IconColors"
+        severity="Warning"
+        message="Notification icons must be entirely white"
+        category="Usability:Icons"
+        priority="6"
+        summary="Icon colors do not follow the recommended visual style"
+        explanation="Notification icons and Action Bar icons should only white and shades of gray. See the Android Design Guide for more details. Note that the way Lint decides whether an icon is an action bar icon or a notification icon is based on the filename prefix: `ic_menu_` for action bar icons, `ic_stat_` for notification icons etc. These correspond to the naming conventions documented in https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/mipmap-mdpi/ic_stat_m.png"/>
+    </issue>
+
+    <issue
+        id="IconColors"
+        severity="Warning"
+        message="Notification icons must be entirely white"
+        category="Usability:Icons"
+        priority="6"
+        summary="Icon colors do not follow the recommended visual style"
+        explanation="Notification icons and Action Bar icons should only white and shades of gray. See the Android Design Guide for more details. Note that the way Lint decides whether an icon is an action bar icon or a notification icon is based on the filename prefix: `ic_menu_` for action bar icons, `ic_stat_` for notification icons etc. These correspond to the naming conventions documented in https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-mdpi/ic_stat_red.png"/>
+    </issue>
+
+    <issue
+        id="IconColors"
+        severity="Warning"
+        message="Notification icons must be entirely white"
+        category="Usability:Icons"
+        priority="6"
+        summary="Icon colors do not follow the recommended visual style"
+        explanation="Notification icons and Action Bar icons should only white and shades of gray. See the Android Design Guide for more details. Note that the way Lint decides whether an icon is an action bar icon or a notification icon is based on the filename prefix: `ic_menu_` for action bar icons, `ic_stat_` for notification icons etc. These correspond to the naming conventions documented in https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-mdpi/ic_stat_rgb.png"/>
+    </issue>
+
+    <issue
+        id="GifUsage"
+        severity="Warning"
+        message="Using the `.gif` format for bitmaps is discouraged"
+        category="Usability:Icons"
+        priority="5"
+        summary="Using `.gif` format for bitmaps is discouraged"
+        explanation="The `.gif` file format is discouraged. Consider using `.png` (preferred) or `.jpg` (acceptable) instead."
+        url="https://developer.android.com/guide/topics/resources/drawable-resource.html#Bitmap"
+        urls="https://developer.android.com/guide/topics/resources/drawable-resource.html#Bitmap">
+        <location
+            file="res/drawable-mdpi/ic_action_gif.gif"/>
+    </issue>
+
+    <issue
+        id="GifUsage"
+        severity="Warning"
+        message="Using the `.gif` format for bitmaps is discouraged"
+        category="Usability:Icons"
+        priority="5"
+        summary="Using `.gif` format for bitmaps is discouraged"
+        explanation="The `.gif` file format is discouraged. Consider using `.png` (preferred) or `.jpg` (acceptable) instead."
+        url="https://developer.android.com/guide/topics/resources/drawable-resource.html#Bitmap"
+        urls="https://developer.android.com/guide/topics/resources/drawable-resource.html#Bitmap">
+        <location
+            file="res/drawable-mdpi/ic_stat_gif.gif"/>
+    </issue>
+
+    <issue
+        id="GifUsage"
+        severity="Warning"
+        message="Using the `.gif` format for bitmaps is discouraged"
+        category="Usability:Icons"
+        priority="5"
+        summary="Using `.gif` format for bitmaps is discouraged"
+        explanation="The `.gif` file format is discouraged. Consider using `.png` (preferred) or `.jpg` (acceptable) instead."
+        url="https://developer.android.com/guide/topics/resources/drawable-resource.html#Bitmap"
+        urls="https://developer.android.com/guide/topics/resources/drawable-resource.html#Bitmap">
+        <location
+            file="res/drawable-mdpi/ic_stat_gif2.gif"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `drawable-mdpi/ic_action_clearred.png`: expected 32x32, but was 6x6"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-mdpi/ic_action_clearred.png"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `drawable-mdpi/ic_action_gray.png`: expected 32x32, but was 6x6"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-mdpi/ic_action_gray.png"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `drawable-mdpi/ic_action_greyscale.png`: expected 32x32, but was 5x5"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-mdpi/ic_action_greyscale.png"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `drawable-mdpi/ic_action_jpeg.jpg`: expected 32x32, but was 8x8"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-mdpi/ic_action_jpeg.jpg"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `drawable-mdpi/ic_action_palette.png`: expected 32x32, but was 4x4"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-mdpi/ic_action_palette.png"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `drawable-mdpi/ic_action_palette_clear.png`: expected 32x32, but was 4x4"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-mdpi/ic_action_palette_clear.png"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `drawable-mdpi/ic_action_red.png`: expected 32x32, but was 6x6"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-mdpi/ic_action_red.png"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `drawable-mdpi/ic_menu_blue.png`: expected 32x32, but was 6x6"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-mdpi/ic_menu_blue.png"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `drawable-mdpi/ic_stat_aa.png`: expected 24x24, but was 6x6"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-mdpi/ic_stat_aa.png"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `drawable-mdpi/ic_stat_g253.png`: expected 24x24, but was 3x3"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-mdpi/ic_stat_g253.png"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `drawable-mdpi/ic_stat_g254.png`: expected 24x24, but was 3x3"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-mdpi/ic_stat_g254.png"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `drawable-mdpi/ic_stat_gray.png`: expected 24x24, but was 6x6"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-mdpi/ic_stat_gray.png"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `drawable-mdpi/ic_stat_hidden.png`: expected 24x24, but was 6x6"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-mdpi/ic_stat_hidden.png"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `mipmap-mdpi/ic_stat_m.png`: expected 24x24, but was 3x3"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/mipmap-mdpi/ic_stat_m.png"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `drawable-mdpi/ic_stat_red.png`: expected 24x24, but was 6x6"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-mdpi/ic_stat_red.png"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `drawable-mdpi/ic_stat_rgb.png`: expected 24x24, but was 3x3"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-mdpi/ic_stat_rgb.png"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `drawable-mdpi/ic_stat_webp.webp`: expected 24x24, but was 4x4"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-mdpi/ic_stat_webp.webp"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `drawable-mdpi/ic_stat_white.png`: expected 24x24, but was 6x6"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-mdpi/ic_stat_white.png"/>
+    </issue>
+
+    <issue
+        id="IconDuplicates"
+        severity="Warning"
+        message="The following unrelated icon files have identical contents: ic_stat_x.9.png, plain_red.png"
+        category="Usability:Icons"
+        priority="3"
+        summary="Duplicated icons under different names"
+        explanation="If an icon is repeated under different names, you can consolidate and just use one of the icons and delete the others to make your application smaller. However, duplicated icons usually are not intentional and can sometimes point to icons that were accidentally overwritten or accidentally not updated.">
+        <location
+            file="res/drawable-mdpi/plain_red.png"/>
+        <location
+            file="res/drawable-mdpi/ic_stat_x.9.png"/>
+    </issue>
+
+    <issue
+        id="IconMissingDensityFolder"
+        severity="Warning"
+        message="Missing density variation folders in `res`: drawable-hdpi, drawable-xhdpi, drawable-xxhdpi"
+        category="Usability:Icons"
+        priority="3"
+        summary="Missing density folder"
+        explanation="Icons will look best if a custom version is provided for each of the major screen density classes (low, medium, high, extra-high, extra-extra-high). This lint check identifies folders which are missing, such as `drawable-hdpi`.&#xA;&#xA;Low density is not really used much anymore, so this check ignores the ldpi density. To force lint to include it, set the environment variable `ANDROID_LINT_INCLUDE_LDPI=true`. For more information on current density usage, see https://developer.android.com/about/dashboards"
+        url="https://developer.android.com/guide/practices/screens_support.html"
+        urls="https://developer.android.com/guide/practices/screens_support.html">
+        <location
+            file="res"/>
+    </issue>
+
+</issues>

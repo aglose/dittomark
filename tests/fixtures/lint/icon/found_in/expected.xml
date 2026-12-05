@@ -20,6 +20,54 @@
     </issue>
 
     <issue
+        id="ConvertToWebp"
+        severity="Warning"
+        message="One or more images in this project can be converted to the WebP format which typically results in smaller file sizes, even for lossless conversion"
+        category="Usability:Icons"
+        priority="6"
+        summary="Convert to WebP"
+        explanation="The WebP format is typically more compact than PNG and JPEG. As of Android 4.2.1 it supports transparency and lossless conversion as well. Note that there is a quickfix in the IDE which lets you perform conversion.&#xA;&#xA;Previously, launcher icons were required to be in the PNG format but that restriction is no longer there, so lint now flags these.">
+        <location
+            file="res/drawable-xhdpi/b.png"/>
+    </issue>
+
+    <issue
+        id="IconDipSize"
+        severity="Warning"
+        message="The image `a.png` varies significantly in its density-independent (dip) size across the various density versions: drawable-hdpi/a.png: 1x1 dp (1x1 px), drawable-mdpi/a.png: 1x1 dp (1x1 px), drawable-xhdpi/a.png: 1x1 dp (1x1 px), drawable-xxhdpi/a.png: 0x0 dp (1x1 px)"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon density-independent size validation"
+        explanation="Checks the all icons which are provided in multiple densities, all compute to roughly the same density-independent pixel (`dip`) size. This catches errors where images are either placed in the wrong folder, or icons are changed to new sizes but some folders are forgotten.">
+        <location
+            file="res/drawable-xxhdpi/a.png"/>
+        <location
+            file="res/drawable-xhdpi/a.png"/>
+        <location
+            file="res/drawable-mdpi/a.png"/>
+        <location
+            file="res/drawable-hdpi/a.png"/>
+    </issue>
+
+    <issue
+        id="IconDipSize"
+        severity="Warning"
+        message="The image `b.png` varies significantly in its density-independent (dip) size across the various density versions: drawable-mdpi/b.png: 1x1 dp (1x1 px), drawable-xhdpi/b.png: 1x1 dp (1x1 px), drawable-xxhdpi/b.png: 0x0 dp (1x1 px), drawable-xxxhdpi/b.png: 0x0 dp (1x1 px)"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon density-independent size validation"
+        explanation="Checks the all icons which are provided in multiple densities, all compute to roughly the same density-independent pixel (`dip`) size. This catches errors where images are either placed in the wrong folder, or icons are changed to new sizes but some folders are forgotten.">
+        <location
+            file="res/drawable-xxxhdpi/b.png"/>
+        <location
+            file="res/drawable-xxhdpi/b.png"/>
+        <location
+            file="res/drawable-xhdpi/b.png"/>
+        <location
+            file="res/drawable-mdpi/b.png"/>
+    </issue>
+
+    <issue
         id="IconDensities"
         severity="Warning"
         message="Missing the following drawables in `drawable-hdpi`: b.png (found in drawable-mdpi, drawable-nodpi, drawable-xhdpi, drawable-xxhdpi, drawable-xxxhdpi)"
@@ -31,6 +79,34 @@
         urls="https://developer.android.com/guide/practices/screens_support.html">
         <location
             file="res/drawable-hdpi"/>
+    </issue>
+
+    <issue
+        id="IconDuplicates"
+        severity="Warning"
+        message="The following unrelated icon files have identical contents: a.png, a.png, b.png, b.png, a.png, b.png, a.png, b.png, b.png"
+        category="Usability:Icons"
+        priority="3"
+        summary="Duplicated icons under different names"
+        explanation="If an icon is repeated under different names, you can consolidate and just use one of the icons and delete the others to make your application smaller. However, duplicated icons usually are not intentional and can sometimes point to icons that were accidentally overwritten or accidentally not updated.">
+        <location
+            file="res/drawable-xxxhdpi/b.png"/>
+        <location
+            file="res/drawable-xxhdpi/b.png"/>
+        <location
+            file="res/drawable-xxhdpi/a.png"/>
+        <location
+            file="res/drawable-xhdpi/b.png"/>
+        <location
+            file="res/drawable-xhdpi/a.png"/>
+        <location
+            file="res/drawable-nodpi/b.png"/>
+        <location
+            file="res/drawable-mdpi/b.png"/>
+        <location
+            file="res/drawable-mdpi/a.png"/>
+        <location
+            file="res/drawable-hdpi/a.png"/>
     </issue>
 
 </issues>

@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="WebpUnsupported"
+        severity="Error"
+        message="WebP extended or lossless format requires Android 4.2.1 (API 18); current minSdkVersion is 16"
+        category="Usability:Icons"
+        priority="6"
+        summary="WebP Unsupported"
+        explanation="The WebP format requires Android 4.0 (API 15). Certain features, such as lossless encoding and transparency, requires Android 4.2.1 (API 18; API 17 is 4.2.0.)">
+        <location
+            file="res/drawable-mdpi/b.webp"/>
+    </issue>
+
+    <issue
+        id="WebpUnsupported"
+        severity="Error"
+        message="WebP extended or lossless format requires Android 4.2.1 (API 18); current minSdkVersion is 16"
+        category="Usability:Icons"
+        priority="6"
+        summary="WebP Unsupported"
+        explanation="The WebP format requires Android 4.0 (API 15). Certain features, such as lossless encoding and transparency, requires Android 4.2.1 (API 18; API 17 is 4.2.0.)">
+        <location
+            file="res/drawable-mdpi/c.WEBP"/>
+    </issue>
+
+    <issue
+        id="WebpUnsupported"
+        severity="Error"
+        message="WebP extended or lossless format requires Android 4.2.1 (API 18); current minSdkVersion is 16"
+        category="Usability:Icons"
+        priority="6"
+        summary="WebP Unsupported"
+        explanation="The WebP format requires Android 4.0 (API 15). Certain features, such as lossless encoding and transparency, requires Android 4.2.1 (API 18; API 17 is 4.2.0.)">
+        <location
+            file="res/drawable-mdpi-v16/d.webp"/>
+    </issue>
+
+    <issue
+        id="WebpUnsupported"
+        severity="Error"
+        message="WebP extended or lossless format requires Android 4.2.1 (API 18); current minSdkVersion is 16"
+        category="Usability:Icons"
+        priority="6"
+        summary="WebP Unsupported"
+        explanation="The WebP format requires Android 4.0 (API 15). Certain features, such as lossless encoding and transparency, requires Android 4.2.1 (API 18; API 17 is 4.2.0.)">
+        <location
+            file="res/drawable-mdpi-v15/e2.webp"/>
+    </issue>
+
+    <issue
+        id="WebpUnsupported"
+        severity="Error"
+        message="Adaptive icon bitmaps must be in PNG format"
+        category="Usability:Icons"
+        priority="6"
+        summary="WebP Unsupported"
+        explanation="The WebP format requires Android 4.0 (API 15). Certain features, such as lossless encoding and transparency, requires Android 4.2.1 (API 18; API 17 is 4.2.0.)">
+        <location
+            file="res/mipmap-mdpi/ic_launcher_foreground.webp"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `mipmap-mdpi-v26/ic_launcher_background.webp`: expected 108x108, but was 16x16"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/mipmap-mdpi-v26/ic_launcher_background.webp"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `mipmap-mdpi/ic_launcher_foreground.webp`: expected 108x108, but was 16x16"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/mipmap-mdpi/ic_launcher_foreground.webp"/>
+    </issue>
+
+    <issue
+        id="IconDuplicates"
+        severity="Warning"
+        message="The following unrelated icon files have identical contents: e2.webp, c.WEBP"
+        category="Usability:Icons"
+        priority="3"
+        summary="Duplicated icons under different names"
+        explanation="If an icon is repeated under different names, you can consolidate and just use one of the icons and delete the others to make your application smaller. However, duplicated icons usually are not intentional and can sometimes point to icons that were accidentally overwritten or accidentally not updated.">
+        <location
+            file="res/drawable-mdpi/c.WEBP"/>
+        <location
+            file="res/drawable-mdpi-v15/e2.webp"/>
+    </issue>
+
+    <issue
+        id="IconDuplicates"
+        severity="Warning"
+        message="The following unrelated icon files have identical contents: e.webp, a.webp, h.png"
+        category="Usability:Icons"
+        priority="3"
+        summary="Duplicated icons under different names"
+        explanation="If an icon is repeated under different names, you can consolidate and just use one of the icons and delete the others to make your application smaller. However, duplicated icons usually are not intentional and can sometimes point to icons that were accidentally overwritten or accidentally not updated.">
+        <location
+            file="res/drawable-mdpi/h.png"/>
+        <location
+            file="res/drawable-mdpi/a.webp"/>
+        <location
+            file="res/drawable-mdpi-v15/e.webp"/>
+    </issue>
+
+    <issue
+        id="IconDuplicates"
+        severity="Warning"
+        message="The following unrelated icon files have identical contents: d.webp, b.webp, g.webp, ic_launcher_background.webp, ic_launcher_foreground.webp"
+        category="Usability:Icons"
+        priority="3"
+        summary="Duplicated icons under different names"
+        explanation="If an icon is repeated under different names, you can consolidate and just use one of the icons and delete the others to make your application smaller. However, duplicated icons usually are not intentional and can sometimes point to icons that were accidentally overwritten or accidentally not updated.">
+        <location
+            file="res/mipmap-mdpi/ic_launcher_foreground.webp"/>
+        <location
+            file="res/mipmap-mdpi-v26/ic_launcher_background.webp"/>
+        <location
+            file="res/drawable-v18/g.webp"/>
+        <location
+            file="res/drawable-mdpi/b.webp"/>
+        <location
+            file="res/drawable-mdpi-v16/d.webp"/>
+    </issue>
+
+    <issue
+        id="IconExtension"
+        severity="Warning"
+        message="Misleading file extension; named `.png` but the file format is `webp`"
+        category="Usability:Icons"
+        priority="3"
+        summary="Icon format does not match the file extension"
+        explanation="Ensures that icons have the correct file extension (e.g. a `.png` file is really in the PNG format and not for example a GIF file named `.png`).">
+        <location
+            file="res/drawable-mdpi/h.png"/>
+    </issue>
+
+    <issue
+        id="IconMissingDensityFolder"
+        severity="Warning"
+        message="Missing density variation folders in `res`: drawable-hdpi, drawable-xhdpi, drawable-xxhdpi"
+        category="Usability:Icons"
+        priority="3"
+        summary="Missing density folder"
+        explanation="Icons will look best if a custom version is provided for each of the major screen density classes (low, medium, high, extra-high, extra-extra-high). This lint check identifies folders which are missing, such as `drawable-hdpi`.&#xA;&#xA;Low density is not really used much anymore, so this check ignores the ldpi density. To force lint to include it, set the environment variable `ANDROID_LINT_INCLUDE_LDPI=true`. For more information on current density usage, see https://developer.android.com/about/dashboards"
+        url="https://developer.android.com/guide/practices/screens_support.html"
+        urls="https://developer.android.com/guide/practices/screens_support.html">
+        <location
+            file="res"/>
+    </issue>
+
+</issues>
