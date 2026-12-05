@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="3" column="7" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="3" column="7" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="3" column="7" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="4" column="10" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="4" column="11" severity="error" message="Missing newline before &quot;)&quot;" source="standard:parameter-list-wrapping" />
+        <error line="4" column="11" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="4" column="11" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="7" column="13" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="7" column="13" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="10" column="7" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="10" column="15" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="10" column="21" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="14" column="7" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="14" column="7" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="14" column="7" severity="error" message="No whitespace expected in empty parameter list" source="standard:function-signature" />
+        <error line="16" column="6" severity="error" message="Unexpected whitespace" source="standard:spacing-between-function-name-and-opening-parenthesis" />
+        <error line="17" column="1" severity="error" message="Unexpected indentation (4) (should be 0)" source="standard:indent" />
+        <error line="19" column="7" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="19" column="7" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="19" column="18" severity="error" message="Missing newline before &quot;)&quot;" source="standard:parameter-list-wrapping" />
+        <error line="19" column="18" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="21" column="9" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="21" column="9" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="21" column="9" severity="error" message="Newline expected after opening parenthesis" source="standard:class-signature" />
+        <error line="22" column="10" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="22" column="11" severity="error" message="Missing newline before &quot;)&quot;" source="standard:parameter-list-wrapping" />
+        <error line="22" column="11" severity="error" message="Newline expected before closing parenthesis" source="standard:class-signature" />
+        <error line="22" column="11" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="25" column="17" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="25" column="17" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="26" column="14" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="26" column="15" severity="error" message="Missing newline before &quot;)&quot;" source="standard:parameter-list-wrapping" />
+        <error line="26" column="15" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="29" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="29" column="25" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="29" column="25" severity="error" message="Newline expected before parameter" source="standard:function-literal" />
+        <error line="30" column="1" severity="error" message="Unexpected indentation (4) (should be 24)" source="standard:indent" />
+        <error line="30" column="6" severity="error" message="Missing trailing comma and newline before &quot;-&gt;&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="30" column="7" severity="error" message="Newline expected before arrow" source="standard:function-literal" />
+        <error line="30" column="8" severity="error" message="Missing newline after &quot;-&gt;&quot;" source="standard:wrapping" />
+        <error line="30" column="8" severity="error" message="Newline expected after arrow" source="standard:function-literal" />
+        <error line="30" column="10" severity="error" message="Missing newline after &apos;-&gt;&apos;" source="standard:statement-wrapping" />
+        <error line="30" column="11" severity="error" message="Missing newline before &quot;}&quot;" source="standard:wrapping" />
+        <error line="30" column="12" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="30" column="12" severity="error" message="Newline expected before closing brace" source="standard:function-literal" />
+        <error line="32" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="32" column="18" severity="error" message="Newline expected before parameter" source="standard:function-literal" />
+        <error line="33" column="1" severity="error" message="Unexpected indentation (4) (should be 17)" source="standard:indent" />
+        <error line="33" column="6" severity="error" message="Missing trailing comma and newline before &quot;-&gt;&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="33" column="7" severity="error" message="Newline expected before arrow" source="standard:function-literal" />
+        <error line="33" column="8" severity="error" message="Missing newline after &quot;-&gt;&quot;" source="standard:wrapping" />
+        <error line="33" column="8" severity="error" message="Newline expected after arrow" source="standard:function-literal" />
+        <error line="33" column="10" severity="error" message="Missing newline after &apos;-&gt;&apos;" source="standard:statement-wrapping" />
+        <error line="33" column="11" severity="error" message="Missing newline before &quot;}&quot;" source="standard:wrapping" />
+        <error line="33" column="12" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="33" column="12" severity="error" message="Newline expected before closing brace" source="standard:function-literal" />
+        <error line="37" column="7" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="37" column="7" severity="error" message="Newline expected before parameter" source="standard:function-literal" />
+        <error line="38" column="1" severity="error" message="Unexpected indentation (8) (should be 6)" source="standard:indent" />
+        <error line="38" column="10" severity="error" message="Missing trailing comma and newline before &quot;-&gt;&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="38" column="11" severity="error" message="Newline expected before arrow" source="standard:function-literal" />
+        <error line="38" column="12" severity="error" message="Missing newline after &quot;-&gt;&quot;" source="standard:wrapping" />
+        <error line="38" column="12" severity="error" message="Newline expected after arrow" source="standard:function-literal" />
+        <error line="38" column="14" severity="error" message="Missing newline after &apos;-&gt;&apos;" source="standard:statement-wrapping" />
+        <error line="38" column="15" severity="error" message="Missing newline before &quot;}&quot;" source="standard:wrapping" />
+        <error line="38" column="16" severity="error" message="Missing newline before &apos;}&apos;" source="standard:statement-wrapping" />
+        <error line="38" column="16" severity="error" message="Newline expected before closing brace" source="standard:function-literal" />
+        <error line="41" column="9" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="41" column="9" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="42" column="10" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="42" column="11" severity="error" message="Missing newline before &quot;)&quot;" source="standard:parameter-list-wrapping" />
+        <error line="42" column="11" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="46" column="7" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="46" column="44" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="46" column="84" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="46" column="95" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="48" column="6" severity="error" message="Unexpected whitespace" source="standard:spacing-between-function-name-and-opening-parenthesis" />
+        <error line="48" column="7" severity="error" message="A KDoc is allowed only at start of &apos;fun&apos;" source="standard:kdoc" />
+        <error line="48" column="7" severity="error" message="A KDoc comment after any other element on the same line must be separated by a new line" source="standard:kdoc-wrapping" />
+        <error line="48" column="17" severity="error" message="A KDoc comment may not be followed by any other element on that same line" source="standard:kdoc-wrapping" />
+        <error line="48" column="18" severity="error" message="Parameter list should not be preceded by a comment" source="standard:parameter-list-wrapping" />
+        <error line="50" column="6" severity="error" message="Unexpected whitespace" source="standard:spacing-between-function-name-and-opening-parenthesis" />
+        <error line="50" column="7" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="50" column="14" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="50" column="14" severity="error" message="a block comment may not be preceded by a block comment" source="standard:no-consecutive-comments" />
+        <error line="50" column="21" severity="error" message="Parameter list should not be preceded by a comment" source="standard:parameter-list-wrapping" />
+        <error line="53" column="15" severity="error" message="A KDoc comment may not be followed by any other element on that same line" source="standard:kdoc-wrapping" />
+        <error line="53" column="24" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="53" column="24" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="53" column="30" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="56" column="9" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="58" column="10" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="58" column="10" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="58" column="22" severity="error" message="Unexpected spacing before &quot;)&quot;" source="standard:paren-spacing" />
+        <error line="58" column="22" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="63" column="6" severity="error" message="A newline was expected before &apos;T&apos;" source="standard:wrapping" />
+        <error line="64" column="6" severity="error" message="A newline was expected before &apos;&gt;&apos;" source="standard:wrapping" />
+        <error line="64" column="6" severity="error" message="Missing trailing comma before &quot;&gt;&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="64" column="10" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="64" column="16" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="64" column="20" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="67" column="9" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="67" column="9" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="67" column="14" severity="error" message="Unexpected spacing before &quot;)&quot;" source="standard:paren-spacing" />
+        <error line="67" column="14" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="70" column="1" severity="error" message="Needless blank line(s)" source="standard:no-consecutive-blank-lines" />
+        <error line="71" column="7" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="71" column="44" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="71" column="84" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="71" column="97" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="71" column="99" severity="error" message="Exceeded max line length (100)" source="standard:max-line-length" />
+        <error line="71" column="106" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="71" column="109" severity="error" message="Missing newline after &quot;{&quot;" source="standard:wrapping" />
+    </file>
+</checkstyle>

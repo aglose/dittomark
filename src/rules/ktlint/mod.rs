@@ -105,6 +105,7 @@ ported! {
     op_spacing,
     package_name,
     parameter_list_spacing,
+    parameter_list_wrapping,
     paren_spacing,
     property_naming,
     range_spacing,
