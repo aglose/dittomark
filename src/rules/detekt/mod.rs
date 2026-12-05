@@ -218,6 +218,7 @@ rules! {
     undocumented_public_class,
     undocumented_public_function,
     undocumented_public_property,
+    unnecessary_apply,
     unnecessary_backticks,
     unnecessary_braces_around_trailing_lambda,
     unnecessary_filter,

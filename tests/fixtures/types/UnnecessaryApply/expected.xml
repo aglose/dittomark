@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="5" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+</file>
+<file name="Case02.kt">
+	<error line="7" column="8" severity="error" message="apply can be replaced with let or an if" source="detekt.UnnecessaryApply" />
+</file>
+<file name="Case03.kt">
+	<error line="7" column="8" severity="error" message="apply can be replaced with let or an if" source="detekt.UnnecessaryApply" />
+</file>
+<file name="Case09.kt">
+	<error line="4" column="9" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+</file>
+<file name="Case10.kt">
+	<error line="4" column="9" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+</file>
+<file name="Case11.kt">
+	<error line="4" column="11" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+</file>
+<file name="Case12.kt">
+	<error line="9" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+</file>
+<file name="Case20.kt">
+	<error line="8" column="9" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="12" column="9" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+</file>
+<file name="Case24.kt">
+	<error line="14" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="15" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="16" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="17" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="19" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="20" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="21" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="22" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="23" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="24" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="25" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="26" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="27" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="29" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="43" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="44" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+</file>
+<file name="Case25.kt">
+	<error line="19" column="11" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="20" column="11" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="21" column="11" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="22" column="11" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="23" column="11" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="24" column="11" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="31" column="11" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+</file>
+<file name="Case26.kt">
+	<error line="12" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="13" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="14" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="15" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+</file>
+<file name="Case27.kt">
+	<error line="13" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="14" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="17" column="17" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="18" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="19" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="20" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="21" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+</file>
+<file name="Case28.kt">
+	<error line="11" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="12" column="19" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="14" column="19" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="14" column="46" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="16" column="25" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="17" column="25" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="18" column="52" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="19" column="13" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="19" column="57" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="19" column="88" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="20" column="13" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="21" column="13" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="23" column="13" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="24" column="27" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="30" column="32" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="36" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+</file>
+<file name="Case29.kt">
+	<error line="6" column="16" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="7" column="28" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="10" column="22" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="11" column="24" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="13" column="19" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="15" column="40" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="16" column="25" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="18" column="27" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="20" column="29" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+</file>
+<file name="Case30.kt">
+	<error line="9" column="8" severity="error" message="apply can be replaced with let or an if" source="detekt.UnnecessaryApply" />
+	<error line="10" column="8" severity="error" message="apply can be replaced with let or an if" source="detekt.UnnecessaryApply" />
+	<error line="11" column="8" severity="error" message="apply can be replaced with let or an if" source="detekt.UnnecessaryApply" />
+	<error line="12" column="8" severity="error" message="apply can be replaced with let or an if" source="detekt.UnnecessaryApply" />
+	<error line="13" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="16" column="9" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="17" column="10" severity="error" message="apply can be replaced with let or an if" source="detekt.UnnecessaryApply" />
+	<error line="18" column="9" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="21" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="22" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="25" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="31" column="10" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="32" column="16" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+</file>
+<file name="Case31.kt">
+	<error line="18" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="24" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+</file>
+<file name="Case32.kt">
+	<error line="11" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="12" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="14" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="16" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="17" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="18" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="19" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="22" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="23" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="24" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="25" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+</file>
+<file name="Case33.kt">
+	<error line="10" column="19" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="12" column="24" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="14" column="12" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="17" column="24" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="18" column="26" severity="error" message="apply can be replaced with let or an if" source="detekt.UnnecessaryApply" />
+</file>
+<file name="Case34.kt">
+	<error line="12" column="19" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="16" column="19" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="16" column="46" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="20" column="25" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="20" column="55" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="24" column="13" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="24" column="56" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="24" column="86" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="28" column="25" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="30" column="19" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="34" column="19" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="42" column="39" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="42" column="66" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="47" column="11" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="49" column="12" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="50" column="23" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="51" column="19" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="52" column="19" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+</file>
+<file name="Case35.kt">
+	<error line="16" column="13" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="19" column="21" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="20" column="13" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="21" column="13" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="22" column="29" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="24" column="32" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="25" column="29" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="28" column="16" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="29" column="18" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="30" column="27" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="32" column="26" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="33" column="24" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="37" column="13" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="39" column="17" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+</file>
+<file name="Case36.kt">
+	<error line="12" column="17" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="13" column="17" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="15" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="18" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="20" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="21" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="22" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="23" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="23" column="20" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="24" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="25" column="17" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="26" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="27" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="28" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+</file>
+<file name="Case37.kt">
+	<error line="8" column="15" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="13" column="18" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="21" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="22" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="23" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="31" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="32" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="33" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="34" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="35" column="9" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="41" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="42" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="43" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="44" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="45" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="46" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="47" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="48" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="49" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="50" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="51" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+	<error line="52" column="7" severity="error" message="apply expression can be omitted" source="detekt.UnnecessaryApply" />
+</file>
+</checkstyle>
