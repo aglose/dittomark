@@ -70,8 +70,17 @@ impl KtRule for Rule {
     }
 
     fn file(&self, f: &KtFile, out: &mut Sink) {
+        for node in unused_import_nodes(f) {
+            out.ktlint(f.span(node).0, "Unused import");
+        }
+    }
+}
+
+/// All `K::ImportDirective` nodes reported by `standard:no-unused-imports`.
+pub(super) fn unused_import_nodes(f: &KtFile) -> Vec<u32> {
+        let mut unused = Vec::new();
         let tree = f.tree;
-        let Some(list) = tree.child(0, K::ImportList) else { return };
+        let Some(list) = tree.child(0, K::ImportList) else { return unused };
         let list_end = f.span(list).1;
 
         // The imports, by path; a repeated path is reported where it is repeated.
@@ -84,7 +93,7 @@ impl KtRule for Rule {
             let Some(ip) = import_path(f, n) else { continue };
             let key = (ip.segments.clone(), ip.all_under, ip.alias.clone());
             if keys.contains(&key) {
-                out.ktlint(f.span(n).0, "Unused import");
+                unused.push(n);
                 continue;
             }
             keys.push(key);
@@ -96,7 +105,7 @@ impl KtRule for Rule {
             imports.push(Import { node: n, path: clean(&path), name, alias: ip.alias.is_some() });
         }
         if imports.is_empty() {
-            return;
+            return unused;
         }
 
         // The package's name, and its segments as references.
@@ -178,7 +187,7 @@ impl KtRule for Rule {
             let suffix = format!(".{pe}");
             for imp in &imports {
                 if imp.path.ends_with(&suffix) && direct.iter().all(|r| !imp.path.ends_with(&format!(".{r}"))) {
-                    out.ktlint(f.span(imp.node).0, "Unused import");
+                    unused.push(imp.node);
                 }
             }
         }
@@ -201,9 +210,9 @@ impl KtRule for Rule {
             if OPERATORS.contains(&name.as_str()) || is_component_n(name) || (p.ends_with(".provideDelegate") && found_by) {
                 continue;
             }
-            out.ktlint(f.span(imp.node).0, "Unused import");
+            unused.push(imp.node);
         }
-    }
+        unused
 }
 
 /// `isExpressionForStaticImportWithExistingParentImport`: for a `.` expression whose text has a
