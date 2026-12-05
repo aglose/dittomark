@@ -47,6 +47,7 @@ ported! {
     blank_line_before_declaration,
     blank_line_between_when_conditions,
     block_comment_initial_star_alignment,
+    chain_method_continuation,
     class_naming,
     colon_spacing,
     comma_spacing,
