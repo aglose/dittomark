@@ -23,6 +23,7 @@ mod imports;
 pub mod inventory;
 mod naming_util;
 mod spacing2_util;
+mod trailing_comma;
 pub mod util;
 
 /// The ported rules: one file each, named after the rule, each with a `Rule` that has `new()`.
@@ -82,6 +83,8 @@ ported! {
     spacing_around_angle_brackets,
     spacing_between_function_name_and_opening_parenthesis,
     square_brackets_spacing,
+    trailing_comma_on_call_site,
+    trailing_comma_on_declaration_site,
     type_argument_list_spacing,
     type_parameter_list_spacing,
     unary_op_spacing,
