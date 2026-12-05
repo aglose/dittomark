@@ -161,6 +161,33 @@ pub fn fix_source(path: &str, src: &str, props: &Props, only: &[String]) -> FixR
         if rule_active(props, only, "standard:keyword-spacing") {
             fix_keyword_spacing(&f, &supp, &mut edits);
         }
+        if rule_active(props, only, "standard:comment-spacing") {
+            fix_comment_spacing(&f, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:fun-keyword-spacing") {
+            fix_fun_keyword_spacing(&f, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:spacing-between-function-name-and-opening-parenthesis") {
+            fix_spacing_between_fun_name_and_lparen(&f, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:function-start-of-body-spacing") {
+            fix_function_start_of_body_spacing(&f, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:nullable-type-spacing") {
+            fix_nullable_type_spacing(&f, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:spacing-around-angle-brackets") {
+            fix_spacing_around_angle_brackets(&f, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:try-catch-finally-spacing") {
+            fix_try_catch_finally_spacing(&f, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:unnecessary-parentheses-before-trailing-lambda") {
+            fix_unnecessary_parens_before_trailing_lambda(&f, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:string-template") {
+            fix_string_template(&f, &supp, &mut edits);
+        }
         if rule_active(props, only, "standard:no-multi-spaces") {
             fix_no_multi_spaces(&f, &supp, &mut edits);
         }
@@ -794,5 +821,218 @@ fn fix_keyword_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
     }
 }
 
-// Keep CommentKind imported cleanly if needed later; remove unused warning.
-const _: fn(CommentKind) = |_| {};
+fn fix_comment_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    for cm in &f.lexed.comments {
+        if cm.kind != CommentKind::Line {
+            continue;
+        }
+        if supp.suppressed(cm.start, "standard:comment-spacing") {
+            continue;
+        }
+        let raw = &f.src[cm.start as usize..cm.end as usize];
+        let Some(rest) = raw.strip_prefix(b"//") else { continue };
+        if rest.is_empty() || matches!(rest[0], b' ' | b'\t' | b'/' | b'!' | b'#') {
+            continue;
+        }
+        // Keep `//noinspection` and `//region`/`//endregion`.
+        if rest.starts_with(b"noinspection") || rest.starts_with(b"region") || rest.starts_with(b"endregion") {
+            continue;
+        }
+        edits.push(Edit {
+            start: (cm.start + 2) as usize,
+            end: (cm.start + 2) as usize,
+            replacement: " ".to_string(),
+        });
+    }
+}
+
+fn fix_fun_keyword_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    let toks = &f.lexed.toks;
+    for (i, tok) in toks.iter().enumerate() {
+        if tok.kind != T::Fun || i + 1 >= toks.len() {
+            continue;
+        }
+        if supp.suppressed(tok.start, "standard:fun-keyword-spacing") {
+            continue;
+        }
+        ensure_single_space_between(f, tok.end, toks[i + 1].start, edits);
+    }
+}
+
+fn fix_spacing_between_fun_name_and_lparen(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    let tree = f.tree;
+    for n in 0..tree.len() {
+        if tree.k(n) != K::Fun {
+            continue;
+        }
+        let Some(name) = tree.child(n, K::Name) else { continue };
+        let Some(params) = tree.child(n, K::ValueParameterList) else { continue };
+        let name_end = f.span(name).1;
+        let params_start = f.span(params).0;
+        if name_end < params_start
+            && !supp.suppressed(name_end, "standard:spacing-between-function-name-and-opening-parenthesis")
+        {
+            ensure_no_space_between(f, name_end, params_start, edits);
+        }
+    }
+}
+
+fn fix_function_start_of_body_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    let tree = f.tree;
+    for n in 0..tree.len() {
+        if tree.k(n) != K::Fun {
+            continue;
+        }
+        let ts = tree.tok_start[n as usize];
+        let te = tree.tok_end[n as usize];
+        for t in ts..te {
+            let tok = f.tok(t);
+            if tok.kind == T::Eq {
+                // Only the top-level `=` of an expression-body function (not inside default params).
+                let in_params = tree
+                    .child(n, K::ValueParameterList)
+                    .is_some_and(|p| tree.tok_start[p as usize] <= t && t < tree.tok_end[p as usize]);
+                let in_block = tree
+                    .child(n, K::Block)
+                    .is_some_and(|b| tree.tok_start[b as usize] <= t && t < tree.tok_end[b as usize]);
+                if in_params || in_block {
+                    continue;
+                }
+                if supp.suppressed(tok.start, "standard:function-start-of-body-spacing") {
+                    break;
+                }
+                if t > 0 {
+                    ensure_single_space_between(f, f.tok(t - 1).end, tok.start, edits);
+                }
+                if (t as usize) + 1 < f.lexed.toks.len() {
+                    ensure_single_space_between(f, tok.end, f.tok(t + 1).start, edits);
+                }
+                break;
+            }
+        }
+    }
+}
+
+fn fix_nullable_type_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    let tree = f.tree;
+    for n in 0..tree.len() {
+        if tree.k(n) != K::NullableType {
+            continue;
+        }
+        let te = tree.tok_end[n as usize];
+        if te >= 2 && f.tok(te - 1).kind == T::Quest {
+            let q = f.tok(te - 1);
+            if !supp.suppressed(q.start, "standard:nullable-type-spacing") {
+                ensure_no_space_between(f, f.tok(te - 2).end, q.start, edits);
+            }
+        }
+    }
+}
+
+fn fix_spacing_around_angle_brackets(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    let tree = f.tree;
+    for n in 0..tree.len() {
+        if !matches!(tree.k(n), K::TypeArgumentList | K::TypeParameterList) {
+            continue;
+        }
+        let ts = tree.tok_start[n as usize];
+        let te = tree.tok_end[n as usize];
+        if te < ts + 2 {
+            continue;
+        }
+        let lt = f.tok(ts);
+        let gt = f.tok(te - 1);
+        if lt.kind == T::Lt && !supp.suppressed(lt.start, "standard:spacing-around-angle-brackets") {
+            ensure_no_space_between(f, lt.end, f.tok(ts + 1).start, edits);
+        }
+        if gt.kind == T::Gt && !supp.suppressed(gt.start, "standard:spacing-around-angle-brackets") {
+            ensure_no_space_between(f, f.tok(te - 2).end, gt.start, edits);
+        }
+    }
+}
+
+fn fix_try_catch_finally_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    let tree = f.tree;
+    for n in 0..tree.len() {
+        if !matches!(tree.k(n), K::Catch | K::Finally) {
+            continue;
+        }
+        let ts = tree.tok_start[n as usize];
+        let tok = f.tok(ts);
+        if supp.suppressed(tok.start, "standard:try-catch-finally-spacing") {
+            continue;
+        }
+        if ts > 0 && f.tok(ts - 1).kind == T::RBrace {
+            ensure_single_space_between(f, f.tok(ts - 1).end, tok.start, edits);
+        }
+        if (ts as usize) + 1 < f.lexed.toks.len() && matches!(f.tok(ts + 1).kind, T::LPar | T::LBrace) {
+            ensure_single_space_between(f, tok.end, f.tok(ts + 1).start, edits);
+        }
+    }
+}
+
+fn fix_unnecessary_parens_before_trailing_lambda(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    let tree = f.tree;
+    for n in 0..tree.len() {
+        if tree.k(n) != K::Call {
+            continue;
+        }
+        let Some(args) = tree.child(n, K::ValueArgumentList) else { continue };
+        if tree.child(n, K::LambdaArgument).is_none() {
+            continue;
+        }
+        // Only empty `()` (exactly 2 tokens: `(` and `)`).
+        let ts = tree.tok_start[args as usize];
+        let te = tree.tok_end[args as usize];
+        if te != ts + 2 || f.tok(ts).kind != T::LPar || f.tok(ts + 1).kind != T::RPar {
+            continue;
+        }
+        let (s, e) = f.span(args);
+        if has_comment_between(f, s, e)
+            || supp.suppressed(s, "standard:unnecessary-parentheses-before-trailing-lambda")
+        {
+            continue;
+        }
+        edits.push(Edit { start: s as usize, end: e as usize, replacement: String::new() });
+    }
+}
+
+fn fix_string_template(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    let tree = f.tree;
+    for n in 0..tree.len() {
+        if tree.k(n) != K::LongTemplateEntry {
+            continue;
+        }
+        let (s, e) = f.span(n);
+        if supp.suppressed(s, "standard:string-template") {
+            continue;
+        }
+        let text = f.text_str(n);
+        let Some(inner) = text.strip_prefix("${").and_then(|t| t.strip_suffix('}')) else {
+            continue;
+        };
+        // Only simple Kotlin identifiers (`[A-Za-z_][A-Za-z0-9_]*`, not `this`).
+        if inner.is_empty()
+            || inner == "this"
+            || !inner.bytes().enumerate().all(|(i, b)| {
+                if i == 0 {
+                    b.is_ascii_alphabetic() || b == b'_'
+                } else {
+                    b.is_ascii_alphanumeric() || b == b'_'
+                }
+            })
+        {
+            continue;
+        }
+        // Must NOT be immediately followed by an identifier-continuation character.
+        let next_byte = f.src.get(e as usize).copied();
+        if next_byte.is_some_and(|b| b.is_ascii_alphanumeric() || b == b'_') {
+            continue;
+        }
+        edits.push(Edit {
+            start: s as usize,
+            end: e as usize,
+            replacement: format!("${inner}"),
+        });
+    }
+}
