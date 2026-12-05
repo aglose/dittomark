@@ -10,6 +10,8 @@ import os, sys
 here = os.path.dirname(os.path.abspath(__file__))
 root = os.path.dirname(os.path.dirname(here))
 rows = [l.rstrip('\n').split('\t') for l in open(os.path.join(here, 'rules.tsv')) if l.strip()]
+# The engine's own rule, which every run has (`KtlintSuppressionRule`): it reports on suppressions.
+rows.append(['internal:ktlint-suppression', 'false', 'false', 'false', '', ''])
 
 def strs(xs):
     return '&[' + ', '.join('"%s"' % x for x in xs) + ']'

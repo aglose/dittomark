@@ -169,3 +169,36 @@ pub fn debug_name(k: K) -> &'static str {
         K::ContractEffect => "CONTRACT_EFFECT",
     }
 }
+
+/// The node a comment is a child of in the compiler's tree, with the plain comments a
+/// declaration's preceding binder takes.
+pub fn comment_parent_bound(f: &KtFile, c: u32) -> u32 {
+    let tree = f.tree;
+    let p = comment_parent(f, c);
+    let cm = f.lexed.comments[c as usize];
+    let next = f.toks().partition_point(|t| t.start < cm.end) as u32;
+    if (next as usize) >= f.toks().len() || tree.len() == 0 || cm.kind == crate::kotlin::token::CommentKind::KDoc {
+        return p;
+    }
+    // A comment trailing a declaration on its line stays with it.
+    if next > 0 {
+        if let Some(d) = trailing_binder_at(f, next - 1) {
+            if cm.end <= trailing_end(f, f.tok(next - 1).end, f.tok(next).start) {
+                return d;
+            }
+        }
+    }
+    // The outermost declaration starting at the next token that binds the comment.
+    let mut n = innermost_at(f, next);
+    let mut best = None;
+    while tree.tok_start[n as usize] == next {
+        if crate::rules::psi::comment_binder(f, n) != crate::rules::psi::Binds::Nothing && crate::rules::psi::psi_start(f, n) <= cm.start {
+            best = Some(n);
+        }
+        match tree.parent_of(n) {
+            Some(q) => n = q,
+            None => break,
+        }
+    }
+    best.unwrap_or(p)
+}

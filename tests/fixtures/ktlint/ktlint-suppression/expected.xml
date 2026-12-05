@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="1" column="44" severity="error" message="Identifier to suppress ktlint rule must be fully qualified with the rule set id" source="internal:ktlint-suppression" />
+        <error line="1" column="74" severity="error" message="Ktlint rule with id &apos;ktlint:standard:not-a-rule&apos; is unknown or not loaded" source="internal:ktlint-suppression" />
+        <error line="5" column="17" severity="error" message="Directive &apos;ktlint-disable&apos; is deprecated. Replace with @Suppress annotation" source="internal:ktlint-suppression" />
+        <error line="7" column="12" severity="error" message="Identifier to suppress ktlint rule must be fully qualified with the rule set id" source="internal:ktlint-suppression" />
+        <error line="7" column="53" severity="error" message="Identifier to suppress ktlint rule must be fully qualified with the rule set id" source="internal:ktlint-suppression" />
+        <error line="9" column="59" severity="error" message="Ktlint rule with id &apos;ktlint:standard:bogus-rule&apos; is unknown or not loaded" source="internal:ktlint-suppression" />
+        <error line="11" column="22" severity="error" message="Directive &apos;ktlint-disable&apos; is deprecated. Replace with @Suppress annotation" source="internal:ktlint-suppression" />
+        <error line="12" column="22" severity="error" message="Directive &apos;ktlint-disable&apos; is deprecated. Replace with @Suppress annotation" source="internal:ktlint-suppression" />
+        <error line="12" column="35" severity="error" message="Ktlint rule with id &apos;standard:unknown-rule&apos; is unknown or not loaded" source="internal:ktlint-suppression" />
+        <error line="12" column="58" severity="error" message="Ktlint rule with id &apos;standard:other-rule&apos; is unknown or not loaded" source="internal:ktlint-suppression" />
+        <error line="13" column="12" severity="error" message="Directive &apos;ktlint-disable&apos; in EOL comment is ignored as it is not preceded by a code element" source="internal:ktlint-suppression" />
+        <error line="15" column="12" severity="error" message="Directive &apos;ktlint-enable&apos; is obsolete after migrating to suppress annotations" source="internal:ktlint-suppression" />
+        <error line="18" column="8" severity="error" message="Directive &apos;ktlint-disable&apos; is deprecated. Replace with @Suppress annotation" source="internal:ktlint-suppression" />
+        <error line="22" column="8" severity="error" message="Directive &apos;ktlint-enable&apos; is obsolete after migrating to suppress annotations" source="internal:ktlint-suppression" />
+        <error line="25" column="12" severity="error" message="Directive &apos;ktlint-disable&apos; is deprecated. Replace with @Suppress annotation" source="internal:ktlint-suppression" />
+        <error line="27" column="12" severity="error" message="Directive &apos;ktlint-enable&apos; is obsolete after migrating to suppress annotations" source="internal:ktlint-suppression" />
+        <error line="28" column="12" severity="error" message="Directive &apos;ktlint-disable&apos; is deprecated. The matching &apos;ktlint-enable&apos; directive is not found in same scope. Replace with @Suppress annotation" source="internal:ktlint-suppression" />
+        <error line="30" column="11" severity="error" message="Directive &apos;ktlint-disable&apos; is deprecated. The matching &apos;ktlint-enable&apos; directive is not found in same scope. Replace with @Suppress annotation" source="internal:ktlint-suppression" />
+        <error line="34" column="1" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="34" column="4" severity="error" message="Directive &apos;ktlint-disable&apos; is deprecated. Replace with @Suppress annotation" source="internal:ktlint-suppression" />
+        <error line="37" column="14" severity="error" message="Ktlint rule with id &apos;ktlint:standard:nonsense&apos; is unknown or not loaded" source="internal:ktlint-suppression" />
+        <error line="42" column="29" severity="error" message="Identifier to suppress ktlint rule must be fully qualified with the rule set id" source="internal:ktlint-suppression" />
+        <error line="45" column="5" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="45" column="8" severity="error" message="Directive &apos;ktlint-disable&apos; is deprecated. Replace with @Suppress annotation" source="internal:ktlint-suppression" />
+        <error line="48" column="5" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="48" column="8" severity="error" message="Directive &apos;ktlint-enable&apos; is obsolete after migrating to suppress annotations" source="internal:ktlint-suppression" />
+        <error line="51" column="4" severity="error" message="Directive &apos;ktlint-disable&apos; in EOL comment is ignored as it is not preceded by a code element" source="internal:ktlint-suppression" />
+        <error line="52" column="1" severity="error" message="a block comment may not be preceded by an EOL comment unless separated by a blank line" source="standard:no-consecutive-comments" />
+        <error line="52" column="1" severity="error" message="Replace the block comment with an EOL comment" source="standard:no-single-line-block-comment" />
+        <error line="52" column="4" severity="error" message="Directive &apos;ktlint-enable&apos; is obsolete after migrating to suppress annotations" source="internal:ktlint-suppression" />
+    </file>
+</checkstyle>

@@ -307,7 +307,9 @@ fn ktlint_fixtures_match_ktlint() {
             continue;
         }
         let name = dir.file_name().unwrap().to_string_lossy().to_string();
-        let rule = format!("standard:{}", name.split("--").next().unwrap());
+        // `ktlint-suppression` is the engine's own rule, of the `internal` rule set.
+        let base_name = name.split("--").next().unwrap();
+        let rule = if base_name == "ktlint-suppression" { format!("internal:{base_name}") } else { format!("standard:{base_name}") };
         assert!(known.contains(&rule.as_str()), "{name}: {rule} is not implemented");
         ran += 1;
         let mut cfg = Config::new(dir.clone());

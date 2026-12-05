@@ -20,7 +20,7 @@ pub struct Info {
     pub properties: &'static [&'static str],
 }
 
-pub static METAS: [RuleMeta; 101] = [
+pub static METAS: [RuleMeta; 102] = [
     RuleMeta { id: "standard:annotation", origin: Origin::Ktlint, set: "standard", default_active: true, severity: Severity::Error, default_excludes: &[], aliases: &[] },
     RuleMeta { id: "standard:annotation-spacing", origin: Origin::Ktlint, set: "standard", default_active: true, severity: Severity::Error, default_excludes: &[], aliases: &[] },
     RuleMeta { id: "standard:argument-list-wrapping", origin: Origin::Ktlint, set: "standard", default_active: true, severity: Severity::Error, default_excludes: &[], aliases: &[] },
@@ -122,9 +122,10 @@ pub static METAS: [RuleMeta; 101] = [
     RuleMeta { id: "standard:value-parameter-comment", origin: Origin::Ktlint, set: "standard", default_active: true, severity: Severity::Error, default_excludes: &[], aliases: &[] },
     RuleMeta { id: "standard:when-entry-bracing", origin: Origin::Ktlint, set: "standard", default_active: true, severity: Severity::Error, default_excludes: &[], aliases: &[] },
     RuleMeta { id: "standard:wrapping", origin: Origin::Ktlint, set: "standard", default_active: true, severity: Severity::Error, default_excludes: &[], aliases: &[] },
+    RuleMeta { id: "internal:ktlint-suppression", origin: Origin::Ktlint, set: "internal", default_active: true, severity: Severity::Error, default_excludes: &[], aliases: &[] },
 ];
 
-pub static INFO: [Info; 101] = [
+pub static INFO: [Info; 102] = [
     Info { experimental: false, official_only: false, only_when_enabled: false, needs: &[], after: &["standard:enum-wrapping"], properties: &["indent_size", "indent_style", "ktlint_annotation_handle_annotations_with_parameters_same_as_annotations_without_parameters"] },
     Info { experimental: false, official_only: false, only_when_enabled: false, needs: &[], after: &[], properties: &[] },
     Info { experimental: false, official_only: false, only_when_enabled: false, needs: &[], after: &["standard:class-signature", "standard:function-signature", "standard:value-argument-comment", "standard:wrapping"], properties: &["indent_size", "indent_style", "ktlint_argument_list_wrapping_ignore_when_parameter_count_greater_or_equal_than", "max_line_length"] },
@@ -226,4 +227,5 @@ pub static INFO: [Info; 101] = [
     Info { experimental: false, official_only: false, only_when_enabled: false, needs: &[], after: &[], properties: &[] },
     Info { experimental: false, official_only: true, only_when_enabled: false, needs: &[], after: &[], properties: &["indent_size", "indent_style"] },
     Info { experimental: false, official_only: false, only_when_enabled: false, needs: &[], after: &["standard:annotation"], properties: &["indent_size", "indent_style", "max_line_length"] },
+    Info { experimental: false, official_only: false, only_when_enabled: false, needs: &[], after: &[], properties: &[] },
 ];

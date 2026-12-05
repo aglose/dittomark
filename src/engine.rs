@@ -1447,6 +1447,9 @@ impl<'e> Worker<'e> {
                     let suppressions = may_suppress(&self.buf);
                     let comments = has_noinspection(&self.buf);
                     let mut ktlint_sup: Option<crate::rules::ktlint::Suppressions> = None;
+                    // ktlint also suppresses between formatter tags, when `.editorconfig` enables them.
+                    let kprops = self.sink.ktlint.as_deref();
+                    let ktlint_may_suppress = suppressions || crate::rules::ktlint::formatter_tags(kprops).is_some();
                     let first_finding = self.findings.len();
                     let mut any_ktlint = false;
                     for raw in self.sink.raw.drain(..) {
@@ -1458,7 +1461,7 @@ impl<'e> Worker<'e> {
                         if meta.origin == Origin::Ktlint {
                             // ktlint suppresses by offset (`SuppressionLocator`).
                             any_ktlint = true;
-                            if suppressions && ktlint_sup.get_or_insert_with(|| crate::rules::ktlint::Suppressions::of(&kf)).suppressed(raw.off, meta.id) {
+                            if ktlint_may_suppress && ktlint_sup.get_or_insert_with(|| crate::rules::ktlint::Suppressions::of(&kf, kprops)).suppressed(raw.off, meta.id) {
                                 continue;
                             }
                         } else if raw.node != u32::MAX
