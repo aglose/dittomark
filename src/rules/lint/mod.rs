@@ -161,6 +161,7 @@ checks! {
     layout_consistency,
     layout_inflation,
     leanback_wifi_usage,
+    leak,
     lint_detector,
     locale,
     locale_config,

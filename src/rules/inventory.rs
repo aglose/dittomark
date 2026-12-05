@@ -109,7 +109,6 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Lint, "Performance", "LaunchActivityFromNotification", true, "needs resolved types or calls"),
     (Origin::Lint, "Performance", "NotificationTrampoline", true, "needs resolved types or calls"),
     (Origin::Lint, "Performance", "Recycle", true, "needs resolved types or calls"),
-    (Origin::Lint, "Performance", "StaticFieldLeak", true, "needs resolved types or calls"),
     (Origin::Lint, "Performance", "StringFormatTrivial", false, "not ported yet"),
     (Origin::Lint, "Performance", "SyntheticAccessor", false, "needs resolved types or calls"),
     (Origin::Lint, "Performance", "Wakelock", true, "needs resolved types or calls"),
