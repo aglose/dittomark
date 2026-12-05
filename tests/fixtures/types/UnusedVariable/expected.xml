@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="5" column="9" severity="error" message="Variable `foo` is unused." source="detekt.UnusedVariable" />
+</file>
+<file name="Case02.kt">
+	<error line="3" column="17" severity="error" message="Variable `unused` is unused." source="detekt.UnusedVariable" />
+</file>
+<file name="Case03.kt">
+	<error line="5" column="9" severity="error" message="Variable `b` is unused." source="detekt.UnusedVariable" />
+</file>
+<file name="Case04.kt">
+	<error line="5" column="9" severity="error" message="Variable `a` is unused." source="detekt.UnusedVariable" />
+	<error line="6" column="9" severity="error" message="Variable `b` is unused." source="detekt.UnusedVariable" />
+</file>
+<file name="Case06.kt">
+	<error line="6" column="13" severity="error" message="Variable `unused` is unused." source="detekt.UnusedVariable" />
+</file>
+<file name="Case07.kt">
+	<error line="7" column="11" severity="error" message="Variable `foo` is unused." source="detekt.UnusedVariable" />
+</file>
+<file name="Case10.kt">
+	<error line="4" column="8" severity="error" message="Variable `i` is unused." source="detekt.UnusedVariable" />
+</file>
+<file name="Case11.kt">
+	<error line="5" column="18" severity="error" message="Variable `value` is unused." source="detekt.UnusedVariable" />
+</file>
+<file name="Case12.kt">
+	<error line="5" column="11" severity="error" message="Variable `index` is unused." source="detekt.UnusedVariable" />
+	<error line="5" column="18" severity="error" message="Variable `value` is unused." source="detekt.UnusedVariable" />
+</file>
+<file name="Case15.kt">
+	<error line="4" column="9" severity="error" message="Variable `in` is unused." source="detekt.UnusedVariable" />
+</file>
+<file name="Case19.kt">
+	<error line="3" column="9" severity="error" message="Variable `org` is unused." source="detekt.UnusedVariable" />
+	<error line="4" column="9" severity="error" message="Variable `detekt` is unused." source="detekt.UnusedVariable" />
+</file>
+<file name="Case20.kt">
+	<error line="5" column="9" severity="error" message="Variable `org` is unused." source="detekt.UnusedVariable" />
+	<error line="6" column="9" severity="error" message="Variable `detekt` is unused." source="detekt.UnusedVariable" />
+</file>
+<file name="Case21.kt">
+	<error line="5" column="9" severity="error" message="Variable `unused` is unused." source="detekt.UnusedVariable" />
+</file>
+<file name="Case22.kt">
+	<error line="5" column="9" severity="error" message="Variable `unused` is unused." source="detekt.UnusedVariable" />
+</file>
+<file name="Case23.kt">
+	<error line="4" column="16" severity="error" message="Variable `unused` is unused." source="detekt.UnusedVariable" />
+</file>
+<file name="Case25.kt">
+	<error line="5" column="30" severity="error" message="Variable `text` is unused." source="detekt.UnusedVariable" />
+</file>
+<file name="OwnCases.kt">
+	<error line="5" column="13" severity="error" message="Variable `inInit` is unused." source="detekt.UnusedVariable" />
+	<error line="10" column="17" severity="error" message="Variable `inGetter` is unused." source="detekt.UnusedVariable" />
+	<error line="35" column="13" severity="error" message="Variable `lazyValue` is unused." source="detekt.UnusedVariable" />
+	<error line="51" column="17" severity="error" message="Variable `second` is unused." source="detekt.UnusedVariable" />
+	<error line="53" column="18" severity="error" message="Variable `b` is unused." source="detekt.UnusedVariable" />
+	<error line="55" column="29" severity="error" message="Variable `d` is unused." source="detekt.UnusedVariable" />
+	<error line="64" column="13" severity="error" message="Variable `v` is unused." source="detekt.UnusedVariable" />
+	<error line="76" column="13" severity="error" message="Variable `v` is unused." source="detekt.UnusedVariable" />
+	<error line="81" column="13" severity="error" message="Variable `s` is unused." source="detekt.UnusedVariable" />
+	<error line="108" column="19" severity="error" message="Variable `subject` is unused." source="detekt.UnusedVariable" />
+	<error line="127" column="37" severity="error" message="Variable `innerUnused` is unused." source="detekt.UnusedVariable" />
+	<error line="134" column="18" severity="error" message="Variable `j` is unused." source="detekt.UnusedVariable" />
+	<error line="139" column="13" severity="error" message="Variable `sh` is unused." source="detekt.UnusedVariable" />
+	<error line="148" column="17" severity="error" message="Variable `inIf` is unused." source="detekt.UnusedVariable" />
+	<error line="163" column="17" severity="error" message="Variable `localInLiteral` is unused." source="detekt.UnusedVariable" />
+</file>
+<file name="OwnScopes.kt">
+	<error line="12" column="9" severity="error" message="Variable `name` is unused." source="detekt.UnusedVariable" />
+	<error line="40" column="9" severity="error" message="Variable `counter` is unused." source="detekt.UnusedVariable" />
+	<error line="46" column="13" severity="error" message="Variable `inTry` is unused." source="detekt.UnusedVariable" />
+	<error line="55" column="9" severity="error" message="Variable `unused one` is unused." source="detekt.UnusedVariable" />
+	<error line="59" column="34" severity="error" message="Variable `b` is unused." source="detekt.UnusedVariable" />
+</file>
+<file name="OwnSuppressAndDoc.kt">
+	<error line="15" column="9" severity="error" message="Variable `kdocOnly` is unused." source="detekt.UnusedVariable" />
+	<error line="25" column="9" severity="error" message="Variable `linked` is unused." source="detekt.UnusedVariable" />
+</file>
+</checkstyle>

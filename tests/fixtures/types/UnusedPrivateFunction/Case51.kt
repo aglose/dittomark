@@ -1,0 +1,14 @@
+package c51
+
+class StringWrapper(
+    val s: String
+)
+
+class TestWrapper(
+    private val strings: List<StringWrapper>
+) {
+    fun getWrapperForString(s: String) = strings[s]
+
+    private operator fun List<StringWrapper>.get(s: String) =
+        this.firstOrNull { it.s == s }
+}
