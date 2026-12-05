@@ -89,6 +89,7 @@ rules! {
     destructuring_declaration_with_too_many_entries,
     documentation_over_private_function,
     documentation_over_private_property,
+    double_mutability_for_collection,
     double_negative_lambda,
     empty_catch_block,
     empty_class_block,
