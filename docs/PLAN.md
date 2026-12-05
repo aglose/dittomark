@@ -306,6 +306,52 @@ LongParameterList. Of the references-only ones still to port,
 UnusedPrivateFunction and UnusedImport fire most. UnnecessarySafeCall and the other
 nullability rules of #17 wait for layer 6.
 
+**Lint on the resolver (2026-12-04): the bridge, and the first check.** A lint check can now
+ask for the second pass (`LintCheck::sem_node`, `sem_file`) and gets
+`rules::lint::types::Typed`: the same resolver, the declarations a call can mean, the
+annotations around one as lint's `AnnotationHandler` lists them (method and what it overrides,
+class and supertypes, outer classes, file, package), the parameter an argument is passed for,
+what a lambda is typed as returning, and lint's API database. How a check is ported on it is in
+`docs/PORTING-LINT.md` ("A check that needs types"). Underneath, in `src/classpath/`:
+
+- annotations of library declarations from class files (visible and invisible, on classes,
+  methods, fields and parameters, with values, defaults and constants) and from external
+  annotations (the SDK's `data/annotations.zip`, an AAR's `annotations.zip`), answered through
+  the library cache. Checked against `javap -v`: 556 classes, 6,999 annotations, none differ.
+- lint's API database (`api-versions.xml`) compiled into a file of dittomark's own, with
+  `ApiLookup`'s answers for a class, a method, a field and a cast. Checked against lint's
+  `ApiLookup` itself on three platforms: 771,897 answers, none differ. 6.0 MB of XML becomes
+  2.7 MB in about 120 ms once; a run that asks a dozen questions then reads 15 KB.
+- the names within reach of some annotations, listed once per classpath by reading every
+  class file once and kept with the library cache, so that a check passes most calls by
+  without resolving them.
+
+The oracle is the real lint 9.6 through `tools/lint/oracle.sh`, on fixtures in
+`tests/fixtures/lint-types`. Ported on it: `CheckResultDetector` (CheckResult and
+UseCheckPermission).
+
+| CheckResult and UseCheckPermission, of the real lint's findings | Fixtures (4 cases) | The 4,462-file project | The 1,273-file project |
+|---|---|---|---|
+| Decided | 137 of 144 | 0 of 0 | 0 of 0 |
+| Over-reports | 0 | 0 | 0 |
+
+The seven left to lint: four calls on a Java getter read as a property (`applicationContext`,
+which the resolver does not resolve yet), a callable reference and a property read used as
+statements, and a lambda whose `Unit` result comes from the type expected of the call around
+it. In test sources the check is silent: lint's `expectsSideEffect` is not ported. With the
+check on by default a run costs 13 ms more on the larger project and 17 ms more on the
+smaller (best of 9 on a busy machine: 668 to 681 ms and 266 to 283 ms); the first run on a new classpath lists
+the annotated names, 1.5 s and 0.5 s. The library cache grows from 7.5 to 8.4 MB and from 2.9
+to 3.7 MB.
+
+Still to port from the first batch of #18: Range, WrongConstant, RestrictedApi and
+VisibleForTests. What they need beyond the bridge: constant values of arguments (lint's
+`ConstantEvaluator`) for Range; typedefs, which for androidx live only in AARs'
+`annotations.zip` (the project model lists the AARs' transformed jars today, not the AARs),
+and constants followed through local variables for WrongConstant; the using module's Maven
+group for RestrictedApi's library-group scopes; whether the using code is itself test code or
+`@VisibleForTesting`, which the bridge has, for VisibleForTests.
+
 The layers, each usable by rules as soon as it lands:
 
 1. **Two-pass engine.** Pass one is today's, plus a stub per file (package, imports, classes

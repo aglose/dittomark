@@ -63,13 +63,12 @@ const ASKING: &[&str] = &["CheckResult", "CheckReturnValue", "org.jetbrains.anno
 #[derive(Default)]
 pub struct Check;
 
-/// lint's `isExpressionValueUnused` for the expression `e`. `None`: not known.
-fn value_unused(cx: &mut Typed, e: u32) -> Option<bool> {
-    let f = cx.f;
+/// The expression whose value `e`'s is, and what it is written in: a call's value is its
+/// qualified expression's; parentheses and annotations are no use of it.
+fn holder(f: &KtFile, e: u32) -> Option<(u32, u32)> {
     let tree = f.tree;
     let mut prev = e;
     let mut curr = tree.parent_of(prev)?;
-    // A call's value is its qualified expression's; parentheses and annotations are no use.
     loop {
         let through = match tree.k(curr) {
             K::DotQualified | K::SafeQualified => tree.last_child(curr) == Some(prev),
@@ -77,11 +76,18 @@ fn value_unused(cx: &mut Typed, e: u32) -> Option<bool> {
             _ => false,
         };
         if !through {
-            break;
+            return Some((prev, curr));
         }
         prev = curr;
         curr = tree.parent_of(curr)?;
     }
+}
+
+/// lint's `isExpressionValueUnused` for the expression `e`. `None`: not known.
+fn value_unused(cx: &mut Typed, e: u32) -> Option<bool> {
+    let f = cx.f;
+    let tree = f.tree;
+    let (prev, curr) = holder(f, e)?;
     match tree.k(curr) {
         K::Block => {
             let last = tree.last_child(curr) == Some(prev);
@@ -218,6 +224,10 @@ impl LintCheck for Check {
     fn sem_node(&self, cx: &mut Typed, call: u32, out: &mut Sink) {
         let f = cx.f;
         let tree = f.tree;
+        // Most calls are an argument, an operand or an initializer: used, whatever they call.
+        if !holder(f, call).is_some_and(|(_, in_what)| matches!(tree.k(in_what), K::Block | K::Then | K::Else | K::WhenEntry)) {
+            return;
+        }
         let Some(callee) = tree.first_child(call).filter(|&c| tree.k(c) == K::NameRef) else { return };
         let written = f.text_str(callee).trim_matches('`');
         // No declaration of this name is asked to have its result used: nothing to resolve.
