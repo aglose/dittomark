@@ -120,6 +120,20 @@ or one of the newer constructs dittomark accepts (`ktlint::compiler_rejects`). N
 `ktlint-disable` comments, formatter tags, `no-unused-imports`, and the other groups. Cost of the
 48 rules on all cores: HomeSafe 121 to 142 ms, Element X 386 to 421 ms.
 
+**Status (second group: trailing commas, annotations, blank lines, bracing).** Ported, check
+only: `trailing-comma-on-call-site`, `trailing-comma-on-declaration-site`, `annotation`,
+`annotation-spacing`, `blank-line-before-declaration`, `blank-line-between-when-conditions`,
+`no-blank-line-in-list`, `spacing-between-declarations-with-annotations`,
+`spacing-between-declarations-with-comments`, `if-else-bracing`, `when-entry-bracing`,
+`multiline-if-else`, `multiline-loop`. None needs the wrapping or indentation machinery: their
+multiline tests read the unmodified file, and the indent ktlint computes is used only when
+autocorrecting. A node's siblings in the compiler's tree (its own tokens, the white space and
+comments between its elements, the code sibling before it) come from `ktlint/tree_util.rs`. With
+`standard:wrapping` disabled and a trailing-comma rule enabled ktlint refuses to run at all, so
+there is nothing to match there; dittomark skips the trailing-comma rules. Exact (no miss, no
+extra) on every fixture and on both real projects, also on copies of them with the code style
+set to `ktlint_official` (and one to `android_studio`) and on one's generated sources.
+
 ### Track M: the project model (#14 classpath, #16, parts of #21)
 
 One mechanism for everything Gradle knows that the sources don't say.
