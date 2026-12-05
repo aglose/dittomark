@@ -129,6 +129,7 @@ rules! {
     function_parameter_naming,
     global_coroutine_usage,
     implicit_default_locale,
+    inject_dispatcher,
     invalid_package_declaration,
     invalid_range,
     iterator_has_next_calls_next_method,
