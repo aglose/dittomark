@@ -38,10 +38,12 @@ macro_rules! ported {
 
 ported! {
     backing_property_naming,
+    block_comment_initial_star_alignment,
     class_naming,
     colon_spacing,
     comma_spacing,
     comment_spacing,
+    comment_wrapping,
     curly_spacing,
     dot_spacing,
     double_colon_spacing,
