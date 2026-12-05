@@ -114,6 +114,7 @@ rules! {
     equals_on_signature_line,
     equals_with_hash_code_exist,
     equals_with_hash_code_use_same_fields,
+    error_usage_with_throwable,
     exception_raised_in_unexpected_location,
     explicit_garbage_collection_call,
     explicit_it_lambda_multiple_parameters,
