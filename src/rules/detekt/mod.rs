@@ -209,6 +209,7 @@ rules! {
     unnecessary_temporary_instantiation,
     unnecessary_type_casting,
     unused_private_class,
+    unused_import,
     use_array_literals_in_annotations,
     use_if_instead_of_when,
     use_let,

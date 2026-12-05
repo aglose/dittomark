@@ -19,7 +19,7 @@ use crate::kotlin::{KtFile, K, T};
 use crate::rules::psi::{comment_binder, psi_start, trailing_end, Binds};
 use crate::rules::{KtRule, Registry, RuleMeta, Sink};
 
-mod imports;
+pub(crate) mod imports;
 pub mod inventory;
 mod naming_util;
 mod spacing2_util;
@@ -71,6 +71,7 @@ ported! {
     no_semi,
     no_trailing_spaces,
     no_unit_return,
+    no_unused_imports,
     no_wildcard_imports,
     nullable_type_spacing,
     op_spacing,
@@ -362,6 +363,10 @@ impl Suppressions {
     }
 
     pub fn suppressed(&self, off: u32, id: &str) -> bool {
+        // `IgnoreKtlintSuppressions`: `no-unused-imports` reports whatever `@Suppress` says.
+        if id == "standard:no-unused-imports" {
+            return false;
+        }
         self.hints.iter().any(|(s, e, ids)| *s <= off && off <= *e && (ids.is_empty() || ids.iter().any(|i| i == id)))
     }
 }

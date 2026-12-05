@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="3" column="1" severity="error" message="Imports must be ordered in lexicographic order without any empty lines in-between with &quot;java&quot;, &quot;javax&quot;, &quot;kotlin&quot; and aliases in the end" source="standard:import-ordering" />
+        <error line="4" column="1" severity="error" message="Unused import" source="standard:no-unused-imports" />
+        <error line="5" column="1" severity="error" message="Duplicate &apos;import a.b.Used&apos; found" source="standard:import-ordering" />
+        <error line="5" column="1" severity="error" message="Unused import" source="standard:no-unused-imports" />
+        <error line="7" column="1" severity="error" message="Unused import" source="standard:no-unused-imports" />
+        <error line="18" column="1" severity="error" message="Unused import" source="standard:no-unused-imports" />
+        <error line="20" column="1" severity="error" message="Wildcard import" source="standard:no-wildcard-imports" />
+        <error line="26" column="1" severity="error" message="Unused import" source="standard:no-unused-imports" />
+        <error line="28" column="1" severity="error" message="Unused import" source="standard:no-unused-imports" />
+        <error line="31" column="1" severity="error" message="Unused import" source="standard:no-unused-imports" />
+        <error line="32" column="1" severity="error" message="Unused import" source="standard:no-unused-imports" />
+        <error line="41" column="1" severity="error" message="Unused import" source="standard:no-unused-imports" />
+        <error line="52" column="11" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="52" column="22" severity="error" message="Parameter should start on a newline" source="standard:function-signature" />
+        <error line="52" column="40" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="53" column="5" severity="error" message="A KDoc is not allowed inside &apos;block&apos;" source="standard:kdoc" />
+    </file>
+    <file name="Delegates.kt">
+        <error line="1" column="1" severity="error" message="File &apos;Delegates.kt&apos; contains a single class, and possibly related top level declarations for that class. The file should be named after the class, &apos;DumpVersionProperties.kt&apos;" source="standard:filename" />
+        <error line="3" column="1" severity="error" message="Imports must be ordered in lexicographic order without any empty lines in-between with &quot;java&quot;, &quot;javax&quot;, &quot;kotlin&quot; and aliases in the end" source="standard:import-ordering" />
+    </file>
+    <file name="NoDelegates.kt">
+        <error line="3" column="1" severity="error" message="Unused import" source="standard:no-unused-imports" />
+        <error line="4" column="1" severity="error" message="Unused import" source="standard:no-unused-imports" />
+    </file>
+    <file name="NoPackage.kt">
+        <error line="1" column="1" severity="error" message="Imports must be ordered in lexicographic order without any empty lines in-between with &quot;java&quot;, &quot;javax&quot;, &quot;kotlin&quot; and aliases in the end" source="standard:import-ordering" />
+        <error line="2" column="1" severity="error" message="Unused import" source="standard:no-unused-imports" />
+    </file>
+    <file name="StaticParent.kt">
+        <error line="4" column="1" severity="error" message="Unused import" source="standard:no-unused-imports" />
+        <error line="6" column="1" severity="error" message="Unused import" source="standard:no-unused-imports" />
+        <error line="8" column="1" severity="error" message="Unused import" source="standard:no-unused-imports" />
+    </file>
+    <file name="Suppressed.kt">
+        <error line="5" column="1" severity="error" message="Unused import" source="standard:no-unused-imports" />
+    </file>
+    <file name="SuppressedAlias.kt">
+        <error line="5" column="1" severity="error" message="Imports must be ordered in lexicographic order without any empty lines in-between with &quot;java&quot;, &quot;javax&quot;, &quot;kotlin&quot; and aliases in the end" source="standard:import-ordering" />
+        <error line="5" column="1" severity="error" message="Unused import" source="standard:no-unused-imports" />
+        <error line="6" column="1" severity="error" message="Unused import" source="standard:no-unused-imports" />
+    </file>
+</checkstyle>
