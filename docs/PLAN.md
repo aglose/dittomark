@@ -42,10 +42,10 @@ projects, with a lint baseline, more than one lint gate, and a lint jar of its o
 counts are findings in that project's lint baseline. These come first, ahead of the rounds and
 the order below.
 
-1. **ConvertToWebp** (88 findings; an error in one of the project's gates). Ported except where
-   a `res` directory has two largest files of one size: lint reports the first in a
-   `HashMap<File, Long>`'s order, which follows the absolute paths' hash codes where lint ran,
-   and dittomark leaves the case undecided (track W, #19). Match lint's tie-break.
+1. **ConvertToWebp** (88 findings; an error in one of the project's gates). **Open in #79**:
+   enabled in `ISSUES` and matches lint's exact `java.util.HashMap<File, Long>` tie-break
+   (`UnixFileSystem.hashCode` + `HashMap.hash` + table capacity) for equal-sized largest images
+   (24/24 exact against lint 9.6 on all icon fixtures, including all 12 tie cases).
 2. **Ported checks that miss on that project:** IconMissingDensityFolder (132), VectorPath (42),
    TrustAllX509TrustManager (28), MissingTranslation (13). A baseline can hold stale entries, so
    start with one real lint run on the project to tell real misses from stale entries, then fix
@@ -110,7 +110,8 @@ the real tools before it is merged.
       waits on API 36's `android.jar`);
     - ktlint fix mode, steps 1–3 (#68, #71, #75, #23): `dittomark fix` CLI + 37 standard autofixers;
     - CI (#74): `tests/lint_types.rs` wired into GitHub Actions with cached SDK 35 + checksummed jars;
-  - open PRs: ktlint fix mode step 4 (#77, 44 total), lint `RequiresWindowSdk` + `SynchronizeOnValueBasedClass` (#78);
+  - open PRs (green in CI): ktlint fix mode step 4 (#77, 44 total), lint `RequiresWindowSdk` +
+    `SynchronizeOnValueBasedClass` (#78); open (CI running): `ConvertToWebp` (#79, Priority 1);
   - next up: **Priorities 1–3 above** (`ConvertToWebp` tie-break, `IconMissingDensityFolder`/`VectorPath`/`TrustAllX509TrustManager`/`MissingTranslation`, and `UnclosedTrace`/`PictureInPictureIssue`/`AppBundleLocaleChanges`), then wave 2's speed work (shared call resolution, cheaper `UnusedImport`, keeping the first pass's syntax tree).
 - **Later:** the merged manifest and variants (#16), the rest of the lint type checks, a
   `Detector`-shaped API (#26), fix mode for detekt and lint. Not planned: Java sources (#15).
