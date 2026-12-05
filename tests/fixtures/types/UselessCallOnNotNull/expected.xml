@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="3" column="16" severity="error" message="Remove redundant call to orEmpty" source="detekt.UselessCallOnNotNull" />
+</file>
+<file name="Case02.kt">
+	<error line="3" column="16" severity="error" message="Remove redundant call to orEmpty" source="detekt.UselessCallOnNotNull" />
+</file>
+<file name="Case03.kt">
+	<error line="3" column="16" severity="error" message="Remove redundant call to orEmpty" source="detekt.UselessCallOnNotNull" />
+</file>
+<file name="Case04.kt">
+	<error line="3" column="20" severity="error" message="Remove redundant call to orEmpty" source="detekt.UselessCallOnNotNull" />
+</file>
+<file name="Case06.kt">
+	<error line="3" column="18" severity="error" message="Replace isNullOrBlank with isBlank" source="detekt.UselessCallOnNotNull" />
+</file>
+<file name="Case08.kt">
+	<error line="3" column="18" severity="error" message="Replace isNullOrEmpty with isEmpty" source="detekt.UselessCallOnNotNull" />
+</file>
+<file name="Case09.kt">
+	<error line="3" column="18" severity="error" message="Replace isNullOrEmpty with isEmpty" source="detekt.UselessCallOnNotNull" />
+</file>
+<file name="Case11.kt">
+	<error line="3" column="18" severity="error" message="Remove redundant call to orEmpty" source="detekt.UselessCallOnNotNull" />
+</file>
+<file name="Case13.kt">
+	<error line="3" column="20" severity="error" message="Remove redundant call to orEmpty" source="detekt.UselessCallOnNotNull" />
+</file>
+<file name="Case15.kt">
+	<error line="6" column="12" severity="error" message="Remove redundant call to orEmpty" source="detekt.UselessCallOnNotNull" />
+</file>
+<file name="Case16.kt">
+	<error line="3" column="15" severity="error" message="Replace listOfNotNull with listOf" source="detekt.UselessCallOnNotNull" />
+</file>
+<file name="Case17.kt">
+	<error line="3" column="15" severity="error" message="Replace listOfNotNull with listOf" source="detekt.UselessCallOnNotNull" />
+</file>
+<file name="Case20.kt">
+	<error line="4" column="15" severity="error" message="Replace listOfNotNull with listOf" source="detekt.UselessCallOnNotNull" />
+</file>
+<file name="Case23.kt">
+	<error line="5" column="15" severity="error" message="Replace listOfNotNull with listOf" source="detekt.UselessCallOnNotNull" />
+</file>
+<file name="Case27.kt">
+	<error line="4" column="5" severity="error" message="Replace isNullOrEmpty with isEmpty" source="detekt.UselessCallOnNotNull" />
+</file>
+<file name="Case28.kt">
+	<error line="3" column="15" severity="error" message="Replace setOfNotNull with setOf" source="detekt.UselessCallOnNotNull" />
+</file>
+</checkstyle>

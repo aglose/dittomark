@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="5" column="9" severity="error" message="This &apos;+ 3&apos; is not used" source="detekt.UnusedUnaryOperator" />
+</file>
+<file name="Case02.kt">
+	<error line="5" column="9" severity="error" message="This &apos;- 3&apos; is not used" source="detekt.UnusedUnaryOperator" />
+</file>
+<file name="Case03.kt">
+	<error line="5" column="9" severity="error" message="This &apos;+ 3 + 4 + 5&apos; is not used" source="detekt.UnusedUnaryOperator" />
+</file>
+<file name="Own01.kt">
+	<error line="23" column="9" severity="error" message="This &apos;- (3)&apos; is not used" source="detekt.UnusedUnaryOperator" />
+	<error line="29" column="9" severity="error" message="This &apos;+ 0x10&apos; is not used" source="detekt.UnusedUnaryOperator" />
+	<error line="43" column="5" severity="error" message="This &apos;- 2&apos; is not used" source="detekt.UnusedUnaryOperator" />
+	<error line="49" column="9" severity="error" message="This &apos;-1&apos; is not used" source="detekt.UnusedUnaryOperator" />
+	<error line="56" column="9" severity="error" message="This &apos;- 1&apos; is not used" source="detekt.UnusedUnaryOperator" />
+	<error line="62" column="9" severity="error" message="This &apos;- 2 * 3&apos; is not used" source="detekt.UnusedUnaryOperator" />
+	<error line="69" column="9" severity="error" message="This &apos;- 2&apos; is not used" source="detekt.UnusedUnaryOperator" />
+	<error line="86" column="9" severity="error" message="This &apos;- 2&apos; is not used" source="detekt.UnusedUnaryOperator" />
+</file>
+</checkstyle>

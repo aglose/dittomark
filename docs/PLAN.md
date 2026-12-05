@@ -17,9 +17,9 @@ What is missing (`dittomark rules --unported`, 295 entries after round 4; it was
 plan was written):
 
 - **ktlint**: nothing in check mode. All 101 standard rules are implemented; fix mode (#23) is not.
-- **detekt**: 54 rules that need type resolution (11 of them on by default), and the 9
-  compose-rules placeholders, which detekt runs only in full analysis mode. 48 type rules are
-  ported.
+- **detekt**: 44 rules that need type resolution (one of them, UnsafeCast, on by default), and
+  the 9 compose-rules placeholders, which detekt runs only in full analysis mode. 58 type rules
+  are ported (counting the ten on `claude/plan-round-4-5pmj4r`: four on flow typing and six more, not merged).
 - **lint**: 232 issues: about 160 need resolved types, calls or annotations (the bridge to the
   resolver exists since round 3, with CheckResult ported on it), about 10 need bytecode or other
   binary files (images and file headers are read since round 4), about 15 need data from outside the project (the Play SDK index, Maven), 14 need the
@@ -65,7 +65,8 @@ the real tools before it is merged.
     UnusedImport; the first pass's syntax tree kept for the second pass;
   - detekt nullability rules on flow typing (UselessCallOnNotNull,
     MapGetWithNotNullAssertionOperator, HasPlatformType, UnusedUnaryOperator,
-    UnreachableCatchBlock, IgnoredReturnValue);
+    UnreachableCatchBlock, IgnoredReturnValue): done on `claude/plan-round-4-5pmj4r`, on top of
+    flow typing (fidelity and cost under track T);
   - lint on the bridge: Range, WrongConstant, RestrictedApi, VisibleForTests, then SetTextI18n and
     UnspecifiedRegisterReceiverFlag;
   - lint API levels: NewApi, InlinedApi, UnusedAttribute, WrongSdkInt, with lint's version checks;
@@ -488,6 +489,33 @@ from. Ideas, none tried yet: the shared resolution of round 4's wave 2 (each cal
 whichever rule or walk asks), and walking a body only from the first place that can be dead or
 narrowed rather than from its start. A file with a syntax error gets no flow
 answers at all: the compiler's recovery is not this parser's.
+
+**Six more rules on the resolver and flow typing (round 4, wave 2).** Against the real detekt
+(2.0.0-alpha.7, full analysis), on detekt's own test cases and cases of our own for every
+reading that was not certain:
+
+| Rule | Fixture, of the real detekt's findings | Over-reports | What the misses need |
+|---|---|---|---|
+| UselessCallOnNotNull | 16 of 16 | 0 | |
+| MapGetWithNotNullAssertionOperator | 6 of 10 | 0 | Java's `LinkedHashMap.get(Object)` seen as `Map.get(key: K)` |
+| HasPlatformType | 19 of 22 | 0 | a delegate's type (`by lazy`); an override's visibility |
+| UnusedUnaryOperator | 10 of 11 | 0 | the last statement of a lambda whose result is `Unit` |
+| UnreachableCatchBlock | 11 of 11 | 0 | |
+| IgnoredReturnValue | 38 of 42 | 0 | a callee's annotations in another file (stubs hold none), a parenthesized statement, `run label@{ return@label … }`, one Flow call through a lambda |
+
+Readings the oracle settled: UnusedUnaryOperator reports a sign only before an `Int` literal
+(K2 folds it; on `- 3L`, `- 3.0` or a variable it calls `unaryMinus`, and detekt reports
+nothing); IgnoredReturnValue matches `returnValueTypes` against a class type only (not a Java
+method's flexible type, not `suspend () -> Unit`, which is `SuspendFunction0`). IgnoredReturnValue
+reads a callee's annotations only for a function declared in the same file, or a function of
+`kotlin.*` or `kotlinx.coroutines.*` with the default `ignoreReturnValueAnnotations`; any other
+callee is left alone, since an ignoring annotation could be on it.
+
+Cost on Element X (4 cores, no classpath, findings unchanged): the second pass's wall time,
+median of seven, 193 ms on main and 238 ms with flow typing and these six. Run alone,
+IgnoredReturnValue asks 74,000 calls (it must resolve every call whose value is not used before
+it can tell) and UnreachableCode 7,600; the other five under 6,000 each. The shared resolution
+of wave 2 is the first thing to try for both.
 
 The layers, each usable by rules as soon as it lands:
 

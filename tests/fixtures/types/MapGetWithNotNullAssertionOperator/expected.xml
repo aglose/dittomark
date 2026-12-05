@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="5" column="17" severity="error" message="map.get() with not-null assertion operator (!!)" source="detekt.MapGetWithNotNullAssertionOperator" />
+</file>
+<file name="Case02.kt">
+	<error line="5" column="17" severity="error" message="map.get() with not-null assertion operator (!!)" source="detekt.MapGetWithNotNullAssertionOperator" />
+</file>
+<file name="Case07.kt">
+	<error line="5" column="5" severity="error" message="map.get() with not-null assertion operator (!!)" source="detekt.MapGetWithNotNullAssertionOperator" />
+</file>
+<file name="Case08.kt">
+	<error line="5" column="5" severity="error" message="map.get() with not-null assertion operator (!!)" source="detekt.MapGetWithNotNullAssertionOperator" />
+</file>
+<file name="Case09.kt">
+	<error line="5" column="5" severity="error" message="map.get() with not-null assertion operator (!!)" source="detekt.MapGetWithNotNullAssertionOperator" />
+</file>
+<file name="Case10.kt">
+	<error line="5" column="5" severity="error" message="map.get() with not-null assertion operator (!!)" source="detekt.MapGetWithNotNullAssertionOperator" />
+</file>
+<file name="Case11.kt">
+	<error line="4" column="5" severity="error" message="map.get() with not-null assertion operator (!!)" source="detekt.MapGetWithNotNullAssertionOperator" />
+</file>
+<file name="Case12.kt">
+	<error line="4" column="5" severity="error" message="map.get() with not-null assertion operator (!!)" source="detekt.MapGetWithNotNullAssertionOperator" />
+</file>
+<file name="Case13.kt">
+	<error line="7" column="5" severity="error" message="map.get() with not-null assertion operator (!!)" source="detekt.MapGetWithNotNullAssertionOperator" />
+</file>
+<file name="Case14.kt">
+	<error line="7" column="5" severity="error" message="map.get() with not-null assertion operator (!!)" source="detekt.MapGetWithNotNullAssertionOperator" />
+</file>
+</checkstyle>

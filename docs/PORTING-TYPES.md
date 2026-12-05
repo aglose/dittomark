@@ -40,7 +40,10 @@ are, and does not report.
        tests/fixtures/types/VarCouldBeVal
    ```
 
-   Each code block of the spec becomes `CaseNN.kt` in a package of its own. Then put the rule's
+   Each code block of the spec becomes `CaseNN.kt` in a package of its own, unless it declares
+   its own `package` line, which is kept: check that no two cases then share a package
+   (IgnoredReturnValue's spec has eight in `package foo`, whose redeclared classes made the
+   oracle report a case its spec says is clean), and give each its own. Then put the rule's
    options and its `aliases` from detekt's default configuration into the fixture's `config.yml`:
    detekt takes aliases from the configuration, and without them `@Suppress("unused")`
    suppresses nothing in the oracle while it does in dittomark.
