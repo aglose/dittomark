@@ -63,9 +63,10 @@ the order below.
    MissingPermission on `Typed` for calls of `@RequiresPermission` methods, exact in lint's
    command-line layout and silent on the manifest half in Gradle projects (library manifests can
    add permissions); then the model's library manifests, which turn that half on in Gradle
-   projects. **AppCompatCustomView (and transitive dependency-graph lookup) claimed (2026-12-05)**
-   by a parallel session (alongside `#49` platform `Typed` checks: `GetContentDescriptionOverride`,
-   `ShortAlarm`, `SetWorldReadable`, `SetWorldWritable`, `AppBundleLocaleChanges`).
+   projects. **AppCompatCustomView (and `Model::depends_on` transitive dependency-graph lookup)
+   done in #82**; `#49` platform `Typed` batch (`GetContentDescriptionOverride`, `ShortAlarm`,
+   `SetWorldReadable`, `SetWorldWritable`) **done in #81** (`AppBundleLocaleChanges` remains
+   unclaimed for a project-wide check).
 5. **StaticFieldLeak (#46), then DiscouragedPrivateApi (#45)**, once the decision on the data
    lint ships is made ("Still open" under track T). **StaticFieldLeak claimed (2026-12-05) by
    the same session**, after priority 4's first step; DiscouragedPrivateApi is not claimed.
@@ -655,8 +656,8 @@ rest need is a lead from triage, to confirm against each tool's sources when the
 | #45 lint Correctness | 50 | 12 | 38 | the merged manifest (#16): MissingPermission; data lint ships (decision below): PrivateApi, BlockedPrivateApi, SoonBlockedPrivateApi, DiscouragedPrivateApi, DeprecatedSinceApi, WebViewApiAvailability; the rest are resolved calls and annotations on the bridge |
 | #46 lint Security, Performance, Accessibility | 19 | 1 | 18 | resolved calls on the bridge (JavascriptInterface, the Intent and PendingIntent family, StaticFieldLeak, ...); lint's own flow walks: Recycle, Wakelock, WakelockTimeout |
 | #47 lint Compose and Navigation | 29 | 0 | 29 | all on the bridge: whether an enclosing lambda is `@Composable` (the parameter type of the library function it is passed to), receiver and expression types with their supertypes (State, Modifier, Flow, StateFlow), and annotations of library declarations (`@RememberInComposition`, `@StateFactoryMarker`, `@FrequentlyChangingValue`, `@DoNotRetain`); ConfigurationScreenWidthHeight also the merged manifest; ContextCastToActivity was measured silent with activity-compose 1.13.0 |
-| #48 lint AndroidX | 24 | 0 | 24 | the resolved dependency graph (track M): AppCompatCustomView, AppCompatResource, CredentialDependency, InvalidFragmentVersionForActivityResult, KtxExtensionAvailable; resolved calls and receiver types on the bridge: the fragment, LiveData, WorkManager, lifecycle, opt-in and navigation-route checks; a control-flow graph over resolved calls: UnclosedTrace; not started: PublicKeyCredential |
-| #49 lint platform APIs and SDK levels | 29 | 5 | 24 | receiver types and supertypes through library classes: SetWorldReadable, SetWorldWritable, ShortAlarm, QueryPermissionsNeeded, AppBundleLocaleChanges, PictureInPictureIssue, GetContentDescriptionOverride, WrongViewCast, and others; also the merged manifest or `targetSdkVersion`: ScheduleExactAlarm, CustomSplashScreen, SetAndClearCommunicationDevice; API 36's constants: WrongSdkInt; typedefs: SwitchIntDef; not started: AddJavascriptInterface, AnnotateVersionCheck, StringFormatTrivial |
+| #48 lint AndroidX | 24 | 1 | 23 | the resolved dependency graph (track M): AppCompatResource, CredentialDependency, InvalidFragmentVersionForActivityResult, KtxExtensionAvailable (AppCompatCustomView + `Model::depends_on` merged in #82); resolved calls and receiver types on the bridge: the fragment, LiveData, WorkManager, lifecycle, opt-in and navigation-route checks; a control-flow graph over resolved calls: UnclosedTrace; not started: PublicKeyCredential |
+| #49 lint platform APIs and SDK levels | 29 | 9 | 20 | receiver types and supertypes through library classes: QueryPermissionsNeeded, AppBundleLocaleChanges, PictureInPictureIssue, WrongViewCast, and others (GetContentDescriptionOverride, ShortAlarm, SetWorldReadable, SetWorldWritable merged in #81); also the merged manifest or `targetSdkVersion`: ScheduleExactAlarm, CustomSplashScreen, SetAndClearCommunicationDevice; API 36's constants: WrongSdkInt; typedefs: SwitchIntDef; not started: AddJavascriptInterface, AnnotateVersionCheck, StringFormatTrivial |
 | #50 lint Wear, build, lint-implementation | 19 | 0 | 19 | the build variant's resolved dependencies and versions (track M): CoreLibDesugaringV1, DuplicatePlatformClasses, GradleCompatible, SimilarGradleDependency, KaptUsageInsteadOfKsp, WatchFaceForAndroidX, WearableActionDuplicate, WearableConfigurationAction, WearableBindListener; AAR contents: GlobalOptionInConsumerRules; resolved calls: NioDesugaring, WearRecents and the seven lint-implementation checks |
 
 The questions asked in their triage, as this plan answers them now:
