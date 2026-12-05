@@ -21,6 +21,8 @@ Usage:
   dittomark rules [--unported]          List every rule, and whether it is implemented (or only those
                                      that are not, with the reason)
   dittomark parity [ROOT] [options]     Compare with detekt's / lint's own reports
+  dittomark model [ROOT]                Ask Gradle for the compile classpaths the type rules read
+                                     (`dittomark model --help`)
   dittomark dump FILE                   Print a Kotlin file's syntax tree
   dittomark parse-check PATH...         Parse Kotlin files and report syntax errors
   dittomark test-rules PACK...          Run the examples in custom rule packs
@@ -48,6 +50,7 @@ Options:
   --output FILE          Write the report there instead of to standard output
   --threads N            Worker threads (default: one per core)
   --classpath FILE       A file listing the libraries the code compiles against, for the rules that need types
+                         (default: from the model `dittomark model` wrote)
   --no-cache             Read those libraries afresh, and keep nothing of them for the next run
   --stats                Print timings and counts to standard error
   --quiet                Print nothing but the report
@@ -373,13 +376,16 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     let mut cfg = build_config(a)?;
     cfg.last_run = std::env::var_os("DITTOMARK_SEM_REPEAT").is_none();
     let baseline_path = cfg.baseline.clone();
-    let engine = Engine::new(cfg);
+    let mut engine = Engine::new(cfg);
     if !engine.config_errors.is_empty() {
         // detekt fails the run on an invalid configuration, before analysing anything.
         for e in &engine.config_errors {
             eprintln!("dittomark: invalid configuration: {e}");
         }
         return Ok(2);
+    }
+    if engine.needs_types() {
+        crate::model::apply(&mut engine.cfg);
     }
     let t1 = Instant::now();
     let mut run = engine.run();
@@ -536,9 +542,15 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
         cfg.lint_enabled = false;
     }
     let root = cfg.root.clone();
-    let engine = Engine::new(cfg);
+    let mut engine = Engine::new(cfg);
     for e in &engine.config_errors {
         eprintln!("dittomark: invalid configuration: {e}");
+    }
+    if engine.needs_types() {
+        crate::model::apply(&mut engine.cfg);
+        for w in &engine.cfg.warnings {
+            eprintln!("dittomark: warning: {w}");
+        }
     }
     let run = engine.run();
     let mut expected = Vec::new();
@@ -738,6 +750,16 @@ pub fn run(argv: Vec<String>) -> i32 {
         eprint!("{USAGE}");
         return 2;
     };
+    // `model` has options of its own, and passes the rest to Gradle.
+    if cmd == "model" {
+        return match crate::model::gradle::command(&args[1..]) {
+            Ok(code) => code,
+            Err(e) => {
+                eprintln!("dittomark: {e}");
+                2
+            }
+        };
+    }
     let parsed = match parse_args(&args[1..]) {
         Ok(a) => a,
         Err(e) => {

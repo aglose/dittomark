@@ -421,6 +421,11 @@ impl Engine {
         }
     }
 
+    /// Whether a rule of the second pass is on: only then are the libraries read.
+    pub fn needs_types(&self) -> bool {
+        !self.sem_active.is_empty()
+    }
+
     /// Every file under the root that a rule could look at, sorted by path.
     pub fn discover(&self) -> Discovery {
         let mut d = Discovery { files: Vec::new(), modules: Vec::new(), has_version_catalog: false };

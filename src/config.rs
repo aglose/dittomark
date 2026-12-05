@@ -63,6 +63,8 @@ pub struct Config {
     pub lib_cache: Option<PathBuf>,
     /// Whether the configuration file said where, or that nothing is to be kept.
     pub lib_cache_set: bool,
+    /// A classpath file was named (even a missing one), so the project model is not asked.
+    pub classpath_given: bool,
     /// The process ends after this run (the command line's case): the workers' tables are then
     /// left to the operating system instead of being freed entry by entry.
     pub last_run: bool,
@@ -105,6 +107,7 @@ impl Config {
             classpath: Vec::new(),
             lib_cache: None,
             lib_cache_set: false,
+            classpath_given: false,
             last_run: false,
             only: Vec::new(),
             only_sets: Vec::new(),
@@ -201,6 +204,7 @@ impl Config {
     /// Read a classpath file: archive paths, one per line or `:`-separated. A file that is not
     /// there adds nothing (the type rules then know no library).
     pub fn read_classpath_file(&mut self, path: &Path) {
+        self.classpath_given = true;
         let Ok(text) = std::fs::read_to_string(path) else {
             self.warnings.push(format!("classpath file {} not found: library types are unknown", path.display()));
             return;

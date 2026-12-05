@@ -6,6 +6,7 @@
 //! `report` decide what is new and say so.
 
 pub mod baseline;
+pub mod catalog;
 pub mod classpath;
 pub mod cli;
 pub mod config;
@@ -15,6 +16,7 @@ pub mod glob;
 pub mod import;
 pub mod java;
 pub mod kotlin;
+pub mod model;
 pub mod oracle;
 pub mod plugin;
 pub mod project;
