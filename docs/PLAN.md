@@ -299,7 +299,7 @@ UnusedImport, LongParameterList, UseOrEmpty, BooleanPropertyNaming and
 NonBooleanPropertyPrefixedWithIs; in round 3 UseEmptyCounterpart, UseIsNullOrEmpty, UnnecessaryFilter, AbstractClassCanBeConcreteClass and RedundantSuspendModifier. How a port is done, and what the oracle gets wrong, is in
 `docs/PORTING-TYPES.md`; the scripts are in `tools/types/`.
 
-Round 4, declarations: AvoidReferentialEquality, SuspendFunWithFlowReturnType.
+Round 4, declarations: AvoidReferentialEquality, SuspendFunWithFlowReturnType, ReturnFromFinally.
 
 Round 3, throwables and spreads: ObjectExtendsThrowable, SpreadOperator,
 InstanceOfCheckForException, ErrorUsageWithThrowable and UseCheckOrError. Against the real

@@ -179,6 +179,7 @@ rules! {
     redundant_visibility_modifier,
     rethrow_caught_exception,
     return_count,
+    return_from_finally,
     safe_cast,
     serial_version_u_i_d_in_serializable_class,
     spacing_after_package_and_imports,
