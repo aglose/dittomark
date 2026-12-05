@@ -123,6 +123,7 @@ rules! {
     forbidden_comment,
     forbidden_import,
     forbidden_suppress,
+    forbidden_void,
     function_name_max_length,
     function_name_min_length,
     function_naming,
