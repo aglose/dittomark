@@ -638,6 +638,8 @@ impl Config {
             min_sdk: self.min_sdk,
             min_sdk_known: self.min_sdk_known,
             target_sdk: self.target_sdk,
+            classpath: &self.classpath,
+            lib_cache: self.lib_cache.as_deref(),
             id: meta.id,
             issues: &[],
             enabled: &[],
@@ -840,6 +842,10 @@ pub struct RuleConfig<'a> {
     pub min_sdk_known: bool,
     /// The targetSdkVersion as stated, if it is; `target_sdk()` applies lint's fallback.
     pub target_sdk: Option<u32>,
+    /// The classpath entries for checks that need the SDK's API database in the first pass.
+    pub classpath: &'a [PathBuf],
+    /// The library cache directory, if enabled.
+    pub lib_cache: Option<&'a Path>,
     id: &'a str,
     /// For a lint check: its issues and, index for index, whether each is on.
     issues: &'a [&'static RuleMeta],
@@ -864,6 +870,8 @@ impl<'a> RuleConfig<'a> {
             min_sdk: 1,
             min_sdk_known: false,
             target_sdk: None,
+            classpath: &[],
+            lib_cache: None,
             id: "",
             issues: &[],
             enabled: &[],
