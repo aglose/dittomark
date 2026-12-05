@@ -66,7 +66,9 @@ Each closes an issue on its own.
 
 - **#20** the source-decidable lint checks still unported (Gradle script checks, LintImpl*, and
   the others it lists). Several wait on the version catalog reader from track M.
-- **#24** per-file-set detekt configs (`[[detekt.sets]]`).
+- **#24** per-file-set detekt configs (`[[detekt.sets]]`): done in round 3. Each set is a detekt
+  run of its own (an `Engine` over its files), merged into the main run; fixtures in
+  `tests/fixtures/detekt-sets/` were made with the real detekt, one run per set.
 - **#21** `[lint]` keys for the Gradle DSL options, a severity-aware gate (informational never
   fails, `warnings-as-errors`), lint.xml `<option>`s, per-module lint.xml.
 - **#25** `dittomark baseline --import`: detekt, lint and ktlint baselines, each matched with its
@@ -408,7 +410,7 @@ the resolver, since nothing in them depends on it.
 | #21 lint DSL options, severity gate | Track W; options can later come from the model |
 | #22 ktlint | Track K steps 1 to 5 |
 | #23 autofix | Track K step 6 |
-| #24 per-file-set detekt config | Track W |
+| #24 per-file-set detekt config | Track W; done (round 3) |
 | #25 baseline import | Track W |
 | #26 Detector and Rule shaped API | Track T, last item |
 | #6, #8 | Closed along the way by track J step 1 and track T layer 3 |

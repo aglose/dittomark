@@ -64,6 +64,53 @@ findings are the same with it and without. `DITTOMARK_CACHE_DIR` or `[types] cac
 directory (on CI, one that is cached between jobs); `--no-cache` or `cache = false` keep nothing.
 Nothing of the sources is kept.
 
+### A separate detekt configuration for some files
+
+Projects often run detekt more than once, each run over its own files with its own configuration:
+one for the sources, another with laxer rules for the Gradle build scripts. `[[detekt.sets]]` says
+that in one dittomark run. Each table names globs and the detekt configuration files, merged in
+order as `config` does, for the files they match:
+
+```toml
+[detekt]
+config = "config/detekt/detekt.yml"     # the main configuration: every file no set takes
+
+[[detekt.sets]]
+include = ["**/*.gradle.kts"]           # Gradle build scripts
+config = "config/detekt/detekt-kts.yml" # or a list: several files, merged in order
+
+[[detekt.sets]]
+include = ["**/src/test/**"]
+config = ["config/detekt/detekt.yml", "config/detekt/detekt-test.yml"]
+build-upon-default-config = false       # default: the main setting
+# inherit = true                        # see below
+```
+
+A set is a detekt run of its own, as the real tool's second run is:
+
+- **Which set a file is in.** The first set (in the order written) one of whose `include` globs
+  matches the file takes it, and no other set does. The main run checks the files no set takes.
+  First match wins so that a narrow set written before a broad one overrides it, and because the
+  order a person reads the file in is the order dittomark applies it. A set that takes no file (no
+  match, or the earlier sets took everything it matches) is an error, as is one with no `include`
+  or a `config` that does not exist.
+- **Replacing, not layering.** The real tool's runs share nothing, so a set's configuration is its
+  own files alone, not the main one with changes. `inherit = true` makes the main configuration
+  (as `--detekt-config` leaves it) the base the set's files are merged over. A set without `config`
+  runs detekt's default configuration. `build-upon-default-config` is the main run's unless the set
+  says otherwise; `all-rules`, `config-version` and `--only` are the main run's, and a set cannot
+  change them.
+- **`include` and `exclude`** at the top (and `--include`, `--exclude`) narrow every run: a file
+  they leave out is in no set. `[detekt] include` and `exclude` belong to the main run only; a
+  set's file set is its own `include`. `--detekt-config` replaces the main configuration only; the
+  sets keep theirs. Lint, ktlint and custom rules or plugins are not detekt runs: they see every
+  file as before, and only the main run has them.
+- **What looks across files.** In detekt only the rules that resolve types do (the second pass,
+  which knows what every file of the run declares). Each run's second pass knows the files of its
+  own run: a declaration in a file a set took does not change how the main run's files resolve,
+  nor the reverse. Rules that read one file at a time are unaffected.
+- A run with no `[[detekt.sets]]` is exactly as before, and as fast.
+
 On GitHub Actions, findings are reported as annotations on the pull request's diff.
 
 ### lint's options
