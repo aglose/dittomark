@@ -377,7 +377,12 @@ pub fn psi_start(f: &KtFile, n: u32) -> u32 {
     }
     let mut from = prev_end;
     match tree.parent_of(n) {
-        Some(p) if tree.tok_start[p as usize] == t && tree.k(p) != K::File => {
+        // (A script's block starts after the import list, before any comment, like the file.)
+        Some(p)
+            if tree.tok_start[p as usize] == t
+                && tree.k(p) != K::File
+                && !(tree.k(p) == K::Block && tree.parent_of(p).map(|g| tree.k(g)) == Some(K::Script)) =>
+        {
             if tree.k(p) != K::Block || tree.parent_of(p).map(|g| tree.k(g)) != Some(K::FunctionLiteral) {
                 return first;
             }

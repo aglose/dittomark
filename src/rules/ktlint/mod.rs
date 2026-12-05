@@ -82,6 +82,7 @@ ported! {
     if_else_bracing,
     if_else_wrapping,
     import_ordering,
+    indent,
     kdoc,
     kdoc_wrapping,
     ktlint_suppression,

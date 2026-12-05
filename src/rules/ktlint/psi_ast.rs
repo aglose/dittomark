@@ -113,6 +113,7 @@ pub mod et {
     pub const ANNOTATION_TARGET: Et = 156;
     pub const CONTEXT_RECEIVER: Et = 157;
     pub const KDOC: Et = 158;
+    pub const STRING_INTERPOLATION_PREFIX: Et = 159;
 
     // Leaves.
     pub const WHITE_SPACE: Et = 170;
@@ -540,6 +541,30 @@ impl Builder<'_, '_> {
                 close -= 1;
             }
         }
+        // Tabs right before the end marker, after text on the same line, are part of it (but
+        // not right after the asterisks that begin the line, where a tab starts a code block).
+        if close > i && src[close - 1] == b'\t' {
+            let mut j = close;
+            while j > i && src[j - 1] == b'\t' {
+                j -= 1;
+            }
+            if j > i && !is_ws(src[j - 1]) {
+                let mut k = j;
+                while k > i && src[k - 1] == b'*' {
+                    k -= 1;
+                }
+                let mut w = k;
+                let mut nl = false;
+                while w > i && is_ws(src[w - 1]) {
+                    nl |= src[w - 1] == b'\n';
+                    w -= 1;
+                }
+                let leading_asterisk = k < j && (k == i || nl);
+                if !leading_asterisk {
+                    close = j;
+                }
+            }
+        }
         let mut line_start = false;
         while i < close {
             let b = src[i];
@@ -961,6 +986,19 @@ impl Builder<'_, '_> {
                 self.tok(r, t, et::TOKEN);
                 self.close(r);
             }
+            // `$$"…"`: the dollars are an interpolation prefix, an element of its own.
+            (K::StringTemplate, T::OpenQuote) if f.src[f.tok(t).start as usize] == b'$' => {
+                let tok = f.tok(t);
+                self.gap(id, tok.start);
+                let mut q = tok.start;
+                while q < tok.end && f.src[q as usize] == b'$' {
+                    q += 1;
+                }
+                let r = self.open(et::STRING_INTERPOLATION_PREFIX, id);
+                self.leaf(et::TOKEN, r, q);
+                self.close(r);
+                self.leaf(et::OPEN_QUOTE, id, tok.end);
+            }
             // A use-site target: `@file:`, `@get:`, …
             (K::AnnotationEntry | K::Annotation, T::Ident)
                 if t > 0 && f.tok(t - 1).kind == T::At && (t + 1) < f.lexed.toks.len() as u32 && f.tok(t + 1).kind == T::Colon =>
@@ -1081,6 +1119,7 @@ pub fn name(ty: Et) -> &'static str {
         et::ANNOTATION_TARGET => "ANNOTATION_TARGET",
         et::CONTEXT_RECEIVER => "CONTEXT_RECEIVER",
         et::KDOC => "KDoc",
+        et::STRING_INTERPOLATION_PREFIX => "STRING_INTERPOLATION_PREFIX",
         et::WHITE_SPACE => "WHITE_SPACE",
         et::EOL_COMMENT => "EOL_COMMENT",
         et::BLOCK_COMMENT => "BLOCK_COMMENT",
