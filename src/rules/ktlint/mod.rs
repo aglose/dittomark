@@ -59,6 +59,8 @@ ported! {
     max_line_length,
     modifier_list_spacing,
     modifier_order,
+    multiline_if_else,
+    multiline_loop,
     no_blank_line_before_rbrace,
     no_blank_lines_in_chained_method_calls,
     no_consecutive_blank_lines,
