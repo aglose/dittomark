@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Strings.kt">
+        <error line="9" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="12" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="12" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="14" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="17" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="17" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="19" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="22" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="22" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="24" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="28" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="47" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="55" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="55" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="59" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="63" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="71" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="74" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="82" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="87" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="87" column="1" severity="error" message="Unexpected indentation (8) (should be 1)" source="standard:indent" />
+        <error line="88" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="88" column="1" severity="error" message="Unexpected indentation (4) (should be 0)" source="standard:indent" />
+        <error line="89" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="93" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="93" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="94" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="94" column="1" severity="error" message="Unexpected indentation (8) (should be 0)" source="standard:indent" />
+        <error line="95" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="98" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="98" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="102" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="102" column="1" severity="error" message="Unexpected indentation (8) (should be 1)" source="standard:indent" />
+        <error line="103" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="103" column="1" severity="error" message="Unexpected indentation (4) (should be 0)" source="standard:indent" />
+        <error line="106" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="106" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="111" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="114" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="114" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="116" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="117" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="117" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="119" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="120" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="120" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="122" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="123" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="123" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="125" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="126" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="126" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="127" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="127" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="129" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="130" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="130" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="131" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="131" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="133" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="134" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="134" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="135" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="135" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="137" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="138" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="138" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="139" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="139" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="141" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="142" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="142" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="143" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="143" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="144" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="144" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="146" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="147" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="147" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="148" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="148" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="149" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="149" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="151" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="152" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="152" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="153" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="153" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="155" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="156" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="156" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="158" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="159" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="159" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="160" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="160" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="162" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="163" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="163" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="165" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="166" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="166" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="167" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="167" column="1" severity="error" message="Unexpected indentation (12) (should be 3)" source="standard:indent" />
+        <error line="169" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="170" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="170" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="171" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="171" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="172" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="172" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="173" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="173" column="1" severity="error" message="Unexpected indentation (12) (should be 3)" source="standard:indent" />
+        <error line="175" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="176" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="176" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="177" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="177" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="178" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="178" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="180" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="181" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="181" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="182" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="182" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="184" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="185" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="185" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="186" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="186" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="188" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="189" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="189" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="191" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="193" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="194" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="194" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="195" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="195" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="197" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="198" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="198" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="200" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="201" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="201" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="202" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="202" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="203" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="203" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="206" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="206" column="1" severity="error" message="Unexpected indentation (12) (should be 3)" source="standard:indent" />
+        <error line="207" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="207" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="208" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="208" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="209" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="209" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="211" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="212" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="212" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="213" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="213" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="215" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="216" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="216" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="217" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="217" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="218" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="218" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="220" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="221" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="221" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="223" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="224" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="224" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="225" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="225" column="1" severity="error" message="Unexpected indentation (12) (should be 3)" source="standard:indent" />
+        <error line="227" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="228" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="228" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="229" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="229" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="230" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="230" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="232" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="233" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="233" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="234" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="234" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="235" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="235" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="237" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="238" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="238" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="242" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="242" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="244" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="248" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="248" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="250" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="254" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="254" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="256" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="260" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="260" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="261" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="261" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="263" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="264" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="264" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="265" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="265" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="266" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="266" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="268" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="269" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="269" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="273" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="273" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="274" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="274" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="276" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="277" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="277" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="281" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="281" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="283" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="287" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="287" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="288" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="288" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="290" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="294" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="294" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="296" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="301" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="305" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="308" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="308" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="310" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="313" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="313" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="315" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="318" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="318" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="320" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="324" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="328" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="332" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="336" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="340" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="344" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="348" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="351" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="351" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="353" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="355" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="355" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="357" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="359" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="359" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="360" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="360" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="362" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="364" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="364" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="366" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="368" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="368" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="370" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="372" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="372" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="373" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="373" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="375" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="377" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="377" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="378" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="378" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="380" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="382" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="382" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="383" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="383" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="385" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="386" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="386" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="388" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="388" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="389" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="389" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="391" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="392" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="392" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="394" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="394" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="395" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="395" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="397" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="398" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="398" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="400" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="400" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="401" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="401" column="1" severity="error" message="Unexpected indentation (8) (should be 2)" source="standard:indent" />
+        <error line="403" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="404" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="404" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="415" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="418" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="418" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="422" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="422" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="423" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="423" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="426" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="427" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="427" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="428" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="428" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="432" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="432" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="433" column="1" severity="error" message="Unexpected indentation (0) (should be 2)" source="standard:indent" />
+        <error line="434" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="434" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="435" column="1" severity="error" message="Unexpected indentation (0) (should be 2)" source="standard:indent" />
+        <error line="438" column="13" severity="error" message="Indentation of multiline string should not contain both tab(s) and space(s)" source="standard:indent" />
+        <error line="446" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="451" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="456" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="458" column="14" severity="error" message="Indentation of multiline string should not contain both tab(s) and space(s)" source="standard:indent" />
+        <error line="475" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="478" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="478" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="478" column="13" severity="error" message="Indentation of multiline string should not contain both tab(s) and space(s)" source="standard:indent" />
+        <error line="482" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="482" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="485" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="490" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="494" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="499" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="508" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="517" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="525" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="525" column="1" severity="error" message="Unexpected indentation (8) (should be 1)" source="standard:indent" />
+        <error line="527" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="528" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="528" column="1" severity="error" message="Unexpected indentation (4) (should be 0)" source="standard:indent" />
+        <error line="529" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="534" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="541" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="549" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="550" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="550" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="552" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="555" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="555" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="557" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="561" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="561" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="562" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="562" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="565" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="565" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="569" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="569" column="1" severity="error" message="Unexpected indentation (8) (should be 1)" source="standard:indent" />
+        <error line="570" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="574" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="574" column="1" severity="error" message="Unexpected indentation (8) (should be 1)" source="standard:indent" />
+        <error line="575" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="575" column="1" severity="error" message="Unexpected indentation (12) (should be 2)" source="standard:indent" />
+        <error line="576" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="576" column="1" severity="error" message="Unexpected indentation (8) (should be 1)" source="standard:indent" />
+        <error line="577" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="577" column="1" severity="error" message="Unexpected indentation (4) (should be 0)" source="standard:indent" />
+        <error line="582" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="582" column="1" severity="error" message="Unexpected indentation (8) (should be 1)" source="standard:indent" />
+        <error line="583" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="583" column="1" severity="error" message="Unexpected indentation (4) (should be 0)" source="standard:indent" />
+    </file>
+    <file name="Tabs.kt">
+        <error line="14" column="1" severity="error" message="Unexpected indentation (1) (should be 2)" source="standard:indent" />
+        <error line="15" column="1" severity="error" message="Unexpected indentation (1) (should be 2)" source="standard:indent" />
+        <error line="36" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="36" column="1" severity="error" message="Unexpected indentation (2) (should be 1)" source="standard:indent" />
+        <error line="37" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="37" column="1" severity="error" message="Unexpected indentation (2) (should be 1)" source="standard:indent" />
+        <error line="38" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="38" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="39" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="39" column="1" severity="error" message="Unexpected indentation (5) (should be 1)" source="standard:indent" />
+        <error line="40" column="1" severity="error" message="Unexpected indentation (2) (should be 1)" source="standard:indent" />
+        <error line="43" column="1" severity="error" message="Unexpected indentation (2) (should be 2)" source="standard:indent" />
+        <error line="44" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="44" column="1" severity="error" message="Unexpected indentation (8) (should be 8)" source="standard:indent" />
+        <error line="48" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="48" column="1" severity="error" message="Unexpected indentation (30) (should be 33)" source="standard:indent" />
+        <error line="53" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="57" column="1" severity="error" message="Unexpected indentation (3) (should be 12)" source="standard:indent" />
+        <error line="65" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="68" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="71" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="75" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="75" column="1" severity="error" message="Unexpected indentation (3) (should be 2)" source="standard:indent" />
+        <error line="76" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="76" column="1" severity="error" message="Unexpected indentation (3) (should be 2)" source="standard:indent" />
+        <error line="85" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="85" column="1" severity="error" message="Unexpected indentation (3) (should be 1)" source="standard:indent" />
+        <error line="86" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="86" column="1" severity="error" message="Unexpected indentation (4) (should be 2)" source="standard:indent" />
+        <error line="87" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="87" column="1" severity="error" message="Unexpected indentation (4) (should be 2)" source="standard:indent" />
+        <error line="104" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="104" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="105" column="1" severity="error" message="Unexpected indentation (2) (should be 1)" source="standard:indent" />
+    </file>
+</checkstyle>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Tabs.kt">
+        <error line="14" column="1" severity="error" message="Unexpected indentation (1) (should be 2)" source="standard:indent" />
+        <error line="15" column="1" severity="error" message="Unexpected indentation (1) (should be 2)" source="standard:indent" />
+        <error line="36" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="36" column="1" severity="error" message="Unexpected indentation (2) (should be 1)" source="standard:indent" />
+        <error line="37" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="37" column="1" severity="error" message="Unexpected indentation (2) (should be 1)" source="standard:indent" />
+        <error line="38" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="38" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="39" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="39" column="1" severity="error" message="Unexpected indentation (5) (should be 1)" source="standard:indent" />
+        <error line="40" column="1" severity="error" message="Unexpected indentation (2) (should be 1)" source="standard:indent" />
+        <error line="43" column="1" severity="error" message="Unexpected indentation (2) (should be 2)" source="standard:indent" />
+        <error line="44" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="44" column="1" severity="error" message="Unexpected indentation (8) (should be 8)" source="standard:indent" />
+        <error line="48" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="48" column="1" severity="error" message="Unexpected indentation (30) (should be 33)" source="standard:indent" />
+        <error line="53" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="57" column="1" severity="error" message="Unexpected indentation (3) (should be 12)" source="standard:indent" />
+        <error line="65" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="68" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="71" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="75" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="75" column="1" severity="error" message="Unexpected indentation (3) (should be 2)" source="standard:indent" />
+        <error line="76" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="76" column="1" severity="error" message="Unexpected indentation (3) (should be 2)" source="standard:indent" />
+        <error line="85" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="85" column="1" severity="error" message="Unexpected indentation (3) (should be 1)" source="standard:indent" />
+        <error line="86" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="86" column="1" severity="error" message="Unexpected indentation (4) (should be 2)" source="standard:indent" />
+        <error line="87" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="87" column="1" severity="error" message="Unexpected indentation (4) (should be 2)" source="standard:indent" />
+        <error line="104" column="1" severity="error" message="Unexpected space character(s)" source="standard:indent" />
+        <error line="104" column="1" severity="error" message="Unexpected indentation (4) (should be 1)" source="standard:indent" />
+        <error line="105" column="1" severity="error" message="Unexpected indentation (2) (should be 1)" source="standard:indent" />
+    </file>
+</checkstyle>

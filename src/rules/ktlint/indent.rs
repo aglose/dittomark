@@ -27,7 +27,7 @@
 //! `.editorconfig`: `indent_size` (`unset` turns the rule off), `indent_style`,
 //! `ktlint_code_style` and `ij_kotlin_indent_before_arrow_on_new_line`.
 
-use super::psi_ast::{self, et, Ast, Et};
+use super::psi_ast::{self, et, Ast};
 use super::{CodeStyle, Suppressions};
 use crate::rules::prelude::*;
 
@@ -69,12 +69,13 @@ impl KtRule for Rule {
         };
         let at = buf.len() as u32;
         buf.extend_from_slice(b"      ");
-        let mut run = Run { f, a: &ast, out, official: style == CodeStyle::KtlintOfficial, android: style == CodeStyle::AndroidStudio, tab, arrow, unit, space: S(at, 1), six: S(at, 6), stack: Vec::with_capacity(64), buf };
+        let mut run = Run { f, a: &ast, found: Vec::new(), official: style == CodeStyle::KtlintOfficial, android: style == CodeStyle::AndroidStudio, tab, arrow, unit, space: S(at, 1), six: S(at, 6), stack: Vec::with_capacity(64), buf };
         let n = ast.len();
         for id in 0..n {
             let skip = |x: u32| sup.as_ref().is_some_and(|s| s.suppressed(ast.start[x as usize], ID));
             if !skip(id) && run.before(id).is_none() {
-                // ktlint's rule threw here: it reports nothing more for the file.
+                // ktlint's rule threw here (a `!!` or a `require`): the engine then reports an
+                // internal error for the file and none of the rule's findings.
                 return;
             }
             if ast.is_leaf(id) {
@@ -92,6 +93,9 @@ impl KtRule for Rule {
                     }
                 }
             }
+        }
+        for (off, msg) in run.found {
+            out.ktlint(off, msg);
         }
     }
 }
@@ -127,7 +131,8 @@ struct O {
 struct Run<'a, 'f> {
     f: &'a KtFile<'f>,
     a: &'a Ast,
-    out: &'a mut Sink,
+    /// What the rule emitted: reported when the walk ends without a failure.
+    found: Vec<(u32, String)>,
     official: bool,
     android: bool,
     tab: bool,
@@ -196,17 +201,12 @@ impl Run<'_, '_> {
     }
 
     #[inline]
-    fn ty(&self, n: u32) -> Et {
-        self.a.ty(n)
-    }
-
-    #[inline]
     fn text(&self, n: u32) -> &[u8] {
         &self.f.src[self.a.start[n as usize] as usize..self.a.end[n as usize] as usize]
     }
 
     fn emit(&mut self, off: u32, msg: impl Into<String>) {
-        self.out.ktlint(off, msg);
+        self.found.push((off, msg.into()));
     }
 
     /// `currentIndent()`: the indent of the context on top (`IndentContext.indent()`).
@@ -580,7 +580,17 @@ impl Run<'_, '_> {
     /// Where the line of `node` starts, as `ASTNode.column` counts it: after the last line break
     /// of the nearest white space before it that holds one.
     fn column_start(&self, node: u32) -> u32 {
-        self.line_start(node)
+        let a = self.a;
+        let mut l = a.prev_leaf(node);
+        while let Some(x) = l {
+            if a.is_white_space_with_newline(self.f, x) {
+                let t = self.text(x);
+                let nl = t.iter().rposition(|&b| b == b'\n').unwrap_or(0);
+                return a.start[x as usize] + nl as u32 + 1;
+            }
+            l = a.prev_leaf(x);
+        }
+        a.start[0]
     }
 
     /// `indentWithoutNewlinePrefix`: the indent of the nearest white space with a line break

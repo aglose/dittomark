@@ -1,0 +1,7 @@
+root = true
+
+[*.{kt,kts}]
+ktlint_standard = disabled
+ktlint_standard_indent = enabled
+indent_style = bogus
+ktlint_code_style = bogus

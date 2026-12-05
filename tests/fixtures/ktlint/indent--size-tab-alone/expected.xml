@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Basics.kt">
+        <error line="14" column="1" severity="error" message="Unexpected indentation (2) (should be 4)" source="standard:indent" />
+        <error line="15" column="1" severity="error" message="Unexpected indentation (6) (should be 4)" source="standard:indent" />
+        <error line="16" column="1" severity="error" message="Unexpected indentation (8) (should be 4)" source="standard:indent" />
+        <error line="18" column="1" severity="error" message="Unexpected indentation (12) (should be 8)" source="standard:indent" />
+        <error line="19" column="1" severity="error" message="Unexpected indentation (10) (should be 4)" source="standard:indent" />
+        <error line="21" column="1" severity="error" message="Unexpected indentation (4) (should be 8)" source="standard:indent" />
+        <error line="22" column="1" severity="error" message="Unexpected indentation (2) (should be 4)" source="standard:indent" />
+        <error line="23" column="1" severity="error" message="Unexpected indentation (1) (should be 0)" source="standard:indent" />
+        <error line="28" column="1" severity="error" message="Unexpected indentation (6) (should be 4)" source="standard:indent" />
+        <error line="29" column="1" severity="error" message="Unexpected indentation (10) (should be 8)" source="standard:indent" />
+        <error line="32" column="1" severity="error" message="Unexpected indentation (12) (should be 8)" source="standard:indent" />
+        <error line="36" column="1" severity="error" message="Unexpected indentation (3) (should be 0)" source="standard:indent" />
+        <error line="42" column="1" severity="error" message="Unexpected indentation (8) (should be 4)" source="standard:indent" />
+        <error line="45" column="1" severity="error" message="Unexpected indentation (0) (should be 4)" source="standard:indent" />
+        <error line="51" column="1" severity="error" message="Unexpected indentation (0) (should be 4)" source="standard:indent" />
+        <error line="54" column="1" severity="error" message="Unexpected indentation (8) (should be 4)" source="standard:indent" />
+        <error line="60" column="1" severity="error" message="Unexpected indentation (4) (should be 0)" source="standard:indent" />
+        <error line="63" column="1" severity="error" message="Unexpected indentation (0) (should be 4)" source="standard:indent" />
+        <error line="64" column="1" severity="error" message="Unexpected indentation (4) (should be 8)" source="standard:indent" />
+        <error line="65" column="1" severity="error" message="Unexpected indentation (0) (should be 4)" source="standard:indent" />
+        <error line="80" column="1" severity="error" message="Unexpected indentation (6) (should be 8)" source="standard:indent" />
+        <error line="89" column="1" severity="error" message="Unexpected indentation (2) (should be 4)" source="standard:indent" />
+        <error line="129" column="1" severity="error" message="Unexpected indentation (14) (should be 16)" source="standard:indent" />
+        <error line="136" column="1" severity="error" message="Unexpected indentation (2) (should be 4)" source="standard:indent" />
+        <error line="137" column="1" severity="error" message="Unexpected indentation (6) (should be 4)" source="standard:indent" />
+        <error line="142" column="1" severity="error" message="Unexpected indentation (2) (should be 4)" source="standard:indent" />
+        <error line="143" column="1" severity="error" message="Unexpected indentation (6) (should be 4)" source="standard:indent" />
+        <error line="155" column="1" severity="error" message="Unexpected indentation (6) (should be 8)" source="standard:indent" />
+        <error line="158" column="1" severity="error" message="Unexpected indentation (6) (should be 8)" source="standard:indent" />
+        <error line="159" column="1" severity="error" message="Unexpected indentation (8) (should be 4)" source="standard:indent" />
+        <error line="166" column="1" severity="error" message="Unexpected indentation (2) (should be 4)" source="standard:indent" />
+        <error line="172" column="1" severity="error" message="Unexpected indentation (10) (should be 8)" source="standard:indent" />
+        <error line="177" column="1" severity="error" message="Unexpected indentation (6) (should be 8)" source="standard:indent" />
+        <error line="188" column="1" severity="error" message="Unexpected indentation (4) (should be 8)" source="standard:indent" />
+        <error line="193" column="1" severity="error" message="Unexpected indentation (8) (should be 4)" source="standard:indent" />
+        <error line="198" column="1" severity="error" message="Unexpected indentation (8) (should be 4)" source="standard:indent" />
+    </file>
+</checkstyle>
