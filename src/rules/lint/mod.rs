@@ -225,6 +225,7 @@ checks! {
     required_feature,
     resource_cycle,
     resource_prefix,
+    resource_type,
     restrict_to,
     restrictions,
     rtl,
