@@ -304,7 +304,9 @@ fn members(f: &KtFile, container: u32, parent: u32, s: &mut FileStub) {
                 d.node = c;
                 d.fq = qualify(&name).into();
                 d.flags = modifiers(f, c);
-                if kind == DeclKind::Interface && f.own_token(c, T::Fun).is_some() {
+                // `fun interface`: the parser puts `fun` in the modifier list.
+                let fun_kw = f.own_token(c, T::Fun).or_else(|| f.tree.child(c, K::ModifierList).and_then(|m| f.own_token(m, T::Fun)));
+                if kind == DeclKind::Interface && fun_kw.is_some() {
                     d.flags |= flag::FUN_INTERFACE;
                 }
                 d.type_params = type_params(f, c);
