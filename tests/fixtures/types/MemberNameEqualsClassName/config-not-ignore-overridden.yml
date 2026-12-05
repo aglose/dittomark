@@ -1,0 +1,4 @@
+naming:
+  MemberNameEqualsClassName:
+    active: true
+    ignoreOverridden: false

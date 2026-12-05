@@ -154,6 +154,7 @@ rules! {
     matching_declaration_name,
     max_line_length,
     may_be_constant,
+    member_name_equals_class_name,
     method_overloading,
     missing_package_declaration,
     modifier_order,
