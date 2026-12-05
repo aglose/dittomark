@@ -134,6 +134,7 @@ rules! {
     global_coroutine_usage,
     implicit_default_locale,
     inject_dispatcher,
+    instance_of_check_for_exception,
     invalid_package_declaration,
     invalid_range,
     iterator_has_next_calls_next_method,
