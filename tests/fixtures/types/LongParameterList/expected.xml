@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Own01Functions.kt">
+	<error line="4" column="12" severity="error" message="The function six(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int) has too many parameters. The current maximum allowed parameters are 5." source="detekt.LongParameterList" />
+	<error line="11" column="14" severity="error" message="The function seven(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int) has too many parameters. The current maximum allowed parameters are 5." source="detekt.LongParameterList" />
+	<error line="12" column="17" severity="error" message="The function defaults(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int) has too many parameters. The current maximum allowed parameters are 5." source="detekt.LongParameterList" />
+	<error line="13" column="22" severity="error" message="The function mixed(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int) has too many parameters. The current maximum allowed parameters are 5." source="detekt.LongParameterList" />
+	<error line="16" column="8" severity="error" message="The function top(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int) has too many parameters. The current maximum allowed parameters are 5." source="detekt.LongParameterList" />
+	<error line="18" column="15" severity="error" message="The function ext(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int) has too many parameters. The current maximum allowed parameters are 5." source="detekt.LongParameterList" />
+	<error line="19" column="19" severity="error" message="The function generic(a: T, b: List&lt;T&gt;, c: Map&lt;T, R&gt;, d: (T) -&gt; R, e: T.() -&gt; Unit, f: suspend (T, R) -&gt; Unit) has too many parameters. The current maximum allowed parameters are 5." source="detekt.LongParameterList" />
+	<error line="20" column="13" severity="error" message="The function nullable(a: Int?, b: String?, c: List&lt;Int&gt;?, d: (() -&gt; Unit)?, e: Array&lt;out Any&gt;?, f: Pair&lt;Int, String&gt;?) has too many parameters. The current maximum allowed parameters are 5." source="detekt.LongParameterList" />
+	<error line="21" column="13" severity="error" message="The function vararged(a: Int, b: Int, c: Int, d: Int, e: Int, f: String) has too many parameters. The current maximum allowed parameters are 5." source="detekt.LongParameterList" />
+	<error line="22" column="17" severity="error" message="The function crossinlined(a: Int, b: Int, c: Int, d: Int, e: Int, f: () -&gt; Unit) has too many parameters. The current maximum allowed parameters are 5." source="detekt.LongParameterList" />
+	<error line="23" column="18" severity="error" message="The function back ticked(a b: Int, b: Int, c: Int, d: Int, e: Int, f: Int) has too many parameters. The current maximum allowed parameters are 5." source="detekt.LongParameterList" />
+	<error line="24" column="11" severity="error" message="The function spaced(a: Int, b: Int, c: Int, d: Int, e: Int, f: Map&lt; String ,   Int &gt;) has too many parameters. The current maximum allowed parameters are 5." source="detekt.LongParameterList" />
+	<error line="30" column="14" severity="error" message="The function commented(a: Int, b: Int, c: Int, d: Int, e: Int, f: @Suppress(&quot;x&quot;) Int) has too many parameters. The current maximum allowed parameters are 5." source="detekt.LongParameterList" />
+	<error line="32" column="19" severity="error" message="The function expressionBody(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int) has too many parameters. The current maximum allowed parameters are 5." source="detekt.LongParameterList" />
+	<error line="33" column="21" severity="error" message="The function withReceiverType(a: Int, b: Int, c: Int, d: Int, e: Int, f: java.util.Locale) has too many parameters. The current maximum allowed parameters are 5." source="detekt.LongParameterList" />
+	<error line="34" column="12" severity="error" message="The function useSite(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int) has too many parameters. The current maximum allowed parameters are 5." source="detekt.LongParameterList" />
+</file>
+<file name="Own02Ctors.kt">
+	<error line="4" column="12" severity="error" message="The constructor(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int) has too many parameters. The current maximum allowed parameters are 6." source="detekt.LongParameterList" />
+	<error line="5" column="12" severity="error" message="The constructor(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int) has too many parameters. The current maximum allowed parameters are 6." source="detekt.LongParameterList" />
+	<error line="7" column="35" severity="error" message="The constructor(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int) has too many parameters. The current maximum allowed parameters are 6." source="detekt.LongParameterList" />
+	<error line="8" column="43" severity="error" message="The constructor(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int) has too many parameters. The current maximum allowed parameters are 6." source="detekt.LongParameterList" />
+	<error line="9" column="15" severity="error" message="The constructor(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int) has too many parameters. The current maximum allowed parameters are 6." source="detekt.LongParameterList" />
+	<error line="12" column="16" severity="error" message="The constructor(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int) has too many parameters. The current maximum allowed parameters are 6." source="detekt.LongParameterList" />
+	<error line="13" column="24" severity="error" message="The constructor(a: String, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int) has too many parameters. The current maximum allowed parameters are 6." source="detekt.LongParameterList" />
+	<error line="18" column="13" severity="error" message="The constructor(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int) has too many parameters. The current maximum allowed parameters are 6." source="detekt.LongParameterList" />
+	<error line="21" column="15" severity="error" message="The constructor(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int) has too many parameters. The current maximum allowed parameters are 6." source="detekt.LongParameterList" />
+	<error line="22" column="17" severity="error" message="The constructor(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int) has too many parameters. The current maximum allowed parameters are 6." source="detekt.LongParameterList" />
+	<error line="23" column="16" severity="error" message="The constructor(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int) has too many parameters. The current maximum allowed parameters are 6." source="detekt.LongParameterList" />
+	<error line="26" column="17" severity="error" message="The constructor(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int) has too many parameters. The current maximum allowed parameters are 6." source="detekt.LongParameterList" />
+	<error line="27" column="22" severity="error" message="The constructor(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int) has too many parameters. The current maximum allowed parameters are 6." source="detekt.LongParameterList" />
+	<error line="29" column="17" severity="error" message="The function make(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int) has too many parameters. The current maximum allowed parameters are 5." source="detekt.LongParameterList" />
+	<error line="32" column="12" severity="error" message="The constructor(a: Int, b: Int, c: Int, d: Int, e: Int, f: List&lt;
+        Int
+    &gt;, g: (Int) -&gt; Unit) has too many parameters. The current maximum allowed parameters are 6." source="detekt.LongParameterList" />
+</file>
+<file name="Own03Nested.kt">
+	<error line="25" column="19" severity="error" message="The function inInit(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int) has too many parameters. The current maximum allowed parameters are 5." source="detekt.LongParameterList" />
+	<error line="28" column="19" severity="error" message="The function inProp(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int) has too many parameters. The current maximum allowed parameters are 5." source="detekt.LongParameterList" />
+	<error line="31" column="21" severity="error" message="The function inLambda(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int) has too many parameters. The current maximum allowed parameters are 5." source="detekt.LongParameterList" />
+	<error line="36" column="25" severity="error" message="The function inGetter(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int) has too many parameters. The current maximum allowed parameters are 5." source="detekt.LongParameterList" />
+	<error line="42" column="18" severity="error" message="The function inTopProp(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int) has too many parameters. The current maximum allowed parameters are 5." source="detekt.LongParameterList" />
+	<error line="45" column="20" severity="error" message="The function inTopLambda(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int) has too many parameters. The current maximum allowed parameters are 5." source="detekt.LongParameterList" />
+	<error line="47" column="18" severity="error" message="The function &lt;no name provided&gt;(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int) has too many parameters. The current maximum allowed parameters are 5." source="detekt.LongParameterList" />
+</file>
+</checkstyle>
