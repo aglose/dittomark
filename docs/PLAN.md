@@ -63,7 +63,9 @@ the order below.
    MissingPermission on `Typed` for calls of `@RequiresPermission` methods, exact in lint's
    command-line layout and silent on the manifest half in Gradle projects (library manifests can
    add permissions); then the model's library manifests, which turn that half on in Gradle
-   projects. **AppCompatCustomView (and `Model::depends_on` transitive dependency-graph lookup)
+   projects. **Step 1 is in #84**, matching every finding of lint 9.6 on its three fixtures; it
+   also gives `X::class` a type and resolves Java getters read as properties. Step 2 is next.
+   **AppCompatCustomView (and `Model::depends_on` transitive dependency-graph lookup)
    done in #82**; `#49` platform `Typed` batch (`GetContentDescriptionOverride`, `ShortAlarm`,
    `SetWorldReadable`, `SetWorldWritable`) **done in #81** (`AppBundleLocaleChanges` remains
    unclaimed for a project-wide check).
@@ -629,7 +631,8 @@ priority order #17 and #18 give:
 - After 4 and 5: the call and type rules of #17; of #18, SetTextI18n, CheckResult, the
   annotation-driven checks (ResourceType, Range, WrongConstant, RestrictedApi, VisibleForTests,
   WrongThread), NewApi and InlinedApi on the API database with the `VersionChecks` walk `api.rs`
-  already has, and MissingPermission once track M has the merged manifest.
+  already has, and MissingPermission's manifest half in Gradle projects once track M has the
+  library manifests (#84 has the rest).
 - Alongside: replace the undecided branches of the roughly 70 existing lint ports that have
   them with `Sem` queries. This is probably the cheapest recall gain in the whole plan.
 - After 6 and 7: the flow and diagnostic rules.
@@ -671,7 +674,8 @@ The questions asked in their triage, as this plan answers them now:
   and UnusedAttribute on it since #67.
 - **Java call sites (#45 to #50):** Java is out of scope (track J). Ports are Kotlin only and stay
   silent on Java; the misses go in `docs/KNOWN-GAPS.md`.
-- **MissingPermission (#45):** waits for the merged manifest (#16, track M).
+- **MissingPermission (#45):** ported in #84, exact in lint's command-line layout. In Gradle
+  projects the manifest half waits for the library manifests (#16, track M).
 - **The oracle's detekt version (#42):** type fixtures use alpha.7; the issues' counts came from
   alpha.5. Where a rule's behaviour differs between them, #33 decides.
 - **Still open:** whether the data lint ships (hidden-API lists, `DeprecatedSinceApi`'s and
