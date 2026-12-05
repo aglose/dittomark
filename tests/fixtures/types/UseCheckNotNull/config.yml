@@ -1,0 +1,3 @@
+standard-library:
+  UseCheckNotNull:
+    active: true

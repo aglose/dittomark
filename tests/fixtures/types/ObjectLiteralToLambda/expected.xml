@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="6" column="9" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+</file>
+<file name="Case02.kt">
+	<error line="7" column="5" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+</file>
+<file name="Case03.kt">
+	<error line="8" column="9" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+</file>
+<file name="Case04.kt">
+	<error line="6" column="9" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+</file>
+<file name="Case05.kt">
+	<error line="7" column="9" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+</file>
+<file name="Case06.kt">
+	<error line="9" column="5" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+</file>
+<file name="Case07.kt">
+	<error line="6" column="9" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+</file>
+<file name="Case19.kt">
+	<error line="3" column="9" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+</file>
+<file name="Case20.kt">
+	<error line="4" column="9" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+</file>
+<file name="Case26.kt">
+	<error line="8" column="5" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+</file>
+<file name="Case27.kt">
+	<error line="9" column="9" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+</file>
+<file name="Case29.kt">
+	<error line="7" column="19" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+</file>
+<file name="OwnBodies.kt">
+	<error line="33" column="9" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+	<error line="36" column="9" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+	<error line="41" column="9" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+	<error line="56" column="9" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+	<error line="61" column="9" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+	<error line="68" column="9" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+	<error line="83" column="9" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+	<error line="88" column="9" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+	<error line="91" column="9" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+	<error line="94" column="9" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+	<error line="100" column="9" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+	<error line="105" column="9" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+	<error line="111" column="9" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+	<error line="117" column="9" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+	<error line="123" column="9" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+	<error line="129" column="9" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+	<error line="132" column="9" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+	<error line="135" column="9" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+	<error line="138" column="9" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+	<error line="141" column="9" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+	<error line="144" column="9" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+	<error line="156" column="9" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+	<error line="171" column="13" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+	<error line="179" column="5" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+	<error line="184" column="5" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+	<error line="187" column="5" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+	<error line="190" column="5" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+	<error line="193" column="5" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+	<error line="196" column="5" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+	<error line="206" column="5" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+	<error line="218" column="5" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+	<error line="222" column="5" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+	<error line="225" column="5" severity="error" message="Report object literals that can be changed to lambdas." source="detekt.ObjectLiteralToLambda" />
+</file>
+</checkstyle>

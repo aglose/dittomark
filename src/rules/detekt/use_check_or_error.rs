@@ -74,7 +74,7 @@ fn may_be_captured(cx: &mut Sem, e: u32) -> bool {
 }
 
 /// Whether the argument expression is a string for detekt: yes, no, or unknown (`None`).
-fn is_string(cx: &mut Sem, e: u32) -> Option<bool> {
+pub(crate) fn is_string(cx: &mut Sem, e: u32) -> Option<bool> {
     if cx.f.tree.k(e) == K::StringTemplate {
         return Some(true);
     }

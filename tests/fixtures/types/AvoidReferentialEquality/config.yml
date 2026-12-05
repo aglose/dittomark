@@ -1,0 +1,5 @@
+potential-bugs:
+  AvoidReferentialEquality:
+    active: true
+    forbiddenTypePatterns:
+      - 'kotlin.String'
