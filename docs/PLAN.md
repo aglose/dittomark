@@ -339,9 +339,12 @@ The seven left to lint: four calls on a Java getter read as a property (`applica
 which the resolver does not resolve yet), a callable reference and a property read used as
 statements, and a lambda whose `Unit` result comes from the type expected of the call around
 it. In test sources the check is silent: lint's `expectsSideEffect` is not ported. With the
-check on by default a run costs 13 ms more on the larger project and 17 ms more on the
-smaller (best of 9 on a busy machine: 668 to 681 ms and 266 to 283 ms); the first run on a new classpath lists
-the annotated names, 1.5 s and 0.5 s. The library cache grows from 7.5 to 8.4 MB and from 2.9
+check on by default a run is slower: 13 ms on the larger project and 17 ms on the smaller in
+one measurement (best of 9: 668 to 681 ms and 266 to 283 ms), 56 ms and 32 ms in another
+under heavier load (best of 7: 750 to 806 ms and 278 to 310 ms); the machine was busy both
+times, so the figure wants measuring again on a quiet one. With the two issues turned off by
+a `lint.xml` the run costs what it did before (944 against 945 ms, 347 against 350 ms). The
+first run on a new classpath lists the annotated names, 1.5 s and 0.5 s. The library cache grows from 7.5 to 8.4 MB and from 2.9
 to 3.7 MB.
 
 Still to port from the first batch of #18: Range, WrongConstant, RestrictedApi and
