@@ -19,7 +19,7 @@ plan was written):
 
 - **ktlint**: nothing in check mode. All 101 standard rules are implemented; fix mode (#23) steps
   1–3 (37 standard fixers + `dittomark fix` CLI) are merged (#68, #71, #75), and step 4 (7 more,
-  44 total) is open in #77.
+  44 total) is merged too (#77).
 - **detekt**: 44 rules that need type resolution (one of them, UnsafeCast, on by default), and
   the 9 compose-rules placeholders, which detekt runs only in full analysis mode. 58 type rules
   are ported (counting the ten merged in #72).
@@ -27,7 +27,7 @@ plan was written):
   resolver exists since round 3, with CheckResult, UseCheckPermission, Range, WrongConstant,
   RestrictedApi, VisibleForTests, SetTextI18n, UnspecifiedRegisterReceiverFlag, UnusedAttribute,
   InlinedApi, NewApi, ResourceType, ResourceAsColor, WrongThread, OpenForTesting and ReturnThis
-  ported on it, `RequiresWindowSdk` + `SynchronizeOnValueBasedClass` open in #78, and
+  ported on it, `RequiresWindowSdk` + `SynchronizeOnValueBasedClass` merged in #78, and
   `tests/lint_types.rs` running in GitHub Actions CI since #74), about 10 need bytecode or other
   binary files (images and file headers are read since round 4), about 15 need data from outside the project (the Play SDK index, Maven), 14 need the
   merged manifest or variants, and 4 run only on Java sources.
@@ -118,11 +118,14 @@ the real tools before it is merged.
       WrongThread (#70); OpenForTesting and ReturnThis (#73);
     - lint API levels on `ApiDb`: UnusedAttribute, InlinedApi and NewApi (#67; `WrongSdkInt`
       waits on API 36's `android.jar`);
-    - ktlint fix mode, steps 1–3 (#68, #71, #75, #23): `dittomark fix` CLI + 37 standard autofixers;
+    - ktlint fix mode, steps 1–4 (#68, #71, #75, #77, #23): `dittomark fix` CLI + 44 standard
+      autofixers;
     - CI (#74): `tests/lint_types.rs` wired into GitHub Actions with cached SDK 35 + checksummed jars;
-  - open PRs (green in CI): ktlint fix mode step 4 (#77, 44 total), lint `RequiresWindowSdk` +
-    `SynchronizeOnValueBasedClass` (#78); open (CI running): `ConvertToWebp` (#79, Priority 1);
-  - next up: **Priorities 1–3 above** (`ConvertToWebp` tie-break, `IconMissingDensityFolder`/`VectorPath`/`TrustAllX509TrustManager`/`MissingTranslation`, and `UnclosedTrace`/`PictureInPictureIssue`/`AppBundleLocaleChanges`), then wave 2's speed work (shared call resolution, cheaper `UnusedImport`, keeping the first pass's syntax tree).
+    - lint `RequiresWindowSdk` + `SynchronizeOnValueBasedClass` on the bridge (#78);
+    - `ConvertToWebp` with Java's `HashMap<File, Long>` tie-break (#79, Priority 1);
+  - next up: **the priorities above** (2 and 7 need the large project; 3 is settled; 4 and 5 are
+    claimed), then wave 2's speed work (shared call resolution, cheaper `UnusedImport`, keeping
+    the first pass's syntax tree).
 - **Later:** the merged manifest and variants (#16), the rest of the lint type checks, a
   `Detector`-shaped API (#26), fix mode for detekt and lint. Not planned: Java sources (#15).
 
