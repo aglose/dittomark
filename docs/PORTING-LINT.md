@@ -26,7 +26,8 @@ checks of the second pass. So, per issue of the detector you are porting:
   Java sources) stays out of `ISSUES` and goes into `UNPORTED` with one line saying what it
   needs. A check that guesses is worse than one that is absent, because its findings fail
   builds.
-- **Class files, images' pixels, the network, the Play SDK index**: `UNPORTED`, with the reason.
+- **Images**: port it, reading them as below.
+- **Class files, the network, the Play SDK index**: `UNPORTED`, with the reason.
 - Java sources: dittomark does not parse Java. Port the check for Kotlin and say so in the notes.
 
 A detector often mixes these. Port the issues that can be ported and list the rest.
@@ -295,6 +296,27 @@ build type, then tests), and in a `res` directory the folders by name (`values` 
 would have seen" matters, read the facts with `p.own_lint_order(TAG)` / `p.core_lint_order(TAG)` or
 sort by `p.lint_rank(fact.file)`. Not modelled: which variant lint analyses (all source sets
 count) and resources from libraries (AARs).
+
+### Reading a file's bytes (images and other binary resources)
+
+`p.files` lists every file of a resource folder, binary ones included, but the engine does not
+read those. A project check reads them in `finish`:
+
+    p.read_files(&files, |file, bytes| …)   // f(file, Option<&[u8]>) on every core; results in order
+    p.file_len(file)                        // File.length(), without opening the file
+    out.ignored_at_file(&ISSUE, file)       // lint's configuration.isIgnored for a path (lint.xml)
+
+Each file is read at most once a run, whichever check asks (the bytes are kept for the rest of
+the run). Ask only for what an enabled issue needs: decide from names and `out.is_enabled` which
+files to read, then read them all in one call so they are read in parallel. A default run must
+not open a file no enabled check needs.
+
+`crate::image` says what Java's `ImageIO` would: `reader(bytes)` (the reader by content and its
+`name()`, as `getFormatName`), `reader_size` (`getWidth(0)`/`getHeight(0)`), `lint_size`
+(`IconDetector.getSize`), `webp_header` (lint's own), `read` (`ImageIO.read`: `getRGB` per pixel,
+or `Pixels::Opaque` for a JPEG), `Format::by_suffix` (`getImageReadersBySuffix`). Each answer is
+`Known::Is(…)` or `Known::Unknown` where dittomark does not follow what the JDK would do (damaged
+data, 16-bit grey, BMP, TIFF); report nothing that depends on an unknown.
 
 ## Checking a port against lint itself
 

@@ -1,4 +1,52 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
 
+    <issue
+        id="ConvertToWebp"
+        severity="Warning"
+        message="One or more images in this project can be converted to the WebP format which typically results in smaller file sizes, even for lossless conversion"
+        category="Usability:Icons"
+        priority="6"
+        summary="Convert to WebP"
+        explanation="The WebP format is typically more compact than PNG and JPEG. As of Android 4.2.1 it supports transparency and lossless conversion as well. Note that there is a quickfix in the IDE which lets you perform conversion.&#xA;&#xA;Previously, launcher icons were required to be in the PNG format but that restriction is no longer there, so lint now flags these.">
+        <location
+            file="res/drawable-hdpi/a.png"/>
+    </issue>
+
+    <issue
+        id="IconDipSize"
+        severity="Warning"
+        message="The image `a.png` varies significantly in its density-independent (dip) size across the various density versions: drawable-hdpi/a.png: 1x1 dp (1x1 px), drawable-mdpi/a.png: 1x1 dp (1x1 px), drawable-xhdpi/a.png: 1x1 dp (1x1 px), drawable-xxhdpi/a.png: 0x0 dp (1x1 px)"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon density-independent size validation"
+        explanation="Checks the all icons which are provided in multiple densities, all compute to roughly the same density-independent pixel (`dip`) size. This catches errors where images are either placed in the wrong folder, or icons are changed to new sizes but some folders are forgotten.">
+        <location
+            file="res/drawable-xxhdpi/a.png"/>
+        <location
+            file="res/drawable-xhdpi/a.png"/>
+        <location
+            file="res/drawable-mdpi/a.png"/>
+        <location
+            file="res/drawable-hdpi/a.png"/>
+    </issue>
+
+    <issue
+        id="IconDuplicatesConfig"
+        severity="Warning"
+        message="The `a.png` icon has identical contents in the following configuration folders: drawable-hdpi, drawable-mdpi, drawable-xhdpi, drawable-xxhdpi"
+        category="Usability:Icons"
+        priority="5"
+        summary="Identical bitmaps across various configurations"
+        explanation="If an icon is provided under different configuration parameters such as `drawable-hdpi` or `-v11`, they should typically be different. This detector catches cases where the same icon is provided in different configuration folder which is usually not intentional.">
+        <location
+            file="res/drawable-xxhdpi/a.png"/>
+        <location
+            file="res/drawable-xhdpi/a.png"/>
+        <location
+            file="res/drawable-mdpi/a.png"/>
+        <location
+            file="res/drawable-hdpi/a.png"/>
+    </issue>
+
 </issues>

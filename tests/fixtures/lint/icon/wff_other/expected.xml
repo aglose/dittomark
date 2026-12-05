@@ -2,6 +2,18 @@
 <issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
 
     <issue
+        id="ConvertToWebp"
+        severity="Warning"
+        message="One or more images in this project can be converted to the WebP format which typically results in smaller file sizes, even for lossless conversion"
+        category="Usability:Icons"
+        priority="6"
+        summary="Convert to WebP"
+        explanation="The WebP format is typically more compact than PNG and JPEG. As of Android 4.2.1 it supports transparency and lossless conversion as well. Note that there is a quickfix in the IDE which lets you perform conversion.&#xA;&#xA;Previously, launcher icons were required to be in the PNG format but that restriction is no longer there, so lint now flags these.">
+        <location
+            file="res/drawable/a.png"/>
+    </issue>
+
+    <issue
         id="IconLocation"
         severity="Warning"
         message="Found bitmap drawable `res/drawable/a.png` in densityless folder"

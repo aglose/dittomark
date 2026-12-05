@@ -29,7 +29,7 @@ mod annotations;
 mod apidb;
 mod classfile;
 mod display;
-mod inflate;
+pub(crate) mod inflate;
 mod java_sig;
 mod kotlin_jvm;
 mod kotlin_metadata;

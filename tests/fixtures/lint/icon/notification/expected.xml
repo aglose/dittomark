@@ -52,6 +52,44 @@
     </issue>
 
     <issue
+        id="ConvertToWebp"
+        severity="Warning"
+        message="One or more images in this project can be converted to the WebP format which typically results in smaller file sizes, even for lossless conversion"
+        category="Usability:Icons"
+        priority="6"
+        summary="Convert to WebP"
+        explanation="The WebP format is typically more compact than PNG and JPEG. As of Android 4.2.1 it supports transparency and lossless conversion as well. Note that there is a quickfix in the IDE which lets you perform conversion.&#xA;&#xA;Previously, launcher icons were required to be in the PNG format but that restriction is no longer there, so lint now flags these.">
+        <location
+            file="res/drawable-nodpi/ic_stat_b.png"/>
+    </issue>
+
+    <issue
+        id="IconColors"
+        severity="Warning"
+        message="Notification icons must be entirely white"
+        category="Usability:Icons"
+        priority="6"
+        summary="Icon colors do not follow the recommended visual style"
+        explanation="Notification icons and Action Bar icons should only white and shades of gray. See the Android Design Guide for more details. Note that the way Lint decides whether an icon is an action bar icon or a notification icon is based on the filename prefix: `ic_menu_` for action bar icons, `ic_stat_` for notification icons etc. These correspond to the naming conventions documented in https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-nodpi/ic_stat_b.png"/>
+    </issue>
+
+    <issue
+        id="IconExpectedSize"
+        severity="Warning"
+        message="Incorrect icon size for `drawable-nodpi/ic_stat_b.png`: expected 9830x9830, but was 1x1"
+        category="Usability:Icons"
+        priority="5"
+        summary="Icon has incorrect size"
+        explanation="There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform."
+        url="https://d.android.com/r/studio-ui/designer/material/iconography"
+        urls="https://d.android.com/r/studio-ui/designer/material/iconography">
+        <location
+            file="res/drawable-nodpi/ic_stat_b.png"/>
+    </issue>
+
+    <issue
         id="IconLocation"
         severity="Warning"
         message="Found bitmap drawable `res/drawable/ic_stat_f.9.png` in densityless folder"
@@ -63,6 +101,20 @@
         urls="https://developer.android.com/guide/practices/screens_support.html">
         <location
             file="res/drawable/ic_stat_f.9.png"/>
+    </issue>
+
+    <issue
+        id="IconDuplicates"
+        severity="Warning"
+        message="The following unrelated icon files have identical contents: ic_stat_b.png, ic_stat_f.9.png"
+        category="Usability:Icons"
+        priority="3"
+        summary="Duplicated icons under different names"
+        explanation="If an icon is repeated under different names, you can consolidate and just use one of the icons and delete the others to make your application smaller. However, duplicated icons usually are not intentional and can sometimes point to icons that were accidentally overwritten or accidentally not updated.">
+        <location
+            file="res/drawable/ic_stat_f.9.png"/>
+        <location
+            file="res/drawable-nodpi/ic_stat_b.png"/>
     </issue>
 
 </issues>

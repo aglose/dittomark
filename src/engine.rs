@@ -1011,12 +1011,15 @@ impl Engine {
         for &ci in &self.project_checks {
             let check = &self.registry.checks[ci as usize];
             project.owner = ci;
+            let files = project.files;
+            let excluded = |rule: u16, file: u32| !file_on(&self.states[rule as usize], files[file as usize].rel.as_bytes());
             let mut sink = ProjectSink {
                 issues: check.issues(),
                 base: self.issue_base[ci as usize],
                 bytes: project.bytes(),
                 findings: Vec::new(),
                 enabled: &self.enabled,
+                excluded: &excluded,
             };
             check.finish(&project, &mut sink);
             for f in sink.findings {

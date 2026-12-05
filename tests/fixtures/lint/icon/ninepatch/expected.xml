@@ -2,6 +2,18 @@
 <issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
 
     <issue
+        id="ConvertToWebp"
+        severity="Warning"
+        message="One or more images in this project can be converted to the WebP format which typically results in smaller file sizes, even for lossless conversion"
+        category="Usability:Icons"
+        priority="6"
+        summary="Convert to WebP"
+        explanation="The WebP format is typically more compact than PNG and JPEG. As of Android 4.2.1 it supports transparency and lossless conversion as well. Note that there is a quickfix in the IDE which lets you perform conversion.&#xA;&#xA;Previously, launcher icons were required to be in the PNG format but that restriction is no longer there, so lint now flags these.">
+        <location
+            file="res/drawable/d.png"/>
+    </issue>
+
+    <issue
         id="IconLocation"
         severity="Warning"
         message="Found bitmap drawable `res/drawable/d.9.png` in densityless folder"
@@ -99,6 +111,34 @@
         urls="https://developer.android.com/guide/practices/screens_support.html">
         <location
             file="res/drawable-xxhdpi"/>
+    </issue>
+
+    <issue
+        id="IconDuplicates"
+        severity="Warning"
+        message="The following unrelated icon files have identical contents: a.9.png, a.png, b.9.png, a.png, b.png, c.9.PNG, c.png, d.9.png, d.png"
+        category="Usability:Icons"
+        priority="3"
+        summary="Duplicated icons under different names"
+        explanation="If an icon is repeated under different names, you can consolidate and just use one of the icons and delete the others to make your application smaller. However, duplicated icons usually are not intentional and can sometimes point to icons that were accidentally overwritten or accidentally not updated.">
+        <location
+            file="res/drawable/d.png"/>
+        <location
+            file="res/drawable/d.9.png"/>
+        <location
+            file="res/drawable-xhdpi/c.png"/>
+        <location
+            file="res/drawable-xhdpi/c.9.PNG"/>
+        <location
+            file="res/drawable-mdpi/b.png"/>
+        <location
+            file="res/drawable-mdpi/a.png"/>
+        <location
+            file="res/drawable-hdpi/b.9.png"/>
+        <location
+            file="res/drawable-hdpi/a.png"/>
+        <location
+            file="res/drawable-hdpi/a.9.png"/>
     </issue>
 
 </issues>

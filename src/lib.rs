@@ -15,6 +15,7 @@ pub mod custom;
 pub mod editorconfig;
 pub mod engine;
 pub mod glob;
+pub mod image;
 pub mod import;
 pub mod java;
 pub mod kotlin;

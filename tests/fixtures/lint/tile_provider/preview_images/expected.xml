@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="TilePreviewImageFormat"
+        severity="Error"
+        message="Tile previews should be at least 384px by 384px"
+        category="Usability:Icons"
+        priority="6"
+        summary="Tile preview is not compliant with standards"
+        explanation="Tile projects should specify preview resources with aspect ratio 1:1 and at least 384px by 384px in size."
+        url="https://developer.android.com/design/ui/wear/guides/surfaces/tiles#tile-previews"
+        urls="https://developer.android.com/design/ui/wear/guides/surfaces/tiles#tile-previews"
+        errorLine1="            &lt;meta-data android:name=&quot;androidx.wear.tiles.PREVIEW&quot; android:resource=&quot;@drawable/small&quot; />"
+        errorLine2="                                                                                    ~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="11"
+            column="85"/>
+    </issue>
+
+    <issue
+        id="TilePreviewImageFormat"
+        severity="Error"
+        message="Tile previews should have 1:1 aspect ratio"
+        category="Usability:Icons"
+        priority="6"
+        summary="Tile preview is not compliant with standards"
+        explanation="Tile projects should specify preview resources with aspect ratio 1:1 and at least 384px by 384px in size."
+        url="https://developer.android.com/design/ui/wear/guides/surfaces/tiles#tile-previews"
+        urls="https://developer.android.com/design/ui/wear/guides/surfaces/tiles#tile-previews"
+        errorLine1="            &lt;meta-data android:name=&quot;androidx.wear.tiles.PREVIEW&quot; android:resource=&quot;@drawable/wide&quot; />"
+        errorLine2="                                                                                    ~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="12"
+            column="85"/>
+    </issue>
+
+    <issue
+        id="TilePreviewImageFormat"
+        severity="Error"
+        message="Tile previews should be at least 384px by 384px"
+        category="Usability:Icons"
+        priority="6"
+        summary="Tile preview is not compliant with standards"
+        explanation="Tile projects should specify preview resources with aspect ratio 1:1 and at least 384px by 384px in size."
+        url="https://developer.android.com/design/ui/wear/guides/surfaces/tiles#tile-previews"
+        urls="https://developer.android.com/design/ui/wear/guides/surfaces/tiles#tile-previews"
+        errorLine1="            &lt;meta-data android:name=&quot;androidx.wear.tiles.PREVIEW&quot; android:resource=&quot;@drawable/webp&quot; />"
+        errorLine2="                                                                                    ~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="13"
+            column="85"/>
+    </issue>
+
+    <issue
+        id="TilePreviewImageFormat"
+        severity="Error"
+        message="Tile previews should be at least 384px by 384px"
+        category="Usability:Icons"
+        priority="6"
+        summary="Tile preview is not compliant with standards"
+        explanation="Tile projects should specify preview resources with aspect ratio 1:1 and at least 384px by 384px in size."
+        url="https://developer.android.com/design/ui/wear/guides/surfaces/tiles#tile-previews"
+        urls="https://developer.android.com/design/ui/wear/guides/surfaces/tiles#tile-previews"
+        errorLine1="            &lt;meta-data android:name=&quot;androidx.wear.tiles.PREVIEW&quot; android:resource=&quot;@drawable/jpg_png&quot; />"
+        errorLine2="                                                                                    ~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="14"
+            column="85"/>
+    </issue>
+
+    <issue
+        id="TilePreviewImageFormat"
+        severity="Error"
+        message="Tile previews should have 1:1 aspect ratio"
+        category="Usability:Icons"
+        priority="6"
+        summary="Tile preview is not compliant with standards"
+        explanation="Tile projects should specify preview resources with aspect ratio 1:1 and at least 384px by 384px in size."
+        url="https://developer.android.com/design/ui/wear/guides/surfaces/tiles#tile-previews"
+        urls="https://developer.android.com/design/ui/wear/guides/surfaces/tiles#tile-previews"
+        errorLine1="            &lt;meta-data android:name=&quot;androidx.wear.tiles.PREVIEW&quot; android:resource=&quot;@drawable/two&quot; />"
+        errorLine2="                                                                                    ~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="15"
+            column="85"/>
+    </issue>
+
+</issues>

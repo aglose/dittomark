@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="test.pkg">
+    <uses-sdk android:minSdkVersion="30" />
+    <uses-feature android:name="android.hardware.type.watch" />
+    <application>
+        <service android:name=".A" android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter><action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" /></intent-filter>
+            <meta-data android:name="androidx.wear.tiles.PREVIEW" android:resource="@drawable/ok" />
+            <meta-data android:name="androidx.wear.tiles.PREVIEW" android:resource="@drawable/small" />
+            <meta-data android:name="androidx.wear.tiles.PREVIEW" android:resource="@drawable/wide" />
+            <meta-data android:name="androidx.wear.tiles.PREVIEW" android:resource="@drawable/webp" />
+            <meta-data android:name="androidx.wear.tiles.PREVIEW" android:resource="@drawable/jpg_png" />
+            <meta-data android:name="androidx.wear.tiles.PREVIEW" android:resource="@drawable/two" />
+            <meta-data android:name="androidx.wear.tiles.PREVIEW" android:resource="@drawable/missing" />
+            <meta-data android:name="androidx.wear.tiles.PREVIEW" android:resource="@mipmap/mip" />
+            <meta-data android:name="androidx.wear.tiles.PREVIEW" android:resource="@drawable/ignored" tools:ignore="TilePreviewImageFormat" />
+        </service>
+    </application>
+</manifest>
