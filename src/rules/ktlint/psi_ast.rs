@@ -19,8 +19,15 @@
 //!   use-site target, a secondary constructor's (possibly empty) delegation call and its
 //!   reference, an enum entry's initializer list, the reference inside `this` and `super`, a
 //!   label's `LABEL`, and a context receiver;
-//! - an element without tokens sits right after the code before it, before any white space, as
-//!   the parser binds an empty element to the left.
+//! - an element without tokens (the `THEN` of `if (a) else b`, a missing body) sits at the next
+//!   token, after the white space and comments before it; only a secondary constructor's empty
+//!   delegation call and its reference sit right after the code before them. The empty package
+//!   directive and import list sit at the start of the file (after a shebang line and the white
+//!   space that follows it), or right after the file annotations or the package;
+//! - a script's `SCRIPT` and its `BLOCK` run from the end of the import list to the end of the
+//!   file, white space and comments included;
+//! - a doc comment's white space is that of the lexer of the compiler ktlint embeds (2.2.21): a
+//!   run of blanks holding a line break is one white space, trailing blanks included.
 //!
 //! Nodes are numbered in document order (pre-order), so the leaf after a node is the next
 //! childless node and the leaf before it the previous one. `dittomark dump --psi` prints the tree
@@ -155,107 +162,113 @@ pub mod et {
 
 pub const NONE: u32 = u32::MAX;
 
-/// The tree: parallel arrays over node ids, which are in document order.
+/// One element: its type, its place in the tree ([`NONE`] where there is no such node) and the
+/// byte offsets of its text.
+#[derive(Clone, Copy)]
+pub struct Node {
+    pub parent: u32,
+    pub first: u32,
+    pub last: u32,
+    pub next: u32,
+    pub prev: u32,
+    pub start: u32,
+    pub end: u32,
+    pub ty: Et,
+}
+
+/// The tree: its nodes by id, in document order.
 #[derive(Default)]
 pub struct Ast {
-    pub ty: Vec<Et>,
-    pub parent: Vec<u32>,
-    pub first: Vec<u32>,
-    pub last: Vec<u32>,
-    pub next: Vec<u32>,
-    pub prev: Vec<u32>,
-    /// Byte offsets of the element's text.
-    pub start: Vec<u32>,
-    pub end: Vec<u32>,
+    pub n: Vec<Node>,
 }
 
 impl Ast {
     #[inline]
     pub fn len(&self) -> u32 {
-        self.ty.len() as u32
+        self.n.len() as u32
     }
 
     #[inline]
     pub fn ty(&self, n: u32) -> Et {
-        self.ty[n as usize]
+        self.n[n as usize].ty
     }
 
     /// The element type of a node that may be absent (`node?.elementType`).
     #[inline]
     pub fn ty_of(&self, n: Option<u32>) -> Option<Et> {
-        n.map(|n| self.ty[n as usize])
+        n.map(|n| self.n[n as usize].ty)
     }
 
     #[inline]
     pub fn parent(&self, n: u32) -> Option<u32> {
-        opt(self.parent[n as usize])
+        opt(self.n[n as usize].parent)
     }
 
     #[inline]
     pub fn first_child(&self, n: u32) -> Option<u32> {
-        opt(self.first[n as usize])
+        opt(self.n[n as usize].first)
     }
 
     #[inline]
     pub fn last_child(&self, n: u32) -> Option<u32> {
-        opt(self.last[n as usize])
+        opt(self.n[n as usize].last)
     }
 
     #[inline]
     pub fn next(&self, n: u32) -> Option<u32> {
-        opt(self.next[n as usize])
+        opt(self.n[n as usize].next)
     }
 
     #[inline]
     pub fn prev(&self, n: u32) -> Option<u32> {
-        opt(self.prev[n as usize])
+        opt(self.n[n as usize].prev)
     }
 
     #[inline]
     pub fn is_leaf(&self, n: u32) -> bool {
-        self.first[n as usize] == NONE
+        self.n[n as usize].first == NONE
     }
 
     #[inline]
     pub fn text_len(&self, n: u32) -> u32 {
-        self.end[n as usize] - self.start[n as usize]
+        self.n[n as usize].end - self.n[n as usize].start
     }
 
     #[inline]
     pub fn text<'a>(&self, f: &KtFile<'a>, n: u32) -> &'a [u8] {
-        &f.src[self.start[n as usize] as usize..self.end[n as usize] as usize]
+        &f.src[self.n[n as usize].start as usize..self.n[n as usize].end as usize]
     }
 
     /// The children of a node, in order.
     pub fn children(&self, n: u32) -> impl Iterator<Item = u32> + '_ {
-        let mut c = self.first[n as usize];
+        let mut c = self.n[n as usize].first;
         std::iter::from_fn(move || {
             if c == NONE {
                 return None;
             }
             let r = c;
-            c = self.next[c as usize];
+            c = self.n[c as usize].next;
             Some(r)
         })
     }
 
     /// `findChildByType`: the first direct child of a type.
     pub fn child(&self, n: u32, ty: Et) -> Option<u32> {
-        self.children(n).find(|&c| self.ty[c as usize] == ty)
+        self.children(n).find(|&c| self.n[c as usize].ty == ty)
     }
 
     /// `firstChildLeafOrSelf`.
     pub fn first_leaf(&self, mut n: u32) -> u32 {
-        while self.first[n as usize] != NONE {
-            n = self.first[n as usize];
+        while self.n[n as usize].first != NONE {
+            n = self.n[n as usize].first;
         }
         n
     }
 
     /// `lastChildLeafOrSelf`.
     pub fn last_leaf(&self, mut n: u32) -> u32 {
-        while self.last[n as usize] != NONE {
-            n = self.last[n as usize];
+        while self.n[n as usize].last != NONE {
+            n = self.n[n as usize].last;
         }
         n
     }
@@ -265,7 +278,7 @@ impl Ast {
     pub fn next_leaf(&self, n: u32) -> Option<u32> {
         let mut i = n + 1;
         while i < self.len() {
-            if self.first[i as usize] == NONE && self.end[i as usize] > self.start[i as usize] {
+            if self.n[i as usize].first == NONE && self.n[i as usize].end > self.n[i as usize].start {
                 return Some(i);
             }
             i += 1;
@@ -278,7 +291,7 @@ impl Ast {
         let mut i = n;
         while i > 0 {
             i -= 1;
-            if self.first[i as usize] == NONE && self.end[i as usize] > self.start[i as usize] {
+            if self.n[i as usize].first == NONE && self.n[i as usize].end > self.n[i as usize].start {
                 return Some(i);
             }
         }
@@ -290,7 +303,7 @@ impl Ast {
         let mut i = n;
         while i > 0 {
             i -= 1;
-            if self.first[i as usize] == NONE {
+            if self.n[i as usize].first == NONE {
                 return Some(i);
             }
         }
@@ -299,20 +312,20 @@ impl Ast {
 
     #[inline]
     pub fn is_white_space(&self, n: u32) -> bool {
-        self.ty[n as usize] == et::WHITE_SPACE
+        self.n[n as usize].ty == et::WHITE_SPACE
     }
 
     pub fn is_white_space_with_newline(&self, f: &KtFile, n: u32) -> bool {
-        self.ty[n as usize] == et::WHITE_SPACE && self.text(f, n).contains(&b'\n')
+        self.n[n as usize].ty == et::WHITE_SPACE && self.text(f, n).contains(&b'\n')
     }
 
     /// `isPartOfComment`: a comment, or anything inside a doc comment.
     pub fn is_part_of_comment(&self, n: u32) -> bool {
-        match self.ty[n as usize] {
+        match self.n[n as usize].ty {
             et::EOL_COMMENT | et::BLOCK_COMMENT | et::SHEBANG_COMMENT | et::KDOC => true,
             _ => {
-                let p = self.parent[n as usize];
-                p != NONE && self.ty[p as usize] == et::KDOC
+                let p = self.n[n as usize].parent;
+                p != NONE && self.n[p as usize].ty == et::KDOC
             }
         }
     }
@@ -375,7 +388,7 @@ impl Ast {
     pub fn find_parent(&self, n: u32, ty: Et) -> Option<u32> {
         let mut p = self.parent(n);
         while let Some(x) = p {
-            if self.ty[x as usize] == ty {
+            if self.n[x as usize].ty == ty {
                 return Some(x);
             }
             p = self.parent(x);
@@ -412,15 +425,7 @@ fn opt(n: u32) -> Option<u32> {
 /// Build the compiler's tree of a file.
 pub fn build(f: &KtFile) -> Ast {
     let cap = f.lexed.toks.len() * 2 + f.tree.len() as usize + f.lexed.comments.len() * 2 + 16;
-    let mut a = Ast::default();
-    a.ty.reserve(cap);
-    a.parent.reserve(cap);
-    a.first.reserve(cap);
-    a.last.reserve(cap);
-    a.next.reserve(cap);
-    a.prev.reserve(cap);
-    a.start.reserve(cap);
-    a.end.reserve(cap);
+    let a = Ast { n: Vec::with_capacity(cap) };
     let bom = if f.src.starts_with(&[0xEF, 0xBB, 0xBF]) { 3 } else { 0 };
     let mut b = Builder { f, a, pos: bom, ci: 0 };
     b.file();
@@ -439,23 +444,16 @@ struct Builder<'a, 'f> {
 impl Builder<'_, '_> {
     /// Start an element at the current offset, as the last child of `parent`.
     fn open(&mut self, ty: Et, parent: u32) -> u32 {
-        let id = self.a.ty.len() as u32;
-        let prev = if parent == NONE { NONE } else { self.a.last[parent as usize] };
-        self.a.ty.push(ty);
-        self.a.parent.push(parent);
-        self.a.first.push(NONE);
-        self.a.last.push(NONE);
-        self.a.next.push(NONE);
-        self.a.prev.push(prev);
-        self.a.start.push(self.pos);
-        self.a.end.push(self.pos);
+        let id = self.a.n.len() as u32;
+        let prev = if parent == NONE { NONE } else { self.a.n[parent as usize].last };
+        self.a.n.push(Node { parent, first: NONE, last: NONE, next: NONE, prev, start: self.pos, end: self.pos, ty });
         if parent != NONE {
             if prev == NONE {
-                self.a.first[parent as usize] = id;
+                self.a.n[parent as usize].first = id;
             } else {
-                self.a.next[prev as usize] = id;
+                self.a.n[prev as usize].next = id;
             }
-            self.a.last[parent as usize] = id;
+            self.a.n[parent as usize].last = id;
         }
         id
     }
@@ -463,14 +461,14 @@ impl Builder<'_, '_> {
     /// End an element at the current offset.
     #[inline]
     fn close(&mut self, id: u32) {
-        self.a.end[id as usize] = self.pos;
+        self.a.n[id as usize].end = self.pos;
     }
 
     /// A leaf from the current offset to `end`.
     fn leaf(&mut self, ty: Et, parent: u32, end: u32) -> u32 {
         let id = self.open(ty, parent);
         self.pos = end;
-        self.a.end[id as usize] = end;
+        self.a.n[id as usize].end = end;
         id
     }
 
@@ -666,7 +664,7 @@ impl Builder<'_, '_> {
         let root = self.open(et::FILE, NONE);
         let bom = if f.src.starts_with(&[0xEF, 0xBB, 0xBF]) { 3 } else { 0 };
         self.pos = bom;
-        self.a.start[root as usize] = bom;
+        self.a.n[root as usize].start = bom;
         if tree.len() == 0 {
             self.empty(et::PACKAGE_DIRECTIVE, root);
             self.empty(et::IMPORT_LIST, root);
@@ -867,7 +865,7 @@ impl Builder<'_, '_> {
         }
         // A lambda's body takes every comment before its first statement and after its last one;
         // an empty one without comments sits right before the closing brace.
-        let lambda_body = k == K::Block && parent != NONE && self.a.ty[parent as usize] == et::FUNCTION_LITERAL;
+        let lambda_body = k == K::Block && parent != NONE && self.a.n[parent as usize].ty == et::FUNCTION_LITERAL;
         let mut hi_body = 0;
         let lo = if lambda_body {
             let fl = tree.parent_of(n).unwrap_or(0);
@@ -1188,7 +1186,7 @@ pub fn dump(f: &KtFile) -> String {
             out.push_str("  ");
         }
         let nl = if a.is_white_space_with_newline(f, n) { "_NL" } else { "" };
-        let _ = writeln!(out, "{}{} {} {}", name(a.ty(n)), nl, units[a.start[n as usize] as usize], units[a.end[n as usize] as usize]);
+        let _ = writeln!(out, "{}{} {} {}", name(a.ty(n)), nl, units[a.n[n as usize].start as usize], units[a.n[n as usize].end as usize]);
     }
     out
 }
