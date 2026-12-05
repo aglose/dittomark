@@ -183,6 +183,7 @@ rules! {
     return_from_finally,
     safe_cast,
     serial_version_u_i_d_in_serializable_class,
+    sleep_instead_of_delay,
     spacing_after_package_and_imports,
     spread_operator,
     string_literal_duplication,

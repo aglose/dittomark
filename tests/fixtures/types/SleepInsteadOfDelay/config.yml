@@ -1,0 +1,3 @@
+coroutines:
+  SleepInsteadOfDelay:
+    active: true
