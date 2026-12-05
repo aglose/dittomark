@@ -31,6 +31,9 @@ pub mod flag {
     pub const STATIC: u32 = 1 << 15;
     /// A primary constructor's `val`/`var` parameter, as a property.
     pub const CTOR_PROP: u32 = 1 << 16;
+    /// The `invoke` of a function type, called on a value (`block(…)`): its parameters have no
+    /// names a call can use.
+    pub const FN_INVOKE: u32 = 1 << 17;
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

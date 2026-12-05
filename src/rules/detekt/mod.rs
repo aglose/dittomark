@@ -6,6 +6,7 @@
 
 use crate::rules::{KtRule, Registry, RuleMeta};
 
+pub mod call_args;
 pub mod compose_common;
 
 macro_rules! rules {
@@ -138,6 +139,7 @@ rules! {
     function_parameter_naming,
     global_coroutine_usage,
     implicit_default_locale,
+    implicit_unit_return_type,
     inject_dispatcher,
     instance_of_check_for_exception,
     invalid_package_declaration,
@@ -161,8 +163,11 @@ rules! {
     method_overloading,
     missing_package_declaration,
     missing_super_call,
+    missing_use_call,
     modifier_order,
+    multiline_lambda_it_parameter,
     multiline_raw_string_indentation,
+    named_arguments,
     nested_block_depth,
     nested_classes_visibility,
     new_line_at_end_of_file,
@@ -218,6 +223,7 @@ rules! {
     undocumented_public_class,
     undocumented_public_function,
     undocumented_public_property,
+    unnamed_parameter_use,
     unnecessary_apply,
     unnecessary_backticks,
     unnecessary_braces_around_trailing_lambda,

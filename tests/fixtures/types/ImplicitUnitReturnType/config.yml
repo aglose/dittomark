@@ -1,0 +1,5 @@
+potential-bugs:
+  ImplicitUnitReturnType:
+    active: true
+    ignoreAnnotated: ['Test']
+    allowExplicitReturnType: true

@@ -6,7 +6,6 @@ use crate::rules::Origin;
 
 /// (origin, rule set or category, id, on by default, why dittomark does not run it).
 pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
-    (Origin::Detekt, "complexity", "NamedArguments", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "coroutines", "CoroutineLaunchedInTestWithoutRunTest", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "coroutines", "MissingStackTraceRecoverable", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "coroutines", "SuspendFunInFinallySection", false, "needs type resolution (detekt runs it only with a classpath)"),
@@ -21,11 +20,9 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Detekt, "potential-bugs", "HasPlatformType", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "potential-bugs", "IgnoredJavaDefaultMethod", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "potential-bugs", "IgnoredReturnValue", true, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "potential-bugs", "ImplicitUnitReturnType", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "potential-bugs", "NullCheckOnMutableProperty", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "potential-bugs", "NullableToStringCall", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "potential-bugs", "PropertyUsedBeforeDeclaration", false, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "potential-bugs", "UnnamedParameterUse", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "potential-bugs", "UnnecessaryNotNullCheck", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "potential-bugs", "UnnecessaryNotNullOperator", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "potential-bugs", "UnnecessarySafeCall", true, "needs type resolution (detekt runs it only with a classpath)"),
@@ -37,7 +34,6 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Detekt, "standard-library", "CouldBeSequence", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "standard-library", "DontDowncastCollectionTypes", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "standard-library", "MapGetWithNotNullAssertionOperator", true, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "standard-library", "MissingUseCall", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "standard-library", "NestedScopeFunctions", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "standard-library", "ReplaceSafeCallChainWithRun", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "standard-library", "UnnecessaryAny", false, "needs type resolution (detekt runs it only with a classpath)"),
@@ -56,7 +52,6 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Detekt, "style", "ForbiddenOptIn", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "style", "ForbiddenSuperclass", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "style", "MaxChainedCallsOnSameLine", false, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "style", "MultilineLambdaItParameter", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "style", "NullableBooleanCheck", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "style", "OptionalUnit", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "style", "RedundantExplicitType", false, "needs type resolution (detekt runs it only with a classpath)"),

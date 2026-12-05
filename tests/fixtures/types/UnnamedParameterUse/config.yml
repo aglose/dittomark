@@ -1,0 +1,7 @@
+potential-bugs:
+  UnnamedParameterUse:
+    active: true
+    allowAdjacentDifferentTypeParams: true
+    allowSingleParamUse: true
+    ignoreArgumentsMatchingNames: true
+    ignoreFunctionCall: []

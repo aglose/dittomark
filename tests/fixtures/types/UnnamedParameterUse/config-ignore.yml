@@ -1,0 +1,9 @@
+potential-bugs:
+  UnnamedParameterUse:
+    active: true
+    allowAdjacentDifferentTypeParams: false
+    allowSingleParamUse: false
+    ignoreArgumentsMatchingNames: true
+    ignoreFunctionCall:
+      - 'foo.listOfChecked'
+      - 'kotlin.comparisons.maxOf(kotlin.Int, kotlin.Int, kotlin.Int)'

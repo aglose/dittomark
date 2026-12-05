@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="7" column="5" severity="error" message="This function call has 3 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+</file>
+<file name="Case03.kt">
+	<error line="7" column="5" severity="error" message="This function call has 3 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+</file>
+<file name="Case06.kt">
+	<error line="5" column="11" severity="error" message="This function call has 3 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+</file>
+<file name="Case12.kt">
+	<error line="5" column="5" severity="error" message="This function call has 4 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+</file>
+<file name="Case13.kt">
+	<error line="6" column="5" severity="error" message="This function call has 4 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+</file>
+<file name="Case15.kt">
+	<error line="6" column="5" severity="error" message="This function call has 3 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+</file>
+<file name="Case17.kt">
+	<error line="5" column="5" severity="error" message="This function call has 3 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+</file>
+<file name="Case18.kt">
+	<error line="5" column="5" severity="error" message="This function call has 3 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+</file>
+<file name="Case19.kt">
+	<error line="7" column="9" severity="error" message="This function call has 3 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+</file>
+<file name="Case20.kt">
+	<error line="6" column="16" severity="error" message="This function call has 3 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+</file>
+<file name="Case21.kt">
+	<error line="5" column="5" severity="error" message="This function call has 3 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+</file>
+<file name="Case24.kt">
+	<error line="4" column="5" severity="error" message="This function call has 3 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+</file>
+<file name="Own01Shapes.kt">
+	<error line="28" column="5" severity="error" message="This function call has 4 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+	<error line="29" column="5" severity="error" message="This function call has 4 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+	<error line="30" column="14" severity="error" message="This function call has 4 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+	<error line="31" column="5" severity="error" message="This function call has 4 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+	<error line="32" column="5" severity="error" message="This function call has 4 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+	<error line="34" column="5" severity="error" message="This function call has 4 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+	<error line="35" column="5" severity="error" message="This function call has 4 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+	<error line="36" column="5" severity="error" message="This function call has 3 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+	<error line="37" column="5" severity="error" message="This function call has 4 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+	<error line="38" column="5" severity="error" message="This function call has 3 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+	<error line="40" column="5" severity="error" message="This function call has 4 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+	<error line="41" column="7" severity="error" message="This function call has 4 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+	<error line="46" column="11" severity="error" message="This function call has 4 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+	<error line="47" column="5" severity="error" message="This function call has 3 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+	<error line="48" column="11" severity="error" message="This function call has 4 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+	<error line="49" column="16" severity="error" message="This function call has 4 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+</file>
+<file name="Own02Unresolved.kt">
+	<error line="10" column="5" severity="error" message="This function call has 4 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+	<error line="11" column="5" severity="error" message="This function call has 4 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+	<error line="13" column="5" severity="error" message="This function call has 4 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+	<error line="14" column="5" severity="error" message="This function call has 4 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+	<error line="15" column="5" severity="error" message="This function call has 4 arguments. To call a function with more than 2 arguments you should set the name of each argument." source="detekt.NamedArguments" />
+</file>
+</checkstyle>

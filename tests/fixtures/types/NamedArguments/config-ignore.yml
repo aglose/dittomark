@@ -1,0 +1,9 @@
+complexity:
+  NamedArguments:
+    active: true
+    allowedArguments: 0
+    ignoreMethods:
+      - 'kotlin.Pair.<init>'
+      - 'own01.four'
+      - 'own01.fourV(kotlin.Int, kotlin.Int, kotlin.Int, vararg kotlin.Int)'
+    ignoreArgumentsMatchingNames: false
