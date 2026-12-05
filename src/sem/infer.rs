@@ -1015,7 +1015,7 @@ impl<'a> Sem<'a> {
                 ret: ret.clone(),
                 tparams: Vec::new(),
                 bounds: Vec::new(),
-                flags: 0,
+                flags: flag::FN_INVOKE,
                 decl: None,
             }),
             env: Env::new(),
@@ -1259,7 +1259,36 @@ impl<'a> Sem<'a> {
         if fitting.is_empty() {
             return Err(self.why(Why::Overload));
         }
-        Ok(self.narrow(call, fitting))
+        // The same top-level function declared twice in one package (an `expect` and its
+        // `actual`s, a copy per source set): with every source set analysed as one module, as
+        // the real tool does, the call is ambiguous.
+        for (i, a) in fitting.iter().enumerate() {
+            if a.sig.decl.is_some() && !a.sig.member && a.sig.kind == SigKind::Fun && a.sig.flags & flag::PRIVATE == 0 {
+                let same = |b: &Cand| b.sig.decl.is_some() && b.sig.flags & flag::PRIVATE == 0 && b.sig.decl != a.sig.decl && !b.sig.member && b.sig.owner == a.sig.owner && b.sig.recv == a.sig.recv && b.sig.params.len() == a.sig.params.len() && b.sig.params.iter().zip(&a.sig.params).all(|(x, y)| x.ty == y.ty && x.vararg == y.vararg);
+                if fitting[i + 1..].iter().any(same) {
+                    return Err(self.why(Why::Overload));
+                }
+            }
+        }
+        let n = fitting.len();
+        let all = if n > 1 { Some(fitting.clone()) } else { None };
+        let out = self.narrow(call, fitting);
+        if let Some(all) = all.filter(|_| out.len() < n) {
+            self.fitting.insert(call, Rc::new(all));
+        }
+        Ok(out)
+    }
+
+    /// Every candidate of a call that fits it by argument count and names, before those the
+    /// compiler certainly does not choose were dropped by the arguments' types: what a call with
+    /// an argument the compiler cannot type stays ambiguous between. `None` when the call is not
+    /// resolved.
+    pub fn call_fitting(&mut self, call: u32) -> Option<Rc<Vec<Cand>>> {
+        let cands = self.call_cands(call).ok()?;
+        match self.fitting.get(&call) {
+            Some(all) => Some(all.clone()),
+            None => Some(Rc::new(cands)),
+        }
     }
 
     fn unqualified_cands(&mut self, call: u32, name: &[u8], shape: &ArgShape, out: &mut Vec<Cand>) -> Result<(), Why> {

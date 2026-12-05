@@ -1,0 +1,4 @@
+standard-library:
+  MissingUseCall:
+    active: true
+    ignoreClass: []

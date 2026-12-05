@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case03.kt">
+	<error line="7" column="13" severity="error" message="BufferedReader doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+</file>
+<file name="Case08.kt">
+	<error line="6" column="23" severity="error" message="Closeable doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+</file>
+<file name="Case11.kt">
+	<error line="4" column="31" severity="error" message="Closeable doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+</file>
+<file name="Case14.kt">
+	<error line="5" column="19" severity="error" message="Closeable doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+</file>
+<file name="Case18.kt">
+	<error line="6" column="18" severity="error" message="ByteArrayOutputStream doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+</file>
+<file name="Case19.kt">
+	<error line="7" column="18" severity="error" message="FileOutputStream doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+</file>
+<file name="Own01Shapes.kt">
+	<error line="36" column="5" severity="error" message="Res doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+	<error line="37" column="5" severity="error" message="Res doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+	<error line="37" column="11" severity="error" message="self doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+	<error line="38" column="5" severity="error" message="open doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+	<error line="40" column="5" severity="error" message="open doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+	<error line="40" column="12" severity="error" message="self doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+	<error line="42" column="5" severity="error" message="FileInputStream doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+	<error line="43" column="5" severity="error" message="ByteArrayInputStream doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+	<error line="44" column="5" severity="error" message="StringReader doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+	<error line="48" column="13" severity="error" message="Res doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+	<error line="52" column="13" severity="error" message="open doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+	<error line="53" column="15" severity="error" message="self doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+	<error line="54" column="13" severity="error" message="HandleImpl doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+	<error line="55" column="13" severity="error" message="openHandle doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+	<error line="61" column="23" severity="error" message="Res doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+	<error line="61" column="34" severity="error" message="open doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+	<error line="62" column="15" severity="error" message="Res doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+	<error line="62" column="26" severity="error" message="open doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+	<error line="65" column="9" severity="error" message="Res doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+	<error line="78" column="11" severity="error" message="Res doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+	<error line="79" column="12" severity="error" message="Res doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+	<error line="80" column="5" severity="error" message="BufferedReader doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+	<error line="82" column="13" severity="error" message="Res doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+	<error line="86" column="13" severity="error" message="Closeable doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+	<error line="93" column="11" severity="error" message="Res doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+	<error line="94" column="12" severity="error" message="Res doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+	<error line="99" column="5" severity="error" message="open doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+	<error line="103" column="17" severity="error" message="open doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+	<error line="105" column="5" severity="error" message="open doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+	<error line="105" column="12" severity="error" message="self doesn&apos;t call `use` to access the `Closeable`" source="detekt.MissingUseCall" />
+</file>
+</checkstyle>

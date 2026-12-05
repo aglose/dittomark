@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="3" column="5" severity="error" message="&apos;errorProneUnit&apos; has the implicit return type `Unit`. Prefer using a block statement or specify the return type explicitly." source="detekt.ImplicitUnitReturnType" />
+	<error line="4" column="5" severity="error" message="&apos;errorProneUnitWithParam&apos; has the implicit return type `Unit`. Prefer using a block statement or specify the return type explicitly." source="detekt.ImplicitUnitReturnType" />
+	<error line="5" column="12" severity="error" message="&apos;errorProneUnitWithReceiver&apos; has the implicit return type `Unit`. Prefer using a block statement or specify the return type explicitly." source="detekt.ImplicitUnitReturnType" />
+</file>
+<file name="Case07.kt">
+	<error line="4" column="19" severity="error" message="&apos;protectedUnit&apos; has the implicit return type `Unit`. Prefer using a block statement or specify the return type explicitly." source="detekt.ImplicitUnitReturnType" />
+</file>
+<file name="Case09.kt">
+	<error line="7" column="18" severity="error" message="&apos;base&apos; has the implicit return type `Unit`. Prefer using a block statement or specify the return type explicitly." source="detekt.ImplicitUnitReturnType" />
+</file>
+<file name="Own01Shapes.kt">
+	<error line="3" column="5" severity="error" message="&apos;nullableLet&apos; has the implicit return type `Unit`. Prefer using a block statement or specify the return type explicitly." source="detekt.ImplicitUnitReturnType" />
+	<error line="4" column="5" severity="error" message="&apos;ifNoElse&apos; has the implicit return type `Unit`. Prefer using a block statement or specify the return type explicitly." source="detekt.ImplicitUnitReturnType" />
+	<error line="5" column="5" severity="error" message="&apos;qualifiedUnit&apos; has the implicit return type `Unit`. Prefer using a block statement or specify the return type explicitly." source="detekt.ImplicitUnitReturnType" />
+	<error line="6" column="5" severity="error" message="&apos;runUnit&apos; has the implicit return type `Unit`. Prefer using a block statement or specify the return type explicitly." source="detekt.ImplicitUnitReturnType" />
+	<error line="8" column="5" severity="error" message="&apos;backticked name&apos; has the implicit return type `Unit`. Prefer using a block statement or specify the return type explicitly." source="detekt.ImplicitUnitReturnType" />
+	<error line="9" column="9" severity="error" message="&apos;generic&apos; has the implicit return type `Unit`. Prefer using a block statement or specify the return type explicitly." source="detekt.ImplicitUnitReturnType" />
+	<error line="11" column="5" severity="error" message="&apos;listClear&apos; has the implicit return type `Unit`. Prefer using a block statement or specify the return type explicitly." source="detekt.ImplicitUnitReturnType" />
+	<error line="25" column="19" severity="error" message="&apos;prot&apos; has the implicit return type `Unit`. Prefer using a block statement or specify the return type explicitly." source="detekt.ImplicitUnitReturnType" />
+	<error line="26" column="14" severity="error" message="&apos;openFun&apos; has the implicit return type `Unit`. Prefer using a block statement or specify the return type explicitly." source="detekt.ImplicitUnitReturnType" />
+	<error line="30" column="13" severity="error" message="&apos;inNested&apos; has the implicit return type `Unit`. Prefer using a block statement or specify the return type explicitly." source="detekt.ImplicitUnitReturnType" />
+	<error line="34" column="13" severity="error" message="&apos;inCompanion&apos; has the implicit return type `Unit`. Prefer using a block statement or specify the return type explicitly." source="detekt.ImplicitUnitReturnType" />
+	<error line="43" column="18" severity="error" message="&apos;openFun&apos; has the implicit return type `Unit`. Prefer using a block statement or specify the return type explicitly." source="detekt.ImplicitUnitReturnType" />
+	<error line="48" column="9" severity="error" message="&apos;inInterface&apos; has the implicit return type `Unit`. Prefer using a block statement or specify the return type explicitly." source="detekt.ImplicitUnitReturnType" />
+	<error line="56" column="14" severity="error" message="&apos;f&apos; has the implicit return type `Unit`. Prefer using a block statement or specify the return type explicitly." source="detekt.ImplicitUnitReturnType" />
+	<error line="71" column="14" severity="error" message="&apos;published&apos; has the implicit return type `Unit`. Prefer using a block statement or specify the return type explicitly." source="detekt.ImplicitUnitReturnType" />
+	<error line="73" column="5" severity="error" message="&apos;javaVoid&apos; has the implicit return type `Unit`. Prefer using a block statement or specify the return type explicitly." source="detekt.ImplicitUnitReturnType" />
+	<error line="75" column="5" severity="error" message="&apos;assignment&apos; has the implicit return type `Unit`. Prefer using a block statement or specify the return type explicitly." source="detekt.ImplicitUnitReturnType" />
+</file>
+</checkstyle>

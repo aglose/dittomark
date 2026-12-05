@@ -702,7 +702,7 @@ fn module_of_path(modules: &[String], path: &str) -> Option<String> {
 /// Whether any of lint's options is in play, from the configuration or a build script. When not,
 /// nothing here touches a run.
 pub fn in_play(cfg: &Config) -> bool {
-    cfg.lint_enabled && cfg.only.is_empty() && (!cfg.lint_opts.is_empty() || cfg.lint_found.active)
+    cfg.lint_enabled && cfg.only.is_empty() && (!cfg.lint_opts.is_empty() || cfg.lint_found.active || cfg.lint_issues.iter().any(|i| !i.ignore_regexps.is_empty()))
 }
 
 /// Whether a lint issue that is not on by default may be on somewhere (so its check must run).
@@ -937,6 +937,32 @@ impl<'a> Resolver<'a> {
     }
 }
 
+/// `<ignore regexp>` as lint's `LintXmlConfiguration.isPatternIgnored`: a regexp that is found in
+/// the message, or in the path relative to the `lint.xml`'s directory; one that starts with
+/// `.*/` (or `^.*/`, `^.*?/`) is also tried against that path with a `/` before it.
+fn ignored_by_regexp(eff: &Effective, id: &str, rel: &str, msg: &str) -> bool {
+    for x in eff.xml.iter() {
+        let path = if x.dir.is_empty() { rel } else { rel.strip_prefix(x.dir.as_str()).map_or(rel, |r| r.trim_start_matches('/')) };
+        for i in x.issues.iter().filter(|i| i.id == id || i.id == "all") {
+            for (_, re) in &i.ignore_regexps {
+                if re.contains_match(msg) || re.contains_match(path) {
+                    return true;
+                }
+            }
+            if i.ignore_regexps.is_empty() {
+                continue;
+            }
+            let slashed = format!("/{path}");
+            if i.ignore_regexps.iter().any(|(p, re)| {
+                p.contains('/') && (p.starts_with(".*/") || p.starts_with("^.*/") || p.starts_with("^.*?/")) && re.contains_match(&slashed)
+            }) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
 fn ignored_by_path(eff: &Effective, id: &str, rel: &str) -> bool {
     for x in eff.xml.iter().filter(|x| !x.global) {
         for i in x.issues.iter().filter(|i| i.id == id || i.id == "all") {
@@ -978,7 +1004,7 @@ pub fn apply(cfg: &Config, files: &[SourceFile], metas: &[&'static RuleMeta], fi
         let ei = r.effective(rel);
         let eff = &r.effs[ei];
         let res = eff.resolve(meta, f.severity);
-        if !res.on || ignored_by_path(eff, meta.id, rel) {
+        if !res.on || ignored_by_path(eff, meta.id, rel) || ignored_by_regexp(eff, meta.id, rel, &f.msg) {
             continue;
         }
         let in_module = if eff.dir.is_empty() { rel } else { rel.strip_prefix(eff.dir.as_str()).map_or(rel, |r| r.trim_start_matches('/')) };
@@ -1093,7 +1119,7 @@ android {
     }
 
     fn eff(o: LintOptions, xml: &str, sev: Option<Option<Severity>>) -> Effective {
-        let issues = if xml.is_empty() { Vec::new() } else { vec![LintIssue { id: xml.to_string(), severity: sev, ignore_paths: Vec::new() }] };
+        let issues = if xml.is_empty() { Vec::new() } else { vec![LintIssue { id: xml.to_string(), severity: sev, ignore_paths: Vec::new(), ignore_regexps: Vec::new() }] };
         Effective { opts: o, xml: vec![XmlConfig { dir: String::new(), issues: Arc::new(issues), global: false }], baselines: Vec::new(), dir: String::new() }
     }
 
