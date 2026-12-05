@@ -459,6 +459,21 @@ impl<'a> Sem<'a> {
                 ty::nullable_if(t, f.op_kind(e) == T::AsSafe)
             }
             K::IsExpr => cls("kotlin.Boolean"),
+            // `X::class`: `KClass<X>`, for a class without type parameters (a generic one's is
+            // `KClass<X<*>>`). On a value (`x::class`) it is `KClass<out T>`: not modelled.
+            K::ClassLiteral => {
+                let Some(recv) = f.tree.first_child(e) else { return Ty::Unknown };
+                if !matches!(f.tree.k(recv), K::NameRef | K::DotQualified) {
+                    return Ty::Unknown;
+                }
+                match self.qualifier(recv) {
+                    Qual::Class(c) => match self.class(&c) {
+                        Some(k) if self.class_tparams(&k).is_empty() => ty::cls_args("kotlin.reflect.KClass", vec![cls(&c)]),
+                        _ => Ty::Unknown,
+                    },
+                    _ => Ty::Unknown,
+                }
+            }
             K::Binary => self.binary_type(e),
             K::Prefix => match f.op_kind(e) {
                 T::Excl => cls("kotlin.Boolean"),
@@ -834,6 +849,43 @@ impl<'a> Sem<'a> {
 
     fn lib_top_any(&mut self, package: &str, name: &str) -> bool {
         !self.lib_top(package, name).is_empty()
+    }
+
+    /// The Java getter `recv.name` reads (`getName()`, or `isName()` for `isName`), on a value
+    /// receiver. `Ok(None)`: it reads something else (a property, a static, a package member).
+    pub fn java_getter(&mut self, recv: u32, sel: u32) -> Result<Option<Cand>, Why> {
+        let f = self.f;
+        let n = name_str(f.text(sel));
+        let getter = match n.as_bytes() {
+            [b'i', b's', c, ..] if c.is_ascii_uppercase() => n.to_string(),
+            [c, ..] if c.is_ascii_lowercase() => format!("get{}{}", (*c as char).to_ascii_uppercase(), &n[1..]),
+            _ => return Ok(None),
+        };
+        match self.qualifier(recv) {
+            Qual::Unknown(w) => return Err(w),
+            Qual::Package(_) | Qual::Class(_) => return Ok(None),
+            Qual::Value => {}
+        }
+        let t = match self.type_of(recv) {
+            Ty::Unknown => return Err(self.why(Why::Receiver)),
+            t => t,
+        };
+        let (mems, complete) = self.members(&t, n);
+        if mems.iter().any(|m| m.sig.kind == SigKind::Prop) {
+            return Ok(None);
+        }
+        if !complete {
+            return Err(self.why(Why::Supertype));
+        }
+        let (gm, complete) = self.members(&t, &getter);
+        if !complete {
+            return Err(self.why(Why::Supertype));
+        }
+        let Some(g) = gm.into_iter().find(|m| m.sig.kind == SigKind::Fun && m.sig.params.is_empty() && m.sig.decl.is_none() && m.sig.flags & flag::STATIC == 0) else { return Ok(None) };
+        if !self.is_java(&g.sig.owner) {
+            return Ok(None);
+        }
+        Ok(Some(Cand { sig: g.sig, env: g.env, recv: Some(t) }))
     }
 
     /// The type of `recv.name`.
