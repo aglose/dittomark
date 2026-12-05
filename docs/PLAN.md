@@ -296,7 +296,7 @@ Gradle init script kept outside the repository) and module visibility in the sym
 ImplicitDefaultLocale, UnusedParameter, VarCouldBeVal, DoubleMutabilityForCollection,
 InjectDispatcher, ArrayPrimitive, ForbiddenVoid; then UnusedPrivateFunction, UnusedVariable,
 UnusedImport, LongParameterList, UseOrEmpty, BooleanPropertyNaming and
-NonBooleanPropertyPrefixedWithIs; in round 3 UseEmptyCounterpart, UseIsNullOrEmpty, UnnecessaryFilter, AbstractClassCanBeConcreteClass and RedundantSuspendModifier. How a port is done, and what the oracle gets wrong, is in
+NonBooleanPropertyPrefixedWithIs; in round 3 UseEmptyCounterpart, UseIsNullOrEmpty, UnnecessaryFilter, AbstractClassCanBeConcreteClass and RedundantSuspendModifier. Round 4, call idioms: UseRequire. How a port is done, and what the oracle gets wrong, is in
 `docs/PORTING-TYPES.md`; the scripts are in `tools/types/`.
 
 Round 4, declarations: AvoidReferentialEquality, SuspendFunWithFlowReturnType, ReturnFromFinally, MemberNameEqualsClassName, UnnecessaryBracesAroundTrailingLambda, SleepInsteadOfDelay, ObjectLiteralToLambda, MissingSuperCall, AbstractClassCanBeInterface.

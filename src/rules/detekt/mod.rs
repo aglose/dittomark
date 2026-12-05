@@ -233,6 +233,7 @@ rules! {
     use_is_null_or_empty,
     use_let,
     use_or_empty,
+    use_require,
     useless_postfix_expression,
     utility_class_with_public_constructor,
     variable_max_length,
