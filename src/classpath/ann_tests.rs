@@ -395,9 +395,9 @@ fn check_small_database(db: &ApiDb) {
     assert_eq!(db.extension_sdks().len(), 1);
     assert_eq!(db.extension_sdks()[0].reference.as_deref(), Some("android.os.Build.VERSION_CODES.R"));
     // Casts: since the supertype became one, if that was later than the class.
-    assert_eq!(db.valid_cast("p/Sub", "p/Face"), Some(v(10)));
-    assert_eq!(db.valid_cast("p/Sub", "p/Base"), Some(v(3)));
-    assert_eq!(db.valid_cast("p/Sub$Inner", "p/Sub"), Some(v(34)));
+    assert_eq!(since(db.valid_cast("p/Sub", "p/Face")), Some(v(10)));
+    assert_eq!(since(db.valid_cast("p/Sub", "p/Base")), Some(v(3)));
+    assert_eq!(since(db.valid_cast("p/Sub$Inner", "p/Sub")), Some(v(34)));
     assert_eq!(db.valid_cast("p/Sub", "p/Nope"), None);
     assert!(db.has_package("p") && db.has_package("q") && !db.has_package("r"));
 }
@@ -495,7 +495,7 @@ fn api_database_of_the_sdk() {
     assert_eq!(memory.field("android/Manifest$permission", "ACCESS_MOCK_LOCATION").unwrap().removed, Some(v(23)));
     assert_eq!(memory.field("android/Manifest$permission", "POST_NOTIFICATIONS").unwrap().since, v(33));
     // `Cursor` is `Closeable` since 16.
-    assert_eq!(memory.valid_cast("android/database/Cursor", "java/io/Closeable"), Some(v(16)));
+    assert_eq!(memory.valid_cast("android/database/Cursor", "java/io/Closeable").unwrap().since, v(16));
     assert!(memory.class("android/adservices/adid/AdIdManager").unwrap().sdks.is_some());
     assert!(memory.has_package("android.app") && !memory.has_package("android.nope"));
     let direct = questions(&memory);
@@ -518,4 +518,58 @@ fn api_database_of_the_sdk() {
     );
     assert!(read < 16 << 10, "a warm run reads a few kilobytes, not {read}");
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A level, or the SDKs an API is in, as `tools/lint/ApiDump.java` writes lint's.
+fn shown_levels(since: ApiVersion, sdks: Option<&str>) -> String {
+    let Some(sdks) = sdks else { return format!("0:{}.{}", since.major(), since.minor()) };
+    let mut parts: Vec<String> = sdks
+        .split(',')
+        .map(|part| {
+            let (sdk, version) = part.split_once(':').unwrap_or(("0", part));
+            let v = ApiVersion::parse(version).unwrap_or(ApiVersion(0));
+            format!("{sdk}:{}.{}", v.major(), v.minor())
+        })
+        .collect();
+    parts.sort();
+    parts.join(",")
+}
+
+/// Every answer of lint's own `ApiLookup` (written by `tools/lint/apidump.sh`) against this
+/// reader's. `DITTOMARK_TEST_API_XML` names the `api-versions.xml`, `DITTOMARK_TEST_API_DUMP`
+/// lint's answers for it.
+#[test]
+fn api_database_agrees_with_lint() {
+    let (Some(xml), Some(dump)) = (std::env::var_os("DITTOMARK_TEST_API_XML"), std::env::var_os("DITTOMARK_TEST_API_DUMP")) else { return };
+    let Ok(dump) = std::fs::read_to_string(&dump) else { return };
+    let db = ApiDb::new(Path::new(&xml), None);
+    assert!(db.available());
+    let level = |v: Option<ApiVersion>| v.map_or("-".to_string(), |v| shown_levels(v, None));
+    let (mut asked, mut differ) = (0, 0);
+    for line in dump.lines() {
+        let mut fields = line.split('\t');
+        let (Some(question), Some(since), Some(deprecated), Some(removed)) = (fields.next(), fields.next(), fields.next(), fields.next()) else { continue };
+        let words: Vec<&str> = question.split(' ').collect();
+        let info = match words[..] {
+            ["C", class] => db.class(class),
+            ["M", class, name, desc] => db.method(class, name, desc),
+            ["F", class, name] => db.field(class, name),
+            ["X", from, to] => db.valid_cast(from, to),
+            _ => panic!("not a question: {question}"),
+        };
+        let ours = match &info {
+            Some(i) => (shown_levels(i.since, i.sdks.as_deref()), level(i.deprecated), level(i.removed)),
+            None => ("-".to_string(), "-".to_string(), "-".to_string()),
+        };
+        asked += 1;
+        if (ours.0.as_str(), ours.1.as_str(), ours.2.as_str()) != (since, deprecated, removed) {
+            differ += 1;
+            if differ <= 20 {
+                println!("{question}: lint {since} {deprecated} {removed}, here {} {} {}", ours.0, ours.1, ours.2);
+            }
+        }
+    }
+    println!("api database against lint's ApiLookup: {asked} answers, {differ} differ");
+    assert!(asked > 0);
+    assert_eq!(differ, 0);
 }

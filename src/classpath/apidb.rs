@@ -1053,13 +1053,16 @@ impl ApiDb {
 
     /// Since when a `from` can be cast to `to` (`ApiLookup.getValidCastVersions`): the level
     /// `to` became a supertype of `from` at, if that was after `from` itself; else `from`'s own
-    /// level. `None` if either is not in the database.
-    pub fn valid_cast(&self, from: &str, to: &str) -> Option<ApiVersion> {
+    /// level. `None` if either is not in the database. (Neither deprecation nor removal.)
+    pub fn valid_cast(&self, from: &str, to: &str) -> Option<ApiInfo> {
         let open = self.open()?;
         let c = open.class(from, &self.read)?;
         open.class(to, &self.read)?;
         let to = normalized(to);
-        Some(ApiVersion(c.casts.iter().find(|(n, _)| **n == *to).map_or(c.since, |(_, v)| *v)))
+        Some(match c.casts.iter().find(|(n, _)| **n == *to) {
+            Some((_, level)) => open.info(*level, 0, 0, 0),
+            None => open.info(c.since, 0, 0, c.sdks),
+        })
     }
 
     /// Whether the database has classes directly in `package`.
