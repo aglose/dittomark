@@ -41,6 +41,8 @@ macro_rules! ported {
 ported! {
     annotation_spacing,
     backing_property_naming,
+    blank_line_before_declaration,
+    blank_line_between_when_conditions,
     class_naming,
     colon_spacing,
     comma_spacing,
@@ -65,6 +67,7 @@ ported! {
     multiline_if_else,
     multiline_loop,
     no_blank_line_before_rbrace,
+    no_blank_line_in_list,
     no_blank_lines_in_chained_method_calls,
     no_consecutive_blank_lines,
     no_empty_class_body,
