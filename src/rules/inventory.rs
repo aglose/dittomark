@@ -104,8 +104,6 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Lint, "Correctness", "Registered", false, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "RequiresFeature", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "RequiresWindowSdk", true, "needs resolved types or calls"),
-    (Origin::Lint, "Correctness", "ResourceAsColor", true, "needs resolved types or calls"),
-    (Origin::Lint, "Correctness", "ResourceType", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "ReturnThis", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "Slices", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "SoonBlockedPrivateApi", true, "needs resolved types or calls"),
