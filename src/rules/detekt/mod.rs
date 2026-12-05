@@ -29,6 +29,7 @@ macro_rules! rules {
 
 rules! {
     absent_or_wrong_file_license,
+    abstract_class_can_be_concrete_class,
     also_could_be_apply,
     boolean_property_naming,
     braces_on_if_statements,
