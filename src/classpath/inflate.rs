@@ -176,6 +176,12 @@ fn lookup(table: &[u32], bits: u32, buf: u64) -> u32 {
 /// Inflates `src` into `out`, which must be exactly as long as the data; returns how much was
 /// written (less than `out.len()` when the stream ends early: the caller decides what that means).
 pub(crate) fn inflate(src: &[u8], out: &mut [u8]) -> Result<usize, &'static str> {
+    inflate_end(src, out).map(|(written, _)| written)
+}
+
+/// `inflate`, and also how many bytes of `src` the stream took (to the byte boundary after its
+/// last block: where a zlib stream's checksum starts).
+pub(crate) fn inflate_end(src: &[u8], out: &mut [u8]) -> Result<(usize, usize), &'static str> {
     let mut b = Bits { src, pos: 0, buf: 0, n: 0, over: 0 };
     let mut op = 0usize;
     let mut lit: Vec<u32> = Vec::new();
@@ -263,7 +269,7 @@ pub(crate) fn inflate(src: &[u8], out: &mut [u8]) -> Result<usize, &'static str>
             return Err("inflate: truncated");
         }
         if last {
-            return Ok(op);
+            return Ok((op, b.pos - (b.n / 8 - b.over) as usize));
         }
     }
 }
