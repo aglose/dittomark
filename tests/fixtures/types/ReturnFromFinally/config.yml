@@ -1,0 +1,4 @@
+exceptions:
+  ReturnFromFinally:
+    active: true
+    ignoreLabeled: false
