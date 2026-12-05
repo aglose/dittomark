@@ -213,6 +213,7 @@ rules! {
     unused_import,
     use_array_literals_in_annotations,
     use_if_instead_of_when,
+    use_check_or_error,
     use_let,
     use_or_empty,
     useless_postfix_expression,
