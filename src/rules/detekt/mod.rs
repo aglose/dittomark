@@ -156,6 +156,7 @@ rules! {
     method_overloading,
     missing_package_declaration,
     modifier_order,
+    multiline_lambda_it_parameter,
     multiline_raw_string_indentation,
     nested_block_depth,
     nested_classes_visibility,
