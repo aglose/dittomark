@@ -72,7 +72,6 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Detekt, "style", "ObjectLiteralToLambda", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "style", "OptionalUnit", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "style", "RedundantExplicitType", false, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "style", "UnnecessaryBracesAroundTrailingLambda", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "style", "UnnecessaryChainedSafeCall", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "style", "UnnecessaryCompanionObjectAccess", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "style", "UnnecessaryFullyQualifiedName", false, "needs type resolution (detekt runs it only with a classpath)"),

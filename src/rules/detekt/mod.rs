@@ -200,6 +200,7 @@ rules! {
     top_level_property_naming,
     trailing_whitespace,
     trim_multiline_raw_string,
+    unnecessary_braces_around_trailing_lambda,
     unused_parameter,
     array_primitive,
     var_could_be_val,
