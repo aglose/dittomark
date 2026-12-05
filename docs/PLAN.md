@@ -13,21 +13,21 @@ Measured on this branch, release build, 12 cores:
 | Element X | 4,462 Kotlin, 2,538 XML, 281 Gradle | 501k | 0.38 to 0.51 s | 1.2 s | 262 MB |
 | Large app (from #27) | about 12k Kotlin | | about 2 s | | |
 
-What is missing (`dittomark rules --unported`, 284 entries after round 4's lint bridge tracks; it
+What is missing (`dittomark rules --unported`, 283 entries after round 4's lint bridge tracks; it
 was 377 when this plan was written):
 
-- **ktlint**: nothing in check mode. All 101 standard rules are implemented; fix mode (#23) step 1
-  (23 standard fixers + `dittomark fix` CLI) is merged (#68), step 2 is in progress.
+- **ktlint**: nothing in check mode. All 101 standard rules are implemented; fix mode (#23) steps
+  1–2 (32 standard fixers + `dittomark fix` CLI) are merged (#68, #71), step 3 is in progress.
 - **detekt**: 54 rules that need type resolution (11 of them on by default), and the 9
   compose-rules placeholders, which detekt runs only in full analysis mode. 48 type rules are
   ported.
-- **lint**: 221 issues: about 149 need resolved types, calls or annotations (the bridge to the
+- **lint**: 220 issues: about 148 need resolved types, calls or annotations (the bridge to the
   resolver exists since round 3, with CheckResult, UseCheckPermission, Range, WrongConstant,
   RestrictedApi, VisibleForTests, SetTextI18n, UnspecifiedRegisterReceiverFlag, UnusedAttribute,
-  InlinedApi, NewApi, ResourceType and ResourceAsColor ported on it), about 10 need bytecode or
-  other binary files (images and file headers are read since round 4), about 15 need data from
-  outside the project (the Play SDK index, Maven), 14 need the merged manifest or variants, and 4
-  run only on Java sources.
+  InlinedApi, NewApi, ResourceType, ResourceAsColor and WrongThread ported on it), about 10 need
+  bytecode or other binary files (images and file headers are read since round 4), about 15 need
+  data from outside the project (the Play SDK index, Maven), 14 need the merged manifest or
+  variants, and 4 run only on Java sources.
 - **Java sources** are not parsed, and are out of scope for now (decided 2026-12-05): no rule of
   detekt, lint or ktlint reads a project's `.java` files. Java in libraries (class files) is read
   as before. The AGP project model is partial.
@@ -61,14 +61,15 @@ the real tools before it is merged.
     of scope; flow typing (smart casts, `Nothing`, reachability, and four rules on it), held
     because a default run got 30 to 75% slower, mostly from UnreachableCode.
 - **Round 4, wave 2**:
-  - merged (#65 to #69):
+  - merged (#65 to #71):
     - lint on the bridge: Range, WrongConstant, RestrictedApi, VisibleForTests (#65); SetTextI18n
       and UnspecifiedRegisterReceiverFlag (#66); ResourceType and ResourceAsColor (#69);
+      WrongThread (#70);
     - lint API levels on `ApiDb`: UnusedAttribute, InlinedApi and NewApi (#67; `WrongSdkInt`
       waits on API 36's `android.jar` for `SDK_INT_FULL` / `VERSION_CODES_FULL` oracle fixtures);
-    - ktlint fix mode, step 1 (#68, #23): `dittomark fix` CLI + 23 standard autofixers verified
-      byte-for-byte against ktlint 1.8.0;
-  - in progress: lint `WrongThread` (Track E) and ktlint fix mode step 2 (Track F);
+    - ktlint fix mode, steps 1–2 (#68, #71, #23): `dittomark fix` CLI + 32 standard autofixers
+      verified byte-for-byte against ktlint 1.8.0;
+  - in progress: lint `OpenForTesting` + `ReturnThis` (Track G) and ktlint fix mode step 3 (Track H);
   - remaining (after flow typing is made fast enough and merged):
     - speed: each call resolved once and the answer shared between rules; a cheaper question for
       UnusedImport; the first pass's syntax tree kept for the second pass;
