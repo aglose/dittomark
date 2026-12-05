@@ -1,6 +1,7 @@
 # Plan: full detekt, lint and ktlint coverage at today's speed
 
-Covers issues #13 to #26 (tracked in #27). Written 2026-12-04 against detekt 2.0.0-alpha.7,
+Covers issues #13 to #26 (tracked in #27), the checklists #41 to #50 that split #17 and #18 by
+rule set, and the open parity bugs #33 and #35. Written 2026-12-04 against detekt 2.0.0-alpha.7,
 lint 9.6 and ktlint 1.8.0 (the version both oracle projects use).
 
 ## Where we are
@@ -13,20 +14,59 @@ Measured on this branch, release build, 12 cores:
 | Element X | 4,462 Kotlin, 2,538 XML, 281 Gradle | 501k | 0.38 to 0.51 s | 1.2 s | 262 MB |
 | Large app (from #27) | about 12k Kotlin | | about 2 s | | |
 
-What is missing (`dittomark rules --unported`, 295 entries after round 4; it was 377 when this
+What is missing (`dittomark rules --unported`, 281 entries on `main` after #65–#75; it was 377 when this
 plan was written):
 
-- **ktlint**: nothing in check mode. All 101 standard rules are implemented; fix mode (#23) is not.
+- **ktlint**: nothing in check mode. All 101 standard rules are implemented; fix mode (#23) steps
+  1–3 (37 standard fixers + `dittomark fix` CLI) are merged (#68, #71, #75), and step 4 (7 more,
+  44 total) is open in #77.
 - **detekt**: 44 rules that need type resolution (one of them, UnsafeCast, on by default), and
   the 9 compose-rules placeholders, which detekt runs only in full analysis mode. 58 type rules
-  are ported (counting the ten on `claude/plan-round-4-5pmj4r`: four on flow typing and six more, not merged).
-- **lint**: 232 issues: about 160 need resolved types, calls or annotations (the bridge to the
-  resolver exists since round 3, with CheckResult ported on it), about 10 need bytecode or other
+  are ported (counting the ten merged in #72).
+- **lint**: 218 issues: about 146 need resolved types, calls or annotations (the bridge to the
+  resolver exists since round 3, with CheckResult, UseCheckPermission, Range, WrongConstant,
+  RestrictedApi, VisibleForTests, SetTextI18n, UnspecifiedRegisterReceiverFlag, UnusedAttribute,
+  InlinedApi, NewApi, ResourceType, ResourceAsColor, WrongThread, OpenForTesting and ReturnThis
+  ported on it, `RequiresWindowSdk` + `SynchronizeOnValueBasedClass` open in #78, and
+  `tests/lint_types.rs` running in GitHub Actions CI since #74), about 10 need bytecode or other
   binary files (images and file headers are read since round 4), about 15 need data from outside the project (the Play SDK index, Maven), 14 need the
   merged manifest or variants, and 4 run only on Java sources.
 - **Java sources** are not parsed, and are out of scope for now (decided 2026-12-05): no rule of
   detekt, lint or ktlint reads a project's `.java` files. Java in libraries (class files) is read
   as before. The AGP project model is partial.
+
+## Priorities
+
+Set 2026-12-05, from a test of dittomark on a large Android project that is not one of the oracle
+projects, with a lint baseline, more than one lint gate, and a lint jar of its own checks. The
+counts are findings in that project's lint baseline. These come first, ahead of the rounds and
+the order below.
+
+1. **ConvertToWebp** (88 findings; an error in one of the project's gates). **Open in #79**:
+   enabled in `ISSUES` and matches lint's exact `java.util.HashMap<File, Long>` tie-break
+   (`UnixFileSystem.hashCode` + `HashMap.hash` + table capacity) for equal-sized largest images
+   (24/24 exact against lint 9.6 on all icon fixtures, including all 12 tie cases).
+2. **Ported checks that miss on that project:** IconMissingDensityFolder (132), VectorPath (42),
+   TrustAllX509TrustManager (28), MissingTranslation (13). A baseline can hold stale entries, so
+   start with one real lint run on the project to tell real misses from stale entries, then fix
+   the misses. That run settles the open decision on a real lint report (under "Rounds").
+3. **Three checks shown as unported:** UnclosedTrace, PictureInPictureIssue and
+   AppBundleLocaleChanges showed as unported on that project, though `main` has a detector for
+   each. Find out why. A first look: on `main` each detector is `IMPLEMENTED = true` but reports
+   no issue, and lists its one issue in `UNPORTED` (UnclosedTrace needs a control-flow graph over
+   resolved calls; the other two need resolved calls, and PictureInPictureIssue the merged
+   manifest too). So check whether the run was right, and what says they are implemented.
+4. **Track M's merged manifest (#16) moves ahead of the remaining type rules**, for
+   MissingPermission (38); then the transitive dependency graph, for AppCompatCustomView (13).
+5. **StaticFieldLeak (#46), then DiscouragedPrivateApi (#45)**, once the decision on the data
+   lint ships is made ("Still open" under track T).
+6. **Custom lint jars.** Now: `[import]` of a real lint report, so the findings of the project's
+   own checks are merged like those of other unported checks. Later: rule packs, or #26's worked
+   examples ([CUSTOM-RULES.md](CUSTOM-RULES.md)).
+7. **Parity on that project for the androidx and Compose checks ported natively** (#47, #48).
+
+Everything else comes after: the rest of the port checklists (#41 to #50), layer 7, wave 2's
+speed work, fix mode, and #26.
 
 ## Rounds
 
@@ -60,23 +100,25 @@ the real tools before it is merged.
     walk) brought it to about 5 to 10% on Element X without a classpath; it is on
     `claude/plan-round-4-5pmj4r`, still slower than it should be, and to be fixed later (see
     "Flow typing's cost" under track T).
-- **Round 4, wave 2** (after flow typing is made fast enough and merged):
-  - speed: each call resolved once and the answer shared between rules; a cheaper question for
-    UnusedImport; the first pass's syntax tree kept for the second pass;
-  - detekt nullability rules on flow typing (UselessCallOnNotNull,
-    MapGetWithNotNullAssertionOperator, HasPlatformType, UnusedUnaryOperator,
-    UnreachableCatchBlock, IgnoredReturnValue): done on `claude/plan-round-4-5pmj4r`, on top of
-    flow typing (fidelity and cost under track T);
-  - lint on the bridge: Range, WrongConstant, RestrictedApi, VisibleForTests, then SetTextI18n and
-    UnspecifiedRegisterReceiverFlag;
-  - lint API levels: NewApi, InlinedApi, UnusedAttribute, WrongSdkInt, with lint's version checks;
-  - ktlint fix mode, first step (#23).
+- **Round 4, wave 2**:
+  - merged:
+    - flow typing + 10 detekt nullability/flow rules (#72);
+    - lint on the bridge: Range, WrongConstant, RestrictedApi, VisibleForTests (#65); SetTextI18n
+      and UnspecifiedRegisterReceiverFlag (#66); ResourceType and ResourceAsColor (#69);
+      WrongThread (#70); OpenForTesting and ReturnThis (#73);
+    - lint API levels on `ApiDb`: UnusedAttribute, InlinedApi and NewApi (#67; `WrongSdkInt`
+      waits on API 36's `android.jar`);
+    - ktlint fix mode, steps 1–3 (#68, #71, #75, #23): `dittomark fix` CLI + 37 standard autofixers;
+    - CI (#74): `tests/lint_types.rs` wired into GitHub Actions with cached SDK 35 + checksummed jars;
+  - open PRs (green in CI): ktlint fix mode step 4 (#77, 44 total), lint `RequiresWindowSdk` +
+    `SynchronizeOnValueBasedClass` (#78); open (CI running): `ConvertToWebp` (#79, Priority 1);
+  - next up: **Priorities 1–3 above** (`ConvertToWebp` tie-break, `IconMissingDensityFolder`/`VectorPath`/`TrustAllX509TrustManager`/`MissingTranslation`, and `UnclosedTrace`/`PictureInPictureIssue`/`AppBundleLocaleChanges`), then wave 2's speed work (shared call resolution, cheaper `UnusedImport`, keeping the first pass's syntax tree).
 - **Later:** the merged manifest and variants (#16), the rest of the lint type checks, a
   `Detector`-shaped API (#26), fix mode for detekt and lint. Not planned: Java sources (#15).
 
 Open decisions: a per-file result cache (speed rule 4 says caches hold only immutable inputs;
-decide after the shared-resolution work shows what is still needed), and a real lint report with
-types on for both oracle projects (a Gradle run that may download dependencies).
+decide after the shared-resolution work shows what is still needed). A real lint report with
+types on (a Gradle run that may download dependencies) is settled by priority 2, which makes one.
 
 What the 102 detekt rules ask of the compiler, from a grep of detekt's sources (approximate; the
 first task of track T confirms it rule by rule):
@@ -138,6 +180,19 @@ Each closes an issue on its own.
   equal largest files in a `HashMap` keyed by absolute paths), ActivityIconColor (resolved
   calls). Not started: ELF and other binary formats.
 - The 9 compose-rules placeholders.
+- **#35** MissingClass, and the other checks that ask whether a Java file may declare a class
+  (`Project::java_may_declare`), depend on `include`: `Engine` sends `.java` files through
+  `wanted()`, so a Kotlin-only `include` (the README's own example) records no Java facts and
+  MissingClass over-reports (37 findings on one project, 0 with the `.java` files included). Fix:
+  record `.java` files as project facts whatever `include` says, still honouring `exclude` (at
+  least `**/build/**`, so generated Java does not widen the silence). This keeps Java out of
+  scope as a language (track J); it is only the facts dittomark already records.
+- **#33** `[detekt] config-version = "2.0.0-alpha.5"` reads the configuration as alpha.5 does but
+  runs alpha.7's rule code: on one project 439 of 442 extra findings were UnusedPrivateProperty's
+  "only used as constructor parameter" (430), which alpha.5 does not have, and UnusedParameter (9).
+  Fix: pass the version to the rules (through `RuleConfig`) and switch behaviour where the
+  releases differ, those two rules first, each against a real alpha.5 report; list any other
+  per-rule difference in `docs/KNOWN-GAPS.md`.
 
 ### Track K: ktlint (#22, then #23)
 
@@ -569,6 +624,44 @@ priority order #17 and #18 give:
   this call resolve to X" and "is this a subtype of Y", parity for custom ids through the import,
   and three worked examples. The syntactic half can ship before the resolver.
 
+**The port checklists (#41 to #50).** #17 and #18 are split by rule set into ten issues, one
+checkbox per rule; their checkboxes have not been ticked as rules merged. Where they stand on
+`main` at `898acd78` (`dittomark rules --unported`; CheckResult and UseCheckPermission are counted
+as ported, since #55, though their rows in `src/rules/inventory.rs` still say otherwise). What the
+rest need is a lead from triage, to confirm against each tool's sources when the rule is ported.
+
+| Issue | Rules | Ported | Left | What the rest need |
+|---|---|---|---|---|
+| #41 detekt potential-bugs | 23 | 12 | 11 | flow typing: CastNullableToNonNullableType, NullCheckOnMutableProperty, NullableToStringCall, UnnecessaryNotNullCheck; `when` exhaustiveness: ElseCaseInsteadOfExhaustiveWhen; the compiler's diagnostics (layer 7): UnsafeCast, Deprecation; Java default methods of library types: IgnoredJavaDefaultMethod; today's resolver should do: CastToNullableType, ExitOutsideMain, PropertyUsedBeforeDeclaration |
+| #42 detekt standard-library | 24 | 15 | 9 | resolved calls on collections and scope functions: CouldBeSequence, DontDowncastCollectionTypes, NestedScopeFunctions, UnnecessaryAny, UnnecessaryLet, UnnecessaryReversed, UseIfEmptyOrIfBlank, UseSumOfInsteadOfFlatMapSize; nullability: ReplaceSafeCallChainWithRun |
+| #43 detekt style | 27 | 9 | 18 | references only: UseDataClass, UnnecessaryInnerClass, UnnecessaryFullyQualifiedName; resolved calls: ForbiddenAnnotation, ForbiddenMethodCall, ForbiddenNamedParam, ForbiddenOptIn, ForbiddenSuperclass, RedundantExplicitType, UnnecessaryCompanionObjectAccess, MaxChainedCallsOnSameLine; flow and "is the value used": CanBeNonNullable, NullableBooleanCheck, UnnecessaryChainedSafeCall, OptionalUnit, DoubleNegativeExpression; not yet read: AvoidDollarLiteralInterpolation, CollapseAnnotationUseSiteTargets |
+| #44 detekt coroutines, exceptions, naming, complexity, performance | 19 | 13 | 6 | `suspend` calls and coroutine library types: CoroutineLaunchedInTestWithoutRunTest, MissingStackTraceRecoverable, SuspendFunInFinallySection, SuspendFunSwallowedCancellation, SuspendFunWithCoroutineScopeReceiver; UnnecessarySubjectlessWhen |
+| #45 lint Correctness | 50 | 8 | 42 | on the bridge next: OpenForTesting and ReturnThis (#73 open); the merged manifest (#16): MissingPermission; data lint ships (decision below): PrivateApi, BlockedPrivateApi, SoonBlockedPrivateApi, DiscouragedPrivateApi, DeprecatedSinceApi, WebViewApiAvailability; the rest are resolved calls and annotations on the bridge |
+| #46 lint Security, Performance, Accessibility | 19 | 1 | 18 | resolved calls on the bridge (JavascriptInterface, the Intent and PendingIntent family, StaticFieldLeak, ...); lint's own flow walks: Recycle, Wakelock, WakelockTimeout |
+| #47 lint Compose and Navigation | 29 | 29 | 0 | nothing to port; most decide from the sources and stay silent where a type would decide, so what is left is recall, through the upgrade of partial ports above |
+| #48 lint AndroidX | 24 | 21 | 3 | the transitive dependency graph (track M): AppCompatCustomView; PendingBindings; PublicKeyCredential |
+| #49 lint platform APIs and SDK levels | 29 | 24 | 5 | typedefs as WrongConstant reads them: SwitchIntDef; resolved types: Instantiatable; not started: AddJavascriptInterface, AnnotateVersionCheck, StringFormatTrivial |
+| #50 lint Wear, build, lint-implementation | 19 | 18 | 1 | resolved calls: WearRecents |
+
+The questions asked in their triage, as this plan answers them now:
+
+- **Split:** the issues stay checklists; each PR takes a batch of rules that share a need, as
+  rounds 3 and 4 did, and ticks its boxes.
+- **Flow typing first (#41):** done, layer 6. UnsafeCast and Deprecation wait for layer 7.
+- **The lint to `Sem` bridge and an oracle for lint type fixtures (#45, #46, #48, #49):** built in
+  round 3 (#55): `rules::lint::types::Typed`, `tools/lint/oracle.sh`, `docs/PORTING-LINT.md`.
+- **The API database (#49):** read from the SDK's `api-versions.xml` since #55; NewApi, InlinedApi
+  and UnusedAttribute on it since #67.
+- **Java call sites (#45 to #50):** Java is out of scope (track J). Ports are Kotlin only and stay
+  silent on Java; the misses go in `docs/KNOWN-GAPS.md`.
+- **MissingPermission (#45):** waits for the merged manifest (#16, track M).
+- **The oracle's detekt version (#42):** type fixtures use alpha.7; the issues' counts came from
+  alpha.5. Where a rule's behaviour differs between them, #33 decides.
+- **Still open:** whether the data lint ships (hidden-API lists, `DeprecatedSinceApi`'s and
+  WebView's tables) is read from the installed SDK and lint at run time or generated into the
+  crate (#45); whether making fixtures may fetch AndroidX artifacts from Google's Maven
+  repository, at development time only, or must use the local Gradle cache (#48).
+
 ### Track J: Java (#15)
 
 Out of scope for now (decided 2026-12-05): dittomark does not read a project's Java sources for
@@ -596,6 +689,9 @@ adversarial passes. Three additions:
 3. ktlint fix mode; layer 5 and the bulk of #17 and #18; the lint upgrade pass.
 4. Layers 6 and 7, #26, the manifest merger.
 
+The priorities at the top come before this order: the merged manifest, step 4 here, moves ahead
+of the remaining type rules.
+
 This matches the order in #27 except that ktlint and track W start at once instead of waiting on
 the resolver, since nothing in them depends on it.
 
@@ -608,7 +704,7 @@ the resolver, since nothing in them depends on it.
   whose gated rules reach a decided rate near 100%. That cannot be promised before the spike.
 - **Generated code** (KSP, kapt) is invisible without a build.
 - **A stale model** means lower recall until CI regenerates it.
-- **detekt 2.0 is still alpha** and its type rules move between alphas (#1, #2).
+- **detekt 2.0 is still alpha** and its type rules move between alphas (#1, #2, #33).
 - **The README's "no cache" claim changes:** library indexes and the model file are cached.
   Sources are not. (Done for the libraries; the README says so.)
 - **Memory** if pass two keeps every tree.
@@ -620,7 +716,7 @@ the resolver, since nothing in them depends on it.
 | #13 type resolution | Track T, layers 1 and 3 to 7; per-file source cache deferred (speed rule 4) |
 | #14 library and SDK types | Track T layer 2; classpath from track M |
 | #15 Java | Track J; out of scope for now |
-| #16 AGP model | Track M |
+| #16 AGP model | Track M; the merged manifest is priority 4 |
 | #17 detekt type rules | Track T rule ports, in #17's order |
 | #18 lint resolved checks | Track T rule ports, plus the upgrade of existing partial ports |
 | #19 binary and bytecode | Track W (headers, sizes); track T layer 2 (bytecode) |
@@ -631,4 +727,11 @@ the resolver, since nothing in them depends on it.
 | #24 per-file-set detekt config | Track W; done (round 3) |
 | #25 baseline import | Track W |
 | #26 Detector and Rule shaped API | Track T, last item |
+| #33 alpha.5 rule behaviour | Track W |
+| #35 MissingClass and `include` | Track W |
+| #41 to #44 detekt type rules by rule set | Track T, "The port checklists" (parts of #17) |
+| #45 to #50 lint type checks by category | Track T, "The port checklists" (parts of #18) |
 | #6, #8 | Closed along the way by track J step 1 and track T layer 3 |
+| #34 calls in lambdas with receivers | Closed: the resolver gives scope functions' lambdas their receivers |
+| #36 to #40 ktlint rule groups | Closed with #22 (track K) |
+| #1 to #5, #7, #9 | Closed before this plan was written |
