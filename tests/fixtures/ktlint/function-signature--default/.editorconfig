@@ -1,0 +1,5 @@
+root = true
+
+[*.{kt,kts}]
+ktlint_function_signature_body_expression_wrapping = default
+indent_style = tab

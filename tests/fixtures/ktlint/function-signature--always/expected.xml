@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<checkstyle version="8.0">
+    <file name="Cases.kt">
+        <error line="6" column="5" severity="error" message="No whitespace expected between opening parenthesis and first parameter name" source="standard:function-signature" />
+        <error line="6" column="12" severity="error" message="No whitespace expected between last parameter and closing parenthesis" source="standard:function-signature" />
+        <error line="9" column="7" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="9" column="7" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="9" column="8" severity="error" message="No whitespace expected between opening parenthesis and first parameter name" source="standard:function-signature" />
+        <error line="9" column="14" severity="error" message="Unexpected spacing before &quot;,&quot;" source="standard:comma-spacing" />
+        <error line="9" column="14" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="9" column="16" severity="error" message="Expected a single space" source="standard:parameter-list-spacing" />
+        <error line="9" column="17" severity="error" message="Unnecessary long whitespace" source="standard:no-multi-spaces" />
+        <error line="9" column="18" severity="error" message="Single whitespace expected before parameter" source="standard:function-signature" />
+        <error line="9" column="24" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="9" column="24" severity="error" message="Unexpected spacing before &quot;)&quot;" source="standard:paren-spacing" />
+        <error line="9" column="24" severity="error" message="No whitespace expected between last parameter and closing parenthesis" source="standard:function-signature" />
+        <error line="11" column="7" severity="error" message="Unexpected whitespace" source="standard:parameter-list-spacing" />
+        <error line="11" column="7" severity="error" message="Unexpected spacing after &quot;(&quot;" source="standard:paren-spacing" />
+        <error line="11" column="7" severity="error" message="No whitespace expected in empty parameter list" source="standard:function-signature" />
+        <error line="13" column="14" severity="error" message="Missing spacing before &quot;{&quot;" source="standard:curly-spacing" />
+        <error line="13" column="14" severity="error" message="Expected a single white space before start of function body" source="standard:function-start-of-body-spacing" />
+        <error line="13" column="14" severity="error" message="Expected a single space before body block" source="standard:function-signature" />
+        <error line="16" column="1" severity="error" message="Unexpected newline before &quot;{&quot;" source="standard:curly-spacing" />
+        <error line="16" column="1" severity="error" message="Expected a single white space before start of function body" source="standard:function-start-of-body-spacing" />
+        <error line="16" column="1" severity="error" message="Expected a single space before body block" source="standard:function-signature" />
+        <error line="16" column="1" severity="error" message="Unexpected indentation (0) (should be 4)" source="standard:indent" />
+        <error line="21" column="17" severity="error" message="Newline expected before expression body" source="standard:function-signature" />
+        <error line="23" column="91" severity="error" message="Newline expected before expression body" source="standard:function-signature" />
+        <error line="26" column="5" severity="error" message="No whitespace expected between opening parenthesis and first parameter name" source="standard:function-signature" />
+        <error line="27" column="5" severity="error" message="Single whitespace expected before parameter" source="standard:function-signature" />
+        <error line="27" column="12" severity="error" message="No whitespace expected between last parameter and closing parenthesis" source="standard:function-signature" />
+        <error line="32" column="5" severity="error" message="No whitespace expected between opening parenthesis and first parameter name" source="standard:function-signature" />
+        <error line="33" column="5" severity="error" message="Single whitespace expected before parameter" source="standard:function-signature" />
+        <error line="33" column="12" severity="error" message="No whitespace expected between last parameter and closing parenthesis" source="standard:function-signature" />
+        <error line="34" column="10" severity="error" message="Newline expected before expression body" source="standard:function-signature" />
+        <error line="36" column="7" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="36" column="7" severity="error" message="Newline expected after opening parenthesis" source="standard:function-signature" />
+        <error line="36" column="18" severity="error" message="Missing newline before &quot;)&quot;" source="standard:parameter-list-wrapping" />
+        <error line="36" column="18" severity="error" message="Newline expected before closing parenthesis" source="standard:function-signature" />
+        <error line="38" column="14" severity="error" message="A block comment in between other elements on the same line is disallowed" source="standard:comment-wrapping" />
+        <error line="38" column="14" severity="error" message="A comment inside or on same line after a &apos;value_parameter&apos; is not allowed. It may be placed on a separate line above." source="standard:value-parameter-comment" />
+        <error line="40" column="17" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="40" column="17" severity="error" message="Newline expected before expression body" source="standard:function-signature" />
+        <error line="40" column="17" severity="error" message="Expected newline before multiline string template" source="standard:string-template-indent" />
+        <error line="42" column="1" severity="error" message="Unexpected indent of multiline string closing quotes" source="standard:indent" />
+        <error line="42" column="1" severity="error" message="Unexpected indent of raw string literal" source="standard:string-template-indent" />
+        <error line="50" column="11" severity="error" message="Parameter should start on a newline" source="standard:parameter-list-wrapping" />
+        <error line="50" column="11" severity="error" message="Missing newline after &quot;(&quot;" source="standard:wrapping" />
+        <error line="51" column="1" severity="error" message="Unexpected indentation (10) (should be 8)" source="standard:indent" />
+        <error line="51" column="11" severity="error" message="Single whitespace expected before parameter" source="standard:function-signature" />
+        <error line="51" column="16" severity="error" message="Missing newline before &quot;)&quot;" source="standard:wrapping" />
+        <error line="51" column="17" severity="error" message="Missing newline before &quot;)&quot;" source="standard:parameter-list-wrapping" />
+        <error line="51" column="17" severity="error" message="Missing trailing comma before &quot;)&quot;" source="standard:trailing-comma-on-declaration-site" />
+        <error line="55" column="12" severity="error" message="Single whitespace expected after modifier" source="standard:modifier-list-spacing" />
+        <error line="56" column="21" severity="error" message="Newline expected before expression body" source="standard:function-signature" />
+        <error line="62" column="17" severity="error" message="A multiline expression should start on a new line" source="standard:multiline-expression-wrapping" />
+        <error line="62" column="17" severity="error" message="Newline expected before expression body" source="standard:function-signature" />
+        <error line="69" column="15" severity="error" message="Expected a single white space between assignment and expression body on same line" source="standard:function-start-of-body-spacing" />
+        <error line="69" column="16" severity="error" message="Missing spacing after &quot;=&quot;" source="standard:op-spacing" />
+        <error line="69" column="16" severity="error" message="Newline expected before expression body" source="standard:function-signature" />
+    </file>
+</checkstyle>

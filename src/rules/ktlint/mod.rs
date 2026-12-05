@@ -73,6 +73,7 @@ ported! {
     function_expression_body,
     function_literal,
     function_naming,
+    function_signature,
     function_return_type_spacing,
     function_start_of_body_spacing,
     function_type_modifier_spacing,
