@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="PackagedPrivateKey"
+        severity="Fatal"
+        message="The `sub/deep.pem` file seems to be a private key file. Please make sure not to embed this in your APK file."
+        category="Security"
+        priority="8"
+        summary="Packaged private key"
+        explanation="In general, you should not package private key files inside your app."
+        url="https://goo.gle/PackagedPrivateKey"
+        urls="https://goo.gle/PackagedPrivateKey">
+        <location
+            file="assets/sub/deep.pem"/>
+    </issue>
+
+    <issue
+        id="PackagedPrivateKey"
+        severity="Fatal"
+        message="The `sub/deep.pem` file seems to be a private key file. Please make sure not to embed this in your APK file."
+        category="Security"
+        priority="8"
+        summary="Packaged private key"
+        explanation="In general, you should not package private key files inside your app."
+        url="https://goo.gle/PackagedPrivateKey"
+        urls="https://goo.gle/PackagedPrivateKey">
+        <location
+            file="res/raw/sub/deep.pem"/>
+    </issue>
+
+    <issue
+        id="PackagedPrivateKey"
+        severity="Fatal"
+        message="The `deeper/deep2.key` file seems to be a private key file. Please make sure not to embed this in your APK file."
+        category="Security"
+        priority="8"
+        summary="Packaged private key"
+        explanation="In general, you should not package private key files inside your app."
+        url="https://goo.gle/PackagedPrivateKey"
+        urls="https://goo.gle/PackagedPrivateKey">
+        <location
+            file="res/raw/sub/deeper/deep2.key"/>
+    </issue>
+
+    <issue
+        id="PackagedPrivateKey"
+        severity="Fatal"
+        message="The `values/odd.key` file seems to be a private key file. Please make sure not to embed this in your APK file."
+        category="Security"
+        priority="8"
+        summary="Packaged private key"
+        explanation="In general, you should not package private key files inside your app."
+        url="https://goo.gle/PackagedPrivateKey"
+        urls="https://goo.gle/PackagedPrivateKey">
+        <location
+            file="res/values/odd.key"/>
+    </issue>
+
+    <issue
+        id="PackagedPrivateKey"
+        severity="Fatal"
+        message="The `assets/top.pem` file seems to be a private key file. Please make sure not to embed this in your APK file."
+        category="Security"
+        priority="8"
+        summary="Packaged private key"
+        explanation="In general, you should not package private key files inside your app."
+        url="https://goo.gle/PackagedPrivateKey"
+        urls="https://goo.gle/PackagedPrivateKey">
+        <location
+            file="assets/top.pem"/>
+    </issue>
+
+    <issue
+        id="PackagedPrivateKey"
+        severity="Fatal"
+        message="The `res/top.pem` file seems to be a private key file. Please make sure not to embed this in your APK file."
+        category="Security"
+        priority="8"
+        summary="Packaged private key"
+        explanation="In general, you should not package private key files inside your app."
+        url="https://goo.gle/PackagedPrivateKey"
+        urls="https://goo.gle/PackagedPrivateKey">
+        <location
+            file="res/top.pem"/>
+    </issue>
+
+    <issue
+        id="PackagedPrivateKey"
+        severity="Fatal"
+        message="The `deeper/x.key` file seems to be a private key file. Please make sure not to embed this in your APK file."
+        category="Security"
+        priority="8"
+        summary="Packaged private key"
+        explanation="In general, you should not package private key files inside your app."
+        url="https://goo.gle/PackagedPrivateKey"
+        urls="https://goo.gle/PackagedPrivateKey">
+        <location
+            file="assets/sub/deeper/x.key"/>
+    </issue>
+
+</issues>

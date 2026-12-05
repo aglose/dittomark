@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;.&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="."/>
+    </issue>
+
+    <issue
+        id="PackagedPrivateKey"
+        severity="Fatal"
+        message="The `q/Keys.key` file seems to be a private key file. Please make sure not to embed this in your APK file."
+        category="Security"
+        priority="8"
+        summary="Packaged private key"
+        explanation="In general, you should not package private key files inside your app."
+        url="https://goo.gle/PackagedPrivateKey"
+        urls="https://goo.gle/PackagedPrivateKey">
+        <location
+            file="src/p/q/Keys.key"/>
+    </issue>
+
+    <issue
+        id="PackagedPrivateKey"
+        severity="Fatal"
+        message="The `raw/r.pem` file seems to be a private key file. Please make sure not to embed this in your APK file."
+        category="Security"
+        priority="8"
+        summary="Packaged private key"
+        explanation="In general, you should not package private key files inside your app."
+        url="https://goo.gle/PackagedPrivateKey"
+        urls="https://goo.gle/PackagedPrivateKey">
+        <location
+            file="src/main/res/raw/r.pem"/>
+    </issue>
+
+    <issue
+        id="PackagedPrivateKey"
+        severity="Fatal"
+        message="The `build/x.pem` file seems to be a private key file. Please make sure not to embed this in your APK file."
+        category="Security"
+        priority="8"
+        summary="Packaged private key"
+        explanation="In general, you should not package private key files inside your app."
+        url="https://goo.gle/PackagedPrivateKey"
+        urls="https://goo.gle/PackagedPrivateKey">
+        <location
+            file="res/raw/build/x.pem"/>
+    </issue>
+
+    <issue
+        id="PackagedPrivateKey"
+        severity="Fatal"
+        message="The `.hid/y.pem` file seems to be a private key file. Please make sure not to embed this in your APK file."
+        category="Security"
+        priority="8"
+        summary="Packaged private key"
+        explanation="In general, you should not package private key files inside your app."
+        url="https://goo.gle/PackagedPrivateKey"
+        urls="https://goo.gle/PackagedPrivateKey">
+        <location
+            file="res/raw/.hid/y.pem"/>
+    </issue>
+
+</issues>

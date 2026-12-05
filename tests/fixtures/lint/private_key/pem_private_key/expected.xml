@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="PackagedPrivateKey"
+        severity="Fatal"
+        message="The `assets/other.key` file seems to be a private key file. Please make sure not to embed this in your APK file."
+        category="Security"
+        priority="8"
+        summary="Packaged private key"
+        explanation="In general, you should not package private key files inside your app."
+        url="https://goo.gle/PackagedPrivateKey"
+        urls="https://goo.gle/PackagedPrivateKey">
+        <location
+            file="assets/other.key"/>
+    </issue>
+
+    <issue
+        id="PackagedPrivateKey"
+        severity="Fatal"
+        message="The `raw/server.pem` file seems to be a private key file. Please make sure not to embed this in your APK file."
+        category="Security"
+        priority="8"
+        summary="Packaged private key"
+        explanation="In general, you should not package private key files inside your app."
+        url="https://goo.gle/PackagedPrivateKey"
+        urls="https://goo.gle/PackagedPrivateKey">
+        <location
+            file="res/raw/server.pem"/>
+    </issue>
+
+</issues>

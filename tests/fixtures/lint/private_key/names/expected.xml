@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="PackagedPrivateKey"
+        severity="Fatal"
+        message="The `raw/a.PEM` file seems to be a private key file. Please make sure not to embed this in your APK file."
+        category="Security"
+        priority="8"
+        summary="Packaged private key"
+        explanation="In general, you should not package private key files inside your app."
+        url="https://goo.gle/PackagedPrivateKey"
+        urls="https://goo.gle/PackagedPrivateKey">
+        <location
+            file="res/raw/a.PEM"/>
+    </issue>
+
+    <issue
+        id="PackagedPrivateKey"
+        severity="Fatal"
+        message="The `raw/apikey` file seems to be a private key file. Please make sure not to embed this in your APK file."
+        category="Security"
+        priority="8"
+        summary="Packaged private key"
+        explanation="In general, you should not package private key files inside your app."
+        url="https://goo.gle/PackagedPrivateKey"
+        urls="https://goo.gle/PackagedPrivateKey">
+        <location
+            file="res/raw/apikey"/>
+    </issue>
+
+    <issue
+        id="PackagedPrivateKey"
+        severity="Fatal"
+        message="The `raw/b.Key` file seems to be a private key file. Please make sure not to embed this in your APK file."
+        category="Security"
+        priority="8"
+        summary="Packaged private key"
+        explanation="In general, you should not package private key files inside your app."
+        url="https://goo.gle/PackagedPrivateKey"
+        urls="https://goo.gle/PackagedPrivateKey">
+        <location
+            file="res/raw/b.Key"/>
+    </issue>
+
+    <issue
+        id="PackagedPrivateKey"
+        severity="Fatal"
+        message="The `assets/d.pem` file seems to be a private key file. Please make sure not to embed this in your APK file."
+        category="Security"
+        priority="8"
+        summary="Packaged private key"
+        explanation="In general, you should not package private key files inside your app."
+        url="https://goo.gle/PackagedPrivateKey"
+        urls="https://goo.gle/PackagedPrivateKey">
+        <location
+            file="assets/d.pem"/>
+    </issue>
+
+    <issue
+        id="PackagedPrivateKey"
+        severity="Fatal"
+        message="The `raw/key` file seems to be a private key file. Please make sure not to embed this in your APK file."
+        category="Security"
+        priority="8"
+        summary="Packaged private key"
+        explanation="In general, you should not package private key files inside your app."
+        url="https://goo.gle/PackagedPrivateKey"
+        urls="https://goo.gle/PackagedPrivateKey">
+        <location
+            file="res/raw/key"/>
+    </issue>
+
+    <issue
+        id="PackagedPrivateKey"
+        severity="Fatal"
+        message="The `raw/mypem` file seems to be a private key file. Please make sure not to embed this in your APK file."
+        category="Security"
+        priority="8"
+        summary="Packaged private key"
+        explanation="In general, you should not package private key files inside your app."
+        url="https://goo.gle/PackagedPrivateKey"
+        urls="https://goo.gle/PackagedPrivateKey">
+        <location
+            file="res/raw/mypem"/>
+    </issue>
+
+    <issue
+        id="PackagedPrivateKey"
+        severity="Fatal"
+        message="The `raw/pem` file seems to be a private key file. Please make sure not to embed this in your APK file."
+        category="Security"
+        priority="8"
+        summary="Packaged private key"
+        explanation="In general, you should not package private key files inside your app."
+        url="https://goo.gle/PackagedPrivateKey"
+        urls="https://goo.gle/PackagedPrivateKey">
+        <location
+            file="res/raw/pem"/>
+    </issue>
+
+</issues>
