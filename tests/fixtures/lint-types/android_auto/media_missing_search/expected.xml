@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;media_missing_search&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="media_missing_search"/>
+    </issue>
+
+    <issue
+        id="MissingOnPlayFromSearch"
+        severity="Error"
+        message="This class does not override `onPlayFromSearch` from `MediaSession.Callback` The method should be overridden and implemented to support Voice search on Android Auto."
+        category="Correctness"
+        priority="6"
+        summary="Missing `onPlayFromSearch`"
+        explanation="To support voice searches on Android Auto, in addition to adding an `intent-filter` for the action `onPlayFromSearch`, you also need to override and implement `onPlayFromSearch(String query, Bundle bundle)`"
+        url="https://developer.android.com/training/auto/audio/index.html#support_voice"
+        urls="https://developer.android.com/training/auto/audio/index.html#support_voice"
+        errorLine1="class BadCallback : MediaSession.Callback() {"
+        errorLine2="      ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/MediaCallbacks.kt"
+            line="6"
+            column="7"/>
+    </issue>
+
+</issues>

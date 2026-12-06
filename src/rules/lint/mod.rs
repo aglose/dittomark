@@ -98,6 +98,7 @@ checks! {
     chrome_os,
     chrome_os_source,
     cipher_get_instance,
+    clickable_view_accessibility,
     coil,
     comment,
     communication_device,

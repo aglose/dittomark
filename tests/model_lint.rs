@@ -580,3 +580,230 @@ class FakeSplashActivity : Activity() {
 
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn batch3_model_and_gradle_lint_checks() {
+    let Some(cp) = std::env::var_os("DITTOMARK_TEST_LINT_CLASSPATH") else {
+        println!("model_lint gradle batch3 tests: skipped (DITTOMARK_TEST_LINT_CLASSPATH is not set)");
+        return;
+    };
+    let cp_path = Path::new(&cp);
+
+    let dir = temp_dir("gradle-batch3");
+    write_file(
+        &dir,
+        "settings.gradle.kts",
+        "include(\":app_bad\", \":app_ok_aar\", \":app_ok_min28\", \":app_no_dep\", \":lib_check\")\n",
+    );
+    for m in ["app_bad", "app_ok_aar", "app_ok_min28", "app_no_dep"] {
+        write_file(&dir, &format!("{m}/build.gradle.kts"), "plugins { id(\"com.android.application\") }\n");
+    }
+    write_file(&dir, "lib_check/build.gradle.kts", "plugins { id(\"com.android.library\") }\n");
+    write_file(
+        &dir,
+        "lib_check/src/main/AndroidManifest.xml",
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" />\n",
+    );
+
+    // Manifests:
+    // - app_bad: SCHEDULE_EXACT_ALARM only (no USE_EXACT_ALARM, no POST_NOTIFICATIONS), bad watchface meta-data
+    write_file(
+        &dir,
+        "app_bad/src/main/AndroidManifest.xml",
+        r#"<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <application android:label="Bad">
+        <meta-data
+            android:name="com.google.android.wearable.watchface.wearableConfigurationAction"
+            android:value="com.example.OLD_CONFIG" />
+    </application>
+</manifest>
+"#,
+    );
+    // - app_ok_aar: SCHEDULE_EXACT_ALARM in app, USE_EXACT_ALARM + POST_NOTIFICATIONS in AAR, good watchface meta-data
+    write_file(
+        &dir,
+        "app_ok_aar/src/main/AndroidManifest.xml",
+        r#"<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <application android:label="OkAar">
+        <meta-data
+            android:name="com.google.android.wearable.watchface.wearableConfigurationAction"
+            android:value="androidx.wear.watchface.editor.action.WATCH_FACE_EDITOR" />
+    </application>
+</manifest>
+"#,
+    );
+    // - app_ok_min28: depends on :lib_check (which calls canScheduleExactAlarms), minSdk=28
+    write_file(
+        &dir,
+        "app_ok_min28/src/main/AndroidManifest.xml",
+        r#"<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <application android:label="Min28" />
+</manifest>
+"#,
+    );
+    // - app_no_dep: no credentials-play-services-auth and no androidx.wear.watchface:watchface
+    write_file(
+        &dir,
+        "app_no_dep/src/main/AndroidManifest.xml",
+        r#"<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:label="NoDep">
+        <meta-data
+            android:name="com.google.android.wearable.watchface.wearableConfigurationAction"
+            android:value="com.example.LEGACY" />
+    </application>
+</manifest>
+"#,
+    );
+
+    let aar_perms = write_file(
+        &dir,
+        "aar-cache/perms/AndroidManifest.xml",
+        r#"<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+</manifest>
+"#,
+    );
+
+    // Local stub for androidx.credentials.CreatePublicKeyCredentialRequest (declared once so it is unambiguous in World).
+    write_file(
+        &dir,
+        "lib_check/src/main/java/androidx/credentials/Stub.kt",
+        "package androidx.credentials\nclass CreatePublicKeyCredentialRequest(val requestJson: String)\n",
+    );
+    let code = r#"package test.pkg
+
+import android.app.AlarmManager
+import android.app.Notification
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.os.Build
+import androidx.credentials.CreatePublicKeyCredentialRequest
+
+fun runAll(am: AlarmManager, pi: PendingIntent, nm: NotificationManager, n: Notification) {
+    am.setExact(AlarmManager.RTC_WAKEUP, 10_000L, pi)
+    nm.notify(1, n)
+    CreatePublicKeyCredentialRequest("{}")
+    if (Build.VERSION.SDK_INT >= 28) {
+        CreatePublicKeyCredentialRequest("{}")
+    }
+}
+"#;
+    for m in ["app_bad", "app_ok_aar", "app_ok_min28", "app_no_dep"] {
+        write_file(&dir, &format!("{m}/src/main/java/test/pkg/UseAll.kt"), code);
+    }
+    write_file(
+        &dir,
+        "lib_check/src/main/java/test/pkg/CheckExact.kt",
+        "package test.pkg\nimport android.app.AlarmManager\nfun canSched(am: AlarmManager): Boolean = am.canScheduleExactAlarms()\n",
+    );
+
+    let model = Arc::new(Model {
+        key: key::staleness_key(&dir),
+        artifacts: vec![
+            Artifact { coordinates: "androidx.credentials:credentials-play-services-auth:1.3.0".into(), path: dir.join("cred-auth.jar") },
+            Artifact { coordinates: "androidx.wear.watchface:watchface:1.2.1".into(), path: dir.join("watchface.jar") },
+        ],
+        lib_manifests: vec![Artifact { coordinates: "com.lib:perms:1.0.0".into(), path: aar_perms }],
+        modules: vec![
+            Module {
+                path: ":app_bad".into(),
+                dir: "app_bad".into(),
+                kind: Some("app".into()),
+                min_sdk: Some(24),
+                target_sdk: Some(33),
+                classpaths: vec![("debugCompileClasspath".into(), vec![0, 1])],
+                manifests: vec![("debugRuntimeClasspath".into(), vec![])],
+                ..Module::default()
+            },
+            Module {
+                path: ":app_ok_aar".into(),
+                dir: "app_ok_aar".into(),
+                kind: Some("app".into()),
+                min_sdk: Some(24),
+                target_sdk: Some(33),
+                classpaths: vec![("debugCompileClasspath".into(), vec![1])],
+                manifests: vec![("debugRuntimeClasspath".into(), vec![0])],
+                ..Module::default()
+            },
+            Module {
+                path: ":app_ok_min28".into(),
+                dir: "app_ok_min28".into(),
+                kind: Some("app".into()),
+                min_sdk: Some(28),
+                target_sdk: Some(33),
+                project_deps: vec![":lib_check".into()],
+                classpaths: vec![("debugCompileClasspath".into(), vec![0])],
+                manifests: vec![("debugRuntimeClasspath".into(), vec![])],
+                ..Module::default()
+            },
+            Module {
+                path: ":app_no_dep".into(),
+                dir: "app_no_dep".into(),
+                kind: Some("app".into()),
+                min_sdk: Some(24),
+                target_sdk: Some(33),
+                classpaths: vec![("debugCompileClasspath".into(), vec![])],
+                manifests: vec![("debugRuntimeClasspath".into(), vec![])],
+                ..Module::default()
+            },
+            Module {
+                path: ":lib_check".into(),
+                dir: "lib_check".into(),
+                kind: Some("lib".into()),
+                min_sdk: Some(24),
+                manifests: vec![("debugRuntimeClasspath".into(), vec![])],
+                ..Module::default()
+            },
+        ],
+        ..Model::default()
+    });
+
+    let run_checks = |only: &[&str], with_model: bool| {
+        let mut cfg = Config::new(dir.clone());
+        cfg.detekt_enabled = false;
+        cfg.only = only.iter().map(|s| s.to_string()).collect();
+        cfg.read_classpath_file(cp_path);
+        if with_model {
+            cfg.model = Some(Arc::clone(&model));
+        }
+        let run = Engine::new(cfg).run();
+        run.findings
+            .iter()
+            .map(|f| (run.metas[f.rule as usize].id.to_string(), run.files[f.file as usize].rel.clone(), f.line))
+            .collect::<Vec<_>>()
+    };
+
+    // 1. ScheduleExactAlarm: only app_bad reports (app_ok_aar has USE_EXACT_ALARM from AAR;
+    //    app_ok_min28 depends on :lib_check which calls canScheduleExactAlarms; app_no_dep has no SCHEDULE_EXACT_ALARM).
+    let exact = run_checks(&["ScheduleExactAlarm"], true);
+    assert_eq!(exact, vec![("ScheduleExactAlarm".into(), "app_bad/src/main/java/test/pkg/UseAll.kt".into(), 11)]);
+    assert!(run_checks(&["ScheduleExactAlarm"], false).is_empty());
+
+    // 2. NotificationPermission: app_bad and app_no_dep lack POST_NOTIFICATIONS; app_ok_aar gets it from AAR; app_ok_min28 declares it.
+    let notif = run_checks(&["NotificationPermission"], true);
+    assert_eq!(
+        notif,
+        vec![
+            ("NotificationPermission".into(), "app_bad/src/main/java/test/pkg/UseAll.kt".into(), 12),
+            ("NotificationPermission".into(), "app_no_dep/src/main/java/test/pkg/UseAll.kt".into(), 12),
+        ]
+    );
+    assert!(run_checks(&["NotificationPermission"], false).is_empty());
+
+    // 3. PublicKeyCredential: only app_bad line 13 (minSdk 24 + play-services-auth, unguarded; line 15 is SDK_INT >= 28 guarded).
+    let cred = run_checks(&["PublicKeyCredential"], true);
+    assert_eq!(cred, vec![("PublicKeyCredential".into(), "app_bad/src/main/java/test/pkg/UseAll.kt".into(), 13)]);
+    assert!(run_checks(&["PublicKeyCredential"], false).is_empty());
+
+    // 4. WatchFaceForAndroidX: only app_bad line 6 (app_ok_aar has WATCH_FACE_EDITOR; app_no_dep lacks watchface dep).
+    let wf = run_checks(&["WatchFaceForAndroidX"], true);
+    assert_eq!(wf, vec![("WatchFaceForAndroidX".into(), "app_bad/src/main/AndroidManifest.xml".into(), 6)]);
+    assert!(run_checks(&["WatchFaceForAndroidX"], false).is_empty());
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
