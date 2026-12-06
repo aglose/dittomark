@@ -755,6 +755,144 @@ impl<'s, 'a> Typed<'s, 'a> {
         Some(out)
     }
 
+    /// Filter a list of overridden methods down to direct super methods (excluding any method
+    /// overridden by another method in the list, matching `PsiMethod.findSuperMethods()`).
+    fn filter_direct_supers(&mut self, all: Vec<Arc<Sig>>) -> Vec<Arc<Sig>> {
+        let mut out = Vec::new();
+        for (i, m) in all.iter().enumerate() {
+            let shadowed = all.iter().enumerate().any(|(j, other)| i != j && self.is_subclass(&other.owner, &m.owner));
+            if !shadowed && !out.iter().any(|x: &Arc<Sig>| x.owner == m.owner && x.name == m.name && x.params.len() == m.params.len()) {
+                out.push(m.clone());
+            }
+        }
+        out
+    }
+
+    /// The direct super methods overridden by Kotlin function AST node `fun_node` (works for both
+    /// named classes/objects and anonymous object literals / local classes). `None` if unknown.
+    pub fn direct_overridden_of_fun(&mut self, fun_node: u32) -> Option<Vec<Arc<Sig>>> {
+        let f = self.f;
+        let tree = f.tree;
+        if tree.k(fun_node) != K::Fun || !psi::is_override(f, fun_node) || psi::receiver_type(f, fun_node).is_some() {
+            return Some(Vec::new());
+        }
+        let body = tree.parent_of(fun_node).filter(|&b| tree.k(b) == K::ClassBody)?;
+        let class = tree.parent_of(body)?;
+        // Fast path: named class/object function indexed in the file's stub.
+        if let Some(file_idx) = self.sem.w.file_index(self.sem.fs.file) {
+            if let Some(decl_idx) = self.sem.fs.decls.iter().position(|d| d.node == fun_node && d.kind == DeclKind::Fun) {
+                let sig = self.sem.proj_sig((file_idx, decl_idx as u32));
+                let all = self.overridden(&sig)?;
+                return Some(self.filter_direct_supers(all));
+            }
+        }
+        // Fallback: anonymous object (`object : Super() { ... }`), local class, or enum entry.
+        let name = f.name_node(fun_node).map(|x| f.text_str(x))?.trim_matches('`').to_string();
+        let mut key: Vec<Option<Box<str>>> = Vec::new();
+        for p in psi::value_params(f, fun_node) {
+            let ty_ref = tree.child(p, K::TypeReference)?;
+            let t = self.sem.type_of_ref(ty_ref);
+            key.push(ty::fq_of(&t).map(Box::from));
+        }
+        let (supers, complete) = self.sem.node_supers(class);
+        if !complete {
+            return None;
+        }
+        let mut all = Vec::new();
+        for sup in &supers {
+            let (members, mem_complete) = self.sem.members(sup, &name);
+            if !mem_complete {
+                return None;
+            }
+            for m in members {
+                if m.sig.kind != SigKind::Fun || m.sig.recv.is_some() || m.sig.flags & (flag::STATIC | flag::PRIVATE) != 0 {
+                    continue;
+                }
+                match same_params(&key, &param_key(&m.sig, &m.env)) {
+                    Same::Yes => all.push(m.sig.clone()),
+                    Same::Maybe => return None,
+                    Same::No => {}
+                }
+            }
+        }
+        Some(self.filter_direct_supers(all))
+    }
+
+    /// Direct annotations on `sig` only (`JavaEvaluator.getAnnotations(method, inHierarchy = false)`).
+    pub fn own_method_anns(&mut self, sig: &Sig) -> Option<Vec<Arc<Ann>>> {
+        let mut out = Vec::new();
+        self.method_anns(sig, false, &mut out)?;
+        Some(out.into_iter().map(|(a, _)| a).collect())
+    }
+
+    /// Annotations on `sig` and any methods `sig` overrides (`JavaEvaluator.getAnnotations(method, inHierarchy = true)`).
+    pub fn inherited_method_anns(&mut self, sig: &Sig) -> Option<Vec<Arc<Ann>>> {
+        let mut out = Vec::new();
+        self.method_anns(sig, false, &mut out)?;
+        for s in self.overridden(sig)? {
+            self.method_anns(&s, true, &mut out)?;
+        }
+        Some(out.into_iter().map(|(a, _)| a).collect())
+    }
+
+    /// Whether class `sub` is `sup` or a subclass/subinterface of `sup`.
+    pub fn is_subclass_of(&mut self, sub: &str, sup: &str) -> bool {
+        sub == sup || self.is_subclass(sub, sup)
+    }
+
+    /// Whether the class/object AST node `class` is a subclass of `sup`.
+    pub fn class_node_is_subclass_of(&mut self, class: u32, sup: &str) -> bool {
+        let (supers, _) = self.sem.node_supers(class);
+        supers.iter().any(|t| ty::fq_of(t).is_some_and(|fq| self.is_subclass_of(fq, sup)))
+    }
+
+    /// Resolve a `super.foo(...)` or `super<T>.foo(...)` call belonging to `class`.
+    /// Returns the direct super method candidates matching the name and argument count (`None` if
+    /// supertypes are incomplete or the call cannot be resolved).
+    pub fn super_callees(&mut self, super_node: u32, call: u32, class: u32) -> Option<Vec<Arc<Sig>>> {
+        let f = self.f;
+        let tree = f.tree;
+        let callee = tree.first_child(call).filter(|&c| tree.k(c) == K::NameRef)?;
+        let name = f.text_str(callee).trim_matches('`');
+        let supers: Vec<Ty> = if let Some(ty_ref) = tree.child(super_node, K::TypeReference) {
+            let t = self.sem.type_of_ref(ty_ref);
+            if !matches!(t, Ty::Class { .. }) {
+                return None;
+            }
+            vec![t]
+        } else {
+            let (s, complete) = self.sem.node_supers(class);
+            if !complete {
+                return None;
+            }
+            s
+        };
+        let arg_count = psi::value_args(f, call).count()
+            + tree.children(call).filter(|&c| tree.k(c) == K::LambdaArgument).count();
+        let mut all = Vec::new();
+        for sup in &supers {
+            let (members, complete) = self.sem.members(sup, name);
+            if !complete {
+                return None;
+            }
+            for m in members {
+                if m.sig.kind != SigKind::Fun || m.sig.recv.is_some() || m.sig.flags & (flag::STATIC | flag::PRIVATE) != 0 {
+                    continue;
+                }
+                let has_vararg = m.sig.params.iter().any(|p| p.vararg);
+                let min_args = m.sig.params.iter().filter(|p| !p.has_default && !p.vararg).count();
+                let max_args = if has_vararg { usize::MAX } else { m.sig.params.len() };
+                if arg_count >= min_args && arg_count <= max_args {
+                    all.push(m.sig);
+                }
+            }
+        }
+        if all.is_empty() {
+            return None;
+        }
+        Some(self.filter_direct_supers(all))
+    }
+
     /// A class's own annotations.
     fn own_class_anns(&mut self, fq: &str, inherited: bool, out: &mut Vec<(Arc<Ann>, bool)>) -> Option<()> {
         match self.sem.class(fq)? {

@@ -14,7 +14,7 @@ Measured on this branch, release build, 12 cores:
 | Element X | 4,462 Kotlin, 2,538 XML, 281 Gradle | 501k | 0.38 to 0.51 s | 1.2 s | 262 MB |
 | Large app (from #27) | about 12k Kotlin | | about 2 s | | |
 
-What is missing (`dittomark rules --unported`, 243 entries after #80–#87 and the follow-on platform/security/model batch; it was 377 when this
+What is missing (`dittomark rules --unported`, 238 entries after #80–#88, #64, and the trace/super/wear batch; it was 377 when this
 plan was written):
 
 - **ktlint**: nothing in check mode. All 101 standard rules are implemented; fix mode (#23) steps
@@ -23,7 +23,7 @@ plan was written):
 - **detekt**: 44 rules that need type resolution (one of them, UnsafeCast, on by default), and
   the 9 compose-rules placeholders, which detekt runs only in full analysis mode. 58 type rules
   are ported (counting the ten merged in #72).
-- **lint**: 190 issues: about 124 need resolved types, calls or annotations (the bridge to the
+- **lint**: 185 issues: about 121 need resolved types, calls or annotations (the bridge to the
   resolver exists since round 3, with CheckResult, UseCheckPermission, Range, WrongConstant,
   RestrictedApi, VisibleForTests, SetTextI18n, UnspecifiedRegisterReceiverFlag, UnusedAttribute,
   InlinedApi, NewApi, ResourceType, ResourceAsColor, WrongThread, OpenForTesting, ReturnThis,
@@ -32,13 +32,14 @@ plan was written):
   via `.dittomark/model` library manifests in #86), `StaticFieldLeak` (#85),
   `AppBundleLocaleChanges` + `PictureInPictureIssue` + `AppCompatResource` + `CredentialDependency`
   (#86), `CustomSplashScreen` + `SetAndClearCommunicationDevice` + `QueryPermissionsNeeded` +
-  `JavascriptInterface` + `ExportedPreferenceActivity` + `AddJavascriptInterface` (#87), and
+  `JavascriptInterface` + `ExportedPreferenceActivity` + `AddJavascriptInterface` (#87),
   `ScheduleExactAlarm` + `NotificationPermission` + `MissingOnPlayFromSearch` +
-  `ClickableViewAccessibility` + `PublicKeyCredential` + `WatchFaceForAndroidX` ported on it, with
-  `tests/lint_types.rs` and `tests/model_lint.rs` running in GitHub Actions CI), about 10 need
-  bytecode or other binary files (images and file headers are read since round 4), about 15 need
-  data from outside the project (the Play SDK index, Maven), about 10 need remaining merged
-  manifest / variant pieces, and 4 run only on Java sources.
+  `ClickableViewAccessibility` + `PublicKeyCredential` + `WatchFaceForAndroidX` (#88), and
+  `UnclosedTrace` + `MissingSuperCall` + `EmptySuperCall` + `WearableConfigurationAction` +
+  `WearableActionDuplicate` ported on it, with `tests/lint_types.rs` and `tests/model_lint.rs`
+  running in GitHub Actions CI), about 10 need bytecode or other binary files (images and file
+  headers are read since round 4), about 15 need data from outside the project (the Play SDK index,
+  Maven), about 8 need remaining merged manifest / variant pieces, and 4 run only on Java sources.
 - **Java sources** are not parsed, and are out of scope for now (decided 2026-12-05): no rule of
   detekt, lint or ktlint reads a project's `.java` files. Java in libraries (class files) is read
   as before. The AGP project model is partial.
@@ -59,10 +60,10 @@ the order below.
    start with one real lint run on the project to tell real misses from stale entries, then fix
    the misses. That run settles the open decision on a real lint report (under "Rounds").
 3. **Three checks shown as unported:** UnclosedTrace, PictureInPictureIssue and
-   AppBundleLocaleChanges. **Settled (#80); 2 of 3 now ported (#86).** `AppBundleLocaleChanges`
-   and `PictureInPictureIssue` (including external AAR manifests via `.dittomark/model`) are now
-   ported and merged in #86; only `UnclosedTrace` remains in `UNPORTED` (needs a control-flow
-   graph over resolved calls).
+   AppBundleLocaleChanges. **Done (#80, #86, and this PR).** `AppBundleLocaleChanges` and
+   `PictureInPictureIssue` (including external AAR manifests via `.dittomark/model`) merged in
+   #86; `UnclosedTrace` (intra-procedural CFG with depth-tracking DFS for suspend, early-return,
+   and exception paths) is now ported and verified against Android lint.
 4. **Track M's merged manifest (#16) moves ahead of the remaining type rules**, for
    MissingPermission (38); then the transitive dependency graph, for AppCompatCustomView (13).
    **Done (#82, #84, #86):**
@@ -83,9 +84,10 @@ the order below.
    documented in [CUSTOM-RULES.md](CUSTOM-RULES.md)); what is left is setting it up on the project.
    Later: rule packs, or #26's worked examples.
 7. **Parity on that project for the androidx and Compose checks ported natively** (#47, #48).
-   4 of 24 in #48 (`AppCompatCustomView`, `AppCompatResource`, `CredentialDependency`,
-   `PublicKeyCredential`) are now ported; #47 Compose (0 of 29) and the remaining AndroidX checks
-   wait for their ports; until then the import covers them.
+   5 of 24 in #48 (`AppCompatCustomView`, `AppCompatResource`, `CredentialDependency`,
+   `PublicKeyCredential`, `UnclosedTrace`) are now ported; #47 Compose (0 of 29; Compose runtime
+   type checks claimed in #89) and the remaining AndroidX checks wait for their ports; until then
+   the import covers them.
    **#47's Compose runtime type checks claimed (2026-12-06) by the session that ported
    MissingPermission and StaticFieldLeak**: the ones `compose_runtime.rs` lists in `UNPORTED`
    (StateFlowValueCalledInComposition, FlowOperatorInvokedInComposition,
@@ -133,6 +135,7 @@ the real tools before it is merged.
 - **Round 4, wave 2**:
   - merged:
     - flow typing + 10 detekt nullability/flow rules (#72);
+    - resolver built-in arithmetic typing on numbers (#64);
     - lint on the bridge: Range, WrongConstant, RestrictedApi, VisibleForTests (#65); SetTextI18n
       and UnspecifiedRegisterReceiverFlag (#66); ResourceType and ResourceAsColor (#69);
       WrongThread (#70); OpenForTesting and ReturnThis (#73);
@@ -155,13 +158,16 @@ the real tools before it is merged.
     - `#49` & `#46` batch: `CustomSplashScreen`, `SetAndClearCommunicationDevice`,
       `QueryPermissionsNeeded`, `JavascriptInterface`, `ExportedPreferenceActivity`,
       `AddJavascriptInterface` (#87);
-    - `#45`/`#46`/`#48`/`#49`/`#50` batch (this PR): `ScheduleExactAlarm`, `NotificationPermission`,
+    - `#45`/`#46`/`#48`/`#49`/`#50` batch (#88): `ScheduleExactAlarm`, `NotificationPermission`,
       `MissingOnPlayFromSearch`, `ClickableViewAccessibility`, `PublicKeyCredential`,
       `WatchFaceForAndroidX`;
+    - Priority 3 completion + `#45`/`#48`/`#50` batch (this PR): `UnclosedTrace`,
+      `MissingSuperCall`, `EmptySuperCall`, `WearableConfigurationAction`,
+      `WearableActionDuplicate`;
   - next up: Priority 2 (on the large project), Priority 5's `DiscouragedPrivateApi` (once bundled
-    data strategy is decided), Priority 7 (`#47` Compose & remaining `#48` AndroidX checks), and
-    wave 2's speed work (shared call resolution, cheaper `UnusedImport`, keeping the first pass's
-    syntax tree).
+    data strategy is decided), Priority 7 (`#47` Compose — runtime type checks claimed in #89 — and
+    remaining `#48` AndroidX checks), and wave 2's speed work (shared call resolution, cheaper
+    `UnusedImport`, keeping the first pass's syntax tree).
 - **Later:** the merged manifest and variants (#16), the rest of the lint type checks, a
   `Detector`-shaped API (#26), fix mode for detekt and lint. Not planned: Java sources (#15).
 
@@ -677,7 +683,7 @@ priority order #17 and #18 give:
 
 **The port checklists (#41 to #50).** #17 and #18 are split by rule set into ten issues, one
 checkbox per rule; their checkboxes have not been ticked as rules merged. Where they stand after
-#80–#87 and the follow-on platform/security/model batch: a rule counts as ported when
+#80–#88, #64, and the trace/super/wear batch: a rule counts as ported when
 `dittomark rules` lists it as implemented, and as left when `dittomark rules --unported` lists it,
 under the inventory or a detector's `UNPORTED` (every rule of the ten is in exactly one of the
 two). What the rest need is a lead from triage, to confirm against each tool's sources when the
@@ -689,12 +695,12 @@ rule is ported.
 | #42 detekt standard-library | 24 | 15 | 9 | resolved calls on collections and scope functions: CouldBeSequence, DontDowncastCollectionTypes, NestedScopeFunctions, UnnecessaryAny, UnnecessaryLet, UnnecessaryReversed, UseIfEmptyOrIfBlank, UseSumOfInsteadOfFlatMapSize; nullability: ReplaceSafeCallChainWithRun |
 | #43 detekt style | 27 | 9 | 18 | references only: UseDataClass, UnnecessaryInnerClass, UnnecessaryFullyQualifiedName; resolved calls: ForbiddenAnnotation, ForbiddenMethodCall, ForbiddenNamedParam, ForbiddenOptIn, ForbiddenSuperclass, RedundantExplicitType, UnnecessaryCompanionObjectAccess, MaxChainedCallsOnSameLine; flow and "is the value used": CanBeNonNullable, NullableBooleanCheck, UnnecessaryChainedSafeCall, OptionalUnit, DoubleNegativeExpression; not yet read: AvoidDollarLiteralInterpolation, CollapseAnnotationUseSiteTargets |
 | #44 detekt coroutines, exceptions, naming, complexity, performance | 19 | 13 | 6 | `suspend` calls and coroutine library types: CoroutineLaunchedInTestWithoutRunTest, MissingStackTraceRecoverable, SuspendFunInFinallySection, SuspendFunSwallowedCancellation, SuspendFunWithCoroutineScopeReceiver; UnnecessarySubjectlessWhen |
-| #45 lint Correctness | 50 | 13 | 37 | MissingPermission merged in #84 + Gradle library manifests in #86 (and `NotificationPermission` ported outside #45's list); data lint ships (decision below): PrivateApi, BlockedPrivateApi, SoonBlockedPrivateApi, DiscouragedPrivateApi, DeprecatedSinceApi, WebViewApiAvailability; the rest are resolved calls and annotations on the bridge |
-| #46 lint Security, Performance, Accessibility | 19 | 5 | 14 | StaticFieldLeak (#85), JavascriptInterface and ExportedPreferenceActivity (#87), ClickableViewAccessibility ported; remaining resolved calls on the bridge (AccessibilityScrollActions, AnimatorKeep, CompileTimeConstant, the Intent and PendingIntent family, ...); lint's own flow walks: Recycle, Wakelock, WakelockTimeout |
-| #47 lint Compose and Navigation | 29 | 0 | 29 | all on the bridge: whether an enclosing lambda is `@Composable` (the parameter type of the library function it is passed to), receiver and expression types with their supertypes (State, Modifier, Flow, StateFlow), and annotations of library declarations (`@RememberInComposition`, `@StateFactoryMarker`, `@FrequentlyChangingValue`, `@DoNotRetain`); ConfigurationScreenWidthHeight also the merged manifest; ContextCastToActivity was measured silent with activity-compose 1.13.0 |
-| #48 lint AndroidX | 24 | 4 | 20 | AppCompatCustomView (#82), AppCompatResource and CredentialDependency (#86), and PublicKeyCredential ported on `Model::depends_on` + `Typed`; remaining resolved-graph checks: InvalidFragmentVersionForActivityResult, KtxExtensionAvailable; resolved calls and receiver types on the bridge: the fragment, LiveData, WorkManager, lifecycle, opt-in and navigation-route checks; a control-flow graph over resolved calls: UnclosedTrace |
-| #49 lint platform APIs and SDK levels | 29 | 17 | 12 | GetContentDescriptionOverride, ShortAlarm, SetWorldReadable, SetWorldWritable (#81); AppBundleLocaleChanges, PictureInPictureIssue (#86); CustomSplashScreen, SetAndClearCommunicationDevice, QueryPermissionsNeeded, AddJavascriptInterface (#87); ScheduleExactAlarm, MissingOnPlayFromSearch ported; remaining: WrongViewCast, FindViewByIdCast, Instantiatable, InstantAppCall, DontUseAccessibilityNodeInfoGetText, MutatingSharedPrefs, GestureBackNavigation, AnnotateVersionCheck, StringFormatTrivial, SwitchIntDef, UnknownNullness, WrongSdkInt (waits on API 36) |
-| #50 lint Wear, build, lint-implementation | 19 | 1 | 18 | WatchFaceForAndroidX ported on `Model::depends_on`; remaining build-variant dependency checks: CoreLibDesugaringV1, DuplicatePlatformClasses, GradleCompatible, SimilarGradleDependency, KaptUsageInsteadOfKsp, WearableActionDuplicate, WearableConfigurationAction, WearableBindListener; AAR contents: GlobalOptionInConsumerRules; resolved calls: NioDesugaring, WearRecents and the seven lint-implementation checks |
+| #45 lint Correctness | 50 | 15 | 35 | MissingPermission merged in #84 + Gradle library manifests in #86 (`NotificationPermission` also ported in #88 outside #45's list), MissingSuperCall and EmptySuperCall ported; data lint ships (decision below): PrivateApi, BlockedPrivateApi, SoonBlockedPrivateApi, DiscouragedPrivateApi, DeprecatedSinceApi, WebViewApiAvailability; the rest are resolved calls and annotations on the bridge |
+| #46 lint Security, Performance, Accessibility | 19 | 5 | 14 | StaticFieldLeak (#85), JavascriptInterface and ExportedPreferenceActivity (#87), ClickableViewAccessibility (#88); remaining resolved calls on the bridge (AccessibilityScrollActions, AnimatorKeep, CompileTimeConstant, the Intent and PendingIntent family, ...); lint's own flow walks: Recycle, Wakelock, WakelockTimeout |
+| #47 lint Compose and Navigation | 29 | 0 | 29 | all on the bridge (Compose runtime type checks claimed in #89): whether an enclosing lambda is `@Composable` (the parameter type of the library function it is passed to), receiver and expression types with their supertypes (State, Modifier, Flow, StateFlow), and annotations of library declarations (`@RememberInComposition`, `@StateFactoryMarker`, `@FrequentlyChangingValue`, `@DoNotRetain`); ConfigurationScreenWidthHeight also the merged manifest; ContextCastToActivity was measured silent with activity-compose 1.13.0 |
+| #48 lint AndroidX | 24 | 5 | 19 | AppCompatCustomView (#82), AppCompatResource and CredentialDependency (#86), PublicKeyCredential (#88), and UnclosedTrace ported; remaining resolved-graph checks: InvalidFragmentVersionForActivityResult, KtxExtensionAvailable; resolved calls and receiver types on the bridge: the fragment, LiveData, WorkManager, lifecycle, opt-in and navigation-route checks |
+| #49 lint platform APIs and SDK levels | 29 | 17 | 12 | GetContentDescriptionOverride, ShortAlarm, SetWorldReadable, SetWorldWritable (#81); AppBundleLocaleChanges, PictureInPictureIssue (#86); CustomSplashScreen, SetAndClearCommunicationDevice, QueryPermissionsNeeded, AddJavascriptInterface (#87); ScheduleExactAlarm, MissingOnPlayFromSearch (#88); remaining: WrongViewCast, FindViewByIdCast, Instantiatable, InstantAppCall, DontUseAccessibilityNodeInfoGetText, MutatingSharedPrefs, GestureBackNavigation, AnnotateVersionCheck, StringFormatTrivial, SwitchIntDef, UnknownNullness, WrongSdkInt (waits on API 36) |
+| #50 lint Wear, build, lint-implementation | 19 | 3 | 16 | WatchFaceForAndroidX (#88), WearableActionDuplicate and WearableConfigurationAction ported on `Model::depends_on` + AAR manifests; remaining build-variant dependency checks: CoreLibDesugaringV1, DuplicatePlatformClasses, GradleCompatible, SimilarGradleDependency, KaptUsageInsteadOfKsp, WearableBindListener; AAR contents: GlobalOptionInConsumerRules; resolved calls: NioDesugaring, WearRecents and the seven lint-implementation checks |
 
 The questions asked in their triage, as this plan answers them now:
 
