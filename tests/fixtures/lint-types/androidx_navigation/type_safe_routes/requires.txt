@@ -1,0 +1,9 @@
+navigation-common-android
+navigation-runtime-android
+kotlinx-serialization-core-jvm
+annotation-jvm
+lifecycle-common-jvm
+lifecycle-runtime-android
+lifecycle-viewmodel-android
+savedstate-android
+core-

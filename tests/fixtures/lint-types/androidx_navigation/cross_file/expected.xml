@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;cross_file&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="cross_file"/>
+    </issue>
+
+    <issue
+        id="MissingKeepAnnotation"
+        severity="Warning"
+        message="To prevent this Enum&apos;s serializer from being obfuscated in minified builds, annotate it with @androidx.annotation.Keep"
+        category="Correctness"
+        priority="5"
+        summary="In minified builds, Enum classes used as type-safe Navigation arguments should be annotated with @androidx.annotation.Keep "
+        explanation="Type-safe nav arguments such as Enum types can get incorrectly obfuscated in minified builds when not referenced directly"
+        errorLine1="enum class CrossUnkeptEnum { FIRST, SECOND }"
+        errorLine2="           ~~~~~~~~~~~~~~~">
+        <location
+            file="src/Routes.kt"
+            line="8"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="MissingSerializableAnnotation"
+        severity="Error"
+        message="To use this class or object as a type-safe destination, annotate it with @Serializable"
+        category="Correctness"
+        priority="5"
+        summary="Type-safe NavDestinations must be annotated with @kotlinx.serialization.Serializable."
+        explanation="The destination needs to be annotated with @Serializable in order for Navigation library to convert the class or object declaration into a NavDestination."
+        errorLine1="class CrossMissingSer(val name: String)"
+        errorLine2="      ~~~~~~~~~~~~~~~">
+        <location
+            file="src/Routes.kt"
+            line="6"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="MissingSerializableAnnotation"
+        severity="Error"
+        message="To use this class or object as a type-safe destination, annotate it with @Serializable"
+        category="Correctness"
+        priority="5"
+        summary="Type-safe NavDestinations must be annotated with @kotlinx.serialization.Serializable."
+        explanation="The destination needs to be annotated with @Serializable in order for Navigation library to convert the class or object declaration into a NavDestination."
+        errorLine1="class CrossMissingSer(val name: String)"
+        errorLine2="      ~~~~~~~~~~~~~~~">
+        <location
+            file="src/Routes.kt"
+            line="6"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="MissingSerializableAnnotation"
+        severity="Error"
+        message="To use this class or object as a type-safe destination, annotate it with @Serializable"
+        category="Correctness"
+        priority="5"
+        summary="Type-safe NavDestinations must be annotated with @kotlinx.serialization.Serializable."
+        explanation="The destination needs to be annotated with @Serializable in order for Navigation library to convert the class or object declaration into a NavDestination."
+        errorLine1="class CrossMissingSer(val name: String)"
+        errorLine2="      ~~~~~~~~~~~~~~~">
+        <location
+            file="src/Routes.kt"
+            line="6"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="MissingSerializableAnnotation"
+        severity="Error"
+        message="To use this class or object as a type-safe destination, annotate it with @Serializable"
+        category="Correctness"
+        priority="5"
+        summary="Type-safe NavDestinations must be annotated with @kotlinx.serialization.Serializable."
+        explanation="The destination needs to be annotated with @Serializable in order for Navigation library to convert the class or object declaration into a NavDestination."
+        errorLine1="class CrossMissingSer(val name: String)"
+        errorLine2="      ~~~~~~~~~~~~~~~">
+        <location
+            file="src/Routes.kt"
+            line="6"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="WrongNavigateRouteType"
+        severity="Error"
+        message="The route should be a destination class instance or destination object."
+        category="Correctness"
+        priority="5"
+        summary="Navigation route should be an object literal or a destination class instance with arguments."
+        explanation="If the destination class contains arguments, the route is expected to be class instance with the arguments filled in."
+        errorLine1="    navController.navigate(com.example.navcross.CrossRouteWithCompanion)"
+        errorLine2="                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/Usage.kt"
+            line="27"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="WrongStartDestinationType"
+        severity="Error"
+        message="StartDestination should not be a simple class name reference.&#xA;Did you mean to call its constructor Companion(...)?&#xA;If the class Companion does not contain arguments,&#xA;you can also pass in its KClass reference Companion::class"
+        category="Correctness"
+        priority="5"
+        summary="If the startDestination points to a Class with arguments, the startDestination must be an instance of that class. If it points to a Class without arguments, startDestination can be a KClass literal, such as StartClass::class."
+        explanation="If the startDestination contains arguments, the arguments must be provided to navigation via a fully formed route (a class instance with argumentsfilled in), or else it will be treated as a case of missing arguments."
+        errorLine1="    navController.createGraph(startDestination = com.example.navcross.CrossRouteWithCompanion) {}"
+        errorLine2="                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/Usage.kt"
+            line="26"
+            column="50"/>
+    </issue>
+
+</issues>

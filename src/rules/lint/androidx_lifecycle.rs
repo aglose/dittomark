@@ -23,7 +23,14 @@
 
 use crate::rules::lint::androidx_activity_fragment::supers;
 use crate::rules::lint::hardware_id::{call_start, selector_parent};
+use crate::rules::lint::types::{LambdaResult, Typed};
 use crate::rules::prelude::*;
+use crate::sem::flow::Nn;
+use crate::sem::infer::Val;
+use crate::sem::stub::{flag, DeclId, DeclKind, Hint};
+use crate::sem::ty::{self, Null, Ty};
+use crate::sem::{Cls, Local, Sig, SigKind};
+use std::collections::HashMap;
 
 pub const IMPLEMENTED: bool = true;
 
@@ -37,13 +44,35 @@ pub static REPEAT_ON_LIFECYCLE_WRONG_USAGE: RuleMeta = RuleMeta {
     aliases: &[],
 };
 
-pub static ISSUES: &[&RuleMeta] = &[&REPEAT_ON_LIFECYCLE_WRONG_USAGE];
+pub static UNSAFE_LIFECYCLE_WHEN_USAGE: RuleMeta = RuleMeta {
+    id: "UnsafeLifecycleWhenUsage",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static NULL_SAFE_MUTABLE_LIVE_DATA: RuleMeta = RuleMeta {
+    id: "NullSafeMutableLiveData",
+    origin: Origin::Lint,
+    set: "Interoperability",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static ISSUES: &[&RuleMeta] = &[
+    &REPEAT_ON_LIFECYCLE_WRONG_USAGE,
+    &UNSAFE_LIFECYCLE_WHEN_USAGE,
+    &NULL_SAFE_MUTABLE_LIVE_DATA,
+];
 
 /// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
-    ("UnsafeLifecycleWhenUsage", "needs resolved calls: whether a call is suspend, whether a receiver's type extends android.view.View, and recursion into resolved methods"),
     ("LifecycleCurrentStateInComposition", "needs the receiver's type (Lifecycle.currentState) and whether an enclosing lambda is @Composable (the parameter type of the library function it is passed to)"),
-    ("NullSafeMutableLiveData", "needs expression types and their nullability (receiver LiveData type arguments, smart casts, platform types)"),
     ("ViewModelConstructorInComposable", "needs whether an enclosing lambda is @Composable (the parameter type of the library function it is passed to) and the constructed class's hierarchy across libraries"),
 ];
 
@@ -87,6 +116,15 @@ impl LintCheck for Check {
             let msg = format!("Wrong usage of repeatOnLifecycle from {class_name}.{}.", String::from_utf8_lossy(f.name(m).unwrap_or(b"")));
             walk(f, n, body, &msg, &mut visited, &enc, ambiguous, out);
         }
+    }
+
+    fn wants_sem_file(&self) -> bool {
+        true
+    }
+
+    fn sem_file(&self, cx: &mut Typed, out: &mut Sink) {
+        check_lifecycle_when(cx, out);
+        check_null_safe_livedata(cx, out);
     }
 
     fn wants_project(&self) -> bool {
@@ -174,4 +212,766 @@ fn local_function_in_scope(f: &KtFile, n: u32, name: &[u8]) -> bool {
         p = f.tree.parent_of(a);
     }
     false
+}
+
+// --- UnsafeLifecycleWhenUsage (LifecycleWhenChecks) -------------------------------------------
+
+const MAX_INSPECTION_DEPTH: u32 = 3;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum SearchState {
+    DontSearch,
+    Search,
+    Found,
+}
+
+#[derive(Clone, Copy)]
+struct WhenState {
+    check_ui: bool,
+    suspend_search: SearchState,
+}
+
+fn check_lifecycle_when(cx: &mut Typed, out: &mut Sink) {
+    let f = cx.f;
+    let tree = f.tree;
+    let mut calls = Vec::new();
+    for n in 0..tree.len() {
+        if tree.k(n) == K::Call && matches!(callee_name(f, n), Some(b"whenCreated" | b"whenStarted" | b"whenResumed")) {
+            calls.push(n);
+        }
+    }
+    for call in calls {
+        let Some(when_name) = lifecycle_when_name(cx, call) else { continue };
+        let Some(lambda) = single_lambda_arg(f, call) else { continue };
+        let Some(body) = f.tree.child(lambda, K::FunctionLiteral).and_then(|fl| f.tree.child(fl, K::Block)) else { continue };
+        let mut visitor = LifecycleWhenVisitor {
+            when_name,
+            states: vec![WhenState { check_ui: false, suspend_search: SearchState::DontSearch }],
+            visited_methods: Vec::new(),
+            depth: 0,
+        };
+        visitor.walk(cx, body, out);
+    }
+}
+
+/// Whether `call` resolves to `androidx.lifecycle.PausingDispatcherKt.when{Created,Started,Resumed}`
+/// with 1 argument (the suspend block).
+fn lifecycle_when_name(cx: &mut Typed, call: u32) -> Option<&'static str> {
+    let f = cx.f;
+    let arg_count = value_args(f, call).count()
+        + f.tree.children(call).filter(|&c| f.tree.k(c) == K::LambdaArgument).count();
+    if arg_count != 1 {
+        return None;
+    }
+    let callees = cx.callees(call).ok()?;
+    if callees.is_empty() {
+        return None;
+    }
+    let mut matched: Option<&'static str> = None;
+    for c in &callees {
+        if c.sig.member || &*c.sig.owner != "androidx.lifecycle" || c.sig.params.len() != 1 {
+            return None;
+        }
+        let recv_ok = c.sig.recv.as_ref().and_then(ty::fq_of).is_some_and(|fq| {
+            matches!(fq, "androidx.lifecycle.Lifecycle" | "androidx.lifecycle.LifecycleOwner")
+        });
+        if !recv_ok {
+            return None;
+        }
+        let name = match &*c.sig.name {
+            "whenCreated" => "whenCreated",
+            "whenStarted" => "whenStarted",
+            "whenResumed" => "whenResumed",
+            _ => return None,
+        };
+        match matched {
+            None => matched = Some(name),
+            Some(prev) if prev == name => {}
+            Some(_) => return None,
+        }
+    }
+    matched
+}
+
+/// The single argument of `call`, if it is a `K::Lambda` (`ULambdaExpression`).
+fn single_lambda_arg(f: &KtFile, call: u32) -> Option<u32> {
+    let expr = match value_args(f, call).next() {
+        Some(a) => arg_expression(f, a)?,
+        None => f.tree.child(call, K::LambdaArgument).and_then(|l| f.tree.first_child(l))?,
+    };
+    (f.tree.k(expr) == K::Lambda).then_some(expr)
+}
+
+struct LifecycleWhenVisitor {
+    when_name: &'static str,
+    states: Vec<WhenState>,
+    visited_methods: Vec<u32>,
+    depth: u32,
+}
+
+impl LifecycleWhenVisitor {
+    fn current(&self) -> WhenState {
+        *self.states.last().unwrap()
+    }
+
+    fn set_suspend_found(&mut self) {
+        if let Some(top) = self.states.last_mut() {
+            top.suspend_search = SearchState::Found;
+        }
+    }
+
+    fn pop_state(&mut self) -> WhenState {
+        let popped = self.states.pop().unwrap();
+        if let Some(outer) = self.states.last_mut() {
+            if outer.suspend_search == SearchState::Search && popped.suspend_search == SearchState::Found {
+                outer.suspend_search = SearchState::Found;
+            }
+        }
+        popped
+    }
+
+    fn visit_method_if_needed(&mut self, cx: &mut Typed, sig: &Sig, out: &mut Sink) {
+        let Some(fun_node) = cx.sem.node_of_sig(sig) else { return };
+        if cx.f.tree.k(fun_node) != K::Fun {
+            return;
+        }
+        if self.visited_methods.contains(&fun_node) {
+            return;
+        }
+        self.visited_methods.push(fun_node);
+        if self.depth >= MAX_INSPECTION_DEPTH {
+            return;
+        }
+        let Some(body) = body_block(cx.f, fun_node).or_else(|| body_expression(cx.f, fun_node)) else {
+            return;
+        };
+        self.depth += 1;
+        self.walk(cx, body, out);
+        self.depth -= 1;
+    }
+
+    fn walk(&mut self, cx: &mut Typed, n: u32, out: &mut Sink) {
+        let f = cx.f;
+        let tree = f.tree;
+        match tree.k(n) {
+            // `visitClass` and `visitDeclaration` both return `true` (do not descend).
+            K::Class | K::ObjectDeclaration | K::Fun | K::Property => return,
+            K::Lambda => {
+                if cx.lambda_result(n) == Some(LambdaResult::Suspend) {
+                    return;
+                }
+                let kids: Vec<u32> = tree.children(n).collect();
+                for c in kids {
+                    self.walk(cx, c, out);
+                }
+                return;
+            }
+            K::Try => {
+                // `visitTryExpression`: visits `tryClause` with SearchState::Search, then
+                // `finallyClause` with `check_ui || found_suspend`. Never visits `catch` clauses.
+                let cur = self.current();
+                self.states.push(WhenState { check_ui: cur.check_ui, suspend_search: SearchState::Search });
+                if let Some(try_block) = tree.child(n, K::Block) {
+                    self.walk(cx, try_block, out);
+                }
+                let try_state = self.pop_state();
+                let check_finally = self.current().check_ui || try_state.suspend_search == SearchState::Found;
+                let outer_search = self.current().suspend_search;
+                self.states.push(WhenState { check_ui: check_finally, suspend_search: outer_search });
+                if let Some(fin_block) = tree.child(n, K::Finally).and_then(|fin| tree.child(fin, K::Block)) {
+                    self.walk(cx, fin_block, out);
+                }
+                self.pop_state();
+                return;
+            }
+            K::If => {
+                if self.current().check_ui {
+                    let cond = tree.child(n, K::Condition).and_then(|c| tree.first_child(c));
+                    if cond.is_some_and(|c| is_lifecycle_is_at_least_expr(cx, c)) {
+                        let cur = self.current();
+                        self.states.push(WhenState { check_ui: false, suspend_search: cur.suspend_search });
+                        if let Some(then_node) = tree.child(n, K::Then) {
+                            self.walk(cx, then_node, out);
+                        }
+                        self.pop_state();
+                        if let Some(else_node) = tree.child(n, K::Else) {
+                            self.walk(cx, else_node, out);
+                        }
+                        return;
+                    }
+                }
+            }
+            K::WhenEntry => {
+                if self.current().check_ui {
+                    let guarded = tree.children(n).any(|c| {
+                        tree.k(c) == K::WhenConditionExpr
+                            && tree.first_child(c).is_some_and(|e| is_lifecycle_is_at_least_expr(cx, e))
+                    });
+                    if guarded {
+                        let cur = self.current();
+                        self.states.push(WhenState { check_ui: false, suspend_search: cur.suspend_search });
+                        // Walk the entry's body (the last non-condition child).
+                        if let Some(body) = tree
+                            .children(n)
+                            .filter(|&c| {
+                                !matches!(
+                                    tree.k(c),
+                                    K::WhenConditionExpr | K::WhenConditionInRange | K::WhenConditionIsPattern | K::WhenGuard
+                                )
+                            })
+                            .last()
+                        {
+                            self.walk(cx, body, out);
+                        }
+                        self.pop_state();
+                        return;
+                    }
+                }
+            }
+            K::Call => {
+                if let Ok(callees) = cx.callees(n) {
+                    if !callees.is_empty() {
+                        if callees.iter().all(|c| c.sig.flags & flag::SUSPEND != 0) {
+                            self.set_suspend_found();
+                            if callees.len() == 1 {
+                                self.visit_method_if_needed(cx, &callees[0].sig, out);
+                            }
+                        }
+                        if self.current().check_ui && call_accesses_ui(cx, n) {
+                            let msg = format!(
+                                "Unsafe View access from finally/catch block inside of `Lifecycle.{}` scope",
+                                self.when_name
+                            );
+                            out.report(&UNSAFE_LIFECYCLE_WHEN_USAGE, n, call_start(f, n), msg);
+                        }
+                    }
+                }
+            }
+            K::Binary if f.op_kind(n) == T::Eq => {
+                // Kotlin synthetic Java setter on a View (`v.visibility = View.GONE`) is a
+                // `UCallExpression` in UAST.
+                if self.current().check_ui && is_view_synthetic_setter(cx, n) {
+                    let msg = format!(
+                        "Unsafe View access from finally/catch block inside of `Lifecycle.{}` scope",
+                        self.when_name
+                    );
+                    out.report(&UNSAFE_LIFECYCLE_WHEN_USAGE, n, f.span(n).0, msg);
+                }
+            }
+            _ => {}
+        }
+        let kids: Vec<u32> = tree.children(n).collect();
+        for c in kids {
+            self.walk(cx, c, out);
+        }
+    }
+}
+
+/// `LifecycleWhenChecksKt.isLifecycleIsAtLeastMethod`: matches `isAtLeast` declared directly in
+/// `androidx.lifecycle.Lifecycle` (note: NOT `androidx.lifecycle.Lifecycle.State`).
+fn is_lifecycle_is_at_least_expr(cx: &mut Typed, e: u32) -> bool {
+    let f = cx.f;
+    let e = deparenthesize(f, e);
+    let call = match f.tree.k(e) {
+        K::Call => e,
+        K::DotQualified | K::SafeQualified => match f.tree.last_child(e) {
+            Some(sel) if f.tree.k(sel) == K::Call => sel,
+            _ => return false,
+        },
+        _ => return false,
+    };
+    if callee_name(f, call) != Some(b"isAtLeast") {
+        return false;
+    }
+    let Ok(callees) = cx.callees(call) else { return false };
+    !callees.is_empty() && callees.iter().all(|c| c.sig.member && &*c.sig.owner == "androidx.lifecycle.Lifecycle" && &*c.sig.name == "isAtLeast")
+}
+
+fn call_receiver_is_view(cx: &mut Typed, call: u32) -> bool {
+    if let Some(recv) = cx.sem.call_receiver(call) {
+        let t = cx.sem.type_of(recv);
+        return ty::fq_of(&t).is_some_and(|fq| cx.is_subclass_of(fq, "android.view.View"));
+    }
+    let Ok(cands) = cx.sem.call_cands(call) else { return false };
+    !cands.is_empty()
+        && cands
+            .iter()
+            .all(|c| c.recv.as_ref().and_then(ty::fq_of).is_some_and(|fq| cx.is_subclass_of(fq, "android.view.View")))
+}
+
+fn is_view_synthetic_setter(cx: &mut Typed, bin: u32) -> bool {
+    let f = cx.f;
+    if f.op_kind(bin) != T::Eq {
+        return false;
+    }
+    let Some(lhs) = f.tree.first_child(bin) else { return false };
+    if !matches!(f.tree.k(lhs), K::DotQualified | K::SafeQualified) {
+        return false;
+    }
+    let Some((recv, sel)) = qualified_parts(f, lhs) else { return false };
+    if f.tree.k(sel) != K::NameRef {
+        return false;
+    }
+    let recv_ty = cx.sem.type_of(recv);
+    let Some(fq) = ty::fq_of(&recv_ty) else { return false };
+    if !cx.is_subclass_of(fq, "android.view.View") {
+        return false;
+    }
+    let prop = f.text_str(sel).trim_matches('`');
+    let mut setter = String::with_capacity(3 + prop.len());
+    setter.push_str("set");
+    let mut chars = prop.chars();
+    if let Some(first) = chars.next() {
+        setter.extend(first.to_uppercase());
+        setter.push_str(chars.as_str());
+    }
+    let (mems, _) = cx.sem.members(&recv_ty, &setter);
+    mems.iter().any(|m| m.sig.kind == SigKind::Fun && m.sig.params.len() == 1)
+}
+
+fn call_accesses_ui(cx: &mut Typed, call: u32) -> bool {
+    let mut v = CheckAccessUiVisitor { found: false, visited: Vec::new(), depth: 0 };
+    v.walk(cx, call);
+    v.found
+}
+
+struct CheckAccessUiVisitor {
+    found: bool,
+    visited: Vec<u32>,
+    depth: u32,
+}
+
+impl CheckAccessUiVisitor {
+    fn walk(&mut self, cx: &mut Typed, n: u32) {
+        if self.found {
+            return;
+        }
+        let f = cx.f;
+        let tree = f.tree;
+        match tree.k(n) {
+            K::Class | K::ObjectDeclaration | K::Fun | K::Property | K::Lambda => return,
+            K::Call => {
+                if call_receiver_is_view(cx, n) {
+                    self.found = true;
+                    return;
+                }
+                if let Ok(callees) = cx.callees(n) {
+                    if callees.len() == 1 {
+                        if let Some(fun_node) = cx.sem.node_of_sig(&callees[0].sig) {
+                            if tree.k(fun_node) == K::Fun && !self.visited.contains(&fun_node) {
+                                self.visited.push(fun_node);
+                                if self.depth < MAX_INSPECTION_DEPTH {
+                                    if let Some(body) = body_block(f, fun_node).or_else(|| body_expression(f, fun_node)) {
+                                        self.depth += 1;
+                                        self.walk(cx, body);
+                                        self.depth -= 1;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            K::Binary if f.op_kind(n) == T::Eq => {
+                if is_view_synthetic_setter(cx, n) {
+                    self.found = true;
+                    return;
+                }
+            }
+            K::NameRef => {
+                if let Some(getter) = cx.getter(n) {
+                    if cx.is_subclass_of(&getter.sig.owner, "android.view.View") {
+                        self.found = true;
+                        return;
+                    }
+                }
+            }
+            _ => {}
+        }
+        if self.found {
+            return;
+        }
+        let kids: Vec<u32> = tree.children(n).collect();
+        for c in kids {
+            self.walk(cx, c);
+            if self.found {
+                return;
+            }
+        }
+    }
+}
+
+// --- NullSafeMutableLiveData (NonNullableMutableLiveDataDetector) -----------------------------
+
+const LIVE_DATA: &str = "androidx.lifecycle.LiveData";
+
+/// Maps field/property names to their written single type-argument `K::TypeReference` node (if
+/// non-nullability can be read from the field declaration or its `MutableLiveData<T>()` call),
+/// mirroring `NonNullableMutableLiveDataDetector.typesMap`.
+fn collect_livedata_field_types<'a>(f: &'a KtFile<'a>) -> HashMap<&'a [u8], u32> {
+    let mut map = HashMap::new();
+    let tree = f.tree;
+    for n in 0..tree.len() {
+        let is_field = match tree.k(n) {
+            K::Property => !is_local(f, n),
+            K::ValueParameter => {
+                f.own_token(n, T::Val).is_some() || f.own_token(n, T::Var).is_some()
+            }
+            _ => false,
+        };
+        if !is_field {
+            continue;
+        }
+        let Some(name) = f.name(n) else { continue };
+        let type_arg = declared_type(f, n)
+            .and_then(|tr| single_type_arg_ref(f, tr))
+            .or_else(|| initializer(f, n).and_then(|init| call_single_type_arg_ref(f, init)));
+        if let Some(tr) = type_arg {
+            map.insert(name, tr);
+        }
+    }
+    map
+}
+
+/// If `type_ref` is `Foo<T>` (a single type argument that is a `TypeReference`, not `*`), returns
+/// that inner `TypeReference` node.
+fn single_type_arg_ref(f: &KtFile, type_ref: u32) -> Option<u32> {
+    let tree = f.tree;
+    let ut = tree.child(type_ref, K::UserType)?;
+    let list = tree.child(ut, K::TypeArgumentList)?;
+    let mut projs = tree.children(list).filter(|&c| tree.k(c) == K::TypeProjection);
+    let (Some(one), None) = (projs.next(), projs.next()) else { return None };
+    tree.child(one, K::TypeReference)
+}
+
+/// If `expr` is `Foo<T>(...)` (a `Call` with a single explicit type argument), returns that
+/// `TypeReference` node.
+fn call_single_type_arg_ref(f: &KtFile, expr: u32) -> Option<u32> {
+    let tree = f.tree;
+    let e = deparenthesize(f, expr);
+    let call = match tree.k(e) {
+        K::Call => e,
+        K::DotQualified => tree.last_child(e).filter(|&c| tree.k(c) == K::Call)?,
+        _ => return None,
+    };
+    let list = tree.child(call, K::TypeArgumentList)?;
+    let mut projs = tree.children(list).filter(|&c| tree.k(c) == K::TypeProjection);
+    let (Some(one), None) = (projs.next(), projs.next()) else { return None };
+    tree.child(one, K::TypeReference)
+}
+
+fn check_null_safe_livedata(cx: &mut Typed, out: &mut Sink) {
+    let f = cx.f;
+    let tree = f.tree;
+    let mut sites: Vec<(u32, bool)> = Vec::new(); // (node, is_property_assign)
+    for n in 0..tree.len() {
+        match tree.k(n) {
+            K::Call if matches!(callee_name(f, n), Some(b"setValue" | b"postValue")) => {
+                sites.push((n, false));
+            }
+            K::Binary if f.op_kind(n) == T::Eq => {
+                if let Some(lhs) = tree.first_child(n) {
+                    let is_value = match tree.k(lhs) {
+                        K::DotQualified | K::SafeQualified => {
+                            qualified_parts(f, lhs).is_some_and(|(_, sel)| tree.k(sel) == K::NameRef && f.text(sel) == b"value")
+                        }
+                        K::NameRef => f.text(lhs) == b"value",
+                        _ => false,
+                    };
+                    if is_value {
+                        sites.push((n, true));
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    if sites.is_empty() {
+        return;
+    }
+    let types_map = collect_livedata_field_types(f);
+    for (site, is_prop_assign) in sites {
+        check_livedata_site(cx, site, is_prop_assign, &types_map, out);
+    }
+}
+
+fn check_livedata_site(cx: &mut Typed, site: u32, is_prop_assign: bool, types_map: &HashMap<&[u8], u32>, out: &mut Sink) {
+    let f = cx.f;
+    let tree = f.tree;
+    let (recv_expr, recv_ty, arg_expr) = if is_prop_assign {
+        let Some(lhs) = tree.first_child(site) else { return };
+        let Some(rhs) = tree.last_child(site) else { return };
+        if rhs == lhs {
+            return;
+        }
+        let (recv_opt, recv_ty) = match tree.k(lhs) {
+            K::DotQualified | K::SafeQualified => {
+                let Some((r, _)) = qualified_parts(f, lhs) else { return };
+                (Some(r), cx.sem.type_of(r))
+            }
+            K::NameRef => (None, cx.sem.this_type(lhs)),
+            _ => return,
+        };
+        let Some(fq) = ty::fq_of(&recv_ty) else { return };
+        if !cx.is_subclass_of(fq, LIVE_DATA) {
+            return;
+        }
+        // Make sure `setValue` exists in LiveData hierarchy (not a shadowed property on a custom subclass).
+        let (mems, complete) = cx.sem.members(&recv_ty, "setValue");
+        if !complete || !mems.iter().any(|m| m.sig.kind == SigKind::Fun && cx.is_subclass_of(&m.sig.owner, LIVE_DATA)) {
+            return;
+        }
+        (recv_opt, recv_ty, rhs)
+    } else {
+        let Ok(callees) = cx.callees(site) else { return };
+        if callees.is_empty()
+            || !callees.iter().all(|c| {
+                c.sig.member
+                    && matches!(&*c.sig.name, "setValue" | "postValue")
+                    && cx.is_subclass_of(&c.sig.owner, LIVE_DATA)
+            })
+        {
+            return;
+        }
+        let Some(first_arg) = value_args(f, site).next().and_then(|a| arg_expression(f, a)) else {
+            return;
+        };
+        let (recv_opt, recv_ty) = if let Some(r) = cx.sem.call_receiver(site) {
+            (Some(r), cx.sem.type_of(r))
+        } else {
+            let Ok(cands) = cx.sem.call_cands(site) else { return };
+            let Some(first_r) = cands.first().and_then(|c| c.recv.clone()) else { return };
+            if !cands.iter().all(|c| c.recv.as_ref() == Some(&first_r)) {
+                return;
+            }
+            (None, first_r)
+        };
+        (recv_opt, recv_ty, first_arg)
+    };
+
+    // Skip generic type definitions: walk nested single type arguments of `recv_ty`; if any is a
+    // type parameter (`MutableLiveData<T>`, `MutableLiveData<List<T>>`), return.
+    if has_nested_single_type_param(&recv_ty) {
+        return;
+    }
+
+    // Determine whether the LiveData's type argument is non-nullable, mirroring
+    // `NonNullableMutableLiveDataDetector`:
+    // - When receiverType has type parameters (e.g. `MutableLiveData<String>`): check local
+    //   variable's initializer `MutableLiveData<T>()` call first, then `types_map` (fields).
+    // - When receiverType has no type parameters (e.g. `CustomStringLiveData`): walk Kotlin
+    //   superclasses to find the first parameterized supertype's type argument.
+    let live_data_is_nullable = match &recv_ty {
+        Ty::Class { fq, args, .. } => {
+            let class_has_tparams = !args.is_empty()
+                || cx.sem.class(fq).is_some_and(|c| !cx.sem.class_tparams(&c).is_empty());
+            if class_has_tparams {
+                let Some(tr) = find_parameterized_livedata_type_ref(cx, recv_expr, types_map) else {
+                    return;
+                };
+                is_nullable_type_ref(f, tr)
+            } else {
+                let Some(nullable) = superclass_livedata_type_nullable(cx, fq) else { return };
+                nullable
+            }
+        }
+        _ => return,
+    };
+
+    if live_data_is_nullable {
+        return;
+    }
+
+    // Check the argument expression: `null` literal vs nullable expression.
+    let bare_arg = deparenthesize(f, arg_expr);
+    if tree.k(bare_arg) == K::Null {
+        out.report(
+            &NULL_SAFE_MUTABLE_LIVE_DATA,
+            arg_expr,
+            f.span(arg_expr).0,
+            "Cannot set non-nullable LiveData value to `null`",
+        );
+        return;
+    }
+
+    if is_nullable_livedata_value(cx, arg_expr) {
+        out.report(
+            &NULL_SAFE_MUTABLE_LIVE_DATA,
+            arg_expr,
+            f.span(arg_expr).0,
+            "Expected non-nullable value",
+        );
+    }
+}
+
+fn has_nested_single_type_param(ty: &Ty) -> bool {
+    let mut cur = ty;
+    while let Ty::Class { args, .. } = cur {
+        if args.len() != 1 {
+            break;
+        }
+        let inner = &args[0].ty;
+        if matches!(inner, Ty::Param { .. }) {
+            return true;
+        }
+        cur = inner;
+    }
+    false
+}
+
+fn find_parameterized_livedata_type_ref(cx: &mut Typed, recv_expr: Option<u32>, types_map: &HashMap<&[u8], u32>) -> Option<u32> {
+    let f = cx.f;
+    let recv = recv_expr.map(|r| deparenthesize(f, r))?;
+    if f.tree.k(recv) == K::NameRef {
+        let name = f.text(recv);
+        if let Val::Local(Local::Var(prop)) = cx.sem.resolve_value(recv, name) {
+            if let Some(tr) = initializer(f, prop).and_then(|init| call_single_type_arg_ref(f, init)) {
+                return Some(tr);
+            }
+        }
+        // Fallback: `typesMap[variableName]` (class/top-level fields).
+        return types_map.get(name).copied();
+    }
+    // `this.field` or `obj.field`: `getVariableName` takes the selector's name in `typesMap`.
+    if matches!(f.tree.k(recv), K::DotQualified | K::SafeQualified) {
+        if let Some((_, sel)) = qualified_parts(f, recv) {
+            if f.tree.k(sel) == K::NameRef {
+                return types_map.get(f.text(sel)).copied();
+            }
+        }
+    }
+    None
+}
+
+fn is_nullable_type_ref(f: &KtFile, tr: u32) -> bool {
+    f.tree.child(tr, K::NullableType).is_some()
+}
+
+/// Walks Kotlin superclasses of `fq` (matching `NonNullableMutableLiveDataDetector.getTypeArg`)
+/// until it finds one whose superclass is parameterized, returning whether its 1st type argument
+/// is nullable. Returns `None` if a non-Kotlin class is hit or the superclass chain is unknown.
+fn superclass_livedata_type_nullable(cx: &mut Typed, fq: &str) -> Option<bool> {
+    let mut cur = fq.to_string();
+    for _ in 0..16 {
+        let Cls::Proj(id) = cx.sem.class(&cur)? else { return None };
+        let d = cx.sem.w.decl(id);
+        if d.kind != DeclKind::Class {
+            return None;
+        }
+        let sup = d.supers.first()?;
+        let sup_ty = cx.sem.resolve_text(sup, &cx.sem.decl_ctx(id, false));
+        let Ty::Class { fq: sup_fq, args, .. } = sup_ty else { return None };
+        if !args.is_empty() {
+            return match args[0].ty {
+                Ty::Class { null, .. } => Some(null == Null::Nullable),
+                Ty::Param { .. } => None,
+                _ => None,
+            };
+        }
+        cur = sup_fq.to_string();
+    }
+    None
+}
+
+/// Mirrors `NonNullableMutableLiveDataDetectorKt.isNullable`:
+/// - Non-nullable expression type (or smart-cast non-nullable) => `false`.
+/// - `UCallExpression`: Kotlin source function with `KtNullableType` return type => `true`;
+///   non-suspend library/Java method with nullable return (`@Nullable`) => `true`.
+/// - `UReferenceExpression`: local variable/parameter or private/`@JvmField` property whose
+///   declared/inferred type is nullable => `true` (non-private Kotlin properties resolve to their
+///   getter `PsiMethod`, which lint's `UReferenceExpression` branch does not mark nullable).
+/// - All other expression kinds (`if`, `when`, safe-call `?.`, binary, etc.) => `false`.
+fn is_nullable_livedata_value(cx: &mut Typed, expr: u32) -> bool {
+    let f = cx.f;
+    let tree = f.tree;
+    let expr_ty = cx.sem.type_of(expr);
+    if matches!(expr_ty, Ty::Class { null: Null::NotNull, .. }) {
+        return false;
+    }
+    if cx.sem.flow_type(expr).nn == Nn::NotNull {
+        return false;
+    }
+    let bare = deparenthesize(f, expr);
+    match tree.k(bare) {
+        K::Call => is_nullable_call(cx, bare),
+        K::DotQualified => {
+            let Some((_, sel)) = qualified_parts(f, bare) else { return false };
+            match tree.k(sel) {
+                K::Call => is_nullable_call(cx, sel),
+                K::NameRef => is_nullable_ref(cx, bare, sel),
+                _ => false,
+            }
+        }
+        K::NameRef => is_nullable_ref(cx, bare, bare),
+        _ => false,
+    }
+}
+
+fn is_nullable_call(cx: &mut Typed, call: u32) -> bool {
+    let Ok(callees) = cx.callees(call) else { return false };
+    if callees.is_empty() {
+        return false;
+    }
+    callees.iter().all(|c| {
+        if let Some(id) = c.sig.decl {
+            // Kotlin source function: checks if written return type is `KtNullableType`.
+            let fs = &cx.sem.w.files[id.0 as usize];
+            let d = &fs.decls[id.1 as usize];
+            if !matches!(d.ret, Hint::Text(_)) {
+                return false;
+            }
+            matches!(c.sig.ret, Ty::Class { null: Null::Nullable, .. })
+        } else {
+            // Library/Java method: `!isSuspend && hasAnnotation("org.jetbrains.annotations.Nullable")`.
+            if c.sig.flags & flag::SUSPEND != 0 {
+                return false;
+            }
+            cx.own_method_anns(&c.sig)
+                .is_some_and(|anns| anns.iter().any(|a| &*a.fq == "org.jetbrains.annotations.Nullable"))
+        }
+    })
+}
+
+fn is_nullable_ref(cx: &mut Typed, whole: u32, name_ref: u32) -> bool {
+    let f = cx.f;
+    if whole == name_ref {
+        let v = cx.sem.resolve_value(name_ref, f.text(name_ref));
+        return match v {
+            Val::Local(Local::Var(_)) | Val::Local(Local::CtorParam(_)) => {
+                let raw = cx.sem.val_type(&v);
+                matches!(raw, Ty::Class { null: Null::Nullable, .. })
+            }
+            Val::Member(m) => {
+                if let Some(id) = m.sig.decl {
+                    is_nullable_backing_field(cx, id, &m.sig.ret)
+                } else {
+                    false
+                }
+            }
+            Val::Top(sigs) => {
+                sigs.len() == 1
+                    && sigs[0].decl.is_some_and(|id| is_nullable_backing_field(cx, id, &sigs[0].ret))
+            }
+            _ => false,
+        };
+    }
+    // Qualified property reference `obj.prop`
+    let Some((recv, sel)) = qualified_parts(f, whole) else { return false };
+    let recv_ty = cx.sem.type_of(recv);
+    let prop_name = f.text_str(sel).trim_matches('`');
+    let (mems, complete) = cx.sem.members(&recv_ty, prop_name);
+    if !complete || mems.len() != 1 || mems[0].sig.kind != SigKind::Prop {
+        return false;
+    }
+    mems[0].sig.decl.is_some_and(|id| is_nullable_backing_field(cx, id, &mems[0].sig.ret))
+}
+
+fn is_nullable_backing_field(cx: &mut Typed, id: DeclId, ret: &Ty) -> bool {
+    if !matches!(ret, Ty::Class { null: Null::Nullable, .. }) {
+        return false;
+    }
+    let flags = cx.sem.w.decl(id).flags;
+    let is_field = flags & flag::PRIVATE != 0
+        || cx.written_annotations(id).iter().any(|a| &**a == "JvmField" || &**a == "kotlin.jvm.JvmField");
+    is_field
 }

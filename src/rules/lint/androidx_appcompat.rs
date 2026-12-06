@@ -8,7 +8,7 @@
 //! 1.7.1's `lint.jar` (`lint-args` beside each fixture's `expected.xml`).
 //! Issues: UseAndroidAlpha, UseAppTint, UsingOnClickInXml, UseSwitchCompatOrMaterialXml,
 //! UseCompatTextViewDrawableXml, UseCompatLoadingForDrawables, UseCompatLoadingForColorStateLists,
-//! UseCompatTextViewDrawableApis, UseSwitchCompatOrMaterialCode; not ported: UseSupportActionBar.
+//! UseCompatTextViewDrawableApis, UseSwitchCompatOrMaterialCode, UseSupportActionBar.
 //!
 //! lint runs these checks in a module whose dependencies include appcompat (often only
 //! transitively: HomeSafe imports nothing from it, and lint ran them there). dittomark cannot see the
@@ -19,10 +19,13 @@
 //! out: the receiver is a name (behind parentheses or `!!`) declared in the file with one of the
 //! classes below as its type (see `typed_receiver`). Calls on an implicit `this`, on an
 //! expression (`context.resources.getDrawable(…)`) or on a name whose type is inferred are not
-//! decided and not reported. Java sources are not parsed.
+//! decided and not reported. Java sources are not parsed. `UseSupportActionBar` runs in the
+//! semantic pass (`sem_node`) using resolved method signatures and class hierarchy.
 
 use super::chrome_os_source::{call_start, resolve_local, type_is_one_of, visit_count};
+use super::types::Typed;
 use crate::rules::prelude::*;
+use crate::sem::{ty, Sig, SigKind};
 
 pub const IMPLEMENTED: bool = true;
 
@@ -116,6 +119,16 @@ pub static USE_SWITCH_CODE: RuleMeta = RuleMeta {
     aliases: &[],
 };
 
+pub static USE_SUPPORT_ACTION_BAR: RuleMeta = RuleMeta {
+    id: "UseSupportActionBar",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Warning,
+    default_excludes: &[],
+    aliases: &[],
+};
+
 pub static ISSUES: &[&RuleMeta] = &[
     &USE_ANDROID_ALPHA,
     &USE_APP_TINT,
@@ -126,15 +139,14 @@ pub static ISSUES: &[&RuleMeta] = &[
     &USE_COMPAT_LOADING_CSL,
     &USE_COMPAT_DRAWABLE_APIS,
     &USE_SWITCH_CODE,
+    &USE_SUPPORT_ACTION_BAR,
 ];
 
 /// Issues of this detector that dittomark does not report, with the reason for each.
-pub static UNPORTED: &[(&str, &str)] = &[(
-    "UseSupportActionBar",
-    "reports `setActionBar` only when the call's receiver type is a subclass of AppCompatActivity: the usual receiver is the user's own activity (a subclass through library classes), often an implicit `this` whose receiver type lint takes from the class hierarchy",
-)];
+pub static UNPORTED: &[(&str, &str)] = &[];
 
 const SWITCH_MSG: &str = "Use `SwitchCompat` from AppCompat or `MaterialSwitch` from Material library";
+const SUPPORT_ACTION_BAR_MSG: &str = "Use `AppCompatActivity.setSupportActionBar`";
 
 /// `TextViewCompoundDrawablesXmlDetector.ATTRS_MAP`, in its order.
 const ATTRS_MAP: &[(&str, &str)] = &[
@@ -245,6 +257,89 @@ impl LintCheck for Check {
             _ => switch_supertype(f, n, out),
         }
     }
+
+    fn sem_kinds(&self) -> &'static [K] {
+        &[K::Call]
+    }
+
+    fn sem_node(&self, cx: &mut Typed, n: u32, out: &mut Sink) {
+        use_support_action_bar(cx, n, out);
+    }
+}
+
+const APPCOMPAT_ACTIVITY: &str = "androidx.appcompat.app.AppCompatActivity";
+
+fn is_activity_set_action_bar(sig: &Sig) -> bool {
+    sig.member
+        && sig.kind == SigKind::Fun
+        && &*sig.owner == "android.app.Activity"
+        && &*sig.name == "setActionBar"
+        && sig.params.len() == 1
+        && ty::fq_of(&sig.params[0].ty) == Some("android.widget.Toolbar")
+}
+
+/// `SetActionBarDetector` (`UseSupportActionBar`): `android.app.Activity.setActionBar(Toolbar)`
+/// called on a receiver whose static type extends `androidx.appcompat.app.AppCompatActivity`.
+fn use_support_action_bar(cx: &mut Typed, call: u32, out: &mut Sink) {
+    let f = cx.f;
+    if callee_name(f, call) != Some(b"setActionBar") {
+        return;
+    }
+    if let Some(recv) = cx.sem.call_receiver(call) {
+        if f.tree.k(recv) == K::Super {
+            let Some(class) = f.tree.ancestor(call, &[K::Class, K::ObjectDeclaration]) else { return };
+            let Some(supers) = cx.super_callees(recv, call, class) else { return };
+            if supers.is_empty() || !supers.iter().all(|s| is_activity_set_action_bar(s)) {
+                return;
+            }
+            let ok = if let Some(ty_ref) = f.tree.child(recv, K::TypeReference) {
+                let t = cx.sem.type_of_ref(ty_ref);
+                ty::fq_of(&t).is_some_and(|fq| cx.is_subclass_of(fq, APPCOMPAT_ACTIVITY))
+            } else {
+                cx.class_node_is_subclass_of(class, APPCOMPAT_ACTIVITY)
+            };
+            if ok {
+                out.report(&USE_SUPPORT_ACTION_BAR, call, call_start(f, call), SUPPORT_ACTION_BAR_MSG);
+            }
+            return;
+        }
+        let Ok(callees) = cx.callees(call) else { return };
+        if callees.is_empty() || !callees.iter().all(|c| is_activity_set_action_bar(&c.sig)) {
+            return;
+        }
+        // UAST `UCallExpression.receiverType` uses the un-narrowed variable type rather than a
+        // Kotlin smart cast (`if (a is AppCompatActivity) a.setActionBar(tb)` does not report).
+        let bare = deparenthesize(f, recv);
+        if f.tree.k(bare) == K::NameRef {
+            let v = cx.sem.resolve_value(bare, f.text(bare));
+            let raw_ty = cx.sem.val_type(&v);
+            let Some(raw_fq) = ty::fq_of(&raw_ty) else { return };
+            if !cx.is_subclass_of(raw_fq, APPCOMPAT_ACTIVITY) {
+                return;
+            }
+        }
+        let recv_ty = cx.sem.type_of(recv);
+        let Some(fq) = ty::fq_of(&recv_ty) else { return };
+        if !cx.is_subclass_of(fq, APPCOMPAT_ACTIVITY) {
+            return;
+        }
+        out.report(&USE_SUPPORT_ACTION_BAR, call, call_start(f, call), SUPPORT_ACTION_BAR_MSG);
+        return;
+    }
+
+    // Implicit receiver (`setActionBar(tb)` inside an AppCompatActivity, extension, or scope lambda).
+    let Ok(callees) = cx.callees(call) else { return };
+    if callees.is_empty() || !callees.iter().all(|c| is_activity_set_action_bar(&c.sig)) {
+        return;
+    }
+    let Ok(cands) = cx.sem.call_cands(call) else { return };
+    if cands.is_empty() {
+        return;
+    }
+    if !cands.iter().all(|c| c.recv.as_ref().and_then(ty::fq_of).is_some_and(|fq| cx.is_subclass_of(fq, APPCOMPAT_ACTIVITY))) {
+        return;
+    }
+    out.report(&USE_SUPPORT_ACTION_BAR, call, call_start(f, call), SUPPORT_ACTION_BAR_MSG);
 }
 
 /// `ColorStateListAlphaDetector`: every `<item>` below a `<selector>` (`getElementsByTagName`,

@@ -1,0 +1,9 @@
+appcompat-
+activity-
+fragment-
+core-
+lifecycle-common-jvm
+lifecycle-runtime-android
+lifecycle-viewmodel-android
+savedstate-android
+navigationevent-android
