@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;mutating_shared_prefs&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="mutating_shared_prefs"/>
+    </issue>
+
+    <issue
+        id="MutatingSharedPrefs"
+        severity="Warning"
+        message="Do not modify the set returned by `SharedPreferences.getStringSet()``"
+        category="Correctness"
+        priority="6"
+        summary="Mutating an Immutable SharedPrefs Set"
+        explanation="As stated in the docs for `SharedPreferences.getStringSet`, you must not modify the set returned by `getStringSet`:&#xA;&#xA;  &quot;Note that you &lt;em>must not&lt;/em> modify the set instance returned    by this call.  The consistency of the stored data is not guaranteed    if you do, nor is your ability to modify the instance at all.&quot;"
+        errorLine1="        prefs.getStringSet(&quot;k&quot;, null)?.add(&quot;v&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/MutatingSharedPrefsCases.kt"
+            line="13"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="MutatingSharedPrefs"
+        severity="Warning"
+        message="Do not modify the set returned by `SharedPreferences.getStringSet()``"
+        category="Correctness"
+        priority="6"
+        summary="Mutating an Immutable SharedPrefs Set"
+        explanation="As stated in the docs for `SharedPreferences.getStringSet`, you must not modify the set returned by `getStringSet`:&#xA;&#xA;  &quot;Note that you &lt;em>must not&lt;/em> modify the set instance returned    by this call.  The consistency of the stored data is not guaranteed    if you do, nor is your ability to modify the instance at all.&quot;"
+        errorLine1="        prefs.getStringSet(&quot;k&quot;, emptySet())!!.remove(&quot;v&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/MutatingSharedPrefsCases.kt"
+            line="14"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="MutatingSharedPrefs"
+        severity="Warning"
+        message="Do not modify the set returned by `SharedPreferences.getStringSet()``"
+        category="Correctness"
+        priority="6"
+        summary="Mutating an Immutable SharedPrefs Set"
+        explanation="As stated in the docs for `SharedPreferences.getStringSet`, you must not modify the set returned by `getStringSet`:&#xA;&#xA;  &quot;Note that you &lt;em>must not&lt;/em> modify the set instance returned    by this call.  The consistency of the stored data is not guaranteed    if you do, nor is your ability to modify the instance at all.&quot;"
+        errorLine1="        prefs.getStringSet(&quot;k&quot;, null)?.addAll(listOf(&quot;a&quot;))"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/MutatingSharedPrefsCases.kt"
+            line="15"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="MutatingSharedPrefs"
+        severity="Warning"
+        message="Do not modify the set returned by `SharedPreferences.getStringSet()``"
+        category="Correctness"
+        priority="6"
+        summary="Mutating an Immutable SharedPrefs Set"
+        explanation="As stated in the docs for `SharedPreferences.getStringSet`, you must not modify the set returned by `getStringSet`:&#xA;&#xA;  &quot;Note that you &lt;em>must not&lt;/em> modify the set instance returned    by this call.  The consistency of the stored data is not guaranteed    if you do, nor is your ability to modify the instance at all.&quot;"
+        errorLine1="        prefs.getStringSet(&quot;k&quot;, null)?.removeAll(listOf(&quot;a&quot;))"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/MutatingSharedPrefsCases.kt"
+            line="16"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="MutatingSharedPrefs"
+        severity="Warning"
+        message="Do not modify the set returned by `SharedPreferences.getStringSet()``"
+        category="Correctness"
+        priority="6"
+        summary="Mutating an Immutable SharedPrefs Set"
+        explanation="As stated in the docs for `SharedPreferences.getStringSet`, you must not modify the set returned by `getStringSet`:&#xA;&#xA;  &quot;Note that you &lt;em>must not&lt;/em> modify the set instance returned    by this call.  The consistency of the stored data is not guaranteed    if you do, nor is your ability to modify the instance at all.&quot;"
+        errorLine1="        prefs.getStringSet(&quot;k&quot;, null)?.retainAll(listOf(&quot;a&quot;))"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/MutatingSharedPrefsCases.kt"
+            line="17"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="MutatingSharedPrefs"
+        severity="Warning"
+        message="Do not modify the set returned by `SharedPreferences.getStringSet()``"
+        category="Correctness"
+        priority="6"
+        summary="Mutating an Immutable SharedPrefs Set"
+        explanation="As stated in the docs for `SharedPreferences.getStringSet`, you must not modify the set returned by `getStringSet`:&#xA;&#xA;  &quot;Note that you &lt;em>must not&lt;/em> modify the set instance returned    by this call.  The consistency of the stored data is not guaranteed    if you do, nor is your ability to modify the instance at all.&quot;"
+        errorLine1="        prefs.getStringSet(&quot;k&quot;, null)?.clear()"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/MutatingSharedPrefsCases.kt"
+            line="18"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="MutatingSharedPrefs"
+        severity="Warning"
+        message="Do not modify the set returned by `SharedPreferences.getStringSet()``"
+        category="Correctness"
+        priority="6"
+        summary="Mutating an Immutable SharedPrefs Set"
+        explanation="As stated in the docs for `SharedPreferences.getStringSet`, you must not modify the set returned by `getStringSet`:&#xA;&#xA;  &quot;Note that you &lt;em>must not&lt;/em> modify the set instance returned    by this call.  The consistency of the stored data is not guaranteed    if you do, nor is your ability to modify the instance at all.&quot;"
+        errorLine1="        set?.add(&quot;v&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/MutatingSharedPrefsCases.kt"
+            line="23"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="MutatingSharedPrefs"
+        severity="Warning"
+        message="Do not modify the set returned by `SharedPreferences.getStringSet()``"
+        category="Correctness"
+        priority="6"
+        summary="Mutating an Immutable SharedPrefs Set"
+        explanation="As stated in the docs for `SharedPreferences.getStringSet`, you must not modify the set returned by `getStringSet`:&#xA;&#xA;  &quot;Note that you &lt;em>must not&lt;/em> modify the set instance returned    by this call.  The consistency of the stored data is not guaranteed    if you do, nor is your ability to modify the instance at all.&quot;"
+        errorLine1="        set?.remove(&quot;v&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/MutatingSharedPrefsCases.kt"
+            line="24"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="MutatingSharedPrefs"
+        severity="Warning"
+        message="Do not modify the set returned by `SharedPreferences.getStringSet()``"
+        category="Correctness"
+        priority="6"
+        summary="Mutating an Immutable SharedPrefs Set"
+        explanation="As stated in the docs for `SharedPreferences.getStringSet`, you must not modify the set returned by `getStringSet`:&#xA;&#xA;  &quot;Note that you &lt;em>must not&lt;/em> modify the set instance returned    by this call.  The consistency of the stored data is not guaranteed    if you do, nor is your ability to modify the instance at all.&quot;"
+        errorLine1="        set?.clear()"
+        errorLine2="        ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/MutatingSharedPrefsCases.kt"
+            line="25"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="MutatingSharedPrefs"
+        severity="Warning"
+        message="Do not modify the set returned by `SharedPreferences.getStringSet()``"
+        category="Correctness"
+        priority="6"
+        summary="Mutating an Immutable SharedPrefs Set"
+        explanation="As stated in the docs for `SharedPreferences.getStringSet`, you must not modify the set returned by `getStringSet`:&#xA;&#xA;  &quot;Note that you &lt;em>must not&lt;/em> modify the set instance returned    by this call.  The consistency of the stored data is not guaranteed    if you do, nor is your ability to modify the instance at all.&quot;"
+        errorLine1="        alias?.add(&quot;v2&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/MutatingSharedPrefsCases.kt"
+            line="27"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="MutatingSharedPrefs"
+        severity="Warning"
+        message="Do not modify the set returned by `SharedPreferences.getStringSet()``"
+        category="Correctness"
+        priority="6"
+        summary="Mutating an Immutable SharedPrefs Set"
+        explanation="As stated in the docs for `SharedPreferences.getStringSet`, you must not modify the set returned by `getStringSet`:&#xA;&#xA;  &quot;Note that you &lt;em>must not&lt;/em> modify the set instance returned    by this call.  The consistency of the stored data is not guaranteed    if you do, nor is your ability to modify the instance at all.&quot;"
+        errorLine1="        set?.add(&quot;x&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/MutatingSharedPrefsCases.kt"
+            line="54"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="MutatingSharedPrefs"
+        severity="Warning"
+        message="Do not modify the set returned by `SharedPreferences.getStringSet()``"
+        category="Correctness"
+        priority="6"
+        summary="Mutating an Immutable SharedPrefs Set"
+        explanation="As stated in the docs for `SharedPreferences.getStringSet`, you must not modify the set returned by `getStringSet`:&#xA;&#xA;  &quot;Note that you &lt;em>must not&lt;/em> modify the set instance returned    by this call.  The consistency of the stored data is not guaranteed    if you do, nor is your ability to modify the instance at all.&quot;"
+        errorLine1="        set.add(&quot;x&quot;)"
+        errorLine2="        ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/MutatingSharedPrefsCases.kt"
+            line="59"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="MutatingSharedPrefs"
+        severity="Warning"
+        message="Do not modify the set returned by `SharedPreferences.getStringSet()``"
+        category="Correctness"
+        priority="6"
+        summary="Mutating an Immutable SharedPrefs Set"
+        explanation="As stated in the docs for `SharedPreferences.getStringSet`, you must not modify the set returned by `getStringSet`:&#xA;&#xA;  &quot;Note that you &lt;em>must not&lt;/em> modify the set instance returned    by this call.  The consistency of the stored data is not guaranteed    if you do, nor is your ability to modify the instance at all.&quot;"
+        errorLine1="        castSet?.add(&quot;y&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/MutatingSharedPrefsCases.kt"
+            line="61"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="MutatingSharedPrefs"
+        severity="Warning"
+        message="Do not modify the set returned by `SharedPreferences.getStringSet()``"
+        category="Correctness"
+        priority="6"
+        summary="Mutating an Immutable SharedPrefs Set"
+        explanation="As stated in the docs for `SharedPreferences.getStringSet`, you must not modify the set returned by `getStringSet`:&#xA;&#xA;  &quot;Note that you &lt;em>must not&lt;/em> modify the set instance returned    by this call.  The consistency of the stored data is not guaranteed    if you do, nor is your ability to modify the instance at all.&quot;"
+        errorLine1="        prefs.getStringSet(&quot;k&quot;, null)?.add(&quot;in_init&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/MutatingSharedPrefsCases.kt"
+            line="89"
+            column="9"/>
+    </issue>
+
+</issues>

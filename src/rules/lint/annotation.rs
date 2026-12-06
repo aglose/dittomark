@@ -96,13 +96,27 @@ pub static USE_REQUIRES_API: RuleMeta = RuleMeta {
     aliases: &[],
 };
 
-pub static ISSUES: &[&RuleMeta] = &[&SUPPORT_ANNOTATION_USAGE, &SHIFT_FLAGS, &LOCAL_SUPPRESS, &UNIQUE_CONSTANTS, &USE_REQUIRES_API];
+pub static SWITCH_INT_DEF: RuleMeta = RuleMeta {
+    id: "SwitchIntDef",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Warning,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static ISSUES: &[&RuleMeta] = &[
+    &SUPPORT_ANNOTATION_USAGE,
+    &SHIFT_FLAGS,
+    &LOCAL_SUPPRESS,
+    &UNIQUE_CONSTANTS,
+    &USE_REQUIRES_API,
+    &SWITCH_INT_DEF,
+];
 
 /// Issues of this detector that dittomark does not report, with the reason for each.
-pub static UNPORTED: &[(&str, &str)] = &[(
-    "SwitchIntDef",
-    "needs the type of the `when` subject (int) and resolving it to a declaration whose @IntDef typedef annotation lists the constants",
-)];
+pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]
 pub struct Check;
@@ -134,6 +148,17 @@ impl LintCheck for Check {
             let Some(ann) = resolve(f, n) else { continue };
             check(f, n, ann, out);
         }
+    }
+
+    fn sem_kinds(&self) -> &'static [K] {
+        &[K::When]
+    }
+
+    fn sem_node(&self, cx: &mut super::types::Typed, when_node: u32, out: &mut Sink) {
+        if !out.is_enabled(&SWITCH_INT_DEF) {
+            return;
+        }
+        check_switch_int_def(cx, when_node, out);
     }
 }
 
@@ -2050,6 +2075,914 @@ fn shift_flags(f: &KtFile, entry: u32, out: &mut Sink) {
                 let msg = format!("Consider declaring this constant using 1 shl {} instead", value.trailing_zeros());
                 out.report(&SHIFT_FLAGS, lit, f.span(lit).0, msg);
             }
+        }
+    }
+}
+
+// --- SwitchIntDef (Typed pass) -------------------------------------------------------------------
+
+const SWITCH_INT_DEF_ANNS: &[&str] = &[
+    "androidx.annotation.IntDef",
+    "android.support.annotation.IntDef",
+    "android.annotation.IntDef",
+];
+
+#[derive(Clone, Debug)]
+struct SwitchConst {
+    /// Canonical identity: `"owner_fq#NAME"` or `"file:<fi>#NAME"`.
+    key: String,
+    /// Owning class FQ name (for `computeFieldNames` comparison against enclosing class).
+    owner_fq: String,
+    /// Simple constant name.
+    name: String,
+    /// Constant integer value, if known.
+    int_val: Option<i64>,
+    /// Project declaration id, if declared in project source (used for alias resolution).
+    proj_decl: Option<crate::sem::stub::DeclId>,
+}
+
+fn switch_facade_fq(pkg: &str, path: &str) -> String {
+    let stem = std::path::Path::new(path).file_stem().and_then(|s| s.to_str()).unwrap_or("File");
+    let mut chars = stem.chars();
+    let cap = match chars.next() {
+        Some(c) => format!("{}{}", c.to_uppercase(), chars.as_str()),
+        None => String::new(),
+    };
+    let facade = format!("{cap}Kt");
+    if pkg.is_empty() {
+        facade
+    } else {
+        format!("{pkg}.{facade}")
+    }
+}
+
+fn switch_enclosing_class_fq(cx: &super::types::Typed, mut node: u32) -> String {
+    let tree = cx.f.tree;
+    while let Some(p) = tree.parent_of(node) {
+        if matches!(tree.k(p), K::Class | K::ObjectDeclaration) {
+            if let Some(d) = cx.sem.fs.decls.iter().find(|d| d.node == p) {
+                if d.kind == crate::sem::stub::DeclKind::Companion && d.parent != crate::sem::stub::NONE {
+                    return cx.sem.fs.decls[d.parent as usize].fq.to_string();
+                }
+                return d.fq.to_string();
+            }
+        }
+        node = p;
+    }
+    switch_facade_fq(&cx.sem.fs.package, cx.f.path)
+}
+
+fn lib_field_int_value(cx: &super::types::Typed, owner_fq: &str, field_name: &str) -> Option<i64> {
+    let lib = cx.sem.w.cp.class(owner_fq)?;
+    let idx = lib.members.iter().position(|m| {
+        matches!(m.kind, crate::classpath::CallableKind::Prop | crate::classpath::CallableKind::JavaField)
+            && &*m.name == field_name
+    })?;
+    let anns = cx.sem.w.cp.class_anns(owner_fq)?;
+    match anns.members.get(idx)?.as_ref()?.constant.as_ref()? {
+        crate::classpath::Const::Int(v) => Some(*v),
+        _ => None,
+    }
+}
+
+fn proj_const_info(cx: &super::types::Typed, id: crate::sem::stub::DeclId) -> Option<SwitchConst> {
+    use crate::sem::stub::{flag, DeclKind, NONE};
+    let fs = &cx.sem.w.files[id.0 as usize];
+    let decl = &fs.decls[id.1 as usize];
+    if decl.kind != DeclKind::Prop || decl.flags & flag::CONST == 0 {
+        return None;
+    }
+    let owner_fq = if decl.parent != NONE {
+        let parent = &fs.decls[decl.parent as usize];
+        if parent.kind == DeclKind::Companion && parent.parent != NONE {
+            fs.decls[parent.parent as usize].fq.to_string()
+        } else {
+            parent.fq.to_string()
+        }
+    } else if fs.file == cx.sem.fs.file {
+        switch_facade_fq(&fs.package, cx.f.path)
+    } else {
+        return None;
+    };
+    let key = if decl.parent != NONE {
+        format!("{owner_fq}#{}", decl.name)
+    } else {
+        format!("file:{}#{}", fs.file, decl.name)
+    };
+    let int_val = eval_proj_const_int(cx, id, 0);
+    Some(SwitchConst {
+        key,
+        owner_fq,
+        name: decl.name.to_string(),
+        int_val,
+        proj_decl: Some(id),
+    })
+}
+
+fn eval_proj_const_int(cx: &super::types::Typed, id: crate::sem::stub::DeclId, depth: u8) -> Option<i64> {
+    if depth > 6 {
+        return None;
+    }
+    let fs = &cx.sem.w.files[id.0 as usize];
+    let decl = &fs.decls[id.1 as usize];
+    if fs.file == cx.sem.fs.file {
+        let init = initializer(cx.f, decl.node)?;
+        return eval_int_expr(cx.f, init, 0);
+    }
+    let mut ws = crate::kotlin::KtWorkspace::default();
+    ws.parse(&fs.src);
+    let pf = KtFile::new("", &fs.src, &ws.lexed, &ws.tree);
+    if decl.node >= pf.tree.len() {
+        return None;
+    }
+    let init = initializer(&pf, decl.node)?;
+    eval_int_expr(&pf, init, 0)
+}
+
+fn eval_int_expr(f: &KtFile, e: u32, depth: u8) -> Option<i64> {
+    if depth > 8 {
+        return None;
+    }
+    let e = deparenthesize(f, e);
+    match f.tree.k(e) {
+        K::IntConst => parse_int(f.text(e))?.integral(),
+        K::Prefix => {
+            let op = f.tree.child(e, K::OperationRef)?;
+            let inner = f.tree.last_child(e)?;
+            if inner == op {
+                return None;
+            }
+            let v = eval_int_expr(f, inner, depth + 1)?;
+            match f.text(op) {
+                b"-" => v.checked_neg(),
+                b"+" => Some(v),
+                _ => None,
+            }
+        }
+        K::Binary => {
+            let op = f.tree.child(e, K::OperationRef)?;
+            let mut ch = f.tree.children(e);
+            let lhs = ch.next()?;
+            let rhs = f.tree.last_child(e).filter(|&r| r != lhs && r != op)?;
+            let l = eval_int_expr(f, lhs, depth + 1)?;
+            let r = eval_int_expr(f, rhs, depth + 1)?;
+            match f.text(op) {
+                b"shl" => Some(l.wrapping_shl(r as u32)),
+                b"shr" => Some(l.wrapping_shr(r as u32)),
+                b"ushr" => Some(((l as u64).wrapping_shr(r as u32)) as i64),
+                b"or" => Some(l | r),
+                b"and" => Some(l & r),
+                b"xor" => Some(l ^ r),
+                b"+" => l.checked_add(r),
+                b"-" => l.checked_sub(r),
+                b"*" => l.checked_mul(r),
+                _ => None,
+            }
+        }
+        _ => None,
+    }
+}
+
+/// If a project `const val` is initialized directly from another constant reference
+/// (`const val ALIAS_A = MODE_A`), return that referenced constant.
+fn resolve_proj_alias_target(cx: &mut super::types::Typed, id: crate::sem::stub::DeclId) -> Option<SwitchConst> {
+    let fs = &cx.sem.w.files[id.0 as usize];
+    let decl = &fs.decls[id.1 as usize];
+    if fs.file == cx.sem.fs.file {
+        let init = deparenthesize(cx.f, initializer(cx.f, decl.node)?);
+        if matches!(cx.f.tree.k(init), K::NameRef | K::DotQualified) {
+            return resolve_switch_const_expr(cx, init);
+        }
+        return None;
+    }
+    let mut ws = crate::kotlin::KtWorkspace::default();
+    ws.parse(&fs.src);
+    let pf = KtFile::new("", &fs.src, &ws.lexed, &ws.tree);
+    if decl.node >= pf.tree.len() {
+        return None;
+    }
+    let init = deparenthesize(&pf, initializer(&pf, decl.node)?);
+    if !matches!(pf.tree.k(init), K::NameRef | K::DotQualified) {
+        return None;
+    }
+    let raw = pf.text_str(init).trim().to_string();
+    let owner_ctx = cx.sem.decl_ctx(id, false);
+    resolve_int_def_expr_entry(cx, &raw, Some(&owner_ctx))
+}
+
+fn switch_lib_const(cx: &super::types::Typed, owner_fq: &str, name: &str) -> SwitchConst {
+    SwitchConst {
+        key: format!("{owner_fq}#{name}"),
+        owner_fq: owner_fq.to_string(),
+        name: name.to_string(),
+        int_val: lib_field_int_value(cx, owner_fq, name),
+        proj_decl: None,
+    }
+}
+
+fn switch_resolve_classifier_fq(cx: &mut super::types::Typed, node: u32) -> Option<String> {
+    let text = cx.f.text_str(node).trim();
+    if cx.sem.class(text).is_some() {
+        return Some(text.to_string());
+    }
+    if cx.f.tree.k(node) == K::NameRef {
+        if let crate::sem::infer::Val::Classifier(fq) = cx.sem.resolve_value(node, text.as_bytes()) {
+            return Some(fq.to_string());
+        }
+    }
+    None
+}
+
+fn resolve_switch_const_expr(cx: &mut super::types::Typed, e: u32) -> Option<SwitchConst> {
+    use crate::classpath::{callable_flags, CallableKind, ClassKind};
+    use crate::sem::infer::Val;
+    use crate::sem::stub::DeclKind;
+    use crate::sem::{Cls, SigKind};
+
+    let f = cx.f;
+    let e = deparenthesize(f, e);
+    match f.tree.k(e) {
+        K::NameRef => {
+            let name = f.text(e);
+            match cx.sem.resolve_value(e, name) {
+                Val::Top(sigs) if sigs.len() == 1 => {
+                    let s = &sigs[0];
+                    s.decl.and_then(|id| proj_const_info(cx, id))
+                }
+                Val::Member(m) => {
+                    if let Some(id) = m.sig.decl {
+                        return proj_const_info(cx, id);
+                    }
+                    if m.sig.kind == SigKind::Prop && !m.sig.owner.is_empty() {
+                        return Some(switch_lib_const(cx, &m.sig.owner, &m.sig.name));
+                    }
+                    None
+                }
+                _ => None,
+            }
+        }
+        K::DotQualified => {
+            let mut ch = f.tree.children(e);
+            let recv = ch.next()?;
+            let sel = ch.next()?;
+            if f.tree.k(sel) != K::NameRef {
+                return None;
+            }
+            let field_name = f.text_str(sel).trim_matches('`');
+            let owner_fq = switch_resolve_classifier_fq(cx, recv)?;
+            match cx.sem.class(&owner_fq)? {
+                Cls::Proj(cid) => {
+                    let fs = &cx.sem.w.files[cid.0 as usize];
+                    let cls = &fs.decls[cid.1 as usize];
+                    for &child in &cls.children {
+                        let d = &fs.decls[child as usize];
+                        if d.kind == DeclKind::Prop && &*d.name == field_name {
+                            return proj_const_info(cx, (cid.0, child));
+                        }
+                        if d.kind == DeclKind::Companion {
+                            for &cc in &d.children {
+                                let cd = &fs.decls[cc as usize];
+                                if cd.kind == DeclKind::Prop && &*cd.name == field_name {
+                                    return proj_const_info(cx, (cid.0, cc));
+                                }
+                            }
+                        }
+                    }
+                    None
+                }
+                Cls::Lib(lib) => {
+                    let has_const = lib.members.iter().any(|m| {
+                        matches!(m.kind, CallableKind::Prop | CallableKind::JavaField)
+                            && &*m.name == field_name
+                            && (m.flags & callable_flags::STATIC != 0 || lib.kind == ClassKind::Object)
+                    });
+                    has_const.then(|| switch_lib_const(cx, &owner_fq, field_name))
+                }
+            }
+        }
+        _ => None,
+    }
+}
+
+fn resolve_int_def_expr_entry(
+    cx: &mut super::types::Typed,
+    raw: &str,
+    ctx: Option<&crate::sem::Ctx>,
+) -> Option<SwitchConst> {
+    use crate::sem::stub::{flag, DeclKind};
+    use crate::sem::Cls;
+
+    let raw = raw.trim();
+    if let Some((owner, name)) = raw.rsplit_once('.') {
+        let owner_fq = if cx.sem.class(owner).is_some() {
+            owner.to_string()
+        } else if let Some(c) = ctx {
+            let t = cx.sem.resolve_text(owner, c);
+            crate::sem::ty::fq_of(&t)?.to_string()
+        } else {
+            let pkg = cx.sem.fs.package.to_string();
+            let cand = if pkg.is_empty() { owner.to_string() } else { format!("{pkg}.{owner}") };
+            if cx.sem.class(&cand).is_some() {
+                cand
+            } else {
+                return None;
+            }
+        };
+        return match cx.sem.class(&owner_fq)? {
+            Cls::Proj(cid) => {
+                let fs = &cx.sem.w.files[cid.0 as usize];
+                let cls = &fs.decls[cid.1 as usize];
+                for &child in &cls.children {
+                    let d = &fs.decls[child as usize];
+                    if d.kind == DeclKind::Prop && &*d.name == name {
+                        return proj_const_info(cx, (cid.0, child));
+                    }
+                    if d.kind == DeclKind::Companion {
+                        for &cc in &d.children {
+                            let cd = &fs.decls[cc as usize];
+                            if cd.kind == DeclKind::Prop && &*cd.name == name {
+                                return proj_const_info(cx, (cid.0, cc));
+                            }
+                        }
+                    }
+                }
+                None
+            }
+            Cls::Lib(_) => Some(switch_lib_const(cx, &owner_fq, name)),
+        };
+    }
+
+    // Unqualified constant name: check enclosing classes from `ctx` first, then project-wide unique match.
+    if let Some(c) = ctx {
+        for cls_fq in c.classes.iter().rev() {
+            if let Some(cid) = cx.sem.w.classifier(cls_fq) {
+                let fs = &cx.sem.w.files[cid.0 as usize];
+                let cls = &fs.decls[cid.1 as usize];
+                for &child in &cls.children {
+                    let d = &fs.decls[child as usize];
+                    if d.kind == DeclKind::Prop && d.flags & flag::CONST != 0 && &*d.name == raw {
+                        return proj_const_info(cx, (cid.0, child));
+                    }
+                    if d.kind == DeclKind::Companion {
+                        for &cc in &d.children {
+                            let cd = &fs.decls[cc as usize];
+                            if cd.kind == DeclKind::Prop && cd.flags & flag::CONST != 0 && &*cd.name == raw {
+                                return proj_const_info(cx, (cid.0, cc));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    let mut found: Option<SwitchConst> = None;
+    for (fi, fs) in cx.sem.w.files.iter().enumerate() {
+        for (di, d) in fs.decls.iter().enumerate() {
+            if d.kind == DeclKind::Prop && d.flags & flag::CONST != 0 && &*d.name == raw {
+                let sc = proj_const_info(cx, (fi as u32, di as u32))?;
+                if found.is_some() {
+                    return None;
+                }
+                found = Some(sc);
+            }
+        }
+    }
+    found
+}
+
+fn expand_switch_ann_values(ann: &crate::classpath::Ann) -> Vec<crate::classpath::AnnValue> {
+    use crate::classpath::AnnValue;
+    let mut out = Vec::new();
+    for (k, v) in &ann.values {
+        if &**k == "value" || k.starts_with('#') {
+            match v {
+                AnnValue::Array(items) => out.extend(items.iter().cloned()),
+                AnnValue::Expr(s) => {
+                    let trimmed = s.trim();
+                    let inner = trimmed
+                        .strip_prefix('[')
+                        .and_then(|t| t.strip_suffix(']'))
+                        .or_else(|| {
+                            trimmed
+                                .strip_prefix("intArrayOf(")
+                                .or_else(|| trimmed.strip_prefix("arrayOf("))
+                                .and_then(|t| t.strip_suffix(')'))
+                        });
+                    if let Some(list) = inner {
+                        for part in list.split(',') {
+                            let p = part.trim();
+                            if !p.is_empty() {
+                                out.push(AnnValue::Expr(p.into()));
+                            }
+                        }
+                    } else {
+                        out.push(v.clone());
+                    }
+                }
+                other => out.push(other.clone()),
+            }
+        }
+    }
+    out
+}
+
+fn parse_switch_int_def_ann(
+    cx: &mut super::types::Typed,
+    ann: &crate::classpath::Ann,
+    ctx: Option<&crate::sem::Ctx>,
+) -> Option<Vec<SwitchConst>> {
+    use crate::classpath::AnnValue;
+    if matches!(ann.value("open"), Some(AnnValue::Bool(true))) {
+        return None;
+    }
+    let items = expand_switch_ann_values(ann);
+    if items.is_empty() {
+        return None;
+    }
+    let mut entries = Vec::with_capacity(items.len());
+    for item in &items {
+        let entry = match item {
+            AnnValue::Ref(s) => {
+                let (owner, name) = s.rsplit_once('.')?;
+                switch_lib_const(cx, owner, name)
+            }
+            AnnValue::Expr(s) => resolve_int_def_expr_entry(cx, s, ctx)?,
+            _ => return None,
+        };
+        entries.push(entry);
+    }
+    Some(entries)
+}
+
+fn parse_int_def_from_ast_entry(
+    cx: &mut super::types::Typed,
+    f: &KtFile,
+    entry: u32,
+    ctx: Option<&crate::sem::Ctx>,
+) -> Option<Vec<SwitchConst>> {
+    let mut raw_items: Vec<String> = Vec::new();
+    if let Some(list) = f.tree.child(entry, K::ValueArgumentList) {
+        for a in f.tree.children(list).filter(|&a| f.tree.k(a) == K::ValueArgument) {
+            let arg_name = f.tree.child(a, K::ValueArgumentName).map(|n| f.text_str(n).trim_matches('`'));
+            let Some(val_expr) = arg_expr(f, a) else { continue };
+            let val_expr = deparenthesize(f, val_expr);
+            match arg_name {
+                Some("open") => {
+                    if f.text_str(val_expr).trim() == "true" {
+                        return None;
+                    }
+                }
+                Some("flag") => {}
+                None | Some("value") => {
+                    let txt = f.text_str(val_expr).trim();
+                    let inner = txt
+                        .strip_prefix('[')
+                        .and_then(|t| t.strip_suffix(']'))
+                        .or_else(|| {
+                            txt.strip_prefix("intArrayOf(")
+                                .or_else(|| txt.strip_prefix("arrayOf("))
+                                .and_then(|t| t.strip_suffix(')'))
+                        });
+                    if let Some(list_str) = inner {
+                        for part in list_str.split(',') {
+                            let p = part.trim();
+                            if !p.is_empty() {
+                                raw_items.push(p.to_string());
+                            }
+                        }
+                    } else if !txt.is_empty() {
+                        raw_items.push(txt.to_string());
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    if raw_items.is_empty() {
+        return None;
+    }
+    let mut entries = Vec::with_capacity(raw_items.len());
+    for raw in &raw_items {
+        entries.push(resolve_int_def_expr_entry(cx, raw, ctx)?);
+    }
+    Some(entries)
+}
+
+fn find_int_def_on_annotation_class(cx: &mut super::types::Typed, ann_fq: &str) -> Option<Vec<SwitchConst>> {
+    use crate::sem::stub::DeclKind;
+    use crate::sem::Cls;
+    match cx.sem.class(ann_fq)? {
+        Cls::Proj(cid) => {
+            let fs = &cx.sem.w.files[cid.0 as usize];
+            let decl = &fs.decls[cid.1 as usize];
+            if decl.kind != DeclKind::AnnotationClass {
+                return None;
+            }
+            let decl_ctx = cx.sem.decl_ctx(cid, false);
+            if fs.file == cx.sem.fs.file {
+                for a in cx.f.annotations(decl.node) {
+                    let Some(ty_ref) = cx.f.tree.child(a, K::TypeReference) else { continue };
+                    let t = cx.sem.type_of_ref(ty_ref);
+                    if crate::sem::ty::fq_of(&t).is_some_and(|fq| SWITCH_INT_DEF_ANNS.contains(&fq)) {
+                        return parse_int_def_from_ast_entry(cx, cx.f, a, Some(&decl_ctx));
+                    }
+                }
+                return None;
+            }
+            let src = fs.src.clone();
+            let decl_node = decl.node;
+            let mut ws = crate::kotlin::KtWorkspace::default();
+            ws.parse(&src);
+            let pf = KtFile::new("", &src, &ws.lexed, &ws.tree);
+            if decl_node >= pf.tree.len() {
+                return None;
+            }
+            for a in pf.annotations(decl_node) {
+                let Some(ty_ref) = pf.tree.child(a, K::TypeReference) else { continue };
+                let raw_name = pf.text_str(ty_ref).split('<').next().unwrap_or("").trim();
+                let t = cx.sem.resolve_text(raw_name, &decl_ctx);
+                if crate::sem::ty::fq_of(&t).is_some_and(|fq| SWITCH_INT_DEF_ANNS.contains(&fq)) {
+                    return parse_int_def_from_ast_entry(cx, &pf, a, Some(&decl_ctx));
+                }
+            }
+            None
+        }
+        Cls::Lib(_) => {
+            let class_anns = cx.sem.w.cp.class_anns(ann_fq)?;
+            for a in &class_anns.anns {
+                if SWITCH_INT_DEF_ANNS.contains(&&*a.fq) {
+                    return parse_switch_int_def_ann(cx, a, None);
+                }
+            }
+            None
+        }
+    }
+}
+
+fn find_int_def_on_local_ast_decl(cx: &mut super::types::Typed, decl_node: u32) -> Option<Vec<SwitchConst>> {
+    let f = cx.f;
+    let anns: Vec<u32> = f.annotations(decl_node).collect();
+    for a in anns {
+        let Some(ty_ref) = f.tree.child(a, K::TypeReference) else { continue };
+        let t = cx.sem.type_of_ref(ty_ref);
+        let Some(fq) = crate::sem::ty::fq_of(&t).map(str::to_string) else { continue };
+        if SWITCH_INT_DEF_ANNS.contains(&fq.as_str()) {
+            return parse_int_def_from_ast_entry(cx, f, a, None);
+        }
+        if let Some(entries) = find_int_def_on_annotation_class(cx, &fq) {
+            return Some(entries);
+        }
+    }
+    None
+}
+
+fn find_int_def_on_proj_decl(cx: &mut super::types::Typed, id: crate::sem::stub::DeclId) -> Option<Vec<SwitchConst>> {
+    let fs = &cx.sem.w.files[id.0 as usize];
+    let decl_node = fs.decls[id.1 as usize].node;
+    if fs.file == cx.sem.fs.file {
+        return find_int_def_on_local_ast_decl(cx, decl_node);
+    }
+    let decl_ctx = cx.sem.decl_ctx(id, false);
+    let src = fs.src.clone();
+    let mut ws = crate::kotlin::KtWorkspace::default();
+    ws.parse(&src);
+    let pf = KtFile::new("", &src, &ws.lexed, &ws.tree);
+    if decl_node >= pf.tree.len() {
+        return None;
+    }
+    for a in pf.annotations(decl_node) {
+        let Some(ty_ref) = pf.tree.child(a, K::TypeReference) else { continue };
+        let raw_name = pf.text_str(ty_ref).split('<').next().unwrap_or("").trim();
+        let t = cx.sem.resolve_text(raw_name, &decl_ctx);
+        let Some(fq) = crate::sem::ty::fq_of(&t).map(str::to_string) else { continue };
+        if SWITCH_INT_DEF_ANNS.contains(&fq.as_str()) {
+            return parse_int_def_from_ast_entry(cx, &pf, a, Some(&decl_ctx));
+        }
+        if let Some(entries) = find_int_def_on_annotation_class(cx, &fq) {
+            return Some(entries);
+        }
+    }
+    None
+}
+
+fn find_int_def_on_callee(cx: &mut super::types::Typed, callee: &super::types::Callee) -> Option<Vec<SwitchConst>> {
+    let ctx = cx.context(callee)?;
+    let infos = cx.relevant(&ctx, SWITCH_INT_DEF_ANNS)?;
+    let info = infos.iter().find(|i| i.origin == super::types::Origin::Method)?;
+    let decl_ctx = callee.sig.decl.map(|id| cx.sem.decl_ctx(id, false));
+    parse_switch_int_def_ann(cx, &info.ann, decl_ctx.as_ref())
+}
+
+/// Find the local variable or value parameter declaration node that `name_ref` resolves to.
+fn find_local_var_or_param(f: &KtFile, name_ref: u32) -> Option<u32> {
+    let name = f.text_str(name_ref).trim_matches('`');
+    let tree = f.tree;
+    let mut cur = name_ref;
+    while let Some(parent) = tree.parent_of(cur) {
+        match tree.k(parent) {
+            K::Block => {
+                for stmt in tree.children(parent) {
+                    if stmt >= cur {
+                        break;
+                    }
+                    if tree.k(stmt) == K::Property && f.name_node(stmt).map(|n| f.text_str(n).trim_matches('`')) == Some(name) {
+                        return Some(stmt);
+                    }
+                }
+            }
+            K::Fun | K::SecondaryConstructor | K::PropertyAccessor => {
+                for p in value_params(f, parent) {
+                    if f.name_node(p).map(|n| f.text_str(n).trim_matches('`')) == Some(name) {
+                        return Some(p);
+                    }
+                }
+                if !is_local(f, parent) {
+                    break;
+                }
+            }
+            K::Class | K::ObjectDeclaration | K::File => break,
+            _ => {}
+        }
+        cur = parent;
+    }
+    None
+}
+
+/// Mirror `UastLintUtils.findLastAssignment` for a local variable `decl` before `usage`.
+fn find_last_local_assignment(f: &KtFile, decl: u32, usage: u32) -> Option<u32> {
+    let tree = f.tree;
+    let name = f.name_node(decl).map(|n| f.text_str(n).trim_matches('`'))?;
+    let mut last_rhs = initializer(f, decl);
+    // Scan statements in the block containing `decl` up to `usage`.
+    let block = tree.parent_of(decl).filter(|&b| tree.k(b) == K::Block)?;
+    for stmt in tree.children(block) {
+        if stmt <= decl {
+            continue;
+        }
+        if stmt >= usage {
+            break;
+        }
+        if tree.k(stmt) == K::Binary && f.op_kind(stmt) == T::Eq {
+            let mut ch = tree.children(stmt);
+            let lhs = ch.next();
+            let op = tree.child(stmt, K::OperationRef);
+            let rhs = tree.last_child(stmt).filter(|&r| Some(r) != lhs && Some(r) != op);
+            if lhs.is_some_and(|l| tree.k(l) == K::NameRef && f.text_str(l).trim_matches('`') == name) {
+                last_rhs = rhs;
+            }
+        }
+    }
+    last_rhs
+}
+
+fn find_int_def_for_expr(cx: &mut super::types::Typed, expr: u32, depth: u8) -> Option<Vec<SwitchConst>> {
+    if depth > 6 {
+        return None;
+    }
+    let f = cx.f;
+    let tree = f.tree;
+    match tree.k(expr) {
+        K::Parenthesized => {
+            let inner = tree.first_child(expr)?;
+            find_int_def_for_expr(cx, inner, depth + 1)
+        }
+        K::BinaryWithType => {
+            let operand = tree.first_child(expr)?;
+            find_int_def_for_expr(cx, operand, depth + 1)
+        }
+        K::If => {
+            for c in tree.children(expr) {
+                if matches!(tree.k(c), K::Then | K::Else) {
+                    let target = if tree.k(c) == K::Block {
+                        tree.last_child(c)
+                    } else if let Some(inner) = tree.first_child(c) {
+                        if tree.k(inner) == K::Block {
+                            tree.last_child(inner)
+                        } else {
+                            Some(inner)
+                        }
+                    } else {
+                        None
+                    };
+                    if let Some(t) = target {
+                        if let Some(found) = find_int_def_for_expr(cx, t, depth + 1) {
+                            return Some(found);
+                        }
+                    }
+                }
+            }
+            None
+        }
+        K::Call => {
+            let callees = cx.callees(expr).ok()?;
+            if callees.len() != 1 {
+                return None;
+            }
+            find_int_def_on_callee(cx, &callees[0])
+        }
+        K::DotQualified | K::SafeQualified => {
+            let sel = tree.last_child(expr)?;
+            if tree.k(sel) == K::Call {
+                return find_int_def_for_expr(cx, sel, depth + 1);
+            }
+            if tree.k(sel) == K::NameRef {
+                if let Some(callee) = cx.getter(sel) {
+                    return find_int_def_on_callee(cx, &callee);
+                }
+            }
+            None
+        }
+        K::NameRef => {
+            if let Some(local) = find_local_var_or_param(f, expr) {
+                if let Some(found) = find_int_def_on_local_ast_decl(cx, local) {
+                    return Some(found);
+                }
+                if tree.k(local) == K::Property {
+                    if let Some(rhs) = find_last_local_assignment(f, local, expr) {
+                        return find_int_def_for_expr(cx, rhs, depth + 1);
+                    }
+                }
+                return None;
+            }
+            let name = f.text(expr);
+            match cx.sem.resolve_value(expr, name) {
+                crate::sem::infer::Val::Member(m) => {
+                    if let Some(id) = m.sig.decl {
+                        return find_int_def_on_proj_decl(cx, id);
+                    }
+                    None
+                }
+                crate::sem::infer::Val::Top(sigs) if sigs.len() == 1 => {
+                    sigs[0].decl.and_then(|id| find_int_def_on_proj_decl(cx, id))
+                }
+                _ => None,
+            }
+        }
+        _ => None,
+    }
+}
+
+fn compute_switch_field_names(enclosing_class_fq: &str, entries: &[SwitchConst]) -> Vec<String> {
+    let mut names: Vec<String> = entries
+        .iter()
+        .map(|e| {
+            if e.owner_fq == enclosing_class_fq {
+                e.name.clone()
+            } else {
+                format!("{}.{}", e.owner_fq, e.name)
+            }
+        })
+        .collect();
+    names.sort();
+    names
+}
+
+fn display_switch_constants(names: &[String]) -> String {
+    names
+        .iter()
+        .map(|s| {
+            let short = if let Some(dot1) = s.rfind('.') {
+                if let Some(dot2) = s[..dot1].rfind('.') {
+                    &s[dot2 + 1..]
+                } else {
+                    s.as_str()
+                }
+            } else {
+                s.as_str()
+            };
+            format!("`{short}`")
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+fn check_switch_int_def(cx: &mut super::types::Typed, when_node: u32, out: &mut Sink) {
+    let f = cx.f;
+    let tree = f.tree;
+    // Subject expression is the child before the first `K::WhenEntry` (absent for `when { ... }`).
+    let subject = tree
+        .children(when_node)
+        .take_while(|&c| tree.k(c) != K::WhenEntry)
+        .find(|&c| is_expression(tree.k(c)) || tree.k(c) == K::Property);
+    let Some(subject) = subject else { return };
+
+    let (subject_expr, spec) = if tree.k(subject) == K::Property {
+        let Some(init) = initializer(f, subject) else { return };
+        let ty = cx.sem.type_of(init);
+        if crate::sem::ty::fq_of(&ty) != Some("kotlin.Int") {
+            return;
+        }
+        let spec = find_int_def_on_local_ast_decl(cx, subject).or_else(|| find_int_def_for_expr(cx, init, 0));
+        (init, spec)
+    } else {
+        let ty = cx.sem.type_of(subject);
+        if crate::sem::ty::fq_of(&ty) != Some("kotlin.Int") {
+            return;
+        }
+        (subject, find_int_def_for_expr(cx, subject, 0))
+    };
+    let _ = subject_expr;
+    let Some(allowed) = spec else { return };
+    if allowed.is_empty() {
+        return;
+    }
+
+    let enclosing_fq = switch_enclosing_class_fq(cx, when_node);
+    let mut remaining = allowed.clone();
+    let mut seen_values: Vec<i64> = Vec::new();
+    let mut reported_literal = false;
+
+    for entry in tree.children(when_node).filter(|&c| tree.k(c) == K::WhenEntry) {
+        if reported_literal {
+            break;
+        }
+        let mut has_cond = false;
+        let mut expr_conds = Vec::new();
+        for c in tree.children(entry) {
+            match tree.k(c) {
+                K::WhenConditionExpr => {
+                    has_cond = true;
+                    if let Some(e) = tree.first_child(c) {
+                        expr_conds.push(e);
+                    }
+                }
+                K::WhenConditionInRange | K::WhenConditionIsPattern => {
+                    has_cond = true;
+                }
+                _ => {}
+            }
+        }
+        if !has_cond {
+            // `else -> ...`
+            remaining.clear();
+            continue;
+        }
+
+        for cond_expr in expr_conds {
+            if reported_literal {
+                break;
+            }
+            if tree.k(cond_expr) == K::IntConst {
+                let names = compute_switch_field_names(&enclosing_fq, &allowed);
+                out.report(
+                    &SWITCH_INT_DEF,
+                    cond_expr,
+                    f.span(cond_expr).0,
+                    format!("Don't use a constant here; expected one of: {}", display_switch_constants(&names)),
+                );
+                reported_literal = true;
+                break;
+            }
+            if matches!(tree.k(cond_expr), K::NameRef | K::DotQualified) {
+                let Some(mut resolved) = resolve_switch_const_expr(cx, cond_expr) else {
+                    break;
+                };
+                let mut matched_idx = remaining.iter().position(|r| r.key == resolved.key);
+                if matched_idx.is_none() {
+                    if let Some(pid) = resolved.proj_decl {
+                        if let Some(alias_target) = resolve_proj_alias_target(cx, pid) {
+                            matched_idx = remaining.iter().position(|r| r.key == alias_target.key);
+                            if matched_idx.is_some() {
+                                resolved = alias_target;
+                            }
+                        }
+                    }
+                }
+                if let Some(idx) = matched_idx {
+                    let removed = remaining.remove(idx);
+                    if let Some(v) = resolved.int_val.or(removed.int_val) {
+                        seen_values.push(v);
+                    }
+                } else if allowed.iter().any(|a| a.key == resolved.key) {
+                    // Duplicate case of an already-seen allowed constant.
+                    break;
+                } else {
+                    let names = compute_switch_field_names(&enclosing_fq, &allowed);
+                    out.report(
+                        &SWITCH_INT_DEF,
+                        cond_expr,
+                        f.span(cond_expr).0,
+                        format!("Unexpected constant; expected one of: {}", display_switch_constants(&names)),
+                    );
+                }
+            }
+        }
+    }
+
+    if !reported_literal && !remaining.is_empty() {
+        remaining.retain(|r| r.int_val.map_or(true, |v| !seen_values.contains(&v)));
+        if !remaining.is_empty() {
+            let names = compute_switch_field_names(&enclosing_fq, &remaining);
+            out.report(
+                &SWITCH_INT_DEF,
+                when_node,
+                f.span(when_node).0,
+                format!(
+                    "Switch statement on an `int` with known associated constant missing case {}",
+                    display_switch_constants(&names)
+                ),
+            );
         }
     }
 }
