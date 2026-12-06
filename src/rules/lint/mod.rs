@@ -200,6 +200,7 @@ checks! {
     package_visibility,
     parcel,
     pending_intent_mutable_flag,
+    permission,
     permission_error,
     picture_in_picture,
     plurals,
