@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;res_annotations&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="res_annotations"/>
+    </issue>
+
+    <issue
+        id="ResourceAsColor"
+        severity="Error"
+        message="Should pass resolved color instead of resource id here: `getResources().getColor(R.color.red)`"
+        category="Correctness"
+        priority="7"
+        summary="Should pass resolved color instead of resource id"
+        explanation="Methods that take a color in the form of an integer should be passed an RGB triple, not the actual color resource id. You must call `getResources().getColor(resource)` to resolve the actual color value first.&#xA;&#xA;Similarly, methods that take a dimension integer should be passed an actual dimension (call `getResources().getDimension(resource)`"
+        errorLine1="    takeColorInt(R.color.red)"
+        errorLine2="                 ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ResCases.kt"
+            line="67"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ResourceAsColor"
+        severity="Error"
+        message="Should pass resolved color instead of resource id here: `getResources().getColor(android.R.color.black)`"
+        category="Correctness"
+        priority="7"
+        summary="Should pass resolved color instead of resource id"
+        explanation="Methods that take a color in the form of an integer should be passed an RGB triple, not the actual color resource id. You must call `getResources().getColor(resource)` to resolve the actual color value first.&#xA;&#xA;Similarly, methods that take a dimension integer should be passed an actual dimension (call `getResources().getDimension(resource)`"
+        errorLine1="    takeColorInt(android.R.color.black)"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ResCases.kt"
+            line="68"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ResourceAsColor"
+        severity="Error"
+        message="Should pass resolved color instead of resource id here: `getResources().getColor(R.color.red)`"
+        category="Correctness"
+        priority="7"
+        summary="Should pass resolved color instead of resource id"
+        explanation="Methods that take a color in the form of an integer should be passed an RGB triple, not the actual color resource id. You must call `getResources().getColor(resource)` to resolve the actual color value first.&#xA;&#xA;Similarly, methods that take a dimension integer should be passed an actual dimension (call `getResources().getDimension(resource)`"
+        errorLine1="    tv.setTextColor(R.color.red)"
+        errorLine2="                    ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ResCases.kt"
+            line="78"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="ResourceAsColor"
+        severity="Error"
+        message="Should pass resolved color instead of resource id here: `getResources().getColor(R.color.red)`"
+        category="Correctness"
+        priority="7"
+        summary="Should pass resolved color instead of resource id"
+        explanation="Methods that take a color in the form of an integer should be passed an RGB triple, not the actual color resource id. You must call `getResources().getColor(resource)` to resolve the actual color value first.&#xA;&#xA;Similarly, methods that take a dimension integer should be passed an actual dimension (call `getResources().getDimension(resource)`"
+        errorLine1="    paint.setColor(R.color.red)"
+        errorLine2="                   ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ResCases.kt"
+            line="79"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="ResourceType"
+        severity="Error"
+        message="Expected resource of type string"
+        category="Correctness"
+        priority="7"
+        summary="Wrong Resource Type"
+        explanation="Ensures that resource id&apos;s passed to APIs are of the right type; for example, calling `Resources.getColor(R.string.name)` is wrong."
+        errorLine1="    takeString(R.drawable.icon)"
+        errorLine2="               ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ResCases.kt"
+            line="54"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ResourceType"
+        severity="Error"
+        message="Expected resource of type string"
+        category="Correctness"
+        priority="7"
+        summary="Wrong Resource Type"
+        explanation="Ensures that resource id&apos;s passed to APIs are of the right type; for example, calling `Resources.getColor(R.string.name)` is wrong."
+        errorLine1="    takeString(R.id.title)"
+        errorLine2="               ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ResCases.kt"
+            line="55"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ResourceType"
+        severity="Error"
+        message="Expected resource of type drawable"
+        category="Correctness"
+        priority="7"
+        summary="Wrong Resource Type"
+        explanation="Ensures that resource id&apos;s passed to APIs are of the right type; for example, calling `Resources.getColor(R.string.name)` is wrong."
+        errorLine1="    takeDrawable(R.string.hello)"
+        errorLine2="                 ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ResCases.kt"
+            line="56"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ResourceType"
+        severity="Error"
+        message="Expected resource of type color"
+        category="Correctness"
+        priority="7"
+        summary="Wrong Resource Type"
+        explanation="Ensures that resource id&apos;s passed to APIs are of the right type; for example, calling `Resources.getColor(R.string.name)` is wrong."
+        errorLine1="    takeColorRes(R.string.hello)"
+        errorLine2="                 ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ResCases.kt"
+            line="57"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ResourceType"
+        severity="Error"
+        message="Expected resource of type dimen"
+        category="Correctness"
+        priority="7"
+        summary="Wrong Resource Type"
+        explanation="Ensures that resource id&apos;s passed to APIs are of the right type; for example, calling `Resources.getColor(R.string.name)` is wrong."
+        errorLine1="    takeDimen(R.layout.main)"
+        errorLine2="              ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ResCases.kt"
+            line="58"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="ResourceType"
+        severity="Error"
+        message="Expected resource of type id"
+        category="Correctness"
+        priority="7"
+        summary="Wrong Resource Type"
+        explanation="Ensures that resource id&apos;s passed to APIs are of the right type; for example, calling `Resources.getColor(R.string.name)` is wrong."
+        errorLine1="    takeId(R.color.red)"
+        errorLine2="           ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ResCases.kt"
+            line="59"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="ResourceType"
+        severity="Error"
+        message="Expected resource of type layout"
+        category="Correctness"
+        priority="7"
+        summary="Wrong Resource Type"
+        explanation="Ensures that resource id&apos;s passed to APIs are of the right type; for example, calling `Resources.getColor(R.string.name)` is wrong."
+        errorLine1="    takeLayout(R.dimen.pad)"
+        errorLine2="               ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ResCases.kt"
+            line="60"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ResourceType"
+        severity="Error"
+        message="Expected resource of type string"
+        category="Correctness"
+        priority="7"
+        summary="Wrong Resource Type"
+        explanation="Ensures that resource id&apos;s passed to APIs are of the right type; for example, calling `Resources.getColor(R.string.name)` is wrong."
+        errorLine1="    takeString(42)"
+        errorLine2="               ~~">
+        <location
+            file="src/test/pkg/ResCases.kt"
+            line="63"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ResourceType"
+        severity="Error"
+        message="Expected resource of type string"
+        category="Correctness"
+        priority="7"
+        summary="Wrong Resource Type"
+        explanation="Ensures that resource id&apos;s passed to APIs are of the right type; for example, calling `Resources.getColor(R.string.name)` is wrong."
+        errorLine1="    ResSub().load(R.drawable.icon)"
+        errorLine2="                  ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ResCases.kt"
+            line="72"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="ResourceType"
+        severity="Error"
+        message="Expected resource of type string"
+        category="Correctness"
+        priority="7"
+        summary="Wrong Resource Type"
+        explanation="Ensures that resource id&apos;s passed to APIs are of the right type; for example, calling `Resources.getColor(R.string.name)` is wrong."
+        errorLine1="    res.getString(R.drawable.icon)"
+        errorLine2="                  ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ResCases.kt"
+            line="76"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="ResourceType"
+        severity="Error"
+        message="Expected resource of type drawable"
+        category="Correctness"
+        priority="7"
+        summary="Wrong Resource Type"
+        explanation="Ensures that resource id&apos;s passed to APIs are of the right type; for example, calling `Resources.getColor(R.string.name)` is wrong."
+        errorLine1="    iv.setImageResource(R.string.hello)"
+        errorLine2="                        ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ResCases.kt"
+            line="80"
+            column="25"/>
+    </issue>
+
+</issues>

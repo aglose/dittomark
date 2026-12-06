@@ -27,7 +27,9 @@
 //! its constructor (`MODE_WORLD_READABLE()`, `: MODE_WORLD_READABLE()`), which it tells from
 //! other calls by resolving them; dittomark reports no call. Java sources are not read.
 
+use super::types::Typed;
 use crate::rules::prelude::*;
+use crate::sem::ty;
 use std::borrow::Cow;
 
 pub const IMPLEMENTED: bool = true;
@@ -92,13 +94,39 @@ pub static WORLD_WRITEABLE_FILES: RuleMeta = RuleMeta {
     aliases: &[],
 };
 
-pub static ISSUES: &[&RuleMeta] = &[&EXPORTED_CONTENT_PROVIDER, &EXPORTED_RECEIVER, &EXPORTED_SERVICE, &GRANT_ALL_URIS, &WORLD_READABLE_FILES, &WORLD_WRITEABLE_FILES];
+pub static SET_WORLD_READABLE: RuleMeta = RuleMeta {
+    id: "SetWorldReadable",
+    origin: Origin::Lint,
+    set: "Security",
+    default_active: true,
+    severity: Severity::Warning,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static SET_WORLD_WRITABLE: RuleMeta = RuleMeta {
+    id: "SetWorldWritable",
+    origin: Origin::Lint,
+    set: "Security",
+    default_active: true,
+    severity: Severity::Warning,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static ISSUES: &[&RuleMeta] = &[
+    &EXPORTED_CONTENT_PROVIDER,
+    &EXPORTED_RECEIVER,
+    &EXPORTED_SERVICE,
+    &GRANT_ALL_URIS,
+    &WORLD_READABLE_FILES,
+    &WORLD_WRITEABLE_FILES,
+    &SET_WORLD_READABLE,
+    &SET_WORLD_WRITABLE,
+];
 
 /// Issues of this detector that dittomark does not report, with the reason for each.
-pub static UNPORTED: &[(&str, &str)] = &[
-    ("SetWorldReadable", "needs the type of the receiver of `setReadable(true, false)`: lint reports only members of java.io.File and its subclasses"),
-    ("SetWorldWritable", "needs the type of the receiver of `setWritable(true, false)`: lint reports only members of java.io.File and its subclasses"),
-];
+pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A service (`n` = 0) or receiver (`n` = 1) exported only by its `<intent-filter>`, at its
 /// name.
@@ -118,9 +146,54 @@ const RECEIVER_MESSAGE: &str = "Exported receiver does not require permission";
 #[derive(Default)]
 pub struct Check;
 
+fn is_java_io_file(cx: &mut Typed, owner: &str) -> bool {
+    owner == "java.io.File"
+        || cx.sem.lin(owner).items.iter().any(|t| ty::fq_of(t) == Some("java.io.File"))
+}
+
 impl LintCheck for Check {
     fn issues(&self) -> &'static [&'static RuleMeta] {
         ISSUES
+    }
+
+    fn sem_kinds(&self) -> &'static [K] {
+        &[K::Call]
+    }
+
+    fn sem_node(&self, cx: &mut Typed, call: u32, out: &mut Sink) {
+        let f = cx.f;
+        let tree = f.tree;
+        let Some(callee_node) = tree.first_child(call).filter(|&c| tree.k(c) == K::NameRef) else {
+            return;
+        };
+        let (meta, msg) = match f.text_str(callee_node).trim_matches('`') {
+            "setReadable" => (&SET_WORLD_READABLE, "Setting file permissions to world-readable can be risky, review carefully"),
+            "setWritable" => (&SET_WORLD_WRITABLE, "Setting file permissions to world-writable can be risky, review carefully"),
+            _ => return,
+        };
+        let Some(arg_list) = tree.child(call, K::ValueArgumentList) else { return };
+        let args: Vec<u32> = tree
+            .children(arg_list)
+            .filter(|&c| tree.k(c) == K::ValueArgument)
+            .filter_map(|a| tree.children(a).filter(|&c| tree.k(c) != K::ValueArgumentName).last())
+            .collect();
+        if args.len() != 2 {
+            return;
+        }
+        if tree.k(args[0]) != K::BoolConst || f.text_str(args[0]).trim() != "true" {
+            return;
+        }
+        if tree.k(args[1]) != K::BoolConst || f.text_str(args[1]).trim() != "false" {
+            return;
+        }
+        let Some(true) = cx.for_all_callees(call, |cx, callee| Some(is_java_io_file(cx, &callee.sig.owner))) else {
+            return;
+        };
+        let site = match tree.parent_of(call) {
+            Some(p) if tree.k(p) == K::DotQualified && tree.last_child(p) == Some(call) => p,
+            _ => call,
+        };
+        out.report(meta, site, f.span(site).0, msg);
     }
 
     // --- Kotlin: MODE_WORLD_READABLE, MODE_WORLD_WRITEABLE ---------------------------------
@@ -576,6 +649,10 @@ fn sdk_version(value: &[u8]) -> Level {
 /// different places, a convention plugin), the target configured for dittomark (`--target-sdk`)
 /// stands for it, else `None`.
 fn gradle_target_sdk(p: &Project, main: u32) -> Option<i64> {
+    let dir = &p.modules[main as usize];
+    if let Some(t) = p.model.as_deref().and_then(|m| m.modules.iter().find(|mm| mm.dir == *dir)).and_then(|mm| mm.target_sdk) {
+        return Some(i64::from(t));
+    }
     let info = &p.module_info[main as usize];
     let configured = p.target_sdk.map(i64::from);
     let stated = |key: &str| {
@@ -587,7 +664,6 @@ fn gradle_target_sdk(p: &Project, main: u32) -> Option<i64> {
             Some(first) => facts.all(|f| f.n == first.n && p.str(f.b) == p.str(first.b)).then_some(true),
         }
     };
-    let dir = &p.modules[main as usize];
     let script = std::fs::read(p.root.join(dir).join("build.gradle.kts")).unwrap_or_default();
     let mentions = |word: &[u8]| script.windows(word.len()).any(|w| w == word);
     match stated("targetSdk") {

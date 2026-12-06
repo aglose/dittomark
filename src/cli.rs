@@ -17,6 +17,7 @@ dittomark: detekt's and Android lint's rules as one fast check.
 
 Usage:
   dittomark check [ROOT] [options]      Check the project; exit 1 if there are findings the baseline doesn't hold
+  dittomark fix [ROOT] [options]        Format Kotlin files with ktlint's standard fixers (--dry-run to check only)
   dittomark baseline [ROOT] [options]   Write the baseline from the current findings, or with
                                      --import GLOB, from the baselines of detekt, lint and ktlint
   dittomark rules [--unported]          List every rule, and whether it is implemented (or only those
@@ -113,6 +114,8 @@ struct Args {
     leaves: bool,
     /// `dump --psi`: print the compiler's tree as ktlint walks it (every element and leaf).
     psi: bool,
+    /// `fix --dry-run`: report files that would change without modifying them (exit 1 if any).
+    dry_run: bool,
     rest: Vec<String>,
 }
 
@@ -155,6 +158,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         unported: false,
         leaves: false,
         psi: false,
+        dry_run: false,
         rest: Vec::new(),
     };
     let mut i = 0;
@@ -204,6 +208,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--unported" => a.unported = true,
             "--leaves" => a.leaves = true,
             "--psi" => a.psi = true,
+            "--dry-run" => a.dry_run = true,
             "--examples" => a.examples = true,
             _ if arg.starts_with("--") => return Err(format!("unknown option `{arg}`")),
             _ => {
@@ -423,6 +428,8 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     }
     if engine.needs_types() {
         crate::model::apply_read(&mut engine.cfg, model);
+    } else if engine.needs_model() {
+        crate::model::apply_model_only(&mut engine.cfg, model);
     }
     let t1 = Instant::now();
     let mut run = engine.run();
@@ -602,6 +609,8 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
     }
     if engine.needs_types() {
         crate::model::apply(&mut engine.cfg);
+    } else if engine.needs_model() {
+        crate::model::apply_model_only(&mut engine.cfg, None);
     }
     for w in &engine.cfg.warnings {
         eprintln!("dittomark: warning: {w}");
@@ -806,6 +815,77 @@ fn cmd_parse_check(a: &Args) -> Result<i32, String> {
     Ok(if bad > 0 { 1 } else { 0 })
 }
 
+fn collect_kt_files(path: &Path, out: &mut Vec<PathBuf>) {
+    if path.is_file() {
+        if matches!(path.extension().and_then(|e| e.to_str()), Some("kt" | "kts")) {
+            out.push(path.to_path_buf());
+        }
+        return;
+    }
+    let Ok(rd) = std::fs::read_dir(path) else { return };
+    let mut entries: Vec<PathBuf> = rd.flatten().map(|e| e.path()).collect();
+    entries.sort();
+    for p in entries {
+        if let Some(name) = p.file_name().and_then(|n| n.to_str()) {
+            if name.starts_with('.') || matches!(name, "build" | "target" | "node_modules") {
+                continue;
+            }
+        }
+        collect_kt_files(&p, out);
+    }
+}
+
+fn cmd_fix(a: &Args) -> Result<i32, String> {
+    let t0 = Instant::now();
+    let targets: Vec<PathBuf> = if a.rest.is_empty() {
+        vec![a.root.clone()]
+    } else {
+        a.rest.iter().map(PathBuf::from).collect()
+    };
+    let mut files = Vec::new();
+    for t in &targets {
+        let canon = t.canonicalize().map_err(|e| format!("{}: {e}", t.display()))?;
+        collect_kt_files(&canon, &mut files);
+    }
+    let root = a.root.canonicalize().unwrap_or_else(|_| a.root.clone());
+    let ec_root = if root.is_dir() { root.clone() } else { root.parent().unwrap_or(&root).to_path_buf() };
+    let ec = crate::editorconfig::EditorConfigs::default();
+
+    let mut changed = 0usize;
+    let mut total_edits = 0usize;
+    for path in &files {
+        let Ok(src) = std::fs::read_to_string(path) else { continue };
+        let props = ec.props_for(path);
+        let rel = path.strip_prefix(&ec_root).unwrap_or(path).to_string_lossy();
+        let res = crate::rules::ktlint::fix::fix_source(&rel, &src, &props, &a.only);
+        if res.changed {
+            changed += 1;
+            total_edits += res.edits_applied;
+            if a.dry_run {
+                if !a.quiet {
+                    println!("would fix: {}", path.display());
+                }
+            } else {
+                std::fs::write(path, res.output.as_bytes()).map_err(|e| format!("{}: {e}", path.display()))?;
+                if !a.quiet {
+                    println!("fixed: {} ({} edits)", path.display(), res.edits_applied);
+                }
+            }
+        }
+    }
+    if a.stats && !a.quiet {
+        eprintln!(
+            "dittomark fix: {} files scanned, {} {} ({} edits) in {:.1} ms",
+            files.len(),
+            changed,
+            if a.dry_run { "would change" } else { "changed" },
+            total_edits,
+            t0.elapsed().as_secs_f64() * 1e3
+        );
+    }
+    Ok(if a.dry_run && changed > 0 { 1 } else { 0 })
+}
+
 /// Run the `dittomark` command with these arguments (the program name first, as `std::env::args`
 /// gives them), and return its exit code.
 pub fn run(argv: Vec<String>) -> i32 {
@@ -833,6 +913,7 @@ pub fn run(argv: Vec<String>) -> i32 {
     };
     let result = match cmd.as_str() {
         "check" => cmd_check(&parsed, false),
+        "fix" => cmd_fix(&parsed),
         "baseline" => cmd_check(&parsed, true),
         "rules" => cmd_rules(&parsed),
         "parity" => cmd_parity(&parsed),

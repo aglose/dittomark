@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="PictureInPictureIssue"
+        severity="Warning"
+        message="An activity in this app supports picture-in-picture and the targetSdkVersion is 31 or above; it is therefore strongly recommended to call both `setAutoEnterEnabled(true)` and `setSourceRectHint(...)`"
+        category="Correctness"
+        priority="5"
+        summary="Picture In Picture best practices not followed"
+        explanation="Starting in Android 12, the recommended approach for enabling picture-in-picture (PiP) has changed. If your app does not use the new approach, your app&apos;s transition animations will be of poor quality compared to other apps. The new approach requires calling `setAutoEnterEnabled(true)` and `setSourceRectHint(...)`."
+        url="https://developer.android.com/develop/ui/views/picture-in-picture#smoother-transition"
+        urls="https://developer.android.com/develop/ui/views/picture-in-picture#smoother-transition"
+        errorLine1="    &lt;application android:label=&quot;PiP&quot;>"
+        errorLine2="     ~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="3"
+            column="6"/>
+    </issue>
+
+</issues>

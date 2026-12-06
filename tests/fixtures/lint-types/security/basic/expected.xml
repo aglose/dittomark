@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="SetWorldReadable"
+        severity="Warning"
+        message="Setting file permissions to world-readable can be risky, review carefully"
+        category="Security"
+        priority="6"
+        summary="`File.setReadable()` used to make file world-readable"
+        explanation="Setting files world-readable is very dangerous, and likely to cause security holes in applications. It is strongly discouraged; instead, applications should use more formal mechanisms for interactions such as `ContentProvider`, `BroadcastReceiver`, and `Service`."
+        url="https://goo.gle/SetWorldReadable"
+        urls="https://goo.gle/SetWorldReadable"
+        errorLine1="    f.setReadable(true, false)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/WorldModeCases.kt"
+            line="6"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SetWorldWritable"
+        severity="Warning"
+        message="Setting file permissions to world-writable can be risky, review carefully"
+        category="Security"
+        priority="6"
+        summary="`File.setWritable()` used to make file world-writable"
+        explanation="Setting files world-writable is very dangerous, and likely to cause security holes in applications. It is strongly discouraged; instead, applications should use more formal mechanisms for interactions such as `ContentProvider`, `BroadcastReceiver`, and `Service`."
+        url="https://goo.gle/SetWorldWritable"
+        urls="https://goo.gle/SetWorldWritable"
+        errorLine1="    f.setWritable(true, false)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/WorldModeCases.kt"
+            line="7"
+            column="5"/>
+    </issue>
+
+</issues>

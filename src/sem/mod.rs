@@ -8,6 +8,7 @@
 //! questions about one parsed file against it: what a name refers to, what type an expression
 //! has, which functions a call may mean, what parameters a lambda is given.
 
+pub mod flow;
 pub mod fx;
 pub mod infer;
 pub mod solve;
@@ -278,6 +279,20 @@ pub struct Sem<'a> {
     cands: FxMap<u32, Result<Rc<Vec<infer::Cand>>, Why>>,
     /// The candidates of each call before `solve::narrow` chose among them, where it did.
     pub(crate) fitting: FxMap<u32, Rc<Vec<infer::Cand>>>,
+    /// What flow typing found (`flow`), a table per body analysed, and which table a body has.
+    pub(crate) flows: Vec<flow::Tab>,
+    pub(crate) flow_idx: FxMap<u32, usize>,
+    pub(crate) flow_depth: u32,
+    /// Counts the answers given as unknown only because a body's flow was still being worked
+    /// out: what is computed while it changes is not kept.
+    pub(crate) vague: u32,
+    /// The receiver `resolve_value` last found a member on: the node that gives it, and whether
+    /// it is that class's companion.
+    pub(crate) last_owner: Option<(u32, bool)>,
+    /// `flow::NameIdx` of each body asked about, by its root.
+    pub(crate) name_idx: FxMap<u32, Rc<flow::NameIdx>>,
+    /// Whether the file parsed without errors, once asked (`flow::Sem::flow_ok`).
+    pub(crate) parsed_clean: Option<bool>,
 }
 
 /// `DITTOMARK_TRACE=<end of a file's path>:<line>` or `…:<from>-<to>`: what the resolver finds
@@ -319,7 +334,7 @@ pub(crate) fn name_str(b: &[u8]) -> &str {
 
 impl<'a> Sem<'a> {
     pub fn new(f: &'a KtFile<'a>, w: &'a World, fs: &'a FileStub, c: &'a mut Cache) -> Sem<'a> {
-        Sem { f, w, fs, c, types: FxMap::default(), lams: FxMap::default(), busy: Vec::new(), cut: usize::MAX, scopes: FxMap::default(), recvs: FxMap::default(), node_decl: None, inner_exts: None, trace: trace_line(f.path), envs: FxMap::default(), lres: FxMap::default(), casts: None, locals: None, cands: FxMap::default(), fitting: FxMap::default() }
+        Sem { f, w, fs, c, types: FxMap::default(), lams: FxMap::default(), busy: Vec::new(), cut: usize::MAX, scopes: FxMap::default(), recvs: FxMap::default(), node_decl: None, inner_exts: None, trace: trace_line(f.path), envs: FxMap::default(), lres: FxMap::default(), casts: None, locals: None, cands: FxMap::default(), fitting: FxMap::default(), flows: Vec::new(), flow_idx: FxMap::default(), flow_depth: 0, vague: 0, last_owner: None, name_idx: FxMap::default(), parsed_clean: None }
     }
 
     pub fn why(&mut self, w: Why) -> Why {
@@ -1090,7 +1105,7 @@ impl<'a> Sem<'a> {
     fn lib_sig(c: &cp::Callable, owner: &str, member: bool) -> Sig {
         use cp::callable_flags as cf;
         let mut flags = 0;
-        for (from, to) in [(cf::PRIVATE, flag::PRIVATE), (cf::PROTECTED, flag::PROTECTED), (cf::INTERNAL, flag::INTERNAL), (cf::STATIC, flag::STATIC), (cf::SUSPEND, flag::SUSPEND), (cf::VAR, flag::VAR), (cf::ABSTRACT, flag::ABSTRACT), (cf::OPERATOR, flag::OPERATOR)] {
+        for (from, to) in [(cf::PRIVATE, flag::PRIVATE), (cf::PROTECTED, flag::PROTECTED), (cf::INTERNAL, flag::INTERNAL), (cf::STATIC, flag::STATIC), (cf::SUSPEND, flag::SUSPEND), (cf::VAR, flag::VAR), (cf::ABSTRACT, flag::ABSTRACT), (cf::OPERATOR, flag::OPERATOR), (cf::CONTRACT, flag::CONTRACT), (cf::INLINE, flag::INLINE), (cf::INLINE_MIXED, flag::INLINE_MIXED), (cf::NULL_EXACT, flag::NULL_EXACT)] {
             if c.flags & from != 0 {
                 flags |= to;
             }

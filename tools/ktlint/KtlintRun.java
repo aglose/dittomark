@@ -21,6 +21,7 @@ import java.util.stream.*;
  * `ktlint --reporter=checkstyle` does in check mode.
  *
  *   lint [--experimental] [--out FILE] PATH...   check .kt and .kts files (directories walked)
+ *   format [--experimental] [--out FILE] FILE    format a single file and write to stdout or --out
  *   ast FILE...                                   print ktlint's AST: every node, leaves included
  *   leaves FILE...                                print its leaves as `dittomark dump --leaves` does
  *   rules                                         print every rule: id, experimental, official/
@@ -76,6 +77,20 @@ public class KtlintRun {
                     s.filter(f -> Files.isRegularFile(f) && (f.toString().endsWith(".kt") || f.toString().endsWith(".kts"))).sorted().forEach(files::add);
                 }
             } else files.add(p);
+        }
+        if (mode.equals("format")) {
+            if (files.size() != 1) {
+                System.err.println("format expects exactly one file");
+                System.exit(2);
+            }
+            Path f = files.get(0);
+            String formatted = engine.format(Code.Companion.fromFile(f.toFile()), (e, corrected) -> Unit.INSTANCE);
+            if (out == null) {
+                System.out.print(formatted);
+            } else {
+                Files.writeString(Paths.get(out), formatted, StandardCharsets.UTF_8);
+            }
+            return;
         }
         if (mode.equals("ast") || mode.equals("leaves")) {
             for (Path f : files) {

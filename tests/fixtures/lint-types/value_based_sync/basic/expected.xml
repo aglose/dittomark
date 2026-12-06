@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="SynchronizeOnValueBasedClass"
+        severity="Warning"
+        message="Synchronizing on an instance of value-based class `java.lang.Integer` is unsafe and can throw an exception when targeting API 38+"
+        category="Correctness"
+        priority="6"
+        summary="Synchronizing on value-based class"
+        explanation="Value-based classes (such as primitive wrapper classes like `java.lang.Boolean` or `java.lang.Integer`, `java.util.Optional`, `java.time.*` classes, classes annotated with `@jdk.internal.ValueBased`, or Kotlin `@JvmInline` value classes) do not have a guaranteed unique object identity across boxing or factory invocations.&#xA;&#xA;Synchronizing on instances of value-based classes is unreliable and error-prone. On Android D and later, ART throws an exception when an app targeting API 38 or higher synchronizes on a value-based class instance.&#xA;&#xA;Instead of synchronizing on a value-based class instance, create and synchronize on a dedicated private lock object (`private final Object lock = new Object();` in Java or `private val lock = Any()` in Kotlin)."
+        errorLine1="    synchronized(i) { }"
+        errorLine2="                 ~">
+        <location
+            file="src/test/pkg/SyncCases.kt"
+            line="20"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="SynchronizeOnValueBasedClass"
+        severity="Warning"
+        message="Synchronizing on an instance of value-based class `java.lang.Boolean` is unsafe and can throw an exception when targeting API 38+"
+        category="Correctness"
+        priority="6"
+        summary="Synchronizing on value-based class"
+        explanation="Value-based classes (such as primitive wrapper classes like `java.lang.Boolean` or `java.lang.Integer`, `java.util.Optional`, `java.time.*` classes, classes annotated with `@jdk.internal.ValueBased`, or Kotlin `@JvmInline` value classes) do not have a guaranteed unique object identity across boxing or factory invocations.&#xA;&#xA;Synchronizing on instances of value-based classes is unreliable and error-prone. On Android D and later, ART throws an exception when an app targeting API 38 or higher synchronizes on a value-based class instance.&#xA;&#xA;Instead of synchronizing on a value-based class instance, create and synchronize on a dedicated private lock object (`private final Object lock = new Object();` in Java or `private val lock = Any()` in Kotlin)."
+        errorLine1="    synchronized(b) { }"
+        errorLine2="                 ~">
+        <location
+            file="src/test/pkg/SyncCases.kt"
+            line="21"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="SynchronizeOnValueBasedClass"
+        severity="Warning"
+        message="Synchronizing on an instance of value-based class `java.util.Optional` is unsafe and can throw an exception when targeting API 38+"
+        category="Correctness"
+        priority="6"
+        summary="Synchronizing on value-based class"
+        explanation="Value-based classes (such as primitive wrapper classes like `java.lang.Boolean` or `java.lang.Integer`, `java.util.Optional`, `java.time.*` classes, classes annotated with `@jdk.internal.ValueBased`, or Kotlin `@JvmInline` value classes) do not have a guaranteed unique object identity across boxing or factory invocations.&#xA;&#xA;Synchronizing on instances of value-based classes is unreliable and error-prone. On Android D and later, ART throws an exception when an app targeting API 38 or higher synchronizes on a value-based class instance.&#xA;&#xA;Instead of synchronizing on a value-based class instance, create and synchronize on a dedicated private lock object (`private final Object lock = new Object();` in Java or `private val lock = Any()` in Kotlin)."
+        errorLine1="    synchronized(opt) { }"
+        errorLine2="                 ~~~">
+        <location
+            file="src/test/pkg/SyncCases.kt"
+            line="22"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="SynchronizeOnValueBasedClass"
+        severity="Warning"
+        message="Synchronizing on an instance of value-based class `java.time.LocalDate` is unsafe and can throw an exception when targeting API 38+"
+        category="Correctness"
+        priority="6"
+        summary="Synchronizing on value-based class"
+        explanation="Value-based classes (such as primitive wrapper classes like `java.lang.Boolean` or `java.lang.Integer`, `java.util.Optional`, `java.time.*` classes, classes annotated with `@jdk.internal.ValueBased`, or Kotlin `@JvmInline` value classes) do not have a guaranteed unique object identity across boxing or factory invocations.&#xA;&#xA;Synchronizing on instances of value-based classes is unreliable and error-prone. On Android D and later, ART throws an exception when an app targeting API 38 or higher synchronizes on a value-based class instance.&#xA;&#xA;Instead of synchronizing on a value-based class instance, create and synchronize on a dedicated private lock object (`private final Object lock = new Object();` in Java or `private val lock = Any()` in Kotlin)."
+        errorLine1="    synchronized(date) { }"
+        errorLine2="                 ~~~~">
+        <location
+            file="src/test/pkg/SyncCases.kt"
+            line="23"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="SynchronizeOnValueBasedClass"
+        severity="Warning"
+        message="Synchronizing on an instance of value-based class `java.time.Instant` is unsafe and can throw an exception when targeting API 38+"
+        category="Correctness"
+        priority="6"
+        summary="Synchronizing on value-based class"
+        explanation="Value-based classes (such as primitive wrapper classes like `java.lang.Boolean` or `java.lang.Integer`, `java.util.Optional`, `java.time.*` classes, classes annotated with `@jdk.internal.ValueBased`, or Kotlin `@JvmInline` value classes) do not have a guaranteed unique object identity across boxing or factory invocations.&#xA;&#xA;Synchronizing on instances of value-based classes is unreliable and error-prone. On Android D and later, ART throws an exception when an app targeting API 38 or higher synchronizes on a value-based class instance.&#xA;&#xA;Instead of synchronizing on a value-based class instance, create and synchronize on a dedicated private lock object (`private final Object lock = new Object();` in Java or `private val lock = Any()` in Kotlin)."
+        errorLine1="    synchronized(inst) { }"
+        errorLine2="                 ~~~~">
+        <location
+            file="src/test/pkg/SyncCases.kt"
+            line="24"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="SynchronizeOnValueBasedClass"
+        severity="Warning"
+        message="Synchronizing on an instance of value-based class `test.pkg.UserId` is unsafe and can throw an exception when targeting API 38+"
+        category="Correctness"
+        priority="6"
+        summary="Synchronizing on value-based class"
+        explanation="Value-based classes (such as primitive wrapper classes like `java.lang.Boolean` or `java.lang.Integer`, `java.util.Optional`, `java.time.*` classes, classes annotated with `@jdk.internal.ValueBased`, or Kotlin `@JvmInline` value classes) do not have a guaranteed unique object identity across boxing or factory invocations.&#xA;&#xA;Synchronizing on instances of value-based classes is unreliable and error-prone. On Android D and later, ART throws an exception when an app targeting API 38 or higher synchronizes on a value-based class instance.&#xA;&#xA;Instead of synchronizing on a value-based class instance, create and synchronize on a dedicated private lock object (`private final Object lock = new Object();` in Java or `private val lock = Any()` in Kotlin)."
+        errorLine1="    synchronized(uid) { }"
+        errorLine2="                 ~~~">
+        <location
+            file="src/test/pkg/SyncCases.kt"
+            line="25"
+            column="18"/>
+    </issue>
+
+</issues>

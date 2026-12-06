@@ -41,7 +41,12 @@
 //! detector's API-database issues (NewApi, InlinedApi, UnusedAttribute) is on, which dittomark does
 //! not port; and redundant `@RequiresApi` annotations (`visitAnnotationUsage`).
 
+use super::types::{Callee, Typed};
+use crate::classpath::{ApiDb, CallableKind, ClassKind};
 use crate::rules::prelude::*;
+use crate::sem::infer::Val;
+use crate::sem::ty::Ty;
+use crate::sem::{Cls, SigKind};
 
 pub const IMPLEMENTED: bool = true;
 
@@ -55,14 +60,41 @@ pub static OBSOLETE_SDK_INT: RuleMeta = RuleMeta {
     aliases: &[],
 };
 
-pub static ISSUES: &[&RuleMeta] = &[&OBSOLETE_SDK_INT];
+pub static NEW_API: RuleMeta = RuleMeta {
+    id: "NewApi",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static INLINED_API: RuleMeta = RuleMeta {
+    id: "InlinedApi",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Warning,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static UNUSED_ATTRIBUTE: RuleMeta = RuleMeta {
+    id: "UnusedAttribute",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Warning,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static ISSUES: &[&RuleMeta] = &[&OBSOLETE_SDK_INT, &NEW_API, &INLINED_API, &UNUSED_ATTRIBUTE];
 
 /// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
-    ("InlinedApi", "needs the API database (the level each constant was added in) and resolved field references"),
     ("NioDesugaring", "needs resolved calls and the desugaring library's API list"),
-    ("NewApi", "needs the API database and resolved calls, fields and classes"),
-    ("UnusedAttribute", "needs the API database (the level each attribute was added in)"),
     ("WrongSdkInt", "needs the values of Build.VERSION_CODES_FULL constants (API 36) and SDK_INT_FULL's minor-version arithmetic"),
 ];
 
@@ -72,15 +104,102 @@ pub static UNPORTED: &[(&str, &str)] = &[
 const CHECK: u16 = 1;
 
 #[derive(Default)]
-pub struct Check;
+pub struct Check {
+    min_sdk: u32,
+    xml_api: Option<ApiDb>,
+}
 
 impl LintCheck for Check {
     fn issues(&self) -> &'static [&'static RuleMeta] {
         ISSUES
     }
 
+    fn configure(&mut self, cfg: &RuleConfig) {
+        self.min_sdk = cfg.min_sdk.max(1);
+        if cfg.is_enabled(&UNUSED_ATTRIBUTE) {
+            self.xml_api = ApiDb::for_classpath(cfg.classpath, cfg.lib_cache);
+        }
+    }
+
+    fn xml_kinds(&self) -> &'static [XmlKind] {
+        ALL_XML
+    }
+
+    fn attributes(&self) -> &'static [&'static str] {
+        ALL
+    }
+
+    fn attribute(&self, f: &XmlFile, e: u32, a: &Attr, out: &mut Sink) {
+        if !out.is_enabled(&UNUSED_ATTRIBUTE) || !f.is_android(a) {
+            return;
+        }
+        let Some(api) = self.xml_api.as_ref() else { return };
+        let Ok(local) = std::str::from_utf8(f.local(a)) else { return };
+        if is_unused_attr_exempt(local) {
+            return;
+        }
+        let Some(info) = api.field("android.R.attr", local) else { return };
+        if info.sdks.is_some() {
+            return;
+        }
+        let since = info.since.major() as u32;
+        if since <= self.min_sdk {
+            return;
+        }
+        let folder_api = folder_api_level(f.folder()).unwrap_or(1);
+        let effective_min = self.min_sdk.max(folder_api);
+        if since <= effective_min {
+            return;
+        }
+        // Check `tools:targetApi` on this element or any ancestor.
+        let mut cur = Some(e);
+        while let Some(el) = cur {
+            if let Some(ta) = f.tools_attr(el, b"targetApi") {
+                if let Some(level) = std::str::from_utf8(&f.value(ta)).ok().and_then(parse_target_api_attr) {
+                    if since <= level {
+                        return;
+                    }
+                } else {
+                    return; // Unknown targetApi value -> stay silent.
+                }
+            }
+            cur = f.parent(el);
+        }
+        out.report_attr(
+            &UNUSED_ATTRIBUTE,
+            e,
+            a,
+            format!("Attribute `{local}` is only used in API level {since} and higher (current min is {effective_min})"),
+        );
+    }
+
     fn kinds(&self) -> &'static [K] {
         &[K::NameRef]
+    }
+
+    fn sem_kinds(&self) -> &'static [K] {
+        &[K::Call, K::DotQualified]
+    }
+
+    fn sem_node(&self, cx: &mut Typed, node: u32, out: &mut Sink) {
+        let Some(api) = cx.api() else { return };
+        let f = cx.f;
+        let min_sdk = self.min_sdk;
+        match f.tree.k(node) {
+            K::Call => {
+                if !out.is_enabled(&NEW_API) {
+                    return;
+                }
+                check_new_api_call(cx, api, node, min_sdk, out);
+            }
+            K::DotQualified => {
+                if !out.is_enabled(&INLINED_API) {
+                    return;
+                }
+                check_inlined_api_field(cx, api, node, min_sdk, out);
+            }
+            _ => {}
+        }
     }
 
     fn node(&self, f: &KtFile, n: u32, out: &mut Sink) {
@@ -1186,4 +1305,312 @@ fn api_by_preview_name(name: &str) -> Option<i64> {
         }
     }
     name.eq_ignore_ascii_case("KeyLimePie").then_some(19)
+}
+
+// ---------------------------------------------------------------------------------------------
+// UnusedAttribute, NewApi, InlinedApi
+
+/// Attributes that Android lint's `ApiDetector.visitAttribute` exempts from `UnusedAttribute`
+/// (harmlessly ignored on older platforms, backported by AppCompat/Material, or hint attributes).
+fn is_unused_attr_exempt(local: &str) -> bool {
+    matches!(
+        local,
+        "autofillHints"
+            | "importantForAutofill"
+            | "importantForAccessibility"
+            | "importantForContentCapture"
+            | "accessibilityHeading"
+            | "accessibilityLiveRegion"
+            | "accessibilityTraversalAfter"
+            | "accessibilityTraversalBefore"
+            | "screenReaderFocusable"
+            | "fontFamily"
+            | "textFontWeight"
+            | "textAllCaps"
+            | "letterSpacing"
+            | "lineHeight"
+            | "firstBaselineToTopHeight"
+            | "lastBaselineToBottomHeight"
+            | "paddingHorizontal"
+            | "paddingVertical"
+            | "layout_marginHorizontal"
+            | "layout_marginVertical"
+            | "paddingStart"
+            | "paddingEnd"
+            | "layout_marginStart"
+            | "layout_marginEnd"
+            | "layout_alignParentStart"
+            | "layout_alignParentEnd"
+            | "layout_toStartOf"
+            | "layout_toEndOf"
+            | "layout_alignStart"
+            | "layout_alignEnd"
+            | "drawableStart"
+            | "drawableEnd"
+            | "drawableTint"
+            | "drawableTintMode"
+            | "buttonTint"
+            | "buttonTintMode"
+            | "foregroundTint"
+            | "foregroundTintMode"
+            | "backgroundTint"
+            | "backgroundTintMode"
+            | "indeterminateTint"
+            | "progressTint"
+            | "secondaryProgressTint"
+            | "thumbTint"
+            | "tickMarkTint"
+            | "trackTint"
+            | "checkMarkTint"
+            | "tint"
+            | "tintMode"
+            | "textAlignment"
+            | "textDirection"
+            | "layoutDirection"
+            | "supportsRtl"
+            | "usesCleartextTraffic"
+            | "networkSecurityConfig"
+            | "roundIcon"
+            | "resizeableActivity"
+            | "dataExtractionRules"
+            | "fullBackupContent"
+            | "localeConfig"
+            | "appCategory"
+    )
+}
+
+/// Extract `-vNN` API level from a resource folder name (e.g., `"layout-v26"` -> `Some(26)`).
+fn folder_api_level(folder: &str) -> Option<u32> {
+    for part in folder.split('-').skip(1) {
+        if let Some(rest) = part.strip_prefix('v') {
+            if !rest.is_empty() && rest.bytes().all(|b| b.is_ascii_digit()) {
+                return rest.parse::<u32>().ok();
+            }
+        }
+    }
+    None
+}
+
+/// Parse `tools:targetApi="26"` or `tools:targetApi="o"` / `"lollipop"`.
+fn parse_target_api_attr(raw: &str) -> Option<u32> {
+    let s = raw.trim();
+    if let Ok(n) = s.parse::<u32>() {
+        return Some(n);
+    }
+    api_by_preview_name(s).and_then(|v| u32::try_from(v).ok())
+}
+
+/// Whether `block_or_expr` unconditionally exits (ends in `return` or `throw`).
+fn unconditionally_exits(f: &KtFile, node: u32) -> bool {
+    match f.tree.k(node) {
+        K::Return | K::Throw => true,
+        K::Block => f.tree.last_child(node).is_some_and(|last| unconditionally_exits(f, last)),
+        K::Then | K::Else => f.tree.first_child(node).is_some_and(|c| unconditionally_exits(f, c)),
+        _ => false,
+    }
+}
+
+/// Compute the effective minimum API level guaranteed at `node` in `f` from `min_sdk`,
+/// enclosing `if`/`when`/`&&`/`||` version checks, early-return `if` guards, and
+/// `@RequiresApi`/`@TargetApi`. Returns `None` if an unmodelled guard is present (stay silent).
+pub(super) fn effective_min_at(f: &KtFile, node: u32, min_sdk: u32) -> Option<u32> {
+    let mut cx = Cx { f, names: Vec::new() };
+    let outer = cx.within(node).ok()?;
+    let target = target_annotation(&mut cx, node).ok()?;
+    if !cx.names.is_empty() {
+        return None;
+    }
+    let mut env = C::at_least(min_sdk.max(1));
+    if let Some(o) = outer.filter(|o| o.sdk == 0) {
+        if !o.is_empty() {
+            env = env.and(&o);
+        }
+    }
+    if let Some(t) = target {
+        env = env.and(&C::at_least(t));
+    }
+    // Check preceding early-return `if` guards in enclosing blocks.
+    let tree = f.tree;
+    let mut child = node;
+    let mut cur = tree.parent_of(child);
+    while let Some(p) = cur {
+        if tree.k(p) == K::Block {
+            for sib in tree.children(p) {
+                if sib == child {
+                    break;
+                }
+                if tree.k(sib) == K::If && tree.child(sib, K::Else).is_none() {
+                    if let (Some(cond_node), Some(then_node)) = (tree.child(sib, K::Condition), tree.child(sib, K::Then)) {
+                        if unconditionally_exits(f, then_node) {
+                            if let Some(cond_expr) = tree.first_child(cond_node) {
+                                if let Ok(Some(c)) = cx.constraint(cond_expr, None, 0) {
+                                    if c.sdk == 0 && !c.is_empty() {
+                                        let neg = c.not();
+                                        if !neg.is_empty() {
+                                            env = env.and(&neg);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        child = p;
+        cur = tree.parent_of(p);
+    }
+    if !cx.names.is_empty() || env.is_empty() {
+        return None;
+    }
+    let min_val = env.iv.from_inclusive();
+    u32::try_from(min_val.max(1)).ok()
+}
+
+fn jvm_type_desc(t: &Ty) -> Option<String> {
+    match t {
+        Ty::Class { fq, args, .. } => match &**fq {
+            "kotlin.Boolean" | "java.lang.Boolean" => Some("Z".to_string()),
+            "kotlin.Byte" | "java.lang.Byte" => Some("B".to_string()),
+            "kotlin.Char" | "java.lang.Character" => Some("C".to_string()),
+            "kotlin.Short" | "java.lang.Short" => Some("S".to_string()),
+            "kotlin.Int" | "java.lang.Integer" => Some("I".to_string()),
+            "kotlin.Long" | "java.lang.Long" => Some("J".to_string()),
+            "kotlin.Float" | "java.lang.Float" => Some("F".to_string()),
+            "kotlin.Double" | "java.lang.Double" => Some("D".to_string()),
+            "kotlin.Unit" => Some("V".to_string()),
+            "kotlin.Any" => Some("Ljava/lang/Object;".to_string()),
+            "kotlin.String" => Some("Ljava/lang/String;".to_string()),
+            "kotlin.CharSequence" => Some("Ljava/lang/CharSequence;".to_string()),
+            "kotlin.IntArray" => Some("[I".to_string()),
+            "kotlin.LongArray" => Some("[J".to_string()),
+            "kotlin.ByteArray" => Some("[B".to_string()),
+            "kotlin.CharArray" => Some("[C".to_string()),
+            "kotlin.ShortArray" => Some("[S".to_string()),
+            "kotlin.FloatArray" => Some("[F".to_string()),
+            "kotlin.DoubleArray" => Some("[D".to_string()),
+            "kotlin.BooleanArray" => Some("[Z".to_string()),
+            "kotlin.Array" => {
+                let elem = args.first()?;
+                Some(format!("[{}", jvm_type_desc(&elem.ty)?))
+            }
+            "kotlin.collections.List" | "kotlin.collections.MutableList" => Some("Ljava/util/List;".to_string()),
+            "kotlin.collections.Set" | "kotlin.collections.MutableSet" => Some("Ljava/util/Set;".to_string()),
+            "kotlin.collections.Map" | "kotlin.collections.MutableMap" => Some("Ljava/util/Map;".to_string()),
+            "kotlin.collections.Collection" | "kotlin.collections.MutableCollection" => Some("Ljava/util/Collection;".to_string()),
+            "kotlin.collections.Iterable" | "kotlin.collections.MutableIterable" => Some("Ljava/lang/Iterable;".to_string()),
+            other => Some(format!("L{};", other.replace('.', "/"))),
+        },
+        _ => None,
+    }
+}
+
+fn jvm_param_desc(params: &[crate::sem::SParam]) -> Option<String> {
+    let mut s = String::from("(");
+    for p in params {
+        s.push_str(&jvm_type_desc(&p.ty)?);
+    }
+    s.push(')');
+    Some(s)
+}
+
+fn check_new_api_callee(api: &ApiDb, callee: &Callee, effective_min: u32, min_sdk: u32) -> Option<Option<String>> {
+    let sig = &callee.sig;
+    if sig.decl.is_some() {
+        return Some(None);
+    }
+    match sig.kind {
+        SigKind::Fun if sig.member => {}
+        SigKind::Ctor => {}
+        _ => return Some(None),
+    }
+    let owner = &*sig.owner;
+    let class_info = match api.class(owner) {
+        Some(c) => c,
+        None => return Some(None),
+    };
+    let desc = jvm_param_desc(&sig.params)?;
+    let info = match sig.kind {
+        SigKind::Ctor => api.method(owner, "<init>", &desc).unwrap_or(class_info),
+        SigKind::Fun => api.method(owner, &sig.name, &desc)?,
+        SigKind::Prop => return Some(None),
+    };
+    if info.sdks.is_some() {
+        return Some(None);
+    }
+    let since = info.since.major() as u32;
+    if since <= effective_min {
+        return Some(None);
+    }
+    let target = match sig.kind {
+        SigKind::Ctor => format!("{owner}()"),
+        SigKind::Fun => format!("{owner}#{}", sig.name),
+        SigKind::Prop => unreachable!(),
+    };
+    Some(Some(format!("Call requires API level {since} (current min is {min_sdk}): `{target}`")))
+}
+
+fn check_new_api_call(cx: &mut Typed, api: &ApiDb, call: u32, min_sdk: u32, out: &mut Sink) {
+    let f = cx.f;
+    let Some(effective_min) = effective_min_at(f, call, min_sdk) else { return };
+    let Some(Some(msg)) = cx.for_all_callees(call, |_, callee| check_new_api_callee(api, callee, effective_min, min_sdk)) else {
+        return;
+    };
+    out.report(&NEW_API, call, f.span(call).0, msg);
+}
+
+fn check_inlined_api_field(cx: &mut Typed, api: &ApiDb, node: u32, min_sdk: u32, out: &mut Sink) {
+    let f = cx.f;
+    let tree = f.tree;
+    let Some(recv) = tree.first_child(node) else { return };
+    let Some(sel) = tree.last_child(node) else { return };
+    if sel == recv || tree.k(sel) != K::NameRef {
+        return;
+    }
+    let field_name = f.text_str(sel).trim_matches('`');
+    // Cheap filter: Android SDK constants are UPPER_CASE or at least have a letter.
+    if field_name.is_empty() {
+        return;
+    }
+    let recv_text = f.text_str(recv).trim();
+    let owner = if cx.sem.class(recv_text).is_some() {
+        recv_text.to_string()
+    } else if tree.k(recv) == K::NameRef {
+        match cx.sem.resolve_value(recv, recv_text.as_bytes()) {
+            Val::Classifier(fq) => fq.to_string(),
+            _ => return,
+        }
+    } else {
+        return;
+    };
+    if owner == "android.os.Build.VERSION_CODES" || owner == "android.os.Build.VERSION_CODES_FULL" {
+        return;
+    }
+    let Some(Cls::Lib(lib)) = cx.sem.class(&owner) else { return };
+    let is_static_field = lib.members.iter().any(|m| {
+        matches!(m.kind, CallableKind::Prop | CallableKind::JavaField)
+            && &*m.name == field_name
+            && (m.flags & crate::classpath::callable_flags::STATIC != 0 || lib.kind == ClassKind::Object)
+    });
+    if !is_static_field {
+        return;
+    }
+    let Some(info) = api.field(&owner, field_name) else { return };
+    if info.sdks.is_some() {
+        return;
+    }
+    let since = info.since.major() as u32;
+    if since <= min_sdk {
+        return;
+    }
+    let Some(effective_min) = effective_min_at(f, node, min_sdk) else { return };
+    if since <= effective_min {
+        return;
+    }
+    out.report(
+        &INLINED_API,
+        node,
+        f.span(node).0,
+        format!("Field requires API level {since} (current min is {min_sdk}): `{owner}#{field_name}`"),
+    );
 }

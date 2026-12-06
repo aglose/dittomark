@@ -252,9 +252,15 @@ fn java_base(home: &Path) -> Option<PathBuf> {
 #[derive(Default)]
 struct RawModule {
     dir: String,
+    kind: Option<String>,
+    min_sdk: Option<u32>,
+    target_sdk: Option<u32>,
     boot: Vec<PathBuf>,
+    project_deps: Vec<String>,
     /// Configuration → its artifacts' numbers, in the order given.
     classpaths: BTreeMap<String, Vec<usize>>,
+    /// Configuration → its library manifests' numbers, in the order given.
+    manifests: BTreeMap<String, Vec<usize>>,
 }
 
 /// What the init script wrote (its header says what), as a model without a key or JDK, and the
@@ -265,6 +271,8 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
     let mut modules: BTreeMap<&str, RawModule> = BTreeMap::new();
     let mut ids: HashMap<(&str, &str), usize> = HashMap::new();
     let mut artifacts: Vec<(&str, &str)> = Vec::new();
+    let mut manifest_ids: HashMap<(&str, &str), usize> = HashMap::new();
+    let mut lib_manifests: Vec<(&str, &str)> = Vec::new();
     let mut model = Model::default();
     for line in raw.lines() {
         let f: Vec<&str> = line.split('\t').collect();
@@ -278,7 +286,22 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
                     Err(_) => f[2].into(),
                 };
             }
+            (Some("kind"), 3) => {
+                modules.entry(f[1]).or_default().kind = Some(f[2].into());
+            }
+            (Some("sdk"), 4) => {
+                let m = modules.entry(f[1]).or_default();
+                if let Ok(n) = f[2].parse() {
+                    m.min_sdk = Some(n);
+                }
+                if let Ok(n) = f[3].parse() {
+                    m.target_sdk = Some(n);
+                }
+            }
             (Some("boot"), 3) => modules.entry(f[1]).or_default().boot.push(f[2].into()),
+            (Some("project-dep"), 3) => {
+                modules.entry(f[1]).or_default().project_deps.push(f[2].into());
+            }
             (Some("config"), 3) => {
                 modules.entry(f[1]).or_default().classpaths.entry(f[2].into()).or_default();
             }
@@ -289,6 +312,17 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
                     artifacts.push((f[3], f[4]));
                 }
                 modules.entry(f[1]).or_default().classpaths.entry(f[2].into()).or_default().push(id);
+            }
+            (Some("manifest-config"), 3) => {
+                modules.entry(f[1]).or_default().manifests.entry(f[2].into()).or_default();
+            }
+            (Some("manifest"), 5) => {
+                let next = lib_manifests.len();
+                let id = *manifest_ids.entry((f[3], f[4])).or_insert(next);
+                if id == next {
+                    lib_manifests.push((f[3], f[4]));
+                }
+                modules.entry(f[1]).or_default().manifests.entry(f[2].into()).or_default().push(id);
             }
             (Some("error"), n) if n >= 3 => model.failed.push((format!("{} {}", f[1], f[2]), f.get(3).copied().unwrap_or("").into())),
             _ => {}
@@ -302,13 +336,31 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
         number[old] = new;
     }
     model.artifacts = order.iter().map(|&i| Artifact { coordinates: artifacts[i].0.into(), path: artifacts[i].1.into() }).collect();
+
+    let mut m_order: Vec<usize> = (0..lib_manifests.len()).collect();
+    m_order.sort_by_key(|&i| lib_manifests[i]);
+    let mut m_number = vec![0; m_order.len()];
+    for (new, &old) in m_order.iter().enumerate() {
+        m_number[old] = new;
+    }
+    model.lib_manifests = m_order.iter().map(|&i| Artifact { coordinates: lib_manifests[i].0.into(), path: lib_manifests[i].1.into() }).collect();
+
     model.modules = modules
         .into_iter()
-        .map(|(path, m)| Module {
-            path: path.into(),
-            dir: m.dir,
-            boot: m.boot,
-            classpaths: m.classpaths.into_iter().map(|(n, ids)| (n, ids.into_iter().map(|i| number[i]).collect())).collect(),
+        .map(|(path, mut m)| {
+            m.project_deps.sort();
+            m.project_deps.dedup();
+            Module {
+                path: path.into(),
+                dir: m.dir,
+                kind: m.kind,
+                min_sdk: m.min_sdk,
+                target_sdk: m.target_sdk,
+                boot: m.boot,
+                project_deps: m.project_deps,
+                classpaths: m.classpaths.into_iter().map(|(n, ids)| (n, ids.into_iter().map(|i| number[i]).collect())).collect(),
+                manifests: m.manifests.into_iter().map(|(n, ids)| (n, ids.into_iter().map(|i| m_number[i]).collect())).collect(),
+            }
         })
         .collect();
     model.failed.sort();
@@ -338,24 +390,41 @@ mod tests {
     fn gradle_output_becomes_a_model() {
         let raw = "jdk\t/jdk\n\
                    module\t:lib\t/p/lib\n\
+                   kind\t:lib\tlib\n\
+                   sdk\t:lib\t24\t\n\
                    config\t:lib\tcompileClasspath\n\
                    artifact\t:lib\tcompileClasspath\tz:z:1\t/c/z.jar\n\
                    artifact\t:lib\tcompileClasspath\ta:a:1\t/c/a.jar\n\
                    jdk\t/jdk\n\
                    module\t:\t/p\n\
                    module\t:app\t/p/app\n\
+                   kind\t:app\tapp\n\
+                   sdk\t:app\t24\t35\n\
                    boot\t:app\t/sdk/platforms/android-36/android.jar\n\
+                   project-dep\t:app\t:lib\n\
+                   project-dep\t:app\t:lib\n\
                    config\t:app\tdebugCompileClasspath\n\
                    artifact\t:app\tdebugCompileClasspath\ta:a:1\t/c/a.jar\n\
                    config\t:app\treleaseCompileClasspath\n\
+                   manifest-config\t:app\tdebugRuntimeClasspath\n\
+                   manifest\t:app\tdebugRuntimeClasspath\tandroidx.core:core:1.13.0\t/c/core/AndroidManifest.xml\n\
                    error\t:app\treleaseCompileClasspath: x:y:1\tnot found\n\
                    a line cut short";
         let (m, home) = read_raw(raw, Path::new("/p"));
         assert_eq!(home, Some(PathBuf::from("/jdk")));
         assert_eq!(m.artifacts.iter().map(|a| a.coordinates.as_str()).collect::<Vec<_>>(), ["a:a:1", "z:z:1"]);
+        assert_eq!(m.lib_manifests.iter().map(|a| a.coordinates.as_str()).collect::<Vec<_>>(), ["androidx.core:core:1.13.0"]);
         assert_eq!(m.modules.iter().map(|m| (m.path.as_str(), m.dir.as_str())).collect::<Vec<_>>(), [(":", "."), (":app", "app"), (":lib", "lib")]);
+        assert_eq!(m.modules[1].kind.as_deref(), Some("app"));
+        assert_eq!(m.modules[1].min_sdk, Some(24));
+        assert_eq!(m.modules[1].target_sdk, Some(35));
+        assert_eq!(m.modules[1].project_deps, vec![":lib"]);
         assert_eq!(m.modules[1].boot.len(), 1);
         assert_eq!(m.modules[1].classpaths, [("debugCompileClasspath".to_string(), vec![0]), ("releaseCompileClasspath".to_string(), vec![])]);
+        assert_eq!(m.modules[1].manifests, [("debugRuntimeClasspath".to_string(), vec![0])]);
+        assert_eq!(m.modules[2].kind.as_deref(), Some("lib"));
+        assert_eq!(m.modules[2].min_sdk, Some(24));
+        assert_eq!(m.modules[2].target_sdk, None);
         assert_eq!(m.modules[2].classpaths, [("compileClasspath".to_string(), vec![1, 0])]);
         assert_eq!(m.failed, [(":app releaseCompileClasspath: x:y:1".to_string(), "not found".to_string())]);
     }

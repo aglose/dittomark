@@ -100,6 +100,8 @@ pub struct Config {
     pub lib_cache_set: bool,
     /// A classpath file was named (even a missing one), so the project model is not asked.
     pub classpath_given: bool,
+    /// The parsed project model (`.dittomark/model`), when fresh and available.
+    pub model: Option<std::sync::Arc<crate::model::Model>>,
     /// The process ends after this run (the command line's case): the workers' tables are then
     /// left to the operating system instead of being freed entry by entry.
     pub last_run: bool,
@@ -150,6 +152,7 @@ impl Config {
             lib_cache: None,
             lib_cache_set: false,
             classpath_given: false,
+            model: None,
             last_run: false,
             only: Vec::new(),
             only_sets: Vec::new(),
@@ -310,6 +313,7 @@ impl Config {
         c.threads = self.threads;
         c.classpath = self.classpath.clone();
         c.classpath_given = self.classpath_given;
+        c.model = self.model.clone();
         c.lib_cache = self.lib_cache.clone();
         c.lib_cache_set = self.lib_cache_set;
         c.last_run = self.last_run;
@@ -638,6 +642,8 @@ impl Config {
             min_sdk: self.min_sdk,
             min_sdk_known: self.min_sdk_known,
             target_sdk: self.target_sdk,
+            classpath: &self.classpath,
+            lib_cache: self.lib_cache.as_deref(),
             id: meta.id,
             issues: &[],
             enabled: &[],
@@ -840,6 +846,10 @@ pub struct RuleConfig<'a> {
     pub min_sdk_known: bool,
     /// The targetSdkVersion as stated, if it is; `target_sdk()` applies lint's fallback.
     pub target_sdk: Option<u32>,
+    /// The classpath entries for checks that need the SDK's API database in the first pass.
+    pub classpath: &'a [PathBuf],
+    /// The library cache directory, if enabled.
+    pub lib_cache: Option<&'a Path>,
     id: &'a str,
     /// For a lint check: its issues and, index for index, whether each is on.
     issues: &'a [&'static RuleMeta],
@@ -864,6 +874,8 @@ impl<'a> RuleConfig<'a> {
             min_sdk: 1,
             min_sdk_known: false,
             target_sdk: None,
+            classpath: &[],
+            lib_cache: None,
             id: "",
             issues: &[],
             enabled: &[],

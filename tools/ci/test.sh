@@ -21,6 +21,14 @@ DITTOMARK_TEST_CLASSPATH=$(tools/ci/classpath.sh)
 export DITTOMARK_TEST_CLASSPATH
 export DITTOMARK_REQUIRE_CLASSPATH=1
 
+if [ -z "${DITTOMARK_TEST_LINT_CLASSPATH:-}" ]; then
+  _sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+  if [ -n "$_sdk" ] && [ -f "$_sdk/platforms/android-35/android.jar" ]; then
+    DITTOMARK_TEST_LINT_CLASSPATH=$(tools/ci/lint-classpath.sh)
+    export DITTOMARK_TEST_LINT_CLASSPATH
+  fi
+fi
+
 # Nothing a test does may depend on, or touch, the user's own cache of library answers.
 DITTOMARK_CACHE_DIR=$(mktemp -d "${TMPDIR:-/tmp}/dittomark-ci-cache.XXXXXX")
 export DITTOMARK_CACHE_DIR

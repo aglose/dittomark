@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;schedule_exact_basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="schedule_exact_basic"/>
+    </issue>
+
+    <issue
+        id="ScheduleExactAlarm"
+        severity="Error"
+        message="When scheduling exact alarms, apps should explicitly call `AlarmManager#canScheduleExactAlarms` or handle `SecurityException`s"
+        category="Correctness"
+        priority="6"
+        summary="Scheduling Exact Alarms Without Required Permission"
+        explanation="Applications looking to schedule exact alarms should ensure that the `SCHEDULE_EXACT_ALARM` permission is granted by calling the `AlarmManager#canScheduleExactAlarms` API before attempting to set an exact alarm. If the permission is not granted to your application, please consider requesting it from the user by starting the `ACTION_REQUEST_SCHEDULE_EXACT_ALARM` intent or gracefully falling back to another option."
+        url="https://developer.android.com/training/scheduling/alarms#exact"
+        urls="https://developer.android.com/training/scheduling/alarms#exact"
+        errorLine1="    am.setExact(AlarmManager.RTC_WAKEUP, 10_000L, pi)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ExactAlarms.kt"
+            line="8"
+            column="5"/>
+    </issue>
+
+</issues>

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;wrong_thread&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="wrong_thread"/>
+    </issue>
+
+    <issue
+        id="WrongThread"
+        severity="Error"
+        message="Method uiWork must be called from the UI thread, currently inferred thread is worker thread"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    uiWork()"
+        errorLine2="    ~~~~~~~~">
+        <location
+            file="src/test/pkg/ThreadCases.kt"
+            line="26"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="WrongThread"
+        severity="Error"
+        message="Method mainWork must be called from the main thread, currently inferred thread is worker thread"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    mainWork()"
+        errorLine2="    ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ThreadCases.kt"
+            line="27"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="WrongThread"
+        severity="Error"
+        message="Method diskWork must be called from the worker thread, currently inferred thread is UI thread"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    diskWork()"
+        errorLine2="    ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ThreadCases.kt"
+            line="34"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="WrongThread"
+        severity="Error"
+        message="Method binderWork must be called from the binder thread, currently inferred thread is UI thread"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    binderWork()"
+        errorLine2="    ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ThreadCases.kt"
+            line="35"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="WrongThread"
+        severity="Error"
+        message="Method diskWork must be called from the worker thread, currently inferred thread is main thread"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    diskWork()"
+        errorLine2="    ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ThreadCases.kt"
+            line="43"
+            column="5"/>
+    </issue>
+
+</issues>

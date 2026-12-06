@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="5" column="13" severity="error" message="a?.toString() contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+</file>
+<file name="Case02.kt">
+	<error line="5" column="13" severity="error" message="a?.plus(42) contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+</file>
+<file name="Case03.kt">
+	<error line="5" column="13" severity="error" message="a?.plus(42) contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+</file>
+<file name="Case07.kt">
+	<error line="7" column="13" severity="error" message="a?.plus(42) contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+</file>
+<file name="Own01Basics.kt">
+	<error line="66" column="5" severity="error" message="a?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="69" column="5" severity="error" message="b?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+</file>
+<file name="Own03.kt">
+	<error line="133" column="13" severity="error" message="n?.toString() contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+</file>
+<file name="Own04.kt">
+	<error line="219" column="5" severity="error" message="t?.toString() contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="222" column="9" severity="error" message="t?.toString() contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="229" column="5" severity="error" message="t?.toString() contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="237" column="5" severity="error" message="p?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="240" column="9" severity="error" message="p?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+</file>
+<file name="Own06.kt">
+	<error line="83" column="5" severity="error" message="s?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="84" column="6" severity="error" message="s?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+</file>
+<file name="Own09DeadCode.kt">
+	<error line="36" column="5" severity="error" message="s?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="39" column="9" severity="error" message="s?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+</file>
+<file name="Own10.kt">
+	<error line="341" column="5" severity="error" message="t?.toString() contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+</file>
+<file name="Own11.kt">
+	<error line="212" column="13" severity="error" message="p?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="227" column="12" severity="error" message="top1?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="255" column="13" severity="error" message="x?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="267" column="13" severity="error" message="x?.trim() contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="300" column="20" severity="error" message="l?.size contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="312" column="5" severity="error" message="s?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+</file>
+<file name="Own12Aliases.kt">
+	<error line="142" column="13" severity="error" message="x?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+</file>
+<file name="Own13JavaAndChains.kt">
+	<error line="27" column="5" severity="error" message="m.entries.first().key?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="67" column="9" severity="error" message="o?.v contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="109" column="13" severity="error" message="p?.q contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+</file>
+<file name="Own14Suppress.kt">
+	<error line="26" column="5" severity="error" message="x?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="46" column="5" severity="error" message="x?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="78" column="19" severity="error" message="&quot;a&quot;?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="98" column="5" severity="error" message="y?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+</file>
+<file name="Own15SuppressFile.kt">
+	<error line="6" column="5" severity="error" message="x?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+</file>
+<file name="Own16Nullness.kt">
+	<error line="27" column="9" severity="error" message="q?.price contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="29" column="9" severity="error" message="p?.toInt() contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="34" column="5" severity="error" message="o?.w contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="35" column="6" severity="error" message="o?.w contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="36" column="5" severity="error" message="o?.w contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="38" column="9" severity="error" message="n?.w contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="39" column="9" severity="error" message="n?.w contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="40" column="17" severity="error" message="n?.w contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="100" column="5" severity="error" message="c.b?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="101" column="5" severity="error" message="c.e?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="102" column="5" severity="error" message="tb?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="103" column="5" severity="error" message="c.a?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="123" column="5" severity="error" message="h2()?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="124" column="5" severity="error" message="h5()?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="152" column="5" severity="error" message="y.also { }?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="153" column="5" severity="error" message="y.let { it }?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="154" column="5" severity="error" message="y.trim()?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="178" column="5" severity="error" message="(s + s)?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="179" column="5" severity="error" message="(n * 2)?.toString() contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="233" column="5" severity="error" message="x?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+</file>
+<file name="Own17Generics.kt">
+	<error line="54" column="5" severity="error" message="id(y)?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="55" column="5" severity="error" message="pick(y, y)?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="73" column="5" severity="error" message="y.let { it.length }?.toString() contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="86" column="5" severity="error" message="x?.let { it } contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="101" column="9" severity="error" message="id(x)?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="118" column="5" severity="error" message="g?.first() contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="138" column="5" severity="error" message="b.v?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="139" column="5" severity="error" message="b.get()?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="140" column="5" severity="error" message="c.v?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+</file>
+<file name="Own18OtherFile.kt">
+	<error line="21" column="5" severity="error" message="tx?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="22" column="5" severity="error" message="ty?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="23" column="5" severity="error" message="ts?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="24" column="5" severity="error" message="tc?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="25" column="5" severity="error" message="tz0?.name contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="26" column="5" severity="error" message="tg?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="35" column="5" severity="error" message="inf2()?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="36" column="5" severity="error" message="inf4()?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="69" column="5" severity="error" message="h.b?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="70" column="5" severity="error" message="h.e?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="71" column="5" severity="error" message="h.sure?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="72" column="5" severity="error" message="h.c?.name contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="73" column="5" severity="error" message="Single.b?.length contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="85" column="5" severity="error" message="n?.declared contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="89" column="9" severity="error" message="n?.sure contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="91" column="13" severity="error" message="n?.sure contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+	<error line="93" column="9" severity="error" message="n?.declared contains an unnecessary safe call operator" source="detekt.UnnecessarySafeCall" />
+</file>
+</checkstyle>

@@ -10,6 +10,7 @@ use crate::kotlin::{KtFile, Soft, K, T};
 use crate::rules::android::{imports, package_name};
 use crate::rules::psi;
 use super::fx::{FxMap, FxSet};
+use super::ty::{self, Ty};
 
 pub mod flag {
     pub const PRIVATE: u32 = 1;
@@ -34,6 +35,23 @@ pub mod flag {
     /// The `invoke` of a function type, called on a value (`block(…)`): its parameters have no
     /// names a call can use.
     pub const FN_INVOKE: u32 = 1 << 17;
+    /// A property with a getter of its own.
+    pub const GETTER: u32 = 1 << 18;
+    /// A property with a delegate (`by …`).
+    pub const DELEGATED: u32 = 1 << 19;
+    /// A function with a contract: its body starts with `contract { … }` (for a library
+    /// function, its metadata has one).
+    pub const CONTRACT: u32 = 1 << 20;
+    pub const SEALED: u32 = 1 << 21;
+    /// `final` written out (an `override` that is not open).
+    pub const FINAL: u32 = 1 << 22;
+    /// An `inline` function.
+    pub const INLINE: u32 = 1 << 23;
+    /// An inline function one of whose parameters is `noinline` or `crossinline`.
+    pub const INLINE_MIXED: u32 = 1 << 24;
+    /// A Java member whose type or result an annotation the compiler takes as it stands says
+    /// is nullable or not null.
+    pub const NULL_EXACT: u32 = 1 << 25;
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -156,6 +174,8 @@ fn modifiers(f: &KtFile, d: u32) -> u32 {
         (Soft::Override, flag::OVERRIDE),
         (Soft::Expect, flag::EXPECT),
         (Soft::Actual, flag::ACTUAL),
+        (Soft::Sealed, flag::SEALED),
+        (Soft::Final, flag::FINAL),
     ] {
         if f.has_modifier(d, m) {
             fl |= bit;
@@ -249,6 +269,31 @@ fn int_hint(t: &[u8]) -> Hint {
         Some(_) => Hint::Long,
         None => Hint::None,
     }
+}
+
+/// Whether a property accessor is a getter with a body (`get() = …`, not a bare `get`).
+pub fn is_getter(f: &KtFile, accessor: u32) -> bool {
+    let r = f.tok_range(accessor);
+    let from = f.tree.child(accessor, K::ModifierList).map_or(r.start, |m| f.tok_range(m).end);
+    r.contains(&from) && f.tok_text(from) == b"get" && f.tree.children(accessor).any(|c| psi::is_expression(f.tree.k(c)))
+}
+
+/// Whether a function has a contract: its block starts with a call of `contract`, or it uses
+/// the `contract [ … ]` syntax.
+pub fn has_contract(f: &KtFile, fun: u32) -> bool {
+    if f.tree.child(fun, K::ContractEffectList).is_some() {
+        return true;
+    }
+    let Some(first) = psi::body_block(f, fun).and_then(|b| f.tree.first_child(b)) else { return false };
+    let call = match f.tree.k(first) {
+        K::Call => first,
+        K::DotQualified => match f.tree.last_child(first) {
+            Some(c) if f.tree.k(c) == K::Call => c,
+            _ => return false,
+        },
+        _ => return false,
+    };
+    psi::callee_name(f, call) == Some(b"contract")
 }
 
 /// The receiver type (before the name) and the declared type (after it) of a function or property.
@@ -403,6 +448,15 @@ fn members(f: &KtFile, container: u32, parent: u32, s: &mut FileStub) {
                 d.params = params(f, c);
                 let (recv, ty) = receiver_and_type(f, c);
                 d.receiver = recv.map(|t| text(f, t));
+                if has_contract(f, c) {
+                    d.flags |= flag::CONTRACT;
+                }
+                if f.has_modifier(c, Soft::Inline) {
+                    d.flags |= flag::INLINE;
+                    if psi::value_params(f, c).any(|p| f.has_modifier(p, Soft::Noinline) || f.has_modifier(p, Soft::Crossinline)) {
+                        d.flags |= flag::INLINE_MIXED;
+                    }
+                }
                 d.ret = match ty {
                     Some(t) => Hint::Text(text(f, t)),
                     None if psi::body_block(f, c).is_some() => Hint::Unit,
@@ -419,6 +473,12 @@ fn members(f: &KtFile, container: u32, parent: u32, s: &mut FileStub) {
                 let mut d = blank(DeclKind::Prop, ident(n));
                 d.node = c;
                 d.flags = modifiers(f, c) | if f.own_token(c, T::Var).is_some() { flag::VAR } else { 0 };
+                if f.tree.child(c, K::PropertyDelegate).is_some() {
+                    d.flags |= flag::DELEGATED;
+                }
+                if f.tree.children(c).any(|a| f.tree.k(a) == K::PropertyAccessor && is_getter(f, a)) {
+                    d.flags |= flag::GETTER;
+                }
                 d.type_params = type_params(f, c);
                 let (recv, ty) = receiver_and_type(f, c);
                 d.receiver = recv.map(|t| text(f, t));
@@ -469,13 +529,38 @@ pub struct World {
     default_names: FxSet<Box<str>>,
     /// Each declaration's signature once a worker has resolved it, for all of them.
     sigs: Vec<Vec<std::sync::OnceLock<std::sync::Arc<super::Sig>>>>,
+    /// See `nothing_names`.
+    nothing: std::sync::OnceLock<NothingNames>,
+}
+
+/// The names of the project's declarations whose type may be `Nothing` (or `Nothing?`), made
+/// once per run without resolving anything: what a body must mention for a call or a read in it
+/// to be of type `Nothing` (flow typing's dead code).
+#[derive(Default)]
+pub struct NothingNames {
+    /// `Nothing`, and the project's typealiases of it, as written in a type.
+    pub types: FxSet<Box<str>>,
+    /// Functions and properties declared with such a type, or a function type returning one,
+    /// or given a value of a call of such a function (`val x = fail()`).
+    pub names: FxSet<Box<str>>,
+}
+
+/// Whether a type as written is `Nothing`, `Nothing?`, or a function type returning one, by the
+/// names in `types`.
+pub fn nothing_text(t: &str, types: &FxSet<Box<str>>) -> bool {
+    let mut t = t.trim();
+    if let Some(i) = t.rfind("->") {
+        t = t[i + 2..].trim();
+    }
+    let t = t.trim_end_matches([')', '?', ' ']).trim_start_matches(['(', ' ']);
+    types.contains(t) || t.rsplit('.').next().is_some_and(|s| types.contains(s))
 }
 
 impl World {
     pub fn build(mut files: Vec<FileStub>, cp: Classpath, has_cp: bool) -> World {
         // File order decides nothing below, but keep the table the same from run to run.
         files.sort_by_key(|f| f.file);
-        let mut w = World { files, by_file: FxMap::default(), classifiers: FxMap::default(), ambiguous: FxSet::default(), top: FxMap::default(), packages: FxSet::default(), cp, has_cp, default_names: FxSet::default(), sigs: Vec::new() };
+        let mut w = World { files, by_file: FxMap::default(), classifiers: FxMap::default(), ambiguous: FxSet::default(), top: FxMap::default(), packages: FxSet::default(), cp, has_cp, default_names: FxSet::default(), sigs: Vec::new(), nothing: std::sync::OnceLock::new() };
         for (fi, f) in w.files.iter().enumerate() {
             w.by_file.insert(f.file, fi as u32);
             if !f.decls.is_empty() {
@@ -552,5 +637,70 @@ impl World {
 
     pub fn has_package(&self, package: &str) -> bool {
         self.packages.contains(package) || self.cp.has_package(package)
+    }
+
+    /// See `NothingNames`. A declaration of another file without a declared type is typed by
+    /// the resolver only when it is a call of a plain name (`Hint::CallOf`): those are followed.
+    pub fn nothing_names(&self) -> &NothingNames {
+        self.nothing.get_or_init(|| {
+            let mut out = NothingNames::default();
+            out.types.insert("Nothing".into());
+            out.types.insert("kotlin.Nothing".into());
+            loop {
+                let before = (out.types.len(), out.names.len());
+                for fs in &self.files {
+                    for d in &fs.decls {
+                        match (&d.kind, &d.ret) {
+                            (DeclKind::TypeAlias, Hint::Text(t)) if nothing_text(t, &out.types) && !t.contains("->") => {
+                                out.types.insert(d.name.clone());
+                                out.types.insert(d.fq.clone());
+                            }
+                            (DeclKind::Fun | DeclKind::Prop, Hint::Text(t)) if nothing_text(t, &out.types) => {
+                                out.names.insert(d.name.clone());
+                            }
+                            (DeclKind::Fun | DeclKind::Prop, Hint::CallOf(c)) if !out.names.contains(&d.name) && (out.names.contains(c) || self.lib_may_be_nothing(fs, c)) => {
+                                out.names.insert(d.name.clone());
+                            }
+                            _ => {}
+                        }
+                    }
+                }
+                if (out.types.len(), out.names.len()) == before {
+                    break;
+                }
+            }
+            out
+        })
+    }
+
+    /// Whether a top-level function or property of the libraries that a file can call by this
+    /// name may be of type `Nothing`: in the default imports' packages, the file's own, those it
+    /// imports with `*`, and what it imports by this name. (Members of library classes are not
+    /// looked at.)
+    pub fn lib_may_be_nothing(&self, fs: &FileStub, name: &str) -> bool {
+        if !self.has_cp {
+            return false;
+        }
+        let is_nothing = |t: &Ty| match t {
+            Ty::Class { fq, args, .. } => &**fq == "kotlin.Nothing" || ((fq.starts_with("kotlin.Function") || fq.starts_with("kotlin.coroutines.SuspendFunction")) && args.last().is_some_and(|a| ty::is_class(&a.ty, "kotlin.Nothing"))),
+            _ => false,
+        };
+        let has = |package: &str, n: &str| self.cp.callables(package, n).iter().any(|c| is_nothing(&c.ret));
+        if self.default_import_may_have(name) && crate::rules::android::DEFAULT_IMPORTS.iter().any(|p| has(p, name)) {
+            return true;
+        }
+        if has(&fs.package, name) {
+            return true;
+        }
+        fs.imports.iter().any(|imp| {
+            if imp.star {
+                has(&imp.path, name)
+            } else if &*imp.name == name {
+                let (p, last) = imp.path.rsplit_once('.').unwrap_or(("", &imp.path));
+                has(p, last)
+            } else {
+                false
+            }
+        })
     }
 }

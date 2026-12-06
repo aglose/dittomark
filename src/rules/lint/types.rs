@@ -147,6 +147,12 @@ pub struct Shared {
     java_packages: OnceLock<Vec<Box<str>>>,
     /// The project's names within reach of some annotations, by the annotations (joined).
     project_names: Mutex<Vec<(String, Arc<ProjectNames>)>>,
+    /// In lint's command-line layout: what the root `AndroidManifest.xml` holds (lint's merged
+    /// manifest there), read once. `None`: no such file.
+    cli_manifest: OnceLock<Option<Arc<super::permission::GradleManifest>>>,
+    /// In a Gradle build: merged manifest permissions per module directory (from the module's
+    /// manifests, its project dependencies' manifests, and the model's AAR library manifests).
+    gradle_manifests: Mutex<FxMap<Box<str>, Option<Arc<super::permission::GradleManifest>>>>,
 }
 
 /// The names of the project's declarations that may be within reach of some annotations.
@@ -207,7 +213,16 @@ fn project_names(world: &World, wanted: &[&str], lib_packages: &[Box<str>], java
 
 impl Shared {
     pub fn new(gradle: bool) -> Shared {
-        Shared { gradle, api: OnceLock::new(), sources: OnceLock::new(), java_infos: OnceLock::new(), java_packages: OnceLock::new(), project_names: Mutex::new(Vec::new()) }
+        Shared {
+            gradle,
+            api: OnceLock::new(),
+            sources: OnceLock::new(),
+            java_infos: OnceLock::new(),
+            java_packages: OnceLock::new(),
+            project_names: Mutex::new(Vec::new()),
+            cli_manifest: OnceLock::new(),
+            gradle_manifests: Mutex::new(FxMap::default()),
+        }
     }
 
     /// Before the second pass: the run's Java files, if it listed them (`listed`).
@@ -476,6 +491,50 @@ impl<'s, 'a> Typed<'s, 'a> {
         *self.test_source.get_or_insert_with(|| shared.gradle && crate::config::LINT_TEST_SOURCES.iter().any(|g| crate::glob::glob_match(g.as_bytes(), path.as_bytes())))
     }
 
+    /// Whether the root is a Gradle build (else lint's command-line layout).
+    pub fn gradle(&self) -> bool {
+        self.shared.gradle
+    }
+
+    /// The parsed project model (`.dittomark/model`), when available.
+    pub fn model(&self) -> Option<&'a crate::model::Model> {
+        self.cfg.model.as_deref()
+    }
+
+    /// Merged manifest permissions (and in Gradle builds, module SDK levels) for the current file:
+    /// - In lint's command-line layout: the root `AndroidManifest.xml`.
+    /// - In a Gradle build: merged from the main project module's non-test manifests, its
+    ///   transitive local project dependencies' manifests, and its AAR library manifests from
+    ///   `.dittomark/model`. Returns `None` when the model or its library manifests are absent,
+    ///   incomplete, or missing on disk.
+    pub fn manifest_info(&self) -> Option<Arc<super::permission::GradleManifest>> {
+        let cfg = self.cfg;
+        if !self.shared.gradle {
+            return self
+                .shared
+                .cli_manifest
+                .get_or_init(|| {
+                    std::fs::read(cfg.root.join("AndroidManifest.xml")).ok().map(|src| {
+                        Arc::new(super::permission::GradleManifest {
+                            held: super::permission::Held::read(&src),
+                            min_sdk: None,
+                            target_sdk: None,
+                        })
+                    })
+                })
+                .clone();
+        }
+        let model = cfg.model.as_deref()?;
+        let module = model.module_for_file(self.f.path)?;
+        let key: Box<str> = module.dir.as_str().into();
+        if let Some(cached) = self.shared.gradle_manifests.lock().unwrap().get(&key) {
+            return cached.clone();
+        }
+        let computed = compute_gradle_manifest(&cfg.root, model, &module.dir).map(Arc::new);
+        self.shared.gradle_manifests.lock().unwrap().insert(key, computed.clone());
+        computed
+    }
+
     /// lint's API database for the classpath's `android.jar`; `None` without one.
     pub fn api(&self) -> Option<&'a ApiDb> {
         let (shared, cfg) = (self.shared, self.cfg);
@@ -553,6 +612,22 @@ impl<'s, 'a> Typed<'s, 'a> {
         Ok(out)
     }
 
+    /// The Java getter a qualified read `recv.name` calls (Kotlin's synthetic property), given
+    /// `name`; `None` when it reads something else, is written to, or is not resolved.
+    pub fn getter(&mut self, sel: u32) -> Option<Callee> {
+        let tree = self.f.tree;
+        let q = tree.parent_of(sel).filter(|&q| matches!(tree.k(q), K::DotQualified | K::SafeQualified) && tree.last_child(q) == Some(sel))?;
+        let recv = tree.first_child(q).filter(|&r| r != sel)?;
+        // An assignment's target calls the setter.
+        if let Some(b) = tree.parent_of(q) {
+            if tree.k(b) == K::Binary && tree.first_child(b) == Some(q) && crate::sem::solve::is_assignment(self.f.op_kind(b)) {
+                return None;
+            }
+        }
+        let c = self.sem.java_getter(recv, sel).ok()??;
+        Some(Callee { sig: c.sig, env: c.env })
+    }
+
     /// What holds for every declaration a call can mean: `ask` answers for one (`None`:
     /// unknown), and the answers must be equal.
     pub fn for_all_callees<X: PartialEq>(&mut self, call: u32, mut ask: impl FnMut(&mut Self, &Callee) -> Option<X>) -> Option<X> {
@@ -610,6 +685,13 @@ impl<'s, 'a> Typed<'s, 'a> {
             }
         }
         Some(())
+    }
+
+    /// The annotations written on a project declaration (or on a primary constructor's
+    /// `val`/`var` parameter), as written, whatever their use-site target.
+    pub fn written_annotations(&mut self, id: DeclId) -> Vec<Box<str>> {
+        let src = self.sources(id.0);
+        src.decls.get(&id.1).map(|l| l.iter().map(|a| a.name.clone()).collect()).unwrap_or_default()
     }
 
     /// The method a library signature is, with its annotations.
@@ -1175,4 +1257,92 @@ pub enum LambdaResult {
 fn is_function_type(fq: &str) -> bool {
     let n = fq.strip_prefix("kotlin.Function").or_else(|| fq.strip_prefix("kotlin.coroutines.SuspendFunction")).or_else(|| fq.strip_prefix("kotlin.jvm.functions.Function"));
     n.is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+}
+
+/// Non-test `AndroidManifest.xml` files belonging to one Gradle module directory:
+/// returns `(path, is_main_manifest)` pairs (`is_main_manifest` is true for `src/main/AndroidManifest.xml`
+/// or `<dir>/AndroidManifest.xml`, where `tools:node="remove"` applies unconditionally).
+pub(super) fn module_manifest_paths(root: &std::path::Path, module_dir: &str) -> Vec<(std::path::PathBuf, bool)> {
+    let base = if module_dir == "." || module_dir.is_empty() { root.to_path_buf() } else { root.join(module_dir) };
+    let mut out = Vec::new();
+    let direct = base.join("AndroidManifest.xml");
+    if direct.is_file() {
+        out.push((direct, true));
+    }
+    let src_dir = base.join("src");
+    if let Ok(entries) = std::fs::read_dir(&src_dir) {
+        let mut names: Vec<String> = entries
+            .flatten()
+            .filter_map(|e| e.file_type().ok().filter(|t| t.is_dir()).and_then(|_| e.file_name().into_string().ok()))
+            .collect();
+        names.sort();
+        for name in names {
+            if name.to_ascii_lowercase().contains("test") {
+                continue;
+            }
+            let manifest = src_dir.join(&name).join("AndroidManifest.xml");
+            if manifest.is_file() {
+                out.push((manifest, name == "main"));
+            }
+        }
+    }
+    out
+}
+
+/// Compute merged manifest permissions and SDK levels for a Gradle module using `.dittomark/model`.
+pub(super) fn compute_gradle_manifest(root: &std::path::Path, model: &crate::model::Model, module_dir: &str) -> Option<super::permission::GradleManifest> {
+    use super::permission::{GradleManifest, Held, ManifestPerms};
+
+    let mains = model.main_modules_for(module_dir)?;
+    if mains.is_empty() {
+        return None;
+    }
+    let mut per_main: Vec<GradleManifest> = Vec::with_capacity(mains.len());
+    for main in mains {
+        let lib_manifests = model.module_manifests(&main.dir)?;
+        let main_paths = module_manifest_paths(root, &main.dir);
+        let mut main_perms: Vec<(ManifestPerms, bool)> = Vec::with_capacity(main_paths.len());
+        for (path, is_main) in &main_paths {
+            let src = std::fs::read(path).ok()?;
+            main_perms.push((Held::read_manifest(&src), *is_main));
+        }
+        let mut dep_perms: Vec<ManifestPerms> = Vec::new();
+        for dep in model.transitive_project_deps(main) {
+            for (path, _) in module_manifest_paths(root, &dep.dir) {
+                let src = std::fs::read(&path).ok()?;
+                dep_perms.push(Held::read_manifest(&src));
+            }
+        }
+        for path in lib_manifests {
+            let src = std::fs::read(path).ok()?;
+            dep_perms.push(Held::read_manifest(&src));
+        }
+        let all_main: Vec<&ManifestPerms> = main_perms.iter().map(|(p, _)| p).collect();
+        let main_removals: Vec<&ManifestPerms> = main_perms.iter().filter(|(_, is_main)| *is_main).map(|(p, _)| p).collect();
+        let main_owned: Vec<ManifestPerms> = main_perms.iter().map(|(p, _)| ManifestPerms {
+            permissions: p.permissions.clone(),
+            removed: p.removed.clone(),
+            remove_all: p.remove_all,
+            revocable: p.revocable.clone(),
+            min_sdk: p.min_sdk,
+            target_sdk: p.target_sdk,
+        }).collect();
+        let held = Held::merge(&main_owned, &main_removals, &dep_perms);
+        let min_sdk = main.min_sdk.or_else(|| all_main.iter().find_map(|p| p.min_sdk));
+        let target_sdk = main.target_sdk.or_else(|| all_main.iter().find_map(|p| p.target_sdk)).or(min_sdk);
+        per_main.push(GradleManifest { held, min_sdk, target_sdk });
+    }
+    if per_main.len() == 1 {
+        return per_main.into_iter().next();
+    }
+    let helds: Vec<Held> = per_main.iter().map(|m| Held { permissions: m.held.permissions.clone(), revocable: m.held.revocable.clone() }).collect();
+    let min_sdk = {
+        let first = per_main[0].min_sdk;
+        first.filter(|&v| per_main[1..].iter().all(|m| m.min_sdk == Some(v)))
+    };
+    let target_sdk = {
+        let first = per_main[0].target_sdk;
+        first.filter(|&v| per_main[1..].iter().all(|m| m.target_sdk == Some(v)))
+    };
+    Some(GradleManifest { held: Held::union_conservative(&helds), min_sdk, target_sdk })
 }

@@ -859,8 +859,9 @@ impl<'a> Sem<'a> {
         if let Some((_, e)) = self.envs.get(&key) {
             return (**e).clone();
         }
+        let vague = self.vague;
         let e = self.infer_env_inner(call, c, lambdas);
-        if self.keep() {
+        if self.keep() && self.vague == vague {
             self.envs.insert(key, (c.sig.clone(), Rc::new(e.clone())));
         }
         e
@@ -1085,8 +1086,9 @@ impl<'a> Sem<'a> {
         if let Some(v) = self.lres.get(&lambda) {
             return v.clone();
         }
+        let vague = self.vague;
         let v = self.lambda_result_inner(lambda);
-        if self.keep() {
+        if self.keep() && self.vague == vague {
             self.lres.insert(lambda, v.clone());
         }
         v
@@ -1186,7 +1188,7 @@ fn name_b_label(t: &[u8]) -> &[u8] {
     super::name_b(t)
 }
 
-fn is_assignment(t: T) -> bool {
+pub(crate) fn is_assignment(t: T) -> bool {
     matches!(t, T::Eq | T::PlusEq | T::MinusEq | T::MulEq | T::DivEq | T::PercEq)
 }
 
