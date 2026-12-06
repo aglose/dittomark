@@ -14,7 +14,7 @@ Measured on this branch, release build, 12 cores:
 | Element X | 4,462 Kotlin, 2,538 XML, 281 Gradle | 501k | 0.38 to 0.51 s | 1.2 s | 262 MB |
 | Large app (from #27) | about 12k Kotlin | | about 2 s | | |
 
-What is missing (`dittomark rules --unported`, 176 entries after #80–#104 and #64; it was 377 when
+What is missing (`dittomark rules --unported`, 152 entries after #80–#108 and #64; it was 377 when
 this plan was written):
 
 - **ktlint**: nothing in check mode. All 101 standard rules are implemented; fix mode (#23) steps
@@ -23,9 +23,9 @@ this plan was written):
 - **detekt**: 44 rules that need type resolution (one of them, UnsafeCast, on by default), and
   the 9 compose-rules placeholders, which detekt runs only in full analysis mode. 58 type rules
   are ported (counting the ten merged in #72).
-- **lint**: 123 issues (down from 147 after PRs #99–#104 ported 24 `#45`/`#46`/`#49` checks on
-  `Typed` + shared `DataFlowAnalyzer` and pinned AndroidX/Compose AARs on CI's lint classpath):
-  about 59 need resolved types, calls or annotations
+- **lint**: 99 issues (down from 123 after Wave 3 PRs #106–#108 ported 24 `#47`/`#48`/`#49`
+  AndroidX & UIAutomator checks on `Typed` + `DataFlowAnalyzer` + AndroidX AAR `lint.jar`s):
+  about 35 need resolved types, calls or annotations
   (the bridge to the resolver exists since round 3, with
   CheckResult, UseCheckPermission, Range, WrongConstant, RestrictedApi, VisibleForTests,
   SetTextI18n, UnspecifiedRegisterReceiverFlag, UnusedAttribute, InlinedApi, NewApi, ResourceType,
@@ -52,8 +52,17 @@ this plan was written):
   `AnimatorKeep` + `ObjectAnimatorBinding` + `SyntheticAccessor` + `UnsafeIntentLaunch` (#101),
   `Recycle` + `CommitTransaction` + `CommitPrefEdits` + `ApplySharedPref` + `Wakelock` +
   `WakelockTimeout` (#102), `Registered` + `Slices` + `ViewBindingType` +
-  `WebViewApiAvailability` + `WrongThreadInterprocedural` (#103), and `HalfFloat` +
-  `AppCompatMethod` + `DiffUtilEquals` + `OnClick` (#104) ported on it, with
+  `WebViewApiAvailability` + `WrongThreadInterprocedural` (#103), `HalfFloat` +
+  `AppCompatMethod` + `DiffUtilEquals` + `OnClick` (#104), `FragmentLiveDataObserve` +
+  `FragmentBackPressedCallback` + `FragmentAddMenuProvider` + `UseRequireInsteadOfGet` +
+  `DetachAndAttachSameFragment` + `InvalidFragmentVersionForActivityResult` (#106),
+  `BadConfigurationProvider` + `IdleBatteryChargingConstraints` + `RemoveWorkManagerInitializer` +
+  `SpecifyForegroundServiceType` + `SpecifyJobSchedulerIdRange` + `UseRxSetProgress2` +
+  `EnqueueWork` + `PendingBindings` + `DontUseAccessibilityNodeInfoGetText` (#107), and
+  `UseSupportActionBar` + `UnsafeLifecycleWhenUsage` + `NullSafeMutableLiveData` +
+  `UnsafeOptInUsageError` + `UnsafeOptInUsageWarning` + `WrongStartDestinationType` +
+  `WrongNavigateRouteType` + `MissingSerializableAnnotation` + `MissingKeepAnnotation` (#108)
+  ported on it, with
   `tests/lint_types.rs` and `tests/model_lint.rs` running in GitHub Actions CI), about 10 need
   bytecode or other binary files (images and file headers are read since round 4), about 15 need
   data from outside the project (the Play SDK index, Maven), about 8 need remaining merged
@@ -211,11 +220,20 @@ the real tools before it is merged.
       `WakelockTimeout` (`#102`); `Registered`, `Slices`, `ViewBindingType`,
       `WebViewApiAvailability`, `WrongThreadInterprocedural` (`#103`); `HalfFloat`,
       `AppCompatMethod`, `DiffUtilEquals`, `OnClick` (`#104`);
-  - next up: Wave 3 (`#48` AndroidX + `#49` UIAutomator), Wave 4 (unclaimed `#47` Compose + `#50`
-    Wear/build/lint-impl; keeping `#47` Compose runtime claims untouched), Wave 5 (engine speed
-    work, `#21`/`#16`/`#19` polish, `#23` ktlint fixers), Wave 6 (`#41`–`#44` detekt type rules),
-    and Wave 7 (`#26` custom rules API + adversarial audit), plus external Priority 2 on the
-    large project.
+    - Wave 3 swarm completion (#106–#108, 24 `#47`/`#48`/`#49` AndroidX & UIAutomator checks):
+      `FragmentLiveDataObserve`, `FragmentBackPressedCallback`, `FragmentAddMenuProvider`,
+      `UseRequireInsteadOfGet`, `DetachAndAttachSameFragment`,
+      `InvalidFragmentVersionForActivityResult` (`#106`); `BadConfigurationProvider`,
+      `IdleBatteryChargingConstraints`, `RemoveWorkManagerInitializer`,
+      `SpecifyForegroundServiceType`, `SpecifyJobSchedulerIdRange`, `UseRxSetProgress2`,
+      `EnqueueWork`, `PendingBindings`, `DontUseAccessibilityNodeInfoGetText` (`#107`);
+      `UseSupportActionBar`, `UnsafeLifecycleWhenUsage`, `NullSafeMutableLiveData`,
+      `UnsafeOptInUsageError`, `UnsafeOptInUsageWarning`, `WrongStartDestinationType`,
+      `WrongNavigateRouteType`, `MissingSerializableAnnotation`, `MissingKeepAnnotation` (`#108`);
+  - next up: Wave 4 (unclaimed `#47` Compose + `#50` Wear/build/lint-impl; keeping `#47` Compose
+    runtime claims untouched), Wave 5 (engine speed work, `#21`/`#16`/`#19` polish, `#23` ktlint
+    fixers), Wave 6 (`#41`–`#44` detekt type rules), and Wave 7 (`#26` custom rules API +
+    adversarial audit), plus external Priority 2 on the large project.
 - **Later:** the merged manifest and variants (#16), the rest of the lint type checks, a
   `Detector`-shaped API (#26), fix mode for detekt and lint. Not planned: Java sources (#15).
 
@@ -730,7 +748,7 @@ priority order #17 and #18 give:
 
 **The port checklists (#41 to #50).** #17 and #18 are split by rule set into ten issues, one
 checkbox per rule; their checkboxes have not been ticked as rules merged. Where they stand after
-#80–#104 and #64: a rule counts as ported when `dittomark rules` lists it as
+#80–#108 and #64: a rule counts as ported when `dittomark rules` lists it as
 implemented, and as left when `dittomark rules --unported` lists it, under the inventory or a
 detector's `UNPORTED` (every rule of the ten is in exactly one of the two). What the rest need is
 a lead from triage, to confirm against each tool's sources when the rule is ported.
@@ -743,9 +761,9 @@ a lead from triage, to confirm against each tool's sources when the rule is port
 | #44 detekt coroutines, exceptions, naming, complexity, performance | 19 | 13 | 6 | `suspend` calls and coroutine library types: CoroutineLaunchedInTestWithoutRunTest, MissingStackTraceRecoverable, SuspendFunInFinallySection, SuspendFunSwallowedCancellation, SuspendFunWithCoroutineScopeReceiver; UnnecessarySubjectlessWhen |
 | #45 lint Correctness | 50 | 43 | 7 | All `lint 8.9.0`-supported `#45` checks now ported: MissingPermission (#84, #86), MissingSuperCall/EmptySuperCall (#90), PrivateApiDetector (#92), DeprecatedSinceApi..RequiresFeature (#93), DefaultEncoding..ValidFragment (#95), InnerclassSeparator (#100), ObjectAnimatorBinding (#101), ApplySharedPref/CommitPrefEdits/CommitTransaction (#102), Registered/Slices/ViewBindingType/WebViewApiAvailability/WrongThreadInterprocedural (#103), and HalfFloat/AppCompatMethod/DiffUtilEquals/OnClick (#104). Remaining 7 (`GuardedBy`, `Immutable`, `MemberExtensionConflict`, `MissingExplicitUriGrant`, `ReflectionAnnotation`, `StaticInitializerThreadConstraint`, `ThreadConstraint`) live only in `lint 9.6` (`lint-checks:32.6.0-alpha02`) and are absent from `lint 8.9.0` |
 | #46 lint Security, Performance, Accessibility | 19 | 17 | 2 | StaticFieldLeak (#85), JavascriptInterface/ExportedPreferenceActivity (#87), ClickableViewAccessibility (#88), Intent..Notification (#94), AccessibilityScrollActions/AnimatorKeep/SyntheticAccessor/UnsafeIntentLaunch (#101), and Recycle/Wakelock/WakelockTimeout (#102). Remaining 2: `NotificationTrampoline` (Java-receiver-only under lint 8.9.0 `PsiBinaryFile`) and `CompileTimeConstant` (lint 9.6 only, absent from `lint 8.9.0`) |
-| #47 lint Compose and Navigation | 29 | 2 | 27 | StateFlowValueCalledInComposition and FlowOperatorInvokedInComposition on `rules/lint/composable.rs`'s `in_composition` (lint's `isInvokedWithinComposable`; parameters carry `@Composable`/`noinline`/`crossinline` flags, the CI lint classpath has the Compose runtime AARs). The rest all on the bridge (the remaining Compose runtime type checks claimed, see Priority 7): whether an enclosing lambda is `@Composable` (the parameter type of the library function it is passed to), receiver and expression types with their supertypes (State, Modifier, Flow, StateFlow), and annotations of library declarations (`@RememberInComposition`, `@StateFactoryMarker`, `@FrequentlyChangingValue`, `@DoNotRetain`); ConfigurationScreenWidthHeight also the merged manifest; ContextCastToActivity was measured silent with activity-compose 1.13.0 |
-| #48 lint AndroidX | 24 | 5 | 19 | AppCompatCustomView (#82), AppCompatResource and CredentialDependency (#86), PublicKeyCredential (#88), and UnclosedTrace (#90); remaining resolved-graph checks: InvalidFragmentVersionForActivityResult, KtxExtensionAvailable; resolved calls and receiver types on the bridge: the fragment, LiveData, WorkManager, lifecycle, opt-in and navigation-route checks |
-| #49 lint platform APIs and SDK levels | 29 | 25 | 4 | #81, #86, #87, #88, #93, #96, plus WrongViewCast/Instantiatable/AnnotateVersionCheck (#100). Remaining 4: `DontUseAccessibilityNodeInfoGetText` (Wave 3), `FindViewByIdCast` (Java-only under lint 8.9.0 `Lint.getLanguageLevel`), `InstantAppCall` (removed in lint 8.9.0), and `WrongSdkInt` (waits on API 36) |
+| #47 lint Compose and Navigation | 29 | 4 | 25 | StateFlowValueCalledInComposition and FlowOperatorInvokedInComposition (#91), WrongNavigateRouteType and WrongStartDestinationType (#108). Remaining 25: 11 Compose runtime type checks claimed (`compose_runtime.rs`), 13 unclaimed Compose UI/Foundation/Activity/Lifecycle/Material/Animation checks (Wave 4), plus ContextCastToActivity (measured silent with activity-compose 1.13.0) |
+| #48 lint AndroidX | 24 | 22 | 2 | #82, #86, #88, #90, plus Wave 3 PRs #106–#108 (Fragment*, UseRequireInsteadOfGet, DetachAndAttachSameFragment, InvalidFragmentVersionForActivityResult, BadConfigurationProvider, IdleBatteryChargingConstraints, RemoveWorkManagerInitializer, SpecifyForegroundServiceType, SpecifyJobSchedulerIdRange, UseRxSetProgress2, PendingBindings, UseSupportActionBar, UnsafeLifecycleWhenUsage, NullSafeMutableLiveData, UnsafeOptInUsageWarning, MissingSerializableAnnotation, MissingKeepAnnotation). Remaining 2: `KtxExtensionAvailable` (Wave 4) and `BadPeriodicWorkRequestEnqueue` (upstream `work-runtime 2.12.0` reports on `WorkManager.class` outside project) |
+| #49 lint platform APIs and SDK levels | 29 | 26 | 3 | All feasible checks ported (#81, #86, #87, #88, #93, #96, #100, plus `DontUseAccessibilityNodeInfoGetText` in #107). Remaining 3: `FindViewByIdCast` (Java-only under lint 8.9.0 `Lint.getLanguageLevel`), `InstantAppCall` (removed in lint 8.9.0), and `WrongSdkInt` (waits on API 36) |
 | #50 lint Wear, build, lint-implementation | 19 | 3 | 16 | WatchFaceForAndroidX (#88), WearableActionDuplicate and WearableConfigurationAction (#90) on `Model::depends_on` + AAR manifests; remaining build-variant dependency checks: CoreLibDesugaringV1, DuplicatePlatformClasses, GradleCompatible, SimilarGradleDependency, KaptUsageInsteadOfKsp, WearableBindListener; AAR contents: GlobalOptionInConsumerRules; resolved calls: NioDesugaring, WearRecents and the seven lint-implementation checks |
 
 The questions asked in their triage, as this plan answers them now:
