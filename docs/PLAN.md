@@ -88,6 +88,14 @@ the order below.
    `PublicKeyCredential`, `UnclosedTrace`) are now ported; #47 Compose (0 of 29; Compose runtime
    type checks claimed in #89) and the remaining AndroidX checks wait for their ports; until then
    the import covers them.
+   **#47's Compose runtime type checks claimed (2026-12-06) by the session that ported
+   MissingPermission and StaticFieldLeak**: the ones `compose_runtime.rs` lists in `UNPORTED`
+   (StateFlowValueCalledInComposition, FlowOperatorInvokedInComposition,
+   CoroutineCreationDuringComposition, UnrememberedState, MutableCollectionMutableState,
+   AutoboxingStateValueProperty, RememberInComposition, FrequentlyChangingValue, OpaqueUnitKey,
+   ProduceStateDoesNotAssignValue, the three `retain` checks), with the Compose runtime's classes
+   on CI's lint classpath. The rest of #47 (foundation, UI, material, animation, navigation) and
+   #48 are not claimed by it.
 
 Everything else comes after: the rest of the port checklists (#41 to #50), layer 7, wave 2's
 speed work, fix mode, and #26.
