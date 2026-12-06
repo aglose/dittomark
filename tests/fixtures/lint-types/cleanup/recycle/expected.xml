@@ -1,0 +1,560 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;recycle&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="recycle"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This `TypedArray` should be recycled after use with `#recycle()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        val a = context.obtainStyledAttributes(attrs, resIds)"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="42"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This `TypedArray` should be recycled after use with `#recycle()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        val b = resources.obtainAttributes(attrs, resIds)"
+        errorLine2="                          ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="45"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This `TypedArray` should be recycled after use with `#recycle()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        val c = resources.obtainTypedArray(0)"
+        errorLine2="                          ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="48"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This `MotionEvent` should be recycled after use with `#recycle()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        val m1 = MotionEvent.obtain(ev)"
+        errorLine2="                             ~~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="53"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This `MotionEvent` should be recycled after use with `#recycle()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        val m2 = MotionEvent.obtainNoHistory(ev)"
+        errorLine2="                             ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="56"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This `Parcel` should be recycled after use with `#recycle()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        val p = Parcel.obtain()"
+        errorLine2="                       ~~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="59"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This `VelocityTracker` should be recycled after use with `#recycle()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        val vt = VelocityTracker.obtain()"
+        errorLine2="                                 ~~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="62"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This `ContentProviderClient` should be freed up after use with `#release()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        val c1 = resolver.acquireContentProviderClient(uri)"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="67"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This `ContentProviderClient` should be freed up after use with `#release()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        val c2 = resolver.acquireUnstableContentProviderClient(uri)"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="70"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This `Cursor` should be freed up after use with `#close()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        val c1 = db.query(&quot;t&quot;, null, null, null, null, null, null)"
+        errorLine2="                    ~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="75"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This `Cursor` should be freed up after use with `#close()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        val c2 = db.rawQuery(&quot;SELECT 1&quot;, null)"
+        errorLine2="                    ~~~~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="78"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This `Cursor` should be freed up after use with `#close()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        val c3 = resolver.query(uri, null, null, null, null)"
+        errorLine2="                          ~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="81"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This `Cursor` should be freed up after use with `#close()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        val c4 = provider.query(uri, null, null, null, null)"
+        errorLine2="                          ~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="84"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This `Cursor` should be freed up after use with `#close()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        val c5 = client.query(uri, null, null, null, null)"
+        errorLine2="                        ~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="87"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This `AssetFileDescriptor` should be freed up after use with `#close()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        val afd1 = resolver.openAssetFileDescriptor(uri, &quot;r&quot;)"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="92"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This `AssetFileDescriptor` should be freed up after use with `#close()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        val afd2 = resolver.openTypedAssetFileDescriptor(uri, &quot;*/*&quot;, null)"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="95"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This `AssetFileDescriptor` should be freed up after use with `#close()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        val afd3 = client.openAssetFile(uri, &quot;r&quot;)"
+        errorLine2="                          ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="98"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This `AssetFileDescriptor` should be freed up after use with `#close()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        val afd4 = client.openTypedAssetFile(uri, &quot;*/*&quot;, null, null)"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="101"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This `ParcelFileDescriptor` should be freed up after use with `#close()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        val pfd1 = resolver.openFileDescriptor(uri, &quot;r&quot;)"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="104"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This `ParcelFileDescriptor` should be freed up after use with `#close()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        val pfd2 = client.openFile(uri, &quot;r&quot;)"
+        errorLine2="                          ~~~~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="107"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This `InputStream` should be freed up after use with `#close()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        val ins = resolver.openInputStream(uri)"
+        errorLine2="                           ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="110"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This `OutputStream` should be freed up after use with `#close()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        val outs = resolver.openOutputStream(uri)"
+        errorLine2="                            ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="113"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This `SurfaceTexture` should be freed up after use with `#release()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        val st = SurfaceTexture(0)"
+        errorLine2="                 ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="118"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This `Surface` should be freed up after use with `#release()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        val s = Surface(st)"
+        errorLine2="                ~~~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="121"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This animation should be started with `#start()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        ValueAnimator.ofInt(0, 100).setDuration(100)"
+        errorLine2="                      ~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="126"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This animation should be started with `#start()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        ValueAnimator.ofFloat(0f, 1f).setDuration(100)"
+        errorLine2="                      ~~~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="127"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This animation should be started with `#start()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        ValueAnimator.ofArgb(0, 1).setDuration(100)"
+        errorLine2="                      ~~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="128"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This animation should be started with `#start()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        ValueAnimator.ofPropertyValuesHolder(pvh).setDuration(100)"
+        errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="129"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This animation should be started with `#start()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        ObjectAnimator.ofInt(view, &quot;alpha&quot;, 0, 1).setDuration(100)"
+        errorLine2="                       ~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="130"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This animation should be started with `#start()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        ObjectAnimator.ofFloat(view, &quot;alpha&quot;, 0f, 1f).setDuration(100)"
+        errorLine2="                       ~~~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="131"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This animation should be started with `#start()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        val va = ValueAnimator()"
+        errorLine2="                 ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="132"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This animation should be started with `#start()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        val oa = ObjectAnimator()"
+        errorLine2="                 ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="134"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This animation should be started with `#start()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        val set = AnimatorSet()"
+        errorLine2="                  ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="136"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="Recycle"
+        severity="Warning"
+        message="This `MotionEvent` should be recycled after use with `#recycle()`"
+        category="Performance"
+        priority="7"
+        summary="Missing `recycle()` calls"
+        explanation="Many resources, such as TypedArrays, VelocityTrackers, etc., should be recycled (with a `recycle()` call) after use. This lint check looks for missing `recycle()` calls."
+        errorLine1="        val m1 = MotionEvent.obtain(ev)"
+        errorLine2="                             ~~~~~~">
+        <location
+            file="src/test/pkg/RecycleCases.kt"
+            line="229"
+            column="30"/>
+    </issue>
+
+</issues>

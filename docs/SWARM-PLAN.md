@@ -307,7 +307,30 @@ For each wave `N` (Waves 0–7):
 - Verification: `RUSTFLAGS="-D warnings"` clean; `git diff --check` clean; `cargo test --lib --locked` (201 passed, 0 failed); `cargo test --test fixtures --locked` (6 passed, 0 failed); `cargo test --test lint_types` (107 run, 843 decided, 10 missed, 0 over-reports, cold/recording/warm cache clean).
 
 ### Wave 1 — w1-cleanup-flow
-- Status: pending
+- Status: ready for review
+- Ported checks (6 total, all `Severity::Warning`, `default_active: true`, removed from `src/rules/inventory.rs` `NOT_PORTED`):
+  1. `CleanupDetector` (`src/rules/lint/cleanup.rs`, built on `dataflow.rs` + `Typed`):
+     - `Recycle` (`#46` Performance): covers all 24 factory methods (`MotionEvent`, `Parcel`, `VelocityTracker`, `TypedArray` from `Context`/`Resources`, `ContentProviderClient`, `Cursor`, `AssetFileDescriptor`, `ParcelFileDescriptor`, `InputStream`/`OutputStream`, `ValueAnimator`/`ObjectAnimator`/`AnimatorSet` `of*`) and all 5 constructors (`SurfaceTexture`, `Surface`, `ValueAnimator`, `ObjectAnimator`, `AnimatorSet`), `use {}`, `Surface(surfaceTexture)` / `MotionEvent.obtain(ev)` / `okio.Okio` escape suppression, `AssetFileDescriptor`/`ParcelFileDescriptor` derived-resource `returnsSelf` & synthetic Kotlin property tracking (`parcelFileDescriptor`, `fileDescriptor`, `detachFd`), and scope functions.
+     - `CommitTransaction` (`#45` Correctness): platform, `android.support.v4`, and `androidx.fragment` `FragmentManager.beginTransaction()` tracked to `commit*()` or `DialogFragment.show()`.
+     - `CommitPrefEdits` (`#45` Correctness): 0-arg `SharedPreferences.edit()` tracked to `Editor.commit()` / `Editor.apply()`.
+     - `ApplySharedPref` (`#45` Correctness): `Editor.commit()` when return value is unused (matching UAST `UReferenceExpression` climbing and implicit lambda `UReturnExpression` exclusion).
+  2. `WakelockDetector` (`src/rules/lint/wakelock.rs`, `Typed` + intra-procedural CFG + project `finish()`):
+     - `Wakelock` (`#46` Performance): project-wide `acquire()` with no `release()` anywhere (respecting suppressed first `acquire()`), `Activity.onDestroy()` release check, `PowerManager.newWakeLock` `PARTIAL_WAKE_LOCK | ACQUIRE_CAUSES_WAKEUP` constant int evaluation, and intra-procedural CFG `checkFlow` with exact `ControlFlowGraph.describePath` formatting (`isHeld()` call vs `isHeld` property, `!= null`, `try`/`catch`/`finally`, early `return`/`when`/`if`).
+     - `WakelockTimeout` (`#46` Performance): 0-arg `PowerManager.WakeLock.acquire()` without timeout.
+- Approved shared helper fixes in `src/rules/lint/dataflow.rs` (board #36, with unit tests):
+  1. `tracked_receiver`: recognize Kotlin implicit `invoke()` on tracked callable-ref locals (`val f = p::recycle; f()`).
+  2. `is_extension_call`: disambiguate mixed member + extension candidates (`Any.toString` vs `Any?.toString`) using `?.` / `Null::NotNull` vs `Null::Nullable`.
+- Oracle fixtures (`lint 8.9.0`, 9 fixture directories, 77 findings, `0 missed` / no `missed.txt` needed, `0 extra`, exact col/msg/sev, cold & warm cache identical):
+  - `tests/fixtures/lint-types/cleanup/recycle` (34 findings: `Recycle`)
+  - `tests/fixtures/lint-types/cleanup/prefs_and_tx` (8 findings: `CommitPrefEdits`, `ApplySharedPref`, `CommitTransaction`)
+  - `tests/fixtures/lint-types/cleanup/androidx_tx` (1 finding: `CommitTransaction`, `requires.txt: fragment-1.9.1`)
+  - `tests/fixtures/lint-types/cleanup/edge_cases` (7 findings: `ApplySharedPref`, `CommitPrefEdits`, `Recycle` adversarial cases)
+  - `tests/fixtures/lint-types/wakelock/basic` (11 findings: `Wakelock`, `WakelockTimeout`)
+  - `tests/fixtures/lint-types/wakelock/edge_cases` (10 findings: `Wakelock`, `WakelockTimeout` adversarial cases)
+  - `tests/fixtures/lint-types/wakelock/no_release` (3 findings: project-wide `Wakelock` + `WakelockTimeout`)
+  - `tests/fixtures/lint-types/wakelock/suppressed_first` (2 findings: `WakelockTimeout` only; suppressed first `acquire()` suppresses project-wide `Wakelock`)
+  - `tests/fixtures/lint-types/wakelock/multi_file_release` (1 finding: cross-file `release()` prevents project-wide `Wakelock`)
+- Verification: `git diff --check` clean; `RUSTFLAGS="-D warnings" cargo test --lib --locked` (201 passed, 0 failed, 1 ignored); `lint_types` (105 run, 829 findings decided, 8 left to real tool — +9 fixtures / +77 findings / 0 missed / 0 extra); `fixtures` (`ktlint`: 216/0, `detekt`: 527/0, `lint`: 1057/0).
 
 ### Wave 2 — w2-correctness-ann
 - Status: pending
