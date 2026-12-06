@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="NioDesugaring"
+        severity="Error"
+        message="Using `AsynchronousFileChannel` is not supported by core library desugaring on API levels lower than 26"
+        category="Correctness"
+        priority="6"
+        summary="Unsupported `java.nio` operations"
+        explanation="Core library desugaring handles most of the `java.nio` APIs, but prior to API level 26, a handful of APIs are not fully supported.&#xA;&#xA;This is detailed in the documentation at https://developer.android.com/studio/write/java11-nio-support-table#java-nio-customizations ."
+        errorLine1="        AsynchronousFileChannel.open(path)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/NioCases.kt"
+            line="28"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="NioDesugaring"
+        severity="Error"
+        message="Using a `WatchService` is not supported by core library desugaring on API levels lower than 26"
+        category="Correctness"
+        priority="6"
+        summary="Unsupported `java.nio` operations"
+        explanation="Core library desugaring handles most of the `java.nio` APIs, but prior to API level 26, a handful of APIs are not fully supported.&#xA;&#xA;This is detailed in the documentation at https://developer.android.com/studio/write/java11-nio-support-table#java-nio-customizations ."
+        errorLine1="        fs.newWatchService()"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/NioCases.kt"
+            line="29"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="NioDesugaring"
+        severity="Error"
+        message="POSIX file features are not supported by core library desugaring on API levels lower than 26"
+        category="Correctness"
+        priority="6"
+        summary="Unsupported `java.nio` operations"
+        explanation="Core library desugaring handles most of the `java.nio` APIs, but prior to API level 26, a handful of APIs are not fully supported.&#xA;&#xA;This is detailed in the documentation at https://developer.android.com/studio/write/java11-nio-support-table#java-nio-customizations ."
+        errorLine1="        fs.getUserPrincipalLookupService()"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/NioCases.kt"
+            line="30"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="NioDesugaring"
+        severity="Error"
+        message="POSIX file features are not supported by core library desugaring on API levels lower than 26"
+        category="Correctness"
+        priority="6"
+        summary="Unsupported `java.nio` operations"
+        explanation="Core library desugaring handles most of the `java.nio` APIs, but prior to API level 26, a handful of APIs are not fully supported.&#xA;&#xA;This is detailed in the documentation at https://developer.android.com/studio/write/java11-nio-support-table#java-nio-customizations ."
+        errorLine1="        upls.lookupPrincipalByName(&quot;root&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/NioCases.kt"
+            line="31"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="NioDesugaring"
+        severity="Error"
+        message="POSIX file features are not supported by core library desugaring on API levels lower than 26"
+        category="Correctness"
+        priority="6"
+        summary="Unsupported `java.nio` operations"
+        explanation="Core library desugaring handles most of the `java.nio` APIs, but prior to API level 26, a handful of APIs are not fully supported.&#xA;&#xA;This is detailed in the documentation at https://developer.android.com/studio/write/java11-nio-support-table#java-nio-customizations ."
+        errorLine1="        PosixFilePermissions.fromString(&quot;rwxr-xr-x&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/NioCases.kt"
+            line="32"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="NioDesugaring"
+        severity="Error"
+        message="POSIX file features are not supported by core library desugaring on API levels lower than 26"
+        category="Correctness"
+        priority="6"
+        summary="Unsupported `java.nio` operations"
+        explanation="Core library desugaring handles most of the `java.nio` APIs, but prior to API level 26, a handful of APIs are not fully supported.&#xA;&#xA;This is detailed in the documentation at https://developer.android.com/studio/write/java11-nio-support-table#java-nio-customizations ."
+        errorLine1="        Files.getPosixFilePermissions(path)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/NioCases.kt"
+            line="33"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="NioDesugaring"
+        severity="Error"
+        message="POSIX file features are not supported by core library desugaring on API levels lower than 26"
+        category="Correctness"
+        priority="6"
+        summary="Unsupported `java.nio` operations"
+        explanation="Core library desugaring handles most of the `java.nio` APIs, but prior to API level 26, a handful of APIs are not fully supported.&#xA;&#xA;This is detailed in the documentation at https://developer.android.com/studio/write/java11-nio-support-table#java-nio-customizations ."
+        errorLine1="        Files.setPosixFilePermissions(path, emptySet())"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/NioCases.kt"
+            line="34"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="NioDesugaring"
+        severity="Error"
+        message="Creating links is not supported by core library desugaring on API levels lower than 26"
+        category="Correctness"
+        priority="6"
+        summary="Unsupported `java.nio` operations"
+        explanation="Core library desugaring handles most of the `java.nio` APIs, but prior to API level 26, a handful of APIs are not fully supported.&#xA;&#xA;This is detailed in the documentation at https://developer.android.com/studio/write/java11-nio-support-table#java-nio-customizations ."
+        errorLine1="        fsp.createLink(path, path)"
+        errorLine2="        ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/NioCases.kt"
+            line="35"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="NioDesugaring"
+        severity="Error"
+        message="Creating links is not supported by core library desugaring on API levels lower than 26"
+        category="Correctness"
+        priority="6"
+        summary="Unsupported `java.nio` operations"
+        explanation="Core library desugaring handles most of the `java.nio` APIs, but prior to API level 26, a handful of APIs are not fully supported.&#xA;&#xA;This is detailed in the documentation at https://developer.android.com/studio/write/java11-nio-support-table#java-nio-customizations ."
+        errorLine1="        fsp.createSymbolicLink(path, path)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/NioCases.kt"
+            line="36"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="NioDesugaring"
+        severity="Error"
+        message="Option `SPARSE` is ignored by core library desugaring on API levels lower than 26"
+        category="Correctness"
+        priority="6"
+        summary="Unsupported `java.nio` operations"
+        explanation="Core library desugaring handles most of the `java.nio` APIs, but prior to API level 26, a handful of APIs are not fully supported.&#xA;&#xA;This is detailed in the documentation at https://developer.android.com/studio/write/java11-nio-support-table#java-nio-customizations ."
+        errorLine1="        FileChannel.open(path, StandardOpenOption.SPARSE, StandardOpenOption.DELETE_ON_CLOSE)"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/NioCases.kt"
+            line="40"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="NioDesugaring"
+        severity="Error"
+        message="When using core library desugaring on API levels lower than 26, file operations sometimes raise `java.io.FileNotFoundException` instead of `java.nio.file.NoSuchFileException` when a file is not found. They are both subclasses of `java.io.IOException`, so the issue can be mitigated by catching `java.io.IOException` instead."
+        category="Correctness"
+        priority="6"
+        summary="Unsupported `java.nio` operations"
+        explanation="Core library desugaring handles most of the `java.nio` APIs, but prior to API level 26, a handful of APIs are not fully supported.&#xA;&#xA;This is detailed in the documentation at https://developer.android.com/studio/write/java11-nio-support-table#java-nio-customizations ."
+        errorLine1="        } catch (e: NoSuchFileException) {"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/NioCases.kt"
+            line="45"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="NioDesugaring"
+        severity="Warning"
+        message="With core library desugaring on API levels lower than 26, file copy with the `COPY_ATTRIBUTES` option does not copy attributes, though it is usually not important to copy basic attributes"
+        category="Correctness"
+        priority="6"
+        summary="Unsupported `java.nio` operations"
+        explanation="Core library desugaring handles most of the `java.nio` APIs, but prior to API level 26, a handful of APIs are not fully supported.&#xA;&#xA;This is detailed in the documentation at https://developer.android.com/studio/write/java11-nio-support-table#java-nio-customizations ."
+        errorLine1="        Files.copy(path, path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.COPY_ATTRIBUTES)"
+        errorLine2="                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/NioCases.kt"
+            line="37"
+            column="64"/>
+    </issue>
+
+    <issue
+        id="NioDesugaring"
+        severity="Warning"
+        message="With core library desugaring on API levels lower than 26, file move with the `ATOMIC_MOVE` option uses file renaming. Linux does not guarantee renaming to be atomic, though it usually is, and the desugaring implementation will have the semantics of the OS."
+        category="Correctness"
+        priority="6"
+        summary="Unsupported `java.nio` operations"
+        explanation="Core library desugaring handles most of the `java.nio` APIs, but prior to API level 26, a handful of APIs are not fully supported.&#xA;&#xA;This is detailed in the documentation at https://developer.android.com/studio/write/java11-nio-support-table#java-nio-customizations ."
+        errorLine1="        Files.copy(path, path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.COPY_ATTRIBUTES)"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/NioCases.kt"
+            line="37"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="NioDesugaring"
+        severity="Warning"
+        message="With core library desugaring on API levels lower than 26, file move with the `ATOMIC_MOVE` option uses file renaming. Linux does not guarantee renaming to be atomic, though it usually is, and the desugaring implementation will have the semantics of the OS."
+        category="Correctness"
+        priority="6"
+        summary="Unsupported `java.nio` operations"
+        explanation="Core library desugaring handles most of the `java.nio` APIs, but prior to API level 26, a handful of APIs are not fully supported.&#xA;&#xA;This is detailed in the documentation at https://developer.android.com/studio/write/java11-nio-support-table#java-nio-customizations ."
+        errorLine1="        Files.copy(path, path, ATOMIC_MOVE)"
+        errorLine2="                               ~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/NioCases.kt"
+            line="38"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="NioDesugaring"
+        severity="Warning"
+        message="With core library desugaring on API levels lower than 26, `DELETE_ON_CLOSE` is only partially supported; the file is only closed when FileChannel is closed"
+        category="Correctness"
+        priority="6"
+        summary="Unsupported `java.nio` operations"
+        explanation="Core library desugaring handles most of the `java.nio` APIs, but prior to API level 26, a handful of APIs are not fully supported.&#xA;&#xA;This is detailed in the documentation at https://developer.android.com/studio/write/java11-nio-support-table#java-nio-customizations ."
+        errorLine1="        FileChannel.open(path, StandardOpenOption.SPARSE, StandardOpenOption.DELETE_ON_CLOSE)"
+        errorLine2="                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/NioCases.kt"
+            line="40"
+            column="59"/>
+    </issue>
+
+</issues>

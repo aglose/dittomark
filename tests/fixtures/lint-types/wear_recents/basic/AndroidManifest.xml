@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="test.pkg">
+    <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="35" />
+    <uses-feature android:name="android.hardware.type.watch" />
+    <application>
+        <activity android:name=".MissingAffinity" />
+        <activity android:name=".HasAffinity" android:taskAffinity="" />
+        <activity android:name=".ExcludeNoHistoryMissing" android:excludeFromRecents="true" />
+        <activity android:name=".ExcludeFalseNoHistoryMissing" android:excludeFromRecents="false" />
+        <activity android:name=".ExcludeAndNoHistory" android:excludeFromRecents="true" android:noHistory="true" />
+        <activity android:name=".ExcludeAndNoHistoryFalse" android:excludeFromRecents="true" android:noHistory="false" />
+        <activity android:name=".Suppressed" tools:ignore="WearRecents" />
+    </application>
+</manifest>

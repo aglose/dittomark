@@ -59,14 +59,10 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Lint, "Correctness", "ReflectionAnnotation", false, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "StaticInitializerThreadConstraint", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "ThreadConstraint", true, "needs resolved types or calls"),
-    (Origin::Lint, "Lint Implementation Issues", "KotlincFE10", false, "needs resolved types or calls"),
     (Origin::Lint, "Lint Implementation Issues", "UElementAsPsi", true, "needs resolved types or calls"),
-    (Origin::Lint, "Lint Implementation Issues", "UastImplementation", true, "needs resolved types or calls"),
     (Origin::Lint, "Security", "CompileTimeConstant", true, "needs resolved types or calls"),
     (Origin::Lint, "Security", "TrulyRandom", true, "needs bytecode or binary files"),
     (Origin::Lint, "Security", "VulnerableCordovaVersion", false, "needs bytecode or binary files"),
-    (Origin::Lint, "Usability", "WearRecents", true, "needs resolved types or calls"),
-    (Origin::Lint, "Usability:Icons", "ActivityIconColor", true, "needs resolved calls: the icon passed to OngoingActivity.Builder.setAnimatedIcon/setStaticIcon"),
 ];
 
 #[cfg(test)]

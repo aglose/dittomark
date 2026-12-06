@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="KotlincFE10"
+        severity="Warning"
+        message="org.jetbrains.kotlin.descriptors.ClassDescriptor appears to be part of the old K1 Kotlin compiler. Avoid using it if possible; K1 will be going away soon."
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Avoid using old K1 Kotlin compiler APIs"
+        explanation="K2, the new version of Kotlin compiler, which encompasses the new frontend, is coming. Try to avoid using internal APIs from the old frontend if possible."
+        errorLine1="    fun paramCases(d: ClassDescriptor, jm: JavaMethodDescriptor, bc: BindingContext, t: KotlinType) {"
+        errorLine2="                      ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Cases.kt"
+            line="54"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="KotlincFE10"
+        severity="Warning"
+        message="org.jetbrains.kotlin.load.java.descriptors.JavaMethodDescriptor appears to be part of the old K1 Kotlin compiler. Avoid using it if possible; K1 will be going away soon."
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Avoid using old K1 Kotlin compiler APIs"
+        explanation="K2, the new version of Kotlin compiler, which encompasses the new frontend, is coming. Try to avoid using internal APIs from the old frontend if possible."
+        errorLine1="    fun paramCases(d: ClassDescriptor, jm: JavaMethodDescriptor, bc: BindingContext, t: KotlinType) {"
+        errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Cases.kt"
+            line="54"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="KotlincFE10"
+        severity="Warning"
+        message="org.jetbrains.kotlin.resolve.BindingContext appears to be part of the old K1 Kotlin compiler. Avoid using it if possible; K1 will be going away soon."
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Avoid using old K1 Kotlin compiler APIs"
+        explanation="K2, the new version of Kotlin compiler, which encompasses the new frontend, is coming. Try to avoid using internal APIs from the old frontend if possible."
+        errorLine1="    fun paramCases(d: ClassDescriptor, jm: JavaMethodDescriptor, bc: BindingContext, t: KotlinType) {"
+        errorLine2="                                                                     ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Cases.kt"
+            line="54"
+            column="70"/>
+    </issue>
+
+    <issue
+        id="KotlincFE10"
+        severity="Warning"
+        message="org.jetbrains.kotlin.types.KotlinType appears to be part of the old K1 Kotlin compiler. Avoid using it if possible; K1 will be going away soon."
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Avoid using old K1 Kotlin compiler APIs"
+        explanation="K2, the new version of Kotlin compiler, which encompasses the new frontend, is coming. Try to avoid using internal APIs from the old frontend if possible."
+        errorLine1="    fun paramCases(d: ClassDescriptor, jm: JavaMethodDescriptor, bc: BindingContext, t: KotlinType) {"
+        errorLine2="                                                                                        ~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Cases.kt"
+            line="54"
+            column="89"/>
+    </issue>
+
+    <issue
+        id="KotlincFE10"
+        severity="Warning"
+        message="org.jetbrains.kotlin.descriptors.ClassDescriptor appears to be part of the old K1 Kotlin compiler. Avoid using it if possible; K1 will be going away soon."
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Avoid using old K1 Kotlin compiler APIs"
+        explanation="K2, the new version of Kotlin compiler, which encompasses the new frontend, is coming. Try to avoid using internal APIs from the old frontend if possible."
+        errorLine1="        val k1 = ClassDescriptor::class"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Cases.kt"
+            line="55"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="KotlincFE10"
+        severity="Warning"
+        message="org.jetbrains.kotlin.descriptors.ClassDescriptor appears to be part of the old K1 Kotlin compiler. Avoid using it if possible; K1 will be going away soon."
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Avoid using old K1 Kotlin compiler APIs"
+        explanation="K2, the new version of Kotlin compiler, which encompasses the new frontend, is coming. Try to avoid using internal APIs from the old frontend if possible."
+        errorLine1="        val k2 = ClassDescriptor::class.java"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Cases.kt"
+            line="56"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="KotlincFE10"
+        severity="Warning"
+        message="org.jetbrains.kotlin.descriptors.ClassDescriptor appears to be part of the old K1 Kotlin compiler. Avoid using it if possible; K1 will be going away soon."
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Avoid using old K1 Kotlin compiler APIs"
+        explanation="K2, the new version of Kotlin compiler, which encompasses the new frontend, is coming. Try to avoid using internal APIs from the old frontend if possible."
+        errorLine1="        val c1 = (d as Any) is ClassDescriptor"
+        errorLine2="                  ~">
+        <location
+            file="src/main/kotlin/test/pkg/Cases.kt"
+            line="57"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="KotlincFE10"
+        severity="Warning"
+        message="org.jetbrains.kotlin.descriptors.ClassDescriptor appears to be part of the old K1 Kotlin compiler. Avoid using it if possible; K1 will be going away soon."
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Avoid using old K1 Kotlin compiler APIs"
+        explanation="K2, the new version of Kotlin compiler, which encompasses the new frontend, is coming. Try to avoid using internal APIs from the old frontend if possible."
+        errorLine1="        val c2 = (d as Any) as? JavaMethodDescriptor"
+        errorLine2="                  ~">
+        <location
+            file="src/main/kotlin/test/pkg/Cases.kt"
+            line="58"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="KotlincFE10"
+        severity="Warning"
+        message="org.jetbrains.kotlin.load.java.descriptors.JavaMethodDescriptor appears to be part of the old K1 Kotlin compiler. Avoid using it if possible; K1 will be going away soon."
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Avoid using old K1 Kotlin compiler APIs"
+        explanation="K2, the new version of Kotlin compiler, which encompasses the new frontend, is coming. Try to avoid using internal APIs from the old frontend if possible."
+        errorLine1="        val c2 = (d as Any) as? JavaMethodDescriptor"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Cases.kt"
+            line="58"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="KotlincFE10"
+        severity="Warning"
+        message="org.jetbrains.kotlin.descriptors.ClassDescriptor appears to be part of the old K1 Kotlin compiler. Avoid using it if possible; K1 will be going away soon."
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Avoid using old K1 Kotlin compiler APIs"
+        explanation="K2, the new version of Kotlin compiler, which encompasses the new frontend, is coming. Try to avoid using internal APIs from the old frontend if possible."
+        errorLine1="        val h = helperReturningFe10()"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Cases.kt"
+            line="59"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="KotlincFE10"
+        severity="Warning"
+        message="org.jetbrains.kotlin.types.TypeUtils appears to be part of the old K1 Kotlin compiler. Avoid using it if possible; K1 will be going away soon."
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Avoid using old K1 Kotlin compiler APIs"
+        explanation="K2, the new version of Kotlin compiler, which encompasses the new frontend, is coming. Try to avoid using internal APIs from the old frontend if possible."
+        errorLine1="        val r = TypeUtils.getType()"
+        errorLine2="                ~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Cases.kt"
+            line="60"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="KotlincFE10"
+        severity="Warning"
+        message="org.jetbrains.kotlin.types.KotlinType appears to be part of the old K1 Kotlin compiler. Avoid using it if possible; K1 will be going away soon."
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Avoid using old K1 Kotlin compiler APIs"
+        explanation="K2, the new version of Kotlin compiler, which encompasses the new frontend, is coming. Try to avoid using internal APIs from the old frontend if possible."
+        errorLine1="        val ref1 = KotlinType::isMarkedNullable"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Cases.kt"
+            line="61"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="KotlincFE10"
+        severity="Warning"
+        message="org.jetbrains.kotlin.types.KotlinType appears to be part of the old K1 Kotlin compiler. Avoid using it if possible; K1 will be going away soon."
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Avoid using old K1 Kotlin compiler APIs"
+        explanation="K2, the new version of Kotlin compiler, which encompasses the new frontend, is coming. Try to avoid using internal APIs from the old frontend if possible."
+        errorLine1="        val ref2 = t::isMarkedNullable"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Cases.kt"
+            line="62"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="KotlincFE10"
+        severity="Warning"
+        message="org.jetbrains.kotlin.types.KotlinType appears to be part of the old K1 Kotlin compiler. Avoid using it if possible; K1 will be going away soon."
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Avoid using old K1 Kotlin compiler APIs"
+        explanation="K2, the new version of Kotlin compiler, which encompasses the new frontend, is coming. Try to avoid using internal APIs from the old frontend if possible."
+        errorLine1="        val n = t.isMarkedNullable()"
+        errorLine2="                ~">
+        <location
+            file="src/main/kotlin/test/pkg/Cases.kt"
+            line="63"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="KotlincFE10"
+        severity="Warning"
+        message="org.jetbrains.kotlin.descriptors.ClassDescriptor appears to be part of the old K1 Kotlin compiler. Avoid using it if possible; K1 will be going away soon."
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Avoid using old K1 Kotlin compiler APIs"
+        explanation="K2, the new version of Kotlin compiler, which encompasses the new frontend, is coming. Try to avoid using internal APIs from the old frontend if possible."
+        errorLine1="        val copy = d"
+        errorLine2="                   ~">
+        <location
+            file="src/main/kotlin/test/pkg/Cases.kt"
+            line="64"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="KotlincFE10"
+        severity="Warning"
+        message="org.jetbrains.kotlin.descriptors.ClassDescriptor appears to be part of the old K1 Kotlin compiler. Avoid using it if possible; K1 will be going away soon."
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Avoid using old K1 Kotlin compiler APIs"
+        explanation="K2, the new version of Kotlin compiler, which encompasses the new frontend, is coming. Try to avoid using internal APIs from the old frontend if possible."
+        errorLine1="        when (d as Any) {"
+        errorLine2="              ~">
+        <location
+            file="src/main/kotlin/test/pkg/Cases.kt"
+            line="65"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="KotlincFE10"
+        severity="Warning"
+        message="org.jetbrains.kotlin.resolve.BindingContext appears to be part of the old K1 Kotlin compiler. Avoid using it if possible; K1 will be going away soon."
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Avoid using old K1 Kotlin compiler APIs"
+        explanation="K2, the new version of Kotlin compiler, which encompasses the new frontend, is coming. Try to avoid using internal APIs from the old frontend if possible."
+        errorLine1="            is BindingContext -> Unit"
+        errorLine2="               ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Cases.kt"
+            line="66"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="KotlincFE10"
+        severity="Warning"
+        message="org.jetbrains.kotlin.descriptors.ClassDescriptor appears to be part of the old K1 Kotlin compiler. Avoid using it if possible; K1 will be going away soon."
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Avoid using old K1 Kotlin compiler APIs"
+        explanation="K2, the new version of Kotlin compiler, which encompasses the new frontend, is coming. Try to avoid using internal APIs from the old frontend if possible."
+        errorLine1="        fun localFun(p: ClassDescriptor) {}"
+        errorLine2="                        ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Cases.kt"
+            line="68"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UastImplementation"
+        severity="Warning"
+        message="org.jetbrains.uast.kotlin.KotlinUCallExpression is UAST implementation. Consider using one of its corresponding UAST interfaces: `UCallExpression`, `UExpression`"
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Avoid using UAST implementation"
+        explanation="Use UAST interface whenever possible, and do not rely on UAST implementation, which is subject to change. If language-specific information is needed, the next option is to use PSI directly (though these APIs are less stable and can depend on compiler internals, especially in the case of Kotlin)."
+        errorLine1="import org.jetbrains.uast.kotlin.KotlinUCallExpression"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Cases.kt"
+            line="4"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UastImplementation"
+        severity="Warning"
+        message="org.jetbrains.uast.kotlin.KotlinSimpleImpl is UAST implementation. Consider using one of its corresponding UAST interfaces."
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Avoid using UAST implementation"
+        explanation="Use UAST interface whenever possible, and do not rely on UAST implementation, which is subject to change. If language-specific information is needed, the next option is to use PSI directly (though these APIs are less stable and can depend on compiler internals, especially in the case of Kotlin)."
+        errorLine1="import org.jetbrains.uast.kotlin.KotlinSimpleImpl"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Cases.kt"
+            line="5"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UastImplementation"
+        severity="Warning"
+        message="org.jetbrains.uast.java.JavaUCallExpression is UAST implementation. Consider using one of its corresponding UAST interfaces: `UCallExpression`, `UExpression`"
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Avoid using UAST implementation"
+        explanation="Use UAST interface whenever possible, and do not rely on UAST implementation, which is subject to change. If language-specific information is needed, the next option is to use PSI directly (though these APIs are less stable and can depend on compiler internals, especially in the case of Kotlin)."
+        errorLine1="import org.jetbrains.uast.java.JavaUCallExpression"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Cases.kt"
+            line="10"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UastImplementation"
+        severity="Warning"
+        message="org.jetbrains.uast.kotlin.KotlinUCallExpression is UAST implementation. Consider using one of its corresponding UAST interfaces: `UCallExpression`, `UExpression`"
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Avoid using UAST implementation"
+        explanation="Use UAST interface whenever possible, and do not rely on UAST implementation, which is subject to change. If language-specific information is needed, the next option is to use PSI directly (though these APIs are less stable and can depend on compiler internals, especially in the case of Kotlin)."
+        errorLine1="        val k1 = KotlinUCallExpression::class"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Cases.kt"
+            line="34"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UastImplementation"
+        severity="Warning"
+        message="org.jetbrains.uast.kotlin.KotlinUCallExpression is UAST implementation. Consider using one of its corresponding UAST interfaces: `UCallExpression`, `UExpression`"
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Avoid using UAST implementation"
+        explanation="Use UAST interface whenever possible, and do not rely on UAST implementation, which is subject to change. If language-specific information is needed, the next option is to use PSI directly (though these APIs are less stable and can depend on compiler internals, especially in the case of Kotlin)."
+        errorLine1="        val k2 = KotlinUCallExpression::class.java"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Cases.kt"
+            line="35"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UastImplementation"
+        severity="Warning"
+        message="org.jetbrains.uast.kotlin.KotlinUCallExpression is UAST implementation. Consider using one of its corresponding UAST interfaces: `UCallExpression`, `UExpression`"
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Avoid using UAST implementation"
+        explanation="Use UAST interface whenever possible, and do not rely on UAST implementation, which is subject to change. If language-specific information is needed, the next option is to use PSI directly (though these APIs are less stable and can depend on compiler internals, especially in the case of Kotlin)."
+        errorLine1="        val c1 = x is KotlinUCallExpression"
+        errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Cases.kt"
+            line="37"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="UastImplementation"
+        severity="Warning"
+        message="org.jetbrains.uast.java.JavaUCallExpression is UAST implementation. Consider using one of its corresponding UAST interfaces: `UCallExpression`, `UExpression`"
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Avoid using UAST implementation"
+        explanation="Use UAST interface whenever possible, and do not rely on UAST implementation, which is subject to change. If language-specific information is needed, the next option is to use PSI directly (though these APIs are less stable and can depend on compiler internals, especially in the case of Kotlin)."
+        errorLine1="        val c2 = x as? JavaUCallExpression"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Cases.kt"
+            line="38"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="UastImplementation"
+        severity="Warning"
+        message="org.jetbrains.uast.kotlin.KotlinSimpleImpl is UAST implementation. Consider using one of its corresponding UAST interfaces."
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Avoid using UAST implementation"
+        explanation="Use UAST interface whenever possible, and do not rely on UAST implementation, which is subject to change. If language-specific information is needed, the next option is to use PSI directly (though these APIs are less stable and can depend on compiler internals, especially in the case of Kotlin)."
+        errorLine1="            is KotlinSimpleImpl -> Unit"
+        errorLine2="               ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Cases.kt"
+            line="42"
+            column="16"/>
+    </issue>
+
+</issues>

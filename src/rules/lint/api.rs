@@ -90,11 +90,20 @@ pub static UNUSED_ATTRIBUTE: RuleMeta = RuleMeta {
     aliases: &[],
 };
 
-pub static ISSUES: &[&RuleMeta] = &[&OBSOLETE_SDK_INT, &NEW_API, &INLINED_API, &UNUSED_ATTRIBUTE];
+pub static NIO_DESUGARING: RuleMeta = RuleMeta {
+    id: "NioDesugaring",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static ISSUES: &[&RuleMeta] = &[&OBSOLETE_SDK_INT, &NEW_API, &INLINED_API, &UNUSED_ATTRIBUTE, &NIO_DESUGARING];
 
 /// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
-    ("NioDesugaring", "needs resolved calls and the desugaring library's API list"),
     ("WrongSdkInt", "needs the values of Build.VERSION_CODES_FULL constants (API 36) and SDK_INT_FULL's minor-version arithmetic"),
 ];
 
@@ -102,6 +111,12 @@ pub static UNPORTED: &[(&str, &str)] = &[
 /// annotation's level, `|`-separated; `b` its source text; `c` names whose declarations in other
 /// files could change the answer.
 const CHECK: u16 = 1;
+/// A candidate `NioDesugaring` finding waiting to check whether the module enables NIO core
+/// library desugaring: `a` = message, `n` = 1 for Warning severity override else 0 (Error).
+const NIO_FINDING: u16 = 2;
+/// A `NewApi` finding on a `java.nio.*` call deferred to `finish` so it is suppressed when the
+/// module enables NIO core library desugaring: `a` = message.
+const NIO_NEW_API: u16 = 3;
 
 #[derive(Default)]
 pub struct Check {
@@ -178,25 +193,34 @@ impl LintCheck for Check {
     }
 
     fn sem_kinds(&self) -> &'static [K] {
-        &[K::Call, K::DotQualified]
+        &[K::Call, K::DotQualified, K::Catch]
     }
 
     fn sem_node(&self, cx: &mut Typed, node: u32, out: &mut Sink) {
-        let Some(api) = cx.api() else { return };
         let f = cx.f;
         let min_sdk = self.min_sdk;
         match f.tree.k(node) {
             K::Call => {
-                if !out.is_enabled(&NEW_API) {
-                    return;
+                if out.is_enabled(&NEW_API) {
+                    if let Some(api) = cx.api() {
+                        check_new_api_call(cx, api, node, min_sdk, out);
+                    }
                 }
-                check_new_api_call(cx, api, node, min_sdk, out);
+                if out.is_enabled(&NIO_DESUGARING) {
+                    check_nio_desugaring_call(cx, node, min_sdk, out);
+                }
             }
             K::DotQualified => {
                 if !out.is_enabled(&INLINED_API) {
                     return;
                 }
+                let Some(api) = cx.api() else { return };
                 check_inlined_api_field(cx, api, node, min_sdk, out);
+            }
+            K::Catch => {
+                if out.is_enabled(&NIO_DESUGARING) {
+                    check_nio_desugaring_catch(cx, node, min_sdk, out);
+                }
             }
             _ => {}
         }
@@ -292,6 +316,44 @@ impl LintCheck for Check {
                 format!("Unnecessary; `SDK_INT` is never < {}", env.min_string())
             };
             out.report(&OBSOLETE_SDK_INT, fact, msg);
+        }
+
+        let nio_findings = p.own(NIO_FINDING);
+        let nio_new_api = p.own(NIO_NEW_API);
+        if nio_findings.is_empty() && nio_new_api.is_empty() {
+            return;
+        }
+        let gradle = !p.modules.is_empty();
+        let mut desugaring_cache: std::collections::HashMap<u32, bool> = std::collections::HashMap::new();
+        let mut is_nio_desugared = |file: u32| -> bool {
+            let m = p.module(file);
+            *desugaring_cache.entry(m).or_insert_with(|| module_has_nio_desugaring(p, m))
+        };
+        if out.is_enabled(&NEW_API) {
+            for fact in nio_new_api {
+                if gradle && p.in_test_sources(fact.file) {
+                    continue;
+                }
+                if !is_nio_desugared(fact.file) {
+                    out.report(&NEW_API, fact, p.str(fact.a).to_string());
+                }
+            }
+        }
+        if out.is_enabled(&NIO_DESUGARING) {
+            for fact in nio_findings {
+                if gradle && p.in_test_sources(fact.file) {
+                    continue;
+                }
+                if !is_nio_desugared(fact.file) {
+                    continue;
+                }
+                let min = p.module_info(fact.file).and_then(|m| m.min_sdk).unwrap_or(p.min_sdk).max(1);
+                if min >= 26 {
+                    continue;
+                }
+                let sev = if fact.n == 1 { Some(Severity::Warning) } else { None };
+                out.report_with(&NIO_DESUGARING, fact, sev, p.str(fact.a).to_string());
+            }
         }
     }
 }
@@ -1566,7 +1628,7 @@ fn jvm_param_desc(params: &[crate::sem::SParam]) -> Option<String> {
     Some(s)
 }
 
-fn check_new_api_callee(api: &ApiDb, callee: &Callee, effective_min: u32, min_sdk: u32) -> Option<Option<String>> {
+fn check_new_api_callee(api: &ApiDb, callee: &Callee, effective_min: u32, min_sdk: u32) -> Option<Option<(String, bool)>> {
     let sig = &callee.sig;
     if sig.decl.is_some() {
         return Some(None);
@@ -1599,16 +1661,21 @@ fn check_new_api_callee(api: &ApiDb, callee: &Callee, effective_min: u32, min_sd
         SigKind::Fun => format!("{owner}#{}", sig.name),
         SigKind::Prop => unreachable!(),
     };
-    Some(Some(format!("Call requires API level {since} (current min is {min_sdk}): `{target}`")))
+    let is_nio = owner.starts_with("java.nio.");
+    Some(Some((format!("Call requires API level {since} (current min is {min_sdk}): `{target}`"), is_nio)))
 }
 
 fn check_new_api_call(cx: &mut Typed, api: &ApiDb, call: u32, min_sdk: u32, out: &mut Sink) {
     let f = cx.f;
     let Some(effective_min) = effective_min_at(f, call, min_sdk) else { return };
-    let Some(Some(msg)) = cx.for_all_callees(call, |_, callee| check_new_api_callee(api, callee, effective_min, min_sdk)) else {
+    let Some(Some((msg, is_nio))) = cx.for_all_callees(call, |_, callee| check_new_api_callee(api, callee, effective_min, min_sdk)) else {
         return;
     };
-    out.report(&NEW_API, call, f.span(call).0, msg);
+    if is_nio {
+        out.fact(NIO_NEW_API, call, f.span(call).0, msg.as_bytes(), b"", b"", 0);
+    } else {
+        out.report(&NEW_API, call, f.span(call).0, msg);
+    }
 }
 
 fn check_inlined_api_field(cx: &mut Typed, api: &ApiDb, node: u32, min_sdk: u32, out: &mut Sink) {
@@ -1665,4 +1732,234 @@ fn check_inlined_api_field(cx: &mut Typed, api: &ApiDb, node: u32, min_sdk: u32,
         f.span(node).0,
         format!("Field requires API level {since} (current min is {min_sdk}): `{owner}#{field_name}`"),
     );
+}
+
+// ---------------------------------------------------------------------------------------------
+// NioDesugaring (`ApiDetector.ApiVisitor.handleNioDesugaringSpecialCases`)
+
+const BY_LIB_DESUGARING: &str = " by core library desugaring on API levels lower than 26";
+const WITH_LIB_DESUGARING: &str = "With core library desugaring on API levels lower than 26, ";
+
+fn nio_call_location_node(f: &KtFile, call: u32) -> u32 {
+    if let Some(p) = f.tree.parent_of(call) {
+        if matches!(f.tree.k(p), K::DotQualified | K::SafeQualified) && f.tree.last_child(p) == Some(call) {
+            return p;
+        }
+    }
+    call
+}
+
+fn check_nio_desugaring_call(cx: &mut Typed, call: u32, min_sdk: u32, out: &mut Sink) {
+    let f = cx.f;
+    let Some(effective_min) = effective_min_at(f, call, min_sdk) else { return };
+    if effective_min >= 26 {
+        return;
+    }
+    let Some(Some((owner, method_name))) = cx.for_all_callees(call, |_, callee| {
+        let sig = &callee.sig;
+        if sig.decl.is_some() || !sig.owner.starts_with("java.nio.") {
+            return Some(None);
+        }
+        Some(Some((sig.owner.to_string(), sig.name.to_string())))
+    }) else {
+        return;
+    };
+
+    let loc_node = nio_call_location_node(f, call);
+    let loc_off = f.span(loc_node).0;
+
+    if owner == "java.nio.channels.AsynchronousFileChannel" {
+        let msg = format!("Using `AsynchronousFileChannel` is not supported{BY_LIB_DESUGARING}");
+        out.fact(NIO_FINDING, loc_node, loc_off, msg.as_bytes(), b"", b"", 0);
+        return;
+    }
+    if method_name == "newWatchService" && owner == "java.nio.file.FileSystem" {
+        let msg = format!("Using a `WatchService` is not supported{BY_LIB_DESUGARING}");
+        out.fact(NIO_FINDING, loc_node, loc_off, msg.as_bytes(), b"", b"", 0);
+        return;
+    }
+    if (method_name == "getUserPrincipalLookupService" && owner == "java.nio.file.FileSystem")
+        || owner == "java.nio.file.attribute.UserPrincipalLookupService"
+        || owner == "java.nio.file.attribute.PosixFilePermissions"
+        || ((method_name == "getPosixFilePermissions" || method_name == "setPosixFilePermissions") && owner == "java.nio.file.Files")
+    {
+        let msg = format!("POSIX file features are not supported{BY_LIB_DESUGARING}");
+        out.fact(NIO_FINDING, loc_node, loc_off, msg.as_bytes(), b"", b"", 0);
+        return;
+    }
+    if owner == "java.nio.file.spi.FileSystemProvider" && (method_name == "createLink" || method_name == "createSymbolicLink") {
+        let msg = format!("Creating links is not supported{BY_LIB_DESUGARING}");
+        out.fact(NIO_FINDING, loc_node, loc_off, msg.as_bytes(), b"", b"", 0);
+        return;
+    }
+    if method_name == "copy" && owner == "java.nio.file.Files" {
+        for arg in value_args(f, call) {
+            let Some(e) = arg_expression(f, arg) else { continue };
+            let Some(field) = resolved_option_field_name(cx, e) else { continue };
+            match field.as_str() {
+                "ATOMIC_MOVE" => {
+                    let msg = format!("{WITH_LIB_DESUGARING}file move with the `ATOMIC_MOVE` option uses file renaming. Linux does not guarantee renaming to be atomic, though it usually is, and the desugaring implementation will have the semantics of the OS.");
+                    out.fact(NIO_FINDING, e, f.span(e).0, msg.as_bytes(), b"", b"", 1);
+                }
+                "COPY_ATTRIBUTES" => {
+                    let msg = format!("{WITH_LIB_DESUGARING}file copy with the `COPY_ATTRIBUTES` option does not copy attributes, though it is usually not important to copy basic attributes");
+                    out.fact(NIO_FINDING, e, f.span(e).0, msg.as_bytes(), b"", b"", 1);
+                }
+                _ => {}
+            }
+        }
+        return;
+    }
+    if method_name == "open" && owner == "java.nio.channels.FileChannel" {
+        for arg in value_args(f, call) {
+            let Some(e) = arg_expression(f, arg) else { continue };
+            let Some(field) = resolved_option_field_name(cx, e) else { continue };
+            match field.as_str() {
+                "SPARSE" => {
+                    let msg = format!("Option `SPARSE` is ignored{BY_LIB_DESUGARING}");
+                    out.fact(NIO_FINDING, e, f.span(e).0, msg.as_bytes(), b"", b"", 0);
+                }
+                "DELETE_ON_CLOSE" => {
+                    let msg = format!("{WITH_LIB_DESUGARING}`DELETE_ON_CLOSE` is only partially supported; the file is only closed when FileChannel is closed");
+                    out.fact(NIO_FINDING, e, f.span(e).0, msg.as_bytes(), b"", b"", 1);
+                }
+                _ => {}
+            }
+        }
+    }
+}
+
+/// Resolve an enum-constant / static-field argument name (`StandardCopyOption.ATOMIC_MOVE`,
+/// imported `ATOMIC_MOVE`, etc.), verifying that the expression resolves to a known type.
+fn resolved_option_field_name(cx: &mut Typed, expr: u32) -> Option<String> {
+    let f = cx.f;
+    let tree = f.tree;
+    let mut e = expr;
+    while tree.k(e) == K::Parenthesized {
+        e = tree.first_child(e)?;
+    }
+    let name = match tree.k(e) {
+        K::DotQualified => {
+            let (_, sel) = qualified_parts(f, e)?;
+            if tree.k(sel) != K::NameRef {
+                return None;
+            }
+            let ty = cx.sem.type_of(e);
+            if matches!(ty, Ty::Unknown) {
+                return None;
+            }
+            f.text_str(sel).trim_matches('`').to_string()
+        }
+        K::NameRef => {
+            let raw = f.text_str(e).trim_matches('`');
+            match cx.sem.resolve_value(e, raw.as_bytes()) {
+                Val::EnumEntry(_) => raw.to_string(),
+                _ => {
+                    // Explicitly imported enum constant (`import java.nio.file.StandardCopyOption.ATOMIC_MOVE`).
+                    let imp = imports(f).find(|i| !i.star && i.alias.unwrap_or_else(|| i.last()) == raw.as_bytes())?;
+                    std::str::from_utf8(imp.last()).ok()?.to_string()
+                }
+            }
+        }
+        _ => return None,
+    };
+    Some(name)
+}
+
+fn check_nio_desugaring_catch(cx: &mut Typed, catch_node: u32, min_sdk: u32, out: &mut Sink) {
+    let f = cx.f;
+    let tree = f.tree;
+    let Some(param_list) = tree.child(catch_node, K::ValueParameterList) else { return };
+    let Some(param) = tree.child(param_list, K::ValueParameter) else { return };
+    let Some(type_ref) = tree.child(param, K::TypeReference) else { return };
+    let ty = cx.sem.type_of_ref(type_ref);
+    if crate::sem::ty::fq_of(&ty) != Some("java.nio.file.NoSuchFileException") {
+        return;
+    }
+    let Some(effective_min) = effective_min_at(f, catch_node, min_sdk) else { return };
+    if effective_min >= 26 {
+        return;
+    }
+    // Check whether the enclosing `try` also catches `java.io.IOException`.
+    if let Some(try_node) = tree.parent_of(catch_node).filter(|&p| tree.k(p) == K::Try) {
+        for sib in tree.children(try_node) {
+            if tree.k(sib) != K::Catch {
+                continue;
+            }
+            if let Some(pl) = tree.child(sib, K::ValueParameterList) {
+                if let Some(vp) = tree.child(pl, K::ValueParameter) {
+                    if let Some(tr) = tree.child(vp, K::TypeReference) {
+                        let st = cx.sem.type_of_ref(tr);
+                        if crate::sem::ty::fq_of(&st) == Some("java.io.IOException") {
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    out.fact(
+        NIO_FINDING,
+        type_ref,
+        f.span(type_ref).0,
+        b"When using core library desugaring on API levels lower than 26, file operations sometimes raise `java.io.FileNotFoundException` instead of `java.nio.file.NoSuchFileException` when a file is not found. They are both subclasses of `java.io.IOException`, so the issue can be mitigated by catching `java.io.IOException` instead.",
+        b"",
+        b"",
+        0,
+    );
+}
+
+/// Whether `module` enables core library desugaring with `desugar_jdk_libs_nio` (from its
+/// `build.gradle.kts` / `build.gradle`, version catalog, or `.dittomark/model`).
+fn module_has_nio_desugaring(p: &Project, module: u32) -> bool {
+    let dir = if module == u32::MAX { "" } else { p.modules.get(module as usize).map(String::as_str).unwrap_or("") };
+    let base = if dir.is_empty() { p.root.clone() } else { p.root.join(dir) };
+    let script = std::fs::read_to_string(base.join("build.gradle.kts"))
+        .or_else(|_| std::fs::read_to_string(base.join("build.gradle")))
+        .unwrap_or_default();
+    if script.is_empty() {
+        return false;
+    }
+    let enabled = script.lines().any(|line| {
+        let code = line.split("//").next().unwrap_or("").trim();
+        let Some(rest) = code
+            .strip_prefix("isCoreLibraryDesugaringEnabled")
+            .or_else(|| code.strip_prefix("coreLibraryDesugaringEnabled"))
+        else {
+            return false;
+        };
+        let rest = rest.trim_start();
+        let rest = rest.strip_prefix('=').unwrap_or(rest).trim_start();
+        rest.starts_with("true") && rest[4..].bytes().next().is_none_or(|b| !b.is_ascii_alphanumeric() && b != b'_')
+    });
+    if !enabled {
+        return false;
+    }
+    if script.contains("desugar_jdk_libs_nio") {
+        return true;
+    }
+    if script.contains("coreLibraryDesugaring") {
+        if let Some(model) = p.model.as_deref() {
+            if let Some(mm) = model.find_module(dir) {
+                let has_nio_art = mm
+                    .classpaths
+                    .iter()
+                    .flat_map(|(_, idxs)| idxs.iter())
+                    .filter_map(|&i| model.artifacts.get(i))
+                    .any(|a| a.coordinates.contains("desugar_jdk_libs_nio"));
+                if has_nio_art {
+                    return true;
+                }
+            }
+        }
+        // Check version catalogs for a `desugar_jdk_libs_nio` library entry.
+        if p.has_version_catalog {
+            if let Ok(cat) = std::fs::read_to_string(p.root.join("gradle/libs.versions.toml")) {
+                if cat.contains("desugar_jdk_libs_nio") {
+                    return true;
+                }
+            }
+        }
+    }
+    false
 }
