@@ -16,6 +16,7 @@
 //! keeping what was read, and from what was kept. The three must find the same, and the third
 //! must open no archive.
 
+use dittomark::classpath::Classpath;
 use dittomark::config::Config;
 use dittomark::engine::{Engine, Run};
 use dittomark::oracle;
@@ -44,6 +45,26 @@ fn manifest_target_sdk(root: &Path) -> Option<u32> {
     text[at..].split('"').next()?.parse().ok()
 }
 
+/// Filters `cp_text` down to `android.jar`, `kotlin-stdlib*`, and the libraries named in
+/// `requires.txt` so fixtures tested without a library (such as `app_compat_resource/no_appcompat`)
+/// do not falsely see unrelated AARs on their classpath.
+fn classpath_for_case(cp_text: &str, reqs: &[&str]) -> Vec<PathBuf> {
+    let wants_compose_runtime = reqs.iter().any(|r| r.starts_with("runtime-android"));
+    cp_text
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .filter(|l| {
+            let name = Path::new(l).file_name().map(|n| n.to_string_lossy()).unwrap_or_default();
+            name == "android.jar"
+                || name.starts_with("kotlin-stdlib")
+                || reqs.iter().any(|r| name.starts_with(r))
+                || (wants_compose_runtime && (name.starts_with("runtime-annotation-android") || name.starts_with("collection-jvm")))
+        })
+        .map(PathBuf::from)
+        .collect()
+}
+
 #[test]
 fn lint_type_fixtures_never_over_report() {
     let Some(cp) = std::env::var_os("DITTOMARK_TEST_LINT_CLASSPATH") else {
@@ -64,11 +85,13 @@ fn lint_type_fixtures_never_over_report() {
         for case in dirs(&module_dir).into_iter().filter(|c| c.join("expected.xml").is_file()) {
             let name = format!("{module}/{}", case.file_name().unwrap().to_string_lossy());
             let requires = std::fs::read_to_string(case.join("requires.txt")).unwrap_or_default();
-            let lacking: Vec<&str> = requires.lines().map(str::trim).filter(|r| !r.is_empty() && !cp_text.lines().any(|l| Path::new(l.trim()).file_name().is_some_and(|n| n.to_string_lossy().starts_with(r)))).collect();
+            let reqs: Vec<&str> = requires.lines().map(str::trim).filter(|r| !r.is_empty()).collect();
+            let lacking: Vec<&str> = reqs.iter().copied().filter(|r| !cp_text.lines().any(|l| Path::new(l.trim()).file_name().is_some_and(|n| n.to_string_lossy().starts_with(r)))).collect();
             if !lacking.is_empty() {
                 println!("lint type fixtures: {name} skipped (the classpath has no {})", lacking.join(", "));
                 continue;
             }
+            let case_cp = classpath_for_case(&cp_text, &reqs);
             ran += 1;
             let run_with = |lib_cache: Option<&Path>| {
                 let toml = case.join("dittomark.toml");
@@ -85,7 +108,7 @@ fn lint_type_fixtures_never_over_report() {
                 if cfg.target_sdk.is_none() {
                     cfg.target_sdk = manifest_target_sdk(&case);
                 }
-                cfg.read_classpath_file(Path::new(&cp));
+                cfg.classpath = case_cp.clone();
                 cfg.lib_cache = lib_cache.map(Path::to_path_buf);
                 let engine = Engine::new(cfg);
                 let run = engine.run();
@@ -128,4 +151,74 @@ fn lint_type_fixtures_never_over_report() {
     let _ = std::fs::remove_dir_all(&kept);
     println!("lint type fixtures: {ran} run, {both} findings decided, {missed} left to the real tool");
     assert!(failures.is_empty(), "lint type fixtures differ:\n{}", failures.join("\n"));
+}
+
+#[test]
+fn lint_classpath_opens_and_caches_cleanly() {
+    let Some(cp) = std::env::var_os("DITTOMARK_TEST_LINT_CLASSPATH") else {
+        println!("lint classpath check: skipped (DITTOMARK_TEST_LINT_CLASSPATH is not set)");
+        return;
+    };
+    let entries: Vec<PathBuf> = std::fs::read_to_string(&cp)
+        .unwrap_or_default()
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .map(PathBuf::from)
+        .collect();
+    let kept = std::env::temp_dir().join(format!("dittomark-test-{}-lint-cp-all", std::process::id()));
+    let _ = std::fs::remove_dir_all(&kept);
+    std::fs::create_dir_all(&kept).unwrap();
+
+    let classes = [
+        "androidx.appcompat.app.AppCompatActivity",
+        "androidx.fragment.app.Fragment",
+        "androidx.activity.ComponentActivity",
+        "androidx.lifecycle.LiveData",
+        "androidx.lifecycle.Lifecycle",
+        "androidx.lifecycle.ViewModel",
+        "androidx.navigation.NavController",
+        "androidx.navigation.NavDestination",
+        "androidx.work.WorkManager",
+        "androidx.work.RxWorker",
+        "androidx.recyclerview.widget.RecyclerView",
+        "androidx.test.uiautomator.UiObject2",
+        "androidx.compose.ui.Modifier",
+        "androidx.compose.foundation.layout.BoxWithConstraintsScope",
+        "androidx.core.app.NotificationCompat",
+        "androidx.annotation.RequiresOptIn",
+        "androidx.startup.Initializer",
+    ];
+    let tops = [
+        ("androidx.activity.compose", "BackHandler"),
+        ("androidx.compose.material3", "Scaffold"),
+        ("androidx.compose.animation", "AnimatedContent"),
+    ];
+
+    let cold = Classpath::open_cached(&entries, Some(&kept));
+    let cold_classes: Vec<_> = classes.iter().map(|fq| cold.class(fq)).collect();
+    let cold_tops: Vec<_> = tops.iter().map(|(pkg, name)| cold.callables(pkg, name)).collect();
+    for (fq, cls) in classes.iter().zip(&cold_classes) {
+        assert!(cls.is_some(), "missing class on lint classpath: {fq}");
+    }
+    for ((pkg, name), cands) in tops.iter().zip(&cold_tops) {
+        assert!(!cands.is_empty(), "missing top-level callable on lint classpath: {pkg}.{name}");
+    }
+    assert_eq!(cold.failures(), 0, "classpath decode failures on lint classpath");
+    assert!(cold.save(), "cold lint classpath did not write cache");
+
+    let warm = Classpath::open_cached(&entries, Some(&kept));
+    let warm_classes: Vec<_> = classes.iter().map(|fq| warm.class(fq)).collect();
+    let warm_tops: Vec<_> = tops.iter().map(|(pkg, name)| warm.callables(pkg, name)).collect();
+    assert!(!warm.opened(), "warm lint classpath opened archives again");
+    assert_eq!(warm.stats().archives, 0);
+    assert!(warm.stats().cached > 0);
+    for (fq, (c, w)) in classes.iter().zip(cold_classes.iter().zip(&warm_classes)) {
+        assert_eq!(w.as_deref(), c.as_deref(), "warm mismatch for {fq}");
+    }
+    for ((pkg, name), (c, w)) in tops.iter().zip(cold_tops.iter().zip(&warm_tops)) {
+        assert_eq!(&**w, &**c, "warm mismatch for {pkg}.{name}");
+    }
+
+    let _ = std::fs::remove_dir_all(&kept);
 }
