@@ -1467,7 +1467,59 @@ pub(super) fn effective_min_at(f: &KtFile, node: u32, min_sdk: u32) -> Option<u3
     u32::try_from(min_val.max(1)).ok()
 }
 
-fn jvm_type_desc(t: &Ty) -> Option<String> {
+/// Compute the effective inclusive upper-bound API level guaranteed by enclosing `SDK_INT`
+/// version checks around `node` (`VersionChecks.getOuterVersionCheckConstraint`), or `None` if
+/// unbounded or an unmodelled guard is present.
+pub(super) fn outer_max_at(f: &KtFile, node: u32) -> Option<u32> {
+    let mut cx = Cx { f, names: Vec::new() };
+    let outer = cx.within(node).ok()?;
+    let target = target_annotation(&mut cx, node).ok()?;
+    let mut env = C::at_least(1);
+    if let Some(o) = outer.filter(|o| o.sdk == 0) {
+        if !o.is_empty() {
+            env = env.and(&o);
+        }
+    }
+    if let Some(t) = target {
+        env = env.and(&C::at_least(t));
+    }
+    let tree = f.tree;
+    let mut child = node;
+    let mut cur = tree.parent_of(child);
+    while let Some(p) = cur {
+        if tree.k(p) == K::Block {
+            for sib in tree.children(p) {
+                if sib == child {
+                    break;
+                }
+                if tree.k(sib) == K::If && tree.child(sib, K::Else).is_none() {
+                    if let (Some(cond_node), Some(then_node)) = (tree.child(sib, K::Condition), tree.child(sib, K::Then)) {
+                        if unconditionally_exits(f, then_node) {
+                            if let Some(cond_expr) = tree.first_child(cond_node) {
+                                if let Ok(Some(c)) = cx.constraint(cond_expr, None, 0) {
+                                    if c.sdk == 0 && !c.is_empty() {
+                                        let neg = c.not();
+                                        if !neg.is_empty() {
+                                            env = env.and(&neg);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        child = p;
+        cur = tree.parent_of(p);
+    }
+    if !cx.names.is_empty() || env.is_empty() || env.is_open_ended() {
+        return None;
+    }
+    env.iv.to_exclusive().checked_sub(1)
+}
+
+pub(super) fn jvm_type_desc(t: &Ty) -> Option<String> {
     match t {
         Ty::Class { fq, args, .. } => match &**fq {
             "kotlin.Boolean" | "java.lang.Boolean" => Some("Z".to_string()),

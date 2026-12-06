@@ -33,11 +33,12 @@ pub static META: RuleMeta = RuleMeta {
 
 pub struct Rule {
     allowed_names: Option<Regex>,
+    alpha5: bool,
 }
 
 impl Default for Rule {
     fn default() -> Rule {
-        let mut r = Rule { allowed_names: None };
+        let mut r = Rule { allowed_names: None, alpha5: false };
         r.configure(&RuleConfig::empty());
         r
     }
@@ -71,7 +72,7 @@ fn constructor_may_have_unused(f: &KtFile, ctor: u32) -> bool {
 }
 
 /// The parameters detekt's `ParameterDeclarationVisitor` collects, in the order it meets them.
-fn candidates(f: &KtFile) -> Vec<u32> {
+fn candidates(f: &KtFile, alpha5: bool) -> Vec<u32> {
     let mut out = Vec::new();
     let mut n = 0u32;
     let len = f.tree.len();
@@ -88,14 +89,15 @@ fn candidates(f: &KtFile) -> Vec<u32> {
                 }
                 allowed
             }
-            K::PrimaryConstructor => {
+            // detekt alpha.5 checked constructor parameters in UnusedPrivateProperty, not UnusedParameter.
+            K::PrimaryConstructor if !alpha5 => {
                 if !constructor_may_have_unused(f, n) {
                     // A `val` or `var` parameter is a property: UnusedPrivateProperty's.
                     out.extend(value_params(f, n).filter(|&p| f.own_token(p, T::Val).is_none() && f.own_token(p, T::Var).is_none()));
                 }
                 false
             }
-            K::SecondaryConstructor => {
+            K::SecondaryConstructor if !alpha5 => {
                 if !constructor_may_have_unused(f, n) {
                     out.extend(value_params(f, n));
                 }
@@ -106,6 +108,32 @@ fn candidates(f: &KtFile) -> Vec<u32> {
         n = if skip { f.tree.end[n as usize] } else { n + 1 };
     }
     out
+}
+
+/// Under alpha.5, `UnusedParameter` was syntactic per-function: any `NameRef` not under
+/// `ValueArgumentName` (including `x.param` or types) or local `val`/`var` with the same name
+/// inside the enclosing function marked the parameter used.
+fn is_use_alpha5(f: &KtFile, param: u32, name: &[u8]) -> bool {
+    let Some(fun) = f.tree.ancestor(param, &[K::Fun]) else { return true };
+    let end = f.tree.end[fun as usize];
+    for d in (fun + 1)..end {
+        match f.tree.k(d) {
+            K::Property => {
+                // Local property inside `fun`: alpha.5 treats any local property named `name` as using it.
+                let parent_kind = f.tree.parent_of(d).map(|p| f.tree.k(p));
+                if parent_kind != Some(K::ClassBody) && f.name(d).map(unquote) == Some(name) {
+                    return true;
+                }
+            }
+            K::NameRef => {
+                if f.tree.parent_of(d).is_none_or(|p| f.tree.k(p) != K::ValueArgumentName) && unquote(f.text(d)) == name {
+                    return true;
+                }
+            }
+            _ => {}
+        }
+    }
+    false
 }
 
 /// Whether the reference `r`, which has the parameter's name, is the parameter or may be.
@@ -146,6 +174,7 @@ impl KtRule for Rule {
 
     fn configure(&mut self, cfg: &RuleConfig) {
         self.allowed_names = cfg.regex("allowedNames", "ignored|expected");
+        self.alpha5 = cfg.detekt_version == crate::rules::detekt_versions::DetektVersion::Alpha5;
     }
 
     fn wants_sem_file(&self) -> bool {
@@ -154,12 +183,20 @@ impl KtRule for Rule {
 
     fn sem_file(&self, cx: &mut Sem, out: &mut Sink) {
         let f = cx.f;
-        let cands: Vec<(u32, &[u8])> = candidates(f)
+        let cands: Vec<(u32, &[u8])> = candidates(f, self.alpha5)
             .into_iter()
             .filter_map(|p| Some((p, unquote(f.name(p)?))))
             .filter(|(_, name)| !self.allowed_names.as_ref().is_some_and(|r| r.matches(&String::from_utf8_lossy(name))))
             .collect();
         if cands.is_empty() {
+            return;
+        }
+        if self.alpha5 {
+            for &(param, name) in &cands {
+                if !is_use_alpha5(f, param, name) {
+                    out.name(f, param, format!("Function parameter `{}` is unused.", String::from_utf8_lossy(name)));
+                }
+            }
             return;
         }
         // Every name reference of the file with a candidate's name.
@@ -176,5 +213,62 @@ impl KtRule for Rule {
                 out.name(f, param, format!("Function parameter `{}` is unused.", String::from_utf8_lossy(name)));
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::config::Config;
+    use crate::engine::Engine;
+    use crate::rules::detekt_versions::DetektVersion;
+
+    #[test]
+    fn alpha5_skips_ctor_params_and_uses_syntactic_references() {
+        let dir = std::env::temp_dir().join(format!("dittomark-unused-param-alpha5-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let src = r#"
+class Holder(unusedCtor: Int) {
+    fun withMemberRef(tag: String, obj: Any, reallyUnused: Int) {
+        val local = obj.toString()
+        println(obj)
+        println(local)
+    }
+
+    fun shadowedLocal(tag: String) {
+        val tag = 1
+        println(tag)
+    }
+}
+"#;
+        // Include `obj.tag` where `tag` only appears after dot: alpha.5 treats it as used, alpha.7 does not.
+        let src = src.replace("val local = obj.toString()", "val local = obj.tag\n        println(obj)");
+        std::fs::write(dir.join("Test.kt"), src).unwrap();
+
+        let run_ver = |ver: DetektVersion| {
+            let mut cfg = Config::new(dir.clone());
+            cfg.lint_enabled = false;
+            cfg.ktlint_enabled = false;
+            cfg.only = vec!["UnusedParameter".into()];
+            cfg.detekt_version = ver;
+            let r = Engine::new(cfg).run();
+            r.findings.iter().map(|f| (f.line, f.msg.clone())).collect::<Vec<_>>()
+        };
+
+        let a5 = run_ver(DetektVersion::Alpha5);
+        assert_eq!(a5, vec![(3, "Function parameter `reallyUnused` is unused.".into())]);
+
+        let a7 = run_ver(DetektVersion::Alpha7);
+        assert_eq!(
+            a7,
+            vec![
+                (2, "Function parameter `unusedCtor` is unused.".into()),
+                (3, "Function parameter `tag` is unused.".into()),
+                (3, "Function parameter `reallyUnused` is unused.".into()),
+                (10, "Function parameter `tag` is unused.".into()),
+            ]
+        );
+
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

@@ -33,6 +33,7 @@ pub(crate) mod inflate;
 mod java_sig;
 mod kotlin_jvm;
 mod kotlin_metadata;
+mod private_api;
 mod protobuf;
 mod cached;
 mod store;
@@ -44,6 +45,7 @@ pub(crate) use annotations::contains;
 pub use annotations::{annotation_named, Ann, AnnSource, AnnValue, AnnotatedNames, ClassAnns, Const, MemberAnns, TopAnns};
 pub use apidb::{ApiDb, ApiInfo, ApiVersion, ExtensionSdk};
 pub use cached::Classpath;
+pub use private_api::{PrivateApiDb, Restriction};
 
 use classfile::ClassFile;
 use kotlin_metadata::{DeclKind, JvmSig, Part};

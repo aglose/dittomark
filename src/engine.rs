@@ -617,7 +617,12 @@ impl Engine {
                     d.modules.push(rel[..len].to_string());
                 }
                 if let Some(kind) = classify(rel, name) {
-                    if (!matches!(kind, FileKind::Asset | FileKind::Java | FileKind::Text | FileKind::Blob) || want_assets) && self.wanted(rel) {
+                    let take = match kind {
+                        FileKind::Java => want_assets && !self.excluded(rel),
+                        FileKind::Asset | FileKind::Text | FileKind::Blob => want_assets && self.wanted(rel),
+                        _ => self.wanted(rel),
+                    };
+                    if take {
                         d.files.push(SourceFile { rel: rel.clone(), kind });
                     }
                 }
@@ -626,11 +631,16 @@ impl Engine {
         }
     }
 
-    fn wanted(&self, rel: &str) -> bool {
+    fn excluded(&self, rel: &str) -> bool {
         let b = rel.as_bytes();
-        if self.cfg.exclude.iter().any(|g| glob_match(g.as_bytes(), b)) {
+        self.cfg.exclude.iter().any(|g| glob_match(g.as_bytes(), b))
+    }
+
+    fn wanted(&self, rel: &str) -> bool {
+        if self.excluded(rel) {
             return false;
         }
+        let b = rel.as_bytes();
         (self.cfg.include.is_empty() || self.cfg.include.iter().any(|g| glob_match(g.as_bytes(), b)))
             && (self.cfg.files_within.is_empty() || self.cfg.files_within.iter().any(|g| glob_match(g.as_bytes(), b)))
     }
@@ -780,7 +790,12 @@ impl Engine {
                 modules.push(dir.to_string());
             }
             if let Some(kind) = classify(&rel, name) {
-                if (!matches!(kind, FileKind::Asset | FileKind::Java | FileKind::Text | FileKind::Blob) || want_assets) && self.wanted(&rel) {
+                let take = match kind {
+                    FileKind::Java => want_assets && !self.excluded(&rel),
+                    FileKind::Asset | FileKind::Text | FileKind::Blob => want_assets && self.wanted(&rel),
+                    _ => self.wanted(&rel),
+                };
+                if take {
                     batch.push((next_id.fetch_add(1, Ordering::Relaxed), SourceFile { rel, kind }));
                     if batch.len() == BATCH {
                         found.push(Task::Files(std::mem::take(&mut batch)));
@@ -2434,6 +2449,47 @@ mod tests {
         }
         assert!(fact_suppressed(b"Foo,!HardcodedText TypographyQuotes", &LINT));
         assert!(!fact_suppressed(b"Foo,!HardcodedText", &LINT));
+    }
+
+    #[test]
+    fn missing_class_sees_java_files_even_when_include_omits_java() {
+        let root = std::env::temp_dir().join(format!("dittomark-missing-class-java-include-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let write = |rel: &str, body: &str| {
+            let p = root.join(rel);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(p, body).unwrap();
+        };
+        write(
+            "AndroidManifest.xml",
+            "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\"com.example\">\n\
+             <application>\n\
+               <activity android:name=\".JavaActivity\"/>\n\
+             </application>\n\
+             </manifest>\n",
+        );
+        write("src/main/java/com/example/JavaActivity.java", "package com.example;\npublic class JavaActivity {}\n");
+        write("src/main/kotlin/com/example/Helper.kt", "package com.example\nclass Helper\n");
+
+        let mut cfg = Config::new(root.clone());
+        cfg.detekt_enabled = false;
+        cfg.ktlint_enabled = false;
+        cfg.include = vec!["**/*.kt".into(), "**/AndroidManifest.xml".into()];
+        cfg.only = vec!["MissingClass".into()];
+        let r = Engine::new(cfg).run();
+        assert!(r.findings.is_empty(), "expected 0 MissingClass findings when .java exists despite include, got {:?}", r.findings.iter().map(|f| &f.msg).collect::<Vec<_>>());
+
+        // Excluding the Java directory explicitly must still honor `exclude`.
+        let mut cfg_ex = Config::new(root.clone());
+        cfg_ex.detekt_enabled = false;
+        cfg_ex.ktlint_enabled = false;
+        cfg_ex.include = vec!["**/*.kt".into(), "**/AndroidManifest.xml".into()];
+        cfg_ex.exclude = vec!["src/main/java/**".into()];
+        cfg_ex.only = vec!["MissingClass".into()];
+        let r_ex = Engine::new(cfg_ex).run();
+        assert_eq!(r_ex.findings.len(), 1);
+
+        let _ = std::fs::remove_dir_all(&root);
     }
 }
 

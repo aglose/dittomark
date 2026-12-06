@@ -139,6 +139,7 @@ pub struct Shared {
     /// command-line layout no folder is.)
     gradle: bool,
     api: OnceLock<Option<ApiDb>>,
+    private_api: OnceLock<Option<Arc<cp::PrivateApiDb>>>,
     /// Per project file, as the world numbers them.
     sources: OnceLock<Vec<OnceLock<Arc<FileAnns>>>>,
     /// The project's `package-info.java` files, relative to the root, when the run listed its
@@ -216,6 +217,7 @@ impl Shared {
         Shared {
             gradle,
             api: OnceLock::new(),
+            private_api: OnceLock::new(),
             sources: OnceLock::new(),
             java_infos: OnceLock::new(),
             java_packages: OnceLock::new(),
@@ -539,6 +541,12 @@ impl<'s, 'a> Typed<'s, 'a> {
     pub fn api(&self) -> Option<&'a ApiDb> {
         let (shared, cfg) = (self.shared, self.cfg);
         shared.api.get_or_init(|| ApiDb::for_classpath(&cfg.classpath, cfg.lib_cache.as_deref())).as_ref().filter(|db| db.available())
+    }
+
+    /// lint's restricted reflection API database (`private-apis.txt` from `tools.lint-checks.jar`).
+    pub fn private_api(&self) -> Option<&'a cp::PrivateApiDb> {
+        let (shared, cfg) = (self.shared, self.cfg);
+        shared.private_api.get_or_init(|| cp::PrivateApiDb::for_classpath(&cfg.classpath)).as_deref()
     }
 
     /// Whether a declaration called `name` may be within reach of one of the annotations

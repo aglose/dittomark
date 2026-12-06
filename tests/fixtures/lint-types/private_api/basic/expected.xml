@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="BlockedPrivateApi"
+        severity="Fatal"
+        message="Reflective access to applyInsets is forbidden when targeting API 35 and above"
+        category="Correctness"
+        priority="6"
+        summary="Using Blocked Private API"
+        explanation="Usage of restricted non-SDK interface is forbidden for this targetSDK. Accessing non-SDK methods or fields through reflection has a high likelihood to break your app between versions, and is being restricted to facilitate future app compatibility."
+        url="https://developer.android.com/preview/restrictions-non-sdk-interfaces"
+        urls="https://developer.android.com/preview/restrictions-non-sdk-interfaces"
+        errorLine1="        View::class.java.getDeclaredMethod(&quot;applyInsets&quot;, Rect::class.java)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/PrivateApiTest.kt"
+            line="16"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="BlockedPrivateApi"
+        severity="Fatal"
+        message="Reflective access to CONTENT_CAPTURE_LOG_TAG is forbidden when targeting API 35 and above"
+        category="Correctness"
+        priority="6"
+        summary="Using Blocked Private API"
+        explanation="Usage of restricted non-SDK interface is forbidden for this targetSDK. Accessing non-SDK methods or fields through reflection has a high likelihood to break your app between versions, and is being restricted to facilitate future app compatibility."
+        url="https://developer.android.com/preview/restrictions-non-sdk-interfaces"
+        urls="https://developer.android.com/preview/restrictions-non-sdk-interfaces"
+        errorLine1="        View::class.java.getDeclaredField(&quot;CONTENT_CAPTURE_LOG_TAG&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/PrivateApiTest.kt"
+            line="55"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="DiscouragedPrivateApi"
+        severity="Warning"
+        message="Reflective access to clearAccessibilityFocus, which is not part of the public SDK and therefore likely to change in future Android releases"
+        category="Correctness"
+        priority="6"
+        summary="Using Discouraged Private API"
+        explanation="Usage of restricted non-SDK interface may throw an exception at runtime. Accessing non-SDK methods or fields through reflection has a high likelihood to break your app between versions, and is being restricted to facilitate future app compatibility."
+        url="https://developer.android.com/preview/restrictions-non-sdk-interfaces"
+        urls="https://developer.android.com/preview/restrictions-non-sdk-interfaces"
+        errorLine1="        View::class.java.getDeclaredMethod(&quot;clearAccessibilityFocus&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/PrivateApiTest.kt"
+            line="37"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="DiscouragedPrivateApi"
+        severity="Warning"
+        message="Reflective access to internalSetPadding, which is not part of the public SDK and therefore likely to change in future Android releases"
+        category="Correctness"
+        priority="6"
+        summary="Using Discouraged Private API"
+        explanation="Usage of restricted non-SDK interface may throw an exception at runtime. Accessing non-SDK methods or fields through reflection has a high likelihood to break your app between versions, and is being restricted to facilitate future app compatibility."
+        url="https://developer.android.com/preview/restrictions-non-sdk-interfaces"
+        urls="https://developer.android.com/preview/restrictions-non-sdk-interfaces"
+        errorLine1="            View::class.java.getDeclaredMethod("
+        errorLine2="            ^">
+        <location
+            file="src/test/pkg/PrivateApiTest.kt"
+            line="42"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="DiscouragedPrivateApi"
+        severity="Warning"
+        message="Reflective access to currentActivityThread, which is not part of the public SDK and therefore likely to change in future Android releases"
+        category="Correctness"
+        priority="6"
+        summary="Using Discouraged Private API"
+        explanation="Usage of restricted non-SDK interface may throw an exception at runtime. Accessing non-SDK methods or fields through reflection has a high likelihood to break your app between versions, and is being restricted to facilitate future app compatibility."
+        url="https://developer.android.com/preview/restrictions-non-sdk-interfaces"
+        urls="https://developer.android.com/preview/restrictions-non-sdk-interfaces"
+        errorLine1="        Class.forName(&quot;android.app.ActivityThread&quot;).getDeclaredMethod(&quot;currentActivityThread&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/PrivateApiTest.kt"
+            line="51"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="PrivateApi"
+        severity="Warning"
+        message="Accessing internal APIs via reflection is not supported and may not work on all devices or in the future"
+        category="Correctness"
+        priority="6"
+        summary="Using Private APIs"
+        explanation="Using reflection to access hidden/private Android APIs is not safe; it will often not work on devices from other vendors, and it may suddenly stop working (if the API is removed) or crash spectacularly (if the API behavior changes, since there are no guarantees for compatibility)."
+        url="https://developer.android.com/preview/restrictions-non-sdk-interfaces"
+        urls="https://developer.android.com/preview/restrictions-non-sdk-interfaces"
+        errorLine1="        Class.forName(&quot;com.android.internal.R&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/PrivateApiTest.kt"
+            line="9"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="PrivateApi"
+        severity="Warning"
+        message="Accessing internal APIs via reflection is not supported and may not work on all devices or in the future"
+        category="Correctness"
+        priority="6"
+        summary="Using Private APIs"
+        explanation="Using reflection to access hidden/private Android APIs is not safe; it will often not work on devices from other vendors, and it may suddenly stop working (if the API is removed) or crash spectacularly (if the API behavior changes, since there are no guarantees for compatibility)."
+        url="https://developer.android.com/preview/restrictions-non-sdk-interfaces"
+        urls="https://developer.android.com/preview/restrictions-non-sdk-interfaces"
+        errorLine1="        Class.forName(&quot;android.app.ActivityThread&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/PrivateApiTest.kt"
+            line="10"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="PrivateApi"
+        severity="Warning"
+        message="Accessing internal APIs via reflection is not supported and may not work on all devices or in the future"
+        category="Correctness"
+        priority="6"
+        summary="Using Private APIs"
+        explanation="Using reflection to access hidden/private Android APIs is not safe; it will often not work on devices from other vendors, and it may suddenly stop working (if the API is removed) or crash spectacularly (if the API behavior changes, since there are no guarantees for compatibility)."
+        url="https://developer.android.com/preview/restrictions-non-sdk-interfaces"
+        urls="https://developer.android.com/preview/restrictions-non-sdk-interfaces"
+        errorLine1="        cl.loadClass(&quot;android.app.ActivityThread&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/PrivateApiTest.kt"
+            line="12"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="PrivateApi"
+        severity="Warning"
+        message="Accessing internal APIs via reflection is not supported and may not work on all devices or in the future"
+        category="Correctness"
+        priority="6"
+        summary="Using Private APIs"
+        explanation="Using reflection to access hidden/private Android APIs is not safe; it will often not work on devices from other vendors, and it may suddenly stop working (if the API is removed) or crash spectacularly (if the API behavior changes, since there are no guarantees for compatibility)."
+        url="https://developer.android.com/preview/restrictions-non-sdk-interfaces"
+        urls="https://developer.android.com/preview/restrictions-non-sdk-interfaces"
+        errorLine1="        Class.forName(&quot;android.app.ActivityThread&quot;).getDeclaredMethod(&quot;currentActivityThread&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/PrivateApiTest.kt"
+            line="51"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SoonBlockedPrivateApi"
+        severity="Error"
+        message="Reflective access to buildDrawingCacheImpl will throw an exception when targeting API 35 and above"
+        category="Correctness"
+        priority="6"
+        summary="Using Soon-to-Be Blocked Private API"
+        explanation="Usage of restricted non-SDK interface will throw an exception at runtime. Accessing non-SDK methods or fields through reflection has a high likelihood to break your app between versions, and is being restricted to facilitate future app compatibility."
+        url="https://developer.android.com/preview/restrictions-non-sdk-interfaces"
+        urls="https://developer.android.com/preview/restrictions-non-sdk-interfaces"
+        errorLine1="        View::class.java.getDeclaredMethod(&quot;buildDrawingCacheImpl&quot;, Boolean::class.javaPrimitiveType)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/PrivateApiTest.kt"
+            line="27"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SoonBlockedPrivateApi"
+        severity="Error"
+        message="Reflective access to buildDrawingCacheImpl will throw an exception when targeting API 35 and above"
+        category="Correctness"
+        priority="6"
+        summary="Using Soon-to-Be Blocked Private API"
+        explanation="Usage of restricted non-SDK interface will throw an exception at runtime. Accessing non-SDK methods or fields through reflection has a high likelihood to break your app between versions, and is being restricted to facilitate future app compatibility."
+        url="https://developer.android.com/preview/restrictions-non-sdk-interfaces"
+        urls="https://developer.android.com/preview/restrictions-non-sdk-interfaces"
+        errorLine1="        View::class.java.getDeclaredMethod(&quot;buildDrawingCacheImpl&quot;, java.lang.Boolean.TYPE)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/PrivateApiTest.kt"
+            line="28"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SoonBlockedPrivateApi"
+        severity="Error"
+        message="Reflective access to internalSetPadding will throw an exception when targeting API 35 and above"
+        category="Correctness"
+        priority="6"
+        summary="Using Soon-to-Be Blocked Private API"
+        explanation="Usage of restricted non-SDK interface will throw an exception at runtime. Accessing non-SDK methods or fields through reflection has a high likelihood to break your app between versions, and is being restricted to facilitate future app compatibility."
+        url="https://developer.android.com/preview/restrictions-non-sdk-interfaces"
+        urls="https://developer.android.com/preview/restrictions-non-sdk-interfaces"
+        errorLine1="        View::class.java.getDeclaredMethod("
+        errorLine2="        ^">
+        <location
+            file="src/test/pkg/PrivateApiTest.kt"
+            line="29"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SoonBlockedPrivateApi"
+        severity="Error"
+        message="Reflective access to destroyHardwareResources will throw an exception when targeting API 35 and above"
+        category="Correctness"
+        priority="6"
+        summary="Using Soon-to-Be Blocked Private API"
+        explanation="Usage of restricted non-SDK interface will throw an exception at runtime. Accessing non-SDK methods or fields through reflection has a high likelihood to break your app between versions, and is being restricted to facilitate future app compatibility."
+        url="https://developer.android.com/preview/restrictions-non-sdk-interfaces"
+        urls="https://developer.android.com/preview/restrictions-non-sdk-interfaces"
+        errorLine1="        View::class.java.getDeclaredMethod(&quot;destroyHardwareResources&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/PrivateApiTest.kt"
+            line="36"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SoonBlockedPrivateApi"
+        severity="Error"
+        message="Reflective access to fitsSystemWindows will throw an exception when targeting API 35 and above"
+        category="Correctness"
+        priority="6"
+        summary="Using Soon-to-Be Blocked Private API"
+        explanation="Usage of restricted non-SDK interface will throw an exception at runtime. Accessing non-SDK methods or fields through reflection has a high likelihood to break your app between versions, and is being restricted to facilitate future app compatibility."
+        url="https://developer.android.com/preview/restrictions-non-sdk-interfaces"
+        urls="https://developer.android.com/preview/restrictions-non-sdk-interfaces"
+        errorLine1="        View::class.java.getDeclaredMethod(&quot;fitsSystemWindows&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/PrivateApiTest.kt"
+            line="38"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SoonBlockedPrivateApi"
+        severity="Error"
+        message="Reflective access to DEBUG_DRAW will throw an exception when targeting API 35 and above"
+        category="Correctness"
+        priority="6"
+        summary="Using Soon-to-Be Blocked Private API"
+        explanation="Usage of restricted non-SDK interface will throw an exception at runtime. Accessing non-SDK methods or fields through reflection has a high likelihood to break your app between versions, and is being restricted to facilitate future app compatibility."
+        url="https://developer.android.com/preview/restrictions-non-sdk-interfaces"
+        urls="https://developer.android.com/preview/restrictions-non-sdk-interfaces"
+        errorLine1="        View::class.java.getDeclaredField(&quot;DEBUG_DRAW&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/PrivateApiTest.kt"
+            line="56"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SoonBlockedPrivateApi"
+        severity="Error"
+        message="Reflective access to DBG will throw an exception when targeting API 35 and above"
+        category="Correctness"
+        priority="6"
+        summary="Using Soon-to-Be Blocked Private API"
+        explanation="Usage of restricted non-SDK interface will throw an exception at runtime. Accessing non-SDK methods or fields through reflection has a high likelihood to break your app between versions, and is being restricted to facilitate future app compatibility."
+        url="https://developer.android.com/preview/restrictions-non-sdk-interfaces"
+        urls="https://developer.android.com/preview/restrictions-non-sdk-interfaces"
+        errorLine1="        View::class.java.getDeclaredField(&quot;DBG&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/PrivateApiTest.kt"
+            line="57"
+            column="9"/>
+    </issue>
+
+</issues>
