@@ -339,7 +339,24 @@ For each wave `N` (Waves 0–7):
 - Status: pending
 
 ### Wave 2 — w2-correctness-misc
-- Status: pending
+- Status: ready for `@verifier-2` review (branch `swarm/w2-correctness-misc`, worktree `wt-w2-correctness-misc`)
+- Checks ported (**5**, `#45` — registered in `src/rules/lint/mod.rs`, removed from `src/rules/inventory.rs` `NOT_PORTED`):
+  - `Registered` (`src/rules/lint/registered.rs`, `Warning`, `default_active: false`): checks concrete non-private subclasses of `Activity`, `Service`, `ContentProvider`, and `Application` (skipping `BroadcastReceiver`, libraries, abstract classes, and nested private classes) against `AndroidManifest.xml` `<application>` and its direct `<activity>`/`<service>`/`<receiver>`/`<provider>` children (`$`/`.`, relative `.Name`, bare `Name`, FQN), plus opt-in unit test `registered_is_opt_in_by_default`.
+  - `Slices` (`src/rules/lint/slices.rs`, `Warning`, `default_active: true`): covers both `SliceProvider` (`android.app.slice.SliceProvider` / `androidx.slice.SliceProvider`) manifest `<provider>`/`<intent-filter>`/`android.app.slice.category.SLICE`/`onMapIntentToUri` checks and `androidx.slice.builders.*` (`ListBuilder`, `RowBuilder`, `HeaderBuilder`, `CellBuilder`) data-flow checks via `dataflow.rs`.
+  - `ViewBindingType` (`src/rules/lint/view_binding_type.rs`, `Error`, `default_active: true`): checks `tools:viewBindingType` in `res/layout*/*.xml` (data-binding `<layout>`, `<include>`, `android.view.View` inheritance via `android.widget.`/`android.view.`/`android.webkit.` or FQN across project + classpath, required `android:id`, tag compatibility including `<view class="...">`, and cross-layout consistency).
+  - `WebViewApiAvailability` (`src/rules/lint/webview_api_availability.rs`, `Warning`, `default_active: true`): verified via `javap -p -c` that lint 8.9.0's `WebViewApiAvailabilityDetector` uses `ApiLookup` (`cx.api()`) + 14 hardcoded `BLOCKED_METHODS` (no separate `webview-api-versions.xml`), flagging `android.webkit.WebView` methods (and Kotlin synthetic Java getters like `webView.webViewClient`) with API level in `22..=28` when guarded by an enclosing `SDK_INT` conditional (`if`/`when`/`&&`/`||`, excluding `@RequiresApi`/`@TargetApi`/early-return/`minSdk`).
+  - `WrongThreadInterprocedural` (`src/rules/lint/wrong_thread_interprocedural.rs`, `Error`, `default_active: false`): bounded contextual intra-project call graph (`GRAPH_EXPANSION_LIMIT = 5000`, `ContextualEdge`-keyed multi-source BFS, instantiated receiver tracking, functional/lambda parameters, overrides, `@UiThread`/`@WorkerThread` on methods/classes/parameters/lambdas) + opt-in unit test `wrong_thread_interprocedural_is_opt_in_by_default`.
+- Real `lint 8.9.0` oracle fixtures (**11** fixtures, **64** oracle findings, **64/64** decided, **0** missed, **0** extra):
+  - `registered/`: `basic` (9), `library` (0), `lint_xml` (1)
+  - `slices/`: `manifest` (5), `builders` (12)
+  - `view_binding_type/`: `basic` (10), `inconsistent` (5)
+  - `webview_api_availability/`: `basic` (13), `high_min_sdk` (1)
+  - `wrong_thread_interprocedural/`: `basic` (7), `cross_file` (1)
+- Verification (`CARGO_BUILD_JOBS=1`, `RUST_MIN_STACK=16777216`, `RUSTFLAGS="-D warnings"`, `DITTOMARK_REQUIRE_CLASSPATH=1`):
+  - `cargo test --lib --locked`: 206 passed, 0 failed, 1 ignored (incl. `inventory_has_no_duplicates_or_ported_rules`, `registered_is_opt_in_by_default`, `wrong_thread_interprocedural_is_opt_in_by_default`)
+  - `cargo test --test lint_types --locked`: 2 passed (`123 run, 997 findings decided, 10 left to the real tool`, 0 over-reports, cold/recording/warm cache clean)
+  - `cargo test --test fixtures --locked`: 6 passed (`ktlint`: 216/0, `detekt`: 527/0, `lint`: 1057/0, `types`: 4130 decided)
+  - `git diff --check`: clean; zero edits to forbidden files (`docs/PLAN.md`, `Cargo.toml`, `compose_runtime.rs`, `types.rs`, `src/sem/*`)
 
 ### Wave 3 — w3-androidx-fragment
 - Status: pending

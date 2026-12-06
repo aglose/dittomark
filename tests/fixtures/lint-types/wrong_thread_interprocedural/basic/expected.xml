@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;InterprocBasic#directUiToWorker -> InterprocBasic#workerLeaf"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="        workerLeaf()"
+        errorLine2="        ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/InterprocBasic.kt"
+            line="13"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;InterprocBasic#twoHopUiToWorker -> InterprocBasic#midToWorker -> InterprocBasic#workerLeaf"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="        midToWorker()"
+        errorLine2="        ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/InterprocBasic.kt"
+            line="19"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (WorkerThread to UiThread):&#xA;InterprocBasic#twoHopWorkerToUi -> InterprocBasic#midToUi -> InterprocBasic#uiLeaf"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="        midToUi()"
+        errorLine2="        ~~~~~~~~~">
+        <location
+            file="src/test/pkg/InterprocBasic.kt"
+            line="32"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;InterprocBasic#lambdaViolation -> InterprocBasic#runBlock -> InterprocBasic#lambdaViolation#lambda -> InterprocBasic#workerLeaf"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="        runBlock { workerLeaf() }"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/InterprocBasic.kt"
+            line="68"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;InterprocBasic#passWorkerLambda#lambda -> InterprocBasic#workerLeaf"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="        callParamOnUi { workerLeaf() }"
+        errorLine2="                        ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/InterprocBasic.kt"
+            line="81"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;InterprocBasic#companionEntry -> InterprocBasic#midToWorker -> InterprocBasic#workerLeaf"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="            InterprocBasic().midToWorker()"
+        errorLine2="                             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/InterprocBasic.kt"
+            line="94"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;InterprocBasicKt#topLevelUi -> InterprocBasicKt#topLevelMid -> InterprocBasic#workerLeaf"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    topLevelMid()"
+        errorLine2="    ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/InterprocBasic.kt"
+            line="112"
+            column="5"/>
+    </issue>
+
+</issues>

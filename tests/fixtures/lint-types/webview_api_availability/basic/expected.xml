@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="WebViewApiAvailability"
+        severity="Warning"
+        message="Consider using `WebViewCompat.postVisualStateCallback` instead which will support more devices."
+        category="Correctness"
+        priority="7"
+        summary="WebView API Availability"
+        explanation="The `androidx.webkit` library is a static library you can add to your Android application allowing you to use new APIs on older platform versions, targeting more devices."
+        url="https://developer.android.com/reference/androidx/webkit/package-summary"
+        urls="https://developer.android.com/reference/androidx/webkit/package-summary"
+        errorLine1="            webView.postVisualStateCallback(0L, null)"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/WebViewTest.kt"
+            line="19"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="WebViewApiAvailability"
+        severity="Warning"
+        message="Consider using `WebViewCompat.createWebMessageChannel` instead which will support more devices."
+        category="Correctness"
+        priority="7"
+        summary="WebView API Availability"
+        explanation="The `androidx.webkit` library is a static library you can add to your Android application allowing you to use new APIs on older platform versions, targeting more devices."
+        url="https://developer.android.com/reference/androidx/webkit/package-summary"
+        urls="https://developer.android.com/reference/androidx/webkit/package-summary"
+        errorLine1="            webView.createWebMessageChannel()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/WebViewTest.kt"
+            line="20"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="WebViewApiAvailability"
+        severity="Warning"
+        message="Consider using `WebViewCompat.postWebMessage` instead which will support more devices."
+        category="Correctness"
+        priority="7"
+        summary="WebView API Availability"
+        explanation="The `androidx.webkit` library is a static library you can add to your Android application allowing you to use new APIs on older platform versions, targeting more devices."
+        url="https://developer.android.com/reference/androidx/webkit/package-summary"
+        urls="https://developer.android.com/reference/androidx/webkit/package-summary"
+        errorLine1="            webView.postWebMessage(msg, uri)"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/WebViewTest.kt"
+            line="21"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="WebViewApiAvailability"
+        severity="Warning"
+        message="Consider using `WebViewCompat.getWebViewClient` instead which will support more devices."
+        category="Correctness"
+        priority="7"
+        summary="WebView API Availability"
+        explanation="The `androidx.webkit` library is a static library you can add to your Android application allowing you to use new APIs on older platform versions, targeting more devices."
+        url="https://developer.android.com/reference/androidx/webkit/package-summary"
+        urls="https://developer.android.com/reference/androidx/webkit/package-summary"
+        errorLine1="            webView.getWebViewClient()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/WebViewTest.kt"
+            line="24"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="WebViewApiAvailability"
+        severity="Warning"
+        message="Consider using `WebViewCompat.getWebChromeClient` instead which will support more devices."
+        category="Correctness"
+        priority="7"
+        summary="WebView API Availability"
+        explanation="The `androidx.webkit` library is a static library you can add to your Android application allowing you to use new APIs on older platform versions, targeting more devices."
+        url="https://developer.android.com/reference/androidx/webkit/package-summary"
+        urls="https://developer.android.com/reference/androidx/webkit/package-summary"
+        errorLine1="            webView.getWebChromeClient()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/WebViewTest.kt"
+            line="25"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="WebViewApiAvailability"
+        severity="Warning"
+        message="Consider using `WebViewCompat.getCurrentWebViewPackage` instead which will support more devices."
+        category="Correctness"
+        priority="7"
+        summary="WebView API Availability"
+        explanation="The `androidx.webkit` library is a static library you can add to your Android application allowing you to use new APIs on older platform versions, targeting more devices."
+        url="https://developer.android.com/reference/androidx/webkit/package-summary"
+        urls="https://developer.android.com/reference/androidx/webkit/package-summary"
+        errorLine1="            WebView.getCurrentWebViewPackage()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/WebViewTest.kt"
+            line="26"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="WebViewApiAvailability"
+        severity="Warning"
+        message="Consider using `WebViewCompat.startSafeBrowsing` instead which will support more devices."
+        category="Correctness"
+        priority="7"
+        summary="WebView API Availability"
+        explanation="The `androidx.webkit` library is a static library you can add to your Android application allowing you to use new APIs on older platform versions, targeting more devices."
+        url="https://developer.android.com/reference/androidx/webkit/package-summary"
+        urls="https://developer.android.com/reference/androidx/webkit/package-summary"
+        errorLine1="            WebView.startSafeBrowsing(ctx, null)"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/WebViewTest.kt"
+            line="29"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="WebViewApiAvailability"
+        severity="Warning"
+        message="Consider using `WebViewCompat.setSafeBrowsingWhitelist` instead which will support more devices."
+        category="Correctness"
+        priority="7"
+        summary="WebView API Availability"
+        explanation="The `androidx.webkit` library is a static library you can add to your Android application allowing you to use new APIs on older platform versions, targeting more devices."
+        url="https://developer.android.com/reference/androidx/webkit/package-summary"
+        urls="https://developer.android.com/reference/androidx/webkit/package-summary"
+        errorLine1="            WebView.setSafeBrowsingWhitelist(emptyList(), null)"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/WebViewTest.kt"
+            line="30"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="WebViewApiAvailability"
+        severity="Warning"
+        message="Consider using `WebViewCompat.getSafeBrowsingPrivacyPolicyUrl` instead which will support more devices."
+        category="Correctness"
+        priority="7"
+        summary="WebView API Availability"
+        explanation="The `androidx.webkit` library is a static library you can add to your Android application allowing you to use new APIs on older platform versions, targeting more devices."
+        url="https://developer.android.com/reference/androidx/webkit/package-summary"
+        urls="https://developer.android.com/reference/androidx/webkit/package-summary"
+        errorLine1="            WebView.getSafeBrowsingPrivacyPolicyUrl()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/WebViewTest.kt"
+            line="31"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="WebViewApiAvailability"
+        severity="Warning"
+        message="Consider using `WebViewCompat.getWebViewClient` instead which will support more devices."
+        category="Correctness"
+        priority="7"
+        summary="WebView API Availability"
+        explanation="The `androidx.webkit` library is a static library you can add to your Android application allowing you to use new APIs on older platform versions, targeting more devices."
+        url="https://developer.android.com/reference/androidx/webkit/package-summary"
+        urls="https://developer.android.com/reference/androidx/webkit/package-summary"
+        errorLine1="            val c = webView.webViewClient"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/WebViewTest.kt"
+            line="38"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="WebViewApiAvailability"
+        severity="Warning"
+        message="Consider using `WebViewCompat.getWebChromeClient` instead which will support more devices."
+        category="Correctness"
+        priority="7"
+        summary="WebView API Availability"
+        explanation="The `androidx.webkit` library is a static library you can add to your Android application allowing you to use new APIs on older platform versions, targeting more devices."
+        url="https://developer.android.com/reference/androidx/webkit/package-summary"
+        urls="https://developer.android.com/reference/androidx/webkit/package-summary"
+        errorLine1="            val ch = webView.webChromeClient"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/WebViewTest.kt"
+            line="39"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="WebViewApiAvailability"
+        severity="Warning"
+        message="Consider using `WebViewCompat.getWebViewClient` instead which will support more devices."
+        category="Correctness"
+        priority="7"
+        summary="WebView API Availability"
+        explanation="The `androidx.webkit` library is a static library you can add to your Android application allowing you to use new APIs on older platform versions, targeting more devices."
+        url="https://developer.android.com/reference/androidx/webkit/package-summary"
+        urls="https://developer.android.com/reference/androidx/webkit/package-summary"
+        errorLine1="            Build.VERSION.SDK_INT >= 26 -> webView.getWebViewClient()"
+        errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/WebViewTest.kt"
+            line="50"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="WebViewApiAvailability"
+        severity="Warning"
+        message="Consider using `WebViewCompat.createWebMessageChannel` instead which will support more devices."
+        category="Correctness"
+        priority="7"
+        summary="WebView API Availability"
+        explanation="The `androidx.webkit` library is a static library you can add to your Android application allowing you to use new APIs on older platform versions, targeting more devices."
+        url="https://developer.android.com/reference/androidx/webkit/package-summary"
+        urls="https://developer.android.com/reference/androidx/webkit/package-summary"
+        errorLine1="            myWebView.createWebMessageChannel()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/WebViewTest.kt"
+            line="66"
+            column="13"/>
+    </issue>
+
+</issues>

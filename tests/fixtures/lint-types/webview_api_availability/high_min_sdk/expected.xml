@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;high_min_sdk&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="high_min_sdk"/>
+    </issue>
+
+    <issue
+        id="WebViewApiAvailability"
+        severity="Warning"
+        message="Consider using `WebViewCompat.getWebViewClient` instead which will support more devices."
+        category="Correctness"
+        priority="7"
+        summary="WebView API Availability"
+        explanation="The `androidx.webkit` library is a static library you can add to your Android application allowing you to use new APIs on older platform versions, targeting more devices."
+        url="https://developer.android.com/reference/androidx/webkit/package-summary"
+        urls="https://developer.android.com/reference/androidx/webkit/package-summary"
+        errorLine1="            webView.getWebViewClient()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/HighMinSdk.kt"
+            line="10"
+            column="13"/>
+    </issue>
+
+</issues>
