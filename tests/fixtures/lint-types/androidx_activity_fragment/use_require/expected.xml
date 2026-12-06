@@ -1,0 +1,688 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;use_require&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="use_require"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use requireArguments() instead of getArguments()!!"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val a1 = getArguments()!!"
+        errorLine2="                 ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="14"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use requireContext() instead of getContext()!!"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val a2 = getContext()!!"
+        errorLine2="                 ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="15"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use requireActivity() instead of getActivity()!!"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val a3 = getActivity()!!"
+        errorLine2="                 ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="16"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use requireFragmentManager() instead of getFragmentManager()!!"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val a4 = getFragmentManager()!!"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="18"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use requireHost() instead of getHost()!!"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val a5 = getHost()!!"
+        errorLine2="                 ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="19"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use requireParentFragment() instead of getParentFragment()!!"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val a6 = getParentFragment()!!"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="20"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use requireView() instead of getView()!!"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val a7 = getView()!!"
+        errorLine2="                 ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="21"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use requireArguments() instead of arguments!!"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val p1 = arguments!!"
+        errorLine2="                 ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="24"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use requireContext() instead of context!!"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val p2 = context!!"
+        errorLine2="                 ~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="25"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use requireActivity() instead of activity!!"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val p3 = activity!!"
+        errorLine2="                 ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="26"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use requireFragmentManager() instead of fragmentManager!!"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val p4 = fragmentManager!!"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="28"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use requireHost() instead of host!!"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val p5 = host!!"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="29"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use requireParentFragment() instead of parentFragment!!"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val p6 = parentFragment!!"
+        errorLine2="                 ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="30"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use requireView() instead of view!!"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val p7 = view!!"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="31"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use this.requireContext() instead of this.context!!"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val t1 = this.context!!"
+        errorLine2="                 ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="34"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use this.requireContext() instead of this.getContext()!!"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val t2 = this.getContext()!!"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="35"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use requireContext() instead of (context)!!"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val par1 = (context)!!"
+        errorLine2="                   ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="38"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use requireContext() instead of (getContext())!!"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val par2 = (getContext())!!"
+        errorLine2="                   ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="39"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use requireContext() instead of context!!"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val res = context!!.resources"
+        errorLine2="                  ~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="42"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use requireContext() instead of getContext()!!"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val res2 = getContext()!!.resources"
+        errorLine2="                   ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="43"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use getContext()!!.resources instead of getContext()?.resources!!"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val safe2 = getContext()?.resources!!"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="47"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use parentFragment!!.view instead of parentFragment?.view!!"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val safe3 = parentFragment?.view!!"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="48"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use parentFragment?.requireView() instead of parentFragment?.view!!"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val safe3 = parentFragment?.view!!"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="48"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use requireContext() instead of checkNotNull(context)"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val c1 = checkNotNull(context)"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="51"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use requireContext() instead of checkNotNull(getContext())"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val c2 = checkNotNull(getContext())"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="52"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use requireArguments() instead of checkNotNull(arguments)"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val c3 = checkNotNull(arguments)"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="53"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use requireActivity() instead of checkNotNull((activity))"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val c4 = checkNotNull((activity))"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="54"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use requireContext() instead of requireNonNull(context)"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val r1 = Objects.requireNonNull(context)"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="56"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use requireView() instead of requireNonNull(getView())"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val r2 = Objects.requireNonNull(getView())"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="57"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use requireContext() instead of context!!"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val p = context!!"
+        errorLine2="                ~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="72"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use requireContext() instead of checkNotNull(context)"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val pc = checkNotNull(context)"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="73"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use requireContext() instead of context!!"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val c = context!!"
+        errorLine2="                ~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="100"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use requireActivity() instead of getActivity()!!"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val g = getActivity()!!"
+        errorLine2="                ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="101"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use frag.requireContext() instead of frag.context!!"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val a = frag.context!!"
+        errorLine2="                ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="107"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use frag.requireContext() instead of frag.getContext()!!"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val b = frag.getContext()!!"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="108"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use sub.requireActivity() instead of sub.activity!!"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val c = sub.activity!!"
+        errorLine2="                ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="109"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use sub.requireView() instead of sub.getView()!!"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val d = sub.getView()!!"
+        errorLine2="                ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="110"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use frag.requireContext() instead of (frag.context)!!"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val e = (frag.context)!!"
+        errorLine2="                ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="111"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use frag.requireContext() instead of checkNotNull(frag.context)"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val f = checkNotNull(frag.context)"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="112"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use frag.requireArguments() instead of checkNotNull(frag.getArguments())"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val g = checkNotNull(frag.getArguments())"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="113"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use sub.requireHost() instead of requireNonNull(sub.host)"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val h = Objects.requireNonNull(sub.host)"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="114"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="UseRequireInsteadOfGet"
+        severity="Error"
+        message="Use context!!.resources instead of frag.context?.resources!!"
+        category="Correctness"
+        priority="6"
+        summary="Use the &apos;require_____()&apos; API rather than &apos;get____()&apos; API for more descriptive error messages when it&apos;s null."
+        explanation="AndroidX added new &quot;require____()&quot; versions of common &quot;get___()&quot; APIs, such as getContext/getActivity/getArguments/etc. Rather than wrap these in something like requireNotNull(), using these APIs will allow the underlying component to try to tell you _why_ it was null, and thus yield a better error message."
+        errorLine1="        val i = frag.context?.resources!!"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="115"
+            column="17"/>
+    </issue>
+
+</issues>

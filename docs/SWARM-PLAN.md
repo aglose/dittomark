@@ -377,7 +377,24 @@ For each wave `N` (Waves 0–7):
   - `git diff --check`: clean; zero edits to forbidden files (`docs/PLAN.md`, `Cargo.toml`, `compose_runtime.rs`, `types.rs`, `src/sem/*`)
 
 ### Wave 3 — w3-androidx-fragment
-- Status: pending
+- Status: ready for `@verifier-2` review (branch `swarm/w3-androidx-fragment`, worktree `wt-w3-androidx-fragment`)
+- Checks ported (**6**, `#48` — moved from `UNPORTED` to `ISSUES` in `src/rules/lint/androidx_activity_fragment.rs`; `LaunchDuringComposition`, `ContextCastToActivity`, and `FragmentGradleConfiguration` left untouched in `UNPORTED`):
+  - `FragmentLiveDataObserve`, `FragmentBackPressedCallback`, `FragmentAddMenuProvider` (`UnsafeFragmentLifecycleObserverDetector`, `Error`, `default_active: true`): `LiveData.observe`, `LiveDataKt.observe` (incl. Kotlin named args), `OnBackPressedDispatcher.addCallback`, `MenuHost.addMenuProvider`, and `MenuHostHelper.addMenuProvider` reached via `onCreateView`/`onViewCreated`/`onActivityCreated`/`onViewStateRestored` of named `Fragment` subclasses (bounded depth-20 intra/cross-file recursion, cycle breaking, per-origin-file deduplication, skipping `setContent` & `@Composable` callees, excluding `DialogFragment` arguments, exact same-class vs cross-class location & message parity).
+  - `UseRequireInsteadOfGet` (`Error`, `default_active: true`): `!!`, single-arg `checkNotNull`, and single-arg `requireNonNull` wrapping `Fragment`'s 7 `get*()` methods or 7 synthetic properties (incl. unqualified synthetic Java getter fallback for `parentFragment?.view!!`, local `val`/`var` shadowing vs parameter non-shadowing, and exact `removeSingleParentheses` + `replaceFirstOccurrenceAfter` UAST rendering).
+  - `DetachAndAttachSameFragment` (`AttachAndDetachInSameTransactionDetector`, `Warning`, `default_active: true`): tracks `androidx.fragment.app.FragmentManager.beginTransaction()` via `dataflow.rs` (chains, local vars, reassignments, `apply`/`also`/`with`/`let`/`run`, `parentFragmentManager`/`childFragmentManager`, `this`, fields, method/ctor calls, last-write-wins overwrite semantics, and platform `FragmentManager` exclusion).
+  - `InvalidFragmentVersionForActivityResult` (`ActivityResultFragmentVersionDetector`, `Error`, `default_active: true`): checks `registerForActivityResult` calls per module against `.dittomark/model` (`Model::depends_on` + `Artifact.coordinates` `androidx.fragment:fragment:<ver>` `< 1.3.0`, stripping `-suffix` pre-release tag as lint's `substringBeforeLast("-")`) and Gradle `api("androidx.fragment:fragment:...")` DSL calls, skipping test sources and function-variable invokes.
+- Real `lint 8.9.0` + `fragment-lint.jar`/`activity-lint.jar` oracle fixtures (**3** fixtures, **81** oracle findings, **81/81** decided, **0** missed, **0** extra) + `tests/model_lint.rs`:
+  - `tests/fixtures/lint-types/androidx_activity_fragment/unsafe_observer` (23 findings: 13 `FragmentLiveDataObserve` incl. cross-file `Helper.kt`, 4 `FragmentBackPressedCallback`, 6 `FragmentAddMenuProvider`)
+  - `tests/fixtures/lint-types/androidx_activity_fragment/use_require` (42 findings: `UseRequireInsteadOfGet`)
+  - `tests/fixtures/lint-types/androidx_activity_fragment/detach_attach` (16 findings: `DetachAndAttachSameFragment`)
+  - `tests/model_lint.rs`: `invalid_fragment_version_for_activity_result_model_and_gradle` (10-module Gradle matrix covering `< 1.3.0`, `-rc01`, `1.3.0-alpha01`, `1.3.0`, `1.9.1`, `1.10.0`, `fragment-ktx`-only, no-fragment, library module, `api(...)` DSL with/without model, `@Suppress`/`@SuppressLint`, test sources, and function-variable invokes)
+- Verification (`CARGO_BUILD_JOBS=1`, `RUST_MIN_STACK=16777216`, `RUSTFLAGS="-D warnings"`, `DITTOMARK_REQUIRE_CLASSPATH=1`):
+  - `cargo test --lib --locked`: 206 passed, 0 failed, 1 ignored (incl. `inventory_has_no_duplicates_or_ported_rules`)
+  - `cargo test --test lint_types --locked -- --nocapture`: 2 passed (`135 run, 1155 findings decided, 10 left to the real tool`, 0 over-reports, cold/recording/warm cache clean with `!warm.stats.lib_opened`)
+  - `cargo test --test model_lint --locked -- --nocapture`: 7 passed, 0 failed
+  - `cargo test --test fixtures --locked -- --nocapture`: 6 passed (`ktlint`: 216/0, `detekt`: 527/0, `lint`: 1057/0, `types`: 4130 decided)
+  - `cargo check --release --all-targets --locked`: clean (0 warnings)
+  - `git diff --check`: clean; zero edits outside owned files (`src/rules/lint/androidx_activity_fragment.rs`, `tests/model_lint.rs`, `tests/fixtures/lint-types/androidx_activity_fragment/*`, `docs/SWARM-PLAN.md`)
 
 ### Wave 3 — w3-androidx-lifecycle-nav
 - Status: pending

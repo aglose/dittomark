@@ -28,6 +28,22 @@
 //!   `androidx.fragment.app.Fragment` but not through `DialogFragment`, unless the call's enclosing
 //!   call has a receiver and the text of its outermost enclosing expression says
 //!   `viewLifecycleOwner` (any case).
+//! - FragmentLiveDataObserve / FragmentBackPressedCallback / FragmentAddMenuProvider
+//!   (UnsafeFragmentLifecycleObserverDetector): `LiveData.observe`, `LiveDataKt.observe`,
+//!   `OnBackPressedDispatcher.addCallback`, `MenuHost.addMenuProvider`, and
+//!   `MenuHostHelper.addMenuProvider` reached from a `Fragment` subclass's `onCreateView`,
+//!   `onViewCreated`, `onActivityCreated`, or `onViewStateRestored` (recursing up to depth 20
+//!   across project methods while skipping `setContent` and `@Composable` callees) when a
+//!   `Fragment` (not `DialogFragment`) is passed for a `LifecycleOwner` parameter.
+//! - UseRequireInsteadOfGet: `!!`, single-arg `checkNotNull`, or single-arg `requireNonNull`
+//!   wrapping `Fragment`'s `getArguments`/`getContext`/`getActivity`/`getFragmentManager`/
+//!   `getHost`/`getParentFragment`/`getView` calls or synthetic property references.
+//! - DetachAndAttachSameFragment (AttachAndDetachInSameTransactionDetector): `detach(f)` and
+//!   `attach(f)` on the same resolved `Fragment` in the same `androidx.fragment.app.FragmentManager`
+//!   `beginTransaction()` flow (via `dataflow`).
+//! - InvalidFragmentVersionForActivityResult (ActivityResultFragmentVersionDetector):
+//!   `registerForActivityResult` calls in a module whose resolved `androidx.fragment:fragment`
+//!   dependency (`.dittomark/model`) or Gradle `api("androidx.fragment:fragment:...")` is `< 1.3.0`.
 //!
 //! Kotlin only (dittomark does not parse Java). Calls are taken to resolve (the code compiles): lint
 //! drops calls it cannot resolve, and a call of a variable of function type is an `invoke`, which
@@ -46,9 +62,17 @@
 //! the AARs' classes with javap). A chain that reaches another library class is not decided and
 //! nothing is reported for it.
 
+use super::dataflow::{self, DataFlowHandler, FlowState, ResolvedRef};
+use super::types::Typed;
+use crate::kotlin::T;
 use crate::rules::lint::bidirectional_text::uast_visits;
 use crate::rules::lint::hardware_id::{call_start, names_class, receiver, resolve, selector_parent};
 use crate::rules::prelude::*;
+use crate::sem::infer::Val;
+use crate::sem::stub::{DeclId, DeclKind, NONE};
+use crate::sem::ty::{self, subst, Ty};
+use crate::sem::{Local, SigKind};
+use std::collections::{HashMap, HashSet};
 
 pub const IMPLEMENTED: bool = true;
 
@@ -112,6 +136,66 @@ pub static UNSAFE_REPEAT_ON_LIFECYCLE_DETECTOR: RuleMeta = RuleMeta {
     aliases: &[],
 };
 
+pub static FRAGMENT_LIVE_DATA_OBSERVE: RuleMeta = RuleMeta {
+    id: "FragmentLiveDataObserve",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static FRAGMENT_BACK_PRESSED_CALLBACK: RuleMeta = RuleMeta {
+    id: "FragmentBackPressedCallback",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static FRAGMENT_ADD_MENU_PROVIDER: RuleMeta = RuleMeta {
+    id: "FragmentAddMenuProvider",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static USE_REQUIRE_INSTEAD_OF_GET: RuleMeta = RuleMeta {
+    id: "UseRequireInsteadOfGet",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static DETACH_AND_ATTACH_SAME_FRAGMENT: RuleMeta = RuleMeta {
+    id: "DetachAndAttachSameFragment",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Warning,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static INVALID_FRAGMENT_VERSION_FOR_ACTIVITY_RESULT: RuleMeta = RuleMeta {
+    id: "InvalidFragmentVersionForActivityResult",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
 pub static ISSUES: &[&RuleMeta] = &[
     &FRAGMENT_TAG_USAGE,
     &DIALOG_FRAGMENT_CALLBACKS_DETECTOR,
@@ -119,18 +203,18 @@ pub static ISSUES: &[&RuleMeta] = &[
     &INVALID_USE_OF_ON_BACK_PRESSED,
     &NO_COLLECT_CALL_FOUND,
     &UNSAFE_REPEAT_ON_LIFECYCLE_DETECTOR,
+    &FRAGMENT_LIVE_DATA_OBSERVE,
+    &FRAGMENT_BACK_PRESSED_CALLBACK,
+    &FRAGMENT_ADD_MENU_PROVIDER,
+    &USE_REQUIRE_INSTEAD_OF_GET,
+    &DETACH_AND_ATTACH_SAME_FRAGMENT,
+    &INVALID_FRAGMENT_VERSION_FOR_ACTIVITY_RESULT,
 ];
 
 /// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
-    ("InvalidFragmentVersionForActivityResult", "needs the build variant's resolved dependencies (the Gradle model's fragment version)"),
     ("LaunchDuringComposition", "needs to know whether a lambda is @Composable: the parameter type of the library function it is passed to, and inline/noinline resolution"),
     ("ContextCastToActivity", "measured silent: lint 9.6 with activity-compose 1.13.0's jar reports no `LocalContext.current as Activity` (that version compares the resolved receiver's name to `LocalContext` only; androidx-main also accepts `getLocalContext`); the newer check needs the cast's target class hierarchy across libraries"),
-    ("FragmentLiveDataObserve", "needs the resolved method's class (LiveData.observe), argument and parameter types (Fragment, LifecycleOwner) and recursion into resolved methods"),
-    ("FragmentBackPressedCallback", "needs the resolved method's class (OnBackPressedDispatcher.addCallback), argument and parameter types and recursion into resolved methods"),
-    ("FragmentAddMenuProvider", "needs the resolved method's class (MenuHost.addMenuProvider), argument and parameter types and recursion into resolved methods"),
-    ("UseRequireInsteadOfGet", "needs the receiver's type (a Fragment subclass) and UAST's asSourceString rendering of the replaced expression for the message"),
-    ("DetachAndAttachSameFragment", "needs the receiver types (FragmentManager, FragmentTransaction), argument types and data flow from beginTransaction()"),
     ("FragmentGradleConfiguration", "a build-script check defined twice under this id (fragment-testing and fragment-testing-manifest): how many incidents lint makes depends on which of the two jars the dependency graph loads; Groovy scripts are not parsed"),
 ];
 
@@ -138,9 +222,35 @@ const DIALOG_FRAGMENT: &[u8] = b"DialogFragment";
 const PREDICTIVE_BACK_HANDLER: &str = "androidx.activity.compose.PredictiveBackHandler";
 const LAYOUT_INFLATER: &str = "android.view.LayoutInflater";
 
+const FRAGMENT_FQCN: &str = "androidx.fragment.app.Fragment";
+const DIALOG_FRAGMENT_FQCN: &str = "androidx.fragment.app.DialogFragment";
+const LIFECYCLE_OWNER_FQCN: &str = "androidx.lifecycle.LifecycleOwner";
+const LIVE_DATA_FQCN: &str = "androidx.lifecycle.LiveData";
+const LIVE_DATA_KT_FQCN: &str = "androidx.lifecycle.LiveDataKt";
+const ON_BACK_PRESSED_DISPATCHER_FQCN: &str = "androidx.activity.OnBackPressedDispatcher";
+const MENU_HOST_FQCN: &str = "androidx.core.view.MenuHost";
+const MENU_HOST_HELPER_FQCN: &str = "androidx.core.view.MenuHostHelper";
+const FRAGMENT_MANAGER_FQCN: &str = "androidx.fragment.app.FragmentManager";
+const FRAGMENT_TRANSACTION_FQCN: &str = "androidx.fragment.app.FragmentTransaction";
+const COMPOSABLE_ANN_FQCN: &str = "androidx.compose.runtime.Composable";
+
 /// Facts: a candidate `repeatOnLifecycle` call (`a` = the enclosing class's superclass, encoded by
 /// `supers::encode_superclass`; `n` = how many times UAST visits it, and `supers::AMBIGUOUS`).
 const UNSAFE_REPEAT: u16 = 2;
+/// `UnsafeFragmentLifecycleObserverDetector`: Fragment lifecycle entry method (`a` = method key,
+/// `b` = origin Fragment simple name, `c` = lifecycle method name).
+const OBS_ROOT: u16 = 10;
+/// `UnsafeFragmentLifecycleObserverDetector`: interesting call edge between project methods
+/// (`a` = caller key, `b` = callee key, `n` = call AST node id).
+const OBS_CALL_EDGE: u16 = 11;
+/// `UnsafeFragmentLifecycleObserverDetector`: unsafe observer registration call inside a project
+/// method (`a` = enclosing method key, `b` = called method name, `n` = `(issue_kind << 1) | same_class`).
+const OBS_UNSAFE: u16 = 12;
+/// `InvalidFragmentVersionForActivityResult`: a `registerForActivityResult(...)` call (`n` = uast_visits).
+const ACT_RESULT_CALL: u16 = 13;
+/// `InvalidFragmentVersionForActivityResult`: a Gradle `api("androidx.fragment:fragment:<ver>")`
+/// call with version < 1.3.0.
+const GRADLE_API_FRAG: u16 = 14;
 
 #[derive(Default)]
 pub struct Check;
@@ -181,6 +291,7 @@ impl LintCheck for Check {
             b"onBackPressed" => on_back_pressed(f, n, out),
             b"repeatOnLifecycle" => unsafe_repeat(f, n, out),
             b"PredictiveBackHandler" => no_collect(f, n, name, out),
+            b"registerForActivityResult" => record_register_for_activity_result(f, n, out),
             _ => {}
         }
     }
@@ -204,27 +315,91 @@ impl LintCheck for Check {
         }
     }
 
+    fn gradle_kinds(&self) -> &'static [K] {
+        &[K::Call]
+    }
+
+    fn gradle_node(&self, f: &KtFile, n: u32, out: &mut Sink) {
+        if !out.is_enabled(&INVALID_FRAGMENT_VERSION_FOR_ACTIVITY_RESULT) {
+            return;
+        }
+        if callee_name(f, n) != Some(b"api") || receiver(f, n).is_some() {
+            return;
+        }
+        let Some(arg) = value_args(f, n).next().and_then(|a| arg_expression(f, a)) else { return };
+        let Some(raw) = plain_string(f, arg) else { return };
+        if let Ok(coords) = std::str::from_utf8(raw) {
+            if is_fragment_version_below_1_3_0(coords) {
+                out.fact(GRADLE_API_FRAG, n, f.span(n).0, b"", b"", b"", 0);
+            }
+        }
+    }
+
+    fn wants_sem_file(&self) -> bool {
+        true
+    }
+
+    fn sem_file(&self, cx: &mut Typed, out: &mut Sink) {
+        collect_unsafe_fragment_observers(cx, out);
+    }
+
+    fn sem_kinds(&self) -> &'static [K] {
+        &[K::Call, K::NameRef]
+    }
+
+    fn sem_node(&self, cx: &mut Typed, n: u32, out: &mut Sink) {
+        if cx.is_test_source() {
+            return;
+        }
+        match cx.f.tree.k(n) {
+            K::Call => {
+                if out.is_enabled(&USE_REQUIRE_INSTEAD_OF_GET) {
+                    check_use_require_call(cx, n, out);
+                }
+                if out.is_enabled(&DETACH_AND_ATTACH_SAME_FRAGMENT) {
+                    check_detach_attach(cx, n, out);
+                }
+            }
+            K::NameRef => {
+                if out.is_enabled(&USE_REQUIRE_INSTEAD_OF_GET) {
+                    check_use_require_ref(cx, n, out);
+                }
+            }
+            _ => {}
+        }
+    }
+
     fn wants_project(&self) -> bool {
         true
     }
 
+    fn wants_model(&self) -> bool {
+        true
+    }
+
     fn finish(&self, p: &Project, out: &mut ProjectSink) {
-        let calls = p.own(UNSAFE_REPEAT);
-        if calls.is_empty() {
-            return;
-        }
-        let h = supers::Hierarchy::new(p);
-        for c in calls {
-            // `hasFragmentAsSuperType`: `DialogFragment` before `Fragment`, along the superclasses.
-            let verdict = h.walk(p.s(c.a), c.n & supers::AMBIGUOUS != 0, |fq| match fq {
-                b"androidx.fragment.app.DialogFragment" => Some(false),
-                b"androidx.fragment.app.Fragment" => Some(true),
-                _ => None,
-            });
-            if verdict == Some(true) {
-                for _ in 0..(c.n >> 8) {
-                    out.report(&UNSAFE_REPEAT_ON_LIFECYCLE_DETECTOR, c, "The repeatOnLifecycle API should be used with viewLifecycleOwner");
-                }
+        finish_unsafe_repeat(p, out);
+        finish_unsafe_fragment_observers(p, out);
+        finish_invalid_fragment_version(p, out);
+    }
+}
+
+fn finish_unsafe_repeat(p: &Project, out: &mut ProjectSink) {
+    let calls = p.own(UNSAFE_REPEAT);
+    if calls.is_empty() {
+        return;
+    }
+    let h = supers::Hierarchy::new(p);
+    for c in calls {
+        // `hasFragmentAsSuperType`: `DialogFragment` before `Fragment`, along the superclasses.
+        let verdict = h.walk(p.s(c.a), c.n & supers::AMBIGUOUS != 0, |fq| match fq {
+            b"androidx.fragment.app.DialogFragment" => Some(false),
+            b"androidx.fragment.app.Fragment" => Some(true),
+            _ => None,
+        });
+        if verdict == Some(true) {
+            for _ in 0..(c.n >> 8) {
+                out.report(&UNSAFE_REPEAT_ON_LIFECYCLE_DETECTOR, c, "The repeatOnLifecycle API should be used with viewLifecycleOwner");
             }
         }
     }
@@ -891,6 +1066,1026 @@ pub(super) mod supers {
                 }
             }
             Step::Unknown
+        }
+    }
+}
+
+// --- UnsafeFragmentLifecycleObserverDetector ---------------------------------------------------
+
+const OBS_LIFECYCLE_METHODS: &[&str] = &[
+    "onCreateView",
+    "onViewCreated",
+    "onActivityCreated",
+    "onViewStateRestored",
+];
+
+const OBS_MAX_RECURSION_DEPTH: usize = 20;
+
+fn obs_method_key(file: u32, decl_idx: u32) -> String {
+    format!("M:{file}:{decl_idx}")
+}
+
+fn obs_enclosing_named_class_fq<'a>(cx: &Typed<'_, 'a>, node: u32) -> Option<&'a str> {
+    let f = cx.f;
+    let mut cur = f.tree.parent_of(node);
+    while let Some(p) = cur {
+        match f.tree.k(p) {
+            K::ObjectLiteral => return None,
+            K::Class | K::ObjectDeclaration => {
+                return cx.sem.fs.decls.iter().find(|d| d.node == p).map(|d| d.fq.as_ref());
+            }
+            K::EnumEntry => return None,
+            _ => {}
+        }
+        cur = f.tree.parent_of(p);
+    }
+    None
+}
+
+fn is_composable_sig(cx: &mut Typed, sig: &crate::sem::Sig) -> bool {
+    if let Some(anns) = cx.own_method_anns(sig) {
+        return anns.iter().any(|a| a.fq.as_ref() == COMPOSABLE_ANN_FQCN);
+    }
+    if let Some(id) = sig.decl {
+        return cx.written_annotations(id).iter().any(|a| a.as_ref() == "Composable" || a.as_ref() == COMPOSABLE_ANN_FQCN);
+    }
+    false
+}
+
+fn find_unsafe_observer_issue(cx: &mut Typed, sig: &crate::sem::Sig) -> Option<u64> {
+    match sig.name.as_ref() {
+        "observe" => {
+            if sig.member && cx.is_subclass_of(&sig.owner, LIVE_DATA_FQCN) {
+                return Some(0);
+            }
+            if sig.owner.as_ref() == LIVE_DATA_KT_FQCN {
+                return Some(0);
+            }
+            if !sig.member
+                && sig.owner.as_ref() == "androidx.lifecycle"
+                && sig.recv.as_ref().and_then(ty::fq_of).is_some_and(|r| cx.is_subclass_of(r, LIVE_DATA_FQCN))
+            {
+                return Some(0);
+            }
+            None
+        }
+        "addCallback" => {
+            if sig.member && cx.is_subclass_of(&sig.owner, ON_BACK_PRESSED_DISPATCHER_FQCN) {
+                Some(1)
+            } else {
+                None
+            }
+        }
+        "addMenuProvider" => {
+            if sig.member && (cx.is_subclass_of(&sig.owner, MENU_HOST_FQCN) || cx.is_subclass_of(&sig.owner, MENU_HOST_HELPER_FQCN)) {
+                Some(2)
+            } else {
+                None
+            }
+        }
+        _ => None,
+    }
+}
+
+fn is_interesting_observer_call(cx: &mut Typed, call: u32, callee: &super::types::Callee, enclosing_fq: Option<&str>) -> bool {
+    let f = cx.f;
+    if let Some(cls_fq) = enclosing_fq {
+        let same_recv = match receiver(f, call) {
+            Some(r) => {
+                let rty = cx.sem.type_of(r);
+                ty::fq_of(&rty) == Some(cls_fq)
+            }
+            None => {
+                if callee.sig.member {
+                    cx.is_subclass_of(cls_fq, &callee.sig.owner)
+                } else if let Some(recv_ty) = callee.sig.recv.as_ref() {
+                    ty::fq_of(recv_ty).is_some_and(|rfq| cx.is_subclass_of(cls_fq, rfq))
+                } else {
+                    false
+                }
+            }
+        };
+        if same_recv {
+            return true;
+        }
+    }
+    for arg in value_args(f, call) {
+        if let Some(expr) = arg_expression(f, arg) {
+            let aty = cx.sem.type_of(expr);
+            if ty::fq_of(&aty).is_some_and(|fq| cx.is_subclass_of(fq, FRAGMENT_FQCN)) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+fn collect_unsafe_fragment_observers(cx: &mut Typed, out: &mut Sink) {
+    if cx.is_test_source() {
+        return;
+    }
+    if !(out.is_enabled(&FRAGMENT_LIVE_DATA_OBSERVE)
+        || out.is_enabled(&FRAGMENT_BACK_PRESSED_CALLBACK)
+        || out.is_enabled(&FRAGMENT_ADD_MENU_PROVIDER))
+    {
+        return;
+    }
+
+    let fs = cx.sem.fs;
+    let engine_file = fs.file;
+    let f = cx.f;
+
+    // Collect (decl_idx, node, body_node) for every function declaration in this file.
+    let mut funs: Vec<(u32, u32, u32)> = Vec::new();
+    for (idx, d) in fs.decls.iter().enumerate() {
+        if d.kind != DeclKind::Fun || d.node >= f.tree.len() {
+            continue;
+        }
+        let body = body_block(f, d.node).or_else(|| body_expression(f, d.node));
+        if let Some(b) = body {
+            funs.push((idx as u32, d.node, b));
+        }
+        // Record Fragment lifecycle roots (`applicableSuperClasses = [Fragment]`).
+        if d.parent != NONE && OBS_LIFECYCLE_METHODS.contains(&d.name.as_ref()) {
+            let owner = &fs.decls[d.parent as usize];
+            if matches!(owner.kind, DeclKind::Class | DeclKind::Object)
+                && cx.is_subclass_of(&owner.fq, FRAGMENT_FQCN)
+            {
+                let key = obs_method_key(engine_file, idx as u32);
+                out.fact(OBS_ROOT, d.node, f.span(d.node).0, key.as_bytes(), owner.name.as_bytes(), d.name.as_bytes(), 0);
+            }
+        }
+    }
+
+    for (decl_idx, _fun_node, body) in funs {
+        let caller_key = obs_method_key(engine_file, decl_idx);
+        for node in f.tree.descendants(body) {
+            if f.tree.k(node) != K::Call {
+                continue;
+            }
+            if callee_name(f, node) == Some(b"setContent") {
+                continue;
+            }
+            let Ok(callees) = cx.callees(node) else { continue };
+            if callees.is_empty() {
+                continue;
+            }
+            if callees.iter().any(|c| is_composable_sig(cx, &c.sig)) {
+                continue;
+            }
+
+            // Check if this call is one of the 5 UNSAFE_METHODS.
+            let mut unsafe_kind: Option<u64> = None;
+            let mut all_same_unsafe = true;
+            for c in &callees {
+                match find_unsafe_observer_issue(cx, &c.sig) {
+                    Some(k) => match unsafe_kind {
+                        None => unsafe_kind = Some(k),
+                        Some(prev) if prev == k => {}
+                        Some(_) => {
+                            all_same_unsafe = false;
+                            break;
+                        }
+                    },
+                    None => {
+                        all_same_unsafe = false;
+                        break;
+                    }
+                }
+            }
+
+            let enclosing_fq = obs_enclosing_named_class_fq(cx, node).map(str::to_string);
+
+            if let Some(issue_kind) = unsafe_kind.filter(|_| all_same_unsafe) {
+                // Only consider overloads whose parameters match the call's arguments (e.g. a
+                // Kotlin extension overload with named args vs a Java member overload).
+                let mut matched_arg: Option<(u32, bool)> = None;
+                let mut applicable = 0usize;
+                let mut consistent = true;
+                for c in &callees {
+                    let Some(mapped) = cx.arguments(node, c) else {
+                        continue;
+                    };
+                    applicable += 1;
+                    let mut found: Option<(u32, bool)> = None;
+                    for (arg_expr, pidx) in mapped {
+                        let Some(param) = c.sig.params.get(pidx) else { continue };
+                        let pty = subst(&param.ty, &c.env);
+                        if !ty::fq_of(&pty).is_some_and(|fq| cx.is_subclass_of(fq, LIFECYCLE_OWNER_FQCN)) {
+                            continue;
+                        }
+                        let aty = cx.sem.type_of(arg_expr);
+                        let Some(arg_fq) = ty::fq_of(&aty) else { continue };
+                        if cx.is_subclass_of(arg_fq, FRAGMENT_FQCN) && !cx.is_subclass_of(arg_fq, DIALOG_FRAGMENT_FQCN) {
+                            let same_class = enclosing_fq.as_deref() == Some(arg_fq);
+                            found = Some((arg_expr, same_class));
+                            break;
+                        }
+                    }
+                    match (matched_arg, found) {
+                        (None, Some(x)) if applicable == 1 => matched_arg = Some(x),
+                        (Some(a), Some(b)) if a == b => {}
+                        _ => {
+                            consistent = false;
+                            break;
+                        }
+                    }
+                }
+                if consistent && applicable > 0 {
+                    if let Some((arg_expr, same_class)) = matched_arg {
+                        let method_name = callees[0].sig.name.as_bytes();
+                        let (rep_node, rep_off) = if same_class {
+                            (arg_expr, f.span(arg_expr).0)
+                        } else {
+                            (node, call_start(f, node))
+                        };
+                        let packed = (issue_kind << 1) | u64::from(same_class);
+                        out.fact(OBS_UNSAFE, rep_node, rep_off, caller_key.as_bytes(), method_name, b"", packed);
+                        continue;
+                    }
+                }
+            }
+
+            // Otherwise, if interesting and resolves to a single project function, emit call edge.
+            if callees.len() == 1 {
+                let c = &callees[0];
+                if let Some((cfi, cdi)) = c.sig.decl {
+                    if is_interesting_observer_call(cx, node, c, enclosing_fq.as_deref()) {
+                        let callee_file = cx.sem.w.files[cfi as usize].file;
+                        let callee_key = obs_method_key(callee_file, cdi);
+                        out.fact(OBS_CALL_EDGE, node, f.span(node).0, caller_key.as_bytes(), callee_key.as_bytes(), b"", node as u64);
+                    }
+                }
+            }
+        }
+    }
+}
+
+enum ObsEvent<'p> {
+    Call(&'p Fact),
+    Unsafe(&'p Fact),
+}
+
+impl<'p> ObsEvent<'p> {
+    fn off(&self) -> u32 {
+        match self {
+            ObsEvent::Call(f) | ObsEvent::Unsafe(f) => f.off,
+        }
+    }
+}
+
+fn finish_unsafe_fragment_observers(p: &Project, out: &mut ProjectSink) {
+    let roots = p.own(OBS_ROOT);
+    if roots.is_empty() {
+        return;
+    }
+    let edges = p.own(OBS_CALL_EDGE);
+    let unsafes = p.own(OBS_UNSAFE);
+    if unsafes.is_empty() {
+        return;
+    }
+
+    let mut events: HashMap<&[u8], Vec<ObsEvent<'_>>> = HashMap::new();
+    for e in edges {
+        events.entry(p.s(e.a)).or_default().push(ObsEvent::Call(e));
+    }
+    for u in unsafes {
+        events.entry(p.s(u.a)).or_default().push(ObsEvent::Unsafe(u));
+    }
+    for list in events.values_mut() {
+        list.sort_by_key(|ev| ev.off());
+    }
+
+    // Group roots by file (matching `afterCheckFile` clearing `reportedLocation`).
+    let mut by_file: HashMap<u32, Vec<&Fact>> = HashMap::new();
+    for r in roots {
+        by_file.entry(r.file).or_default().push(r);
+    }
+    let mut file_ids: Vec<u32> = by_file.keys().copied().collect();
+    file_ids.sort_unstable();
+
+    for fid in file_ids {
+        let mut file_roots = by_file.remove(&fid).unwrap();
+        file_roots.sort_by_key(|r| r.off);
+        let mut reported_location: HashSet<(u32, u32)> = HashSet::new();
+        for root in file_roots {
+            let origin_cls = std::str::from_utf8(p.s(root.b)).unwrap_or("");
+            let origin_method = std::str::from_utf8(p.s(root.c)).unwrap_or("");
+            let mut visited_calls: HashSet<(u32, u64)> = HashSet::new();
+            dfs_unsafe_observers(
+                p,
+                p.s(root.a),
+                origin_cls,
+                origin_method,
+                &events,
+                &mut visited_calls,
+                &mut reported_location,
+                out,
+            );
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn dfs_unsafe_observers<'p>(
+    p: &'p Project<'p>,
+    method_key: &'p [u8],
+    origin_cls: &str,
+    origin_method: &str,
+    events: &HashMap<&'p [u8], Vec<ObsEvent<'p>>>,
+    visited_calls: &mut HashSet<(u32, u64)>,
+    reported_location: &mut HashSet<(u32, u32)>,
+    out: &mut ProjectSink,
+) {
+    let Some(list) = events.get(method_key) else { return };
+    for ev in list {
+        match ev {
+            ObsEvent::Unsafe(u) => {
+                if !reported_location.insert((u.file, u.off)) {
+                    continue;
+                }
+                let issue = match u.n >> 1 {
+                    0 => &FRAGMENT_LIVE_DATA_OBSERVE,
+                    1 => &FRAGMENT_BACK_PRESSED_CALLBACK,
+                    _ => &FRAGMENT_ADD_MENU_PROVIDER,
+                };
+                if !out.is_enabled(issue) {
+                    continue;
+                }
+                let same_class = (u.n & 1) != 0;
+                if same_class {
+                    out.report(issue, u, "Use viewLifecycleOwner as the LifecycleOwner.");
+                } else {
+                    let call_name = std::str::from_utf8(p.s(u.b)).unwrap_or("");
+                    out.report(
+                        issue,
+                        u,
+                        format!("Unsafe call to {call_name} with Fragment instance as LifecycleOwner from {origin_cls}.{origin_method}."),
+                    );
+                }
+            }
+            ObsEvent::Call(edge) => {
+                let call_id = (edge.file, edge.n);
+                if visited_calls.contains(&call_id) || visited_calls.len() > OBS_MAX_RECURSION_DEPTH {
+                    continue;
+                }
+                visited_calls.insert(call_id);
+                dfs_unsafe_observers(
+                    p,
+                    p.s(edge.b),
+                    origin_cls,
+                    origin_method,
+                    events,
+                    visited_calls,
+                    reported_location,
+                    out,
+                );
+                visited_calls.remove(&call_id);
+            }
+        }
+    }
+}
+
+// --- UseRequireInsteadOfGet --------------------------------------------------------------------
+
+const REQUIRABLE_METHODS: &[&str] = &[
+    "getArguments",
+    "getContext",
+    "getActivity",
+    "getFragmentManager",
+    "getHost",
+    "getParentFragment",
+    "getView",
+];
+
+const REQUIRABLE_REFERENCES: &[&str] = &[
+    "arguments",
+    "context",
+    "activity",
+    "fragmentManager",
+    "host",
+    "parentFragment",
+    "view",
+];
+
+const KNOWN_NULLCHECKS: &[&str] = &["checkNotNull", "requireNonNull"];
+
+fn check_use_require_call(cx: &mut Typed, call: u32, out: &mut Sink) {
+    let f = cx.f;
+    let Some(name_bytes) = callee_name(f, call) else { return };
+    let Ok(name_str) = std::str::from_utf8(name_bytes) else { return };
+    if !REQUIRABLE_METHODS.contains(&name_str) {
+        return;
+    }
+    let Ok(callees) = cx.callees(call) else { return };
+    if callees.is_empty() {
+        return;
+    }
+    let method_name = callees[0].sig.name.clone();
+    if !callees.iter().all(|c| {
+        c.sig.member
+            && c.sig.kind == SigKind::Fun
+            && c.sig.name == method_name
+            && REQUIRABLE_METHODS.contains(&c.sig.name.as_ref())
+            && cx.is_subclass_of(&c.sig.owner, FRAGMENT_FQCN)
+    }) {
+        return;
+    }
+    let original_name = format!("{method_name}()");
+    check_use_require_issue(cx, call, &method_name, &original_name, out);
+}
+
+fn check_use_require_ref(cx: &mut Typed, n: u32, out: &mut Sink) {
+    let f = cx.f;
+    let tree = f.tree;
+    let ident_bytes = unquote(f.text(n));
+    let Ok(ident) = std::str::from_utf8(ident_bytes) else { return };
+    if !REQUIRABLE_REFERENCES.contains(&ident) {
+        return;
+    }
+    if let Some(p) = tree.parent_of(n) {
+        match tree.k(p) {
+            K::Call if tree.first_child(p) == Some(n) => return,
+            K::UserType
+            | K::PackageDirective
+            | K::ImportDirective
+            | K::ValueArgumentName
+            | K::LabelQualifier
+            | K::Labeled
+            | K::CallableRef => return,
+            _ => {}
+        }
+    }
+
+    let parent = skip_parens_up(f, n);
+    if let Some(q) = parent.filter(|&p| matches!(tree.k(p), K::DotQualified | K::SafeQualified)) {
+        let Some(recv) = tree.first_child(q) else { return };
+        let rty = match cx.sem.type_of(recv) {
+            Ty::Unknown if tree.k(recv) == K::NameRef => resolve_unqualified_java_getter_type(cx, recv),
+            t => t,
+        };
+        // `evaluator.findClass(it.canonicalText)` returns null for parameterized types.
+        let Ty::Class { fq, args, .. } = &rty else { return };
+        if !args.is_empty() || !cx.is_subclass_of(fq, FRAGMENT_FQCN) {
+            return;
+        }
+        check_use_require_issue(cx, q, ident, ident, out);
+    } else {
+        // `resolved.toUElement() is ULocalVariable`: local val/var (not parameter).
+        if let Val::Local(Local::Var(decl)) = cx.sem.resolve_value(n, ident_bytes) {
+            if tree.k(decl) != K::ValueParameter {
+                return;
+            }
+        }
+        let Some(cls) = tree.ancestor(n, &[K::Class, K::ObjectDeclaration, K::ObjectLiteral]) else {
+            return;
+        };
+        if !cx.class_node_is_subclass_of(cls, FRAGMENT_FQCN) {
+            return;
+        }
+        check_use_require_issue(cx, n, ident, ident, out);
+    }
+}
+
+/// Resolves the return type of an unqualified synthetic Java getter on an enclosing class's
+/// implicit `this` (e.g. `parentFragment` -> `getParentFragment()`, `parentFragmentManager` ->
+/// `getParentFragmentManager()`), when `Sem::resolve_value` did not find a local/property.
+fn resolve_unqualified_java_getter_type(cx: &mut Typed, name_ref: u32) -> Ty {
+    let f = cx.f;
+    let ident = unquote(f.text(name_ref));
+    if !matches!(cx.sem.resolve_value(name_ref, ident), Val::Unknown(_)) {
+        return Ty::Unknown;
+    }
+    let Ok(n) = std::str::from_utf8(ident) else { return Ty::Unknown };
+    let getter = match n.as_bytes() {
+        [b'i', b's', c, ..] if c.is_ascii_uppercase() => n.to_string(),
+        [c, ..] if c.is_ascii_lowercase() => format!("get{}{}", (*c as char).to_ascii_uppercase(), &n[1..]),
+        _ => return Ty::Unknown,
+    };
+    let mut cur = f.tree.parent_of(name_ref);
+    while let Some(a) = cur {
+        if matches!(f.tree.k(a), K::Class | K::ObjectDeclaration | K::ObjectLiteral) {
+            let (supers, _) = cx.sem.node_supers(a);
+            for sup in supers {
+                let (mems, _) = cx.sem.members(&sup, &getter);
+                if let Some(m) = mems.into_iter().find(|m| {
+                    m.sig.kind == SigKind::Fun
+                        && m.sig.params.is_empty()
+                        && m.sig.decl.is_none()
+                        && m.sig.flags & crate::sem::stub::flag::STATIC == 0
+                }) {
+                    return subst(&m.sig.ret, &m.env);
+                }
+            }
+        }
+        cur = f.tree.parent_of(a);
+    }
+    Ty::Unknown
+}
+
+fn skip_parens_up(f: &KtFile, n: u32) -> Option<u32> {
+    let mut cur = f.tree.parent_of(n)?;
+    while f.tree.k(cur) == K::Parenthesized {
+        cur = f.tree.parent_of(cur)?;
+    }
+    Some(cur)
+}
+
+/// Parent in UAST, skipping `K::ValueArgument` / `K::ValueArgumentList` / `K::LambdaArgument`
+/// wrapper nodes so an argument expression's parent is directly its `K::Call`.
+fn uast_parent(f: &KtFile, n: u32) -> Option<u32> {
+    let p = f.tree.parent_of(n)?;
+    match f.tree.k(p) {
+        K::ValueArgument => {
+            let list = f.tree.parent_of(p)?;
+            if f.tree.k(list) == K::ValueArgumentList {
+                f.tree.parent_of(list)
+            } else {
+                Some(list)
+            }
+        }
+        K::LambdaArgument => f.tree.parent_of(p),
+        _ => Some(p),
+    }
+}
+
+/// `LintUtilsKt.getNearestNonQualifiedReferenceParent` followed by `skipParenthesizedExprUp`.
+fn nearest_non_qualified_parent_skip_parens(f: &KtFile, n: u32) -> Option<u32> {
+    let mut cur = uast_parent(f, n)?;
+    while matches!(f.tree.k(cur), K::DotQualified | K::SafeQualified) {
+        cur = uast_parent(f, cur)?;
+    }
+    while f.tree.k(cur) == K::Parenthesized {
+        cur = uast_parent(f, cur)?;
+    }
+    Some(cur)
+}
+
+fn is_bang_bang_postfix(f: &KtFile, n: u32) -> bool {
+    if f.tree.k(n) != K::Postfix {
+        return false;
+    }
+    f.op_kind(n) == T::ExclExcl
+        || f.tree.last_child(n).is_some_and(|c| f.tree.k(c) == K::OperationRef && f.text(c) == b"!!")
+}
+
+fn check_use_require_issue(cx: &mut Typed, expr: u32, method_name: &str, original_name: &str, out: &mut Sink) {
+    let f = cx.f;
+    let Some(parent) = nearest_non_qualified_parent_skip_parens(f, expr) else { return };
+
+    if is_bang_bang_postfix(f, parent) {
+        let original = render_uast_expr(f, parent);
+        let bang_target = format!("{original_name}!!");
+        let mut replacement = correct_require_method(&original, &bang_target, method_name);
+        let stripped = remove_single_parentheses(&original);
+        if replacement == stripped {
+            let replaced_q = stripped.replace(&format!("{original_name}?"), &bang_target);
+            replacement = replace_first_occurrence_after(&replaced_q, "!!", "", &bang_target);
+        }
+        out.report(
+            &USE_REQUIRE_INSTEAD_OF_GET,
+            parent,
+            f.span(parent).0,
+            format!("Use {replacement} instead of {original}"),
+        );
+        return;
+    }
+
+    if f.tree.k(parent) == K::Call {
+        let Some(cname) = callee_name(f, parent) else { return };
+        let Ok(cname_str) = std::str::from_utf8(cname) else { return };
+        if !KNOWN_NULLCHECKS.contains(&cname_str) {
+            return;
+        }
+        let Ok(callees) = cx.callees(parent) else { return };
+        if callees.is_empty() {
+            return;
+        }
+        let all_ok = callees.iter().all(|c| {
+            KNOWN_NULLCHECKS.contains(&c.sig.name.as_ref())
+                && (c.sig.params.len() == 1
+                    || cx.arguments(parent, c).is_some_and(|args| !args.iter().any(|(_, idx)| *idx == 1)))
+        });
+        if !all_ok {
+            return;
+        }
+        let Some(arg0) = value_args(f, parent).next().and_then(|a| arg_expression(f, a)) else {
+            return;
+        };
+        let arg0 = deparenthesize(f, arg0);
+        let first_arg = render_uast_expr(f, arg0);
+        let original = render_uast_expr(f, parent);
+        let replacement = correct_require_method(&first_arg, original_name, method_name);
+        out.report(
+            &USE_REQUIRE_INSTEAD_OF_GET,
+            parent,
+            call_start(f, parent),
+            format!("Use {replacement} instead of {original}"),
+        );
+    }
+}
+
+fn correct_require_method(source: &str, old: &str, method_name: &str) -> String {
+    let base = method_name.strip_prefix("get").unwrap_or(method_name);
+    let mut cap = String::with_capacity(base.len());
+    let mut chars = base.chars();
+    if let Some(first) = chars.next() {
+        for uc in first.to_uppercase() {
+            cap.push(uc);
+        }
+        cap.push_str(chars.as_str());
+    }
+    let require_call = format!("require{cap}()");
+    remove_single_parentheses(source).replace(old, &require_call)
+}
+
+/// Exact equivalent of `UseRequireInsteadOfGetKt.removeSingleParentheses`:
+/// `replace(Regex("[(](?=[^)])"), "").replace(Regex("(?<![(])[)]"), "")`.
+fn remove_single_parentheses(s: &str) -> String {
+    let chars: Vec<char> = s.chars().collect();
+    let mut pass1 = String::with_capacity(s.len());
+    for (i, &c) in chars.iter().enumerate() {
+        if c == '(' && chars.get(i + 1).is_some_and(|&next| next != ')') {
+            continue;
+        }
+        pass1.push(c);
+    }
+    let chars1: Vec<char> = pass1.chars().collect();
+    let mut pass2 = String::with_capacity(pass1.len());
+    for (i, &c) in chars1.iter().enumerate() {
+        if c == ')' && (i == 0 || chars1[i - 1] != '(') {
+            continue;
+        }
+        pass2.push(c);
+    }
+    pass2
+}
+
+/// Exact equivalent of `UseRequireInsteadOfGet$createUastHandler$1.replaceFirstOccurrenceAfter`:
+/// `after + str.substringAfter(after).replaceFirst(oldValue, newValue)`.
+fn replace_first_occurrence_after(s: &str, old: &str, new: &str, after: &str) -> String {
+    let tail = match s.find(after) {
+        Some(idx) => &s[idx + after.len()..],
+        None => s,
+    };
+    let replaced = tail.replacen(old, new, 1);
+    format!("{after}{replaced}")
+}
+
+fn render_uast_expr(f: &KtFile, n: u32) -> String {
+    let tree = f.tree;
+    match tree.k(n) {
+        K::Parenthesized => {
+            if let Some(inner) = tree.first_child(n) {
+                format!("({})", render_uast_expr(f, inner))
+            } else {
+                f.text_str(n).to_string()
+            }
+        }
+        K::Postfix => {
+            let mut ch = tree.children(n);
+            if let (Some(opnd), Some(op)) = (ch.next(), ch.next()) {
+                format!("{}{}", render_uast_expr(f, opnd), f.text_str(op))
+            } else {
+                f.text_str(n).to_string()
+            }
+        }
+        K::DotQualified => {
+            let mut ch = tree.children(n);
+            if let (Some(r), Some(s)) = (ch.next(), ch.next()) {
+                format!("{}.{}", render_uast_expr(f, r), render_uast_expr(f, s))
+            } else {
+                f.text_str(n).to_string()
+            }
+        }
+        K::SafeQualified => {
+            let mut ch = tree.children(n);
+            if let (Some(r), Some(s)) = (ch.next(), ch.next()) {
+                format!("{}?.{}", render_uast_expr(f, r), render_uast_expr(f, s))
+            } else {
+                f.text_str(n).to_string()
+            }
+        }
+        K::Call => {
+            if tree.child(n, K::LambdaArgument).is_some() {
+                return f.text_str(n).to_string();
+            }
+            let Some(callee) = tree.first_child(n) else { return f.text_str(n).to_string() };
+            let mut out = render_uast_expr(f, callee);
+            out.push('(');
+            for (i, arg) in value_args(f, n).enumerate() {
+                if i > 0 {
+                    out.push_str(", ");
+                }
+                if let Some(e) = arg_expression(f, arg) {
+                    out.push_str(&render_uast_expr(f, e));
+                }
+            }
+            out.push(')');
+            out
+        }
+        _ => f.text_str(n).to_string(),
+    }
+}
+
+// --- DetachAndAttachSameFragment ---------------------------------------------------------------
+
+#[derive(Clone, PartialEq, Eq, Debug)]
+enum ResolvedFragment {
+    Local(dataflow::VarId),
+    ProjDecl(DeclId),
+    NodeMember(u32),
+    LibMember(Box<str>, Box<str>),
+    ThisClass(Box<str>),
+    ThisAnon(u32),
+}
+
+fn resolve_fragment_arg(cx: &mut Typed, arg: u32) -> Option<ResolvedFragment> {
+    let f = cx.f;
+    let arg = deparenthesize(f, arg);
+    let ty = cx.sem.type_of(arg);
+    if !ty::fq_of(&ty).is_some_and(|fq| cx.is_subclass_of(fq, FRAGMENT_FQCN)) {
+        return None;
+    }
+    match f.tree.k(arg) {
+        K::This => {
+            if let Some(fq) = obs_enclosing_named_class_fq(cx, arg) {
+                Some(ResolvedFragment::ThisClass(fq.into()))
+            } else {
+                f.tree.ancestor(arg, &[K::ObjectLiteral]).map(ResolvedFragment::ThisAnon)
+            }
+        }
+        K::NameRef => {
+            if let ResolvedRef::Local(v) = dataflow::resolve_ref(cx, arg) {
+                return Some(ResolvedFragment::Local(v));
+            }
+            match cx.sem.resolve_value(arg, unquote(f.text(arg))) {
+                Val::Member(m) => Some(match m.sig.decl {
+                    Some(id) => ResolvedFragment::ProjDecl(id),
+                    None => ResolvedFragment::LibMember(m.sig.owner.clone(), m.sig.name.clone()),
+                }),
+                Val::NodeMember(node) => Some(ResolvedFragment::NodeMember(node)),
+                Val::Top(sigs) if sigs.len() == 1 => Some(match sigs[0].decl {
+                    Some(id) => ResolvedFragment::ProjDecl(id),
+                    None => ResolvedFragment::LibMember(sigs[0].owner.clone(), sigs[0].name.clone()),
+                }),
+                Val::Classifier(fq) => Some(ResolvedFragment::ThisClass(fq)),
+                _ => None,
+            }
+        }
+        K::Call => resolve_fragment_call(cx, arg),
+        K::DotQualified | K::SafeQualified => {
+            let sel = f.tree.last_child(arg)?;
+            match f.tree.k(sel) {
+                K::Call => resolve_fragment_call(cx, sel),
+                K::NameRef => {
+                    if let Some(g) = cx.getter(sel) {
+                        return Some(match g.sig.decl {
+                            Some(id) => ResolvedFragment::ProjDecl(id),
+                            None => ResolvedFragment::LibMember(g.sig.owner.clone(), g.sig.name.clone()),
+                        });
+                    }
+                    let recv = f.tree.first_child(arg)?;
+                    let rty = cx.sem.type_of(recv);
+                    let name = std::str::from_utf8(unquote(f.text(sel))).ok()?;
+                    let (members, _) = cx.sem.members(&rty, name);
+                    if members.len() == 1 {
+                        let m = &members[0];
+                        return Some(match m.sig.decl {
+                            Some(id) => ResolvedFragment::ProjDecl(id),
+                            None => ResolvedFragment::LibMember(m.sig.owner.clone(), m.sig.name.clone()),
+                        });
+                    }
+                    None
+                }
+                _ => None,
+            }
+        }
+        _ => None,
+    }
+}
+
+fn resolve_fragment_call(cx: &mut Typed, call: u32) -> Option<ResolvedFragment> {
+    let callees = cx.callees(call).ok()?;
+    if callees.len() != 1 {
+        return None;
+    }
+    let sig = &callees[0].sig;
+    if let Some(id) = sig.decl {
+        Some(ResolvedFragment::ProjDecl(id))
+    } else if sig.kind == SigKind::Ctor {
+        Some(ResolvedFragment::LibMember(sig.owner.clone(), "<init>".into()))
+    } else {
+        Some(ResolvedFragment::LibMember(sig.owner.clone(), sig.name.clone()))
+    }
+}
+
+struct DetachAttachHandler {
+    attaching: Option<ResolvedFragment>,
+    detaching: Option<ResolvedFragment>,
+}
+
+fn is_tx_method(cx: &mut Typed, call: u32, expected: &[u8]) -> bool {
+    if callee_name(cx.f, call) != Some(expected) {
+        return false;
+    }
+    match cx.callees(call) {
+        Ok(callees) => {
+            !callees.is_empty()
+                && callees.iter().all(|c| {
+                    c.sig.member
+                        && c.sig.name.as_bytes() == expected
+                        && cx.is_subclass_of(&c.sig.owner, FRAGMENT_TRANSACTION_FQCN)
+                })
+        }
+        // `AttachAndDetachInSameTransactionDetector.isMethodOnFragmentClass(..., defaultResult = true)`
+        // when invoked on a tracked `FragmentTransaction` whose receiver type wasn't inferred by `Sem`
+        // (e.g. via unqualified `parentFragmentManager.beginTransaction()`).
+        Err(_) => true,
+    }
+}
+
+fn first_fragment_arg(cx: &mut Typed, call: u32) -> Option<ResolvedFragment> {
+    for arg in value_args(cx.f, call) {
+        if let Some(expr) = arg_expression(cx.f, arg) {
+            let ty = cx.sem.type_of(expr);
+            if ty::fq_of(&ty).is_some_and(|fq| cx.is_subclass_of(fq, FRAGMENT_FQCN)) {
+                return resolve_fragment_arg(cx, expr);
+            }
+        }
+    }
+    None
+}
+
+impl DataFlowHandler for DetachAttachHandler {
+    fn receiver(&mut self, cx: &mut Typed, call: u32) {
+        if is_tx_method(cx, call, b"attach") {
+            self.attaching = first_fragment_arg(cx, call);
+        }
+        if is_tx_method(cx, call, b"detach") {
+            self.detaching = first_fragment_arg(cx, call);
+        }
+    }
+
+    fn returns_self(&mut self, cx: &mut Typed, call: u32, state: &mut FlowState) -> bool {
+        if cx.callees(call).is_ok() {
+            return dataflow::default_returns_self(cx, call, true, state);
+        }
+        // When `call` is chained on a tracked `FragmentTransaction` created from an unqualified
+        // Java getter (e.g. `parentFragmentManager.beginTransaction().detach(this).attach(this)`),
+        // check `FragmentTransaction`'s member return type directly.
+        if let Some(name) = callee_name(cx.f, call).and_then(|b| std::str::from_utf8(b).ok()) {
+            let ft_ty = cx.sem.self_type(FRAGMENT_TRANSACTION_FQCN);
+            let (mems, _) = cx.sem.members(&ft_ty, name);
+            if !mems.is_empty()
+                && mems.iter().all(|m| {
+                    ty::fq_of(&m.sig.ret).is_some_and(|rfq| cx.is_subclass_of(rfq, FRAGMENT_TRANSACTION_FQCN))
+                })
+            {
+                return true;
+            }
+        }
+        dataflow::default_returns_self(cx, call, true, state)
+    }
+}
+
+fn call_name_offset(f: &KtFile, call: u32) -> u32 {
+    f.tree
+        .first_child(call)
+        .filter(|&c| f.tree.k(c) == K::NameRef)
+        .map_or_else(|| f.span(call).0, |c| f.span(c).0)
+}
+
+fn check_detach_attach(cx: &mut Typed, call: u32, out: &mut Sink) {
+    let f = cx.f;
+    if callee_name(f, call) != Some(b"beginTransaction") {
+        return;
+    }
+    let is_begin_tx = match cx.callees(call) {
+        Ok(callees) => {
+            !callees.is_empty()
+                && callees.iter().all(|c| {
+                    c.sig.member
+                        && c.sig.name.as_ref() == "beginTransaction"
+                        && cx.is_subclass_of(&c.sig.owner, FRAGMENT_MANAGER_FQCN)
+                })
+        }
+        Err(_) => {
+            // Fallback for unqualified synthetic Java getter receivers like `parentFragmentManager.beginTransaction()`.
+            value_args(f, call).next().is_none()
+                && f.tree.child(call, K::LambdaArgument).is_none()
+                && receiver(f, call).is_some_and(|r| {
+                    f.tree.k(r) == K::NameRef
+                        && ty::fq_of(&resolve_unqualified_java_getter_type(cx, r))
+                            .is_some_and(|fq| cx.is_subclass_of(fq, FRAGMENT_MANAGER_FQCN))
+                })
+        }
+    };
+    if !is_begin_tx {
+        return;
+    }
+    let Some(method) = dataflow::enclosing_method(f, call) else { return };
+    let mut handler = DetachAttachHandler { attaching: None, detaching: None };
+    let _state = dataflow::analyze(cx, method, &[call], &mut handler);
+    if handler.attaching.is_some() && handler.attaching == handler.detaching {
+        out.report(
+            &DETACH_AND_ATTACH_SAME_FRAGMENT,
+            call,
+            call_name_offset(f, call),
+            "Calling detach() and attach() in the same FragmentTransaction is a no-op, meaning it does not recreate the Fragment's view. If you would like the view to be recreated, separate these operations into separate transactions.",
+        );
+    }
+}
+
+// --- InvalidFragmentVersionForActivityResult ---------------------------------------------------
+
+fn record_register_for_activity_result(f: &KtFile, call: u32, out: &mut Sink) {
+    if !out.is_enabled(&INVALID_FRAGMENT_VERSION_FOR_ACTIVITY_RESULT) || is_variable_invoke(f, call) {
+        return;
+    }
+    let times = uast_visits(f, call) as u64;
+    out.fact(ACT_RESULT_CALL, call, call_start(f, call), b"", b"", b"", times);
+}
+
+fn is_fragment_version_below_1_3_0(coords: &str) -> bool {
+    let Some(after) = coords.strip_prefix("androidx.fragment:fragment:") else { return false };
+    let base = match after.rsplit_once('-') {
+        Some((before, _)) => before,
+        None => after,
+    };
+    let mut parts = base.split('.');
+    let Some(major) = parts.next().and_then(|s| s.parse::<u32>().ok()) else { return false };
+    let Some(minor) = parts.next().and_then(|s| s.parse::<u32>().ok()) else { return false };
+    let patch = match parts.next() {
+        Some(s) => match s.parse::<u32>() {
+            Ok(v) => v,
+            Err(_) => return false,
+        },
+        None => 0,
+    };
+    (major, minor, patch) < (1, 3, 0)
+}
+
+fn model_has_old_fragment(model: &crate::model::Model, dir: &str) -> bool {
+    if model.depends_on(dir, "androidx.fragment:fragment") != Some(true) {
+        return false;
+    }
+    let Some(module) = model.find_module(dir) else { return false };
+    for (cfg, indices) in &module.classpaths {
+        if cfg.to_ascii_lowercase().contains("test") {
+            continue;
+        }
+        for &idx in indices {
+            if let Some(art) = model.artifacts.get(idx) {
+                if is_fragment_version_below_1_3_0(&art.coordinates) {
+                    return true;
+                }
+            }
+        }
+    }
+    false
+}
+
+fn finish_invalid_fragment_version(p: &Project, out: &mut ProjectSink) {
+    if !out.is_enabled(&INVALID_FRAGMENT_VERSION_FOR_ACTIVITY_RESULT) {
+        return;
+    }
+    let calls = p.own(ACT_RESULT_CALL);
+    if calls.is_empty() {
+        return;
+    }
+    let gradle_apis = p.own(GRADLE_API_FRAG);
+    let model = p.model.as_deref();
+    if model.is_none() && gradle_apis.is_empty() {
+        return;
+    }
+
+    let mut bad_module: HashMap<u32, bool> = HashMap::new();
+    for c in calls {
+        if p.in_test_sources(c.file) {
+            continue;
+        }
+        let m = p.module(c.file);
+        let is_bad = *bad_module.entry(m).or_insert_with(|| {
+            let from_gradle = if p.modules.is_empty() {
+                !gradle_apis.is_empty()
+            } else {
+                gradle_apis.iter().any(|g| p.module(g.file) == m)
+            };
+            if from_gradle {
+                return true;
+            }
+            let Some(model) = model else { return false };
+            if p.modules.is_empty() {
+                model_has_old_fragment(model, ".")
+            } else {
+                p.modules.get(m as usize).is_some_and(|dir| model_has_old_fragment(model, dir))
+            }
+        });
+        if is_bad {
+            for _ in 0..c.n {
+                out.report(&INVALID_FRAGMENT_VERSION_FOR_ACTIVITY_RESULT, c, "Upgrade Fragment version to at least 1.3.0.");
+            }
         }
     }
 }
