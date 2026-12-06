@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;foreground_service_type&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="foreground_service_type"/>
+    </issue>
+
+    <issue
+        id="SpecifyForegroundServiceType"
+        severity="Fatal"
+        message="Missing dataSync foregroundServiceType in the AndroidManifest.xml"
+        category="Correctness"
+        priority="5"
+        summary="Specify foreground service type"
+        explanation="When using the setForegroundAsync() API, the application must override &lt;service /> entry for `SystemForegroundService` to include the foreground service type in the  `AndroidManifest.xml` file."
+        errorLine1="    ForegroundInfo(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/FgCases.kt"
+            line="13"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SpecifyForegroundServiceType"
+        severity="Fatal"
+        message="Missing dataSync foregroundServiceType in the AndroidManifest.xml"
+        category="Correctness"
+        priority="5"
+        summary="Specify foreground service type"
+        explanation="When using the setForegroundAsync() API, the application must override &lt;service /> entry for `SystemForegroundService` to include the foreground service type in the  `AndroidManifest.xml` file."
+        errorLine1="    ForegroundInfo(2, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC or ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/FgCases.kt"
+            line="15"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SpecifyForegroundServiceType"
+        severity="Fatal"
+        message="Missing connectedDevice foregroundServiceType in the AndroidManifest.xml"
+        category="Correctness"
+        priority="5"
+        summary="Specify foreground service type"
+        explanation="When using the setForegroundAsync() API, the application must override &lt;service /> entry for `SystemForegroundService` to include the foreground service type in the  `AndroidManifest.xml` file."
+        errorLine1="    ForegroundInfo("
+        errorLine2="    ^">
+        <location
+            file="src/test/FgCases.kt"
+            line="17"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SpecifyForegroundServiceType"
+        severity="Fatal"
+        message="Missing mediaProjection foregroundServiceType in the AndroidManifest.xml"
+        category="Correctness"
+        priority="5"
+        summary="Specify foreground service type"
+        explanation="When using the setForegroundAsync() API, the application must override &lt;service /> entry for `SystemForegroundService` to include the foreground service type in the  `AndroidManifest.xml` file."
+        errorLine1="    ForegroundInfo("
+        errorLine2="    ^">
+        <location
+            file="src/test/FgCases.kt"
+            line="17"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SpecifyForegroundServiceType"
+        severity="Fatal"
+        message="Missing phoneCall foregroundServiceType in the AndroidManifest.xml"
+        category="Correctness"
+        priority="5"
+        summary="Specify foreground service type"
+        explanation="When using the setForegroundAsync() API, the application must override &lt;service /> entry for `SystemForegroundService` to include the foreground service type in the  `AndroidManifest.xml` file."
+        errorLine1="    ForegroundInfo("
+        errorLine2="    ^">
+        <location
+            file="src/test/FgCases.kt"
+            line="17"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SpecifyForegroundServiceType"
+        severity="Fatal"
+        message="Missing dataSync foregroundServiceType in the AndroidManifest.xml"
+        category="Correctness"
+        priority="5"
+        summary="Specify foreground service type"
+        explanation="When using the setForegroundAsync() API, the application must override &lt;service /> entry for `SystemForegroundService` to include the foreground service type in the  `AndroidManifest.xml` file."
+        errorLine1="    ForegroundInfo(4, n, SYNC_TYPE)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/FgCases.kt"
+            line="25"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SpecifyForegroundServiceType"
+        severity="Fatal"
+        message="Missing dataSync foregroundServiceType in the AndroidManifest.xml"
+        category="Correctness"
+        priority="5"
+        summary="Specify foreground service type"
+        explanation="When using the setForegroundAsync() API, the application must override &lt;service /> entry for `SystemForegroundService` to include the foreground service type in the  `AndroidManifest.xml` file."
+        errorLine1="    ForegroundInfo(5, n, 1)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/FgCases.kt"
+            line="26"
+            column="5"/>
+    </issue>
+
+</issues>
