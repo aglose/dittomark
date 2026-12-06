@@ -9,20 +9,25 @@
 //!
 //! ```text
 //! dittomark-model  1                          the first line: the format's version
-//! key        <32 hex digits>                  the build files' hash when the model was made
-//! jdk        <path>                           the JDK's java.base (a .jmod, or rt.jar)
-//! artifact   <group:name:version>  <path>     one library file; numbered 0, 1, 2… in order
-//! module     <project path>  <directory>      `:app`  `app`; relative to the root, `.` for it
-//! boot       <path>                           of the module above: android.jar of its compile SDK
-//! classpath  <configuration>  <artifacts>     of the module above: numbers and ranges (`0-4 7`),
+//! key           <32 hex digits>               the build files' hash when the model was made
+//! jdk           <path>                        the JDK's java.base (a .jmod, or rt.jar)
+//! artifact      <group:name:version>  <path>  one library file; numbered 0, 1, 2… in order
+//! lib-manifest  <group:name:version>  <path>  one library AAR manifest; numbered 0, 1, 2…
+//! module        <project path>  <directory>   `:app`  `app`; relative to the root, `.` for it
+//! kind          <app|lib|feature|test>        of the module above: Android module kind
+//! sdk           <minSdk>  <targetSdk>         of the module above: defaultConfig SDK levels
+//! boot          <path>                        of the module above: android.jar of its compile SDK
+//! project-deps  <project paths>               of the module above: space-separated project deps
+//! classpath     <configuration>  <artifacts>  of the module above: numbers and ranges (`0-4 7`),
 //!                                             in the order Gradle gave them
-//! failed     <project path and what>  <why>   something Gradle could not resolve
+//! manifest-set  <configuration>  <manifests>  of the module above: indices into lib-manifest
+//! failed        <project path and what> <why> something Gradle could not resolve
 //! ```
 //!
-//! `artifact` lines come before the `classpath` lines that name them. A reader skips a record
-//! kind it does not know, so more can be said about a module later (merged manifest, `resValue`,
-//! lint options, compiler plugins) without a new format version; the version changes only when
-//! what an existing record means does.
+//! `artifact` and `lib-manifest` lines come before the `classpath` and `manifest-set` lines that
+//! name them. A reader skips a record kind it does not know, so more can be said about a module
+//! later (`resValue`, lint options, compiler plugins) without a new format version; the version
+//! changes only when what an existing record means does.
 
 pub mod gradle;
 pub mod key;
@@ -31,6 +36,7 @@ use crate::config::Config;
 use std::cmp::Ordering;
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 /// The model file, relative to the project root.
 pub const MODEL_FILE: &str = ".dittomark/model";
@@ -44,6 +50,8 @@ pub struct Model {
     pub key: String,
     pub jdk: Option<PathBuf>,
     pub artifacts: Vec<Artifact>,
+    /// External library AAR manifests (`AndroidManifest.xml`), numbered 0, 1, 2… in order.
+    pub lib_manifests: Vec<Artifact>,
     pub modules: Vec<Module>,
     /// What Gradle could not resolve: where, and why.
     pub failed: Vec<(String, String)>,
@@ -62,26 +70,62 @@ pub struct Module {
     pub path: String,
     /// Its directory, relative to the root (`.` for the root itself; absolute if outside it).
     pub dir: String,
+    /// Android module kind (`"app"`, `"lib"`, `"feature"`, `"test"`), if known.
+    pub kind: Option<String>,
+    /// `defaultConfig.minSdk`, if known.
+    pub min_sdk: Option<u32>,
+    /// `defaultConfig.targetSdk`, if known.
+    pub target_sdk: Option<u32>,
     /// AGP's boot classpath (`android.jar`), for an Android module.
     pub boot: Vec<PathBuf>,
+    /// Transitive local project module paths this module depends on (`:core:ui`, …).
+    pub project_deps: Vec<String>,
     /// Its compile classpaths: the configuration's name and indices into `Model::artifacts`.
     pub classpaths: Vec<(String, Vec<usize>)>,
+    /// Its external library manifests: the configuration's name and indices into `Model::lib_manifests`.
+    pub manifests: Vec<(String, Vec<usize>)>,
+}
+
+fn norm_dir(d: &str) -> &str {
+    let trimmed = d.trim_matches('/');
+    if trimmed.is_empty() { "." } else { trimmed }
 }
 
 impl Model {
+    /// Look up a module by its directory relative to the project root (`"."` or `""` for root).
+    pub fn find_module(&self, module_dir: &str) -> Option<&Module> {
+        let norm = norm_dir(module_dir);
+        self.modules.iter().find(|m| norm_dir(&m.dir) == norm)
+    }
+
+    /// Find the module owning a project-relative file path (longest matching module directory).
+    pub fn module_for_file(&self, rel_path: &str) -> Option<&Module> {
+        let rel = rel_path.trim_start_matches('/');
+        let mut best: Option<(&Module, usize)> = None;
+        for m in &self.modules {
+            let d = norm_dir(&m.dir);
+            let matched = if d == "." {
+                Some(0)
+            } else if rel == d || rel.strip_prefix(d).is_some_and(|rest| rest.starts_with('/')) {
+                Some(d.len())
+            } else {
+                None
+            };
+            if let Some(len) = matched {
+                if best.is_none_or(|(_, best_len)| len > best_len) {
+                    best = Some((m, len));
+                }
+            }
+        }
+        best.map(|(m, _)| m)
+    }
 
     /// Whether the module at `module_dir` transitively depends on `group_artifact`
     /// (`"group:artifact"`, e.g. `"androidx.appcompat:appcompat"`), according to its resolved
     /// compile classpaths. Returns `None` when the module is unknown or has no resolved
     /// classpaths in the model.
     pub fn depends_on(&self, module_dir: &str, group_artifact: &str) -> Option<bool> {
-        let norm = module_dir.trim_matches('/');
-        let norm = if norm.is_empty() { "." } else { norm };
-        let m = self.modules.iter().find(|m| {
-            let d = m.dir.trim_matches('/');
-            let d = if d.is_empty() { "." } else { d };
-            d == norm
-        })?;
+        let m = self.find_module(module_dir)?;
         if m.classpaths.is_empty() {
             return None;
         }
@@ -96,6 +140,97 @@ impl Model {
             }
         }
         Some(false)
+    }
+
+    /// External library AAR manifests resolved for `module_dir`.
+    /// Returns `None` if the module is unknown, has no manifest sets recorded (e.g., an older
+    /// model), had a manifest/runtime resolution failure, or any listed manifest file is missing
+    /// on disk.
+    pub fn module_manifests(&self, module_dir: &str) -> Option<Vec<&Path>> {
+        let m = self.find_module(module_dir)?;
+        if m.manifests.is_empty() {
+            return None;
+        }
+        let mod_prefix = format!("{} ", m.path);
+        for (what, _) in &self.failed {
+            if what == "Gradle" {
+                return None;
+            }
+            if let Some(rest) = what.strip_prefix(&mod_prefix) {
+                let cfg_name = rest.split(':').next().unwrap_or(rest).trim();
+                if m.manifests.iter().any(|(c, _)| c == cfg_name) || cfg_name.ends_with("RuntimeClasspath") {
+                    return None;
+                }
+            }
+        }
+        let mut seen = HashSet::new();
+        let mut out = Vec::new();
+        for (cfg, ids) in &m.manifests {
+            if cfg.to_ascii_lowercase().contains("test") {
+                continue;
+            }
+            for &idx in ids {
+                let art = self.lib_manifests.get(idx)?;
+                if !art.path.is_file() {
+                    return None;
+                }
+                if seen.insert(art.path.as_path()) {
+                    out.push(art.path.as_path());
+                }
+            }
+        }
+        Some(out)
+    }
+
+    /// Transitive local project modules that `module` depends on (not including `module` itself).
+    pub fn transitive_project_deps(&self, module: &Module) -> Vec<&Module> {
+        let mut visited: HashSet<&str> = HashSet::new();
+        visited.insert(module.path.as_str());
+        let mut stack: Vec<&str> = module.project_deps.iter().map(String::as_str).collect();
+        let mut out = Vec::new();
+        while let Some(dep_path) = stack.pop() {
+            if !visited.insert(dep_path) {
+                continue;
+            }
+            if let Some(dep) = self.modules.iter().find(|m| m.path == dep_path) {
+                out.push(dep);
+                stack.extend(dep.project_deps.iter().map(String::as_str));
+            }
+        }
+        out
+    }
+
+    /// The main project module(s) that lint analyses `module_dir` as part of:
+    /// - an `"app"` module is its own main project;
+    /// - any other module is checked under the `"app"` module(s) that transitively depend on it
+    ///   (or itself if no `"app"` module depends on it).
+    pub fn main_modules_for(&self, module_dir: &str) -> Option<Vec<&Module>> {
+        let m = self.find_module(module_dir)?;
+        if m.kind.as_deref() == Some("app") {
+            return Some(vec![m]);
+        }
+        let mut apps = Vec::new();
+        for other in &self.modules {
+            if other.path == m.path {
+                continue;
+            }
+            if other.kind.as_deref() == Some("app") && self.transitive_project_deps(other).iter().any(|d| d.path == m.path) {
+                apps.push(other);
+            }
+        }
+        if apps.is_empty() {
+            // If kind is unknown and another module depends on it, include both so callers that
+            // union held permissions never over-report.
+            if m.kind.is_none() {
+                for other in &self.modules {
+                    if other.path != m.path && self.transitive_project_deps(other).iter().any(|d| d.path == m.path) {
+                        apps.push(other);
+                    }
+                }
+            }
+            apps.push(m);
+        }
+        Some(apps)
     }
 
     pub fn parse(text: &str) -> Result<Model, String> {
@@ -116,15 +251,38 @@ impl Model {
                 "key" => m.key = field(1)?.to_string(),
                 "jdk" => m.jdk = Some(PathBuf::from(field(1)?)),
                 "artifact" => m.artifacts.push(Artifact { coordinates: field(1)?.to_string(), path: PathBuf::from(field(2)?) }),
+                "lib-manifest" => m.lib_manifests.push(Artifact { coordinates: field(1)?.to_string(), path: PathBuf::from(field(2)?) }),
                 "module" => m.modules.push(Module { path: field(1)?.to_string(), dir: field(2)?.to_string(), ..Module::default() }),
+                "kind" => {
+                    let k = field(1)?.to_string();
+                    m.modules.last_mut().ok_or_else(bad)?.kind = Some(k);
+                }
+                "sdk" => {
+                    let min = f.get(1).copied().unwrap_or("");
+                    let target = f.get(2).copied().unwrap_or("");
+                    let min_sdk = if min.is_empty() { None } else { Some(min.parse().map_err(|_| bad())?) };
+                    let target_sdk = if target.is_empty() { None } else { Some(target.parse().map_err(|_| bad())?) };
+                    let md = m.modules.last_mut().ok_or_else(bad)?;
+                    md.min_sdk = min_sdk;
+                    md.target_sdk = target_sdk;
+                }
                 "boot" => {
                     let p = PathBuf::from(field(1)?);
                     m.modules.last_mut().ok_or_else(bad)?.boot.push(p);
+                }
+                "project-deps" => {
+                    let deps: Vec<String> = f.get(1).copied().unwrap_or("").split(' ').filter(|s| !s.is_empty()).map(str::to_string).collect();
+                    m.modules.last_mut().ok_or_else(bad)?.project_deps = deps;
                 }
                 "classpath" => {
                     let ids = parse_ids(f.get(2).copied().unwrap_or(""), m.artifacts.len()).ok_or_else(bad)?;
                     let name = field(1)?.to_string();
                     m.modules.last_mut().ok_or_else(bad)?.classpaths.push((name, ids));
+                }
+                "manifest-set" => {
+                    let ids = parse_ids(f.get(2).copied().unwrap_or(""), m.lib_manifests.len()).ok_or_else(bad)?;
+                    let name = field(1)?.to_string();
+                    m.modules.last_mut().ok_or_else(bad)?.manifests.push((name, ids));
                 }
                 "failed" => m.failed.push((field(1)?.to_string(), f.get(2).copied().unwrap_or("").to_string())),
                 _ => {}
@@ -147,13 +305,30 @@ impl Model {
         for a in &self.artifacts {
             out.push_str(&format!("artifact\t{}\t{}\n", a.coordinates, a.path.display()));
         }
+        for a in &self.lib_manifests {
+            out.push_str(&format!("lib-manifest\t{}\t{}\n", a.coordinates, a.path.display()));
+        }
         for m in &self.modules {
             out.push_str(&format!("module\t{}\t{}\n", m.path, m.dir));
+            if let Some(k) = &m.kind {
+                out.push_str(&format!("kind\t{k}\n"));
+            }
+            if m.min_sdk.is_some() || m.target_sdk.is_some() {
+                let min = m.min_sdk.map(|n| n.to_string()).unwrap_or_default();
+                let target = m.target_sdk.map(|n| n.to_string()).unwrap_or_default();
+                out.push_str(&format!("sdk\t{min}\t{target}\n"));
+            }
             for b in &m.boot {
                 out.push_str(&format!("boot\t{}\n", b.display()));
             }
+            if !m.project_deps.is_empty() {
+                out.push_str(&format!("project-deps\t{}\n", m.project_deps.join(" ")));
+            }
             for (name, ids) in &m.classpaths {
                 out.push_str(&format!("classpath\t{name}\t{}\n", write_ids(ids)));
+            }
+            for (name, ids) in &m.manifests {
+                out.push_str(&format!("manifest-set\t{name}\t{}\n", write_ids(ids)));
             }
         }
         for (what, why) in &self.failed {
@@ -267,9 +442,9 @@ pub fn apply(cfg: &mut Config) {
 
 /// What `apply` reads (the model, checked against the build files, whose walk takes a while in a
 /// large build), read on another thread while the run is set up. `None` when there is no model
-/// to read or a classpath is given.
+/// to read.
 pub fn read_ahead(cfg: &Config) -> Option<std::thread::JoinHandle<Read>> {
-    if cfg.classpath_given || !cfg.classpath.is_empty() || !cfg.root.join(MODEL_FILE).is_file() {
+    if !cfg.root.join(MODEL_FILE).is_file() {
         return None;
     }
     let root = cfg.root.clone();
@@ -279,9 +454,19 @@ pub fn read_ahead(cfg: &Config) -> Option<std::thread::JoinHandle<Read>> {
 /// `apply`, with what `read_ahead` read, if anything.
 pub fn apply_read(cfg: &mut Config, ahead: Option<std::thread::JoinHandle<Read>>) {
     if cfg.classpath_given || !cfg.classpath.is_empty() {
+        // Still attach a fresh model if one is present, without touching classpath or warnings.
+        if cfg.model.is_none() {
+            if let Some(m) = match ahead.map(|h| h.join()) {
+                Some(Ok((_, model, _))) => model,
+                _ if cfg.root.join(MODEL_FILE).is_file() => read(&cfg.root).1,
+                _ => None,
+            } {
+                cfg.model = Some(m);
+            }
+        }
         return;
     }
-    let (classpath, warnings) = match ahead.map(|h| h.join()) {
+    let (classpath, model, warnings) = match ahead.map(|h| h.join()) {
         Some(Ok(r)) => r,
         _ => read(&cfg.root),
     };
@@ -289,10 +474,29 @@ pub fn apply_read(cfg: &mut Config, ahead: Option<std::thread::JoinHandle<Read>>
     if let Some(classpath) = classpath {
         cfg.classpath = classpath;
     }
+    if let Some(model) = model {
+        cfg.model = Some(model);
+    }
 }
 
-/// The model's classpath, if it gives one, and the warnings about it.
-pub type Read = (Option<Vec<PathBuf>>, Vec<String>);
+/// Attach a fresh model silently when no semantic type rules are active (so checks that read
+/// `Model::depends_on` or manifests can use it without warning when no model exists).
+pub fn apply_model_only(cfg: &mut Config, ahead: Option<std::thread::JoinHandle<Read>>) {
+    if cfg.model.is_some() {
+        return;
+    }
+    let model = match ahead.map(|h| h.join()) {
+        Some(Ok((_, model, _))) => model,
+        _ if cfg.root.join(MODEL_FILE).is_file() => read(&cfg.root).1,
+        _ => None,
+    };
+    if let Some(model) = model {
+        cfg.model = Some(model);
+    }
+}
+
+/// The model's classpath, the parsed model if fresh, and the warnings about it.
+pub type Read = (Option<Vec<PathBuf>>, Option<Arc<Model>>, Vec<String>);
 
 fn read(root: &Path) -> Read {
     let mut warnings = Vec::new();
@@ -305,23 +509,23 @@ fn read(root: &Path) -> Read {
             if is_gradle_build(root) {
                 warnings.push(format!("no {MODEL_FILE}: {unknown} (or pass --classpath)"));
             }
-            return (None, warnings);
+            return (None, None, warnings);
         }
         Err(e) => {
             warnings.push(format!("{MODEL_FILE}: {e}: {unknown}"));
-            return (None, warnings);
+            return (None, None, warnings);
         }
     };
     let model = match Model::parse(&text) {
         Ok(m) => m,
         Err(e) => {
             warnings.push(format!("{MODEL_FILE}: {e}: {unknown}"));
-            return (None, warnings);
+            return (None, None, warnings);
         }
     };
     if model.key != key::staleness_key(root) {
         warnings.push(format!("{MODEL_FILE} is out of date (the build files changed since it was made): {unknown}"));
-        return (None, warnings);
+        return (None, None, warnings);
     }
     let mut classpath = model.union_classpath();
     let all = classpath.len();
@@ -338,7 +542,7 @@ fn read(root: &Path) -> Read {
     if !notes.is_empty() {
         warnings.push(format!("{MODEL_FILE} is incomplete ({}): some library types are unknown; run `dittomark model`", notes.join("; ")));
     }
-    (Some(classpath), warnings)
+    (Some(classpath), Some(Arc::new(model)), warnings)
 }
 
 fn is_gradle_build(root: &Path) -> bool {
@@ -360,18 +564,31 @@ mod tests {
                 art("a:other:2.0", "/c/with space/other-2.0.jar"),
                 art("file:local.jar", "/p/libs/local.jar"),
             ],
+            lib_manifests: vec![
+                art("androidx.core:core:1.13.0", "/c/core/AndroidManifest.xml"),
+            ],
             modules: vec![
                 Module {
                     path: ":app".into(),
                     dir: "app".into(),
+                    kind: Some("app".into()),
+                    min_sdk: Some(24),
+                    target_sdk: Some(35),
                     boot: vec!["/sdk/platforms/android-34/android.jar".into()],
+                    project_deps: vec![":lib".into()],
                     classpaths: vec![("debugCompileClasspath".into(), vec![0, 1, 2, 3]), ("releaseCompileClasspath".into(), vec![2, 0])],
+                    manifests: vec![("debugRuntimeClasspath".into(), vec![0])],
                 },
                 Module {
                     path: ":lib".into(),
                     dir: "lib".into(),
+                    kind: Some("lib".into()),
+                    min_sdk: Some(24),
+                    target_sdk: None,
                     boot: vec!["/sdk/platforms/android-36/android.jar".into()],
+                    project_deps: vec![],
                     classpaths: vec![("debugCompileClasspath".into(), vec![])],
+                    manifests: vec![("debugRuntimeClasspath".into(), vec![])],
                 },
             ],
             failed: vec![(":lib debugCompileClasspath".into(), "not found".into())],
@@ -486,5 +703,77 @@ classpath\tdebugCompileClasspath\t1
         assert_eq!(m.depends_on("app", "androidx.appcompat:appcompat"), Some(true));
         assert_eq!(m.depends_on("core", "androidx.appcompat:appcompat"), Some(false));
         assert_eq!(m.depends_on("missing", "androidx.appcompat:appcompat"), None);
+    }
+
+    #[test]
+    fn module_manifests_and_graph_queries() {
+        let dir = std::env::temp_dir().join(format!("dittomark-manifests-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let m1 = dir.join("core-manifest.xml");
+        let m2 = dir.join("missing-manifest.xml");
+        std::fs::write(&m1, "<manifest/>").unwrap();
+
+        let model = Model {
+            key: "0123456789abcdef0123456789abcdef".into(),
+            lib_manifests: vec![
+                Artifact { coordinates: "androidx.core:core:1.13.0".into(), path: m1.clone() },
+                Artifact { coordinates: "com.example:gone:1.0.0".into(), path: m2.clone() },
+            ],
+            modules: vec![
+                Module {
+                    path: ":app".into(),
+                    dir: "app".into(),
+                    kind: Some("app".into()),
+                    min_sdk: Some(24),
+                    target_sdk: Some(35),
+                    project_deps: vec![":feature".into()],
+                    manifests: vec![("debugRuntimeClasspath".into(), vec![0])],
+                    ..Module::default()
+                },
+                Module {
+                    path: ":feature".into(),
+                    dir: "feature".into(),
+                    kind: Some("lib".into()),
+                    project_deps: vec![":core:ui".into()],
+                    manifests: vec![("debugRuntimeClasspath".into(), vec![])],
+                    ..Module::default()
+                },
+                Module {
+                    path: ":core:ui".into(),
+                    dir: "core/ui".into(),
+                    kind: Some("lib".into()),
+                    manifests: vec![("debugRuntimeClasspath".into(), vec![0, 1])],
+                    ..Module::default()
+                },
+                Module {
+                    path: ":legacy".into(),
+                    dir: "legacy".into(),
+                    ..Module::default()
+                },
+            ],
+            ..Model::default()
+        };
+        let parsed = Model::parse(&model.write()).unwrap();
+        assert_eq!(parsed, model);
+
+        assert_eq!(parsed.module_for_file("core/ui/src/main/Foo.kt").map(|m| m.path.as_str()), Some(":core:ui"));
+        assert_eq!(parsed.module_for_file("app/src/main/App.kt").map(|m| m.path.as_str()), Some(":app"));
+
+        // Present manifest succeeds; empty manifest-set succeeds; missing file on disk returns None;
+        // older module without any manifest-set returns None.
+        assert_eq!(parsed.module_manifests("app"), Some(vec![m1.as_path()]));
+        assert_eq!(parsed.module_manifests("feature"), Some(vec![]));
+        assert_eq!(parsed.module_manifests("core/ui"), None);
+        assert_eq!(parsed.module_manifests("legacy"), None);
+
+        // Transitive project dependencies and main module mapping.
+        let app = parsed.find_module("app").unwrap();
+        let deps: Vec<&str> = parsed.transitive_project_deps(app).iter().map(|m| m.path.as_str()).collect();
+        assert_eq!(deps, vec![":feature", ":core:ui"]);
+        let mains: Vec<&str> = parsed.main_modules_for("core/ui").unwrap().iter().map(|m| m.path.as_str()).collect();
+        assert_eq!(mains, vec![":app"]);
+
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }

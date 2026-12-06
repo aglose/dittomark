@@ -86,6 +86,10 @@ pub struct Project<'a> {
     pub module_info: Vec<ModuleInfo>,
     /// lint's command-line layout: the root's `project.properties` says `android.library=true`.
     pub android_library: bool,
+    /// The parsed project model (`.dittomark/model`), when available.
+    pub model: Option<std::sync::Arc<crate::model::Model>>,
+    /// The run's library classpath, when available.
+    pub classpath: Vec<std::path::PathBuf>,
     facts: Vec<Fact>,
     declared: HashSet<u64, IdHash>,
     /// Per file: its rank in lint's visiting order (`lint_rank`).
@@ -144,6 +148,8 @@ impl<'a> Project<'a> {
             target_sdk: None,
             module_info: modules.iter().map(|_| ModuleInfo::default()).collect(),
             android_library: false,
+            model: None,
+            classpath: Vec::new(),
             facts,
             declared,
             rank,
@@ -235,6 +241,48 @@ impl<'a> Project<'a> {
             let path = join_rel(&self.modules[m as usize], self.str(f.a));
             if !mi.proguard_files.contains(&path) {
                 mi.proguard_files.push(path);
+            }
+        }
+        if let Some(model) = self.model.as_deref() {
+            for (idx, m_dir) in self.modules.iter().enumerate() {
+                let Some(mm) = model.find_module(m_dir) else { continue };
+                let mi = &mut info[idx];
+                if let Some(k) = mm.kind.as_deref() {
+                    match k {
+                        "app" => {
+                            mi.kind = ModuleKind::Application;
+                            if !mi.plugins.iter().any(|p| p == "com.android.application") {
+                                mi.plugins.push("com.android.application".into());
+                            }
+                        }
+                        "lib" | "feature" => {
+                            if mi.kind != ModuleKind::Application {
+                                mi.kind = ModuleKind::Library;
+                            }
+                            if !mi.plugins.iter().any(|p| p.starts_with("com.android.")) {
+                                mi.plugins.push("com.android.library".into());
+                            }
+                        }
+                        _ => {}
+                    }
+                }
+                if let Some(v) = mm.min_sdk {
+                    mi.min_sdk = Some(v);
+                }
+                if let Some(v) = mm.target_sdk {
+                    mi.target_sdk = Some(v);
+                }
+                for dep_path in &mm.project_deps {
+                    if let Some(dep_mod) = model.modules.iter().find(|d| &d.path == dep_path) {
+                        let dep_dir = if dep_mod.dir == "." { "" } else { dep_mod.dir.as_str() };
+                        if let Some(d_idx) = self.modules.iter().position(|d| d == dep_dir) {
+                            let d_u32 = d_idx as u32;
+                            if d_u32 != idx as u32 && !mi.dependencies.contains(&d_u32) {
+                                mi.dependencies.push(d_u32);
+                            }
+                        }
+                    }
+                }
             }
         }
         self.module_info = info;

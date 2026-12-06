@@ -428,6 +428,8 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     }
     if engine.needs_types() {
         crate::model::apply_read(&mut engine.cfg, model);
+    } else if engine.needs_model() {
+        crate::model::apply_model_only(&mut engine.cfg, model);
     }
     let t1 = Instant::now();
     let mut run = engine.run();
@@ -607,6 +609,8 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
     }
     if engine.needs_types() {
         crate::model::apply(&mut engine.cfg);
+    } else if engine.needs_model() {
+        crate::model::apply_model_only(&mut engine.cfg, None);
     }
     for w in &engine.cfg.warnings {
         eprintln!("dittomark: warning: {w}");

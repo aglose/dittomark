@@ -235,6 +235,10 @@ pub trait LintCheck: Send + Sync {
     fn wants_project(&self) -> bool {
         false
     }
+    /// Whether this check reads `.dittomark/model` (`Project::model`) even without semantic types.
+    fn wants_model(&self) -> bool {
+        false
+    }
     fn finish(&self, _p: &Project, _out: &mut ProjectSink) {}
 }
 

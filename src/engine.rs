@@ -540,6 +540,11 @@ impl Engine {
         !self.sem_active.is_empty() || !self.lint_sem_active.is_empty() || self.sets_need_types
     }
 
+    /// Whether any active check reads `.dittomark/model` (`Model::depends_on`, library manifests).
+    pub fn needs_model(&self) -> bool {
+        self.needs_types() || self.project_checks.iter().any(|&ci| self.registry.checks[ci as usize].wants_model())
+    }
+
     /// Whether lint's model of the build has this file. In a Gradle build lint reads the source
     /// sets of the projects `settings.gradle(.kts)` includes: not the files of a directory with a
     /// build script the settings leave out, nor a `src/` folder below a project's own directory
@@ -836,7 +841,7 @@ impl Engine {
 
     /// The second pass: the rules that need names and types, over every Kotlin file again, now
     /// that what each file declares is known.
-    fn sem_pass(&self, files: &[SourceFile], stubs: Vec<crate::sem::stub::FileStub>, findings: &mut Vec<Finding>, stats: &mut Stats) {
+    fn sem_pass(&self, files: &[SourceFile], stubs: Vec<crate::sem::stub::FileStub>, findings: &mut Vec<Finding>, fact_bufs: &mut Vec<FactBuf>, stats: &mut Stats) {
         let t0 = std::time::Instant::now();
         let cp = crate::classpath::Classpath::open_cached(&self.cfg.classpath, self.cfg.lib_cache.as_deref());
         let t_open = t0.elapsed();
@@ -881,14 +886,17 @@ impl Engine {
                             // is waiting for.
                             std::mem::forget(std::mem::take(&mut w.sem_cache));
                         }
-                        (w.findings, w.stats, sem)
+                        (w.findings, w.sink.facts, w.stats, sem)
                     })
                     .expect("spawn worker");
                 handles.push(handle);
             }
             for h in handles {
-                let (f, ws, s) = h.join().expect("worker panicked");
+                let (f, facts, ws, s) = h.join().expect("worker panicked");
                 findings.extend(f);
+                if !facts.facts.is_empty() {
+                    fact_bufs.push(facts);
+                }
                 stats.sem_files += ws.sem_files;
                 stats.sem_parse_us += ws.sem_parse_us;
                 stats.sem_rules_us += ws.sem_rules_us;
@@ -923,9 +931,9 @@ impl Engine {
             // away, so that a sampling profiler has something to look at.
             let repeat: u32 = std::env::var("DITTOMARK_SEM_REPEAT").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
             for _ in 0..repeat {
-                self.sem_pass(&files, stubs.clone(), &mut Vec::new(), &mut Stats::default());
+                self.sem_pass(&files, stubs.clone(), &mut Vec::new(), &mut Vec::new(), &mut Stats::default());
             }
-            self.sem_pass(&files, stubs, &mut findings, &mut stats);
+            self.sem_pass(&files, stubs, &mut findings, &mut fact_bufs, &mut stats);
         }
         let metas = &self.metas;
         let mut is_hidden = vec![false; files.len()];
@@ -970,6 +978,8 @@ impl Engine {
             project.min_sdk_known = self.cfg.min_sdk_known;
             project.root = self.cfg.root.clone();
             project.target_sdk = self.cfg.target_sdk;
+            project.model = self.cfg.model.clone();
+            project.classpath = self.cfg.classpath.clone();
             project.read_gradle_model(&self.cfg.root);
             if std::env::var_os("DITTOMARK_DEBUG_MODULES").is_some() {
                 for (i, m) in project.modules.iter().enumerate() {
@@ -1262,10 +1272,12 @@ impl<'e> Worker<'e> {
         if !e.lint_sem_active.is_empty() && e.lint_sees(&file.rel, &mut self.projects) {
             for &ci in &e.lint_sem_active {
                 let base = e.issue_base[ci as usize] as usize;
+                let check = &e.registry.checks[ci as usize];
+                let project_check = check.wants_project();
                 let mut check_on = false;
-                for i in base..base + e.registry.checks[ci as usize].issues().len() {
+                for i in base..base + check.issues().len() {
                     self.on[i] = e.states[i].active && self.scope_on[e.rule_scope[i] as usize];
-                    check_on |= self.on[i];
+                    check_on |= self.on[i] || (project_check && e.states[i].active);
                 }
                 self.check_on[ci as usize] = check_on;
                 any_lint |= check_on;
@@ -1282,6 +1294,7 @@ impl<'e> Worker<'e> {
         self.stats.sem_parse_us += (t1 - t0).as_micros() as u64;
         let kf = KtFile { path: &file.rel, src: src, lexed: &self.kt.lexed, tree: &self.kt.tree, root: &e.root_str, script: false };
         self.sink.raw.clear();
+        let first_fact = self.sink.facts.facts.len();
         {
             let mut cx = crate::sem::Sem::new(&kf, world, fs, &mut self.sem_cache);
             for &r in &e.sem_file_rules {
@@ -1334,7 +1347,8 @@ impl<'e> Worker<'e> {
             }
         }
         self.stats.sem_rules_us += t1.elapsed().as_micros() as u64;
-        if self.sink.raw.is_empty() {
+        let has_facts = self.sink.facts.facts.len() > first_fact;
+        if self.sink.raw.is_empty() && !has_facts {
             return;
         }
         let suppressions = may_suppress(src);
@@ -1359,6 +1373,35 @@ impl<'e> Worker<'e> {
             };
             let anchor = if line == 0 { 0 } else { anchor_hash(src, &self.kt.lexed.line_starts, line) };
             self.findings.push(Finding { rule: raw.rule, file: id, line, col, msg: raw.msg, anchor, severity: raw.severity, node: raw.node, sig: raw.sig });
+        }
+        if has_facts {
+            for i in first_fact..self.sink.facts.facts.len() {
+                let (off, node) = {
+                    let f = &self.sink.facts.facts[i];
+                    (f.off, f.node)
+                };
+                let (line, col) = self.kt.lexed.line_col(src, off);
+                let anchor = anchor_hash(src, &self.kt.lexed.line_starts, line);
+                let mut ignore = Str::default();
+                if (suppressions || comments) && node != u32::MAX {
+                    self.ignore.clear();
+                    if suppressions {
+                        kt_suppress_ids(&kf, node, &mut self.ignore);
+                    }
+                    if comments {
+                        kt_comment_directives(&kf, node, &mut self.ignore);
+                    }
+                    if !self.ignore.is_empty() {
+                        ignore = self.sink.facts.put(&self.ignore);
+                    }
+                }
+                let f = &mut self.sink.facts.facts[i];
+                f.file = id;
+                f.line = line;
+                f.col = col;
+                f.anchor = anchor;
+                f.ignore = ignore;
+            }
         }
     }
 

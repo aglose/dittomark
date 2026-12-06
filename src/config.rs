@@ -100,6 +100,8 @@ pub struct Config {
     pub lib_cache_set: bool,
     /// A classpath file was named (even a missing one), so the project model is not asked.
     pub classpath_given: bool,
+    /// The parsed project model (`.dittomark/model`), when fresh and available.
+    pub model: Option<std::sync::Arc<crate::model::Model>>,
     /// The process ends after this run (the command line's case): the workers' tables are then
     /// left to the operating system instead of being freed entry by entry.
     pub last_run: bool,
@@ -150,6 +152,7 @@ impl Config {
             lib_cache: None,
             lib_cache_set: false,
             classpath_given: false,
+            model: None,
             last_run: false,
             only: Vec::new(),
             only_sets: Vec::new(),
@@ -310,6 +313,7 @@ impl Config {
         c.threads = self.threads;
         c.classpath = self.classpath.clone();
         c.classpath_given = self.classpath_given;
+        c.model = self.model.clone();
         c.lib_cache = self.lib_cache.clone();
         c.lib_cache_set = self.lib_cache_set;
         c.last_run = self.last_run;

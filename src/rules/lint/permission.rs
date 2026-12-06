@@ -13,8 +13,10 @@
 //!   `allOf`, `apis`, `conditional`) is not met by the `<uses-permission>`,
 //!   `<uses-permission-sdk-23>` and `<uses-permission-sdk-m>` of the merged manifest. lint
 //!   reads the main project's merged manifest; in its command-line layout that is the root
-//!   `AndroidManifest.xml`. In a Gradle build the libraries' manifests are merged in too and can
-//!   declare permissions, so this half says nothing there until the model lists them.
+//!   `AndroidManifest.xml`. In a Gradle build the module's manifests, its local project
+//!   dependencies' manifests, and its AAR library manifests from `.dittomark/model` are merged
+//!   (respecting `tools:node="remove"` / `removeAll`); when the model or its library manifests
+//!   are absent or incomplete, this half stays silent.
 //! - "Call requires permission which may be rejected by user": a permission the requirement
 //!   names is a runtime one (lint's list of the platform's, or a `<permission
 //!   android:protectionLevel="dangerous">` of the manifest), the main project targets 23 or
@@ -37,7 +39,6 @@ use super::types::{Callee, Origin as From, Typed};
 use crate::classpath::AnnValue;
 use crate::rules::prelude::*;
 use crate::sem::SigKind;
-use std::sync::Arc;
 
 pub const IMPLEMENTED: bool = true;
 
@@ -114,12 +115,34 @@ const EXACT_ALARM: &str = "android.permission.SCHEDULE_EXACT_ALARM";
 /// `PermissionDetector.TARGET_33_CONDITIONAL_PERMISSIONS`.
 const TARGET_33_CONDITIONAL: &[&str] = &["android.permission.NEARBY_WIFI_DEVICES", "android.permission.BODY_SENSORS_BACKGROUND"];
 
+/// What one `AndroidManifest.xml` declares for permissions and SDK levels.
+#[derive(Debug, Default)]
+pub struct ManifestPerms {
+    pub permissions: Vec<Box<str>>,
+    /// Permissions explicitly removed via `tools:node="remove"`.
+    pub removed: Vec<Box<str>>,
+    /// `<uses-permission tools:node="removeAll"/>`.
+    pub remove_all: bool,
+    /// `<permission>`s declared with `protectionLevel="dangerous"`.
+    pub revocable: Vec<Box<str>>,
+    pub min_sdk: Option<u32>,
+    pub target_sdk: Option<u32>,
+}
+
 /// What the merged manifest says (`PermissionHolder.SetPermissionLookup`).
 #[derive(Debug, Default)]
 pub struct Held {
     pub permissions: Vec<Box<str>>,
     /// `<permission>`s declared with `protectionLevel="dangerous"`.
     pub revocable: Vec<Box<str>>,
+}
+
+/// Merged manifest permissions and module SDK levels for a Gradle module or CLI project.
+#[derive(Debug, Default)]
+pub struct GradleManifest {
+    pub held: Held,
+    pub min_sdk: Option<u32>,
+    pub target_sdk: Option<u32>,
 }
 
 impl Held {
@@ -131,31 +154,123 @@ impl Held {
         self.revocable.iter().any(|p| &**p == name)
     }
 
-    /// `createManifestPermissionHolder` over a manifest's text.
-    pub fn read(src: &[u8]) -> Held {
+    /// Parse one manifest's permission elements, `tools:node` removals, and `<uses-sdk>`.
+    pub fn read_manifest(src: &[u8]) -> ManifestPerms {
         let mut doc = crate::xml::XmlDoc::default();
         doc.parse(src);
         let f = crate::xml::XmlFile { path: "AndroidManifest.xml", src, doc: &doc, kind: XmlKind::Manifest };
-        let mut held = Held::default();
-        let Some(root) = f.root() else { return held };
+        let mut out = ManifestPerms::default();
+        let Some(root) = f.root() else { return out };
         for e in f.children(root) {
             let name = || f.android(e, b"name").map(|a| String::from_utf8_lossy(&f.value(a)).into_owned()).filter(|n| !n.is_empty());
             match f.name(e) {
                 b"uses-permission" | b"uses-permission-sdk-23" | b"uses-permission-sdk-m" => {
-                    if let Some(n) = name() {
-                        held.permissions.push(n.into());
+                    let tools_node = f.tools_attr(e, b"node").map(|a| f.value(a));
+                    match tools_node.as_deref() {
+                        Some(b"removeAll") => {
+                            out.remove_all = true;
+                        }
+                        Some(b"remove") => {
+                            if let Some(n) = name() {
+                                out.removed.push(n.into());
+                            }
+                        }
+                        _ => {
+                            if let Some(n) = name() {
+                                out.permissions.push(n.into());
+                            }
+                        }
                     }
                 }
                 b"permission" => {
-                    let dangerous = f.android(e, b"protectionLevel").is_some_and(|a| &*f.value(a) == b"dangerous");
+                    let dangerous = f.android(e, b"protectionLevel").is_some_and(|a| {
+                        let v = f.value(a);
+                        v.split(|&b| b == b'|').any(|part| part.trim_ascii() == b"dangerous")
+                    });
                     if let Some(n) = name().filter(|_| dangerous) {
-                        held.revocable.push(n.into());
+                        out.revocable.push(n.into());
+                    }
+                }
+                b"uses-sdk" => {
+                    if out.min_sdk.is_none() {
+                        out.min_sdk = f.android(e, b"minSdkVersion").and_then(|a| std::str::from_utf8(&f.value(a)).ok()?.trim().parse().ok());
+                    }
+                    if out.target_sdk.is_none() {
+                        out.target_sdk = f.android(e, b"targetSdkVersion").and_then(|a| std::str::from_utf8(&f.value(a)).ok()?.trim().parse().ok());
                     }
                 }
                 _ => {}
             }
         }
-        held
+        out
+    }
+
+    /// `createManifestPermissionHolder` over a single manifest's text (CLI layout).
+    pub fn read(src: &[u8]) -> Held {
+        let p = Self::read_manifest(src);
+        Held { permissions: p.permissions, revocable: p.revocable }
+    }
+
+    /// Merge main-module manifests with dependency (project + AAR library) manifests.
+    /// `main_removals` are manifests whose `tools:node="remove"` / `removeAll` apply unconditionally
+    /// (typically `src/main/AndroidManifest.xml`).
+    pub fn merge(main_manifests: &[ManifestPerms], main_removals: &[&ManifestPerms], dep_manifests: &[ManifestPerms]) -> Held {
+        let mut permissions: Vec<Box<str>> = Vec::new();
+        let mut revocable: Vec<Box<str>> = Vec::new();
+        let remove_all = main_removals.iter().any(|m| m.remove_all);
+        let is_removed = |name: &str| main_removals.iter().any(|m| m.removed.iter().any(|r| &**r == name));
+
+        for m in main_manifests {
+            for p in &m.permissions {
+                if !permissions.iter().any(|x| x == p) {
+                    permissions.push(p.clone());
+                }
+            }
+            for r in &m.revocable {
+                if !revocable.iter().any(|x| x == r) {
+                    revocable.push(r.clone());
+                }
+            }
+        }
+        for d in dep_manifests {
+            if !remove_all {
+                for p in &d.permissions {
+                    if !is_removed(p) && !permissions.iter().any(|x| x == p) {
+                        permissions.push(p.clone());
+                    }
+                }
+            }
+            for r in &d.revocable {
+                if !revocable.iter().any(|x| x == r) {
+                    revocable.push(r.clone());
+                }
+            }
+        }
+        Held { permissions, revocable }
+    }
+
+    /// Conservatively combine multiple main apps' held permissions for a shared library module:
+    /// a permission is considered held if ANY app holds it (so missing-from-manifest never
+    /// over-reports), and custom-revocable only if ALL apps declare it dangerous.
+    pub fn union_conservative(all: &[Held]) -> Held {
+        let mut permissions: Vec<Box<str>> = Vec::new();
+        for h in all {
+            for p in &h.permissions {
+                if !permissions.iter().any(|x| x == p) {
+                    permissions.push(p.clone());
+                }
+            }
+        }
+        let revocable = match all.first() {
+            None => Vec::new(),
+            Some(first) => first
+                .revocable
+                .iter()
+                .filter(|r| all[1..].iter().all(|h| h.is_revocable(r)))
+                .cloned()
+                .collect(),
+        };
+        Held { permissions, revocable }
     }
 }
 
@@ -493,7 +608,7 @@ fn reports_for(cx: &mut Typed, call: u32, callee: &Callee, r: &Requirement, leve
 }
 
 /// What lint reports for a call of `callee`. `None`: not known.
-fn asked(cx: &mut Typed, call: u32, written: &str, callee: &Callee, held: Option<&Arc<Held>>, sdk: &Sdk) -> Option<Vec<Report>> {
+fn asked(cx: &mut Typed, call: u32, written: &str, callee: &Callee, sdk: &Sdk) -> Option<Vec<Report>> {
     let sig = &callee.sig;
     if &*sig.name != written {
         return None;
@@ -529,16 +644,29 @@ fn asked(cx: &mut Typed, call: u32, written: &str, callee: &Callee, held: Option
     if reqs.is_empty() {
         return Some(Vec::new());
     }
+    let manifest = cx.manifest_info();
     let gradle = cx.gradle();
+    let (held, grad_min, grad_target) = match manifest.as_deref() {
+        Some(m) => (Some(&m.held), m.min_sdk, m.target_sdk),
+        None => (None, None, None),
+    };
     // lint's unknown levels are 1 in its command-line layout (no `<uses-sdk>`); in a Gradle
-    // build the configuration says them, or they are not known.
-    let target_sdk = if gradle { sdk.target } else { Some(sdk.target.unwrap_or(1)) };
-    let min_sdk = if gradle && !sdk.min_known { None } else { Some(sdk.min) };
+    // build the configuration or model says them, or they are not known.
+    let min_sdk = if gradle {
+        if sdk.min_known { Some(sdk.min) } else { grad_min }
+    } else {
+        Some(sdk.min)
+    };
+    let target_sdk = if gradle {
+        sdk.target.or(grad_target).or(min_sdk)
+    } else {
+        Some(sdk.target.unwrap_or(1))
+    };
     let levels = match (held, min_sdk, target_sdk) {
         (Some(h), Some(min_sdk), Some(target_sdk)) => Some(Levels { held: h, min_sdk, target_sdk }),
         _ => None,
     };
-    let manifest_known = !gradle && held.is_some();
+    let manifest_known = held.is_some();
     let mut out = Vec::new();
     for r in &reqs {
         reports_for(cx, call, callee, r, levels.as_ref(), manifest_known, target_sdk, &mut out)?;
@@ -576,14 +704,13 @@ impl LintCheck for Check {
     fn sem_node(&self, cx: &mut Typed, node: u32, out: &mut Sink) {
         let f = cx.f;
         let tree = f.tree;
-        let held = cx.cli_manifest();
         let (call, reports) = if tree.k(node) == K::Call {
             let Some(callee) = tree.first_child(node).filter(|&c| tree.k(c) == K::NameRef) else { return };
             let written = f.text_str(callee).trim_matches('`');
             if !cx.may_be_annotated(written, ANNOTATIONS) {
                 return;
             }
-            let Some(reports) = cx.for_all_callees(node, |cx, callee| asked(cx, node, written, callee, held.as_ref(), &self.sdk)) else { return };
+            let Some(reports) = cx.for_all_callees(node, |cx, callee| asked(cx, node, written, callee, &self.sdk)) else { return };
             (node, reports)
         } else {
             // A Java getter read as a property: `cm.activeNetworkInfo`.
@@ -598,7 +725,7 @@ impl LintCheck for Check {
                 return;
             }
             let Some(callee) = cx.getter(sel) else { return };
-            let Some(reports) = asked(cx, sel, &getter, &callee, held.as_ref(), &self.sdk) else { return };
+            let Some(reports) = asked(cx, sel, &getter, &callee, &self.sdk) else { return };
             (sel, reports)
         };
         // lint's place for a call is its qualified expression's.
