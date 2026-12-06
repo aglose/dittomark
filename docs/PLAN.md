@@ -85,18 +85,18 @@ the order below.
    Later: rule packs, or #26's worked examples.
 7. **Parity on that project for the androidx and Compose checks ported natively** (#47, #48).
    5 of 24 in #48 (`AppCompatCustomView`, `AppCompatResource`, `CredentialDependency`,
-   `PublicKeyCredential`, `UnclosedTrace`) are now ported; #47 Compose (2 of 29: `StateFlowValueCalledInComposition` and
-   `FlowOperatorInvokedInComposition`, on the shared `isInvokedWithinComposable` port; the other
-   Compose runtime type checks are claimed in #89) and the remaining AndroidX checks wait for their ports; until then
-   the import covers them.
-   **#47's Compose runtime type checks claimed (2026-12-06) by the session that ported
-   MissingPermission and StaticFieldLeak**: the ones `compose_runtime.rs` lists in `UNPORTED`
-   (StateFlowValueCalledInComposition, FlowOperatorInvokedInComposition,
-   CoroutineCreationDuringComposition, UnrememberedState, MutableCollectionMutableState,
-   AutoboxingStateValueProperty, RememberInComposition, FrequentlyChangingValue, OpaqueUnitKey,
-   ProduceStateDoesNotAssignValue, the three `retain` checks), with the Compose runtime's classes
-   on CI's lint classpath. The rest of #47 (foundation, UI, material, animation, navigation) and
-   #48 are not claimed by it.
+   `PublicKeyCredential`, `UnclosedTrace`) are now ported; #47 Compose is 2 of 29
+   (`StateFlowValueCalledInComposition` and `FlowOperatorInvokedInComposition`, #91, on
+   `rules/lint/composable.rs`'s port of lint's `isInvokedWithinComposable`, with the Compose
+   runtime on CI's lint classpath). The remaining AndroidX checks and the rest of #47 wait for
+   their ports; until then the import covers them.
+   **#47's remaining Compose runtime type checks claimed (2026-12-06) by the session that ported
+   MissingPermission, StaticFieldLeak and #91**: the ones `compose_runtime.rs` still lists in
+   `UNPORTED` (CoroutineCreationDuringComposition, UnrememberedState,
+   MutableCollectionMutableState, AutoboxingStateValueProperty, RememberInComposition,
+   FrequentlyChangingValue, OpaqueUnitKey, ProduceStateDoesNotAssignValue, the three `retain`
+   checks). The rest of #47 (foundation, UI, material, animation, navigation) and #48 are not
+   claimed by it.
 
 Everything else comes after: the rest of the port checklists (#41 to #50), layer 7, wave 2's
 speed work, fix mode, and #26.
@@ -162,12 +162,16 @@ the real tools before it is merged.
     - `#45`/`#46`/`#48`/`#49`/`#50` batch (#88): `ScheduleExactAlarm`, `NotificationPermission`,
       `MissingOnPlayFromSearch`, `ClickableViewAccessibility`, `PublicKeyCredential`,
       `WatchFaceForAndroidX`;
-    - Priority 3 completion + `#45`/`#48`/`#50` batch (this PR): `UnclosedTrace`,
+    - Priority 3 completion + `#45`/`#48`/`#50` batch (#90): `UnclosedTrace`,
       `MissingSuperCall`, `EmptySuperCall`, `WearableConfigurationAction`,
       `WearableActionDuplicate`;
+    - `#47` Compose runtime, first two (#91): `StateFlowValueCalledInComposition`,
+      `FlowOperatorInvokedInComposition`, on a shared `isInvokedWithinComposable` port, parameter
+      `@Composable`/`noinline`/`crossinline` flags (library store format 4), and the Compose
+      runtime AARs on CI's lint classpath;
   - next up: Priority 2 (on the large project), Priority 5's `DiscouragedPrivateApi` (once bundled
-    data strategy is decided), Priority 7 (`#47` Compose — runtime type checks claimed in #89 — and
-    remaining `#48` AndroidX checks), and wave 2's speed work (shared call resolution, cheaper
+    data strategy is decided), Priority 7 (the rest of `#47`'s Compose runtime checks, claimed,
+    then the other `#47` and `#48` checks), and wave 2's speed work (shared call resolution, cheaper
     `UnusedImport`, keeping the first pass's syntax tree).
 - **Later:** the merged manifest and variants (#16), the rest of the lint type checks, a
   `Detector`-shaped API (#26), fix mode for detekt and lint. Not planned: Java sources (#15).
@@ -698,7 +702,7 @@ rule is ported.
 | #44 detekt coroutines, exceptions, naming, complexity, performance | 19 | 13 | 6 | `suspend` calls and coroutine library types: CoroutineLaunchedInTestWithoutRunTest, MissingStackTraceRecoverable, SuspendFunInFinallySection, SuspendFunSwallowedCancellation, SuspendFunWithCoroutineScopeReceiver; UnnecessarySubjectlessWhen |
 | #45 lint Correctness | 50 | 15 | 35 | MissingPermission merged in #84 + Gradle library manifests in #86 (`NotificationPermission` also ported in #88 outside #45's list), MissingSuperCall and EmptySuperCall ported; data lint ships (decision below): PrivateApi, BlockedPrivateApi, SoonBlockedPrivateApi, DiscouragedPrivateApi, DeprecatedSinceApi, WebViewApiAvailability; the rest are resolved calls and annotations on the bridge |
 | #46 lint Security, Performance, Accessibility | 19 | 5 | 14 | StaticFieldLeak (#85), JavascriptInterface and ExportedPreferenceActivity (#87), ClickableViewAccessibility (#88); remaining resolved calls on the bridge (AccessibilityScrollActions, AnimatorKeep, CompileTimeConstant, the Intent and PendingIntent family, ...); lint's own flow walks: Recycle, Wakelock, WakelockTimeout |
-| #47 lint Compose and Navigation | 29 | 2 | 27 | StateFlowValueCalledInComposition and FlowOperatorInvokedInComposition on `rules/lint/composable.rs`'s `in_composition` (lint's `isInvokedWithinComposable`; parameters carry `@Composable`/`noinline`/`crossinline` flags, the CI lint classpath has the Compose runtime AARs). The rest all on the bridge (Compose runtime type checks claimed in #89): whether an enclosing lambda is `@Composable` (the parameter type of the library function it is passed to), receiver and expression types with their supertypes (State, Modifier, Flow, StateFlow), and annotations of library declarations (`@RememberInComposition`, `@StateFactoryMarker`, `@FrequentlyChangingValue`, `@DoNotRetain`); ConfigurationScreenWidthHeight also the merged manifest; ContextCastToActivity was measured silent with activity-compose 1.13.0 |
+| #47 lint Compose and Navigation | 29 | 2 | 27 | StateFlowValueCalledInComposition and FlowOperatorInvokedInComposition on `rules/lint/composable.rs`'s `in_composition` (lint's `isInvokedWithinComposable`; parameters carry `@Composable`/`noinline`/`crossinline` flags, the CI lint classpath has the Compose runtime AARs). The rest all on the bridge (the remaining Compose runtime type checks claimed, see Priority 7): whether an enclosing lambda is `@Composable` (the parameter type of the library function it is passed to), receiver and expression types with their supertypes (State, Modifier, Flow, StateFlow), and annotations of library declarations (`@RememberInComposition`, `@StateFactoryMarker`, `@FrequentlyChangingValue`, `@DoNotRetain`); ConfigurationScreenWidthHeight also the merged manifest; ContextCastToActivity was measured silent with activity-compose 1.13.0 |
 | #48 lint AndroidX | 24 | 5 | 19 | AppCompatCustomView (#82), AppCompatResource and CredentialDependency (#86), PublicKeyCredential (#88), and UnclosedTrace ported; remaining resolved-graph checks: InvalidFragmentVersionForActivityResult, KtxExtensionAvailable; resolved calls and receiver types on the bridge: the fragment, LiveData, WorkManager, lifecycle, opt-in and navigation-route checks |
 | #49 lint platform APIs and SDK levels | 29 | 17 | 12 | GetContentDescriptionOverride, ShortAlarm, SetWorldReadable, SetWorldWritable (#81); AppBundleLocaleChanges, PictureInPictureIssue (#86); CustomSplashScreen, SetAndClearCommunicationDevice, QueryPermissionsNeeded, AddJavascriptInterface (#87); ScheduleExactAlarm, MissingOnPlayFromSearch (#88); remaining: WrongViewCast, FindViewByIdCast, Instantiatable, InstantAppCall, DontUseAccessibilityNodeInfoGetText, MutatingSharedPrefs, GestureBackNavigation, AnnotateVersionCheck, StringFormatTrivial, SwitchIntDef, UnknownNullness, WrongSdkInt (waits on API 36) |
 | #50 lint Wear, build, lint-implementation | 19 | 3 | 16 | WatchFaceForAndroidX (#88), WearableActionDuplicate and WearableConfigurationAction ported on `Model::depends_on` + AAR manifests; remaining build-variant dependency checks: CoreLibDesugaringV1, DuplicatePlatformClasses, GradleCompatible, SimilarGradleDependency, KaptUsageInsteadOfKsp, WearableBindListener; AAR contents: GlobalOptionInConsumerRules; resolved calls: NioDesugaring, WearRecents and the seven lint-implementation checks |
