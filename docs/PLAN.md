@@ -63,7 +63,7 @@ the order below.
    MissingPermission on `Typed` for calls of `@RequiresPermission` methods, exact in lint's
    command-line layout and silent on the manifest half in Gradle projects (library manifests can
    add permissions); then the model's library manifests, which turn that half on in Gradle
-   projects. **Step 1 is in #84**, matching every finding of lint 9.6 on its three fixtures; it
+   projects. **Step 1 merged in #84**, matching every finding of lint 9.6 on its three fixtures; it
    also gives `X::class` a type and resolves Java getters read as properties. Step 2 is next.
    **AppCompatCustomView (and `Model::depends_on` transitive dependency-graph lookup)
    done in #82**; `#49` platform `Typed` batch (`GetContentDescriptionOverride`, `ShortAlarm`,
@@ -71,7 +71,7 @@ the order below.
    unclaimed for a project-wide check).
 5. **StaticFieldLeak (#46), then DiscouragedPrivateApi (#45)**, once the decision on the data
    lint ships is made ("Still open" under track T). **StaticFieldLeak claimed (2026-12-05) by
-   the same session**, after priority 4's first step; **StaticFieldLeak is in #85**.
+   the same session**, after priority 4's first step; **StaticFieldLeak merged in #85**.
    DiscouragedPrivateApi is not claimed.
 6. **Custom lint jars.** Now: `[import]` of a real lint report, so the findings of the project's
    own checks are merged like those of other unported checks. This works today (`[import] lint`,
@@ -633,7 +633,7 @@ priority order #17 and #18 give:
   annotation-driven checks (ResourceType, Range, WrongConstant, RestrictedApi, VisibleForTests,
   WrongThread), NewApi and InlinedApi on the API database with the `VersionChecks` walk `api.rs`
   already has, and MissingPermission's manifest half in Gradle projects once track M has the
-  library manifests (#84 has the rest).
+  library manifests (the rest merged in #84).
 - Alongside: replace the undecided branches of the roughly 70 existing lint ports that have
   them with `Sem` queries. This is probably the cheapest recall gain in the whole plan.
 - After 6 and 7: the flow and diagnostic rules.
@@ -646,7 +646,7 @@ priority order #17 and #18 give:
 
 **The port checklists (#41 to #50).** #17 and #18 are split by rule set into ten issues, one
 checkbox per rule; their checkboxes have not been ticked as rules merged. Where they stand on
-`main` at `d986d741`: a rule counts as ported when `dittomark rules` lists it as implemented, and
+`main` at `28c9815e`: a rule counts as ported when `dittomark rules` lists it as implemented, and
 as left when `dittomark rules --unported` lists it, under the inventory or a detector's
 `UNPORTED` (every rule of the ten is in exactly one of the two). What the
 rest need is a lead from triage, to confirm against each tool's sources when the rule is ported.
@@ -657,8 +657,8 @@ rest need is a lead from triage, to confirm against each tool's sources when the
 | #42 detekt standard-library | 24 | 15 | 9 | resolved calls on collections and scope functions: CouldBeSequence, DontDowncastCollectionTypes, NestedScopeFunctions, UnnecessaryAny, UnnecessaryLet, UnnecessaryReversed, UseIfEmptyOrIfBlank, UseSumOfInsteadOfFlatMapSize; nullability: ReplaceSafeCallChainWithRun |
 | #43 detekt style | 27 | 9 | 18 | references only: UseDataClass, UnnecessaryInnerClass, UnnecessaryFullyQualifiedName; resolved calls: ForbiddenAnnotation, ForbiddenMethodCall, ForbiddenNamedParam, ForbiddenOptIn, ForbiddenSuperclass, RedundantExplicitType, UnnecessaryCompanionObjectAccess, MaxChainedCallsOnSameLine; flow and "is the value used": CanBeNonNullable, NullableBooleanCheck, UnnecessaryChainedSafeCall, OptionalUnit, DoubleNegativeExpression; not yet read: AvoidDollarLiteralInterpolation, CollapseAnnotationUseSiteTargets |
 | #44 detekt coroutines, exceptions, naming, complexity, performance | 19 | 13 | 6 | `suspend` calls and coroutine library types: CoroutineLaunchedInTestWithoutRunTest, MissingStackTraceRecoverable, SuspendFunInFinallySection, SuspendFunSwallowedCancellation, SuspendFunWithCoroutineScopeReceiver; UnnecessarySubjectlessWhen |
-| #45 lint Correctness | 50 | 12 | 38 | the merged manifest (#16): MissingPermission; data lint ships (decision below): PrivateApi, BlockedPrivateApi, SoonBlockedPrivateApi, DiscouragedPrivateApi, DeprecatedSinceApi, WebViewApiAvailability; the rest are resolved calls and annotations on the bridge |
-| #46 lint Security, Performance, Accessibility | 19 | 1 | 18 | resolved calls on the bridge (JavascriptInterface, the Intent and PendingIntent family, StaticFieldLeak, ...); lint's own flow walks: Recycle, Wakelock, WakelockTimeout |
+| #45 lint Correctness | 50 | 13 | 37 | MissingPermission merged in #84 (its manifest half in Gradle projects waits for the library manifests, #16); data lint ships (decision below): PrivateApi, BlockedPrivateApi, SoonBlockedPrivateApi, DiscouragedPrivateApi, DeprecatedSinceApi, WebViewApiAvailability; the rest are resolved calls and annotations on the bridge |
+| #46 lint Security, Performance, Accessibility | 19 | 2 | 17 | StaticFieldLeak merged in #85; resolved calls on the bridge (JavascriptInterface, the Intent and PendingIntent family, ...); lint's own flow walks: Recycle, Wakelock, WakelockTimeout |
 | #47 lint Compose and Navigation | 29 | 0 | 29 | all on the bridge: whether an enclosing lambda is `@Composable` (the parameter type of the library function it is passed to), receiver and expression types with their supertypes (State, Modifier, Flow, StateFlow), and annotations of library declarations (`@RememberInComposition`, `@StateFactoryMarker`, `@FrequentlyChangingValue`, `@DoNotRetain`); ConfigurationScreenWidthHeight also the merged manifest; ContextCastToActivity was measured silent with activity-compose 1.13.0 |
 | #48 lint AndroidX | 24 | 1 | 23 | the resolved dependency graph (track M): AppCompatResource, CredentialDependency, InvalidFragmentVersionForActivityResult, KtxExtensionAvailable (AppCompatCustomView + `Model::depends_on` merged in #82); resolved calls and receiver types on the bridge: the fragment, LiveData, WorkManager, lifecycle, opt-in and navigation-route checks; a control-flow graph over resolved calls: UnclosedTrace; not started: PublicKeyCredential |
 | #49 lint platform APIs and SDK levels | 29 | 9 | 20 | receiver types and supertypes through library classes: QueryPermissionsNeeded, AppBundleLocaleChanges, PictureInPictureIssue, WrongViewCast, and others (GetContentDescriptionOverride, ShortAlarm, SetWorldReadable, SetWorldWritable merged in #81); also the merged manifest or `targetSdkVersion`: ScheduleExactAlarm, CustomSplashScreen, SetAndClearCommunicationDevice; API 36's constants: WrongSdkInt; typedefs: SwitchIntDef; not started: AddJavascriptInterface, AnnotateVersionCheck, StringFormatTrivial |
@@ -675,7 +675,7 @@ The questions asked in their triage, as this plan answers them now:
   and UnusedAttribute on it since #67.
 - **Java call sites (#45 to #50):** Java is out of scope (track J). Ports are Kotlin only and stay
   silent on Java; the misses go in `docs/KNOWN-GAPS.md`.
-- **MissingPermission (#45):** ported in #84, exact in lint's command-line layout. In Gradle
+- **MissingPermission (#45):** merged in #84, exact in lint's command-line layout. In Gradle
   projects the manifest half waits for the library manifests (#16, track M).
 - **The oracle's detekt version (#42):** type fixtures use alpha.7; the issues' counts came from
   alpha.5. Where a rule's behaviour differs between them, #33 decides.
