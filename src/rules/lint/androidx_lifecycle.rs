@@ -13,6 +13,13 @@
 //!   walks the body of the method it resolves to, once per class (a method reached from `onStart`
 //!   is not walked again from `onResume`); at the call, receiver included: "Wrong usage of
 //!   repeatOnLifecycle from {class}.{onStart|onResume}." (`null` for an anonymous class).
+//! - LifecycleCurrentStateInComposition (ComposableLifecycleCurrentStateDetector): references to
+//!   `currentState` resolving to a property member on a class inheriting from
+//!   `androidx.lifecycle.Lifecycle` (excluding primary constructor `val` parameters) invoked during
+//!   composition (`composable::in_composition`), including test sources.
+//! - ViewModelConstructorInComposable (ViewModelConstructorInComposableDetector): constructor calls
+//!   for classes inheriting from `androidx.lifecycle.ViewModel` (including inner classes and
+//!   typealiases) invoked during composition (`composable::in_composition`), including test sources.
 //!
 //! dittomark follows the calls it can resolve from the source: an unqualified (or `this.`) call of a
 //! function the class itself declares once by that name, with no local function of that name in
@@ -64,17 +71,36 @@ pub static NULL_SAFE_MUTABLE_LIVE_DATA: RuleMeta = RuleMeta {
     aliases: &[],
 };
 
+pub static LIFECYCLE_CURRENT_STATE_IN_COMPOSITION: RuleMeta = RuleMeta {
+    id: "LifecycleCurrentStateInComposition",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static VIEW_MODEL_CONSTRUCTOR_IN_COMPOSABLE: RuleMeta = RuleMeta {
+    id: "ViewModelConstructorInComposable",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
 pub static ISSUES: &[&RuleMeta] = &[
     &REPEAT_ON_LIFECYCLE_WRONG_USAGE,
     &UNSAFE_LIFECYCLE_WHEN_USAGE,
     &NULL_SAFE_MUTABLE_LIVE_DATA,
+    &LIFECYCLE_CURRENT_STATE_IN_COMPOSITION,
+    &VIEW_MODEL_CONSTRUCTOR_IN_COMPOSABLE,
 ];
 
 /// Issues of this detector that dittomark does not report, with the reason for each.
-pub static UNPORTED: &[(&str, &str)] = &[
-    ("LifecycleCurrentStateInComposition", "needs the receiver's type (Lifecycle.currentState) and whether an enclosing lambda is @Composable (the parameter type of the library function it is passed to)"),
-    ("ViewModelConstructorInComposable", "needs whether an enclosing lambda is @Composable (the parameter type of the library function it is passed to) and the constructed class's hierarchy across libraries"),
-];
+pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A finding to report if its class inherits from Fragment or ComponentActivity (`a` = the class's
 /// superclass, encoded by `supers::encode_superclass`; `c` = the message; `n` =
@@ -125,6 +151,26 @@ impl LintCheck for Check {
     fn sem_file(&self, cx: &mut Typed, out: &mut Sink) {
         check_lifecycle_when(cx, out);
         check_null_safe_livedata(cx, out);
+    }
+
+    fn sem_kinds(&self) -> &'static [K] {
+        &[K::NameRef, K::Call]
+    }
+
+    fn sem_node(&self, cx: &mut Typed, n: u32, out: &mut Sink) {
+        match cx.f.tree.k(n) {
+            K::NameRef => {
+                if out.is_enabled(&LIFECYCLE_CURRENT_STATE_IN_COMPOSITION) {
+                    check_lifecycle_current_state(cx, n, out);
+                }
+            }
+            K::Call => {
+                if out.is_enabled(&VIEW_MODEL_CONSTRUCTOR_IN_COMPOSABLE) {
+                    check_viewmodel_constructor(cx, n, out);
+                }
+            }
+            _ => {}
+        }
     }
 
     fn wants_project(&self) -> bool {
@@ -974,4 +1020,162 @@ fn is_nullable_backing_field(cx: &mut Typed, id: DeclId, ret: &Ty) -> bool {
     let is_field = flags & flag::PRIVATE != 0
         || cx.written_annotations(id).iter().any(|a| &**a == "JvmField" || &**a == "kotlin.jvm.JvmField");
     is_field
+}
+
+// --- LifecycleCurrentStateInComposition (ComposableLifecycleCurrentStateDetector) --------------
+
+const LIFECYCLE_FQCN: &str = "androidx.lifecycle.Lifecycle";
+const VIEW_MODEL_FQCN: &str = "androidx.lifecycle.ViewModel";
+
+fn check_lifecycle_current_state(cx: &mut Typed, n: u32, out: &mut Sink) {
+    let f = cx.f;
+    let tree = f.tree;
+    if f.text_str(n).trim_matches('`') != "currentState" {
+        return;
+    }
+    let Some(parent) = tree.parent_of(n) else { return };
+    let mem = match tree.k(parent) {
+        K::DotQualified | K::SafeQualified if tree.last_child(parent) == Some(n) => {
+            let Some(recv) = tree.first_child(parent).filter(|&r| r != n) else { return };
+            if tree.k(recv) == K::Super {
+                let supers = if let Some(tr) = tree.child(recv, K::TypeReference) {
+                    vec![cx.sem.type_of_ref(tr)]
+                } else {
+                    let Some(cls) = tree.ancestor(recv, &[K::Class, K::ObjectDeclaration]) else { return };
+                    let (s, complete) = cx.sem.node_supers(cls);
+                    if !complete {
+                        return;
+                    }
+                    s
+                };
+                let mut found = None;
+                for st in &supers {
+                    if !matches!(st, Ty::Class { .. }) {
+                        continue;
+                    }
+                    let (mems, complete) = cx.sem.members(st, "currentState");
+                    if !complete {
+                        return;
+                    }
+                    if let Some(m) = mems
+                        .into_iter()
+                        .find(|m| m.sig.kind == SigKind::Prop && m.sig.recv.is_none() && m.sig.flags & flag::STATIC == 0)
+                    {
+                        found = Some(m);
+                        break;
+                    }
+                }
+                let Some(m) = found else { return };
+                m
+            } else {
+                if !matches!(cx.sem.qualifier(recv), crate::sem::infer::Qual::Value) {
+                    return;
+                }
+                let t = cx.sem.type_of(recv);
+                if !matches!(t, Ty::Class { .. }) {
+                    return;
+                }
+                let (mems, complete) = cx.sem.members(&t, "currentState");
+                if !complete {
+                    return;
+                }
+                let Some(m) = mems
+                    .into_iter()
+                    .find(|m| m.sig.kind == SigKind::Prop && m.sig.recv.is_none() && m.sig.flags & flag::STATIC == 0)
+                else {
+                    return;
+                };
+                m
+            }
+        }
+        K::DotQualified | K::SafeQualified | K::Call | K::CallableRef | K::ValueArgumentName => return,
+        _ => match cx.sem.resolve_value(n, b"currentState") {
+            Val::Member(m) if m.sig.kind == SigKind::Prop => m,
+            _ => return,
+        },
+    };
+    let sig = &mem.sig;
+    if let Some(id) = sig.decl {
+        // Primary constructor `val` parameter resolves to `KtParameter` in UAST, not `PsiMethod`.
+        if cx.sem.w.decl(id).flags & flag::CTOR_PROP != 0 || !sig.member {
+            return;
+        }
+    }
+    let owner = sig.owner.clone();
+    if !sig.member || super::composable_state_flow_value::inherits(cx, &owner, LIFECYCLE_FQCN) != Some(true) {
+        return;
+    }
+    if super::composable::in_composition(cx, n) != Some(true) {
+        return;
+    }
+    out.report(
+        &LIFECYCLE_CURRENT_STATE_IN_COMPOSITION,
+        n,
+        f.span(n).0,
+        "Lifecycle.currentState should not be called within composition",
+    );
+}
+
+// --- ViewModelConstructorInComposable (ViewModelConstructorInComposableDetector) ---------------
+
+fn check_viewmodel_constructor(cx: &mut Typed, call: u32, out: &mut Sink) {
+    if cx.sem.class(VIEW_MODEL_FQCN).is_none() {
+        return;
+    }
+    if super::composable::in_composition(cx, call) != Some(true) {
+        return;
+    }
+    let is_vm_ctor = match cx.callees(call) {
+        Ok(callees) if !callees.is_empty() => callees.iter().all(|c| {
+            if c.sig.kind != SigKind::Ctor {
+                return false;
+            }
+            let owner = c.sig.owner.clone();
+            super::composable_state_flow_value::inherits(cx, &owner, VIEW_MODEL_FQCN) == Some(true)
+        }),
+        Err(_) => is_inner_viewmodel_ctor(cx, call),
+        _ => false,
+    };
+    if !is_vm_ctor {
+        return;
+    }
+    let f = cx.f;
+    let at = f
+        .tree
+        .first_child(call)
+        .filter(|&c| f.tree.k(c) == K::NameRef)
+        .map_or_else(|| f.span(call).0, |c| f.span(c).0);
+    out.report(
+        &VIEW_MODEL_CONSTRUCTOR_IN_COMPOSABLE,
+        call,
+        at,
+        "Constructing a view model in a composable",
+    );
+}
+
+/// Handles `outer.InnerVm()` where `InnerVm` is an `inner class` of `outer`'s class (`Sem::call_cands`
+/// only looks up function/property members on value receivers, not `inner class` constructors).
+fn is_inner_viewmodel_ctor(cx: &mut Typed, call: u32) -> bool {
+    let f = cx.f;
+    let Some(recv) = cx.sem.call_receiver(call) else { return false };
+    let Some(name_node) = f.tree.first_child(call).filter(|&c| f.tree.k(c) == K::NameRef) else { return false };
+    let name = f.text_str(name_node).trim_matches('`');
+    let recv_ty = cx.sem.type_of(recv);
+    let Some(outer_fq) = ty::fq_of(&recv_ty).map(str::to_string) else { return false };
+    let (mems, complete) = cx.sem.members(&recv_ty, name);
+    if !complete || !mems.is_empty() {
+        return false;
+    }
+    let inner_fq = format!("{outer_fq}.{name}");
+    let is_inner_class = match cx.sem.class(&inner_fq) {
+        Some(Cls::Proj(id)) => {
+            let d = cx.sem.w.decl(id);
+            d.kind == DeclKind::Class && d.flags & flag::INNER != 0
+        }
+        Some(Cls::Lib(l)) => {
+            l.kind == crate::classpath::ClassKind::Class && l.flags & crate::classpath::class_flags::INNER != 0
+        }
+        None => false,
+    };
+    is_inner_class && super::composable_state_flow_value::inherits(cx, &inner_fq, VIEW_MODEL_FQCN) == Some(true)
 }

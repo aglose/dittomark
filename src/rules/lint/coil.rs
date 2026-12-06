@@ -2,7 +2,9 @@
 //!
 //! Source: https://github.com/coil-kt/coil/tree/3.6.3/coil-lint (`ErrorFunctionDetector.kt`),
 //! the detector in coil-core's `lint.jar` (3.3.0 to 3.6.3 ship the same jar).
-//! Issues: none ported. CoilErrorFunction is in `UNPORTED`.
+//! Issues: none ported. CoilErrorFunction is in `UNPORTED` (Coil 3 AAR is not in CI's pinned
+//! lint classpath, so no real-tool oracle fixture can run against it without adding new Maven
+//! dependencies).
 //!
 //! The detector visits calls named `error` that resolve to Kotlin's `kotlin.error()` (a member of
 //! `kotlin.PreconditionsKt`, or a `kotlin.` function returning `Nothing`) and reports them when an

@@ -44,6 +44,9 @@
 //! - InvalidFragmentVersionForActivityResult (ActivityResultFragmentVersionDetector):
 //!   `registerForActivityResult` calls in a module whose resolved `androidx.fragment:fragment`
 //!   dependency (`.dittomark/model`) or Gradle `api("androidx.fragment:fragment:...")` is `< 1.3.0`.
+//! - LaunchDuringComposition (ActivityResultLaunchDetector): calls to `launch` declared in
+//!   package `androidx.activity.compose` (e.g., `ManagedActivityResultLauncher.launch(input, options)`)
+//!   invoked during composition (`composable::in_composition`), including test sources.
 //!
 //! Kotlin only (dittomark does not parse Java). Calls are taken to resolve (the code compiles): lint
 //! drops calls it cannot resolve, and a call of a variable of function type is an `invoke`, which
@@ -196,6 +199,16 @@ pub static INVALID_FRAGMENT_VERSION_FOR_ACTIVITY_RESULT: RuleMeta = RuleMeta {
     aliases: &[],
 };
 
+pub static LAUNCH_DURING_COMPOSITION: RuleMeta = RuleMeta {
+    id: "LaunchDuringComposition",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
 pub static ISSUES: &[&RuleMeta] = &[
     &FRAGMENT_TAG_USAGE,
     &DIALOG_FRAGMENT_CALLBACKS_DETECTOR,
@@ -209,11 +222,11 @@ pub static ISSUES: &[&RuleMeta] = &[
     &USE_REQUIRE_INSTEAD_OF_GET,
     &DETACH_AND_ATTACH_SAME_FRAGMENT,
     &INVALID_FRAGMENT_VERSION_FOR_ACTIVITY_RESULT,
+    &LAUNCH_DURING_COMPOSITION,
 ];
 
 /// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
-    ("LaunchDuringComposition", "needs to know whether a lambda is @Composable: the parameter type of the library function it is passed to, and inline/noinline resolution"),
     ("ContextCastToActivity", "measured silent: lint 9.6 with activity-compose 1.13.0's jar reports no `LocalContext.current as Activity` (that version compares the resolved receiver's name to `LocalContext` only; androidx-main also accepts `getLocalContext`); the newer check needs the cast's target class hierarchy across libraries"),
     ("FragmentGradleConfiguration", "a build-script check defined twice under this id (fragment-testing and fragment-testing-manifest): how many incidents lint makes depends on which of the two jars the dependency graph loads; Groovy scripts are not parsed"),
 ];
@@ -348,20 +361,23 @@ impl LintCheck for Check {
     }
 
     fn sem_node(&self, cx: &mut Typed, n: u32, out: &mut Sink) {
-        if cx.is_test_source() {
-            return;
-        }
+        let is_test = cx.is_test_source();
         match cx.f.tree.k(n) {
             K::Call => {
-                if out.is_enabled(&USE_REQUIRE_INSTEAD_OF_GET) {
-                    check_use_require_call(cx, n, out);
+                if out.is_enabled(&LAUNCH_DURING_COMPOSITION) {
+                    check_launch_during_composition(cx, n, out);
                 }
-                if out.is_enabled(&DETACH_AND_ATTACH_SAME_FRAGMENT) {
-                    check_detach_attach(cx, n, out);
+                if !is_test {
+                    if out.is_enabled(&USE_REQUIRE_INSTEAD_OF_GET) {
+                        check_use_require_call(cx, n, out);
+                    }
+                    if out.is_enabled(&DETACH_AND_ATTACH_SAME_FRAGMENT) {
+                        check_detach_attach(cx, n, out);
+                    }
                 }
             }
             K::NameRef => {
-                if out.is_enabled(&USE_REQUIRE_INSTEAD_OF_GET) {
+                if !is_test && out.is_enabled(&USE_REQUIRE_INSTEAD_OF_GET) {
                     check_use_require_ref(cx, n, out);
                 }
             }
@@ -2088,4 +2104,53 @@ fn finish_invalid_fragment_version(p: &Project, out: &mut ProjectSink) {
             }
         }
     }
+}
+
+// --- LaunchDuringComposition (ActivityResultLaunchDetector) ------------------------------------
+
+/// The package name of the file declaring `sig` (`PsiMember.isInPackageName`).
+fn sig_package<'a>(cx: &'a Typed, sig: &'a crate::sem::Sig) -> &'a str {
+    if !sig.member {
+        return &sig.owner;
+    }
+    if let Some(id) = sig.decl {
+        return &cx.sem.w.files[id.0 as usize].package;
+    }
+    let mut cur: &str = &sig.owner;
+    while let Some((before, last)) = cur.rsplit_once('.') {
+        if cx.sem.w.cp.class(before).is_some_and(|c| c.nested.iter().any(|n| &**n == last)) {
+            cur = before;
+        } else {
+            return before;
+        }
+    }
+    ""
+}
+
+fn check_launch_during_composition(cx: &mut Typed, call: u32, out: &mut Sink) {
+    let f = cx.f;
+    if callee_name(f, call) != Some(b"launch") {
+        return;
+    }
+    let Ok(callees) = cx.callees(call) else { return };
+    if callees.is_empty() {
+        return;
+    }
+    let matches_pkg = callees.iter().all(|c| {
+        c.sig.kind == SigKind::Fun
+            && &*c.sig.name == "launch"
+            && sig_package(cx, &c.sig) == "androidx.activity.compose"
+    });
+    if !matches_pkg {
+        return;
+    }
+    if super::composable::in_composition(cx, call) != Some(true) {
+        return;
+    }
+    out.report(
+        &LAUNCH_DURING_COMPOSITION,
+        call,
+        call_name_offset(f, call),
+        "Calls to `launch` should happen inside of a SideEffect and not during composition",
+    );
 }

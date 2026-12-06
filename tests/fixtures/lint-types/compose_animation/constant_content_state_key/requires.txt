@@ -1,0 +1,9 @@
+animation-android
+animation-core-android
+foundation-android
+foundation-layout-android
+ui-android
+ui-unit-android
+ui-graphics-android
+runtime-android
+runtime-annotation-android
