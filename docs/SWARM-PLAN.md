@@ -336,7 +336,24 @@ For each wave `N` (Waves 0–7):
 - Status: pending
 
 ### Wave 2 — w2-correctness-calls
-- Status: pending
+- Status: ready for `@verifier-2` review (branch `swarm/w2-correctness-calls`, worktree `wt-w2-correctness-calls`)
+- Checks ported (**4**, `#45` — removed from `src/rules/inventory.rs` `NOT_PORTED`, registered in `src/rules/lint/mod.rs`):
+  - `HalfFloat` (`src/rules/lint/half_float.rs`, `Error`, `default_active: true`, alias `ResourceType`): `ResourceTypeDetector.checkHalfFloat` — `@HalfFloat` parameter/method/property/field/binary-sibling checks, resource/dimension/color marker rejection (`@ColorInt`, `@Px`, `@Dimension(DP/SP/PX)`, `R.*`, `@*Res`), expression widening walk (`short` continue, `byte`/`boolean`/`void`/`android.util.Half`/`as`/`is` stop, Kotlin `Unit` vs Java `void`, unary `+/-` widening, `Short` literal coercion, SDK `android.util.Half` external annotations). `src/rules/lint/resource_type.rs` left untouched.
+  - `AppCompatMethod` (`src/rules/lint/appcompat_method.rs`, `Warning`, `default_active: false`): `AppCompatCallDetector` — all 6 `Activity` methods (`getActionBar`, `startActionMode`, `setProgressBarVisibility`, `setProgressBarIndeterminateVisibility`, `setProgressBarIndeterminate`, `requestWindowFeature`), Kotlin synthetic `actionBar` getter (qualified, safe-call, and unqualified), `super.` calls, nearest-`UClass` `AppCompatActivity` check, appcompat dependency gate, plus `appcompat_method_is_opt_in_by_default` unit test.
+  - `DiffUtilEquals` (`src/rules/lint/diff_util.rs`, `Error`, `default_active: true`): `DiffUtilDetector` — `DiffUtil.ItemCallback` / `DiffCallback` subclasses (named classes, objects, anonymous objects), `areContentsTheSame` 2-arg method check, `==` / `===` / `java.lang.Object` calls (`equals`/`toString`/`hashCode`, member-shadows-extension), `sealed`/`data`/`enum`/inherited-`equals` filtering, `withinCastWithEquals` (`&&` and `if` type-guard checks), un-smart-cast UAST simple name vs JVM canonical text with type arguments.
+  - `OnClick` (`src/rules/lint/on_click.rs`, `Error`, `default_active: true`): `OnClickDetector` — layout XML `onClick` validation (empty/whitespace, spaces, `@`/`@{`/`@={` skips, `\uDDDD` decoding, Java keyword & identifier validation), cross-file `Activity` subclass matching (`android.view.View` single param, `internal` mangling skip, `private`/`protected` non-public reporting, `@JvmStatic` companion static reporting, last-writer-wins lint order, Levenshtein edit-distance `<= 2` `(did you mean ... ?)` suggestions), plus `on_click_helpers_match_lint` unit test.
+- Un-oracleable checks kept cleanly in `inventory::NOT_PORTED` (**2**, per Wave 0 audit):
+  - `MemberExtensionConflict` and `MissingExplicitUriGrant` are absent from `lint 8.9.0` (`tools.lint-checks.jar`) and all AndroidX AAR `lint.jar`s; left cleanly in `src/rules/inventory.rs` `NOT_PORTED` without guessing.
+- Real `lint 8.9.0` oracle fixtures (**8** fixtures, **99/99** oracle findings decided, **0** missed, **0** extra, cold + recording + warm cache clean):
+  - `appcompat_method/`: `basic` (13), `lint_xml` (3) — 16/16
+  - `diff_util/`: `basic` (16), `edges` (6) — 22/22
+  - `half_float/`: `basic` (33), `edges` (9) — 42/42
+  - `on_click/`: `basic` (16), `similar_and_edges` (3) — 19/19
+- Verification (`CARGO_BUILD_JOBS=1`, `RUST_MIN_STACK=16777216`, `RUSTFLAGS="-D warnings"`, `DITTOMARK_REQUIRE_CLASSPATH=1`):
+  - `lint_types`: 2 passed (`120 run, 1032 findings decided, 10 left to the real tool`, 0 extra)
+  - `cargo test --lib --locked`: 206 passed, 0 failed, 1 ignored (incl. `inventory_has_no_duplicates_or_ported_rules`, `appcompat_method_is_opt_in_by_default`, `on_click_helpers_match_lint`)
+  - `fixtures`: 6 passed, 0 failed (`ktlint`, `detekt`, `lint`, `custom_packs`, `type_fixtures`, `lint_baselines`)
+  - `git diff --check`: clean; zero edits to forbidden files (`docs/PLAN.md`, `src/rules/lint/compose_runtime.rs`, `src/rules/lint/types.rs`, `src/rules/lint/resource_type.rs`, `Cargo.toml`, `src/sem/*`).
 
 ### Wave 2 — w2-correctness-misc
 - Status: ready for `@verifier-2` review (branch `swarm/w2-correctness-misc`, worktree `wt-w2-correctness-misc`)

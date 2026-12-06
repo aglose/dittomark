@@ -1,0 +1,544 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Expected a half float here, not a color"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        acceptHalfInt(getColor())"
+        errorLine2="                      ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="55"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Expected a half float here, not a dimension"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        acceptHalfInt(getPx())"
+        errorLine2="                      ~~~~~~~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="56"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Expected a half float here, not a dimension"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        acceptHalfInt(getDimen())"
+        errorLine2="                      ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="57"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Expected a half float here, not a dp dimension"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        acceptHalfInt(getDp())"
+        errorLine2="                      ~~~~~~~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="58"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Expected a half float here, not a sp dimension"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        acceptHalfInt(getSp())"
+        errorLine2="                      ~~~~~~~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="59"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Expected a half float here, not a resource id"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        acceptHalfInt(getStringRes())"
+        errorLine2="                      ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="60"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Expected a half float here, not a resource id"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        acceptHalfInt(R.dimen.pad)"
+        errorLine2="                      ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="61"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Expected a half float here, not a resource id"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        acceptHalfInt(R.color.red)"
+        errorLine2="                      ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="62"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Half-float type in expression widened to kotlin.Unit"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        acceptHalf(0)"
+        errorLine2="                   ~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="64"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Half-float type in expression widened to kotlin.Unit"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        acceptHalf(getHalf())"
+        errorLine2="                   ~~~~~~~~~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="65"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Half-float type in expression widened to kotlin.Unit"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        acceptHalf(getHalf())"
+        errorLine2="                   ~~~~~~~~~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="65"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Half-float type in expression widened to int"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        acceptHalfInt(123)"
+        errorLine2="                      ~~~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="66"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Half-float type in expression widened to int"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        val a = param + 1"
+        errorLine2="                ~~~~~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="71"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Half-float type in expression widened to float"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        val b = param + 1.0f"
+        errorLine2="                ~~~~~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="72"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Half-float type in expression widened to double"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        val c = param + 1.0"
+        errorLine2="                ~~~~~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="73"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Half-float type in expression widened to long"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        val d = param + 1L"
+        errorLine2="                ~~~~~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="74"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Half-float type in expression widened to int"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        val e = -param"
+        errorLine2="                 ~~~~~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="75"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Half-float type in expression widened to int"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        val f = getHalf() + 1"
+        errorLine2="                ~~~~~~~~~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="76"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Half-float type in expression widened to int"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        val f = getHalf() + 1"
+        errorLine2="                            ~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="76"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Half-float type in expression widened to int"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        val g = Half.toHalf(1.0f) + 1"
+        errorLine2="                ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="77"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Half-float type in expression widened to int"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        val g = Half.toHalf(1.0f) + 1"
+        errorLine2="                                    ~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="77"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Half-float type in expression widened to int"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        val eps = Half.EPSILON + 1"
+        errorLine2="                       ~~~~~~~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="78"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Half-float type in expression widened to int"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        val propAdd = halfProp + 1"
+        errorLine2="                      ~~~~~~~~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="79"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Half-float type in expression widened to int"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        val toIntVal = param.toInt()"
+        errorLine2="                       ~~~~~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="80"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Half-float type in expression widened to float"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        val toFloatVal = param.toFloat()"
+        errorLine2="                         ~~~~~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="81"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Half-float type in expression widened to float"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        val halfToFloat = Half.toFloat(param)"
+        errorLine2="                                       ~~~~~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="88"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Half-float type in expression widened to float"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        val halfToFloat = Half.toFloat(param)"
+        errorLine2="                                       ~~~~~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="88"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Half-float type in expression widened to int"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        val retInt = acceptHalfReturnsInt(param)"
+        errorLine2="                                          ~~~~~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="90"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Half-float type in expression widened to int"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        val retInt = acceptHalfReturnsInt(param)"
+        errorLine2="                                          ~~~~~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="90"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Half-float type in expression widened to kotlin.Unit"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        acceptHalf(param)"
+        errorLine2="                   ~~~~~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="92"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Half-float type in expression widened to kotlin.Unit"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        acceptHalf(param)"
+        errorLine2="                   ~~~~~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="92"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Half-float type in expression widened to kotlin.Unit"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        acceptHalf(Half.toHalf(1.0f))"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="93"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Half-float type in expression widened to kotlin.Unit"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        acceptHalf(Half.toHalf(1.0f))"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/HalfFloatTest.kt"
+            line="93"
+            column="20"/>
+    </issue>
+
+</issues>

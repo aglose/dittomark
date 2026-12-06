@@ -1,0 +1,9 @@
+appcompat
+fragment
+activity
+core
+lifecycle-common
+lifecycle-runtime
+lifecycle-viewmodel
+savedstate
+navigationevent
