@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;edges&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="edges"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Half-float type in expression widened to int"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="    var halfField: Int = 0"
+        errorLine2="                         ~">
+        <location
+            file="src/test/pkg/HalfEdges.kt"
+            line="29"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Half-float type in expression widened to int"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        val a = sub.inheritedHalf() + 1"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/HalfEdges.kt"
+            line="35"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Half-float type in expression widened to int"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        val a = sub.inheritedHalf() + 1"
+        errorLine2="                                      ~">
+        <location
+            file="src/test/pkg/HalfEdges.kt"
+            line="35"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Half-float type in expression widened to kotlin.Unit"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        sub.acceptInherited(0)"
+        errorLine2="                            ~">
+        <location
+            file="src/test/pkg/HalfEdges.kt"
+            line="37"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Half-float type in expression widened to int"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        paint.setFlags(sub.inheritedHalf().toInt())"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/HalfEdges.kt"
+            line="39"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Expected a half float here, not a color"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        halfField = getColor()"
+        errorLine2="                    ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/HalfEdges.kt"
+            line="41"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Half-float type in expression widened to int"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        halfField = getColor()"
+        errorLine2="        ~~~~~~~~~">
+        <location
+            file="src/test/pkg/HalfEdges.kt"
+            line="41"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Expected a half float here, not a dimension"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        halfField = getPx()"
+        errorLine2="                    ~~~~~~~">
+        <location
+            file="src/test/pkg/HalfEdges.kt"
+            line="42"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="HalfFloat"
+        severity="Error"
+        message="Half-float type in expression widened to int"
+        category="Correctness"
+        priority="7"
+        summary="Incorrect Half Float"
+        explanation="Half-precision floating point are stored in a short data type, and should be manipulated using the `android.util.Half` class. This check flags usages where it appears that these values are used incorrectly."
+        errorLine1="        halfField = getPx()"
+        errorLine2="        ~~~~~~~~~">
+        <location
+            file="src/test/pkg/HalfEdges.kt"
+            line="42"
+            column="9"/>
+    </issue>
+
+</issues>

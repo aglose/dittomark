@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Test</string>
+    <dimen name="pad">8dp</dimen>
+    <color name="red">#FF0000</color>
+</resources>

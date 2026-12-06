@@ -1,0 +1,34 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:onClick="validClick" />
+    <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:onClick="validNullableClick" />
+    <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:onClick="validReturnClick" />
+    <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:onClick="inheritedClick" />
+    <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:onClick="privateClick" />
+    <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:onClick="protectedClick" />
+    <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:onClick="internalClick" />
+    <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:onClick="staticClick" />
+    <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:onClick="missingClick" />
+    <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:onClick="validClcik" />
+    <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:onClick="wrongParamClick" />
+    <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:onClick="nonActivityClick" />
+    <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:onClick="" />
+    <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:onClick="   " />
+    <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:onClick="has space" />
+    <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:onClick="class" />
+    <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:onClick="1invalid" />
+    <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:onClick="bad-name" />
+    <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:onClick="@{() -> vm.click()}" />
+    <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:onClick="@={vm.click}" />
+    <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:onClick="@string/click_name" />
+    <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:onClick="suppressedMissing" tools:ignore="OnClick" />
+    <Button android:layout_width="wrap_content" android:layout_height="wrap_content" app:onClick="customNsClick" />
+    <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:onClick="dupMissing" />
+    <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:onClick="dupMissing" />
+    <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:onClick="unicode\u0041Click" />
+</LinearLayout>

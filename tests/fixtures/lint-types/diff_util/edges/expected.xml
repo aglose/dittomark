@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;edges&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="edges"/>
+    </issue>
+
+    <issue
+        id="DiffUtilEquals"
+        severity="Error"
+        message="Suspicious equality check: `equals()` is not implemented in EdgeItem"
+        category="Correctness"
+        priority="4"
+        summary="Suspicious DiffUtil Equality"
+        explanation="`areContentsTheSame` is used by `DiffUtil` to produce diffs. If the method is implemented incorrectly, such as using identity equals instead of equals, or calling equals on a class that has not implemented it, weird visual artifacts can occur."
+        url="https://issuetracker.google.com/116789824"
+        urls="https://issuetracker.google.com/116789824"
+        errorLine1="        val p = (oldItem == newItem)"
+        errorLine2="                         ~~">
+        <location
+            file="src/test/pkg/DiffUtilEdges.kt"
+            line="21"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="DiffUtilEquals"
+        severity="Error"
+        message="Suspicious equality check: `equals()` is not implemented in EdgeItem"
+        category="Correctness"
+        priority="4"
+        summary="Suspicious DiffUtil Equality"
+        explanation="`areContentsTheSame` is used by `DiffUtil` to produce diffs. If the method is implemented incorrectly, such as using identity equals instead of equals, or calling equals on a class that has not implemented it, weird visual artifacts can occur."
+        url="https://issuetracker.google.com/116789824"
+        urls="https://issuetracker.google.com/116789824"
+        errorLine1="            if (oldItem == newItem) return true"
+        errorLine2="                        ~~">
+        <location
+            file="src/test/pkg/DiffUtilEdges.kt"
+            line="24"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="DiffUtilEquals"
+        severity="Error"
+        message="Suspicious equality check: `equals()` is not implemented in EdgeItem"
+        category="Correctness"
+        priority="4"
+        summary="Suspicious DiffUtil Equality"
+        explanation="`areContentsTheSame` is used by `DiffUtil` to produce diffs. If the method is implemented incorrectly, such as using identity equals instead of equals, or calling equals on a class that has not implemented it, weird visual artifacts can occur."
+        url="https://issuetracker.google.com/116789824"
+        urls="https://issuetracker.google.com/116789824"
+        errorLine1="            if (oldItem == newItem) return true"
+        errorLine2="                        ~~">
+        <location
+            file="src/test/pkg/DiffUtilEdges.kt"
+            line="28"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="DiffUtilEquals"
+        severity="Error"
+        message="Suspicious equality check: `equals()` is not implemented in EdgeItem"
+        category="Correctness"
+        priority="4"
+        summary="Suspicious DiffUtil Equality"
+        explanation="`areContentsTheSame` is used by `DiffUtil` to produce diffs. If the method is implemented incorrectly, such as using identity equals instead of equals, or calling equals on a class that has not implemented it, weird visual artifacts can occur."
+        url="https://issuetracker.google.com/116789824"
+        urls="https://issuetracker.google.com/116789824"
+        errorLine1="        val inLambda = listOf(1).all { oldItem == newItem }"
+        errorLine2="                                               ~~">
+        <location
+            file="src/test/pkg/DiffUtilEdges.kt"
+            line="31"
+            column="48"/>
+    </issue>
+
+    <issue
+        id="DiffUtilEquals"
+        severity="Error"
+        message="Suspicious equality check: `equals()` is not implemented in test.pkg.EdgeSealed"
+        category="Correctness"
+        priority="4"
+        summary="Suspicious DiffUtil Equality"
+        explanation="`areContentsTheSame` is used by `DiffUtil` to produce diffs. If the method is implemented incorrectly, such as using identity equals instead of equals, or calling equals on a class that has not implemented it, weird visual artifacts can occur."
+        url="https://issuetracker.google.com/116789824"
+        urls="https://issuetracker.google.com/116789824"
+        errorLine1="        val callEq = oldItem.equals(newItem)"
+        errorLine2="                             ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/DiffUtilEdges.kt"
+            line="43"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="DiffUtilEquals"
+        severity="Error"
+        message="Suspicious equality check: `equals()` is not implemented in SingletonObj"
+        category="Correctness"
+        priority="4"
+        summary="Suspicious DiffUtil Equality"
+        explanation="`areContentsTheSame` is used by `DiffUtil` to produce diffs. If the method is implemented incorrectly, such as using identity equals instead of equals, or calling equals on a class that has not implemented it, weird visual artifacts can occur."
+        url="https://issuetracker.google.com/116789824"
+        urls="https://issuetracker.google.com/116789824"
+        errorLine1="    override fun areContentsTheSame(oldItem: SingletonObj, newItem: SingletonObj) = oldItem == newItem"
+        errorLine2="                                                                                            ~~">
+        <location
+            file="src/test/pkg/DiffUtilEdges.kt"
+            line="50"
+            column="93"/>
+    </issue>
+
+</issues>

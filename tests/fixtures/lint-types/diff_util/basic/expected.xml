@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="DiffUtilEquals"
+        severity="Error"
+        message="Suspicious equality check: `equals()` is not implemented in PlainItem"
+        category="Correctness"
+        priority="4"
+        summary="Suspicious DiffUtil Equality"
+        explanation="`areContentsTheSame` is used by `DiffUtil` to produce diffs. If the method is implemented incorrectly, such as using identity equals instead of equals, or calling equals on a class that has not implemented it, weird visual artifacts can occur."
+        url="https://issuetracker.google.com/116789824"
+        urls="https://issuetracker.google.com/116789824"
+        errorLine1="        val a = oldItem == newItem"
+        errorLine2="                        ~~">
+        <location
+            file="src/test/pkg/DiffUtilTest.kt"
+            line="46"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="DiffUtilEquals"
+        severity="Error"
+        message="Suspicious equality check: `equals()` is not implemented in test.pkg.PlainItem"
+        category="Correctness"
+        priority="4"
+        summary="Suspicious DiffUtil Equality"
+        explanation="`areContentsTheSame` is used by `DiffUtil` to produce diffs. If the method is implemented incorrectly, such as using identity equals instead of equals, or calling equals on a class that has not implemented it, weird visual artifacts can occur."
+        url="https://issuetracker.google.com/116789824"
+        urls="https://issuetracker.google.com/116789824"
+        errorLine1="        val b = oldItem.equals(newItem)"
+        errorLine2="                        ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/DiffUtilTest.kt"
+            line="47"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="DiffUtilEquals"
+        severity="Error"
+        message="Suspicious equality check: Did you mean `==` instead of `===` ?"
+        category="Correctness"
+        priority="4"
+        summary="Suspicious DiffUtil Equality"
+        explanation="`areContentsTheSame` is used by `DiffUtil` to produce diffs. If the method is implemented incorrectly, such as using identity equals instead of equals, or calling equals on a class that has not implemented it, weird visual artifacts can occur."
+        url="https://issuetracker.google.com/116789824"
+        urls="https://issuetracker.google.com/116789824"
+        errorLine1="        val c = oldItem === newItem"
+        errorLine2="                        ~~~">
+        <location
+            file="src/test/pkg/DiffUtilTest.kt"
+            line="48"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="DiffUtilEquals"
+        severity="Error"
+        message="Suspicious equality check: `equals()` is not implemented in test.pkg.PlainItem"
+        category="Correctness"
+        priority="4"
+        summary="Suspicious DiffUtil Equality"
+        explanation="`areContentsTheSame` is used by `DiffUtil` to produce diffs. If the method is implemented incorrectly, such as using identity equals instead of equals, or calling equals on a class that has not implemented it, weird visual artifacts can occur."
+        url="https://issuetracker.google.com/116789824"
+        urls="https://issuetracker.google.com/116789824"
+        errorLine1="        val s = oldItem.toString()"
+        errorLine2="                        ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/DiffUtilTest.kt"
+            line="54"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="DiffUtilEquals"
+        severity="Error"
+        message="Suspicious equality check: `equals()` is not implemented in test.pkg.PlainItem"
+        category="Correctness"
+        priority="4"
+        summary="Suspicious DiffUtil Equality"
+        explanation="`areContentsTheSame` is used by `DiffUtil` to produce diffs. If the method is implemented incorrectly, such as using identity equals instead of equals, or calling equals on a class that has not implemented it, weird visual artifacts can occur."
+        url="https://issuetracker.google.com/116789824"
+        urls="https://issuetracker.google.com/116789824"
+        errorLine1="        val hc = oldItem.hashCode()"
+        errorLine2="                         ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/DiffUtilTest.kt"
+            line="55"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="DiffUtilEquals"
+        severity="Error"
+        message="Suspicious equality check: `equals()` is not implemented in PlainItem"
+        category="Correctness"
+        priority="4"
+        summary="Suspicious DiffUtil Equality"
+        explanation="`areContentsTheSame` is used by `DiffUtil` to produce diffs. If the method is implemented incorrectly, such as using identity equals instead of equals, or calling equals on a class that has not implemented it, weird visual artifacts can occur."
+        url="https://issuetracker.google.com/116789824"
+        urls="https://issuetracker.google.com/116789824"
+        errorLine1="    override fun areContentsTheSame(oldItem: PlainItem, newItem: PlainItem) = oldItem == newItem"
+        errorLine2="                                                                                      ~~">
+        <location
+            file="src/test/pkg/DiffUtilTest.kt"
+            line="62"
+            column="87"/>
+    </issue>
+
+    <issue
+        id="DiffUtilEquals"
+        severity="Error"
+        message="Suspicious equality check: `equals()` is not implemented in test.pkg.PlainItem"
+        category="Correctness"
+        priority="4"
+        summary="Suspicious DiffUtil Equality"
+        explanation="`areContentsTheSame` is used by `DiffUtil` to produce diffs. If the method is implemented incorrectly, such as using identity equals instead of equals, or calling equals on a class that has not implemented it, weird visual artifacts can occur."
+        url="https://issuetracker.google.com/116789824"
+        urls="https://issuetracker.google.com/116789824"
+        errorLine1="    override fun areContentsTheSame(oldItem: PlainItem, newItem: PlainItem) = oldItem.equals(newItem)"
+        errorLine2="                                                                                      ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/DiffUtilTest.kt"
+            line="67"
+            column="87"/>
+    </issue>
+
+    <issue
+        id="DiffUtilEquals"
+        severity="Error"
+        message="Suspicious equality check: `equals()` is not implemented in PlainItem"
+        category="Correctness"
+        priority="4"
+        summary="Suspicious DiffUtil Equality"
+        explanation="`areContentsTheSame` is used by `DiffUtil` to produce diffs. If the method is implemented incorrectly, such as using identity equals instead of equals, or calling equals on a class that has not implemented it, weird visual artifacts can occur."
+        url="https://issuetracker.google.com/116789824"
+        urls="https://issuetracker.google.com/116789824"
+        errorLine1="    override fun areContentsTheSame(oldItem: PlainItem, newItem: PlainItem) = oldItem == newItem"
+        errorLine2="                                                                                      ~~">
+        <location
+            file="src/test/pkg/DiffUtilTest.kt"
+            line="74"
+            column="87"/>
+    </issue>
+
+    <issue
+        id="DiffUtilEquals"
+        severity="Error"
+        message="Suspicious equality check: Did you mean `==` instead of `===` ?"
+        category="Correctness"
+        priority="4"
+        summary="Suspicious DiffUtil Equality"
+        explanation="`areContentsTheSame` is used by `DiffUtil` to produce diffs. If the method is implemented incorrectly, such as using identity equals instead of equals, or calling equals on a class that has not implemented it, weird visual artifacts can occur."
+        url="https://issuetracker.google.com/116789824"
+        urls="https://issuetracker.google.com/116789824"
+        errorLine1="        val bad = oldItem === newItem"
+        errorLine2="                          ~~~">
+        <location
+            file="src/test/pkg/DiffUtilTest.kt"
+            line="82"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="DiffUtilEquals"
+        severity="Error"
+        message="Suspicious equality check: Did you mean `==` instead of `===` ?"
+        category="Correctness"
+        priority="4"
+        summary="Suspicious DiffUtil Equality"
+        explanation="`areContentsTheSame` is used by `DiffUtil` to produce diffs. If the method is implemented incorrectly, such as using identity equals instead of equals, or calling equals on a class that has not implemented it, weird visual artifacts can occur."
+        url="https://issuetracker.google.com/116789824"
+        urls="https://issuetracker.google.com/116789824"
+        errorLine1="        val bad = oldItem === newItem"
+        errorLine2="                          ~~~">
+        <location
+            file="src/test/pkg/DiffUtilTest.kt"
+            line="91"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="DiffUtilEquals"
+        severity="Error"
+        message="Suspicious equality check: `equals()` is not implemented in PlainIface"
+        category="Correctness"
+        priority="4"
+        summary="Suspicious DiffUtil Equality"
+        explanation="`areContentsTheSame` is used by `DiffUtil` to produce diffs. If the method is implemented incorrectly, such as using identity equals instead of equals, or calling equals on a class that has not implemented it, weird visual artifacts can occur."
+        url="https://issuetracker.google.com/116789824"
+        urls="https://issuetracker.google.com/116789824"
+        errorLine1="    override fun areContentsTheSame(oldItem: PlainIface, newItem: PlainIface) = oldItem == newItem"
+        errorLine2="                                                                                        ~~">
+        <location
+            file="src/test/pkg/DiffUtilTest.kt"
+            line="103"
+            column="89"/>
+    </issue>
+
+    <issue
+        id="DiffUtilEquals"
+        severity="Error"
+        message="Suspicious equality check: `equals()` is not implemented in WrongEquals"
+        category="Correctness"
+        priority="4"
+        summary="Suspicious DiffUtil Equality"
+        explanation="`areContentsTheSame` is used by `DiffUtil` to produce diffs. If the method is implemented incorrectly, such as using identity equals instead of equals, or calling equals on a class that has not implemented it, weird visual artifacts can occur."
+        url="https://issuetracker.google.com/116789824"
+        urls="https://issuetracker.google.com/116789824"
+        errorLine1="    override fun areContentsTheSame(oldItem: WrongEquals, newItem: WrongEquals) = oldItem == newItem"
+        errorLine2="                                                                                          ~~">
+        <location
+            file="src/test/pkg/DiffUtilTest.kt"
+            line="118"
+            column="91"/>
+    </issue>
+
+    <issue
+        id="DiffUtilEquals"
+        severity="Error"
+        message="Suspicious equality check: `equals()` is not implemented in GenericBox"
+        category="Correctness"
+        priority="4"
+        summary="Suspicious DiffUtil Equality"
+        explanation="`areContentsTheSame` is used by `DiffUtil` to produce diffs. If the method is implemented incorrectly, such as using identity equals instead of equals, or calling equals on a class that has not implemented it, weird visual artifacts can occur."
+        url="https://issuetracker.google.com/116789824"
+        urls="https://issuetracker.google.com/116789824"
+        errorLine1="        val a = oldItem == newItem"
+        errorLine2="                        ~~">
+        <location
+            file="src/test/pkg/DiffUtilTest.kt"
+            line="124"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="DiffUtilEquals"
+        severity="Error"
+        message="Suspicious equality check: `equals()` is not implemented in test.pkg.GenericBox&lt;java.lang.String>"
+        category="Correctness"
+        priority="4"
+        summary="Suspicious DiffUtil Equality"
+        explanation="`areContentsTheSame` is used by `DiffUtil` to produce diffs. If the method is implemented incorrectly, such as using identity equals instead of equals, or calling equals on a class that has not implemented it, weird visual artifacts can occur."
+        url="https://issuetracker.google.com/116789824"
+        urls="https://issuetracker.google.com/116789824"
+        errorLine1="        val b = oldItem.equals(newItem)"
+        errorLine2="                        ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/DiffUtilTest.kt"
+            line="125"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="DiffUtilEquals"
+        severity="Error"
+        message="Suspicious equality check: `equals()` is not implemented in Object"
+        category="Correctness"
+        priority="4"
+        summary="Suspicious DiffUtil Equality"
+        explanation="`areContentsTheSame` is used by `DiffUtil` to produce diffs. If the method is implemented incorrectly, such as using identity equals instead of equals, or calling equals on a class that has not implemented it, weird visual artifacts can occur."
+        url="https://issuetracker.google.com/116789824"
+        urls="https://issuetracker.google.com/116789824"
+        errorLine1="            return oldItem == newItem"
+        errorLine2="                           ~~">
+        <location
+            file="src/test/pkg/DiffUtilTest.kt"
+            line="139"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="DiffUtilEquals"
+        severity="Error"
+        message="Suspicious equality check: `equals()` is not implemented in Object"
+        category="Correctness"
+        priority="4"
+        summary="Suspicious DiffUtil Equality"
+        explanation="`areContentsTheSame` is used by `DiffUtil` to produce diffs. If the method is implemented incorrectly, such as using identity equals instead of equals, or calling equals on a class that has not implemented it, weird visual artifacts can occur."
+        url="https://issuetracker.google.com/116789824"
+        urls="https://issuetracker.google.com/116789824"
+        errorLine1="        return oldItem == newItem"
+        errorLine2="                       ~~">
+        <location
+            file="src/test/pkg/DiffUtilTest.kt"
+            line="141"
+            column="24"/>
+    </issue>
+
+</issues>

@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="AppCompatMethod"
+        severity="Warning"
+        message="Should use `getSupportActionBar` instead of `getActionBar` name"
+        category="Correctness"
+        priority="6"
+        summary="Using Wrong AppCompat Method"
+        explanation="When using the appcompat library, there are some methods you should be calling instead of the normal ones; for example, `getSupportActionBar()` instead of `getActionBar()`. This lint check looks for calls to the wrong method."
+        url="https://developer.android.com/topic/libraries/support-library/"
+        urls="https://developer.android.com/topic/libraries/support-library/"
+        errorLine1="        getActionBar()"
+        errorLine2="        ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/CompatTest.kt"
+            line="17"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AppCompatMethod"
+        severity="Warning"
+        message="Should use `startSupportActionMode` instead of `startActionMode` name"
+        category="Correctness"
+        priority="6"
+        summary="Using Wrong AppCompat Method"
+        explanation="When using the appcompat library, there are some methods you should be calling instead of the normal ones; for example, `getSupportActionBar()` instead of `getActionBar()`. This lint check looks for calls to the wrong method."
+        url="https://developer.android.com/topic/libraries/support-library/"
+        urls="https://developer.android.com/topic/libraries/support-library/"
+        errorLine1="        startActionMode(dummyCallback())"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/CompatTest.kt"
+            line="18"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AppCompatMethod"
+        severity="Warning"
+        message="Should use `setSupportProgressBarVisibility` instead of `setProgressBarVisibility` name"
+        category="Correctness"
+        priority="6"
+        summary="Using Wrong AppCompat Method"
+        explanation="When using the appcompat library, there are some methods you should be calling instead of the normal ones; for example, `getSupportActionBar()` instead of `getActionBar()`. This lint check looks for calls to the wrong method."
+        url="https://developer.android.com/topic/libraries/support-library/"
+        urls="https://developer.android.com/topic/libraries/support-library/"
+        errorLine1="        setProgressBarVisibility(true)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/CompatTest.kt"
+            line="19"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AppCompatMethod"
+        severity="Warning"
+        message="Should use `setSupportProgressBarIndeterminateVisibility` instead of `setProgressBarIndeterminateVisibility` name"
+        category="Correctness"
+        priority="6"
+        summary="Using Wrong AppCompat Method"
+        explanation="When using the appcompat library, there are some methods you should be calling instead of the normal ones; for example, `getSupportActionBar()` instead of `getActionBar()`. This lint check looks for calls to the wrong method."
+        url="https://developer.android.com/topic/libraries/support-library/"
+        urls="https://developer.android.com/topic/libraries/support-library/"
+        errorLine1="        setProgressBarIndeterminateVisibility(true)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/CompatTest.kt"
+            line="20"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AppCompatMethod"
+        severity="Warning"
+        message="Should use `setSupportProgressBarIndeterminate` instead of `setProgressBarIndeterminate` name"
+        category="Correctness"
+        priority="6"
+        summary="Using Wrong AppCompat Method"
+        explanation="When using the appcompat library, there are some methods you should be calling instead of the normal ones; for example, `getSupportActionBar()` instead of `getActionBar()`. This lint check looks for calls to the wrong method."
+        url="https://developer.android.com/topic/libraries/support-library/"
+        urls="https://developer.android.com/topic/libraries/support-library/"
+        errorLine1="        setProgressBarIndeterminate(true)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/CompatTest.kt"
+            line="21"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AppCompatMethod"
+        severity="Warning"
+        message="Should use `supportRequestWindowFeature` instead of `requestWindowFeature` name"
+        category="Correctness"
+        priority="6"
+        summary="Using Wrong AppCompat Method"
+        explanation="When using the appcompat library, there are some methods you should be calling instead of the normal ones; for example, `getSupportActionBar()` instead of `getActionBar()`. This lint check looks for calls to the wrong method."
+        url="https://developer.android.com/topic/libraries/support-library/"
+        urls="https://developer.android.com/topic/libraries/support-library/"
+        errorLine1="        requestWindowFeature(Window.FEATURE_NO_TITLE)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/CompatTest.kt"
+            line="22"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AppCompatMethod"
+        severity="Warning"
+        message="Should use `getSupportActionBar` instead of `getActionBar` name"
+        category="Correctness"
+        priority="6"
+        summary="Using Wrong AppCompat Method"
+        explanation="When using the appcompat library, there are some methods you should be calling instead of the normal ones; for example, `getSupportActionBar()` instead of `getActionBar()`. This lint check looks for calls to the wrong method."
+        url="https://developer.android.com/topic/libraries/support-library/"
+        urls="https://developer.android.com/topic/libraries/support-library/"
+        errorLine1="        this.getActionBar()"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/CompatTest.kt"
+            line="25"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AppCompatMethod"
+        severity="Warning"
+        message="Should use `getSupportActionBar` instead of `getActionBar` name"
+        category="Correctness"
+        priority="6"
+        summary="Using Wrong AppCompat Method"
+        explanation="When using the appcompat library, there are some methods you should be calling instead of the normal ones; for example, `getSupportActionBar()` instead of `getActionBar()`. This lint check looks for calls to the wrong method."
+        url="https://developer.android.com/topic/libraries/support-library/"
+        urls="https://developer.android.com/topic/libraries/support-library/"
+        errorLine1="        super.getActionBar()"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/CompatTest.kt"
+            line="26"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AppCompatMethod"
+        severity="Warning"
+        message="Should use `getSupportActionBar` instead of `getActionBar` name"
+        category="Correctness"
+        priority="6"
+        summary="Using Wrong AppCompat Method"
+        explanation="When using the appcompat library, there are some methods you should be calling instead of the normal ones; for example, `getSupportActionBar()` instead of `getActionBar()`. This lint check looks for calls to the wrong method."
+        url="https://developer.android.com/topic/libraries/support-library/"
+        urls="https://developer.android.com/topic/libraries/support-library/"
+        errorLine1="        val ab = actionBar"
+        errorLine2="                 ~~~~~~~~~">
+        <location
+            file="src/test/pkg/CompatTest.kt"
+            line="29"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="AppCompatMethod"
+        severity="Warning"
+        message="Should use `getSupportActionBar` instead of `getActionBar` name"
+        category="Correctness"
+        priority="6"
+        summary="Using Wrong AppCompat Method"
+        explanation="When using the appcompat library, there are some methods you should be calling instead of the normal ones; for example, `getSupportActionBar()` instead of `getActionBar()`. This lint check looks for calls to the wrong method."
+        url="https://developer.android.com/topic/libraries/support-library/"
+        urls="https://developer.android.com/topic/libraries/support-library/"
+        errorLine1="        other.getActionBar()"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/CompatTest.kt"
+            line="52"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AppCompatMethod"
+        severity="Warning"
+        message="Should use `getSupportActionBar` instead of `getActionBar` name"
+        category="Correctness"
+        priority="6"
+        summary="Using Wrong AppCompat Method"
+        explanation="When using the appcompat library, there are some methods you should be calling instead of the normal ones; for example, `getSupportActionBar()` instead of `getActionBar()`. This lint check looks for calls to the wrong method."
+        url="https://developer.android.com/topic/libraries/support-library/"
+        urls="https://developer.android.com/topic/libraries/support-library/"
+        errorLine1="        getActionBar(42)"
+        errorLine2="        ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/CompatTest.kt"
+            line="73"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AppCompatMethod"
+        severity="Warning"
+        message="Should use `getSupportActionBar` instead of `getActionBar` name"
+        category="Correctness"
+        priority="6"
+        summary="Using Wrong AppCompat Method"
+        explanation="When using the appcompat library, there are some methods you should be calling instead of the normal ones; for example, `getSupportActionBar()` instead of `getActionBar()`. This lint check looks for calls to the wrong method."
+        url="https://developer.android.com/topic/libraries/support-library/"
+        urls="https://developer.android.com/topic/libraries/support-library/"
+        errorLine1="        getActionBar()"
+        errorLine2="        ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/CompatTest.kt"
+            line="93"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AppCompatMethod"
+        severity="Warning"
+        message="Should use `supportRequestWindowFeature` instead of `requestWindowFeature` name"
+        category="Correctness"
+        priority="6"
+        summary="Using Wrong AppCompat Method"
+        explanation="When using the appcompat library, there are some methods you should be calling instead of the normal ones; for example, `getSupportActionBar()` instead of `getActionBar()`. This lint check looks for calls to the wrong method."
+        url="https://developer.android.com/topic/libraries/support-library/"
+        urls="https://developer.android.com/topic/libraries/support-library/"
+        errorLine1="        requestWindowFeature(Window.FEATURE_NO_TITLE)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/CompatTest.kt"
+            line="94"
+            column="9"/>
+    </issue>
+
+</issues>
