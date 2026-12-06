@@ -1,0 +1,313 @@
+# Swarm Execution Plan — Remaining Priorities
+
+> **Baseline:** `main` @ `d29e437f` (after PRs #93–#97)
+>
+> **Current unported count (`dittomark rules --unported`):** **200** rules (`53` detekt [`44` type + `9` compose-rules placeholders], `147` Android lint, `0` ktlint check mode)
+>
+> **Goal:** Execute every remaining in-repo priority in one coordinated multi-wave swarm with zero over-reports, zero compiler warnings (`RUSTFLAGS="-D warnings"`), zero new crate dependencies, and real-tool oracle parity on every PR.
+
+---
+
+## 1. Status of Priorities & Scope Boundaries
+
+### Already Done on `main`
+- **Priority 1 (`ConvertToWebp`)**: Done (#79).
+- **Priority 3 (`UnclosedTrace`, `PictureInPictureIssue`, `AppBundleLocaleChanges`)**: Done (#80, #86, #90).
+- **Priority 4 (`AppCompatCustomView`, `MissingPermission` CLI + `.dittomark/model` AAR manifests)**: Done (#82, #84, #86).
+- **Priority 5 (`StaticFieldLeak`, `PrivateApi`, `DiscouragedPrivateApi`, `SoonBlockedPrivateApi`, `BlockedPrivateApi`)**: Done (#85, #92).
+- **Parity & Cleanup (`#33`, `#35`, inventory guard, +20 lint type checks across `#45`/`#46`/`#49`)**: Done (#92–#97).
+
+### Remaining Open Checklist Counts (`main` @ `d29e437f`)
+
+| Issue | Scope | Total | Ported | Left | Swarm Wave |
+|---|---|---:|---:|---:|---|
+| `#41` | detekt potential-bugs | 23 | 12 | 11 | Wave 6 (9 checks; 2 Layer-7 compiler diagnostics gated) |
+| `#42` | detekt standard-library | 24 | 15 | 9 | Wave 6 |
+| `#43` | detekt style | 27 | 9 | 18 | Wave 6 |
+| `#44` | detekt coroutines / perf / misc | 19 | 13 | 6 | Wave 6 |
+| `#45` | lint Correctness | 50 | 29 | 21 | Waves 1–2 |
+| `#46` | lint Security, Performance, Accessibility | 19 | 10 | 9 | Wave 1 (8 checks; `NotificationTrampoline` excluded below) |
+| `#47` | lint Compose and Navigation | 29 | 2 | 27 | Wave 4 (unclaimed ~14 checks; **11 runtime checks CLAIMED**) |
+| `#48` | lint AndroidX | 24 | 5 | 19 | Waves 3–4 |
+| `#49` | lint platform APIs and SDK levels | 29 | 22 | 7 | Waves 1 & 3 (6 checks; `WrongSdkInt` blocked on API 36) |
+| `#50` | lint Wear, build, lint-implementation | 19 | 3 | 16 | Wave 4 |
+| `#23` | ktlint autofix (steps 5–6) | 101 | 44 | 57 | Wave 5 |
+| `#16` / `#19` / `#21` / `#26` | Model placeholders, binary/ELF checks, lint `<option>`, custom API, Wave-2 speed | — | partial | open | Waves 5 & 7 |
+
+### Explicitly Quarantined / Out of Scope for This Swarm
+
+1. **Claimed by another session — DO NOT TOUCH (PR #89 / `docs/PLAN.md` lines 101–107):**
+   - The **11 remaining `#47` Compose runtime checks** in `src/rules/lint/compose_runtime.rs`:
+     `CoroutineCreationDuringComposition`, `UnrememberedState`, `MutableCollectionMutableState`, `AutoboxingStateValueProperty`, `RememberInComposition`, `FrequentlyChangingValue`, `OpaqueUnitKey`, `ProduceStateDoesNotAssignValue`, `RetainRememberObserver`, `RetainLeaksContext`, `RetainingDoNotRetainType`.
+2. **External-project-only priorities (require access to the external large Android repo):**
+   - **Priority 2**: Running real `./gradlew lint` on the large Android project to separate stale baseline entries from real misses on `IconMissingDensityFolder` (132), `VectorPath` (42), `TrustAllX509TrustManager` (28), and `MissingTranslation` (13). *(In-repo action in Wave 5: adversarial code audit & fixture hardening of those 4 detectors so known local edge cases are fixed before the external run.)*
+   - **Priority 6**: Configuring `[import] lint` on the external large Android project for its custom lint jar (dittomark's `[import]` support already works).
+3. **Hard blockers / intentionally out of scope (34 lint checks — keep in `UNPORTED` / `NOT_PORTED`):**
+   - **Java-source-only (`#15`, Track J — 5 checks):** `KotlinPropertyAccess`, `LambdaLast`, `NoHardKeywords`, `LintImplUseKotlin`, `NotificationTrampoline` (lint 8.9.0 rejects Kotlin `KtLightClassForSourceDeclaration` as `PsiBinaryFile`).
+   - **Groovy scripts / IDE-only / non-CLI-measurable (7 checks):** `AccidentalOctal`, `GradleGetter`, `NotInterpolated`, `DevModeObsolete`, `GradleIdeError`, `TestManifestGradleConfiguration`, `FragmentGradleConfiguration`.
+   - **Network / Play SDK Index / Date / AGP-version-dependent (18 checks):** `AppLinksAutoVerify`, `AndroidGradlePluginVersion`, `BomWithoutPlatform`, `GradleDependency`, `NewerVersionAvailable`, `OutdatedLibrary`, `PlaySdkIndexDeprecated`, `PlaySdkIndexGenericIssues`, `PlaySdkIndexNonCompliant`, `PlaySdkIndexVulnerability`, `RiskyLibrary`, `EditedTargetSdkVersion`, `ExpiredTargetSdkVersion`, `ExpiringTargetSdkVersion`, `GradleDeprecatedConfiguration`, `GradlePluginVersion`, `R8GradualApi`, `LifecycleAnnotationProcessorWithJava8`.
+   - **Missing SDK platform data / oracle-silent (4 checks):** `WrongSdkInt` (needs API 36 `VERSION_CODES_FULL`), `InvalidPurposeString` & `MissingPurpose` (`data/permission-versions.xml` absent from `platforms/android-35/data/`), `ContextCastToActivity` (measured silent on `activity-compose 1.13.0`).
+
+---
+
+## 2. Swarm Architecture & Concurrency Protocol
+
+This VM has **2 vCPUs / 7.8 GiB RAM / 83 GiB free disk**, and `swarm(workspace: "share")` shares the main directory rather than creating separate worktrees automatically. Every wave MUST obey these rules:
+
+### Worktree & Build Isolation
+1. **Explicit git worktrees created by `@coordinator` before spawning each wave:**
+   ```bash
+   git worktree add /home/antigravity/aglose/wt-<worker> -b swarm/<worker> main
+   ```
+   - Workers work **exclusively** inside `/home/antigravity/aglose/wt-<worker>` (all `Cwd` and absolute file paths).
+   - Workers NEVER touch `/home/antigravity/aglose/dittomark`, NEVER run `git checkout`/`git branch`, NEVER edit `docs/PLAN.md`, and NEVER push or open PRs directly.
+2. **Concurrency cap:** At most **3 active workers** per wave (prevents RAM/swap OOM and API quota spikes). Kill finished workers and `git worktree remove` each worktree immediately after its branch is pushed so disk and worker slots stay clean.
+3. **Mandatory build env for every worker command:**
+   ```bash
+   [ -f "$HOME/.local/share/dittomark-env.sh" ] && source "$HOME/.local/share/dittomark-env.sh"
+   CARGO_BUILD_JOBS=1
+   RUST_MIN_STACK=16777216
+   RUSTFLAGS="-D warnings"
+   DITTOMARK_CI_JARS=/home/antigravity/aglose/dittomark/target/ci-libs
+   ```
+   - Never override `CARGO_TARGET_DIR` (each worktree uses its own `target/` to avoid Cargo package lock contention).
+   - Always write per-worktree classpath files:
+     - `./tools/ci/lint-classpath.sh -o target/lint-classpath.txt`
+     - `./tools/ci/classpath.sh -o target/classpath.txt`
+4. **Conflict-free ownership & live doc updates per wave:**
+   - No two concurrent workers in the same wave edit the same `.rs` rule file, `src/rules/lint/types.rs`, `src/sem/*`, `tools/ci/*`, or `docs/PLAN.md`.
+   - **Mandatory doc update by every agent:** Before requesting `@verifier` review, every worker MUST update its dedicated subsection under `## 6. Live Execution Log` in `docs/SWARM-PLAN.md` (recording status, checks ported, oracle fixture counts, commit SHA, and any measured gaps/blockers). Because each worker has its own separated subsection, parallel updates rebase/merge cleanly; `verifier` rejects any branch that forgets this update.
+   - Any shared infrastructure (`DataFlowAnalyzer` helper, AndroidX/Compose AARs in `lint-classpath.sh`, `Sem` helpers) lands in **Wave 0** (or between waves) BEFORE dependent workers branch from `main`.
+   - When multiple workers in a wave add new lint modules, only `src/rules/lint/mod.rs`, `src/rules/inventory.rs`, and separate Section 6 subsections in `docs/SWARM-PLAN.md` overlap — coordinator merges sequentially and rebases any conflict cleanly.
+5. **Quota / stall resilience:**
+   - Coordinator checks `read_board(status=true)` if a worker goes quiet; wake any worker that parked on `waiting` without posting.
+   - If a worker hits quota exhaustion, switch model via `swarm(action: "model", ...)` (or replace under a fresh name reusing the intact `wt-<worker>` directory if already unloaded).
+
+---
+
+## 3. Mandatory Code Accuracy & Verification Gates
+
+Every single worker branch MUST pass all 7 gates (enforced independently by the read-only `verifier` worker before `@coordinator` merges to `main`):
+
+1. **Source-truth specification (no guessing):**
+   - **Android lint checks:** Disassemble the real detector in `/opt/android-sdk/cmdline-tools/latest/lib/lint/tools.lint-checks.jar` (and `tools.lint-api.jar` or AndroidX AAR `lint.jar` when applicable) via `javap -p -c`. Verify exact issue ID, `default_active`, `Severity`, `Constraints` (`minSdk`/`targetSdk`/`isAndroidProject`/`notAndroidProject`), UAST location (`getLocation` vs `getNameLocation`), and message formatting.
+   - **Detekt type rules:** Match detekt `2.0.0-alpha.7` (`--analysis-mode full`) messages, spans, config options, and default active state per `docs/PORTING-TYPES.md`.
+   - **ktlint fixers:** Match ktlint `1.8.0` byte-for-byte before/after edits per `tests/ktlint_fix.rs`.
+2. **Real oracle fixtures (zero over-reports):**
+   - Lint checks: fixtures under `tests/fixtures/lint-types/<module>/<case>/` with `expected.xml` generated by `tools/lint/oracle.sh`.
+   - Detekt checks: fixtures under `tests/fixtures/types/<RuleName>/` with `expected.xml` generated by `tools/types/oracle.sh`.
+   - **Zero over-reports** (`0 extra`) and exact file, line, column, message, and severity parity. If a check is measured silent or Java-only under the real oracle (like `NotificationTrampoline` or `ContextCastToActivity`), move it to detector `UNPORTED` with the exact measured reason instead of risking over-reports.
+3. **Adversarial negative & boundary coverage:**
+   - Every fixture set must include negative cases: safe workarounds, subclass/interface boundaries, nullability/safe-call cases, `minSdk`/`targetSdk` gating (separate fixture dir when manifest-gated), `@Suppress`/`@SuppressLint`, and opt-in toggling (`dittomark.toml` / `requires.txt`).
+4. **Warm-cache integrity:**
+   - `tests/lint_types.rs` runs every fixture cold, recording, and warm (`!warm.stats.lib_opened`). All 3 passes must produce identical findings and the warm pass must open zero archives.
+5. **Full test suite & zero warnings (verified independently by `verifier`):**
+   ```bash
+   CARGO_BUILD_JOBS=1 RUSTFLAGS="-D warnings" RUST_MIN_STACK=16777216 \
+     DITTOMARK_CI_JARS=/home/antigravity/aglose/dittomark/target/ci-libs \
+     DITTOMARK_TEST_CLASSPATH=$(./tools/ci/classpath.sh -o target/classpath.txt) \
+     DITTOMARK_TEST_LINT_CLASSPATH=$(./tools/ci/lint-classpath.sh -o target/lint-classpath.txt) \
+     DITTOMARK_REQUIRE_CLASSPATH=1 \
+     cargo test --locked --no-fail-fast
+   CARGO_BUILD_JOBS=1 RUSTFLAGS="-D warnings" cargo check --release --all-targets --locked
+   ```
+   - Zero failures across unit tests (including `inventory_has_no_duplicates_or_ported_rules`), `fixtures`, `lint_types`, `model_lint`, `baseline_import`, `detekt_sets`, `ktlint_fix`, `lint_options`, `parser`, and `plugin`.
+6. **Hygiene, scope, & doc updates:**
+   - Worker updated its dedicated `## 6. Live Execution Log` subsection in `docs/SWARM-PLAN.md` (and did not touch `docs/PLAN.md` or other workers' files/subsections).
+   - `git diff --check` clean (no trailing whitespace or extra EOF blank lines).
+   - Zero new dependencies in `Cargo.toml`.
+   - All existing `tests/fixtures/` (`ktlint`: 216, `detekt`: 527, `lint`: 1057) have `0 differ`.
+7. **GitHub Actions CI green before squash-merge:**
+   - Push branch, open PR, wait for GitHub Actions `test` (`tools/ci/test.sh` in `--release`) to pass, squash-merge with `--delete-branch`, and roll up `docs/PLAN.md` at wave boundaries.
+
+---
+
+## 4. Detailed Wave-by-Wave Execution Plan
+
+### Wave 0 — Shared Infrastructure & Oracle Preparation (`w0-infra`, 1 PR)
+*Land on `main` before spawning Wave 1's `dataflow` workers so no two workers contend on shared files.*
+
+1. **Shared `DataFlowAnalyzer` helper (`src/rules/lint/dataflow.rs`, exported via `src/rules/lint/mod.rs`):**
+   - Lightweight intra-procedural local-variable / chained-builder / receiver-escape / call-tracking helper over `Typed` matching lint's `DataFlowAnalyzer` (`returnsSelf`, local assignments, scope functions `apply`/`also`/`let`/`run`, field escapes, return escapes).
+   - Unblocks Wave 1 (`Recycle`, `Wakelock`, `WakelockTimeout`, `ApplySharedPref`, `CommitPrefEdits`, `CommitTransaction`) and Wave 3 (`DetachAndAttachSameFragment`, `EnqueueWork`, `IdleBatteryChargingConstraints`, `PendingBindings`).
+2. **Checksummed AndroidX & unclaimed Compose AARs (`tools/ci/lint-classpath.sh` + `tools/ci/lint-classpath.sha256`):**
+   - Add pinned, SHA-256-verified Maven artifacts needed for Waves 3 & 4 (`#48` and unclaimed `#47`):
+     - AndroidX: `androidx.appcompat:appcompat`, `androidx.fragment:fragment`, `androidx.activity:activity`, `androidx.activity:activity-compose`, `androidx.lifecycle:lifecycle-livedata-core`, `androidx.lifecycle:lifecycle-runtime`, `androidx.lifecycle:lifecycle-viewmodel`, `androidx.navigation:navigation-runtime`, `androidx.navigation:navigation-common`, `androidx.work:work-runtime`, `androidx.work:work-rxjava2`, `androidx.recyclerview:recyclerview`, `androidx.test.uiautomator:uiautomator`.
+     - Compose (unclaimed non-runtime): `androidx.compose.ui:ui-android`, `androidx.compose.foundation:foundation-android`, `androidx.compose.material3:material3-android`, `androidx.compose.animation:animation-android`.
+   - Extract each AAR's `lint.jar` into `/tmp/androidx-lint-jars/` so Wave 3/4 workers can `javap -p -c` the real AndroidX/Compose detectors and pass custom rule jars for oracle parity.
+3. **Detekt `2.0.0-alpha.7` oracle jar (for Wave 6):**
+   - Download `detekt-cli-2.0.0-alpha.7-all.jar` to `/home/antigravity/.cache/dittomark-tools/` (not committed to git) and smoke-test `tools/types/oracle.sh` on one existing fixture.
+4. **9-check `lint 8.9.0` jar audit:**
+   - Audit the 9 checks absent from `/opt/android-sdk/cmdline-tools/latest/lib/lint/tools.lint-checks.jar` (`CompileTimeConstant`, `GuardedBy`, `Immutable`, `ReflectionAnnotation`, `ThreadConstraint`, `StaticInitializerThreadConstraint`, `MemberExtensionConflict`, `MissingExplicitUriGrant`, `Aligned16KB`) against extracted AndroidX AAR `lint.jar`s and Google Maven `com.android.tools.lint:lint-checks`, recording findings in Section 6 (`### Wave 0 — w0-infra`).
+
+---
+
+### Wave 1 — Finish `#49` Platform APIs & `#46` Security / Performance / Accessibility (3 Workers)
+*All checks need only `android.jar` + `kotlin-stdlib` (plus Wave 0 `dataflow.rs` for `w1-cleanup-flow`).*
+
+| Worker | Branch / Worktree | Owned Files | Target Checks (Count) | Notes |
+|---|---|---|---|---|
+| `w1-platform-49` | `swarm/w1-platform-49` (`wt-w1-platform-49`) | `src/rules/lint/view_type.rs`, `src/rules/lint/missing_class.rs`, `src/rules/lint/sdk_int.rs`, `src/rules/lint/instant_app.rs` (upgrade existing stubs; zero `mod.rs`/`inventory.rs` edits) | `WrongViewCast`, `FindViewByIdCast`, `Instantiatable`, `InnerclassSeparator`, `AnnotateVersionCheck`, `InstantAppCall` (**6**, `#49` + `#45`) | `AnnotateVersionCheck` uses `Model::kind == Library` (plus CLI fixture). If `InstantAppCall` or any check is provably blocked/silent under lint 8.9.0, keep it in `UNPORTED` with the exact measured reason. |
+| `w1-security-46` | `swarm/w1-security-46` (`wt-w1-security-46`) | `src/rules/lint/accessibility_scroll.rs`, `src/rules/lint/object_animator.rs`, `src/rules/lint/synthetic_accessor.rs`, `src/rules/lint/unsafe_intent_launch.rs`, `mod.rs`, `inventory.rs` | `AccessibilityScrollActions`, `AnimatorKeep`, `ObjectAnimatorBinding`, `SyntheticAccessor`, `UnsafeIntentLaunch` (**5**, `#46` + `#45`) | `AnimatorKeep` + `ObjectAnimatorBinding` share `ObjectAnimatorDetector`. `SyntheticAccessor` is opt-in (`default_active: false`). |
+| `w1-cleanup-flow` | `swarm/w1-cleanup-flow` (`wt-w1-cleanup-flow`) | `src/rules/lint/cleanup.rs`, `src/rules/lint/wakelock.rs`, `mod.rs`, `inventory.rs` | `Recycle`, `Wakelock`, `WakelockTimeout` (**3**, `#46`), `ApplySharedPref`, `CommitPrefEdits`, `CommitTransaction` (**3**, `#45`) | Built on Wave 0 `dataflow.rs` (`CleanupDetector` + `WakelockDetector`). Starts right after `w0-infra` merges. |
+
+**Wave 1 checkpoint:** Verifier + Coordinator merge all 3 PRs and roll up `docs/PLAN.md`. Expected drop: **-16 to -17** unported (`200 -> ~183`).
+
+---
+
+### Wave 2 — Finish `#45` Lint Correctness (3 Workers)
+*Completes the remaining checks in `#45` (plus any external-lint checks identified by `w0-infra`'s 9-check audit).*
+
+| Worker | Branch / Worktree | Owned Files | Target Checks (Count) | Notes |
+|---|---|---|---|---|
+| `w2-correctness-ann` | `swarm/w2-correctness-ann` (`wt-w2-correctness-ann`) | `src/rules/lint/guarded_by.rs`, `src/rules/lint/half_float.rs`, `src/rules/lint/immutable.rs`, `src/rules/lint/reflection_annotation.rs`, `src/rules/lint/thread_constraint.rs`, `src/rules/lint/compile_time_constant.rs`, `mod.rs`, `inventory.rs` | `HalfFloat`, plus `CompileTimeConstant`, `GuardedBy`, `Immutable`, `ReflectionAnnotation`, `ThreadConstraint`, `StaticInitializerThreadConstraint` per Wave 0 audit (**#45/#46**) | Check `default_active` per `javap` and check Wave 0 audit for whether the absent-in-8.9.0 checks live in newer lint jars or AndroidX AARs vs stay cleanly documented in `UNPORTED`/`NOT_PORTED`. |
+| `w2-correctness-calls` | `swarm/w2-correctness-calls` (`wt-w2-correctness-calls`) | `src/rules/lint/appcompat_method.rs`, `src/rules/lint/diff_util.rs`, `src/rules/lint/member_extension_conflict.rs`, `src/rules/lint/missing_explicit_uri_grant.rs`, `src/rules/lint/on_click.rs`, `mod.rs`, `inventory.rs` | `AppCompatMethod`, `DiffUtilEquals`, `OnClick`, plus `MemberExtensionConflict` & `MissingExplicitUriGrant` per Wave 0 audit (**#45**) | `AppCompatMethod` is opt-in; `DiffUtilEquals` uses Wave 0 `recyclerview` AAR. |
+| `w2-correctness-misc` | `swarm/w2-correctness-misc` (`wt-w2-correctness-misc`) | `src/rules/lint/registered.rs`, `src/rules/lint/slices.rs`, `src/rules/lint/view_binding_type.rs`, `src/rules/lint/webview_api_availability.rs`, `src/rules/lint/wrong_thread_interprocedural.rs`, `mod.rs`, `inventory.rs` | `Registered`, `Slices`, `ViewBindingType`, `WebViewApiAvailability`, `WrongThreadInterprocedural` (**5**, `#45`) | `WebViewApiAvailability`: read `webview-api-versions.xml` lazily from `tools.lint-checks.jar` (same pattern as `PrivateApiDb` in PR #92). `WrongThreadInterprocedural` is opt-in; bounded intra-project call-graph walk. |
+
+**Wave 2 checkpoint:** Verifier + Coordinator merge all 3 PRs and roll up `docs/PLAN.md`. Completes **#45**!
+
+---
+
+### Wave 3 — Priority 7: `#48` AndroidX Components + `#49` UIAutomator (3 Workers)
+*Uses the checksummed AndroidX AARs & `lint.jar`s prepared in Wave 0. Zero edits to `mod.rs` or `inventory.rs` (all upgrade existing `src/rules/lint/androidx_*.rs` and `pending_bindings.rs` files).*
+
+| Worker | Branch / Worktree | Owned Files | Target Checks (Count) | Notes |
+|---|---|---|---|---|
+| `w3-androidx-fragment` | `swarm/w3-androidx-fragment` (`wt-w3-androidx-fragment`) | `src/rules/lint/androidx_activity_fragment.rs` | `FragmentLiveDataObserve`, `FragmentBackPressedCallback`, `FragmentAddMenuProvider`, `UseRequireInsteadOfGet`, `DetachAndAttachSameFragment`, `InvalidFragmentVersionForActivityResult` (**6**, `#48`) | `InvalidFragmentVersionForActivityResult` checks `Model::depends_on` version (`fragment < 1.3.0`) with unit/model tests in `tests/model_lint.rs`; others via `Typed` + Wave 0 `dataflow.rs` + real `fragment` AAR `lint.jar` oracle. |
+| `w3-androidx-lifecycle-nav` | `swarm/w3-androidx-lifecycle-nav` (`wt-w3-androidx-lifecycle-nav`) | `src/rules/lint/androidx_appcompat.rs`, `src/rules/lint/androidx_lifecycle.rs`, `src/rules/lint/androidx_annotation_experimental.rs`, `src/rules/lint/androidx_navigation.rs` | `UseSupportActionBar`, `UnsafeLifecycleWhenUsage`, `NullSafeMutableLiveData`, `UnsafeOptInUsageError`, `UnsafeOptInUsageWarning`, `WrongStartDestinationType`, `WrongNavigateRouteType`, `MissingSerializableAnnotation`, `MissingKeepAnnotation` (**9**, `#48` + `#47` nav) | All 4 files already registered in `mod.rs`; move each check from `UNPORTED` to `ISSUES`. |
+| `w3-androidx-work-misc` | `swarm/w3-androidx-work-misc` (`wt-w3-androidx-work-misc`) | `src/rules/lint/androidx_work.rs`, `src/rules/lint/androidx_uiautomator.rs`, `src/rules/lint/pending_bindings.rs` (or existing module) | `BadConfigurationProvider`, `IdleBatteryChargingConstraints`, `BadPeriodicWorkRequestEnqueue`, `RemoveWorkManagerInitializer`, `EnqueueWork`, `SpecifyForegroundServiceType`, `SpecifyJobSchedulerIdRange`, `UseRxSetProgress2`, `PendingBindings` (**9**, `#48` + Work), `DontUseAccessibilityNodeInfoGetText` (**1**, `#49`) | Completes `#49` (all 28/29 feasible checks; only `WrongSdkInt` awaits API 36) and leaves only `KtxExtensionAvailable` in `#48` (handled in Wave 4). |
+
+**Wave 3 checkpoint:** Coordinator verifies, merges all 3 PRs, updates `docs/PLAN.md`. Expected drop: **-25** unported (`166 -> 141`).
+
+---
+
+### Wave 4 — Priority 7: Unclaimed `#47` Compose + `#50` Wear / Build / Lint-Impl (3 Workers)
+*STRICTLY preserves the 11 claimed checks in `src/rules/lint/compose_runtime.rs` untouched.*
+
+| Worker | Branch / Worktree | Owned Files | Target Checks (Count) | Notes |
+|---|---|---|---|---|
+| `w4-compose-ui-mod` | `swarm/w4-compose-ui-mod` (`wt-w4-compose-ui-mod`) | `src/rules/lint/compose_ui.rs`, `src/rules/lint/compose_foundation.rs` | `ModifierFactoryReturnType`, `ModifierFactoryUnreferencedReceiver`, `UnnecessaryComposedModifier`, `MultipleAwaitPointerEventScopes`, `SuspiciousModifierThen`, `ConfigurationScreenWidthHeight`, `UnusedBoxWithConstraintsScope`, `TextFieldBufferInternalAppend` (**8**, `#47` unclaimed) | Builds on `rules/lint/composable.rs` + Wave 0 Compose UI/Foundation AARs. Does NOT touch `compose_runtime.rs`. |
+| `w4-compose-activity-mat` | `swarm/w4-compose-activity-mat` (`wt-w4-compose-activity-mat`) | `src/rules/lint/androidx_activity_fragment.rs` (`LaunchDuringComposition`), `src/rules/lint/androidx_lifecycle.rs` (`LifecycleCurrentStateInComposition`, `ViewModelConstructorInComposable`), `src/rules/lint/compose_material.rs`, `src/rules/lint/compose_animation.rs`, `src/rules/lint/coil.rs` | `LaunchDuringComposition`, `LifecycleCurrentStateInComposition`, `ViewModelConstructorInComposable`, `ConflictingOnColor`, `ConstantContentStateKeyInItemsCall`, `CoilErrorFunction` (**6**, `#47` unclaimed + Coil) | All use `composable.rs`'s `in_composition` port from #91. `CoilErrorFunction` requires Coil 3 AAR (skip & document if unavailable on Google/Maven Central). |
+| `w4-wear-build-50` | `swarm/w4-wear-build-50` (`wt-w4-wear-build-50`) | `src/rules/lint/gradle.rs`, `src/rules/lint/manifest.rs`, `src/rules/lint/desugaring.rs`, `src/rules/lint/wear_recents.rs`, `src/rules/lint/activity_icon_color.rs`, `src/rules/lint/lint_detector.rs`, `src/rules/lint/private_resource.rs`, `src/rules/lint/proguard.rs`, `mod.rs`, `inventory.rs` | `CoreLibDesugaringV1`, `DuplicatePlatformClasses`, `GradleCompatible`, `SimilarGradleDependency`, `KaptUsageInsteadOfKsp`, `KtxExtensionAvailable` (`#48`), `WearableBindListener`, `NioDesugaring`, `WearRecents`, `ActivityIconColor`, `GlobalOptionInConsumerRules`, `PrivateResource`, `LintDocExample`, `LintImplDollarEscapes`, `LintImplPsiEquals`, `LintImplUseUast`, `KotlincFE10`, `UElementAsPsi`, `UastImplementation`, `AppIndexingService`, `GradleOverrides`, `MipmapIcons`, `MockLocation`, `IncompatibleMediaBrowserServiceCompatVersion` (**up to 24**, `#50` + `#48` + Gradle-model checks) | Model-driven checks tested in `tests/model_lint.rs`; AAR `proguard.txt`/`public.txt`/`R.txt` read via existing `src/classpath/` zip reader (zero deps). Note: split into 2 PRs if scope exceeds ~2,500 LOC. |
+
+**Wave 4 checkpoint:** Coordinator verifies, merges all 3 PRs, updates `docs/PLAN.md`. Expected drop: **-35 to -38** unported (`141 -> ~103`).
+
+---
+
+### Wave 5 — Speed Work (Wave 2), Track W/M/K Polish, & Priority 2 Defensive Audit (3 Workers)
+*Zero rule-port overlap with Waves 1–4; cleanly parallelizable.*
+
+| Worker | Branch / Worktree | Owned Files | Scope | Verification |
+|---|---|---|---|---|
+| `w5-engine-speed` | `swarm/w5-engine-speed` (`wt-w5-engine-speed`) | `src/engine.rs`, `src/sem/mod.rs`, `src/sem/infer.rs`, `src/sem/flow.rs`, `src/rules/detekt/unused_import.rs` | **Wave 2 Speed Work (`docs/PLAN.md` lines 189–190):** (1) Shared call-resolution memo across rules & flow typing so each call is resolved at most once per file; (2) Cheaper `UnusedImport` lookup; (3) Retain pass-1 syntax trees for pass 2 (gated by memory benchmark) so files are not re-parsed. | Byte-for-byte identical findings across all fixtures (`lint_types`, `fixtures`, `type_fixtures`), plus syntactic-only benchmark check (Speed Rule 1: `<= 5%` regression). |
+| `w5-priority2-track-mw` | `swarm/w5-priority2-track-mw` (`wt-w5-priority2-track-mw`) | `src/rules/lint/icon.rs`, `src/rules/lint/vector_path.rs`, `src/rules/lint/trust_all_x509.rs`, `src/rules/lint/translation.rs`, `src/lintopts.rs`, `src/model/`, `src/rules/lint/binary_checks.rs` | (1) **Priority 2 defensive audit:** adversarial fixture audit of `IconMissingDensityFolder`, `VectorPath`, `TrustAllX509TrustManager`, and `MissingTranslation` against real `lint 8.9.0`; (2) **`#21`:** read `lint.xml` `<option name=... value=.../>` elements; (3) **`#16`:** `manifestPlaceholders`, `resValue`, `buildConfigField` in `.dittomark/model`; (4) **`#19` binary/ELF checks:** `Aligned16KB` (ELF PT_LOAD `p_align` header check), `TrulyRandom`, `InvalidPackage`, `VulnerableCordovaVersion`, `GetLocales`. | Real `lint 8.9.0` oracle fixtures + `tests/model_lint.rs` + `tests/lint_options.rs`. |
+| `w5-ktlint-fix` | `swarm/w5-ktlint-fix` (`wt-w5-ktlint-fix`) | `src/rules/ktlint/*.rs`, `src/fix.rs`, `tests/ktlint_fix.rs` | **`#23` ktlint autofix completion:** implement remaining standard ktlint 1.8.0 fixers (moving from 44/101 toward full standard coverage — token/comment/comma/annotation/wrapping/indentation groups, prioritizing non-destructive deterministic fixers). | Byte-for-byte parity in `tests/ktlint_fix.rs` + idempotency check (<= 3 passes) + 0 regressions in `ktlint_fixtures_match_ktlint` (216 fixtures). |
+
+**Wave 5 checkpoint:** Coordinator verifies benchmarks + full suite, merges all 3 PRs, updates `docs/PLAN.md` & `docs/KNOWN-GAPS.md`.
+
+---
+
+### Wave 6 — Detekt Type Rules (`#41`–`#44`) & Compose-Rules Placeholders (3 Workers)
+*Uses `detekt-cli-2.0.0-alpha.7-all.jar` prepared in Wave 0 (`tools/types/oracle.sh`). Zero overlap with lint files.*
+
+| Worker | Branch / Worktree | Owned Files | Target Checks (Count) | Notes |
+|---|---|---|---|---|
+| `w6-detekt-bugs-41` | `swarm/w6-detekt-bugs-41` (`wt-w6-detekt-bugs-41`) | `src/rules/detekt/*.rs` (`#41` rules), `src/rules/detekt/mod.rs`, `src/rules/inventory.rs` | `CastNullableToNonNullableType`, `NullCheckOnMutableProperty`, `NullableToStringCall`, `UnnecessaryNotNullCheck`, `ElseCaseInsteadOfExhaustiveWhen`, `IgnoredJavaDefaultMethod`, `CastToNullableType`, `ExitOutsideMain`, `PropertyUsedBeforeDeclaration` (**9**, `#41`) | Uses existing `src/sem/flow.rs` + `Sem`. Leaves `UnsafeCast` and `Deprecation` explicitly in `NOT_PORTED` unless Layer 7 diagnostics are scoped cleanly without over-reports. |
+| `w6-detekt-stdlib-42-44` | `swarm/w6-detekt-stdlib-42-44` (`wt-w6-detekt-stdlib-42-44`) | `src/rules/detekt/*.rs` (`#42` & `#44` rules), `src/rules/detekt/mod.rs`, `src/rules/inventory.rs` | **#42 (9):** `CouldBeSequence`, `DontDowncastCollectionTypes`, `NestedScopeFunctions`, `ReplaceSafeCallChainWithRun`, `UnnecessaryAny`, `UnnecessaryLet`, `UnnecessaryReversed`, `UseIfEmptyOrIfBlank`, `UseSumOfInsteadOfFlatMapSize`. **#44 (6):** `CoroutineLaunchedInTestWithoutRunTest`, `MissingStackTraceRecoverable`, `SuspendFunInFinallySection`, `SuspendFunSwallowedCancellation`, `SuspendFunWithCoroutineScopeReceiver`, `UnnecessarySubjectlessWhen`. (**15 total**) | Completes **100%** of `#42` (24/24) and **100%** of `#44` (19/19). |
+| `w6-detekt-style-43` | `swarm/w6-detekt-style-43` (`wt-w6-detekt-style-43`) | `src/rules/detekt/*.rs` (`#43` rules), `src/rules/detekt/mod.rs`, `src/rules/inventory.rs` | **#43 (18):** `UseDataClass`, `UnnecessaryInnerClass`, `UnnecessaryFullyQualifiedName`, `ForbiddenAnnotation`, `ForbiddenMethodCall`, `ForbiddenNamedParam`, `ForbiddenOptIn`, `ForbiddenSuperclass`, `RedundantExplicitType`, `UnnecessaryCompanionObjectAccess`, `MaxChainedCallsOnSameLine`, `CanBeNonNullable`, `NullableBooleanCheck`, `UnnecessaryChainedSafeCall`, `OptionalUnit`, `DoubleNegativeExpression`, `AvoidDollarLiteralInterpolation`, `CollapseAnnotationUseSiteTargets`. *(Plus 9 compose-rules placeholders if compose-rules oracle jar is available.)* | Completes **100%** of `#43` (27/27). Split into 2 commits/PRs if >3,000 LOC. |
+
+**Wave 6 checkpoint:** Coordinator verifies `type_fixtures_never_over_report` (`DITTOMARK_TEST_CLASSPATH` + `DITTOMARK_REQUIRE_CLASSPATH=1`), zero over-reports, full test suite + release check, merges all 3 PRs, and updates `docs/PLAN.md`. Expected drop: **-42 to -51** unported (`~103 -> ~52` total — leaving only the 11 claimed Compose runtime checks, 2 Layer-7 detekt diagnostics, and the 34 hard-blocked/out-of-scope lint checks!).
+
+---
+
+### Wave 7 — Final Hardening, `#26` Custom Detector/Rule API, & Release Sign-Off (Coordinator + 2 Workers)
+1. **Worker `w7-custom-api-26` (`#26`):**
+   - Implement ergonomic `Detector`-shaped and `Rule`-shaped authoring hooks over `Typed` / `Sem` (`resolves_to`, `is_subtype_of`), custom-id import parity, and 3 worked examples documented in `docs/CUSTOM-RULES.md`.
+2. **Worker `w7-adversarial-audit` (Accuracy Sign-Off):**
+   - Run an adversarial parity sweep over all rules added in Waves 1–6 (especially `KNOWN-GAPS.md` "Reviews not done" + new `dataflow.rs` checks): craft edge-case Kotlin inputs (typealiases, star projections, extension receivers, companion objects, nested classes, lambdas, elvis/safe calls, `@Suppress`), run real `lint 8.9.0` / `detekt 2.0.0-alpha.7` on them, and fix any over-report or column/message mismatch.
+3. **Coordinator Final Sign-Off:**
+   - Run full CI script (`tools/ci/test.sh` — `--release --locked --no-fail-fast` with `RUSTFLAGS="-D warnings"`).
+   - Update `docs/PLAN.md` and `docs/KNOWN-GAPS.md` with exact final `dittomark rules --unported` counts and benchmark numbers.
+   - Tick completed checkboxes / close finished GitHub checklist issues (`#42`, `#43`, `#44`, `#45`, `#46`, `#48`, `#49`, `#50`, `#21`, `#26`) and present the final report + handoff notes for external-project Priorities 2 & 6.
+
+---
+
+## 5. Coordinator & Verifier Runbook (Per Wave)
+
+For each wave `N` (Waves 0–7):
+1. Ensure `/home/antigravity/aglose/dittomark` is clean on `main` (`git pull --ff-only origin main`).
+2. Create up to 3 isolated author worktrees: `git worktree add /home/antigravity/aglose/wt-<name> -b swarm/<name> main`.
+3. Keep the read-only `verifier` running across waves; spawn up to 3 authors via `swarm(action: "add", workspace: "inherit", ...)` with explicit worktree path, exact file ownership, `CARGO_BUILD_JOBS=1`, `RUST_MIN_STACK=16777216`, `DITTOMARK_CI_JARS`, `-o target/*.txt`, requirement to update their Section 6 subsection in `docs/SWARM-PLAN.md`, and all 7 accuracy gates.
+4. Park via `swarm_wait` (zero tokens while waiting); answer board questions promptly.
+5. Authors post `@verifier [ready] <worker> swarm/<worker> <sha> <summary>` when finished. `verifier` checks diff scope, oracle fidelity, `docs/SWARM-PLAN.md` update, and full test/release verification in `/home/antigravity/aglose/wt-<worker>`, then posts `@coordinator [verified] ...` (or sends actionable fixes back to `@<worker>`).
+6. Upon `@coordinator [verified]`: push `swarm/<worker>`, open PR via separate `gh pr create`, bookmark `.url.json`, remove `wt-<worker>`, and `swarm(action: "kill", name: "<worker>")`.
+7. Once all wave PRs pass GitHub Actions CI, squash-merge them into `main` (rebasing any 1-line `inventory.rs`/`mod.rs`/`SWARM-PLAN.md` conflict), roll up `docs/PLAN.md`, and start Wave `N+1`.
+
+---
+
+## 6. Live Execution Log
+
+*Each worker updates ONLY its own subsection below before requesting `@verifier` review.*
+
+### Wave 0 — w0-infra
+- Status: pending
+
+### Wave 1 — w1-platform-49
+- Status: pending
+
+### Wave 1 — w1-security-46
+- Status: pending
+
+### Wave 1 — w1-cleanup-flow
+- Status: pending
+
+### Wave 2 — w2-correctness-ann
+- Status: pending
+
+### Wave 2 — w2-correctness-calls
+- Status: pending
+
+### Wave 2 — w2-correctness-misc
+- Status: pending
+
+### Wave 3 — w3-androidx-fragment
+- Status: pending
+
+### Wave 3 — w3-androidx-lifecycle-nav
+- Status: pending
+
+### Wave 3 — w3-androidx-work-misc
+- Status: pending
+
+### Wave 4 — w4-compose-ui-mod
+- Status: pending
+
+### Wave 4 — w4-compose-activity-mat
+- Status: pending
+
+### Wave 4 — w4-wear-build-50
+- Status: pending
+
+### Wave 5 — w5-engine-speed
+- Status: pending
+
+### Wave 5 — w5-priority2-track-mw
+- Status: pending
+
+### Wave 5 — w5-ktlint-fix
+- Status: pending
+
+### Wave 6 — w6-detekt-bugs-41
+- Status: pending
+
+### Wave 6 — w6-detekt-stdlib-42-44
+- Status: pending
+
+### Wave 6 — w6-detekt-style-43
+- Status: pending
+
+### Wave 7 — w7-custom-api-26
+- Status: pending
+
+### Wave 7 — w7-adversarial-audit
+- Status: pending
