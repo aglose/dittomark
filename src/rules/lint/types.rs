@@ -649,6 +649,13 @@ impl<'s, 'a> Typed<'s, 'a> {
         Some(())
     }
 
+    /// The annotations written on a project declaration (or on a primary constructor's
+    /// `val`/`var` parameter), as written, whatever their use-site target.
+    pub fn written_annotations(&mut self, id: DeclId) -> Vec<Box<str>> {
+        let src = self.sources(id.0);
+        src.decls.get(&id.1).map(|l| l.iter().map(|a| a.name.clone()).collect()).unwrap_or_default()
+    }
+
     /// The method a library signature is, with its annotations.
     fn lib_member(&mut self, sig: &Sig) -> Option<cp::MemberAnns> {
         let cp = &self.sem.w.cp;
