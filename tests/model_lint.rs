@@ -1,0 +1,399 @@
+//! Integration tests for `.dittomark/model`-backed lint checks:
+//! - `MissingPermission` in Gradle multi-module projects (merged project + AAR library manifests,
+//!   `tools:node="remove"`, and safe fallback to silent when manifest info is absent/missing).
+//! - `AppCompatResource` per-module transitive `Model::depends_on`.
+//! - `CredentialDependency` via `Model::depends_on` + `Model::module_manifests` + `minSdk`.
+//! - `AppBundleLocaleChanges` with Gradle `bundle { language { enableSplit = false } }` and
+//!   partial-analysis suppression.
+//! - `PictureInPictureIssue` detecting PiP activities merged from external AAR manifests.
+
+use dittomark::config::Config;
+use dittomark::engine::Engine;
+use dittomark::model::{key, Artifact, Model, Module, MODEL_FILE};
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+fn temp_dir(tag: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("dittomark-model-lint-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
+fn write_file(root: &Path, rel: &str, content: &str) -> PathBuf {
+    let p = root.join(rel);
+    if let Some(parent) = p.parent() {
+        std::fs::create_dir_all(parent).unwrap();
+    }
+    std::fs::write(&p, content).unwrap();
+    p
+}
+
+#[test]
+fn app_compat_resource_uses_model_depends_on_per_module() {
+    let dir = temp_dir("appcompat-res");
+    write_file(&dir, "settings.gradle.kts", "include(\":app\", \":plain\", \":unknown\")\n");
+    write_file(&dir, "app/build.gradle.kts", "plugins { id(\"com.android.application\") }\n");
+    write_file(&dir, "plain/build.gradle.kts", "plugins { id(\"com.android.library\") }\n");
+    write_file(&dir, "unknown/build.gradle.kts", "plugins { id(\"com.android.library\") }\n");
+
+    let menu = r#"<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/a"
+        android:showAsAction="always"
+        app:actionViewClass="android.widget.SearchView" />
+</menu>
+"#;
+    write_file(&dir, "app/src/main/res/menu/main.xml", menu);
+    write_file(&dir, "app/src/main/res/menu-v14/main.xml", menu);
+    write_file(&dir, "plain/src/main/res/menu/main.xml", menu);
+    write_file(&dir, "unknown/src/main/res/menu/main.xml", menu);
+
+    let model = Model {
+        key: key::staleness_key(&dir),
+        artifacts: vec![
+            Artifact { coordinates: "androidx.appcompat:appcompat:1.7.0".into(), path: dir.join("appcompat.jar") },
+            Artifact { coordinates: "org.jetbrains.kotlin:kotlin-stdlib:2.4.21".into(), path: dir.join("stdlib.jar") },
+        ],
+        modules: vec![
+            Module {
+                path: ":app".into(),
+                dir: "app".into(),
+                kind: Some("app".into()),
+                classpaths: vec![("debugCompileClasspath".into(), vec![0, 1])],
+                ..Module::default()
+            },
+            Module {
+                path: ":plain".into(),
+                dir: "plain".into(),
+                kind: Some("lib".into()),
+                classpaths: vec![("debugCompileClasspath".into(), vec![1])],
+                ..Module::default()
+            },
+            Module {
+                path: ":unknown".into(),
+                dir: "unknown".into(),
+                kind: Some("lib".into()),
+                ..Module::default()
+            },
+        ],
+        ..Model::default()
+    };
+
+    let mut cfg = Config::new(dir.clone());
+    cfg.detekt_enabled = false;
+    cfg.only = vec!["AppCompatResource".into()];
+    cfg.model = Some(Arc::new(model));
+    let run = Engine::new(cfg).run();
+    let got: Vec<(String, u32, String)> = run
+        .findings
+        .iter()
+        .map(|f| (run.files[f.file as usize].rel.clone(), f.line, f.msg.clone()))
+        .collect();
+    assert_eq!(
+        got,
+        vec![
+            (
+                "app/src/main/res/menu/main.xml".into(),
+                5,
+                "Should use `app:showAsAction` with the appcompat library with `xmlns:app=\"http://schemas.android.com/apk/res-auto\"`".into(),
+            ),
+            (
+                "plain/src/main/res/menu/main.xml".into(),
+                6,
+                "Should use `android:actionViewClass` when not using the appcompat library".into(),
+            ),
+        ]
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn credential_dependency_uses_model_and_library_manifests() {
+    let dir = temp_dir("cred-dep");
+    write_file(&dir, "settings.gradle.kts", "include(\":app_bad\", \":app_ok_auth\", \":app_ok_min34\", \":app_ok_wear\", \":lib\")\n");
+    for m in ["app_bad", "app_ok_auth", "app_ok_min34", "app_ok_wear"] {
+        write_file(&dir, &format!("{m}/build.gradle.kts"), "plugins { id(\"com.android.application\") }\n");
+        write_file(
+            &dir,
+            &format!("{m}/src/main/AndroidManifest.xml"),
+            "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\">\n    <application android:label=\"App\" />\n</manifest>\n",
+        );
+    }
+    write_file(&dir, "lib/build.gradle.kts", "plugins { id(\"com.android.library\") }\n");
+    write_file(
+        &dir,
+        "lib/src/main/AndroidManifest.xml",
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\">\n    <application />\n</manifest>\n",
+    );
+    let wear_aar_manifest = write_file(
+        &dir,
+        "aar-cache/wear/AndroidManifest.xml",
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\">\n    <uses-feature android:name=\"android.hardware.type.watch\" />\n</manifest>\n",
+    );
+
+    let model = Model {
+        key: key::staleness_key(&dir),
+        artifacts: vec![
+            Artifact { coordinates: "androidx.credentials:credentials:1.3.0".into(), path: dir.join("cred.jar") },
+            Artifact { coordinates: "androidx.credentials:credentials-play-services-auth:1.3.0".into(), path: dir.join("cred-auth.jar") },
+        ],
+        lib_manifests: vec![Artifact { coordinates: "androidx.wear:wear:1.3.0".into(), path: wear_aar_manifest }],
+        modules: vec![
+            Module {
+                path: ":app_bad".into(),
+                dir: "app_bad".into(),
+                kind: Some("app".into()),
+                min_sdk: Some(24),
+                classpaths: vec![("debugCompileClasspath".into(), vec![0])],
+                manifests: vec![("debugRuntimeClasspath".into(), vec![])],
+                ..Module::default()
+            },
+            Module {
+                path: ":app_ok_auth".into(),
+                dir: "app_ok_auth".into(),
+                kind: Some("app".into()),
+                min_sdk: Some(24),
+                classpaths: vec![("debugCompileClasspath".into(), vec![0, 1])],
+                manifests: vec![("debugRuntimeClasspath".into(), vec![])],
+                ..Module::default()
+            },
+            Module {
+                path: ":app_ok_min34".into(),
+                dir: "app_ok_min34".into(),
+                kind: Some("app".into()),
+                min_sdk: Some(34),
+                classpaths: vec![("debugCompileClasspath".into(), vec![0])],
+                manifests: vec![("debugRuntimeClasspath".into(), vec![])],
+                ..Module::default()
+            },
+            Module {
+                path: ":app_ok_wear".into(),
+                dir: "app_ok_wear".into(),
+                kind: Some("app".into()),
+                min_sdk: Some(24),
+                classpaths: vec![("debugCompileClasspath".into(), vec![0])],
+                manifests: vec![("debugRuntimeClasspath".into(), vec![0])],
+                ..Module::default()
+            },
+            Module {
+                path: ":lib".into(),
+                dir: "lib".into(),
+                kind: Some("lib".into()),
+                min_sdk: Some(24),
+                classpaths: vec![("debugCompileClasspath".into(), vec![0])],
+                manifests: vec![("debugRuntimeClasspath".into(), vec![])],
+                ..Module::default()
+            },
+        ],
+        ..Model::default()
+    };
+
+    let mut cfg = Config::new(dir.clone());
+    cfg.detekt_enabled = false;
+    cfg.only = vec!["CredentialDependency".into()];
+    cfg.model = Some(Arc::new(model));
+    let run = Engine::new(cfg).run();
+    let got: Vec<(String, u32, u32, String)> = run
+        .findings
+        .iter()
+        .map(|f| (run.files[f.file as usize].rel.clone(), f.line, f.col, f.msg.clone()))
+        .collect();
+    assert_eq!(
+        got,
+        vec![(
+            "app_bad/src/main/AndroidManifest.xml".into(),
+            2,
+            5,
+            "This app supports Android 13 and depends on `androidx.credentials:credentials`, and so should also depend on `androidx.credentials:credentials-play-services-auth`".into(),
+        )]
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn missing_permission_and_pip_and_locale_in_gradle_with_model() {
+    let Some(cp) = std::env::var_os("DITTOMARK_TEST_LINT_CLASSPATH") else {
+        println!("model_lint gradle semantic tests: skipped (DITTOMARK_TEST_LINT_CLASSPATH is not set)");
+        return;
+    };
+    let cp_path = Path::new(&cp);
+
+    let dir = temp_dir("gradle-sem");
+    write_file(&dir, "settings.gradle.kts", "include(\":app\", \":lib\")\n");
+    write_file(&dir, "app/build.gradle.kts", "plugins { id(\"com.android.application\") }\n");
+    write_file(&dir, "lib/build.gradle.kts", "plugins { id(\"com.android.library\") }\n");
+
+    // :app declares ACCESS_NETWORK_STATE and removes VIBRATE (which the AAR declares).
+    write_file(
+        &dir,
+        "app/src/main/AndroidManifest.xml",
+        r#"<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.VIBRATE" tools:node="remove" />
+    <application android:label="App" />
+</manifest>
+"#,
+    );
+    // :lib declares BLUETOOTH (merged into :app).
+    write_file(
+        &dir,
+        "lib/src/main/AndroidManifest.xml",
+        r#"<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+</manifest>
+"#,
+    );
+    // External AAR manifest declares CAMERA, VIBRATE, and a PiP activity.
+    let aar_manifest = write_file(
+        &dir,
+        "aar-cache/camera-pip/AndroidManifest.xml",
+        r#"<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <application>
+        <activity android:name="com.lib.PipActivity" android:supportsPictureInPicture="true" />
+    </application>
+</manifest>
+"#,
+    );
+
+    write_file(
+        &dir,
+        "app/src/main/java/test/pkg/AppCode.kt",
+        r#"package test.pkg
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.app.PictureInPictureParams
+import android.content.res.Configuration
+import androidx.annotation.RequiresPermission
+import java.util.Locale
+
+object Api {
+    @RequiresPermission("android.permission.ACCESS_NETWORK_STATE")
+    fun needsNet() {}
+
+    @RequiresPermission("android.permission.BLUETOOTH")
+    fun needsBt() {}
+
+    @RequiresPermission("android.permission.CAMERA")
+    fun needsCamera() {}
+
+    @RequiresPermission("android.permission.VIBRATE")
+    fun needsVibrate() {}
+
+    @RequiresPermission("android.permission.ACCESS_FINE_LOCATION")
+    fun needsLoc() {}
+}
+
+class MyActivity : Activity() {
+    fun useApis(config: Configuration) {
+        Api.needsNet()
+        Api.needsBt()
+        try {
+            Api.needsCamera()
+        } catch (_: SecurityException) {}
+        Api.needsVibrate()
+        try {
+            Api.needsLoc()
+        } catch (_: SecurityException) {}
+        enterPictureInPictureMode(PictureInPictureParams.Builder().build())
+    }
+
+    @SuppressLint("AppBundleLocaleChanges")
+    fun suppressedLocale(config: Configuration) {
+        config.setLocale(Locale.FRENCH)
+    }
+
+    fun realLocale(config: Configuration) {
+        config.locale = Locale.GERMAN
+    }
+}
+"#,
+    );
+
+    let model = Model {
+        key: key::staleness_key(&dir),
+        lib_manifests: vec![Artifact { coordinates: "com.lib:camera-pip:1.0.0".into(), path: aar_manifest.clone() }],
+        modules: vec![
+            Module {
+                path: ":app".into(),
+                dir: "app".into(),
+                kind: Some("app".into()),
+                min_sdk: Some(26),
+                target_sdk: Some(33),
+                project_deps: vec![":lib".into()],
+                manifests: vec![("debugRuntimeClasspath".into(), vec![0])],
+                ..Module::default()
+            },
+            Module {
+                path: ":lib".into(),
+                dir: "lib".into(),
+                kind: Some("lib".into()),
+                min_sdk: Some(26),
+                manifests: vec![("debugRuntimeClasspath".into(), vec![])],
+                ..Module::default()
+            },
+        ],
+        ..Model::default()
+    };
+    write_file(&dir, MODEL_FILE, &model.write());
+
+    let run_checks = |only: &[&str], with_model: bool| {
+        let mut cfg = Config::new(dir.clone());
+        cfg.detekt_enabled = false;
+        cfg.only = only.iter().map(|s| s.to_string()).collect();
+        cfg.read_classpath_file(cp_path);
+        if with_model {
+            cfg.model = Some(Arc::new(Model::parse(&std::fs::read_to_string(dir.join(MODEL_FILE)).unwrap()).unwrap()));
+        }
+        let run = Engine::new(cfg).run();
+        run.findings
+            .iter()
+            .map(|f| (run.metas[f.rule as usize].id.to_string(), run.files[f.file as usize].rel.clone(), f.line, f.msg.clone()))
+            .collect::<Vec<_>>()
+    };
+
+    // 1. MissingPermission with model library manifests:
+    //    - needsNet (app manifest), needsBt (lib manifest), needsCamera (AAR manifest) => held!
+    //    - needsVibrate (removed via tools:node="remove") and needsLoc (missing) => reported!
+    let perm = run_checks(&["MissingPermission"], true);
+    assert_eq!(perm.len(), 2, "expected VIBRATE + ACCESS_FINE_LOCATION, got: {perm:?}");
+    assert!(perm.iter().any(|(_, _, line, msg)| *line == 34 && msg.contains("VIBRATE")), "{perm:?}");
+    assert!(perm.iter().any(|(_, _, line, msg)| *line == 36 && msg.contains("ACCESS_FINE_LOCATION")), "{perm:?}");
+
+    // 2. MissingPermission WITHOUT model: manifest half stays silent (zero over-reports!).
+    let perm_no_model = run_checks(&["MissingPermission"], false);
+    assert!(perm_no_model.is_empty(), "without model, manifest half must stay silent: {perm_no_model:?}");
+
+    // 3. PictureInPictureIssue picks up supportsPictureInPicture="true" from the AAR library manifest!
+    let pip = run_checks(&["PictureInPictureIssue"], true);
+    assert_eq!(pip.len(), 1, "expected PiP finding from AAR manifest: {pip:?}");
+    assert_eq!(pip[0].1, "app/src/main/AndroidManifest.xml");
+    assert_eq!(pip[0].2, 5);
+
+    // 4. AppBundleLocaleChanges in Gradle partial-analysis mode skips @SuppressLint on first call
+    //    and reports the second unsuppressed assignment `config.locale = Locale.GERMAN`.
+    let locale = run_checks(&["AppBundleLocaleChanges"], true);
+    assert_eq!(locale.len(), 1, "expected second locale change reported: {locale:?}");
+    assert_eq!(locale[0].2, 47);
+
+    // 5. Adding `bundle { language { enableSplit = false } }` to app/build.gradle.kts clears it!
+    write_file(
+        &dir,
+        "app/build.gradle.kts",
+        "plugins { id(\"com.android.application\") }\nandroid { bundle { language { enableSplit = false } } }\n",
+    );
+    let locale_disabled = run_checks(&["AppBundleLocaleChanges"], true);
+    assert!(locale_disabled.is_empty(), "bundle.language.enableSplit = false should silence: {locale_disabled:?}");
+
+    // 6. Deleting the AAR manifest on disk makes MissingPermission fall back to silent!
+    std::fs::remove_file(&aar_manifest).unwrap();
+    let perm_missing_aar = run_checks(&["MissingPermission"], true);
+    assert!(perm_missing_aar.is_empty(), "missing AAR manifest on disk must fall back to silent: {perm_missing_aar:?}");
+
+    let _ = std::fs::remove_dir_all(&dir);
+}

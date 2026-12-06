@@ -3,12 +3,17 @@
 // resolved for that project to the file `-Ddittomark.out` names, as tab-separated lines that
 // `src/model/gradle.rs` reads:
 //
-//   jdk      <java.home of the Gradle daemon>
-//   module   <project path> <project directory>
-//   boot     <project path> <jar of AGP's bootClasspath: android.jar>
-//   config   <project path> <configuration>
-//   artifact <project path> <configuration> <group:name:version> <file>
-//   error    <project path> <what> <message>
+//   jdk             <java.home of the Gradle daemon>
+//   module          <project path> <project directory>
+//   kind            <project path> <app|lib|feature|test>
+//   sdk             <project path> <minSdk> <targetSdk>
+//   boot            <project path> <jar of AGP's bootClasspath: android.jar>
+//   config          <project path> <configuration>
+//   artifact        <project path> <configuration> <group:name:version> <file>
+//   project-dep     <project path> <dep project path>
+//   manifest-config <project path> <configuration>
+//   manifest        <project path> <configuration> <group:name:version> <file>
+//   error           <project path> <what> <message>
 //
 // Only external artifacts are asked for, so no project code is compiled.
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
@@ -51,6 +56,23 @@ allprojects { p ->
             def components = p.extensions.findByName("androidComponents")
             def android = p.extensions.findByName("android")
             if (!wanted.isEmpty() && (components != null || android != null)) {
+                def kind = p.plugins.hasPlugin("com.android.application") ? "app" :
+                           p.plugins.hasPlugin("com.android.library") ? "lib" :
+                           p.plugins.hasPlugin("com.android.dynamic-feature") ? "feature" :
+                           p.plugins.hasPlugin("com.android.test") ? "test" : null
+                if (kind != null) {
+                    emit("kind", p.path, kind)
+                }
+                if (android != null) {
+                    try {
+                        def dc = android.defaultConfig
+                        def minSdk = dc?.minSdk ?: dc?.minSdkVersion?.apiLevel
+                        def targetSdk = dc?.targetSdk ?: dc?.targetSdkVersion?.apiLevel
+                        if (minSdk != null || targetSdk != null) {
+                            emit("sdk", p.path, minSdk != null ? minSdk : "", targetSdk != null ? targetSdk : "")
+                        }
+                    } catch (Throwable ignored) {}
+                }
                 def boot = null
                 def why = "no Android extension gave a bootClasspath"
                 try {
@@ -77,10 +99,19 @@ allprojects { p ->
                 try {
                     emit("config", p.path, n)
                     def unresolved = false
-                    c.incoming.resolutionResult.allDependencies.each { d ->
+                    def res = c.incoming.resolutionResult
+                    res.allDependencies.each { d ->
                         if (d instanceof UnresolvedDependencyResult) {
                             unresolved = true
                             emit("error", p.path, n + ": " + d.attempted.displayName, reason(d.failure))
+                        }
+                    }
+                    if (!n.toLowerCase().contains("test")) {
+                        res.allComponents.each { comp ->
+                            def id = comp.id
+                            if (id instanceof ProjectComponentIdentifier && id.projectPath != p.path) {
+                                emit("project-dep", p.path, id.projectPath)
+                            }
                         }
                     }
                     def view = { String type ->
@@ -111,6 +142,53 @@ allprojects { p ->
                     }
                 } catch (Throwable t) {
                     emit("error", p.path, n, t.message)
+                }
+            }
+
+            // Library AAR manifests for Android modules, from non-test runtime classpaths
+            // (which include transitive `implementation` AARs merged into the APK manifest).
+            if (!wanted.isEmpty() && (components != null || android != null)) {
+                def runtimeWanted = new ArrayList(p.configurations).findAll { c ->
+                    c.name.endsWith("RuntimeClasspath") && c.canBeResolved &&
+                        !c.name.toLowerCase().contains("metadata") &&
+                        !c.name.toLowerCase().contains("test")
+                }.sort { it.name }
+                runtimeWanted.each { c ->
+                    def n = c.name
+                    try {
+                        emit("manifest-config", p.path, n)
+                        def unresolved = false
+                        def res = c.incoming.resolutionResult
+                        res.allDependencies.each { d ->
+                            if (d instanceof UnresolvedDependencyResult) {
+                                unresolved = true
+                                emit("error", p.path, n + ": " + d.attempted.displayName, reason(d.failure))
+                            }
+                        }
+                        res.allComponents.each { comp ->
+                            def id = comp.id
+                            if (id instanceof ProjectComponentIdentifier && id.projectPath != p.path) {
+                                emit("project-dep", p.path, id.projectPath)
+                            }
+                        }
+                        def found = c.incoming.artifactView { v ->
+                            v.lenient(true)
+                            v.attributes { a -> a.attribute(artifactType, "android-manifest") }
+                            v.componentFilter { id -> !(id instanceof ProjectComponentIdentifier) }
+                        }.artifacts
+                        found.artifacts.each { art ->
+                            def id = art.id.componentIdentifier
+                            def name = id instanceof ModuleComponentIdentifier ? "${id.group}:${id.module}:${id.version}" : "file:${art.file.name}"
+                            if (art.file.isFile()) {
+                                emit("manifest", p.path, n, name, art.file.absolutePath)
+                            }
+                        }
+                        if (!unresolved) {
+                            found.failures.each { f -> emit("error", p.path, n, reason(f)) }
+                        }
+                    } catch (Throwable t) {
+                        emit("error", p.path, n, t.message)
+                    }
                 }
             }
 

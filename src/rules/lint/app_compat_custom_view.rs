@@ -72,6 +72,15 @@ impl LintCheck for Check {
         let Some(tr) = tree.descendants(entry).find(|&n| tree.k(n) == K::TypeReference) else {
             return;
         };
+        if let Some(model) = cx.model() {
+            if let Some(m) = model.module_for_file(f.path) {
+                if model.depends_on(&m.dir, "androidx.appcompat:appcompat") == Some(false)
+                    && model.depends_on(&m.dir, "com.android.support:appcompat-v7") == Some(false)
+                {
+                    return;
+                }
+            }
+        }
         let has_support = cx.sem.w.cp.class("android.support.v7.widget.AppCompatTextView").is_some();
         let has_androidx = cx.sem.w.cp.class("androidx.appcompat.widget.AppCompatTextView").is_some();
         if !has_support && !has_androidx {
