@@ -397,3 +397,186 @@ class MyActivity : Activity() {
 
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn query_permissions_needed_and_batch2_in_gradle_with_model() {
+    let Some(cp) = std::env::var_os("DITTOMARK_TEST_LINT_CLASSPATH") else {
+        println!("model_lint gradle batch2 tests: skipped (DITTOMARK_TEST_LINT_CLASSPATH is not set)");
+        return;
+    };
+    let cp_path = Path::new(&cp);
+
+    let dir = temp_dir("gradle-batch2");
+    write_file(
+        &dir,
+        "settings.gradle.kts",
+        "include(\":app_plain\", \":app_queries_aar\", \":app_query_all_aar\", \":lib_clear\")\n",
+    );
+    for m in ["app_plain", "app_queries_aar", "app_query_all_aar"] {
+        write_file(&dir, &format!("{m}/build.gradle.kts"), "plugins { id(\"com.android.application\") }\n");
+        write_file(
+            &dir,
+            &format!("{m}/src/main/AndroidManifest.xml"),
+            "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\">\n    <application android:label=\"App\" />\n</manifest>\n",
+        );
+    }
+    write_file(&dir, "lib_clear/build.gradle.kts", "plugins { id(\"com.android.library\") }\n");
+    write_file(
+        &dir,
+        "lib_clear/src/main/AndroidManifest.xml",
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" />\n",
+    );
+
+    let aar_queries = write_file(
+        &dir,
+        "aar-cache/queries/AndroidManifest.xml",
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\">\n    <queries><package android:name=\"com.example.other\" /></queries>\n</manifest>\n",
+    );
+    let aar_query_all = write_file(
+        &dir,
+        "aar-cache/query-all/AndroidManifest.xml",
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\">\n    <uses-permission android:name=\"android.permission.QUERY_ALL_PACKAGES\" />\n</manifest>\n",
+    );
+
+    let query_kt = r#"package test.pkg
+
+import android.content.Intent
+import android.content.pm.PackageManager
+
+fun query(pm: PackageManager, intent: Intent) {
+    pm.getInstalledPackages(0)
+    pm.queryIntentActivities(intent, 0)
+}
+"#;
+    for m in ["app_plain", "app_queries_aar", "app_query_all_aar"] {
+        write_file(&dir, &format!("{m}/src/main/java/test/pkg/QueryUse.kt"), query_kt);
+    }
+
+    // AudioManager: app_plain calls setCommunicationDevice with no clear anywhere;
+    // app_queries_aar calls setCommunicationDevice and depends on :lib_clear which calls clearCommunicationDevice.
+    let set_audio_kt = r#"package test.pkg
+
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
+
+fun startAudio(am: AudioManager, dev: AudioDeviceInfo) {
+    am.setCommunicationDevice(dev)
+}
+"#;
+    write_file(&dir, "app_plain/src/main/java/test/pkg/AudioUse.kt", set_audio_kt);
+    write_file(&dir, "app_queries_aar/src/main/java/test/pkg/AudioUse.kt", set_audio_kt);
+    write_file(
+        &dir,
+        "lib_clear/src/main/java/test/pkg/AudioClear.kt",
+        "package test.pkg\nimport android.media.AudioManager\nfun stopAudio(am: AudioManager) { am.clearCommunicationDevice() }\n",
+    );
+
+    // Test sources in Gradle must be ignored for CustomSplashScreen / JavascriptInterface.
+    write_file(
+        &dir,
+        "app_plain/src/test/java/test/pkg/TestOnly.kt",
+        r#"package test.pkg
+
+import android.app.Activity
+import android.webkit.JavascriptInterface
+
+class FakeSplashActivity : Activity() {
+    @JavascriptInterface
+    private fun testOnly() {}
+}
+"#,
+    );
+
+    let model = Arc::new(Model {
+        key: key::staleness_key(&dir),
+        lib_manifests: vec![
+            Artifact { coordinates: "com.lib:queries:1.0.0".into(), path: aar_queries },
+            Artifact { coordinates: "com.lib:query-all:1.0.0".into(), path: aar_query_all },
+        ],
+        modules: vec![
+            Module {
+                path: ":app_plain".into(),
+                dir: "app_plain".into(),
+                kind: Some("app".into()),
+                min_sdk: Some(26),
+                target_sdk: Some(33),
+                manifests: vec![("debugRuntimeClasspath".into(), vec![])],
+                ..Module::default()
+            },
+            Module {
+                path: ":app_queries_aar".into(),
+                dir: "app_queries_aar".into(),
+                kind: Some("app".into()),
+                min_sdk: Some(26),
+                target_sdk: Some(33),
+                project_deps: vec![":lib_clear".into()],
+                manifests: vec![("debugRuntimeClasspath".into(), vec![0])],
+                ..Module::default()
+            },
+            Module {
+                path: ":app_query_all_aar".into(),
+                dir: "app_query_all_aar".into(),
+                kind: Some("app".into()),
+                min_sdk: Some(26),
+                target_sdk: Some(33),
+                manifests: vec![("debugRuntimeClasspath".into(), vec![1])],
+                ..Module::default()
+            },
+            Module {
+                path: ":lib_clear".into(),
+                dir: "lib_clear".into(),
+                kind: Some("lib".into()),
+                min_sdk: Some(26),
+                manifests: vec![("debugRuntimeClasspath".into(), vec![])],
+                ..Module::default()
+            },
+        ],
+        ..Model::default()
+    });
+
+    let run_checks = |only: &[&str], with_model: bool| {
+        let mut cfg = Config::new(dir.clone());
+        cfg.detekt_enabled = false;
+        cfg.only = only.iter().map(|s| s.to_string()).collect();
+        cfg.read_classpath_file(cp_path);
+        if with_model {
+            cfg.model = Some(Arc::clone(&model));
+        }
+        let run = Engine::new(cfg).run();
+        run.findings
+            .iter()
+            .map(|f| (run.metas[f.rule as usize].id.to_string(), run.files[f.file as usize].rel.clone(), f.line))
+            .collect::<Vec<_>>()
+    };
+
+    // 1. QueryPermissionsNeeded with model library manifests:
+    //    - app_plain: both getInstalledPackages (line 7) and queryIntentActivities (line 8) reported
+    //    - app_queries_aar: AAR <queries> suppresses queryIntentActivities; getInstalledPackages (line 7) still reported
+    //    - app_query_all_aar: AAR QUERY_ALL_PACKAGES suppresses both
+    let qp = run_checks(&["QueryPermissionsNeeded"], true);
+    assert_eq!(
+        qp,
+        vec![
+            ("QueryPermissionsNeeded".into(), "app_plain/src/main/java/test/pkg/QueryUse.kt".into(), 7),
+            ("QueryPermissionsNeeded".into(), "app_plain/src/main/java/test/pkg/QueryUse.kt".into(), 8),
+            ("QueryPermissionsNeeded".into(), "app_queries_aar/src/main/java/test/pkg/QueryUse.kt".into(), 7),
+        ]
+    );
+
+    // 2. QueryPermissionsNeeded WITHOUT model: must stay silent (AAR manifests unknown).
+    let qp_no_model = run_checks(&["QueryPermissionsNeeded"], false);
+    assert!(qp_no_model.is_empty(), "without model, QueryPermissionsNeeded must stay silent: {qp_no_model:?}");
+
+    // 3. SetAndClearCommunicationDevice across modules: app_plain reports; app_queries_aar is cleared by :lib_clear.
+    let comm = run_checks(&["SetAndClearCommunicationDevice"], true);
+    assert_eq!(
+        comm,
+        vec![("SetAndClearCommunicationDevice".into(), "app_plain/src/main/java/test/pkg/AudioUse.kt".into(), 7)]
+    );
+
+    // 4. Gradle test sources (src/test/...) are ignored by CustomSplashScreen and JavascriptInterface.
+    let test_only = run_checks(&["CustomSplashScreen", "JavascriptInterface"], true);
+    assert!(test_only.is_empty(), "Gradle test sources should not report: {test_only:?}");
+
+    let _ = std::fs::remove_dir_all(&dir);
+}

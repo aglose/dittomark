@@ -1413,7 +1413,7 @@ fn unconditionally_exits(f: &KtFile, node: u32) -> bool {
 /// Compute the effective minimum API level guaranteed at `node` in `f` from `min_sdk`,
 /// enclosing `if`/`when`/`&&`/`||` version checks, early-return `if` guards, and
 /// `@RequiresApi`/`@TargetApi`. Returns `None` if an unmodelled guard is present (stay silent).
-fn effective_min_at(f: &KtFile, node: u32, min_sdk: u32) -> Option<u32> {
+pub(super) fn effective_min_at(f: &KtFile, node: u32, min_sdk: u32) -> Option<u32> {
     let mut cx = Cx { f, names: Vec::new() };
     let outer = cx.within(node).ok()?;
     let target = target_annotation(&mut cx, node).ok()?;
