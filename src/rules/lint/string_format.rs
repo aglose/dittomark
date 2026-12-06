@@ -97,13 +97,26 @@ pub static PLURALS_CANDIDATE: RuleMeta = RuleMeta {
     aliases: &[],
 };
 
-pub static ISSUES: &[&RuleMeta] = &[&STRING_FORMAT_COUNT, &STRING_FORMAT_MATCHES, &STRING_FORMAT_INVALID, &PLURALS_CANDIDATE];
+pub static STRING_FORMAT_TRIVIAL: RuleMeta = RuleMeta {
+    id: "StringFormatTrivial",
+    origin: Origin::Lint,
+    set: "Performance",
+    default_active: false,
+    severity: Severity::Warning,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static ISSUES: &[&RuleMeta] = &[
+    &STRING_FORMAT_COUNT,
+    &STRING_FORMAT_MATCHES,
+    &STRING_FORMAT_INVALID,
+    &PLURALS_CANDIDATE,
+    &STRING_FORMAT_TRIVIAL,
+];
 
 /// Issues of this detector that dittomark does not report, with the reason for each.
-pub static UNPORTED: &[(&str, &str)] = &[(
-    "StringFormatTrivial",
-    "reported only at String.format calls: needs the resolved overload of `format`, the format argument's constant value and the arguments' types",
-)];
+pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A `<string>` that is a format string or plain text (not one lint ignores): `a` its name, `b`
 /// its text content if it is a format string; `n` the flags below. Noted at the element.
@@ -132,6 +145,17 @@ pub struct Check;
 impl LintCheck for Check {
     fn issues(&self) -> &'static [&'static RuleMeta] {
         ISSUES
+    }
+
+    fn sem_kinds(&self) -> &'static [K] {
+        &[K::Call]
+    }
+
+    fn sem_node(&self, cx: &mut super::types::Typed, call: u32, out: &mut Sink) {
+        if !out.is_enabled(&STRING_FORMAT_TRIVIAL) || cx.is_test_source() {
+            return;
+        }
+        check_trivial_call(cx, call, out);
     }
 
     fn xml_kinds(&self) -> &'static [XmlKind] {
@@ -874,4 +898,86 @@ fn spec_fact<'p>(p: &'p Project, string: &Fact, k: usize) -> Option<&'p Fact> {
     let specs = p.own(SPEC);
     let first = specs.partition_point(|s| (s.file, s.off) <= (string.file, string.off));
     specs.get(first + k).filter(|s| s.file == string.file && s.n == ((string.off as u64) << 32) | k as u64)
+}
+
+fn check_trivial_call(cx: &mut super::types::Typed, call: u32, out: &mut Sink) {
+    let f = cx.f;
+    if callee_name(f, call) != Some(b"format") {
+        return;
+    }
+    let Some((fmt_idx, is_kotlin)) = cx.for_all_callees(call, |_cx, callee| {
+        let sig = &callee.sig;
+        if sig.kind != crate::sem::SigKind::Fun || sig.name.as_ref() != "format" {
+            return None;
+        }
+        let owner = sig.owner.as_ref();
+        if owner == "java.lang.String" {
+            let idx = if sig.params.len() == 3 { 1 } else { 0 };
+            return Some((idx, false));
+        }
+        if owner == "kotlin.text" {
+            let recv_fq = sig.recv.as_ref().and_then(crate::sem::ty::fq_of);
+            if matches!(
+                recv_fq,
+                Some("kotlin.String.Companion" | "kotlin.jvm.internal.StringCompanionObject")
+            ) {
+                let idx = if sig.params.len() == 3 { 1 } else { 0 };
+                return Some((idx, false));
+            }
+        }
+        None
+    }) else {
+        return;
+    };
+
+    let args: Vec<u32> = value_args(f, call).filter_map(|a| arg_expression(f, a)).collect();
+    let Some(&fmt_node) = args.get(fmt_idx) else { return };
+    let vararg_start = fmt_idx + 1;
+
+    let Some(fmt) = super::file_ends_with::eval_const_string(cx, fmt_node, 0) else { return };
+    let specs: Vec<(u64, Spec)> = Args::new(fmt.as_bytes()).collect();
+    let arg_count = specs.iter().map(|(n, _)| *n).max().unwrap_or(0);
+    let mut uppercase = false;
+    let fmt_bytes = fmt.as_bytes();
+    for i in 1..=arg_count {
+        let arg_pos = vararg_start + (i as usize) - 1;
+        let Some(&arg_expr) = args.get(arg_pos) else { return };
+        let arg_ty = cx.sem.type_of(arg_expr);
+        if matches!(arg_ty, crate::sem::ty::Ty::Unknown) {
+            continue;
+        }
+        let Some((_, spec)) = specs.iter().find(|(n, _)| *n == i) else { return };
+        // Match lint's `getFormatArgumentType`, which inspects `matchResult.group(6)` (`spec.conv`)
+        // rather than `group(5)` (`[tT]`).
+        match spec.conv {
+            b'A' | b'a' | b'd' | b'E' | b'e' | b'f' | b'G' | b'g' | b'H' | b'h' | b'o' | b'X' | b'x' => return,
+            b'b' | b'B' if is_kotlin => return,
+            _ => {}
+        }
+        if has_format_modifiers(fmt_bytes, *spec) {
+            return;
+        }
+        if spec.conv.is_ascii_uppercase() {
+            uppercase = true;
+        }
+    }
+    let mut msg = "This formatting string is trivial. Rather than using `String.format` to create your String, it will be more performant to concatenate your arguments with `+`. ".to_string();
+    if uppercase {
+        msg.push_str("If uppercase formatting is necessary, use `String.toUpperCase()`.");
+    }
+    out.report(&STRING_FORMAT_TRIVIAL, call, f.span(fmt_node).0, msg);
+}
+
+fn has_format_modifiers(s: &[u8], spec: Spec) -> bool {
+    let suffix_len = if spec.datetime { 2 } else { 1 };
+    let body_end = spec.end.saturating_sub(suffix_len);
+    let mut i = spec.start + 1;
+    let mut j = i;
+    while j < body_end && s[j].is_ascii_digit() {
+        j += 1;
+    }
+    if j > i && j < body_end && s[j] == b'$' {
+        i = j + 1;
+    }
+    i < body_end
 }

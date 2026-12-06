@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="FileEndsWithExt"
+        severity="Warning"
+        message="`File.endsWith` compares whole filenames, not just file extensions; did you mean `file.path.endsWith(&quot;.txt&quot;)` ?"
+        category="Correctness"
+        priority="4"
+        summary="File endsWith on file extensions"
+        explanation="The Kotlin extension method `File.endsWith(suffix)` checks whole path components, not just string suffixes. This means that `File(&quot;foo.txt&quot;).endsWith(&quot;.txt&quot;)` will return false. Instead you might have intended `file.path.endsWith` or `file.extension.equals`."
+        errorLine1="    if (file.endsWith(&quot;.txt&quot;)) return true"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/Test.kt"
+            line="6"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="FileEndsWithExt"
+        severity="Warning"
+        message="`File.endsWith` compares whole filenames, not just file extensions; did you mean `file.path.endsWith(&quot;.png&quot;)` ?"
+        category="Correctness"
+        priority="4"
+        summary="File endsWith on file extensions"
+        explanation="The Kotlin extension method `File.endsWith(suffix)` checks whole path components, not just string suffixes. This means that `File(&quot;foo.txt&quot;).endsWith(&quot;.txt&quot;)` will return false. Instead you might have intended `file.path.endsWith` or `file.extension.equals`."
+        errorLine1="    if (File(&quot;a&quot;).endsWith(&quot;.png&quot;)) return true"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/Test.kt"
+            line="7"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="FileEndsWithExt"
+        severity="Warning"
+        message="`File.extension` does not include the leading dot; did you mean &quot;xml&quot; ?"
+        category="Correctness"
+        priority="4"
+        summary="File endsWith on file extensions"
+        explanation="The Kotlin extension method `File.endsWith(suffix)` checks whole path components, not just string suffixes. This means that `File(&quot;foo.txt&quot;).endsWith(&quot;.txt&quot;)` will return false. Instead you might have intended `file.path.endsWith` or `file.extension.equals`."
+        errorLine1="    if (file.extension.startsWith(&quot;.xml&quot;)) return true"
+        errorLine2="                                  ~~~~~~">
+        <location
+            file="src/Test.kt"
+            line="14"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="FileEndsWithExt"
+        severity="Warning"
+        message="`File.extension` does not include the leading dot; did you mean &quot;json&quot; ?"
+        category="Correctness"
+        priority="4"
+        summary="File endsWith on file extensions"
+        explanation="The Kotlin extension method `File.endsWith(suffix)` checks whole path components, not just string suffixes. This means that `File(&quot;foo.txt&quot;).endsWith(&quot;.txt&quot;)` will return false. Instead you might have intended `file.path.endsWith` or `file.extension.equals`."
+        errorLine1="    if (file.extension.lowercase().startsWith(&quot;.json&quot;)) return true"
+        errorLine2="                                              ~~~~~~~">
+        <location
+            file="src/Test.kt"
+            line="15"
+            column="47"/>
+    </issue>
+
+</issues>

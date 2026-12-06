@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;trivial&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="trivial"/>
+    </issue>
+
+    <issue
+        id="StringFormatTrivial"
+        severity="Warning"
+        message="This formatting string is trivial. Rather than using `String.format` to create your String, it will be more performant to concatenate your arguments with `+`. "
+        category="Performance"
+        priority="5"
+        summary="`String.format` string only contains trivial conversions"
+        explanation="Every call to `String.format` creates a new `Formatter` instance, which will decrease the performance of your app. `String.format` should only be used when necessary--if the formatted string contains only trivial conversions (e.g. `b`, `s`, `c`) and there are no translation concerns, it will be more efficient to replace them and concatenate with `+`."
+        errorLine1="    val a = String.format(&quot;hello %s&quot;, name)"
+        errorLine2="                          ~~~~~~~~~~">
+        <location
+            file="src/Test.kt"
+            line="7"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="StringFormatTrivial"
+        severity="Warning"
+        message="This formatting string is trivial. Rather than using `String.format` to create your String, it will be more performant to concatenate your arguments with `+`. If uppercase formatting is necessary, use `String.toUpperCase()`."
+        category="Performance"
+        priority="5"
+        summary="`String.format` string only contains trivial conversions"
+        explanation="Every call to `String.format` creates a new `Formatter` instance, which will decrease the performance of your app. `String.format` should only be used when necessary--if the formatted string contains only trivial conversions (e.g. `b`, `s`, `c`) and there are no translation concerns, it will be more efficient to replace them and concatenate with `+`."
+        errorLine1="    val b = String.format(&quot;hello %S&quot;, name)"
+        errorLine2="                          ~~~~~~~~~~">
+        <location
+            file="src/Test.kt"
+            line="8"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="StringFormatTrivial"
+        severity="Warning"
+        message="This formatting string is trivial. Rather than using `String.format` to create your String, it will be more performant to concatenate your arguments with `+`. "
+        category="Performance"
+        priority="5"
+        summary="`String.format` string only contains trivial conversions"
+        explanation="Every call to `String.format` creates a new `Formatter` instance, which will decrease the performance of your app. `String.format` should only be used when necessary--if the formatted string contains only trivial conversions (e.g. `b`, `s`, `c`) and there are no translation concerns, it will be more efficient to replace them and concatenate with `+`."
+        errorLine1="    val c = String.format(Locale.US, &quot;%s %c&quot;, name, &apos;x&apos;)"
+        errorLine2="                                     ~~~~~~~">
+        <location
+            file="src/Test.kt"
+            line="9"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="StringFormatTrivial"
+        severity="Warning"
+        message="This formatting string is trivial. Rather than using `String.format` to create your String, it will be more performant to concatenate your arguments with `+`. "
+        category="Performance"
+        priority="5"
+        summary="`String.format` string only contains trivial conversions"
+        explanation="Every call to `String.format` creates a new `Formatter` instance, which will decrease the performance of your app. `String.format` should only be used when necessary--if the formatted string contains only trivial conversions (e.g. `b`, `s`, `c`) and there are no translation concerns, it will be more efficient to replace them and concatenate with `+`."
+        errorLine1="    val p = String.format(&quot;plain&quot;)"
+        errorLine2="                          ~~~~~~~">
+        <location
+            file="src/Test.kt"
+            line="10"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="StringFormatTrivial"
+        severity="Warning"
+        message="This formatting string is trivial. Rather than using `String.format` to create your String, it will be more performant to concatenate your arguments with `+`. "
+        category="Performance"
+        priority="5"
+        summary="`String.format` string only contains trivial conversions"
+        explanation="Every call to `String.format` creates a new `Formatter` instance, which will decrease the performance of your app. `String.format` should only be used when necessary--if the formatted string contains only trivial conversions (e.g. `b`, `s`, `c`) and there are no translation concerns, it will be more efficient to replace them and concatenate with `+`."
+        errorLine1="    val bo = String.format(&quot;%b&quot;, flag)"
+        errorLine2="                           ~~~~">
+        <location
+            file="src/Test.kt"
+            line="11"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="StringFormatTrivial"
+        severity="Warning"
+        message="This formatting string is trivial. Rather than using `String.format` to create your String, it will be more performant to concatenate your arguments with `+`. "
+        category="Performance"
+        priority="5"
+        summary="`String.format` string only contains trivial conversions"
+        explanation="Every call to `String.format` creates a new `Formatter` instance, which will decrease the performance of your app. `String.format` should only be used when necessary--if the formatted string contains only trivial conversions (e.g. `b`, `s`, `c`) and there are no translation concerns, it will be more efficient to replace them and concatenate with `+`."
+        errorLine1="    val javaStr = java.lang.String.format(&quot;%b&quot;, flag)"
+        errorLine2="                                          ~~~~">
+        <location
+            file="src/Test.kt"
+            line="12"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="StringFormatTrivial"
+        severity="Warning"
+        message="This formatting string is trivial. Rather than using `String.format` to create your String, it will be more performant to concatenate your arguments with `+`. If uppercase formatting is necessary, use `String.toUpperCase()`."
+        category="Performance"
+        priority="5"
+        summary="`String.format` string only contains trivial conversions"
+        explanation="Every call to `String.format` creates a new `Formatter` instance, which will decrease the performance of your app. `String.format` should only be used when necessary--if the formatted string contains only trivial conversions (e.g. `b`, `s`, `c`) and there are no translation concerns, it will be more efficient to replace them and concatenate with `+`."
+        errorLine1="    val cleanDate = String.format(&quot;%tF&quot;, d)"
+        errorLine2="                                  ~~~~~">
+        <location
+            file="src/Test.kt"
+            line="16"
+            column="35"/>
+    </issue>
+
+</issues>

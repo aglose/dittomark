@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="DeprecatedSinceApi"
+        severity="Warning"
+        message="This method is deprecated as of API level 28; Use newFun instead"
+        category="Correctness"
+        priority="4"
+        summary="Using a method deprecated in earlier SDK"
+        explanation="Some backport methods are only necessary until a specific version of Android. These have been annotated with `@DeprecatedSinceApi`, specifying the relevant API level and replacement suggestions. Calling these methods when the `minSdkVersion` is already at the deprecated API level or above is unnecessary."
+        errorLine1="    override fun replaceMe() {}"
+        errorLine2="                 ~~~~~~~~~">
+        <location
+            file="src/Test.kt"
+            line="22"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="DeprecatedSinceApi"
+        severity="Warning"
+        message="This method is deprecated as of API level 24"
+        category="Correctness"
+        priority="4"
+        summary="Using a method deprecated in earlier SDK"
+        explanation="Some backport methods are only necessary until a specific version of Android. These have been annotated with `@DeprecatedSinceApi`, specifying the relevant API level and replacement suggestions. Calling these methods when the `minSdkVersion` is already at the deprecated API level or above is unnecessary."
+        errorLine1="    h.oldFun()"
+        errorLine2="    ~~~~~~~~~~">
+        <location
+            file="src/Test.kt"
+            line="26"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="DeprecatedSinceApi"
+        severity="Warning"
+        message="This method is deprecated as of API level 28; Use newFun instead"
+        category="Correctness"
+        priority="4"
+        summary="Using a method deprecated in earlier SDK"
+        explanation="Some backport methods are only necessary until a specific version of Android. These have been annotated with `@DeprecatedSinceApi`, specifying the relevant API level and replacement suggestions. Calling these methods when the `minSdkVersion` is already at the deprecated API level or above is unnecessary."
+        errorLine1="    h.replaceMe()"
+        errorLine2="    ~~~~~~~~~~~~~">
+        <location
+            file="src/Test.kt"
+            line="27"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="DeprecatedSinceApi"
+        severity="Warning"
+        message="This method is deprecated as of API level 24"
+        category="Correctness"
+        priority="4"
+        summary="Using a method deprecated in earlier SDK"
+        explanation="Some backport methods are only necessary until a specific version of Android. These have been annotated with `@DeprecatedSinceApi`, specifying the relevant API level and replacement suggestions. Calling these methods when the `minSdkVersion` is already at the deprecated API level or above is unnecessary."
+        errorLine1="    val ref = h::oldFun"
+        errorLine2="              ~~~~~~~~~">
+        <location
+            file="src/Test.kt"
+            line="29"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="DeprecatedSinceApi"
+        severity="Warning"
+        message="This class is deprecated as of API level 21; Old class"
+        category="Correctness"
+        priority="4"
+        summary="Using a method deprecated in earlier SDK"
+        explanation="Some backport methods are only necessary until a specific version of Android. These have been annotated with `@DeprecatedSinceApi`, specifying the relevant API level and replacement suggestions. Calling these methods when the `minSdkVersion` is already at the deprecated API level or above is unnecessary."
+        errorLine1="    val x = OldClass()"
+        errorLine2="            ~~~~~~~~~~">
+        <location
+            file="src/Test.kt"
+            line="31"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="DeprecatedSinceApi"
+        severity="Warning"
+        message="This class is deprecated as of API level 21; Old class"
+        category="Correctness"
+        priority="4"
+        summary="Using a method deprecated in earlier SDK"
+        explanation="Some backport methods are only necessary until a specific version of Android. These have been annotated with `@DeprecatedSinceApi`, specifying the relevant API level and replacement suggestions. Calling these methods when the `minSdkVersion` is already at the deprecated API level or above is unnecessary."
+        errorLine1="    x.inner()"
+        errorLine2="    ~~~~~~~~~">
+        <location
+            file="src/Test.kt"
+            line="32"
+            column="5"/>
+    </issue>
+
+</issues>

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="BrokenIterator"
+        severity="Warning"
+        message="`LinkedHashMap#spliterator` was broken in API 24 and 25. Workaround: Use `java.util.Spliterators.spliterator(v, v.spliterator().characteristics())`"
+        category="Correctness"
+        priority="6"
+        summary="Broken Iterator"
+        explanation="**For LinkedHashMap:**&#xA;&#xA;The spliterators returned by `LinkedHashMap` in Android Nougat (API levels 24 and 25) use the wrong order (inconsistent with the iterators, which use the correct order), despite reporting `Spliterator.ORDERED`. You may use the following code fragments to obtain a correctly ordered `Spliterator` on API level 24 and 25:&#xA;&#xA;For a Collection view `c = lhm.entrySet()`, `c = lhm.keySet()` or `c = lhm.values()`, use `java.util.Spliterators.spliterator(c, c.spliterator().characteristics())` instead of `c.spliterator()`.&#xA;&#xA;Instead of `c.stream()` or `c.parallelStream()`, use `java.util.stream.StreamSupport.stream(spliterator, false)` to construct a (nonparallel) Stream from such a `Spliterator`.&#xA;&#xA;**For Vector:**&#xA;&#xA;The `listIterator()` returned for a `Vector` has a broken `add()` implementation on Android N (API level 24). Consider switching to `ArrayList` and if necessary adding synchronization."
+        url="https://developer.android.com/reference/java/util/LinkedHashMap"
+        urls="https://developer.android.com/reference/java/util/LinkedHashMap"
+        errorLine1="    v.spliterator()"
+        errorLine2="    ~~~~~~~~~~~~~~~">
+        <location
+            file="src/Test.kt"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="BrokenIterator"
+        severity="Warning"
+        message="`LinkedHashMap#stream` was broken in API 24 and 25. Workaround: Use `java.util.stream.StreamSupport.stream(spliterator, false)`"
+        category="Correctness"
+        priority="6"
+        summary="Broken Iterator"
+        explanation="**For LinkedHashMap:**&#xA;&#xA;The spliterators returned by `LinkedHashMap` in Android Nougat (API levels 24 and 25) use the wrong order (inconsistent with the iterators, which use the correct order), despite reporting `Spliterator.ORDERED`. You may use the following code fragments to obtain a correctly ordered `Spliterator` on API level 24 and 25:&#xA;&#xA;For a Collection view `c = lhm.entrySet()`, `c = lhm.keySet()` or `c = lhm.values()`, use `java.util.Spliterators.spliterator(c, c.spliterator().characteristics())` instead of `c.spliterator()`.&#xA;&#xA;Instead of `c.stream()` or `c.parallelStream()`, use `java.util.stream.StreamSupport.stream(spliterator, false)` to construct a (nonparallel) Stream from such a `Spliterator`.&#xA;&#xA;**For Vector:**&#xA;&#xA;The `listIterator()` returned for a `Vector` has a broken `add()` implementation on Android N (API level 24). Consider switching to `ArrayList` and if necessary adding synchronization."
+        url="https://developer.android.com/reference/java/util/LinkedHashMap"
+        urls="https://developer.android.com/reference/java/util/LinkedHashMap"
+        errorLine1="    k.stream()"
+        errorLine2="    ~~~~~~~~~~">
+        <location
+            file="src/Test.kt"
+            line="12"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="BrokenIterator"
+        severity="Warning"
+        message="`LinkedHashMap#parallelStream` was broken in API 24 and 25. Workaround: Use `java.util.stream.StreamSupport.stream(spliterator, false)`"
+        category="Correctness"
+        priority="6"
+        summary="Broken Iterator"
+        explanation="**For LinkedHashMap:**&#xA;&#xA;The spliterators returned by `LinkedHashMap` in Android Nougat (API levels 24 and 25) use the wrong order (inconsistent with the iterators, which use the correct order), despite reporting `Spliterator.ORDERED`. You may use the following code fragments to obtain a correctly ordered `Spliterator` on API level 24 and 25:&#xA;&#xA;For a Collection view `c = lhm.entrySet()`, `c = lhm.keySet()` or `c = lhm.values()`, use `java.util.Spliterators.spliterator(c, c.spliterator().characteristics())` instead of `c.spliterator()`.&#xA;&#xA;Instead of `c.stream()` or `c.parallelStream()`, use `java.util.stream.StreamSupport.stream(spliterator, false)` to construct a (nonparallel) Stream from such a `Spliterator`.&#xA;&#xA;**For Vector:**&#xA;&#xA;The `listIterator()` returned for a `Vector` has a broken `add()` implementation on Android N (API level 24). Consider switching to `ArrayList` and if necessary adding synchronization."
+        url="https://developer.android.com/reference/java/util/LinkedHashMap"
+        urls="https://developer.android.com/reference/java/util/LinkedHashMap"
+        errorLine1="    e.parallelStream()"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/Test.kt"
+            line="14"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="BrokenIterator"
+        severity="Warning"
+        message="`Vector#listIterator` was broken in API 24 and 25; it can return `hasNext()=false` before the last element. Consider switching to `ArrayList` with synchronization if you need it."
+        category="Correctness"
+        priority="6"
+        summary="Broken Iterator"
+        explanation="**For LinkedHashMap:**&#xA;&#xA;The spliterators returned by `LinkedHashMap` in Android Nougat (API levels 24 and 25) use the wrong order (inconsistent with the iterators, which use the correct order), despite reporting `Spliterator.ORDERED`. You may use the following code fragments to obtain a correctly ordered `Spliterator` on API level 24 and 25:&#xA;&#xA;For a Collection view `c = lhm.entrySet()`, `c = lhm.keySet()` or `c = lhm.values()`, use `java.util.Spliterators.spliterator(c, c.spliterator().characteristics())` instead of `c.spliterator()`.&#xA;&#xA;Instead of `c.stream()` or `c.parallelStream()`, use `java.util.stream.StreamSupport.stream(spliterator, false)` to construct a (nonparallel) Stream from such a `Spliterator`.&#xA;&#xA;**For Vector:**&#xA;&#xA;The `listIterator()` returned for a `Vector` has a broken `add()` implementation on Android N (API level 24). Consider switching to `ArrayList` and if necessary adding synchronization."
+        url="https://developer.android.com/reference/java/util/LinkedHashMap"
+        urls="https://developer.android.com/reference/java/util/LinkedHashMap"
+        errorLine1="    it.add(&quot;a&quot;)"
+        errorLine2="    ~~~~~~~~~~~">
+        <location
+            file="src/Test.kt"
+            line="19"
+            column="5"/>
+    </issue>
+
+</issues>
