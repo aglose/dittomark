@@ -1,0 +1,17 @@
+package androidx.slice
+
+import android.content.ContentProvider
+import android.content.ContentValues
+import android.content.Intent
+import android.database.Cursor
+import android.net.Uri
+
+abstract class SliceProvider : ContentProvider() {
+    open fun onMapIntentToUri(intent: Intent): Uri = Uri.EMPTY
+    override fun onCreate(): Boolean = true
+    override fun query(u: Uri, p: Array<out String>?, s: String?, a: Array<out String>?, o: String?): Cursor? = null
+    override fun getType(u: Uri): String? = null
+    override fun insert(u: Uri, v: ContentValues?): Uri? = null
+    override fun delete(u: Uri, s: String?, a: Array<out String>?): Int = 0
+    override fun update(u: Uri, v: ContentValues?, s: String?, a: Array<out String>?): Int = 0
+}

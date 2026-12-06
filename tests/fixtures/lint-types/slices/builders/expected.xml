@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;builders&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="builders"/>
+    </issue>
+
+    <issue
+        id="Slices"
+        severity="Warning"
+        message="A slice should have at least one row added to it"
+        category="Correctness"
+        priority="6"
+        summary="Slices"
+        explanation="This check analyzes usages of the Slices API and offers suggestions based on best practices."
+        errorLine1="        ListBuilder(ctx, uri, 0L)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/SliceBuildersTest.kt"
+            line="16"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="Slices"
+        severity="Warning"
+        message="A slice should have a primary action set on one of its rows"
+        category="Correctness"
+        priority="6"
+        summary="Slices"
+        explanation="This check analyzes usages of the Slices API and offers suggestions based on best practices."
+        errorLine1="        val lb = ListBuilder(ctx, uri, 0L)"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/SliceBuildersTest.kt"
+            line="20"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="Slices"
+        severity="Warning"
+        message="A slice should have a primary action set on one of its rows"
+        category="Correctness"
+        priority="6"
+        summary="Slices"
+        explanation="This check analyzes usages of the Slices API and offers suggestions based on best practices."
+        errorLine1="        val lb = ListBuilder(ctx, uri, 0L)"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/SliceBuildersTest.kt"
+            line="41"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="Slices"
+        severity="Warning"
+        message="A mixture of slice actions and icons are not supported on a list, add either actions or icons but not both"
+        category="Correctness"
+        priority="6"
+        summary="Slices"
+        explanation="This check analyzes usages of the Slices API and offers suggestions based on best practices."
+        errorLine1="        lb.addAction(customToggle)"
+        errorLine2="                     ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/SliceBuildersTest.kt"
+            line="54"
+            column="22"/>
+        <location
+            file="src/test/pkg/SliceBuildersTest.kt"
+            line="53"
+            column="22"
+            message="Conflicting action type here"/>
+    </issue>
+
+    <issue
+        id="Slices"
+        severity="Warning"
+        message="`RowBuilder` should have a piece of content added to it"
+        category="Correctness"
+        priority="6"
+        summary="Slices"
+        explanation="This check analyzes usages of the Slices API and offers suggestions based on best practices."
+        errorLine1="        ListBuilder.RowBuilder()"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/SliceBuildersTest.kt"
+            line="58"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="Slices"
+        severity="Warning"
+        message="`RowBuilder` can only have one timestamp added to it, remove one of your timestamps"
+        category="Correctness"
+        priority="6"
+        summary="Slices"
+        explanation="This check analyzes usages of the Slices API and offers suggestions based on best practices."
+        errorLine1="        rb.setTitleItem(2000L)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/SliceBuildersTest.kt"
+            line="64"
+            column="9"/>
+        <location
+            file="src/test/pkg/SliceBuildersTest.kt"
+            line="63"
+            column="9"
+            message="Earlier timestamp here"/>
+    </issue>
+
+    <issue
+        id="Slices"
+        severity="Warning"
+        message="`RowBuilder` cannot have a mixture of icons and slice actions added to the end items"
+        category="Correctness"
+        priority="6"
+        summary="Slices"
+        explanation="This check analyzes usages of the Slices API and offers suggestions based on best practices."
+        errorLine1="        rb.addEndItem(action)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/SliceBuildersTest.kt"
+            line="70"
+            column="9"/>
+        <location
+            file="src/test/pkg/SliceBuildersTest.kt"
+            line="69"
+            column="9"
+            message="Earlier icon here"/>
+    </issue>
+
+    <issue
+        id="Slices"
+        severity="Warning"
+        message="`RowBuilder` cannot have a mixture of icons and slice actions added to the end items"
+        category="Correctness"
+        priority="6"
+        summary="Slices"
+        explanation="This check analyzes usages of the Slices API and offers suggestions based on best practices."
+        errorLine1="        rb.addEndItem(icon, 0)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/SliceBuildersTest.kt"
+            line="76"
+            column="9"/>
+        <location
+            file="src/test/pkg/SliceBuildersTest.kt"
+            line="75"
+            column="9"
+            message="Earlier slice action here"/>
+    </issue>
+
+    <issue
+        id="Slices"
+        severity="Warning"
+        message="`RowBuilder` should not have a mixture of default and custom toggles"
+        category="Correctness"
+        priority="6"
+        summary="Slices"
+        explanation="This check analyzes usages of the Slices API and offers suggestions based on best practices."
+        errorLine1="        rb.addEndItem(customToggle)"
+        errorLine2="                      ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/SliceBuildersTest.kt"
+            line="84"
+            column="23"/>
+        <location
+            file="src/test/pkg/SliceBuildersTest.kt"
+            line="83"
+            column="23"
+            message="Conflicting action type here"/>
+    </issue>
+
+    <issue
+        id="Slices"
+        severity="Warning"
+        message="`HeaderBuilder` should have a piece of content added to it"
+        category="Correctness"
+        priority="6"
+        summary="Slices"
+        explanation="This check analyzes usages of the Slices API and offers suggestions based on best practices."
+        errorLine1="        ListBuilder.HeaderBuilder()"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/SliceBuildersTest.kt"
+            line="88"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="Slices"
+        severity="Warning"
+        message="`CellBuilder` should have a piece of content added to it"
+        category="Correctness"
+        priority="6"
+        summary="Slices"
+        explanation="This check analyzes usages of the Slices API and offers suggestions based on best practices."
+        errorLine1="        GridRowBuilder.CellBuilder()"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/SliceBuildersTest.kt"
+            line="89"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="Slices"
+        severity="Warning"
+        message="`HeaderBuilder` should have a piece of content added to it"
+        category="Correctness"
+        priority="6"
+        summary="Slices"
+        explanation="This check analyzes usages of the Slices API and offers suggestions based on best practices."
+        errorLine1="        val header = ListBuilder.HeaderBuilder()"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/SliceBuildersTest.kt"
+            line="95"
+            column="22"/>
+    </issue>
+
+</issues>

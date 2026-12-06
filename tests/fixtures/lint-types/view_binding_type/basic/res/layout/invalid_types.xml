@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <include
+        android:id="@+id/inc"
+        layout="@layout/other"
+        tools:viewBindingType="View" />
+
+    <!-- Non-existent / non-View classes -->
+    <TextView
+        android:id="@+id/nonexistent"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        tools:viewBindingType="DoesNotExist" />
+
+    <TextView
+        android:id="@+id/not_a_view_proj"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        tools:viewBindingType="test.pkg.NotAView" />
+
+    <TextView
+        android:id="@+id/not_a_view_lib"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        tools:viewBindingType="java.lang.String" />
+
+    <!-- Missing android:id -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        tools:viewBindingType="TextView" />
+
+    <!-- Incompatible types -->
+    <TextView
+        android:id="@+id/bad_sub"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        tools:viewBindingType="Button" />
+
+    <test.pkg.CustomTextView
+        android:id="@+id/bad_custom_sub"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        tools:viewBindingType="test.pkg.MySubTextView" />
+
+    <view
+        android:id="@+id/bad_view_class"
+        class="android.widget.TextView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        tools:viewBindingType="Button" />
+
+    <view
+        android:id="@+id/bad_view_no_class"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        tools:viewBindingType="TextView" />
+
+    <!-- Valid cases -->
+    <EditText
+        android:id="@+id/ok_super"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        tools:viewBindingType="TextView" />
+
+    <TextView
+        android:id="@+id/ok_exact_fq"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        tools:viewBindingType="android.widget.TextView" />
+
+    <TextView
+        android:id="@+id/ok_view"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        tools:viewBindingType="View" />
+
+    <WebView
+        android:id="@+id/ok_webview"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        tools:viewBindingType="WebView" />
+
+    <test.pkg.CustomTextView
+        android:id="@+id/ok_custom"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        tools:viewBindingType="TextView" />
+
+    <test.pkg.MySubTextView
+        android:id="@+id/ok_custom_super"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        tools:viewBindingType="test.pkg.CustomTextView" />
+
+    <view
+        android:id="@+id/ok_view_class"
+        class="android.widget.Button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        tools:viewBindingType="TextView" />
+
+    <!-- Non-tools namespace (ignored) -->
+    <TextView
+        android:id="@+id/non_tools"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:viewBindingType="DoesNotExist" />
+
+    <!-- Suppressed -->
+    <TextView
+        android:id="@+id/suppressed"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        tools:ignore="ViewBindingType"
+        tools:viewBindingType="Button" />
+</LinearLayout>

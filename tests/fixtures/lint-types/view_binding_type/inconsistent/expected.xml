@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="ViewBindingType"
+        severity="Error"
+        message="`tools:viewBindingType` is not defined consistently, with the following types resolved across layouts: `android.widget.Button`, `android.widget.TextView`"
+        category="Correctness"
+        priority="1"
+        summary="`tools:viewBindingType` issues"
+        explanation="All issues related to using the View Binding `tools:viewBindingType` attribute."
+        errorLine1="    &lt;EditText"
+        errorLine2="    ^">
+        <location
+            file="res/layout/inconsistent.xml"
+            line="7"
+            column="5"/>
+        <location
+            file="res/layout-land/inconsistent.xml"
+            message="Using `viewBindingType` Button here"/>
+    </issue>
+
+    <issue
+        id="ViewBindingType"
+        severity="Error"
+        message="`tools:viewBindingType` is not defined consistently, with the following types resolved across layouts: `android.view.View`, `android.widget.TextView`"
+        category="Correctness"
+        priority="1"
+        summary="`tools:viewBindingType` issues"
+        explanation="All issues related to using the View Binding `tools:viewBindingType` attribute."
+        errorLine1="    &lt;EditText"
+        errorLine2="    ^">
+        <location
+            file="res/layout-land/inconsistent.xml"
+            line="12"
+            column="5"/>
+        <location
+            file="res/layout/inconsistent.xml"
+            message="Using `viewBindingType` TextView here"/>
+    </issue>
+
+    <issue
+        id="ViewBindingType"
+        severity="Error"
+        message="`tools:viewBindingType` is not defined consistently, with the following types resolved across layouts: `android.view.View`, `android.widget.TextView`"
+        category="Correctness"
+        priority="1"
+        summary="`tools:viewBindingType` issues"
+        explanation="All issues related to using the View Binding `tools:viewBindingType` attribute."
+        errorLine1="    &lt;EditText"
+        errorLine2="    ^">
+        <location
+            file="res/layout/inconsistent.xml"
+            line="13"
+            column="5"/>
+        <location
+            file="res/layout-land/inconsistent.xml"
+            message="Using `viewBindingType` View here"/>
+    </issue>
+
+    <issue
+        id="ViewBindingType"
+        severity="Error"
+        message="`tools:viewBindingType` is not defined consistently, with the following types resolved across layouts: `android.widget.TextView`"
+        category="Correctness"
+        priority="1"
+        summary="`tools:viewBindingType` issues"
+        explanation="All issues related to using the View Binding `tools:viewBindingType` attribute."
+        errorLine1="    &lt;EditText"
+        errorLine2="    ^">
+        <location
+            file="res/layout-land/inconsistent.xml"
+            line="18"
+            column="5"/>
+        <location
+            file="res/layout/inconsistent.xml"
+            message="Using `viewBindingType` TextView here"/>
+    </issue>
+
+    <issue
+        id="ViewBindingType"
+        severity="Error"
+        message="`tools:viewBindingType` is not defined consistently, with the following types resolved across layouts: `android.widget.TextView`"
+        category="Correctness"
+        priority="1"
+        summary="`tools:viewBindingType` issues"
+        explanation="All issues related to using the View Binding `tools:viewBindingType` attribute."
+        errorLine1="    &lt;EditText"
+        errorLine2="    ^">
+        <location
+            file="res/layout/inconsistent.xml"
+            line="19"
+            column="5"/>
+        <location
+            file="res/layout-land/inconsistent.xml"
+            message="Using `viewBindingType` android.widget.TextView here"/>
+    </issue>
+
+</issues>
