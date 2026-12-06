@@ -147,6 +147,9 @@ pub struct Shared {
     java_packages: OnceLock<Vec<Box<str>>>,
     /// The project's names within reach of some annotations, by the annotations (joined).
     project_names: Mutex<Vec<(String, Arc<ProjectNames>)>>,
+    /// In lint's command-line layout: what the root `AndroidManifest.xml` holds (lint's merged
+    /// manifest there), read once. `None`: no such file.
+    cli_manifest: OnceLock<Option<Arc<super::permission::Held>>>,
 }
 
 /// The names of the project's declarations that may be within reach of some annotations.
@@ -207,7 +210,7 @@ fn project_names(world: &World, wanted: &[&str], lib_packages: &[Box<str>], java
 
 impl Shared {
     pub fn new(gradle: bool) -> Shared {
-        Shared { gradle, api: OnceLock::new(), sources: OnceLock::new(), java_infos: OnceLock::new(), java_packages: OnceLock::new(), project_names: Mutex::new(Vec::new()) }
+        Shared { gradle, api: OnceLock::new(), sources: OnceLock::new(), java_infos: OnceLock::new(), java_packages: OnceLock::new(), project_names: Mutex::new(Vec::new()), cli_manifest: OnceLock::new() }
     }
 
     /// Before the second pass: the run's Java files, if it listed them (`listed`).
@@ -476,6 +479,24 @@ impl<'s, 'a> Typed<'s, 'a> {
         *self.test_source.get_or_insert_with(|| shared.gradle && crate::config::LINT_TEST_SOURCES.iter().any(|g| crate::glob::glob_match(g.as_bytes(), path.as_bytes())))
     }
 
+    /// Whether the root is a Gradle build (else lint's command-line layout).
+    pub fn gradle(&self) -> bool {
+        self.shared.gradle
+    }
+
+    /// In lint's command-line layout, the permissions of the root `AndroidManifest.xml`, which is
+    /// lint's merged manifest there. `None` in a Gradle build, or without the file.
+    pub fn cli_manifest(&self) -> Option<Arc<super::permission::Held>> {
+        if self.shared.gradle {
+            return None;
+        }
+        let cfg = self.cfg;
+        self.shared
+            .cli_manifest
+            .get_or_init(|| std::fs::read(cfg.root.join("AndroidManifest.xml")).ok().map(|src| Arc::new(super::permission::Held::read(&src))))
+            .clone()
+    }
+
     /// lint's API database for the classpath's `android.jar`; `None` without one.
     pub fn api(&self) -> Option<&'a ApiDb> {
         let (shared, cfg) = (self.shared, self.cfg);
@@ -553,6 +574,22 @@ impl<'s, 'a> Typed<'s, 'a> {
         Ok(out)
     }
 
+    /// The Java getter a qualified read `recv.name` calls (Kotlin's synthetic property), given
+    /// `name`; `None` when it reads something else, is written to, or is not resolved.
+    pub fn getter(&mut self, sel: u32) -> Option<Callee> {
+        let tree = self.f.tree;
+        let q = tree.parent_of(sel).filter(|&q| matches!(tree.k(q), K::DotQualified | K::SafeQualified) && tree.last_child(q) == Some(sel))?;
+        let recv = tree.first_child(q).filter(|&r| r != sel)?;
+        // An assignment's target calls the setter.
+        if let Some(b) = tree.parent_of(q) {
+            if tree.k(b) == K::Binary && tree.first_child(b) == Some(q) && crate::sem::solve::is_assignment(self.f.op_kind(b)) {
+                return None;
+            }
+        }
+        let c = self.sem.java_getter(recv, sel).ok()??;
+        Some(Callee { sig: c.sig, env: c.env })
+    }
+
     /// What holds for every declaration a call can mean: `ask` answers for one (`None`:
     /// unknown), and the answers must be equal.
     pub fn for_all_callees<X: PartialEq>(&mut self, call: u32, mut ask: impl FnMut(&mut Self, &Callee) -> Option<X>) -> Option<X> {
@@ -610,6 +647,13 @@ impl<'s, 'a> Typed<'s, 'a> {
             }
         }
         Some(())
+    }
+
+    /// The annotations written on a project declaration (or on a primary constructor's
+    /// `val`/`var` parameter), as written, whatever their use-site target.
+    pub fn written_annotations(&mut self, id: DeclId) -> Vec<Box<str>> {
+        let src = self.sources(id.0);
+        src.decls.get(&id.1).map(|l| l.iter().map(|a| a.name.clone()).collect()).unwrap_or_default()
     }
 
     /// The method a library signature is, with its annotations.

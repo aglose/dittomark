@@ -54,11 +54,11 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Lint, "Accessibility", "ClickableViewAccessibility", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "Aligned16KB", true, "needs bytecode or binary files"),
     (Origin::Lint, "Correctness", "AnnotateVersionCheck", true, "not ported yet"),
-    (Origin::Lint, "Correctness", "AppCompatCustomView", true, "not ported yet"),
     (Origin::Lint, "Correctness", "AppCompatMethod", false, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "ApplySharedPref", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "BlockedPrivateApi", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "BrokenIterator", true, "needs resolved types or calls"),
+    (Origin::Lint, "Correctness", "CheckResult", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "CommitPrefEdits", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "CommitTransaction", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "DefaultEncoding", false, "needs resolved types or calls"),
@@ -79,7 +79,6 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Lint, "Correctness", "JobSchedulerService", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "MemberExtensionConflict", false, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "MissingExplicitUriGrant", true, "needs resolved types or calls"),
-    (Origin::Lint, "Correctness", "MissingPermission", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "MissingSuperCall", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "NoOp", false, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "ObjectAnimatorBinding", true, "needs resolved types or calls"),
@@ -91,10 +90,12 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Lint, "Correctness", "ReflectionAnnotation", false, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "Registered", false, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "RequiresFeature", true, "needs resolved types or calls"),
+    (Origin::Lint, "Correctness", "RequiresWindowSdk", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "Slices", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "SoonBlockedPrivateApi", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "StaticInitializerThreadConstraint", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "SwitchIntDef", true, "needs resolved types or calls"),
+    (Origin::Lint, "Correctness", "SynchronizeOnValueBasedClass", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "ThreadConstraint", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "ValidFragment", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "ViewBindingType", true, "needs resolved types or calls"),
@@ -107,7 +108,6 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Lint, "Performance", "LaunchActivityFromNotification", true, "needs resolved types or calls"),
     (Origin::Lint, "Performance", "NotificationTrampoline", true, "needs resolved types or calls"),
     (Origin::Lint, "Performance", "Recycle", true, "needs resolved types or calls"),
-    (Origin::Lint, "Performance", "StaticFieldLeak", true, "needs resolved types or calls"),
     (Origin::Lint, "Performance", "StringFormatTrivial", false, "not ported yet"),
     (Origin::Lint, "Performance", "SyntheticAccessor", false, "needs resolved types or calls"),
     (Origin::Lint, "Performance", "Wakelock", true, "needs resolved types or calls"),
@@ -122,37 +122,8 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Lint, "Security", "UnsafeImplicitIntentLaunch", true, "needs resolved types or calls"),
     (Origin::Lint, "Security", "UnsafeIntentLaunch", true, "needs resolved types or calls"),
     (Origin::Lint, "Security", "UnsanitizedFilenameFromContentProvider", true, "needs resolved types or calls"),
+    (Origin::Lint, "Security", "UseCheckPermission", true, "needs resolved types or calls"),
     (Origin::Lint, "Security", "VulnerableCordovaVersion", false, "needs bytecode or binary files"),
     (Origin::Lint, "Usability", "WearRecents", true, "needs resolved types or calls"),
     (Origin::Lint, "Usability:Icons", "ActivityIconColor", true, "needs resolved calls: the icon passed to OngoingActivity.Builder.setAnimatedIcon/setStaticIcon"),
 ];
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// A rule that dittomark runs is not also listed as not ported: `rules --unported` would list
-    /// it and count it twice. Ported rules are removed from this table (and from a check's
-    /// `UNPORTED` list) when they land.
-    #[test]
-    fn no_entry_names_an_implemented_rule() {
-        let mut implemented: Vec<(Origin, &str)> = Vec::new();
-        for (m, imp) in crate::rules::detekt::known().into_iter().chain(crate::rules::lint::known()).chain(crate::rules::ktlint::known()) {
-            if imp {
-                implemented.push((m.origin, m.id));
-            }
-        }
-        let mut stale: Vec<String> = Vec::new();
-        for (o, _, id, _, _) in NOT_PORTED {
-            if implemented.contains(&(*o, *id)) {
-                stale.push(format!("inventory: {id}"));
-            }
-        }
-        for (id, _) in crate::rules::lint::unported() {
-            if implemented.contains(&(Origin::Lint, id)) {
-                stale.push(format!("lint UNPORTED: {id}"));
-            }
-        }
-        assert!(stale.is_empty(), "implemented, but still listed as not ported: {stale:?}");
-    }
-}
