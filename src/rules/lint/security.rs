@@ -649,6 +649,10 @@ fn sdk_version(value: &[u8]) -> Level {
 /// different places, a convention plugin), the target configured for dittomark (`--target-sdk`)
 /// stands for it, else `None`.
 fn gradle_target_sdk(p: &Project, main: u32) -> Option<i64> {
+    let dir = &p.modules[main as usize];
+    if let Some(t) = p.model.as_deref().and_then(|m| m.modules.iter().find(|mm| mm.dir == *dir)).and_then(|mm| mm.target_sdk) {
+        return Some(i64::from(t));
+    }
     let info = &p.module_info[main as usize];
     let configured = p.target_sdk.map(i64::from);
     let stated = |key: &str| {
@@ -660,7 +664,6 @@ fn gradle_target_sdk(p: &Project, main: u32) -> Option<i64> {
             Some(first) => facts.all(|f| f.n == first.n && p.str(f.b) == p.str(first.b)).then_some(true),
         }
     };
-    let dir = &p.modules[main as usize];
     let script = std::fs::read(p.root.join(dir).join("build.gradle.kts")).unwrap_or_default();
     let mentions = |word: &[u8]| script.windows(word.len()).any(|w| w == word);
     match stated("targetSdk") {

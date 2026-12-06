@@ -1,0 +1,23 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="test.pkg">
+    <uses-sdk android:minSdkVersion="14" android:targetSdkVersion="30" />
+    <application>
+        <activity
+            android:name="android.preference.PreferenceActivity"
+            android:exported="true" />
+        <activity
+            android:name=".BadPrefActivity"
+            android:exported="true" />
+        <activity
+            android:name=".GoodPrefActivity"
+            android:exported="true" />
+        <activity
+            android:name=".PrivatePrefActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ImplicitPrefActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
