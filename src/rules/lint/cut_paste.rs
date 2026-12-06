@@ -355,7 +355,7 @@ fn is_local_variable(f: &KtFile, name: &[u8], at: u32) -> bool {
 }
 
 /// `isReachableFrom(method, from, to)`: lint's `ReachabilityVisitor` over the method.
-fn reachable(f: &KtFile, method: u32, from: u32, target: u32) -> bool {
+pub(super) fn reachable(f: &KtFile, method: u32, from: u32, target: u32) -> bool {
     let mut v = Reach { f, from, target, from_reached: false, reachable: false, finished: false, breaked: None, continued: None };
     v.accept(method);
     v.reachable

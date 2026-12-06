@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="UnclosedTrace"
+        severity="Warning"
+        message="The `beginSection()` call is not always closed with a matching `endSection()` because the code in between may return early"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect trace section usage"
+        explanation="Calls to begin trace sections must be followed by corresponding calls to end those trace sections. Care must be taken to ensure that begin-section / end-section pairs are properly nested, and that functions do not return when there are still unclosed trace sections. The easiest way to ensure begin-section / end-section pairs are properly closed is to use a try-finally block as follows:&#xA;&#xA;```kotlin&#xA;try {&#xA;  Trace.beginSection(&quot;OK&quot;)&#xA;  return true&#xA;} finally {&#xA;  Trace.endSection()&#xA;}&#xA;```&#xA;&#xA;This lint check may result in false-positives if trace sections are guarded by conditionals. For example, it may erroneously say the following has unclosed trace sections:&#xA;&#xA;```kotlin&#xA;try {&#xA;  Trace.beginSection(&quot;Wrong&quot;)&#xA;  if (a == b) {&#xA;    Trace.beginSection(&quot;OK&quot;)&#xA;    blockingCall()&#xA;  }&#xA;} finally {&#xA;  // Even though this is technically correct, the lint check isn&apos;t capable of detecting&#xA;  // that the two conditionals are the same&#xA;  if (a == b) Trace.endSection()&#xA;  Trace.endSection()&#xA;}&#xA;```&#xA;&#xA;To fix the code snippet above, you could add a nested try-finally as follows:&#xA;&#xA;```kotlin&#xA;try {&#xA;  Trace.beginSection(&quot;OK&quot;)&#xA;  if (a == b) {&#xA;    try {&#xA;      Trace.beginSection(&quot;OK&quot;)&#xA;      blockingCall()&#xA;    } finally {&#xA;      Trace.endSection()&#xA;    }&#xA;  }&#xA;} finally {&#xA;  Trace.endSection()&#xA;}&#xA;```"
+        errorLine1="    Trace.beginSection(&quot;missing&quot;)"
+        errorLine2="          ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/TraceTest.kt"
+            line="6"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="UnclosedTrace"
+        severity="Warning"
+        message="The `beginSection()` call is not always closed with a matching `endSection()` because the code in between may return early"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect trace section usage"
+        explanation="Calls to begin trace sections must be followed by corresponding calls to end those trace sections. Care must be taken to ensure that begin-section / end-section pairs are properly nested, and that functions do not return when there are still unclosed trace sections. The easiest way to ensure begin-section / end-section pairs are properly closed is to use a try-finally block as follows:&#xA;&#xA;```kotlin&#xA;try {&#xA;  Trace.beginSection(&quot;OK&quot;)&#xA;  return true&#xA;} finally {&#xA;  Trace.endSection()&#xA;}&#xA;```&#xA;&#xA;This lint check may result in false-positives if trace sections are guarded by conditionals. For example, it may erroneously say the following has unclosed trace sections:&#xA;&#xA;```kotlin&#xA;try {&#xA;  Trace.beginSection(&quot;Wrong&quot;)&#xA;  if (a == b) {&#xA;    Trace.beginSection(&quot;OK&quot;)&#xA;    blockingCall()&#xA;  }&#xA;} finally {&#xA;  // Even though this is technically correct, the lint check isn&apos;t capable of detecting&#xA;  // that the two conditionals are the same&#xA;  if (a == b) Trace.endSection()&#xA;  Trace.endSection()&#xA;}&#xA;```&#xA;&#xA;To fix the code snippet above, you could add a nested try-finally as follows:&#xA;&#xA;```kotlin&#xA;try {&#xA;  Trace.beginSection(&quot;OK&quot;)&#xA;  if (a == b) {&#xA;    try {&#xA;      Trace.beginSection(&quot;OK&quot;)&#xA;      blockingCall()&#xA;    } finally {&#xA;      Trace.endSection()&#xA;    }&#xA;  }&#xA;} finally {&#xA;  Trace.endSection()&#xA;}&#xA;```"
+        errorLine1="    Trace.beginSection(&quot;early&quot;)"
+        errorLine2="          ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/TraceTest.kt"
+            line="10"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="UnclosedTrace"
+        severity="Warning"
+        message="The `beginSection()` call is not always closed with a matching `endSection()` because the code in between may throw an exception"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect trace section usage"
+        explanation="Calls to begin trace sections must be followed by corresponding calls to end those trace sections. Care must be taken to ensure that begin-section / end-section pairs are properly nested, and that functions do not return when there are still unclosed trace sections. The easiest way to ensure begin-section / end-section pairs are properly closed is to use a try-finally block as follows:&#xA;&#xA;```kotlin&#xA;try {&#xA;  Trace.beginSection(&quot;OK&quot;)&#xA;  return true&#xA;} finally {&#xA;  Trace.endSection()&#xA;}&#xA;```&#xA;&#xA;This lint check may result in false-positives if trace sections are guarded by conditionals. For example, it may erroneously say the following has unclosed trace sections:&#xA;&#xA;```kotlin&#xA;try {&#xA;  Trace.beginSection(&quot;Wrong&quot;)&#xA;  if (a == b) {&#xA;    Trace.beginSection(&quot;OK&quot;)&#xA;    blockingCall()&#xA;  }&#xA;} finally {&#xA;  // Even though this is technically correct, the lint check isn&apos;t capable of detecting&#xA;  // that the two conditionals are the same&#xA;  if (a == b) Trace.endSection()&#xA;  Trace.endSection()&#xA;}&#xA;```&#xA;&#xA;To fix the code snippet above, you could add a nested try-finally as follows:&#xA;&#xA;```kotlin&#xA;try {&#xA;  Trace.beginSection(&quot;OK&quot;)&#xA;  if (a == b) {&#xA;    try {&#xA;      Trace.beginSection(&quot;OK&quot;)&#xA;      blockingCall()&#xA;    } finally {&#xA;      Trace.endSection()&#xA;    }&#xA;  }&#xA;} finally {&#xA;  Trace.endSection()&#xA;}&#xA;```"
+        errorLine1="    Trace.beginSection(&quot;throw&quot;)"
+        errorLine2="          ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/TraceTest.kt"
+            line="16"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="UnclosedTrace"
+        severity="Warning"
+        message="The `beginSection()` call is not always closed with a matching `endSection()` because the code in between may throw an exception"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect trace section usage"
+        explanation="Calls to begin trace sections must be followed by corresponding calls to end those trace sections. Care must be taken to ensure that begin-section / end-section pairs are properly nested, and that functions do not return when there are still unclosed trace sections. The easiest way to ensure begin-section / end-section pairs are properly closed is to use a try-finally block as follows:&#xA;&#xA;```kotlin&#xA;try {&#xA;  Trace.beginSection(&quot;OK&quot;)&#xA;  return true&#xA;} finally {&#xA;  Trace.endSection()&#xA;}&#xA;```&#xA;&#xA;This lint check may result in false-positives if trace sections are guarded by conditionals. For example, it may erroneously say the following has unclosed trace sections:&#xA;&#xA;```kotlin&#xA;try {&#xA;  Trace.beginSection(&quot;Wrong&quot;)&#xA;  if (a == b) {&#xA;    Trace.beginSection(&quot;OK&quot;)&#xA;    blockingCall()&#xA;  }&#xA;} finally {&#xA;  // Even though this is technically correct, the lint check isn&apos;t capable of detecting&#xA;  // that the two conditionals are the same&#xA;  if (a == b) Trace.endSection()&#xA;  Trace.endSection()&#xA;}&#xA;```&#xA;&#xA;To fix the code snippet above, you could add a nested try-finally as follows:&#xA;&#xA;```kotlin&#xA;try {&#xA;  Trace.beginSection(&quot;OK&quot;)&#xA;  if (a == b) {&#xA;    try {&#xA;      Trace.beginSection(&quot;OK&quot;)&#xA;      blockingCall()&#xA;    } finally {&#xA;      Trace.endSection()&#xA;    }&#xA;  }&#xA;} finally {&#xA;  Trace.endSection()&#xA;}&#xA;```"
+        errorLine1="    Trace.beginSection(&quot;call&quot;)"
+        errorLine2="          ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/TraceTest.kt"
+            line="22"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="UnclosedTrace"
+        severity="Warning"
+        message="The `beginSection()` call is not always closed with a matching `endSection()` because the code in between may suspend"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect trace section usage"
+        explanation="Calls to begin trace sections must be followed by corresponding calls to end those trace sections. Care must be taken to ensure that begin-section / end-section pairs are properly nested, and that functions do not return when there are still unclosed trace sections. The easiest way to ensure begin-section / end-section pairs are properly closed is to use a try-finally block as follows:&#xA;&#xA;```kotlin&#xA;try {&#xA;  Trace.beginSection(&quot;OK&quot;)&#xA;  return true&#xA;} finally {&#xA;  Trace.endSection()&#xA;}&#xA;```&#xA;&#xA;This lint check may result in false-positives if trace sections are guarded by conditionals. For example, it may erroneously say the following has unclosed trace sections:&#xA;&#xA;```kotlin&#xA;try {&#xA;  Trace.beginSection(&quot;Wrong&quot;)&#xA;  if (a == b) {&#xA;    Trace.beginSection(&quot;OK&quot;)&#xA;    blockingCall()&#xA;  }&#xA;} finally {&#xA;  // Even though this is technically correct, the lint check isn&apos;t capable of detecting&#xA;  // that the two conditionals are the same&#xA;  if (a == b) Trace.endSection()&#xA;  Trace.endSection()&#xA;}&#xA;```&#xA;&#xA;To fix the code snippet above, you could add a nested try-finally as follows:&#xA;&#xA;```kotlin&#xA;try {&#xA;  Trace.beginSection(&quot;OK&quot;)&#xA;  if (a == b) {&#xA;    try {&#xA;      Trace.beginSection(&quot;OK&quot;)&#xA;      blockingCall()&#xA;    } finally {&#xA;      Trace.endSection()&#xA;    }&#xA;  }&#xA;} finally {&#xA;  Trace.endSection()&#xA;}&#xA;```"
+        errorLine1="    Trace.beginSection(&quot;suspend&quot;)"
+        errorLine2="          ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/TraceTest.kt"
+            line="60"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="UnclosedTrace"
+        severity="Warning"
+        message="The `beginSection()` call is not always closed with a matching `endSection()` because the code in between may return early"
+        category="Correctness"
+        priority="2"
+        summary="Incorrect trace section usage"
+        explanation="Calls to begin trace sections must be followed by corresponding calls to end those trace sections. Care must be taken to ensure that begin-section / end-section pairs are properly nested, and that functions do not return when there are still unclosed trace sections. The easiest way to ensure begin-section / end-section pairs are properly closed is to use a try-finally block as follows:&#xA;&#xA;```kotlin&#xA;try {&#xA;  Trace.beginSection(&quot;OK&quot;)&#xA;  return true&#xA;} finally {&#xA;  Trace.endSection()&#xA;}&#xA;```&#xA;&#xA;This lint check may result in false-positives if trace sections are guarded by conditionals. For example, it may erroneously say the following has unclosed trace sections:&#xA;&#xA;```kotlin&#xA;try {&#xA;  Trace.beginSection(&quot;Wrong&quot;)&#xA;  if (a == b) {&#xA;    Trace.beginSection(&quot;OK&quot;)&#xA;    blockingCall()&#xA;  }&#xA;} finally {&#xA;  // Even though this is technically correct, the lint check isn&apos;t capable of detecting&#xA;  // that the two conditionals are the same&#xA;  if (a == b) Trace.endSection()&#xA;  Trace.endSection()&#xA;}&#xA;```&#xA;&#xA;To fix the code snippet above, you could add a nested try-finally as follows:&#xA;&#xA;```kotlin&#xA;try {&#xA;  Trace.beginSection(&quot;OK&quot;)&#xA;  if (a == b) {&#xA;    try {&#xA;      Trace.beginSection(&quot;OK&quot;)&#xA;      blockingCall()&#xA;    } finally {&#xA;      Trace.endSection()&#xA;    }&#xA;  }&#xA;} finally {&#xA;  Trace.endSection()&#xA;}&#xA;```"
+        errorLine1="    Trace.beginSection(&quot;outer&quot;)"
+        errorLine2="          ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/TraceTest.kt"
+            line="76"
+            column="11"/>
+    </issue>
+
+</issues>

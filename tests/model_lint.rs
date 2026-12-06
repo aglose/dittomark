@@ -807,3 +807,237 @@ fun runAll(am: AlarmManager, pi: PendingIntent, nm: NotificationManager, n: Noti
 
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn wearable_configuration_action_uses_model_and_aar_manifests() {
+    let dir = temp_dir("wearable_config_action");
+
+    write_file(&dir, "settings.gradle.kts", "include(\":app_no_act\", \":app_no_cat\", \":app_no_cat_30\", \":app_no_meta\", \":app_dup\", \":app_aar_ok\", \":app_no_dep\")\n");
+    for (m, min_sdk) in [
+        ("app_no_act", 28),
+        ("app_no_cat", 28),
+        ("app_no_cat_30", 30),
+        ("app_no_meta", 28),
+        ("app_dup", 28),
+        ("app_aar_ok", 28),
+        ("app_no_dep", 28),
+    ] {
+        write_file(
+            &dir,
+            &format!("{m}/build.gradle.kts"),
+            &format!("plugins {{ id(\"com.android.application\") }}\nandroid {{ defaultConfig {{ minSdk = {min_sdk}; targetSdk = 33 }} }}\n"),
+        );
+    }
+
+    let meta_tag = r#"<meta-data android:name="com.google.android.wearable.watchface.wearableConfigurationAction" android:value="androidx.wear.watchface.editor.action.WATCH_FACE_EDITOR"/>"#;
+    let action_tag = r#"<action android:name="androidx.wear.watchface.editor.action.WATCH_FACE_EDITOR"/>"#;
+    let cat_tag = r#"<category android:name="com.google.android.wearable.watchface.category.WEARABLE_CONFIGURATION"/>"#;
+
+    // 1. Metadata without activity -> WearableConfigurationAction ("Watch face configuration activity is missing")
+    write_file(
+        &dir,
+        "app_no_act/src/main/AndroidManifest.xml",
+        &format!(
+            "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\"com.example.noact\">\n\
+             <application>\n\
+               <service android:name=\".MyWatchFace\">\n\
+                 {meta_tag}\n\
+               </service>\n\
+             </application>\n\
+             </manifest>\n"
+        ),
+    );
+
+    // 2. Metadata + activity without category at minSdk 28 -> WearableConfigurationAction ("Watch face configuration tag is required")
+    let no_cat_manifest = format!(
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\"com.example.nocat\">\n\
+         <application>\n\
+           <service android:name=\".MyWatchFace\">\n\
+             {meta_tag}\n\
+           </service>\n\
+           <activity android:name=\".Editor\">\n\
+             <intent-filter>\n\
+               {action_tag}\n\
+             </intent-filter>\n\
+           </activity>\n\
+         </application>\n\
+         </manifest>\n"
+    );
+    write_file(&dir, "app_no_cat/src/main/AndroidManifest.xml", &no_cat_manifest);
+    // 3. Same manifest at minSdk 30 -> OK
+    write_file(&dir, "app_no_cat_30/src/main/AndroidManifest.xml", &no_cat_manifest);
+
+    // 4. Activity without metadata at minSdk 28 -> WearableConfigurationAction ("`wearableConfigurationAction` metadata is missing")
+    write_file(
+        &dir,
+        "app_no_meta/src/main/AndroidManifest.xml",
+        &format!(
+            "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\"com.example.nometa\">\n\
+             <application>\n\
+               <activity android:name=\".Editor\">\n\
+                 <intent-filter>\n\
+                   {action_tag}\n\
+                   {cat_tag}\n\
+                 </intent-filter>\n\
+               </activity>\n\
+             </application>\n\
+             </manifest>\n"
+        ),
+    );
+
+    // 5. Duplicate configuration activities -> WearableActionDuplicate
+    write_file(
+        &dir,
+        "app_dup/src/main/AndroidManifest.xml",
+        &format!(
+            "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\"com.example.dup\">\n\
+             <application>\n\
+               <service android:name=\".MyWatchFace\">\n\
+                 {meta_tag}\n\
+               </service>\n\
+               <activity android:name=\".Editor1\">\n\
+                 <intent-filter>\n\
+                   {action_tag}\n\
+                   {cat_tag}\n\
+                 </intent-filter>\n\
+               </activity>\n\
+               <activity android:name=\".Editor2\">\n\
+                 <intent-filter>\n\
+                   {action_tag}\n\
+                   {cat_tag}\n\
+                 </intent-filter>\n\
+               </activity>\n\
+             </application>\n\
+             </manifest>\n"
+        ),
+    );
+
+    // 6. Metadata in app, matching activity + category in AAR -> OK
+    write_file(
+        &dir,
+        "app_aar_ok/src/main/AndroidManifest.xml",
+        &format!(
+            "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\"com.example.aarok\">\n\
+             <application>\n\
+               <service android:name=\".MyWatchFace\">\n\
+                 {meta_tag}\n\
+               </service>\n\
+             </application>\n\
+             </manifest>\n"
+        ),
+    );
+    let aar_editor = dir.join("aar-editor/AndroidManifest.xml");
+    write_file(
+        &dir,
+        "aar-editor/AndroidManifest.xml",
+        &format!(
+            "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\"com.lib.editor\">\n\
+             <application>\n\
+               <activity android:name=\".LibEditor\">\n\
+                 <intent-filter>\n\
+                   {action_tag}\n\
+                   {cat_tag}\n\
+                 </intent-filter>\n\
+               </activity>\n\
+             </application>\n\
+             </manifest>\n"
+        ),
+    );
+
+    // 7. Missing dependency on androidx.wear.watchface:watchface -> silent
+    write_file(
+        &dir,
+        "app_no_dep/src/main/AndroidManifest.xml",
+        &format!(
+            "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\"com.example.nodep\">\n\
+             <application>\n\
+               <service android:name=\".MyWatchFace\">\n\
+                 {meta_tag}\n\
+               </service>\n\
+             </application>\n\
+             </manifest>\n"
+        ),
+    );
+
+    let make_mod = |name: &str, min_sdk: u32, cp: Vec<usize>, mans: Vec<usize>| Module {
+        path: format!(":{name}"),
+        dir: name.into(),
+        kind: Some("app".into()),
+        min_sdk: Some(min_sdk),
+        target_sdk: Some(33),
+        classpaths: vec![("debugCompileClasspath".into(), cp)],
+        manifests: vec![("debugRuntimeClasspath".into(), mans)],
+        ..Module::default()
+    };
+
+    let model = Arc::new(Model {
+        key: key::staleness_key(&dir),
+        artifacts: vec![Artifact {
+            coordinates: "androidx.wear.watchface:watchface:1.2.1".into(),
+            path: dir.join("watchface.jar"),
+        }],
+        lib_manifests: vec![Artifact {
+            coordinates: "com.lib:editor:1.0.0".into(),
+            path: aar_editor,
+        }],
+        modules: vec![
+            make_mod("app_no_act", 28, vec![0], vec![]),
+            make_mod("app_no_cat", 28, vec![0], vec![]),
+            make_mod("app_no_cat_30", 30, vec![0], vec![]),
+            make_mod("app_no_meta", 28, vec![0], vec![]),
+            make_mod("app_dup", 28, vec![0], vec![]),
+            make_mod("app_aar_ok", 28, vec![0], vec![0]),
+            make_mod("app_no_dep", 28, vec![], vec![]),
+        ],
+        ..Model::default()
+    });
+
+    let run = |with_model: bool| {
+        let mut cfg = Config::new(dir.clone());
+        cfg.detekt_enabled = false;
+        cfg.only = vec!["WearableConfigurationAction".into(), "WearableActionDuplicate".into()];
+        if with_model {
+            cfg.model = Some(Arc::clone(&model));
+        }
+        let r = Engine::new(cfg).run();
+        r.findings
+            .iter()
+            .map(|f| (r.metas[f.rule as usize].id.to_string(), r.files[f.file as usize].rel.clone(), f.line, f.msg.clone()))
+            .collect::<Vec<_>>()
+    };
+
+    let got = run(true);
+    assert_eq!(
+        got,
+        vec![
+            (
+                "WearableActionDuplicate".into(),
+                "app_dup/src/main/AndroidManifest.xml".into(),
+                14,
+                "Duplicate watch face configuration activities found".into(),
+            ),
+            (
+                "WearableConfigurationAction".into(),
+                "app_no_act/src/main/AndroidManifest.xml".into(),
+                4,
+                "Watch face configuration activity is missing".into(),
+            ),
+            (
+                "WearableConfigurationAction".into(),
+                "app_no_cat/src/main/AndroidManifest.xml".into(),
+                8,
+                "Watch face configuration tag is required".into(),
+            ),
+            (
+                "WearableConfigurationAction".into(),
+                "app_no_meta/src/main/AndroidManifest.xml".into(),
+                5,
+                "`wearableConfigurationAction` metadata is missing".into(),
+            ),
+        ]
+    );
+    assert!(run(false).is_empty(), "without .dittomark/model, WearableConfigurationAction/WearableActionDuplicate must stay silent");
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
