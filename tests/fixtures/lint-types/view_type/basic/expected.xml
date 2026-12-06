@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="WrongViewCast"
+        severity="Error"
+        message="Unexpected cast to `ImageView`: layout tag was `TextView`"
+        category="Correctness"
+        priority="9"
+        summary="Mismatched view type"
+        explanation="Keeps track of the view types associated with ids and if it finds a usage of the id in the Java code it ensures that it is treated as the same type."
+        errorLine1="        val a = findViewById(R.id.tv) as ImageView"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Views.kt"
+            line="31"
+            column="17"/>
+        <location
+            file="src/test/pkg/Views.kt"
+            line="31"
+            column="30"
+            message="Id bound to a `TextView` in `main.xml`"/>
+    </issue>
+
+    <issue
+        id="WrongViewCast"
+        severity="Error"
+        message="Unexpected cast to `ImageView`: layout tag was `TextView`"
+        category="Correctness"
+        priority="9"
+        summary="Mismatched view type"
+        explanation="Keeps track of the view types associated with ids and if it finds a usage of the id in the Java code it ensures that it is treated as the same type."
+        errorLine1="        val b = findViewById(R.id.tv) as? ImageView"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Views.kt"
+            line="32"
+            column="17"/>
+        <location
+            file="src/test/pkg/Views.kt"
+            line="32"
+            column="30"
+            message="Id bound to a `TextView` in `main.xml`"/>
+    </issue>
+
+    <issue
+        id="WrongViewCast"
+        severity="Error"
+        message="Unexpected cast to `ImageView`: layout tag was `TextView`"
+        category="Correctness"
+        priority="9"
+        summary="Mismatched view type"
+        explanation="Keeps track of the view types associated with ids and if it finds a usage of the id in the Java code it ensures that it is treated as the same type."
+        errorLine1="        val c = (findViewById(R.id.tv)) as ImageView"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Views.kt"
+            line="33"
+            column="17"/>
+        <location
+            file="src/test/pkg/Views.kt"
+            line="33"
+            column="31"
+            message="Id bound to a `TextView` in `main.xml`"/>
+    </issue>
+
+    <issue
+        id="WrongViewCast"
+        severity="Error"
+        message="Unexpected cast to `ImageView`: layout tag was `TextView`"
+        category="Correctness"
+        priority="9"
+        summary="Mismatched view type"
+        explanation="Keeps track of the view types associated with ids and if it finds a usage of the id in the Java code it ensures that it is treated as the same type."
+        errorLine1="        val d = findViewById&lt;ImageView>(R.id.tv) as ImageView"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Views.kt"
+            line="34"
+            column="17"/>
+        <location
+            file="src/test/pkg/Views.kt"
+            line="34"
+            column="41"
+            message="Id bound to a `TextView` in `main.xml`"/>
+    </issue>
+
+    <issue
+        id="WrongViewCast"
+        severity="Error"
+        message="Unexpected cast to `ImageView`: layout tag was `TextView`"
+        category="Correctness"
+        priority="9"
+        summary="Mismatched view type"
+        explanation="Keeps track of the view types associated with ids and if it finds a usage of the id in the Java code it ensures that it is treated as the same type."
+        errorLine1="        val e = requireViewById(R.id.tv) as ImageView"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Views.kt"
+            line="35"
+            column="17"/>
+        <location
+            file="src/test/pkg/Views.kt"
+            line="35"
+            column="33"
+            message="Id bound to a `TextView` in `main.xml`"/>
+    </issue>
+
+    <issue
+        id="WrongViewCast"
+        severity="Error"
+        message="Unexpected cast to `ImageView`: layout tag was `android.widget.EditText`"
+        category="Correctness"
+        priority="9"
+        summary="Mismatched view type"
+        explanation="Keeps track of the view types associated with ids and if it finds a usage of the id in the Java code it ensures that it is treated as the same type."
+        errorLine1="        val f = rootView.findViewById(R.id.viewtag) as ImageView"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Views.kt"
+            line="36"
+            column="17"/>
+        <location
+            file="src/test/pkg/Views.kt"
+            line="36"
+            column="39"
+            message="Id bound to a `android.widget.EditText` in `main.xml`"/>
+    </issue>
+
+    <issue
+        id="WrongViewCast"
+        severity="Error"
+        message="Unexpected cast to `ImageView`: layout tag was `CheckBox`"
+        category="Correctness"
+        priority="9"
+        summary="Mismatched view type"
+        explanation="Keeps track of the view types associated with ids and if it finds a usage of the id in the Java code it ensures that it is treated as the same type."
+        errorLine1="        val g = findViewById(cb) as ImageView"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Views.kt"
+            line="37"
+            column="17"/>
+        <location
+            file="src/test/pkg/Views.kt"
+            line="37"
+            column="30"
+            message="Id bound to a `CheckBox` in `main.xml`"/>
+    </issue>
+
+    <issue
+        id="WrongViewCast"
+        severity="Error"
+        message="Unexpected cast to `ImageView`: layout tag was `TextView`"
+        category="Correctness"
+        priority="9"
+        summary="Mismatched view type"
+        explanation="Keeps track of the view types associated with ids and if it finds a usage of the id in the Java code it ensures that it is treated as the same type."
+        errorLine1="        val h = findViewById(aliasedTv) as ImageView"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Views.kt"
+            line="38"
+            column="17"/>
+        <location
+            file="src/test/pkg/Views.kt"
+            line="38"
+            column="30"
+            message="Id bound to a `TextView` in `main.xml`"/>
+    </issue>
+
+    <issue
+        id="WrongViewCast"
+        severity="Error"
+        message="Unexpected cast to `ImageView`: layout tag was `EditText|Button`"
+        category="Correctness"
+        priority="9"
+        summary="Mismatched view type"
+        explanation="Keeps track of the view types associated with ids and if it finds a usage of the id in the Java code it ensures that it is treated as the same type."
+        errorLine1="        val i = findViewById(R.id.conflict) as ImageView"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Views.kt"
+            line="39"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="WrongViewCast"
+        severity="Error"
+        message="Unexpected implicit cast to `ImageView`: layout tag was `TextView`"
+        category="Correctness"
+        priority="9"
+        summary="Mismatched view type"
+        explanation="Keeps track of the view types associated with ids and if it finds a usage of the id in the Java code it ensures that it is treated as the same type."
+        errorLine1="        val a: ImageView = findViewById(R.id.tv)"
+        errorLine2="               ~~~~~~~~~">
+        <location
+            file="src/test/pkg/Views.kt"
+            line="43"
+            column="16"/>
+        <location
+            file="src/test/pkg/Views.kt"
+            line="43"
+            column="41"
+            message="Id bound to a `TextView` in `main.xml`"/>
+    </issue>
+
+    <issue
+        id="WrongViewCast"
+        severity="Error"
+        message="Unexpected implicit cast to `ImageView`: layout tag was `TextView`"
+        category="Correctness"
+        priority="9"
+        summary="Mismatched view type"
+        explanation="Keeps track of the view types associated with ids and if it finds a usage of the id in the Java code it ensures that it is treated as the same type."
+        errorLine1="        val b: ImageView? = findViewById&lt;ImageView?>(R.id.tv)"
+        errorLine2="               ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Views.kt"
+            line="44"
+            column="16"/>
+        <location
+            file="src/test/pkg/Views.kt"
+            line="44"
+            column="54"
+            message="Id bound to a `TextView` in `main.xml`"/>
+    </issue>
+
+    <issue
+        id="WrongViewCast"
+        severity="Error"
+        message="Unexpected implicit cast to `ImageView`: layout tag was `TextView`"
+        category="Correctness"
+        priority="9"
+        summary="Mismatched view type"
+        explanation="Keeps track of the view types associated with ids and if it finds a usage of the id in the Java code it ensures that it is treated as the same type."
+        errorLine1="        val c = findViewById&lt;ImageView>(R.id.tv)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Views.kt"
+            line="45"
+            column="9"/>
+        <location
+            file="src/test/pkg/Views.kt"
+            line="45"
+            column="41"
+            message="Id bound to a `TextView` in `main.xml`"/>
+    </issue>
+
+    <issue
+        id="WrongViewCast"
+        severity="Error"
+        message="Unexpected implicit cast to `ImageView`: layout tag was `Button`"
+        category="Correctness"
+        priority="9"
+        summary="Mismatched view type"
+        explanation="Keeps track of the view types associated with ids and if it finds a usage of the id in the Java code it ensures that it is treated as the same type."
+        errorLine1="        val d: ImageView = requireViewById(R.id.btn)"
+        errorLine2="               ~~~~~~~~~">
+        <location
+            file="src/test/pkg/Views.kt"
+            line="46"
+            column="16"/>
+        <location
+            file="src/test/pkg/Views.kt"
+            line="46"
+            column="44"
+            message="Id bound to a `Button` in `main.xml`"/>
+    </issue>
+
+    <issue
+        id="WrongViewCast"
+        severity="Error"
+        message="Unexpected cast to `OtherFrag`: fragment tag referenced `test.pkg.MyFrag`"
+        category="Correctness"
+        priority="9"
+        summary="Mismatched view type"
+        explanation="Keeps track of the view types associated with ids and if it finds a usage of the id in the Java code it ensures that it is treated as the same type."
+        errorLine1="        val bad1 = fm.findFragmentByTag(&quot;my_frag&quot;) as OtherFrag"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Views.kt"
+            line="51"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="WrongViewCast"
+        severity="Error"
+        message="Unexpected cast to `OtherFrag`: fragment tag referenced `FrameLayout`"
+        category="Correctness"
+        priority="9"
+        summary="Mismatched view type"
+        explanation="Keeps track of the view types associated with ids and if it finds a usage of the id in the Java code it ensures that it is treated as the same type."
+        errorLine1="        val bad2: OtherFrag = fm.findFragmentByTag(&quot;frame_tag&quot;) as OtherFrag"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Views.kt"
+            line="52"
+            column="31"/>
+    </issue>
+
+</issues>

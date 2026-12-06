@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="test.pkg">
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35" />
+    <application>
+        <activity android:name="java.lang.Thread.State" />
+        <activity android:name="java.lang.String" />
+        <activity android:name="kotlin.text.Regex.Companion" />
+        <activity android:name="java.lang.Runnable" />
+    </application>
+</manifest>

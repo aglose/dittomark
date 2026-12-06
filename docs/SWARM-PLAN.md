@@ -272,7 +272,25 @@ For each wave `N` (Waves 0–7):
 - Verification: `git diff --check` clean; `cargo test --lib --locked` (201 passed, 0 failed, 1 ignored, both without and with `DITTOMARK_TEST_CLASSPATH`); `cargo test --test lint_types -- --nocapture` (2 passed: `lint_classpath_opens_and_caches_cleanly` + `lint_type_fixtures_never_over_report`: 96 run, 752 findings decided, 8 left to the real tool, 0 over-reports).
 
 ### Wave 1 — w1-platform-49
-- Status: pending
+- Status: ready for verifier review (`swarm/w1-platform-49`)
+- Checks ported (**4**):
+  - `WrongViewCast` (`src/rules/lint/view_type.rs`): `findViewById` / `requireViewById` explicit (`as` / `as?`) and implicit (`val v: T = ...`, `val v = findViewById<T>(...)`) casts + `findFragmentByTag`, `DefaultSdkInfo.isSubViewOf` + classpath/project inheritance, Java `HashSet` multi-tag ordering.
+  - `Instantiatable` & `InnerclassSeparator` (`src/rules/lint/missing_class.rs`): first-reference deduplication in lint file order (`AndroidManifest.xml`, `res/layout`, `res/drawable`, `res/transition`, `res/xml`, `res/menu`), project Kotlin + library classpath visibility/staticness/default-or-`@javax.inject.Inject` constructor checks, `$` vs `.` inner class separator, expected parent checks (`Application`, `Activity`, `Service`, `BroadcastReceiver`, `ContentProvider`, `Fragment`/AndroidX/v4, `View`, `Drawable`, `Transition`, `PathMotion`), zero regressions on syntactic `MissingClass`.
+  - `AnnotateVersionCheck` (`src/rules/lint/sdk_int.rs`): `Build.VERSION.SDK_INT` / `SDK_INT_FULL` / `getBuildSdkInt()` / `SdkExtensions.getExtensionVersion(...)` checks on public functions and `@JvmField` fields (including lambda parameter index, extension receiver offset, parameter checks, `&&` conjunctions, `when` entries, and field aliases), gated on Android library modules (`Model::kind == Library` / `com.android.library` / CLI `project.properties` `android.library=true`), with Gradle `Model` unit test `gradle_model_kind_gates_annotate_version_check`.
+- Checks kept in `UNPORTED` (**2**, verified via `javap -p -c` & `lint 8.9.0`):
+  - `FindViewByIdCast` (`src/rules/lint/view_type.rs`): Java-only — `ViewTypeDetector.checkMissingCast` calls `Lint.getLanguageLevel(node, JDK_1_7)` and returns if `< JDK_1_8`; `Lint.getLanguageLevel` only reads `PsiJavaFile`, so it always returns `JDK_1_7` for Kotlin files and never fires on Kotlin.
+  - `InstantAppCall` (`src/rules/lint/instant_app.rs`): absent from Android `lint 8.9.0` (`tools.lint-checks.jar` `InstantAppDetector` only defines `InstantApps`; `lint --show InstantAppCall` fails with `Invalid id or category "InstantAppCall"`), and requires `play-services-instantapps` on classpath.
+- Real `lint 8.9.0` oracle fixtures (**5** fixtures, **90** findings, **0** missed, **0** extra):
+  - `tests/fixtures/lint-types/view_type/basic`: 15 `WrongViewCast`
+  - `tests/fixtures/lint-types/missing_class/basic`: 30 `Instantiatable`, 3 `InnerclassSeparator`, 2 `MissingClass`
+  - `tests/fixtures/lint-types/missing_class/lib_classes`: 7 `Instantiatable`, 2 `InnerclassSeparator`
+  - `tests/fixtures/lint-types/sdk_int/library`: 31 `AnnotateVersionCheck`
+  - `tests/fixtures/lint-types/sdk_int/app`: 0 findings (non-library negative gate)
+- Verification (`RUSTFLAGS="-D warnings"`, `CARGO_BUILD_JOBS=1`, `RUST_MIN_STACK=16777216`):
+  - `lint_types`: 1 passed (`101 run, 842 findings decided, 8 left to the real tool`, cold + record + warm cache)
+  - `fixtures`: 6 passed (`ktlint`, `detekt`, `lint`, `custom_packs`, `type_fixtures`, `lint_baselines`)
+  - `cargo test --lib --locked`: 200 passed, 0 failed, 1 ignored (incl. `gradle_model_kind_gates_annotate_version_check` and `inventory_has_no_duplicates_or_ported_rules`)
+  - `git diff --check`: clean; zero edits to forbidden shared files (`mod.rs`, `inventory.rs`, `PLAN.md`, `compose_runtime.rs`, `Cargo.toml`, `src/sem/*`)
 
 ### Wave 1 — w1-security-46
 - Status: pending

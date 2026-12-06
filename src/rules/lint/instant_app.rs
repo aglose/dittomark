@@ -2,13 +2,14 @@
 //!
 //! Source: lint-checks `com/android/tools/lint/checks/InstantAppDetector.kt`.
 //! Issues:
-//! - InstantAppCall: Instant App call (kotlin-syntactic)
+//! - InstantAppCall: Instant App call (removed from lint 8.9.0; kept in `UNPORTED`)
 //!
-//! Not ported. lint reports a call of `com.google.android.gms.instantapps.InstantApps
-//! .showInstallPrompt` unless the method is annotated `@Deprecated` in the version of
-//! `play-services-instantapps` on the classpath (the detector expects later versions to deprecate
-//! it, and stays silent then): that depends on the resolved library, not on the source. The call
-//! must also resolve to that library's class.
+//! Not ported. Earlier lint versions checked calls of
+//! `com.google.android.gms.instantapps.InstantApps.showInstallPrompt` unless the method was
+//! `@Deprecated` in `play-services-instantapps` on the classpath. In Android lint 8.9.0
+//! (`tools.lint-checks.jar`), `InstantAppCall` is absent (`lint --show InstantAppCall` fails
+//! as an unknown issue; `InstantAppDetector` only defines `InstantApps`) and `play-services-instantapps`
+//! is not in the SDK/CI classpath.
 
 use crate::rules::prelude::*;
 
@@ -17,9 +18,10 @@ pub const IMPLEMENTED: bool = true;
 pub static ISSUES: &[&RuleMeta] = &[];
 
 /// Issues of this detector that dittomark does not report, with the reason for each.
-pub static UNPORTED: &[(&str, &str)] = &[
-    ("InstantAppCall", "depends on whether the play-services-instantapps version on the classpath marks showInstallPrompt @Deprecated (lint is silent then); needs the classpath"),
-];
+pub static UNPORTED: &[(&str, &str)] = &[(
+    "InstantAppCall",
+    "absent from Android lint 8.9.0 (removed from tools.lint-checks.jar; lint --show InstantAppCall fails as an unknown issue) and requires play-services-instantapps on classpath",
+)];
 
 #[derive(Default)]
 pub struct Check;

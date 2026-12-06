@@ -1,0 +1,4 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="horizontal">
+    <Button android:id="@+id/conflict" />
+</LinearLayout>

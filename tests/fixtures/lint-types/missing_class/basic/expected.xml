@@ -1,0 +1,580 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="MissingClass"
+        severity="Error"
+        message="Class referenced in the manifest, `test.pkg.MissingAct`, was not found in the project or the libraries"
+        category="Correctness"
+        priority="8"
+        summary="Missing registered class"
+        explanation="If a class is referenced in the manifest or in a layout file, it must also exist in the project (or in one of the libraries included by the project. This check helps uncover typos in registration names, or attempts to rename or move classes without updating the XML references properly."
+        url="https://developer.android.com/guide/topics/manifest/manifest-intro.html"
+        urls="https://developer.android.com/guide/topics/manifest/manifest-intro.html"
+        errorLine1="        &lt;activity android:name=&quot;.MissingAct&quot; />"
+        errorLine2="                                ~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="39"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="MissingClass"
+        severity="Error"
+        message="Class referenced in the layout file, `test.pkg.MissingView`, was not found in the project or the libraries"
+        category="Correctness"
+        priority="8"
+        summary="Missing registered class"
+        explanation="If a class is referenced in the manifest or in a layout file, it must also exist in the project (or in one of the libraries included by the project. This check helps uncover typos in registration names, or attempts to rename or move classes without updating the XML references properly."
+        url="https://developer.android.com/guide/topics/manifest/manifest-intro.html"
+        urls="https://developer.android.com/guide/topics/manifest/manifest-intro.html"
+        errorLine1="    &lt;test.pkg.MissingView android:id=&quot;@+id/v3&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="4"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="Instantiatable"
+        severity="Fatal"
+        message="This inner class should be static (`test.pkg.Holder$InnerAct`)"
+        category="Correctness"
+        priority="6"
+        summary="Registered class is not instantiatable"
+        explanation="Activities, services, broadcast receivers etc. registered in the manifest file (or for custom views, in a layout file) must be &quot;instantiatable&quot; by the system, which means that the class must be public, it must have an empty public constructor, and if it&apos;s an inner class, it must be a static inner class.&#xA;&#xA;If you use a custom `AppComponentFactory` to instantiate app components yourself, consider disabling this Lint issue in order to avoid false positives."
+        errorLine1="        &lt;activity android:name=&quot;.Holder$InnerAct&quot; />"
+        errorLine2="                                ~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="18"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="Instantiatable"
+        severity="Fatal"
+        message="This inner class should be static (`test.pkg.Holder.InnerAct`)"
+        category="Correctness"
+        priority="6"
+        summary="Registered class is not instantiatable"
+        explanation="Activities, services, broadcast receivers etc. registered in the manifest file (or for custom views, in a layout file) must be &quot;instantiatable&quot; by the system, which means that the class must be public, it must have an empty public constructor, and if it&apos;s an inner class, it must be a static inner class.&#xA;&#xA;If you use a custom `AppComponentFactory` to instantiate app components yourself, consider disabling this Lint issue in order to avoid false positives."
+        errorLine1="        &lt;activity android:name=&quot;.Holder.InnerAct&quot; />"
+        errorLine2="                                ~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="19"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="Instantiatable"
+        severity="Fatal"
+        message="This class should be public (`test.pkg.Holder$PrivateNested`)"
+        category="Correctness"
+        priority="6"
+        summary="Registered class is not instantiatable"
+        explanation="Activities, services, broadcast receivers etc. registered in the manifest file (or for custom views, in a layout file) must be &quot;instantiatable&quot; by the system, which means that the class must be public, it must have an empty public constructor, and if it&apos;s an inner class, it must be a static inner class.&#xA;&#xA;If you use a custom `AppComponentFactory` to instantiate app components yourself, consider disabling this Lint issue in order to avoid false positives."
+        errorLine1="        &lt;activity android:name=&quot;.Holder$PrivateNested&quot; />"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="20"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="Instantiatable"
+        severity="Fatal"
+        message="The default constructor must be public in `test.pkg.PrivateCtorAct`"
+        category="Correctness"
+        priority="6"
+        summary="Registered class is not instantiatable"
+        explanation="Activities, services, broadcast receivers etc. registered in the manifest file (or for custom views, in a layout file) must be &quot;instantiatable&quot; by the system, which means that the class must be public, it must have an empty public constructor, and if it&apos;s an inner class, it must be a static inner class.&#xA;&#xA;If you use a custom `AppComponentFactory` to instantiate app components yourself, consider disabling this Lint issue in order to avoid false positives."
+        errorLine1="        &lt;activity android:name=&quot;.PrivateCtorAct&quot; />"
+        errorLine2="                                ~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="21"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="Instantiatable"
+        severity="Fatal"
+        message="This class should provide a default constructor (a public constructor with no arguments) (`test.pkg.ArgCtorAct`)"
+        category="Correctness"
+        priority="6"
+        summary="Registered class is not instantiatable"
+        explanation="Activities, services, broadcast receivers etc. registered in the manifest file (or for custom views, in a layout file) must be &quot;instantiatable&quot; by the system, which means that the class must be public, it must have an empty public constructor, and if it&apos;s an inner class, it must be a static inner class.&#xA;&#xA;If you use a custom `AppComponentFactory` to instantiate app components yourself, consider disabling this Lint issue in order to avoid false positives."
+        errorLine1="        &lt;activity android:name=&quot;.ArgCtorAct&quot; />"
+        errorLine2="                                ~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="22"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="Instantiatable"
+        severity="Fatal"
+        message="The default constructor must be public in `test.pkg.ObjAct`"
+        category="Correctness"
+        priority="6"
+        summary="Registered class is not instantiatable"
+        explanation="Activities, services, broadcast receivers etc. registered in the manifest file (or for custom views, in a layout file) must be &quot;instantiatable&quot; by the system, which means that the class must be public, it must have an empty public constructor, and if it&apos;s an inner class, it must be a static inner class.&#xA;&#xA;If you use a custom `AppComponentFactory` to instantiate app components yourself, consider disabling this Lint issue in order to avoid false positives."
+        errorLine1="        &lt;activity android:name=&quot;.ObjAct&quot; />"
+        errorLine2="                                ~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="23"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="Instantiatable"
+        severity="Fatal"
+        message="`ObjAct` must extend android.app.Activity"
+        category="Correctness"
+        priority="6"
+        summary="Registered class is not instantiatable"
+        explanation="Activities, services, broadcast receivers etc. registered in the manifest file (or for custom views, in a layout file) must be &quot;instantiatable&quot; by the system, which means that the class must be public, it must have an empty public constructor, and if it&apos;s an inner class, it must be a static inner class.&#xA;&#xA;If you use a custom `AppComponentFactory` to instantiate app components yourself, consider disabling this Lint issue in order to avoid false positives."
+        errorLine1="        &lt;activity android:name=&quot;.ObjAct&quot; />"
+        errorLine2="                                ~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="23"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="Instantiatable"
+        severity="Fatal"
+        message="The default constructor must be public in `test.pkg.Holder$Companion`"
+        category="Correctness"
+        priority="6"
+        summary="Registered class is not instantiatable"
+        explanation="Activities, services, broadcast receivers etc. registered in the manifest file (or for custom views, in a layout file) must be &quot;instantiatable&quot; by the system, which means that the class must be public, it must have an empty public constructor, and if it&apos;s an inner class, it must be a static inner class.&#xA;&#xA;If you use a custom `AppComponentFactory` to instantiate app components yourself, consider disabling this Lint issue in order to avoid false positives."
+        errorLine1="        &lt;activity android:name=&quot;.Holder$Companion&quot; />"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="24"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="Instantiatable"
+        severity="Fatal"
+        message="`Companion` must extend android.app.Activity"
+        category="Correctness"
+        priority="6"
+        summary="Registered class is not instantiatable"
+        explanation="Activities, services, broadcast receivers etc. registered in the manifest file (or for custom views, in a layout file) must be &quot;instantiatable&quot; by the system, which means that the class must be public, it must have an empty public constructor, and if it&apos;s an inner class, it must be a static inner class.&#xA;&#xA;If you use a custom `AppComponentFactory` to instantiate app components yourself, consider disabling this Lint issue in order to avoid false positives."
+        errorLine1="        &lt;activity android:name=&quot;.Holder$Companion&quot; />"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="24"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="Instantiatable"
+        severity="Fatal"
+        message="The default constructor must be public in `test.pkg.EnumAct`"
+        category="Correctness"
+        priority="6"
+        summary="Registered class is not instantiatable"
+        explanation="Activities, services, broadcast receivers etc. registered in the manifest file (or for custom views, in a layout file) must be &quot;instantiatable&quot; by the system, which means that the class must be public, it must have an empty public constructor, and if it&apos;s an inner class, it must be a static inner class.&#xA;&#xA;If you use a custom `AppComponentFactory` to instantiate app components yourself, consider disabling this Lint issue in order to avoid false positives."
+        errorLine1="        &lt;activity android:name=&quot;.EnumAct&quot; />"
+        errorLine2="                                ~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="25"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="Instantiatable"
+        severity="Fatal"
+        message="`EnumAct` must extend android.app.Activity"
+        category="Correctness"
+        priority="6"
+        summary="Registered class is not instantiatable"
+        explanation="Activities, services, broadcast receivers etc. registered in the manifest file (or for custom views, in a layout file) must be &quot;instantiatable&quot; by the system, which means that the class must be public, it must have an empty public constructor, and if it&apos;s an inner class, it must be a static inner class.&#xA;&#xA;If you use a custom `AppComponentFactory` to instantiate app components yourself, consider disabling this Lint issue in order to avoid false positives."
+        errorLine1="        &lt;activity android:name=&quot;.EnumAct&quot; />"
+        errorLine2="                                ~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="25"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="Instantiatable"
+        severity="Fatal"
+        message="This class should provide a default constructor (a public constructor with no arguments) (`test.pkg.Annot`)"
+        category="Correctness"
+        priority="6"
+        summary="Registered class is not instantiatable"
+        explanation="Activities, services, broadcast receivers etc. registered in the manifest file (or for custom views, in a layout file) must be &quot;instantiatable&quot; by the system, which means that the class must be public, it must have an empty public constructor, and if it&apos;s an inner class, it must be a static inner class.&#xA;&#xA;If you use a custom `AppComponentFactory` to instantiate app components yourself, consider disabling this Lint issue in order to avoid false positives."
+        errorLine1="        &lt;activity android:name=&quot;.Annot&quot; />"
+        errorLine2="                                ~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="26"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="Instantiatable"
+        severity="Fatal"
+        message="This class should provide a default constructor (a public constructor with no arguments) (`test.pkg.IfaceAct`)"
+        category="Correctness"
+        priority="6"
+        summary="Registered class is not instantiatable"
+        explanation="Activities, services, broadcast receivers etc. registered in the manifest file (or for custom views, in a layout file) must be &quot;instantiatable&quot; by the system, which means that the class must be public, it must have an empty public constructor, and if it&apos;s an inner class, it must be a static inner class.&#xA;&#xA;If you use a custom `AppComponentFactory` to instantiate app components yourself, consider disabling this Lint issue in order to avoid false positives."
+        errorLine1="        &lt;activity android:name=&quot;.IfaceAct&quot; />"
+        errorLine2="                                ~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="27"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="Instantiatable"
+        severity="Fatal"
+        message="`IfaceAct` must extend android.app.Activity"
+        category="Correctness"
+        priority="6"
+        summary="Registered class is not instantiatable"
+        explanation="Activities, services, broadcast receivers etc. registered in the manifest file (or for custom views, in a layout file) must be &quot;instantiatable&quot; by the system, which means that the class must be public, it must have an empty public constructor, and if it&apos;s an inner class, it must be a static inner class.&#xA;&#xA;If you use a custom `AppComponentFactory` to instantiate app components yourself, consider disabling this Lint issue in order to avoid false positives."
+        errorLine1="        &lt;activity android:name=&quot;.IfaceAct&quot; />"
+        errorLine2="                                ~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="27"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="Instantiatable"
+        severity="Fatal"
+        message="This class should provide a default constructor (a public constructor with no arguments) (`test.pkg.Facade`)"
+        category="Correctness"
+        priority="6"
+        summary="Registered class is not instantiatable"
+        explanation="Activities, services, broadcast receivers etc. registered in the manifest file (or for custom views, in a layout file) must be &quot;instantiatable&quot; by the system, which means that the class must be public, it must have an empty public constructor, and if it&apos;s an inner class, it must be a static inner class.&#xA;&#xA;If you use a custom `AppComponentFactory` to instantiate app components yourself, consider disabling this Lint issue in order to avoid false positives."
+        errorLine1="        &lt;activity android:name=&quot;.Facade&quot; />"
+        errorLine2="                                ~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="28"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="Instantiatable"
+        severity="Fatal"
+        message="`Facade` must extend android.app.Activity"
+        category="Correctness"
+        priority="6"
+        summary="Registered class is not instantiatable"
+        explanation="Activities, services, broadcast receivers etc. registered in the manifest file (or for custom views, in a layout file) must be &quot;instantiatable&quot; by the system, which means that the class must be public, it must have an empty public constructor, and if it&apos;s an inner class, it must be a static inner class.&#xA;&#xA;If you use a custom `AppComponentFactory` to instantiate app components yourself, consider disabling this Lint issue in order to avoid false positives."
+        errorLine1="        &lt;activity android:name=&quot;.Facade&quot; />"
+        errorLine2="                                ~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="28"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="Instantiatable"
+        severity="Fatal"
+        message="This class should provide a default constructor (a public constructor with no arguments) (`test.pkg.Utils2Kt`)"
+        category="Correctness"
+        priority="6"
+        summary="Registered class is not instantiatable"
+        explanation="Activities, services, broadcast receivers etc. registered in the manifest file (or for custom views, in a layout file) must be &quot;instantiatable&quot; by the system, which means that the class must be public, it must have an empty public constructor, and if it&apos;s an inner class, it must be a static inner class.&#xA;&#xA;If you use a custom `AppComponentFactory` to instantiate app components yourself, consider disabling this Lint issue in order to avoid false positives."
+        errorLine1="        &lt;activity android:name=&quot;.Utils2Kt&quot; />"
+        errorLine2="                                ~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="29"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="Instantiatable"
+        severity="Fatal"
+        message="`Utils2Kt` must extend android.app.Activity"
+        category="Correctness"
+        priority="6"
+        summary="Registered class is not instantiatable"
+        explanation="Activities, services, broadcast receivers etc. registered in the manifest file (or for custom views, in a layout file) must be &quot;instantiatable&quot; by the system, which means that the class must be public, it must have an empty public constructor, and if it&apos;s an inner class, it must be a static inner class.&#xA;&#xA;If you use a custom `AppComponentFactory` to instantiate app components yourself, consider disabling this Lint issue in order to avoid false positives."
+        errorLine1="        &lt;activity android:name=&quot;.Utils2Kt&quot; />"
+        errorLine2="                                ~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="29"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="Instantiatable"
+        severity="Fatal"
+        message="`NotAnAct` must extend android.app.Activity"
+        category="Correctness"
+        priority="6"
+        summary="Registered class is not instantiatable"
+        explanation="Activities, services, broadcast receivers etc. registered in the manifest file (or for custom views, in a layout file) must be &quot;instantiatable&quot; by the system, which means that the class must be public, it must have an empty public constructor, and if it&apos;s an inner class, it must be a static inner class.&#xA;&#xA;If you use a custom `AppComponentFactory` to instantiate app components yourself, consider disabling this Lint issue in order to avoid false positives."
+        errorLine1="        &lt;activity android:name=&quot;.NotAnAct&quot; />"
+        errorLine2="                                ~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="30"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="Instantiatable"
+        severity="Fatal"
+        message="`NotAService` must extend android.app.Service"
+        category="Correctness"
+        priority="6"
+        summary="Registered class is not instantiatable"
+        explanation="Activities, services, broadcast receivers etc. registered in the manifest file (or for custom views, in a layout file) must be &quot;instantiatable&quot; by the system, which means that the class must be public, it must have an empty public constructor, and if it&apos;s an inner class, it must be a static inner class.&#xA;&#xA;If you use a custom `AppComponentFactory` to instantiate app components yourself, consider disabling this Lint issue in order to avoid false positives."
+        errorLine1="        &lt;service android:name=&quot;.NotAService&quot; />"
+        errorLine2="                               ~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="32"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="Instantiatable"
+        severity="Fatal"
+        message="`NotAReceiver` must extend android.content.BroadcastReceiver"
+        category="Correctness"
+        priority="6"
+        summary="Registered class is not instantiatable"
+        explanation="Activities, services, broadcast receivers etc. registered in the manifest file (or for custom views, in a layout file) must be &quot;instantiatable&quot; by the system, which means that the class must be public, it must have an empty public constructor, and if it&apos;s an inner class, it must be a static inner class.&#xA;&#xA;If you use a custom `AppComponentFactory` to instantiate app components yourself, consider disabling this Lint issue in order to avoid false positives."
+        errorLine1="        &lt;receiver android:name=&quot;.NotAReceiver&quot; />"
+        errorLine2="                                ~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="34"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="Instantiatable"
+        severity="Fatal"
+        message="`NotAProvider` must extend android.content.ContentProvider"
+        category="Correctness"
+        priority="6"
+        summary="Registered class is not instantiatable"
+        explanation="Activities, services, broadcast receivers etc. registered in the manifest file (or for custom views, in a layout file) must be &quot;instantiatable&quot; by the system, which means that the class must be public, it must have an empty public constructor, and if it&apos;s an inner class, it must be a static inner class.&#xA;&#xA;If you use a custom `AppComponentFactory` to instantiate app components yourself, consider disabling this Lint issue in order to avoid false positives."
+        errorLine1="        &lt;provider android:name=&quot;.NotAProvider&quot; android:authorities=&quot;b&quot; />"
+        errorLine2="                                ~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="36"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="Instantiatable"
+        severity="Fatal"
+        message="`DupAct` must extend android.app.Activity"
+        category="Correctness"
+        priority="6"
+        summary="Registered class is not instantiatable"
+        explanation="Activities, services, broadcast receivers etc. registered in the manifest file (or for custom views, in a layout file) must be &quot;instantiatable&quot; by the system, which means that the class must be public, it must have an empty public constructor, and if it&apos;s an inner class, it must be a static inner class.&#xA;&#xA;If you use a custom `AppComponentFactory` to instantiate app components yourself, consider disabling this Lint issue in order to avoid false positives."
+        errorLine1="        &lt;activity android:name=&quot;.DupAct&quot; />"
+        errorLine2="                                ~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="37"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="Instantiatable"
+        severity="Fatal"
+        message="`NotADrawable` must extend android.graphics.drawable.Drawable"
+        category="Correctness"
+        priority="6"
+        summary="Registered class is not instantiatable"
+        explanation="Activities, services, broadcast receivers etc. registered in the manifest file (or for custom views, in a layout file) must be &quot;instantiatable&quot; by the system, which means that the class must be public, it must have an empty public constructor, and if it&apos;s an inner class, it must be a static inner class.&#xA;&#xA;If you use a custom `AppComponentFactory` to instantiate app components yourself, consider disabling this Lint issue in order to avoid false positives."
+        errorLine1="    class=&quot;test.pkg.NotADrawable&quot; />"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/drawable/d.xml"
+            line="2"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="Instantiatable"
+        severity="Fatal"
+        message="`NotAFrag2` must be a fragment"
+        category="Correctness"
+        priority="6"
+        summary="Registered class is not instantiatable"
+        explanation="Activities, services, broadcast receivers etc. registered in the manifest file (or for custom views, in a layout file) must be &quot;instantiatable&quot; by the system, which means that the class must be public, it must have an empty public constructor, and if it&apos;s an inner class, it must be a static inner class.&#xA;&#xA;If you use a custom `AppComponentFactory` to instantiate app components yourself, consider disabling this Lint issue in order to avoid false positives."
+        errorLine1="    &lt;header android:fragment=&quot;test.pkg.NotAFrag2&quot; android:title=&quot;h&quot; />"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/xml/headers.xml"
+            line="2"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="Instantiatable"
+        severity="Fatal"
+        message="`NotAView` must extend android.view.View"
+        category="Correctness"
+        priority="6"
+        summary="Registered class is not instantiatable"
+        explanation="Activities, services, broadcast receivers etc. registered in the manifest file (or for custom views, in a layout file) must be &quot;instantiatable&quot; by the system, which means that the class must be public, it must have an empty public constructor, and if it&apos;s an inner class, it must be a static inner class.&#xA;&#xA;If you use a custom `AppComponentFactory` to instantiate app components yourself, consider disabling this Lint issue in order to avoid false positives."
+        errorLine1="    &lt;test.pkg.NotAView android:id=&quot;@+id/v2&quot; />"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="3"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="Instantiatable"
+        severity="Fatal"
+        message="`NotAView2` must extend android.view.View"
+        category="Correctness"
+        priority="6"
+        summary="Registered class is not instantiatable"
+        explanation="Activities, services, broadcast receivers etc. registered in the manifest file (or for custom views, in a layout file) must be &quot;instantiatable&quot; by the system, which means that the class must be public, it must have an empty public constructor, and if it&apos;s an inner class, it must be a static inner class.&#xA;&#xA;If you use a custom `AppComponentFactory` to instantiate app components yourself, consider disabling this Lint issue in order to avoid false positives."
+        errorLine1="    &lt;view class=&quot;test.pkg.NotAView2&quot; />"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="5"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="Instantiatable"
+        severity="Fatal"
+        message="`NotAFrag` must be a fragment"
+        category="Correctness"
+        priority="6"
+        summary="Registered class is not instantiatable"
+        explanation="Activities, services, broadcast receivers etc. registered in the manifest file (or for custom views, in a layout file) must be &quot;instantiatable&quot; by the system, which means that the class must be public, it must have an empty public constructor, and if it&apos;s an inner class, it must be a static inner class.&#xA;&#xA;If you use a custom `AppComponentFactory` to instantiate app components yourself, consider disabling this Lint issue in order to avoid false positives."
+        errorLine1="    &lt;fragment android:id=&quot;@+id/f2&quot; android:name=&quot;test.pkg.NotAFrag&quot; />"
+        errorLine2="                                                 ~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/layout/main.xml"
+            line="7"
+            column="50"/>
+    </issue>
+
+    <issue
+        id="Instantiatable"
+        severity="Fatal"
+        message="`NotATrans` must extend android.transition.Transition"
+        category="Correctness"
+        priority="6"
+        summary="Registered class is not instantiatable"
+        explanation="Activities, services, broadcast receivers etc. registered in the manifest file (or for custom views, in a layout file) must be &quot;instantiatable&quot; by the system, which means that the class must be public, it must have an empty public constructor, and if it&apos;s an inner class, it must be a static inner class.&#xA;&#xA;If you use a custom `AppComponentFactory` to instantiate app components yourself, consider disabling this Lint issue in order to avoid false positives."
+        errorLine1="    &lt;transition class=&quot;test.pkg.NotATrans&quot; />"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/transition/t.xml"
+            line="2"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="Instantiatable"
+        severity="Fatal"
+        message="`NotAPathMotion` must extend android.transition.PathMotion"
+        category="Correctness"
+        priority="6"
+        summary="Registered class is not instantiatable"
+        explanation="Activities, services, broadcast receivers etc. registered in the manifest file (or for custom views, in a layout file) must be &quot;instantiatable&quot; by the system, which means that the class must be public, it must have an empty public constructor, and if it&apos;s an inner class, it must be a static inner class.&#xA;&#xA;If you use a custom `AppComponentFactory` to instantiate app components yourself, consider disabling this Lint issue in order to avoid false positives."
+        errorLine1="    &lt;pathMotion class=&quot;test.pkg.NotAPathMotion&quot; />"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="res/transition/t.xml"
+            line="3"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="InnerclassSeparator"
+        severity="Warning"
+        message="Use &apos;$&apos; instead of &apos;.&apos; for inner classes; replace &quot;.Holder.NestedAct&quot; with &quot;.Holder$NestedAct&quot;"
+        category="Correctness"
+        priority="3"
+        summary="Inner classes should use `$` rather than `.`"
+        explanation="When you reference an inner class in a manifest file, you must use &apos;$&apos; instead of &apos;.&apos; as the separator character, i.e. Outer$Inner instead of Outer.Inner.&#xA;&#xA;(If you get this warning for a class which is not actually an inner class, it&apos;s because you are using uppercase characters in your package name, which is not conventional.)"
+        errorLine1="        &lt;activity android:name=&quot;.Holder.NestedAct&quot; />"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="16"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="InnerclassSeparator"
+        severity="Warning"
+        message="Use &apos;$&apos; instead of &apos;.&apos; for inner classes; replace &quot;test.pkg.Holder.Nested.Deeper&quot; with &quot;test.pkg.Holder$Nested$Deeper&quot;"
+        category="Correctness"
+        priority="3"
+        summary="Inner classes should use `$` rather than `.`"
+        explanation="When you reference an inner class in a manifest file, you must use &apos;$&apos; instead of &apos;.&apos; as the separator character, i.e. Outer$Inner instead of Outer.Inner.&#xA;&#xA;(If you get this warning for a class which is not actually an inner class, it&apos;s because you are using uppercase characters in your package name, which is not conventional.)"
+        errorLine1="        &lt;activity android:name=&quot;test.pkg.Holder.Nested.Deeper&quot; />"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="17"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="InnerclassSeparator"
+        severity="Warning"
+        message="Use &apos;$&apos; instead of &apos;.&apos; for inner classes; replace &quot;.Holder.InnerAct&quot; with &quot;.Holder$InnerAct&quot;"
+        category="Correctness"
+        priority="3"
+        summary="Inner classes should use `$` rather than `.`"
+        explanation="When you reference an inner class in a manifest file, you must use &apos;$&apos; instead of &apos;.&apos; as the separator character, i.e. Outer$Inner instead of Outer.Inner.&#xA;&#xA;(If you get this warning for a class which is not actually an inner class, it&apos;s because you are using uppercase characters in your package name, which is not conventional.)"
+        errorLine1="        &lt;activity android:name=&quot;.Holder.InnerAct&quot; />"
+        errorLine2="                                ~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="19"
+            column="33"/>
+    </issue>
+
+</issues>

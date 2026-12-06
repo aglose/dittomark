@@ -1,0 +1,43 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="test.pkg">
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35" />
+    <application android:name=".GoodApp">
+        <activity android:name=".GoodAct" />
+        <activity android:name=".AbstractAct" />
+        <activity android:name=".SealedAct" />
+        <activity android:name=".InternalAct" />
+        <activity android:name=".DefaultArgAct" />
+        <activity android:name=".OverloadsAct" />
+        <activity android:name=".InternalCtorAct" />
+        <activity android:name=".ProtectedCtorAct" />
+        <activity android:name=".InjectAct" />
+        <activity android:name=".Holder$NestedAct" />
+        <activity android:name=".Holder.NestedAct" />
+        <activity android:name="test.pkg.Holder.Nested.Deeper" />
+        <activity android:name=".Holder$InnerAct" />
+        <activity android:name=".Holder.InnerAct" />
+        <activity android:name=".Holder$PrivateNested" />
+        <activity android:name=".PrivateCtorAct" />
+        <activity android:name=".ArgCtorAct" />
+        <activity android:name=".ObjAct" />
+        <activity android:name=".Holder$Companion" />
+        <activity android:name=".EnumAct" />
+        <activity android:name=".Annot" />
+        <activity android:name=".IfaceAct" />
+        <activity android:name=".Facade" />
+        <activity android:name=".Utils2Kt" />
+        <activity android:name=".NotAnAct" />
+        <service android:name=".GoodService" />
+        <service android:name=".NotAService" />
+        <receiver android:name=".GoodReceiver" />
+        <receiver android:name=".NotAReceiver" />
+        <provider android:name=".GoodProvider" android:authorities="a" />
+        <provider android:name=".NotAProvider" android:authorities="b" />
+        <activity android:name=".DupAct" />
+        <service android:name=".DupAct" />
+        <activity android:name=".MissingAct" />
+        <activity android:name=".ArgCtorSuppressed" tools:ignore="Instantiatable" />
+        <activity android:name=".Holder.NestedSepSuppressed" tools:ignore="InnerclassSeparator" />
+    </application>
+</manifest>
