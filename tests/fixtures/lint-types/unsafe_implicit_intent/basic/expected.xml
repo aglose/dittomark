@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="UnsafeImplicitIntentLaunch"
+        severity="Error"
+        message="The intent action `test.pkg.INTERNAL_ACT (used to start an activity)` matches the intent filter of a non-exported component `test.pkg.InternalActivity` from a manifest. If you are trying to invoke this specific component via the action then you should make the intent explicit by calling `Intent.set{Component,Class,ClassName}`."
+        category="Security"
+        priority="9"
+        summary="Implicit intent matches an internal non-exported component"
+        explanation="This intent matches a non-exported component within the same app. In many cases, the app developer could instead use an explicit Intent to send messages to their internal components, ensuring that the messages are safely delivered without exposure to malicious apps on the device. Using such implicit intents will result in a crash in an upcoming version of Android."
+        errorLine1="        ctx.startActivity(Intent(&quot;test.pkg.INTERNAL_ACT&quot;))"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/UnsafeImplicitIntentCases.kt"
+            line="30"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="UnsafeImplicitIntentLaunch"
+        severity="Error"
+        message="The intent action `test.pkg.INTERNAL_ACT (used to start an activity)` matches the intent filter of a non-exported component `test.pkg.InternalActivity` from a manifest. If you are trying to invoke this specific component via the action then you should make the intent explicit by calling `Intent.set{Component,Class,ClassName}`."
+        category="Security"
+        priority="9"
+        summary="Implicit intent matches an internal non-exported component"
+        explanation="This intent matches a non-exported component within the same app. In many cases, the app developer could instead use an explicit Intent to send messages to their internal components, ensuring that the messages are safely delivered without exposure to malicious apps on the device. Using such implicit intents will result in a crash in an upcoming version of Android."
+        errorLine1="        intent.setAction(&quot;test.pkg.INTERNAL_ACT&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/UnsafeImplicitIntentCases.kt"
+            line="35"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnsafeImplicitIntentLaunch"
+        severity="Error"
+        message="The intent action `test.pkg.INTERNAL_ACT (used to start an activity)` matches the intent filter of a non-exported component `test.pkg.InternalActivity` from a manifest. If you are trying to invoke this specific component via the action then you should make the intent explicit by calling `Intent.set{Component,Class,ClassName}`."
+        category="Security"
+        priority="9"
+        summary="Implicit intent matches an internal non-exported component"
+        explanation="This intent matches a non-exported component within the same app. In many cases, the app developer could instead use an explicit Intent to send messages to their internal components, ensuring that the messages are safely delivered without exposure to malicious apps on the device. Using such implicit intents will result in a crash in an upcoming version of Android."
+        errorLine1="        intent.action = &quot;test.pkg.INTERNAL_ACT&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/UnsafeImplicitIntentCases.kt"
+            line="41"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnsafeImplicitIntentLaunch"
+        severity="Error"
+        message="The intent action `test.pkg.DEFAULT_ACT (used to start an activity)` matches the intent filter of a non-exported component `test.pkg.DefaultActivity` from a manifest. If you are trying to invoke this specific component via the action then you should make the intent explicit by calling `Intent.set{Component,Class,ClassName}`."
+        category="Security"
+        priority="9"
+        summary="Implicit intent matches an internal non-exported component"
+        explanation="This intent matches a non-exported component within the same app. In many cases, the app developer could instead use an explicit Intent to send messages to their internal components, ensuring that the messages are safely delivered without exposure to malicious apps on the device. Using such implicit intents will result in a crash in an upcoming version of Android."
+        errorLine1="        ctx.startActivity(Intent(&quot;test.pkg.DEFAULT_ACT&quot;))"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/UnsafeImplicitIntentCases.kt"
+            line="46"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="UnsafeImplicitIntentLaunch"
+        severity="Error"
+        message="The intent action `test.pkg.MULTI_ACT (used to start an activity)` matches the intent filter of a non-exported component `test.pkg.AActivity` from a manifest. If you are trying to invoke this specific component via the action then you should make the intent explicit by calling `Intent.set{Component,Class,ClassName}`."
+        category="Security"
+        priority="9"
+        summary="Implicit intent matches an internal non-exported component"
+        explanation="This intent matches a non-exported component within the same app. In many cases, the app developer could instead use an explicit Intent to send messages to their internal components, ensuring that the messages are safely delivered without exposure to malicious apps on the device. Using such implicit intents will result in a crash in an upcoming version of Android."
+        errorLine1="        ctx.startActivity(Intent(&quot;test.pkg.MULTI_ACT&quot;))"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/UnsafeImplicitIntentCases.kt"
+            line="50"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="UnsafeImplicitIntentLaunch"
+        severity="Error"
+        message="The intent action `test.pkg.INTERNAL_ACT (used to start an activity)` matches the intent filter of a non-exported component `test.pkg.InternalActivity` from a manifest. If you are trying to invoke this specific component via the action then you should make the intent explicit by calling `Intent.set{Component,Class,ClassName}`."
+        category="Security"
+        priority="9"
+        summary="Implicit intent matches an internal non-exported component"
+        explanation="This intent matches a non-exported component within the same app. In many cases, the app developer could instead use an explicit Intent to send messages to their internal components, ensuring that the messages are safely delivered without exposure to malicious apps on the device. Using such implicit intents will result in a crash in an upcoming version of Android."
+        errorLine1="        ctx.startActivity(Intent(CONST_INTERNAL_ACT))"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/UnsafeImplicitIntentCases.kt"
+            line="54"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="UnsafeImplicitIntentLaunch"
+        severity="Error"
+        message="The intent action `test.pkg.INTERNAL_RCV (used to send a broadcast)` matches the intent filter of a non-exported component `test.pkg.InternalReceiver` from a manifest. If you are trying to invoke this specific component via the action then you should make the intent explicit by calling `Intent.set{Component,Class,ClassName}`."
+        category="Security"
+        priority="9"
+        summary="Implicit intent matches an internal non-exported component"
+        explanation="This intent matches a non-exported component within the same app. In many cases, the app developer could instead use an explicit Intent to send messages to their internal components, ensuring that the messages are safely delivered without exposure to malicious apps on the device. Using such implicit intents will result in a crash in an upcoming version of Android."
+        errorLine1="        ctx.sendBroadcast(Intent(&quot;test.pkg.INTERNAL_RCV&quot;))"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/UnsafeImplicitIntentCases.kt"
+            line="58"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="UnsafeImplicitIntentLaunch"
+        severity="Error"
+        message="The intent action `test.pkg.INTERNAL_RCV (used to send a broadcast)` matches the intent filter of a non-exported component `test.pkg.InternalReceiver` from a manifest. If you are trying to invoke this specific component via the action then you should make the intent explicit by calling `Intent.set{Component,Class,ClassName}`."
+        category="Security"
+        priority="9"
+        summary="Implicit intent matches an internal non-exported component"
+        explanation="This intent matches a non-exported component within the same app. In many cases, the app developer could instead use an explicit Intent to send messages to their internal components, ensuring that the messages are safely delivered without exposure to malicious apps on the device. Using such implicit intents will result in a crash in an upcoming version of Android."
+        errorLine1="        ctx.sendBroadcastAsUser(Intent(&quot;test.pkg.INTERNAL_RCV&quot;), user)"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/UnsafeImplicitIntentCases.kt"
+            line="62"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="UnsafeImplicitIntentLaunch"
+        severity="Error"
+        message="The intent action `test.pkg.DYN_RCV (used to send a broadcast)` matches the intent filter of a non-exported receiver, registered via a call to `Context.registerReceiver`, or similar. If you are trying to invoke this specific receiver via the action then you should use `Intent.setPackage(&lt;APPLICATION_ID>)`."
+        category="Security"
+        priority="9"
+        summary="Implicit intent matches an internal non-exported component"
+        explanation="This intent matches a non-exported component within the same app. In many cases, the app developer could instead use an explicit Intent to send messages to their internal components, ensuring that the messages are safely delivered without exposure to malicious apps on the device. Using such implicit intents will result in a crash in an upcoming version of Android."
+        errorLine1="        ctx.sendBroadcast(Intent(&quot;test.pkg.DYN_RCV&quot;))"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/UnsafeImplicitIntentCases.kt"
+            line="66"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="UnsafeImplicitIntentLaunch"
+        severity="Error"
+        message="The intent action `test.pkg.DYN_ADD (used to send a broadcast)` matches the intent filter of a non-exported receiver, registered via a call to `Context.registerReceiver`, or similar. If you are trying to invoke this specific receiver via the action then you should use `Intent.setPackage(&lt;APPLICATION_ID>)`."
+        category="Security"
+        priority="9"
+        summary="Implicit intent matches an internal non-exported component"
+        explanation="This intent matches a non-exported component within the same app. In many cases, the app developer could instead use an explicit Intent to send messages to their internal components, ensuring that the messages are safely delivered without exposure to malicious apps on the device. Using such implicit intents will result in a crash in an upcoming version of Android."
+        errorLine1="        ctx.sendBroadcast(Intent(&quot;test.pkg.DYN_ADD&quot;))"
+        errorLine2="                          ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/UnsafeImplicitIntentCases.kt"
+            line="70"
+            column="27"/>
+    </issue>
+
+</issues>

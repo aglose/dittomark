@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="LaunchActivityFromNotification"
+        severity="Warning"
+        message="Notifications should only launch a `BroadcastReceiver` from notification actions (`addAction`)"
+        category="Performance"
+        priority="3"
+        summary="Notification Launches Services or BroadcastReceivers"
+        explanation="Notifications should only launch activities -- that&apos;s what users expect (and has been the guidance in both the Android SDK and Material Design documentation for a while).&#xA;&#xA;A `Service` or a `BroadcastReceiver` should not be used as an intermediate, because this can lead to significant performance problems, and as a result, this will not be allowed in Android 12."
+        url="https://developer.android.com/guide/topics/ui/notifiers/notifications?hl=en#Actions"
+        urls="https://developer.android.com/guide/topics/ui/notifiers/notifications?hl=en#Actions,https://d.android.com/r/studio-ui/designer/material/notifications-behavior,https://developer.android.com/guide/topics/ui/notifiers/notifications?hl=en"
+        errorLine1="        NotificationCompat.Builder(ctx, &quot;ch&quot;).setContentIntent(pi)"
+        errorLine2="                                              ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/TrampolineCases.kt"
+            line="32"
+            column="47"/>
+        <location
+            file="src/test/pkg/TrampolineCases.kt"
+            line="31"
+            column="18"
+            message="This `BroadcastReceiver` intent is launched from a notification; this is discouraged except as notification actions"/>
+    </issue>
+
+    <issue
+        id="LaunchActivityFromNotification"
+        severity="Warning"
+        message="Notifications should only launch a `Service` from notification actions (`addAction`)"
+        category="Performance"
+        priority="3"
+        summary="Notification Launches Services or BroadcastReceivers"
+        explanation="Notifications should only launch activities -- that&apos;s what users expect (and has been the guidance in both the Android SDK and Material Design documentation for a while).&#xA;&#xA;A `Service` or a `BroadcastReceiver` should not be used as an intermediate, because this can lead to significant performance problems, and as a result, this will not be allowed in Android 12."
+        url="https://developer.android.com/guide/topics/ui/notifiers/notifications?hl=en#Actions"
+        urls="https://developer.android.com/guide/topics/ui/notifiers/notifications?hl=en#Actions,https://d.android.com/r/studio-ui/designer/material/notifications-behavior,https://developer.android.com/guide/topics/ui/notifiers/notifications?hl=en"
+        errorLine1="        NotificationCompat.Builder(ctx, &quot;ch&quot;).setFullScreenIntent(pi, false)"
+        errorLine2="                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/TrampolineCases.kt"
+            line="38"
+            column="47"/>
+        <location
+            file="src/test/pkg/TrampolineCases.kt"
+            line="37"
+            column="18"
+            message="This `Service` intent is launched from a notification; this is discouraged except as notification actions"/>
+    </issue>
+
+    <issue
+        id="LaunchActivityFromNotification"
+        severity="Warning"
+        message="Notifications should only launch a `BroadcastReceiver` from notification actions (`addAction`)"
+        category="Performance"
+        priority="3"
+        summary="Notification Launches Services or BroadcastReceivers"
+        explanation="Notifications should only launch activities -- that&apos;s what users expect (and has been the guidance in both the Android SDK and Material Design documentation for a while).&#xA;&#xA;A `Service` or a `BroadcastReceiver` should not be used as an intermediate, because this can lead to significant performance problems, and as a result, this will not be allowed in Android 12."
+        url="https://developer.android.com/guide/topics/ui/notifiers/notifications?hl=en#Actions"
+        urls="https://developer.android.com/guide/topics/ui/notifiers/notifications?hl=en#Actions,https://d.android.com/r/studio-ui/designer/material/notifications-behavior,https://developer.android.com/guide/topics/ui/notifiers/notifications?hl=en"
+        errorLine1="        NotificationCompat.Builder(ctx, &quot;ch&quot;).setContentIntent("
+        errorLine2="                                              ^">
+        <location
+            file="src/test/pkg/TrampolineCases.kt"
+            line="42"
+            column="47"/>
+        <location
+            file="src/test/pkg/TrampolineCases.kt"
+            line="43"
+            column="13"
+            message="This `BroadcastReceiver` intent is launched from a notification; this is discouraged except as notification actions"/>
+    </issue>
+
+    <issue
+        id="LaunchActivityFromNotification"
+        severity="Warning"
+        message="Notifications should only launch a `BroadcastReceiver` from notification actions (`addAction`)"
+        category="Performance"
+        priority="3"
+        summary="Notification Launches Services or BroadcastReceivers"
+        explanation="Notifications should only launch activities -- that&apos;s what users expect (and has been the guidance in both the Android SDK and Material Design documentation for a while).&#xA;&#xA;A `Service` or a `BroadcastReceiver` should not be used as an intermediate, because this can lead to significant performance problems, and as a result, this will not be allowed in Android 12."
+        url="https://developer.android.com/guide/topics/ui/notifiers/notifications?hl=en#Actions"
+        urls="https://developer.android.com/guide/topics/ui/notifiers/notifications?hl=en#Actions,https://d.android.com/r/studio-ui/designer/material/notifications-behavior,https://developer.android.com/guide/topics/ui/notifiers/notifications?hl=en"
+        errorLine1="        NotificationCompat.Builder(ctx, &quot;ch&quot;).setContentIntent(pi)"
+        errorLine2="                                              ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/TrampolineCases.kt"
+            line="50"
+            column="47"/>
+        <location
+            file="src/test/pkg/TrampolineCases.kt"
+            line="49"
+            column="18"
+            message="This `BroadcastReceiver` intent is launched from a notification; this is discouraged except as notification actions"/>
+    </issue>
+
+    <issue
+        id="LaunchActivityFromNotification"
+        severity="Warning"
+        message="Notifications should only launch a `Service` from notification actions (`addAction`)"
+        category="Performance"
+        priority="3"
+        summary="Notification Launches Services or BroadcastReceivers"
+        explanation="Notifications should only launch activities -- that&apos;s what users expect (and has been the guidance in both the Android SDK and Material Design documentation for a while).&#xA;&#xA;A `Service` or a `BroadcastReceiver` should not be used as an intermediate, because this can lead to significant performance problems, and as a result, this will not be allowed in Android 12."
+        url="https://developer.android.com/guide/topics/ui/notifiers/notifications?hl=en#Actions"
+        urls="https://developer.android.com/guide/topics/ui/notifiers/notifications?hl=en#Actions,https://d.android.com/r/studio-ui/designer/material/notifications-behavior,https://developer.android.com/guide/topics/ui/notifiers/notifications?hl=en"
+        errorLine1="        NotificationCompat.Builder(ctx, &quot;ch&quot;).setContentIntent(pi)"
+        errorLine2="                                              ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/TrampolineCases.kt"
+            line="56"
+            column="47"/>
+        <location
+            file="src/test/pkg/TrampolineCases.kt"
+            line="55"
+            column="18"
+            message="This `Service` intent is launched from a notification; this is discouraged except as notification actions"/>
+    </issue>
+
+</issues>
