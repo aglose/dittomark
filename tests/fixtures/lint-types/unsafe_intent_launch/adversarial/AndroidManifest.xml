@@ -1,0 +1,12 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="test.pkg">
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35" />
+    <permission
+        android:name="test.pkg.SIG_PERM"
+        android:protectionLevel="signature" />
+    <application>
+        <activity android:name=".AdversarialActivity" android:exported="true" />
+        <service android:name=".AdversarialService" android:exported="true" />
+        <receiver android:name=".AdversarialReceiver" android:exported="true" />
+    </application>
+</manifest>

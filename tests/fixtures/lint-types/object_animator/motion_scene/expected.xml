@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;motion_scene&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="motion_scene"/>
+    </issue>
+
+    <issue
+        id="AnimatorKeep"
+        severity="Warning"
+        message="This attribute references a method or property in custom view test.pkg.CustomMotionView which is not annotated with `@Keep`; it should be annotated with `@Keep` to ensure that it is not discarded or renamed in release builds"
+        category="Performance"
+        priority="4"
+        summary="Missing @Keep for Animated Properties"
+        explanation="When you use property animators, properties can be accessed via reflection. Those methods should be annotated with @Keep to ensure that during release builds, the methods are not potentially treated as unused and removed, or treated as internal only and get renamed to something shorter.&#xA;&#xA;This check will also flag other potential reflection problems it encounters, such as a missing property, wrong argument types, etc."
+        errorLine1="                app:attributeName=&quot;motionProp&quot;"
+        errorLine2="                                   ~~~~~~~~~~">
+        <location
+            file="res/xml/scene_main.xml"
+            line="6"
+            column="36"/>
+        <location
+            file="src/test/pkg/CustomMotionView.kt"
+            line="6"
+            column="5"
+            message="This method is accessed via reflection from a MotionScene (scene_main) so it should be annotated with `@Keep` to ensure that it is not discarded or renamed in release builds"/>
+    </issue>
+
+</issues>

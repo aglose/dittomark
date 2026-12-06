@@ -1,0 +1,52 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="test.pkg">
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35" />
+
+    <permission
+        android:name="test.pkg.CUSTOM_SIG_PERM"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application>
+        <activity
+            android:name=".ExportedActivity"
+            android:exported="true" />
+
+        <activity android:name=".ImplicitExportedActivity">
+            <intent-filter>
+                <action android:name="test.pkg.ACTION_VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".NonExportedActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ProtectedActivity"
+            android:exported="true"
+            android:permission="test.pkg.CUSTOM_SIG_PERM" />
+
+        <activity
+            android:name=".NormalPermActivity"
+            android:exported="true"
+            android:permission="android.permission.INTERNET" />
+
+        <service
+            android:name=".ExportedService"
+            android:exported="true" />
+
+        <service
+            android:name=".NonExportedService"
+            android:exported="false" />
+
+        <receiver
+            android:name=".ExportedReceiver"
+            android:exported="true" />
+
+        <receiver
+            android:name=".NonExportedReceiver"
+            android:exported="false" />
+    </application>
+</manifest>

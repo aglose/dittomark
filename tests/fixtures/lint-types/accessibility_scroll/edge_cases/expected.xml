@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;edge_cases&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="edge_cases"/>
+    </issue>
+
+    <issue
+        id="AccessibilityScrollActions"
+        severity="Warning"
+        message="Views that behave like `ScrollView` and support `ACTION_SCROLL_{FORWARD,BACKWARD}` should also support `ACTION_SCROLL_{LEFT,RIGHT}` and/or `ACTION_SCROLL_{UP,DOWN}`"
+        category="Accessibility"
+        priority="5"
+        summary="Incomplete Scroll Action support"
+        explanation="Views that behave like `ScrollView` and support `ACTION_SCROLL_{FORWARD,BACKWARD}` should also support `ACTION_SCROLL_{LEFT,RIGHT}` and/or `ACTION_SCROLL_{UP,DOWN}`."
+        errorLine1="    override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {"
+        errorLine2="    ^">
+        <location
+            file="src/test/pkg/Edge.kt"
+            line="9"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="AccessibilityScrollActions"
+        severity="Warning"
+        message="Views that behave like `ScrollView` and support `ACTION_SCROLL_{FORWARD,BACKWARD}` should also support `ACTION_SCROLL_{LEFT,RIGHT}` and/or `ACTION_SCROLL_{UP,DOWN}`"
+        category="Accessibility"
+        priority="5"
+        summary="Incomplete Scroll Action support"
+        explanation="Views that behave like `ScrollView` and support `ACTION_SCROLL_{FORWARD,BACKWARD}` should also support `ACTION_SCROLL_{LEFT,RIGHT}` and/or `ACTION_SCROLL_{UP,DOWN}`."
+        errorLine1="    override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {"
+        errorLine2="    ^">
+        <location
+            file="src/test/pkg/Edge.kt"
+            line="18"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="AccessibilityScrollActions"
+        severity="Warning"
+        message="Views that behave like `ScrollView` and support `ACTION_SCROLL_{FORWARD,BACKWARD}` should also support `ACTION_SCROLL_{LEFT,RIGHT}` and/or `ACTION_SCROLL_{UP,DOWN}`"
+        category="Accessibility"
+        priority="5"
+        summary="Incomplete Scroll Action support"
+        explanation="Views that behave like `ScrollView` and support `ACTION_SCROLL_{FORWARD,BACKWARD}` should also support `ACTION_SCROLL_{LEFT,RIGHT}` and/or `ACTION_SCROLL_{UP,DOWN}`."
+        errorLine1="    override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo?) {"
+        errorLine2="    ^">
+        <location
+            file="src/test/pkg/Edge.kt"
+            line="27"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="AccessibilityScrollActions"
+        severity="Warning"
+        message="Views that behave like `ScrollView` and support `ACTION_SCROLL_{FORWARD,BACKWARD}` should also support `ACTION_SCROLL_{LEFT,RIGHT}` and/or `ACTION_SCROLL_{UP,DOWN}`"
+        category="Accessibility"
+        priority="5"
+        summary="Incomplete Scroll Action support"
+        explanation="Views that behave like `ScrollView` and support `ACTION_SCROLL_{FORWARD,BACKWARD}` should also support `ACTION_SCROLL_{LEFT,RIGHT}` and/or `ACTION_SCROLL_{UP,DOWN}`."
+        errorLine1="        override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {"
+        errorLine2="        ^">
+        <location
+            file="src/test/pkg/Edge.kt"
+            line="37"
+            column="9"/>
+    </issue>
+
+</issues>

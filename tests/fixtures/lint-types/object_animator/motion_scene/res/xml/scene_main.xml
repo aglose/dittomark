@@ -1,0 +1,13 @@
+<MotionScene xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <ConstraintSet android:id="@+id/start">
+        <Constraint android:id="@+id/custom_view">
+            <CustomAttribute
+                app:attributeName="motionProp"
+                app:customFloatValue="1.0" />
+            <CustomAttribute
+                app:attributeName="keptMotionProp"
+                app:customFloatValue="1.0" />
+        </Constraint>
+    </ConstraintSet>
+</MotionScene>
