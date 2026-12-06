@@ -1090,6 +1090,13 @@ fn tracked_receiver(cx: &mut Typed, call: u32, st: &mut FlowState) -> TrackedRec
     if let Some(recv) = cx.sem.call_receiver(call) {
         return if st.is_tracked_expr(cx, recv) { TrackedRecv::Tracked(Some(recv)) } else { TrackedRecv::None };
     }
+    // Kotlin implicit `invoke()` call on a tracked local variable (e.g. `val f = p::recycle; f()`):
+    // UAST represents this as a `UCallExpression` with receiver `f` and method `invoke`.
+    if let Some(callee) = cx.f.tree.first_child(call).filter(|&c| cx.f.tree.k(c) == K::NameRef) {
+        if st.is_tracked_expr(cx, callee) {
+            return TrackedRecv::Tracked(Some(callee));
+        }
+    }
     if st.lambda_this_types.is_empty() {
         return TrackedRecv::None;
     }
@@ -1181,10 +1188,26 @@ fn is_extension_call(cx: &mut Typed, call: u32) -> Option<bool> {
     }
     let none_ext = cands.iter().all(|c| c.sig.recv.is_none());
     if none_ext {
-        Some(false)
-    } else {
-        None
+        return Some(false);
     }
+    // Mixed member + extension candidates (e.g. `kotlin.Any.toString` and `kotlin.Any?.toString`):
+    // in Kotlin, a member wins on a non-null receiver (`?.` safe call or `Null::NotNull` receiver),
+    // while a direct `.` call on a `Null::Nullable` receiver can only invoke the nullable extension.
+    if let Some(p) = skip_parens_up(cx.f, call) {
+        if cx.f.tree.k(p) == K::SafeQualified && qualified_selector(cx.f, p) == Some(call) {
+            return Some(false);
+        }
+        if cx.f.tree.k(p) == K::DotQualified && qualified_selector(cx.f, p) == Some(call) {
+            if let Some((recv, _)) = psi::qualified_parts(cx.f, p) {
+                match cx.sem.type_of(recv) {
+                    Ty::Class { null: ty::Null::NotNull, .. } => return Some(false),
+                    Ty::Class { null: ty::Null::Nullable, .. } => return Some(true),
+                    _ => {}
+                }
+            }
+        }
+    }
+    None
 }
 
 pub fn default_ignore_argument(cx: &mut Typed, call: u32) -> bool {
@@ -1541,13 +1564,19 @@ mod tests {
             name == self.target
         }
 
-        fn is_target_method(&self, cx: &mut Typed, name: &[u8], call: Option<u32>, _callable_ref: Option<u32>) -> Option<bool> {
+        fn is_target_method(&self, cx: &mut Typed, name: &[u8], call: Option<u32>, callable_ref: Option<u32>) -> Option<bool> {
             if name != self.target {
                 return Some(false);
             }
-            let call = call?;
-            let cands = cx.sem.call_cands(call).ok()?;
-            Some(cands.iter().all(|c| &*c.sig.owner == "test.Builder"))
+            if let Some(call) = call {
+                let cands = cx.sem.call_cands(call).ok()?;
+                return Some(cands.iter().all(|c| &*c.sig.owner == "test.Builder"));
+            }
+            if let Some(cref) = callable_ref {
+                let recv = callable_ref_receiver(cx.f, cref)?;
+                return Some(ty::fq_of(&cx.sem.type_of(recv)) == Some("test.Builder"));
+            }
+            None
         }
     }
 
@@ -1617,6 +1646,9 @@ fun Builder.customExt() {}
             ("fun f() { val b = try { val x = make(); x } catch (e: Throwable) { Builder() }; b.commit() }", false),
             ("fun f(a: Builder?) { val b = a ?: make(); b.commit() }", false),
             ("fun f() { make().customExt() }", false),
+            ("fun f() { val b = make(); val fnRef = b::commit; fnRef() }", false),
+            ("fun f() { val b = make(); val fnRef = b::commit }", true),
+            ("fun f() { val b = make(); val fnRef = b::set; fnRef(1) }", true),
         ];
         for (code, expected_missing) in cases {
             let src = format!("{PREAMBLE}\n{code}\n");
@@ -1646,6 +1678,9 @@ fun Builder.customExt() {}
             ("fun f() { val b = run { make() }; b.commit() }", false),
             ("fun f() { val b: Builder = make().let { return@let it }; b.commit() }", false),
             ("fun f() { val b: Builder = make().let { return@let it } }", true),
+            ("fun f() { val b = make(); b.toString() }", true),
+            ("fun f() { val b: Builder? = make(); b?.toString() }", true),
+            ("fun f() { val b: Builder? = make(); b.toString() }", false),
         ];
         for (code, expected_missing) in cases {
             let src = format!("{PREAMBLE}\n{code}\n");
