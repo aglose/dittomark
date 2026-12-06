@@ -365,7 +365,35 @@ For each wave `N` (Waves 0–7):
 - Status: pending
 
 ### Wave 3 — w3-androidx-work-misc
-- Status: pending
+- Status: ready for `@verifier-2` review (branch `swarm/w3-androidx-work-misc`, worktree `wt-w3-androidx-work-misc`)
+- Checks ported (**9** total, moved from `UNPORTED` to `ISSUES` in their respective modules; zero edits to `mod.rs`/`inventory.rs`):
+  1. `src/rules/lint/androidx_work.rs` (**6**, oracle `work-runtime 2.12.0` `work-runtime-lint.jar`):
+     - `BadConfigurationProvider` (`Error`/`Fatal`, `default_active: true`): project-wide concrete `Application` vs `Configuration.Provider` check in lint visiting order, reporting at `Location.create(file)` of the last concrete `Application` subclass when a concrete `Configuration.Provider` exists and none implements both.
+     - `IdleBatteryChargingConstraints` (`Warning`, `default_active: true`): `Constraints.Builder.setRequiresDeviceIdle(true)` scanning the enclosing block (matching `AbstractUastVisitor` skipping `UCallExpression` children) for matching `identifierName` `setRequiresCharging(true)` on `Constraints.Builder` (chained, local variable, `apply { ... }`, `const val`).
+     - `RemoveWorkManagerInitializer` (`Error`/`Fatal`, `default_active: true`): manifest `<application>` / `androidx.startup.InitializationProvider` / `androidx.work.WorkManagerInitializer` `tools:node="remove"` check (plus `.dittomark/model` `Model::module_manifests` scanning with unit tests) when a concrete, unsuppressed `Application` implements `Configuration.Provider`.
+     - `SpecifyForegroundServiceType` (`Error`/`Fatal`, `default_active: true`): `ForegroundInfo(id, notif, type)` `valueArguments[2]` constant `Int` evaluation (`ServiceInfo.FOREGROUND_SERVICE_TYPE_*`, bitwise/arithmetic ops, `const val`s) checked against `<service android:name="...SystemForegroundService" android:foregroundServiceType="...">` (plus `.dittomark/model` `Model::module_manifests` scanning with unit tests).
+     - `SpecifyJobSchedulerIdRange` (`Warning`, `default_active: true`): first `JobService` subclass (excluding `JobService` and `SystemJobService`) in lint visiting order when no `Configuration.Builder.setJobSchedulerJobIdRange` call exists in the module.
+     - `UseRxSetProgress2` (`Error`/`Fatal`, `default_active: true`): calls resolving to `androidx.work.RxWorker.setProgress` (`work-rxjava2`).
+  2. `src/rules/lint/work_manager.rs` (**1**, builtin `lint 8.9.0` `WorkManagerDetector`):
+     - `EnqueueWork` (`Warning`, `default_active: true`): `WorkManager` / `WorkContinuation` `beginWith`/`beginUniqueWork`/`then`/`combine` tracked via `dataflow.rs` (including `synchronous()`, list/local collection tracking into `combine()`, `failed_resolve` fallback, `WorkContinuation` return-type skip, and local variable name formatting).
+  3. `src/rules/lint/recycler_view.rs` (**1**, builtin `lint 8.9.0` `RecyclerViewDetector`):
+     - `PendingBindings` (`Error`, `default_active: true`): `onBindViewHolder` (2 or 3 params) of `RecyclerView.Adapter` subclasses checking calls on JVM `PsiField` `dataBinder` (Java library fields and Kotlin class-body `@JvmField` properties), grouping non-`executePendingBindings()` calls by enclosing statement parent, and porting `CutPasteDetector.isReachableFrom`.
+  4. `src/rules/lint/androidx_uiautomator.rs` (**1**, oracle `uiautomator 2.4.1` `uiautomator-lint.jar`):
+     - `DontUseAccessibilityNodeInfoGetText` (`Warning`, `default_active: true`): scans the last-argument lambda body of resolved `onView`/`onViews`/`onViewOrNull` calls for `text` property reads whose explicit or implicit receiver resolves to `AccessibilityNodeInfo` (including subclasses inheriting `getText()`).
+- Check kept in `UNPORTED` (**1**, confirmed with `@coordinator` #52 via `javap -p -c` + real `oracle.sh`):
+  - `BadPeriodicWorkRequestEnqueue` (`src/rules/lint/androidx_work.rs`): upstream `work-runtime 2.12.0` `PeriodicEnqueueIssueDetector.visitMethodCall` passes `method: PsiMethod` instead of `node: UCallExpression` to `context.getLocation(...)`, so real lint always emits `<location file="../androidx-classes-jars/work-runtime-2.12.0.jar!/androidx/work/WorkManager.class"/>` outside the project rather than on any user `.kt` file.
+- Real oracle fixtures (**12** fixtures, **46** real findings, **46/46** decided, **0** missed, **0** extra, cold + recording + warm cache identical):
+  - `androidx_uiautomator/`: `basic` (11)
+  - `work_manager/`: `basic` (9)
+  - `recycler_view/`: `pending_bindings` (6)
+  - `androidx_work/`: `idle_and_rx` (9), `bad_config_provider` (1), `good_config_provider` (0), `remove_initializer_default` (1), `remove_initializer_provider` (1), `remove_initializer_removed` (0), `foreground_service_type` (7), `job_scheduler_id_range` (1), `job_scheduler_id_range_ok` (0)
+- Verification (`CARGO_BUILD_JOBS=1`, `RUST_MIN_STACK=16777216`, `RUSTFLAGS="-D warnings"`, `DITTOMARK_REQUIRE_CLASSPATH=1`):
+  - `cargo test --lib --locked`: 208 passed, 0 failed, 1 ignored (incl. `inventory_has_no_duplicates_or_ported_rules` and 2 `androidx_work` model manifest unit tests)
+  - `cargo test --test lint_types --locked -- --nocapture`: 2 passed (`144 run, 1120 findings decided, 10 left to the real tool`, 0 over-reports, cold/recording/warm cache clean)
+  - `cargo test --test fixtures --locked -- --nocapture`: 6 passed (`ktlint`: 216/0, `detekt`: 527/0, `lint`: 1057/0, `types`: 4130 decided)
+  - `cargo check --release --all-targets --locked`: clean (0 warnings)
+  - `git diff --check`: clean; zero edits outside owned files
+
 
 ### Wave 4 — w4-compose-ui-mod
 - Status: pending

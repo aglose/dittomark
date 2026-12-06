@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;job_scheduler_id_range&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="job_scheduler_id_range"/>
+    </issue>
+
+    <issue
+        id="SpecifyJobSchedulerIdRange"
+        severity="Warning"
+        message="Specify a valid range of job id&apos;s for `WorkManager` to use."
+        category="Correctness"
+        priority="5"
+        summary="Specify a range of JobScheduler ids"
+        explanation="When using `JobScheduler` APIs directly, `WorkManager` requires that developers specify a range of `JobScheduler` ids that are safe for `WorkManager` to use so the `id`s do not collide. &#xA;For more information look at `androidx.work.Configuration.Builder.setJobSchedulerJobIdRange(int, int)`."
+        errorLine1="open class FirstJob : JobService() {"
+        errorLine2="           ~~~~~~~~">
+        <location
+            file="src/test/AJob.kt"
+            line="5"
+            column="12"/>
+    </issue>
+
+</issues>

@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="DontUseAccessibilityNodeInfoGetText"
+        severity="Warning"
+        message="Do not use AccessibilityNodeInfo#getText in a UiAutomatorTestScope."
+        category="Correctness"
+        priority="5"
+        summary="Do not use AccessibilityNodeInfo#getText in a UiAutomatorTestScope."
+        explanation="You should not used AccessibilityNodeInfo#getText in a UiAutomatorTestScope.&#xA;AccessibilityNodeInfo#getText returns a CharSequence rather than a String.&#xA;This can also be a SpannableString that when compared with a String always&#xA;returns false. Use AccessibilityNodeInfo#getTextAsString instead."
+        errorLine1="        val a = text"
+        errorLine2="                ~~~~">
+        <location
+            file="src/test/UiAutomatorCases.kt"
+            line="26"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="DontUseAccessibilityNodeInfoGetText"
+        severity="Warning"
+        message="Do not use AccessibilityNodeInfo#getText in a UiAutomatorTestScope."
+        category="Correctness"
+        priority="5"
+        summary="Do not use AccessibilityNodeInfo#getText in a UiAutomatorTestScope."
+        explanation="You should not used AccessibilityNodeInfo#getText in a UiAutomatorTestScope.&#xA;AccessibilityNodeInfo#getText returns a CharSequence rather than a String.&#xA;This can also be a SpannableString that when compared with a String always&#xA;returns false. Use AccessibilityNodeInfo#getTextAsString instead."
+        errorLine1="        val b = this.text"
+        errorLine2="                     ~~~~">
+        <location
+            file="src/test/UiAutomatorCases.kt"
+            line="27"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="DontUseAccessibilityNodeInfoGetText"
+        severity="Warning"
+        message="Do not use AccessibilityNodeInfo#getText in a UiAutomatorTestScope."
+        category="Correctness"
+        priority="5"
+        summary="Do not use AccessibilityNodeInfo#getText in a UiAutomatorTestScope."
+        explanation="You should not used AccessibilityNodeInfo#getText in a UiAutomatorTestScope.&#xA;AccessibilityNodeInfo#getText returns a CharSequence rather than a String.&#xA;This can also be a SpannableString that when compared with a String always&#xA;returns false. Use AccessibilityNodeInfo#getTextAsString instead."
+        errorLine1="        val c = node.text"
+        errorLine2="                     ~~~~">
+        <location
+            file="src/test/UiAutomatorCases.kt"
+            line="28"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="DontUseAccessibilityNodeInfoGetText"
+        severity="Warning"
+        message="Do not use AccessibilityNodeInfo#getText in a UiAutomatorTestScope."
+        category="Correctness"
+        priority="5"
+        summary="Do not use AccessibilityNodeInfo#getText in a UiAutomatorTestScope."
+        explanation="You should not used AccessibilityNodeInfo#getText in a UiAutomatorTestScope.&#xA;AccessibilityNodeInfo#getText returns a CharSequence rather than a String.&#xA;This can also be a SpannableString that when compared with a String always&#xA;returns false. Use AccessibilityNodeInfo#getTextAsString instead."
+        errorLine1="        val d = nullable?.text"
+        errorLine2="                          ~~~~">
+        <location
+            file="src/test/UiAutomatorCases.kt"
+            line="29"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="DontUseAccessibilityNodeInfoGetText"
+        severity="Warning"
+        message="Do not use AccessibilityNodeInfo#getText in a UiAutomatorTestScope."
+        category="Correctness"
+        priority="5"
+        summary="Do not use AccessibilityNodeInfo#getText in a UiAutomatorTestScope."
+        explanation="You should not used AccessibilityNodeInfo#getText in a UiAutomatorTestScope.&#xA;AccessibilityNodeInfo#getText returns a CharSequence rather than a String.&#xA;This can also be a SpannableString that when compared with a String always&#xA;returns false. Use AccessibilityNodeInfo#getTextAsString instead."
+        errorLine1="        val e = custom.text"
+        errorLine2="                       ~~~~">
+        <location
+            file="src/test/UiAutomatorCases.kt"
+            line="30"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="DontUseAccessibilityNodeInfoGetText"
+        severity="Warning"
+        message="Do not use AccessibilityNodeInfo#getText in a UiAutomatorTestScope."
+        category="Correctness"
+        priority="5"
+        summary="Do not use AccessibilityNodeInfo#getText in a UiAutomatorTestScope."
+        explanation="You should not used AccessibilityNodeInfo#getText in a UiAutomatorTestScope.&#xA;AccessibilityNodeInfo#getText returns a CharSequence rather than a String.&#xA;This can also be a SpannableString that when compared with a String always&#xA;returns false. Use AccessibilityNodeInfo#getTextAsString instead."
+        errorLine1="        text == &quot;hello&quot;"
+        errorLine2="        ~~~~">
+        <location
+            file="src/test/UiAutomatorCases.kt"
+            line="31"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="DontUseAccessibilityNodeInfoGetText"
+        severity="Warning"
+        message="Do not use AccessibilityNodeInfo#getText in a UiAutomatorTestScope."
+        category="Correctness"
+        priority="5"
+        summary="Do not use AccessibilityNodeInfo#getText in a UiAutomatorTestScope."
+        explanation="You should not used AccessibilityNodeInfo#getText in a UiAutomatorTestScope.&#xA;AccessibilityNodeInfo#getText returns a CharSequence rather than a String.&#xA;This can also be a SpannableString that when compared with a String always&#xA;returns false. Use AccessibilityNodeInfo#getTextAsString instead."
+        errorLine1="        text != null"
+        errorLine2="        ~~~~">
+        <location
+            file="src/test/UiAutomatorCases.kt"
+            line="34"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="DontUseAccessibilityNodeInfoGetText"
+        severity="Warning"
+        message="Do not use AccessibilityNodeInfo#getText in a UiAutomatorTestScope."
+        category="Correctness"
+        priority="5"
+        summary="Do not use AccessibilityNodeInfo#getText in a UiAutomatorTestScope."
+        explanation="You should not used AccessibilityNodeInfo#getText in a UiAutomatorTestScope.&#xA;AccessibilityNodeInfo#getText returns a CharSequence rather than a String.&#xA;This can also be a SpannableString that when compared with a String always&#xA;returns false. Use AccessibilityNodeInfo#getTextAsString instead."
+        errorLine1="        node.text == &quot;world&quot;"
+        errorLine2="             ~~~~">
+        <location
+            file="src/test/UiAutomatorCases.kt"
+            line="37"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="DontUseAccessibilityNodeInfoGetText"
+        severity="Warning"
+        message="Do not use AccessibilityNodeInfo#getText in a UiAutomatorTestScope."
+        category="Correctness"
+        priority="5"
+        summary="Do not use AccessibilityNodeInfo#getText in a UiAutomatorTestScope."
+        explanation="You should not used AccessibilityNodeInfo#getText in a UiAutomatorTestScope.&#xA;AccessibilityNodeInfo#getText returns a CharSequence rather than a String.&#xA;This can also be a SpannableString that when compared with a String always&#xA;returns false. Use AccessibilityNodeInfo#getTextAsString instead."
+        errorLine1="            text == &quot;nested&quot;"
+        errorLine2="            ~~~~">
+        <location
+            file="src/test/UiAutomatorCases.kt"
+            line="42"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="DontUseAccessibilityNodeInfoGetText"
+        severity="Warning"
+        message="Do not use AccessibilityNodeInfo#getText in a UiAutomatorTestScope."
+        category="Correctness"
+        priority="5"
+        summary="Do not use AccessibilityNodeInfo#getText in a UiAutomatorTestScope."
+        explanation="You should not used AccessibilityNodeInfo#getText in a UiAutomatorTestScope.&#xA;AccessibilityNodeInfo#getText returns a CharSequence rather than a String.&#xA;This can also be a SpannableString that when compared with a String always&#xA;returns false. Use AccessibilityNodeInfo#getTextAsString instead."
+        errorLine1="            text == &quot;nested&quot;"
+        errorLine2="            ~~~~">
+        <location
+            file="src/test/UiAutomatorCases.kt"
+            line="42"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="DontUseAccessibilityNodeInfoGetText"
+        severity="Warning"
+        message="Do not use AccessibilityNodeInfo#getText in a UiAutomatorTestScope."
+        category="Correctness"
+        priority="5"
+        summary="Do not use AccessibilityNodeInfo#getText in a UiAutomatorTestScope."
+        explanation="You should not used AccessibilityNodeInfo#getText in a UiAutomatorTestScope.&#xA;AccessibilityNodeInfo#getText returns a CharSequence rather than a String.&#xA;This can also be a SpannableString that when compared with a String always&#xA;returns false. Use AccessibilityNodeInfo#getTextAsString instead."
+        errorLine1="        val f = sub.text"
+        errorLine2="                    ~~~~">
+        <location
+            file="src/test/UiAutomatorCases.kt"
+            line="68"
+            column="21"/>
+    </issue>
+
+</issues>

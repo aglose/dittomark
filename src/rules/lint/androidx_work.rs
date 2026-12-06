@@ -1,10 +1,21 @@
 //! Androidx work-runtime lint (WorkManagerIssueRegistry): the checks that ship inside the library's AAR (its `lint.jar`).
 //!
-//! Source: androidx `work/work-lint` (`WorkerHasPublicModifierDetector`,
-//! `InvalidPeriodicWorkRequestIntervalDetector`, and the unported ones below), checked against
-//! work-runtime 2.12.0's `lint.jar` (`lint-args` beside each fixture's `expected.xml`).
-//! Issues: WorkerHasAPublicModifier, InvalidPeriodicWorkRequestInterval; the others are listed in
-//! `UNPORTED`.
+//! Source: androidx `work/work-lint`, checked against work-runtime 2.12.0's `lint.jar`.
+//! Issues:
+//! - WorkerHasAPublicModifier (kotlin-syntactic)
+//! - InvalidPeriodicWorkRequestInterval (kotlin-syntactic)
+//! - BadConfigurationProvider (kotlin-semantic)
+//! - IdleBatteryChargingConstraints (kotlin-semantic)
+//! - RemoveWorkManagerInitializer (kotlin-semantic + manifest)
+//! - SpecifyForegroundServiceType (kotlin-semantic + manifest)
+//! - SpecifyJobSchedulerIdRange (kotlin-semantic)
+//! - UseRxSetProgress2 (kotlin-semantic)
+//!
+//! `BadPeriodicWorkRequestEnqueue` remains in `UNPORTED`: in `work-runtime 2.12.0`'s
+//! `PeriodicEnqueueIssueDetector`, `visitMethodCall` passes `method: PsiMethod` instead of
+//! `node: UCallExpression` to `context.getLocation(...)`, so the real oracle reports every
+//! finding on `work-runtime-2.12.0.jar!/androidx/work/WorkManager.class` outside the project
+//! rather than on any user source file.
 //!
 //! WorkerHasAPublicModifier: every class or object extending `androidx.work.ListenableWorker`
 //! (`applicableSuperClasses`), not abstract and not an interface, that is not public on the JVM
@@ -32,7 +43,15 @@
 use super::androidx_appcompat::resolve_name;
 use super::androidx_webkit::{encode_supertypes, qualified_name, Hierarchy, Kind};
 use super::chrome_os_source::{call_start, visit_count};
+use super::deprecated_since_api::qualified_call_offset;
+use super::types::Typed;
 use crate::rules::prelude::*;
+use crate::sem::infer::{Qual, Val};
+use crate::sem::stub::{flag, DeclId, DeclKind};
+use crate::sem::{ty, Local, SigKind};
+use crate::xml::XmlDoc;
+use std::collections::{BTreeMap, HashMap, HashSet};
+use std::path::PathBuf;
 
 pub const IMPLEMENTED: bool = true;
 
@@ -56,39 +75,82 @@ pub static INVALID_PERIODIC_WORK_REQUEST_INTERVAL: RuleMeta = RuleMeta {
     aliases: &[],
 };
 
-pub static ISSUES: &[&RuleMeta] = &[&WORKER_HAS_A_PUBLIC_MODIFIER, &INVALID_PERIODIC_WORK_REQUEST_INTERVAL];
+pub static BAD_CONFIGURATION_PROVIDER: RuleMeta = RuleMeta {
+    id: "BadConfigurationProvider",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static IDLE_BATTERY_CHARGING_CONSTRAINTS: RuleMeta = RuleMeta {
+    id: "IdleBatteryChargingConstraints",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Warning,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static REMOVE_WORK_MANAGER_INITIALIZER: RuleMeta = RuleMeta {
+    id: "RemoveWorkManagerInitializer",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static SPECIFY_FOREGROUND_SERVICE_TYPE: RuleMeta = RuleMeta {
+    id: "SpecifyForegroundServiceType",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static SPECIFY_JOB_SCHEDULER_ID_RANGE: RuleMeta = RuleMeta {
+    id: "SpecifyJobSchedulerIdRange",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Warning,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static USE_RX_SET_PROGRESS_2: RuleMeta = RuleMeta {
+    id: "UseRxSetProgress2",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static ISSUES: &[&RuleMeta] = &[
+    &WORKER_HAS_A_PUBLIC_MODIFIER,
+    &INVALID_PERIODIC_WORK_REQUEST_INTERVAL,
+    &BAD_CONFIGURATION_PROVIDER,
+    &IDLE_BATTERY_CHARGING_CONSTRAINTS,
+    &REMOVE_WORK_MANAGER_INITIALIZER,
+    &SPECIFY_FOREGROUND_SERVICE_TYPE,
+    &SPECIFY_JOB_SCHEDULER_ID_RANGE,
+    &USE_RX_SET_PROGRESS_2,
+];
 
 /// Issues of this detector that dittomark does not report, with the reason for each.
-pub static UNPORTED: &[(&str, &str)] = &[
-    (
-        "BadConfigurationProvider",
-        "decided over every class of the module: whether any is an android.app.Application subclass and any a Configuration.Provider, through superclasses from libraries (MultiDexApplication, …), and reported at the file of the last Application lint visited",
-    ),
-    (
-        "IdleBatteryChargingConstraints",
-        "needs the receiver types along a builder chain (the return types of Constraints.Builder's methods) and the resolved receiver of each setRequiresCharging call in the block",
-    ),
-    (
-        "BadPeriodicWorkRequestEnqueue",
-        "needs the types of enqueue's arguments (PeriodicWorkRequest, List<PeriodicWorkRequest>, inferred from expressions) and that the call resolves to WorkManager's enqueue",
-    ),
-    (
-        "RemoveWorkManagerInitializer",
-        "needs every Application subclass of the module through library superclasses, and whether one implements Configuration.Provider (through superclasses too)",
-    ),
-    (
-        "UseRxSetProgress2",
-        "needs the call to resolve to RxWorker.setProgress: the receiver is the user's worker (an implicit this through the class hierarchy), and RxWorker comes from work-rxjava2",
-    ),
-    (
-        "SpecifyForegroundServiceType",
-        "needs the value of ForegroundInfo's type argument: the platform's ServiceInfo constants and expressions combining them, evaluated from android.jar",
-    ),
-    (
-        "SpecifyJobSchedulerIdRange",
-        "needs every JobService subclass of the module through library superclasses, whether setJobSchedulerJobIdRange resolves to Configuration.Builder's, and the name location of the first such class lint visited",
-    ),
-];
+pub static UNPORTED: &[(&str, &str)] = &[(
+    "BadPeriodicWorkRequestEnqueue",
+    "upstream work-runtime 2.12.0 PeriodicEnqueueIssueDetector passes method: PsiMethod instead of node: UCallExpression to context.getLocation, so real lint always reports on work-runtime-2.12.0.jar!/androidx/work/WorkManager.class outside the project rather than on any user .kt file",
+)];
 
 /// The work library's own `ListenableWorker` and its subclasses that users extend.
 const WORKERS: &[&str] = &[
@@ -102,12 +164,51 @@ const WORKERS: &[&str] = &[
 ];
 
 const INTERVAL_MSG: &str = "Interval duration for `PeriodicWorkRequest`s must be at least 15 minutes.";
+const BAD_CONFIG_PROVIDER_MSG: &str = "Expected Application subtype to implement Configuration.Provider";
+const IDLE_CHARGING_MSG: &str = "Constraints may not be met for some devices";
+const REMOVE_WM_INIT_MSG: &str = "Remove androidx.work.WorkManagerInitializer from your AndroidManifest.xml when using on-demand initialization.";
+const JOB_ID_RANGE_MSG: &str = "Specify a valid range of job id's for `WorkManager` to use.";
+const RX_SET_PROGRESS_MSG: &str = "`setProgress` is deprecated. Use `setCompletableProgress` instead.";
+
+const CLS_APPLICATION: &str = "android.app.Application";
+const CLS_CONFIG_PROVIDER: &str = "androidx.work.Configuration.Provider";
+const CLS_CONFIG_BUILDER: &str = "androidx.work.Configuration.Builder";
+const CLS_CONSTRAINTS_BUILDER: &str = "androidx.work.Constraints.Builder";
+const CLS_FOREGROUND_INFO: &str = "androidx.work.ForegroundInfo";
+const CLS_JOB_SERVICE: &str = "android.app.job.JobService";
+const CLS_SYSTEM_JOB_SERVICE: &str = "androidx.work.impl.background.systemjob.SystemJobService";
+const CLS_RX_WORKER: &str = "androidx.work.RxWorker";
+const CLS_SERVICE_INFO: &str = "android.content.pm.ServiceInfo";
+
+const SERVICE_TYPE_MAPPING: &[(i32, &str)] = &[
+    (1, "dataSync"),
+    (2, "mediaPlayback"),
+    (4, "phoneCall"),
+    (8, "location"),
+    (16, "connectedDevice"),
+    (32, "mediaProjection"),
+];
 
 /// Facts. A class or object with supertypes: `a` its qualified name, `b` its supertypes
 /// (`encode_supertypes`), `n` `CLASS_*` flags.
 const CLASS: u16 = 1;
 /// A `setWorkerFactory(…)` call or `workerFactory = …` assignment.
 const SET_FACTORY: u16 = 2;
+/// Semantic concrete class inheriting `Application` (bit 0) and/or `Configuration.Provider` (bit 1).
+const APP_OR_PROVIDER: u16 = 3;
+/// Manifest `<application>` initializer state for `RemoveWorkManagerInitializer`:
+/// recorded at the location element (`<application>`, `<provider>`, or `<meta-data>`),
+/// `n` bit 0 = `removedDefaultInitializer`, bit 1 = found provider/meta-data element.
+const MANIFEST_WM_INIT: u16 = 4;
+/// Manifest `<service android:name="...SystemForegroundService" android:foregroundServiceType="...">`:
+/// `a` = raw `foregroundServiceType` attribute value.
+const FG_MANIFEST_TYPES: u16 = 5;
+/// Semantic `ForegroundInfo(id, notif, type)` call with evaluated `type > 0` in `n`.
+const FG_CALL: u16 = 6;
+/// Semantic `JobService` subclass (other than `JobService` / `SystemJobService`), at name offset.
+const JOB_SERVICE: u16 = 7;
+/// Semantic `Configuration.Builder.setJobSchedulerJobIdRange(...)` call.
+const SET_JOB_ID_RANGE: u16 = 8;
 
 /// Not public on the JVM: `private` or `protected`.
 const CLASS_NOT_PUBLIC: u64 = 1;
@@ -117,15 +218,58 @@ const CLASS_EXEMPT: u64 = 2;
 const NO_METHOD: u64 = 1 << 40;
 
 #[derive(Default)]
-pub struct Check;
+pub struct Check {
+    classpath: Vec<PathBuf>,
+}
 
 impl LintCheck for Check {
     fn issues(&self) -> &'static [&'static RuleMeta] {
         ISSUES
     }
 
+    fn configure(&mut self, cfg: &RuleConfig) {
+        self.classpath = cfg.classpath.to_vec();
+    }
+
     fn kinds(&self) -> &'static [K] {
         &[K::Class, K::ObjectDeclaration, K::Call, K::Binary]
+    }
+
+    fn xml_kinds(&self) -> &'static [XmlKind] {
+        &[XmlKind::Manifest]
+    }
+
+    fn wants_xml_file(&self) -> bool {
+        true
+    }
+
+    fn xml_file(&self, f: &XmlFile, out: &mut Sink) {
+        if f.kind != XmlKind::Manifest {
+            return;
+        }
+        let check_init = out.is_enabled(&REMOVE_WORK_MANAGER_INITIALIZER);
+        let check_fg = out.is_enabled(&SPECIFY_FOREGROUND_SERVICE_TYPE);
+        if !check_init && !check_fg {
+            return;
+        }
+        for e in 0..f.doc.elems.len() as u32 {
+            match f.name(e) {
+                b"application" if check_init => record_manifest_application(f, e, out),
+                b"service" if check_fg => record_manifest_service(f, e, out),
+                _ => {}
+            }
+        }
+    }
+
+    fn wants_sem_file(&self) -> bool {
+        true
+    }
+
+    fn sem_file(&self, cx: &mut Typed, out: &mut Sink) {
+        if self.classpath.is_empty() {
+            return;
+        }
+        sem_check_file(cx, out);
     }
 
     fn node(&self, f: &KtFile, n: u32, out: &mut Sink) {
@@ -156,22 +300,41 @@ impl LintCheck for Check {
     }
 
     fn finish(&self, p: &Project, out: &mut ProjectSink) {
-        if !p.own(SET_FACTORY).is_empty() {
+        finish_worker_public(p, out);
+        if self.classpath.is_empty() {
             return;
         }
-        let classes = p.own(CLASS);
-        let mut h = Hierarchy::new(p, classes, WORKERS, NO_METHOD);
-        for (i, fact) in classes.iter().enumerate() {
-            if fact.n & CLASS_NOT_PUBLIC == 0 || fact.n & CLASS_EXEMPT != 0 {
-                continue;
-            }
-            let name = p.s(fact.a);
-            if name.is_empty() || WORKERS.iter().any(|w| w.as_bytes() == name) {
-                continue;
-            }
-            if let Kind::Sub { .. } = h.classify(i, 0) {
-                out.report(&WORKER_HAS_A_PUBLIC_MODIFIER, fact, format!("{} needs to be public", String::from_utf8_lossy(name)));
-            }
+        if out.is_enabled(&BAD_CONFIGURATION_PROVIDER) {
+            finish_bad_configuration_provider(p, out);
+        }
+        if out.is_enabled(&REMOVE_WORK_MANAGER_INITIALIZER) {
+            finish_remove_work_manager_initializer(p, out);
+        }
+        if out.is_enabled(&SPECIFY_FOREGROUND_SERVICE_TYPE) {
+            finish_specify_foreground_service_type(p, out);
+        }
+        if out.is_enabled(&SPECIFY_JOB_SCHEDULER_ID_RANGE) {
+            finish_specify_job_scheduler_id_range(p, out);
+        }
+    }
+}
+
+fn finish_worker_public(p: &Project, out: &mut ProjectSink) {
+    if !p.own(SET_FACTORY).is_empty() {
+        return;
+    }
+    let classes = p.own(CLASS);
+    let mut h = Hierarchy::new(p, classes, WORKERS, NO_METHOD);
+    for (i, fact) in classes.iter().enumerate() {
+        if fact.n & CLASS_NOT_PUBLIC == 0 || fact.n & CLASS_EXEMPT != 0 {
+            continue;
+        }
+        let name = p.s(fact.a);
+        if name.is_empty() || WORKERS.iter().any(|w| w.as_bytes() == name) {
+            continue;
+        }
+        if let Kind::Sub { .. } = h.classify(i, 0) {
+            out.report(&WORKER_HAS_A_PUBLIC_MODIFIER, fact, format!("{} needs to be public", String::from_utf8_lossy(name)));
         }
     }
 }
@@ -433,4 +596,723 @@ fn parse_int(text: &[u8]) -> Option<(i64, bool)> {
         s.parse::<i64>().ok()?
     };
     Some((v, long || v > i32::MAX as i64))
+}
+
+// --- Manifest scanners (RemoveWorkManagerInitializer & SpecifyForegroundServiceType) -----------
+
+fn xml_descendants(f: &XmlFile, root: u32) -> Vec<u32> {
+    fn walk(f: &XmlFile, e: u32, out: &mut Vec<u32>) {
+        for c in f.children(e) {
+            out.push(c);
+            walk(f, c, out);
+        }
+    }
+    let mut out = Vec::new();
+    walk(f, root, &mut out);
+    out
+}
+
+fn record_manifest_application(f: &XmlFile, app: u32, out: &mut Sink) {
+    let desc = xml_descendants(f, app);
+    let mut loc = app;
+    let mut found_child = false;
+    let mut removed = false;
+
+    if let Some(&prov) = desc.iter().find(|&&e| {
+        f.name(e) == b"provider"
+            && f.attr_uri(e, ANDROID_URI, b"name").is_some_and(|a| f.value(a).as_ref() == b"androidx.startup.InitializationProvider")
+    }) {
+        loc = prov;
+        found_child = true;
+        if f.attr_uri(prov, TOOLS_URI, b"node").is_some_and(|a| f.value(a).as_ref() == b"remove") {
+            removed = true;
+        }
+    }
+
+    if !removed {
+        if let Some(&meta) = desc.iter().find(|&&e| {
+            f.name(e) == b"meta-data"
+                && f.attr_uri(e, ANDROID_URI, b"name").is_some_and(|a| f.value(a).as_ref() == b"androidx.work.WorkManagerInitializer")
+        }) {
+            loc = meta;
+            found_child = true;
+            if f.attr_uri(meta, TOOLS_URI, b"node").is_some_and(|a| f.value(a).as_ref() == b"remove") {
+                removed = true;
+            }
+        }
+    }
+
+    let flags = (removed as u64) | ((found_child as u64) << 1);
+    out.fact(MANIFEST_WM_INIT, loc, f.elem(loc).start, b"", b"", b"", flags);
+}
+
+fn record_manifest_service(f: &XmlFile, svc: u32, out: &mut Sink) {
+    let Some(name_a) = f.attr_uri(svc, ANDROID_URI, b"name") else { return };
+    if f.value(name_a).as_ref() != b"androidx.work.impl.foreground.SystemForegroundService" {
+        return;
+    }
+    let Some(fg_a) = f.attr_uri(svc, ANDROID_URI, b"foregroundServiceType") else { return };
+    let val = f.value(fg_a);
+    if !val.is_empty() {
+        out.fact(FG_MANIFEST_TYPES, svc, f.elem(svc).start, &val, b"", b"", 0);
+    }
+}
+
+/// Scans an external/AAR manifest XML buffer (e.g. from `.dittomark/model` `module_manifests`)
+/// for `SystemForegroundService` `foregroundServiceType` attributes and `InitializationProvider` /
+/// `WorkManagerInitializer` `tools:node="remove"` entries.
+fn scan_model_manifest_bytes(src: &[u8], fg_types: &mut HashSet<String>, removed_init: &mut bool) {
+    let mut doc = XmlDoc::default();
+    doc.parse(src);
+    let f = XmlFile { path: "", src, doc: &doc, kind: XmlKind::Manifest };
+    for e in 0..doc.elems.len() as u32 {
+        match f.name(e) {
+            b"service" => {
+                if f.attr_uri(e, ANDROID_URI, b"name").is_some_and(|a| f.value(a).as_ref() == b"androidx.work.impl.foreground.SystemForegroundService") {
+                    if let Some(fg_a) = f.attr_uri(e, ANDROID_URI, b"foregroundServiceType") {
+                        for part in String::from_utf8_lossy(&f.value(fg_a)).split('|') {
+                            let part = part.trim();
+                            if !part.is_empty() {
+                                fg_types.insert(part.to_string());
+                            }
+                        }
+                    }
+                }
+            }
+            b"provider" => {
+                if f.attr_uri(e, ANDROID_URI, b"name").is_some_and(|a| f.value(a).as_ref() == b"androidx.startup.InitializationProvider")
+                    && f.attr_uri(e, TOOLS_URI, b"node").is_some_and(|a| f.value(a).as_ref() == b"remove")
+                {
+                    *removed_init = true;
+                }
+            }
+            b"meta-data" => {
+                if f.attr_uri(e, ANDROID_URI, b"name").is_some_and(|a| f.value(a).as_ref() == b"androidx.work.WorkManagerInitializer")
+                    && f.attr_uri(e, TOOLS_URI, b"node").is_some_and(|a| f.value(a).as_ref() == b"remove")
+                {
+                    *removed_init = true;
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+// --- Semantic file pass ------------------------------------------------------------------------
+
+fn unquote(b: &[u8]) -> &[u8] {
+    if b.len() >= 2 && b[0] == b'`' && b[b.len() - 1] == b'`' {
+        &b[1..b.len() - 1]
+    } else {
+        b
+    }
+}
+
+fn sem_check_file(cx: &mut Typed, out: &mut Sink) {
+    let want_bad_cfg = out.is_enabled(&BAD_CONFIGURATION_PROVIDER);
+    let want_rm_init = out.is_enabled(&REMOVE_WORK_MANAGER_INITIALIZER);
+    let want_job_id = out.is_enabled(&SPECIFY_JOB_SCHEDULER_ID_RANGE);
+    let want_idle = out.is_enabled(&IDLE_BATTERY_CHARGING_CONSTRAINTS);
+    let want_fg = out.is_enabled(&SPECIFY_FOREGROUND_SERVICE_TYPE);
+    let want_rx = out.is_enabled(&USE_RX_SET_PROGRESS_2);
+
+    if !want_bad_cfg && !want_rm_init && !want_job_id && !want_idle && !want_fg && !want_rx {
+        return;
+    }
+
+    let is_test = cx.is_test_source();
+
+    // 1. Class-hierarchy facts (`BadConfigurationProvider`, `RemoveWorkManagerInitializer`,
+    //    `SpecifyJobSchedulerIdRange`).
+    if !is_test && (want_bad_cfg || want_rm_init || want_job_id) {
+        let decls: Vec<(u32, DeclKind, u32, Box<str>)> = cx
+            .sem
+            .fs
+            .decls
+            .iter()
+            .filter(|d| matches!(d.kind, DeclKind::Class | DeclKind::Object | DeclKind::Companion) && !d.fq.is_empty())
+            .map(|d| (d.node, d.kind, d.flags, d.fq.clone()))
+            .collect();
+        for (node, _kind, flags, fq) in decls {
+            let lin = cx.sem.lin(&fq);
+            if want_bad_cfg || want_rm_init {
+                let is_abstract = flags & (flag::ABSTRACT | flag::SEALED) != 0;
+                if !is_abstract && fq.as_ref() != CLS_APPLICATION && fq.as_ref() != CLS_CONFIG_PROVIDER {
+                    let is_app = lin.items.iter().any(|t| ty::fq_of(t) == Some(CLS_APPLICATION));
+                    let is_prov = lin.items.iter().any(|t| ty::fq_of(t) == Some(CLS_CONFIG_PROVIDER));
+                    if is_app || is_prov {
+                        let bits = (is_app as u64) | ((is_prov as u64) << 1);
+                        out.fact(APP_OR_PROVIDER, node, cx.f.span(node).0, fq.as_bytes(), b"", b"", bits);
+                    }
+                }
+            }
+            if want_job_id && fq.as_ref() != CLS_JOB_SERVICE && fq.as_ref() != CLS_SYSTEM_JOB_SERVICE {
+                if lin.items.iter().any(|t| ty::fq_of(t) == Some(CLS_JOB_SERVICE)) {
+                    let name_off = cx.f.name_node(node).map_or_else(|| cx.f.span(node).0, |nm| cx.f.span(nm).0);
+                    out.fact(JOB_SERVICE, node, name_off, fq.as_bytes(), b"", b"", 0);
+                }
+            }
+        }
+    }
+
+    // 2. Call-site checks (`UseRxSetProgress2`, `IdleBatteryChargingConstraints`,
+    //    `SpecifyForegroundServiceType`, `SpecifyJobSchedulerIdRange`).
+    let f = cx.f;
+    let tree = f.tree;
+
+    for call in 0..tree.len() {
+        if tree.k(call) != K::Call {
+            continue;
+        }
+        let Some(raw) = callee_name(f, call) else { continue };
+        match unquote(raw) {
+            b"setProgress" if want_rx => {
+                if is_member_in_class(cx, call, CLS_RX_WORKER) {
+                    out.report(&USE_RX_SET_PROGRESS_2, call, qualified_call_offset(f, call), RX_SET_PROGRESS_MSG);
+                }
+            }
+            b"setRequiresDeviceIdle" if want_idle => {
+                check_idle_battery_charging(cx, call, out);
+            }
+            b"ForegroundInfo" if want_fg => {
+                check_foreground_info_ctor(cx, call, out);
+            }
+            b"setJobSchedulerJobIdRange" if want_job_id => {
+                if is_member_in_class(cx, call, CLS_CONFIG_BUILDER) {
+                    out.fact(SET_JOB_ID_RANGE, call, f.span(call).0, b"", b"", b"", 0);
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+fn is_member_in_class(cx: &mut Typed, call: u32, owner: &str) -> bool {
+    cx.for_all_callees(call, |_, c| Some(c.sig.member && c.sig.owner.as_ref() == owner)) == Some(true)
+}
+
+// --- IdleBatteryChargingConstraints ------------------------------------------------------------
+
+fn check_idle_battery_charging(cx: &mut Typed, idle_call: u32, out: &mut Sink) {
+    let f = cx.f;
+    let tree = f.tree;
+    if !is_member_in_class(cx, idle_call, CLS_CONSTRAINTS_BUILDER) {
+        return;
+    }
+    if !is_first_arg_true(cx, idle_call) {
+        return;
+    }
+    let idle_ident = identifier_name(f, idle_call);
+    let Some(block) = tree
+        .ancestor(idle_call, &[K::Block])
+        .or_else(|| tree.ancestor(idle_call, &[K::Fun, K::PropertyAccessor, K::Property]))
+    else {
+        return;
+    };
+    let mut reported = false;
+    visit_idle_block(cx, block, idle_ident, &mut reported, out);
+}
+
+/// Walks `node` in UAST order matching `IdleBatteryChargingConstraintsDetector`'s visitor:
+/// `visitCallExpression` always returns `true`, so arguments and trailing lambdas of calls
+/// (such as `apply { ... }`) are not descended into from an outer block.
+fn visit_idle_block(cx: &mut Typed, node: u32, idle_ident: Option<&[u8]>, reported: &mut bool, out: &mut Sink) {
+    if *reported {
+        return;
+    }
+    let f = cx.f;
+    let tree = f.tree;
+    if tree.k(node) == K::Call {
+        if callee_name(f, node).map(unquote) == Some(b"setRequiresCharging")
+            && is_first_arg_true(cx, node)
+            && identifier_name(f, node) == idle_ident
+            && is_constraints_builder_receiver(cx, node)
+        {
+            *reported = true;
+            out.report(&IDLE_BATTERY_CHARGING_CONSTRAINTS, node, qualified_call_offset(f, node), IDLE_CHARGING_MSG);
+        }
+        return;
+    }
+    for c in tree.children(node) {
+        visit_idle_block(cx, c, idle_ident, reported, out);
+        if *reported {
+            return;
+        }
+    }
+}
+
+fn is_first_arg_true(cx: &mut Typed, call: u32) -> bool {
+    let f = cx.f;
+    let Some(first_arg) = value_args(f, call).next() else { return false };
+    let Some(expr) = arg_expression(f, first_arg) else { return false };
+    eval_bool(cx, expr, 0) == Some(true)
+}
+
+/// Port of `IdleBatteryChargingConstraintsDetector.identifierName(call)`:
+/// walks down `UQualifiedReferenceExpression.receiver` skipping parens until reaching a
+/// `USimpleNameReferenceExpression` (or returns `None` when there is no explicit receiver or the
+/// root receiver is not a simple name reference).
+fn identifier_name<'a>(f: &KtFile<'a>, call: u32) -> Option<&'a [u8]> {
+    let tree = f.tree;
+    let parent = tree.parent_of(call)?;
+    if !matches!(tree.k(parent), K::DotQualified | K::SafeQualified) || tree.last_child(parent) != Some(call) {
+        return None;
+    }
+    let mut recv = deparenthesize(f, tree.first_child(parent)?);
+    while matches!(tree.k(recv), K::DotQualified | K::SafeQualified) {
+        let first = tree.first_child(recv)?;
+        recv = deparenthesize(f, first);
+    }
+    (tree.k(recv) == K::NameRef).then(|| unquote(f.text(recv)))
+}
+
+fn is_constraints_builder_receiver(cx: &mut Typed, call: u32) -> bool {
+    let f = cx.f;
+    let tree = f.tree;
+    if let Some(parent) = tree.parent_of(call) {
+        if matches!(tree.k(parent), K::DotQualified | K::SafeQualified) && tree.last_child(parent) == Some(call) {
+            if let Some(recv) = tree.first_child(parent).filter(|&r| r != call) {
+                let rty = cx.sem.type_of(recv);
+                return ty::fq_of(&rty) == Some(CLS_CONSTRAINTS_BUILDER);
+            }
+        }
+    }
+    is_member_in_class(cx, call, CLS_CONSTRAINTS_BUILDER)
+}
+
+fn eval_bool(cx: &mut Typed, expr: u32, depth: u8) -> Option<bool> {
+    if depth > 8 {
+        return None;
+    }
+    let f = cx.f;
+    let e = deparenthesize(f, expr);
+    match f.tree.k(e) {
+        K::BoolConst => match f.text(e) {
+            b"true" => Some(true),
+            b"false" => Some(false),
+            _ => None,
+        },
+        K::Prefix if f.op_kind(e) == T::Excl => {
+            let inner = f.tree.last_child(e)?;
+            Some(!eval_bool(cx, inner, depth + 1)?)
+        }
+        K::Binary => {
+            let l = f.tree.first_child(e)?;
+            let r = f.tree.last_child(e)?;
+            match f.op_kind(e) {
+                T::AndAnd => Some(eval_bool(cx, l, depth + 1)? && eval_bool(cx, r, depth + 1)?),
+                T::OrOr => Some(eval_bool(cx, l, depth + 1)? || eval_bool(cx, r, depth + 1)?),
+                T::EqEq => Some(eval_bool(cx, l, depth + 1)? == eval_bool(cx, r, depth + 1)?),
+                T::ExclEq => Some(eval_bool(cx, l, depth + 1)? != eval_bool(cx, r, depth + 1)?),
+                _ => None,
+            }
+        }
+        K::NameRef => {
+            let name = unquote(f.text(e));
+            match cx.sem.resolve_value(e, name) {
+                Val::Local(Local::Var(prop)) => {
+                    if f.tree.k(prop) == K::Property && f.has_modifier(prop, Soft::Const) {
+                        eval_bool(cx, initializer(f, prop)?, depth + 1)
+                    } else {
+                        None
+                    }
+                }
+                Val::Top(sigs) if sigs.len() == 1 => eval_const_decl_bool(cx, sigs[0].decl?, depth + 1),
+                Val::Member(m) => eval_const_decl_bool(cx, m.sig.decl?, depth + 1),
+                _ => None,
+            }
+        }
+        _ => None,
+    }
+}
+
+fn eval_const_decl_bool(cx: &mut Typed, id: DeclId, depth: u8) -> Option<bool> {
+    let decl = &cx.sem.w.files[id.0 as usize].decls[id.1 as usize];
+    if decl.flags & flag::CONST == 0 {
+        return None;
+    }
+    if std::ptr::eq(&cx.sem.w.files[id.0 as usize], cx.sem.fs) {
+        let init = initializer(cx.f, decl.node)?;
+        return eval_bool(cx, init, depth + 1);
+    }
+    // Cross-file `const val` with simple boolean literal initializer.
+    let fs = &cx.sem.w.files[id.0 as usize];
+    let mut ws = crate::kotlin::KtWorkspace::default();
+    ws.parse(&fs.src);
+    let other = KtFile::new("", &fs.src, &ws.lexed, &ws.tree);
+    let init = deparenthesize(&other, initializer(&other, decl.node)?);
+    if other.tree.k(init) == K::BoolConst {
+        return match other.text(init) {
+            b"true" => Some(true),
+            b"false" => Some(false),
+            _ => None,
+        };
+    }
+    None
+}
+
+// --- SpecifyForegroundServiceType --------------------------------------------------------------
+
+fn check_foreground_info_ctor(cx: &mut Typed, call: u32, out: &mut Sink) {
+    let f = cx.f;
+    let is_fg_ctor = cx.for_all_callees(call, |_, c| Some(c.sig.kind == SigKind::Ctor && c.sig.owner.as_ref() == CLS_FOREGROUND_INFO));
+    if is_fg_ctor != Some(true) {
+        return;
+    }
+    let args: Vec<u32> = value_args(f, call).collect();
+    if args.len() <= 2 {
+        return;
+    }
+    // `SpecifyForegroundServiceTypeIssueDetector` evaluates `node.valueArguments[2]` directly.
+    let Some(expr) = args.get(2).copied().and_then(|a| arg_expression(f, a)) else { return };
+    let Some(val) = eval_int(cx, expr, 0) else { return };
+    if val > 0 {
+        out.fact(FG_CALL, call, qualified_call_offset(f, call), b"", b"", b"", val as u64);
+    }
+}
+
+fn service_info_const(name: &[u8]) -> Option<i32> {
+    Some(match name {
+        b"FOREGROUND_SERVICE_TYPE_MANIFEST" => -1,
+        b"FOREGROUND_SERVICE_TYPE_NONE" => 0,
+        b"FOREGROUND_SERVICE_TYPE_DATA_SYNC" => 1,
+        b"FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK" => 2,
+        b"FOREGROUND_SERVICE_TYPE_PHONE_CALL" => 4,
+        b"FOREGROUND_SERVICE_TYPE_LOCATION" => 8,
+        b"FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE" => 16,
+        b"FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION" => 32,
+        b"FOREGROUND_SERVICE_TYPE_CAMERA" => 64,
+        b"FOREGROUND_SERVICE_TYPE_MICROPHONE" => 128,
+        b"FOREGROUND_SERVICE_TYPE_HEALTH" => 256,
+        b"FOREGROUND_SERVICE_TYPE_REMOTE_MESSAGING" => 512,
+        b"FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED" => 1024,
+        b"FOREGROUND_SERVICE_TYPE_SHORT_SERVICE" => 2048,
+        b"FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING" => 8192,
+        b"FOREGROUND_SERVICE_TYPE_SPECIAL_USE" => 1_073_741_824,
+        _ => return None,
+    })
+}
+
+fn eval_int(cx: &mut Typed, expr: u32, depth: u8) -> Option<i32> {
+    if depth > 8 {
+        return None;
+    }
+    let f = cx.f;
+    let tree = f.tree;
+    let e = deparenthesize(f, expr);
+    match tree.k(e) {
+        K::IntConst => {
+            let (v, long) = parse_int(f.text(e))?;
+            (!long).then_some(v as i32)
+        }
+        K::Prefix => {
+            let inner = tree.last_child(e)?;
+            let v = eval_int(cx, inner, depth + 1)?;
+            match f.op_kind(e) {
+                T::Minus => Some(v.wrapping_neg()),
+                T::Plus => Some(v),
+                _ => None,
+            }
+        }
+        K::Binary => {
+            let l = tree.first_child(e)?;
+            let r = tree.last_child(e)?;
+            let a = eval_int(cx, l, depth + 1)?;
+            let b = eval_int(cx, r, depth + 1)?;
+            match f.op_kind(e) {
+                T::Plus => Some(a.wrapping_add(b)),
+                T::Minus => Some(a.wrapping_sub(b)),
+                T::Mul => Some(a.wrapping_mul(b)),
+                T::Div => a.checked_div(b),
+                T::Perc => a.checked_rem(b),
+                T::Ident => {
+                    let op = tree.child(e, K::OperationRef)?;
+                    match unquote(f.text(op)) {
+                        b"or" => Some(a | b),
+                        b"and" => Some(a & b),
+                        b"xor" => Some(a ^ b),
+                        b"shl" => Some(a.wrapping_shl(b as u32)),
+                        b"shr" => Some(a.wrapping_shr(b as u32)),
+                        b"ushr" => Some(((a as u32).wrapping_shr(b as u32)) as i32),
+                        _ => None,
+                    }
+                }
+                _ => None,
+            }
+        }
+        K::DotQualified => {
+            let (recv, sel) = qualified_parts(f, e)?;
+            if tree.k(sel) == K::Call && callee_name(f, sel).map(unquote) == Some(b"inv") && value_args(f, sel).next().is_none() {
+                return Some(!eval_int(cx, recv, depth + 1)?);
+            }
+            if tree.k(sel) != K::NameRef {
+                return None;
+            }
+            let name = unquote(f.text(sel));
+            if let Qual::Class(fq) = cx.sem.qualifier(recv) {
+                if fq.as_ref() == CLS_SERVICE_INFO {
+                    return service_info_const(name);
+                }
+                let ty = cx.sem.self_type(&fq);
+                let (mems, _) = cx.sem.members(&ty, std::str::from_utf8(name).ok()?);
+                if let Some(m) = mems.into_iter().find(|m| m.sig.kind == SigKind::Prop) {
+                    if let Some(id) = m.sig.decl {
+                        return eval_const_decl_int(cx, id, depth + 1);
+                    }
+                }
+            }
+            None
+        }
+        K::NameRef => {
+            let name = unquote(f.text(e));
+            if let Some(path) = imported(f, name) {
+                if path.strip_prefix(b"android.content.pm.ServiceInfo.") == Some(name) {
+                    return service_info_const(name);
+                }
+            }
+            match cx.sem.resolve_value(e, name) {
+                Val::Local(Local::Var(prop)) => {
+                    if tree.k(prop) == K::Property && f.has_modifier(prop, Soft::Const) {
+                        eval_int(cx, initializer(f, prop)?, depth + 1)
+                    } else {
+                        None
+                    }
+                }
+                Val::Member(m) => {
+                    if m.sig.owner.as_ref() == CLS_SERVICE_INFO {
+                        service_info_const(name)
+                    } else {
+                        eval_const_decl_int(cx, m.sig.decl?, depth + 1)
+                    }
+                }
+                Val::Top(sigs) if sigs.len() == 1 => {
+                    if sigs[0].owner.as_ref() == CLS_SERVICE_INFO {
+                        service_info_const(name)
+                    } else {
+                        eval_const_decl_int(cx, sigs[0].decl?, depth + 1)
+                    }
+                }
+                _ => None,
+            }
+        }
+        _ => None,
+    }
+}
+
+fn eval_const_decl_int(cx: &mut Typed, id: DeclId, depth: u8) -> Option<i32> {
+    let decl = &cx.sem.w.files[id.0 as usize].decls[id.1 as usize];
+    if decl.flags & flag::CONST == 0 {
+        return None;
+    }
+    if std::ptr::eq(&cx.sem.w.files[id.0 as usize], cx.sem.fs) {
+        let init = initializer(cx.f, decl.node)?;
+        return eval_int(cx, init, depth + 1);
+    }
+    let fs = &cx.sem.w.files[id.0 as usize];
+    let mut ws = crate::kotlin::KtWorkspace::default();
+    ws.parse(&fs.src);
+    let other = KtFile::new("", &fs.src, &ws.lexed, &ws.tree);
+    let init = deparenthesize(&other, initializer(&other, decl.node)?);
+    if other.tree.k(init) == K::IntConst {
+        let (v, long) = parse_int(other.text(init))?;
+        return (!long).then_some(v as i32);
+    }
+    None
+}
+
+// --- Project finish hooks ----------------------------------------------------------------------
+
+fn finish_bad_configuration_provider(p: &Project, out: &mut ProjectSink) {
+    if p.has_java() {
+        return;
+    }
+    let mut by_mod: BTreeMap<u32, Vec<&crate::rules::Fact>> = BTreeMap::new();
+    for fact in p.own_lint_order(APP_OR_PROVIDER) {
+        by_mod.entry(p.module(fact.file)).or_default().push(fact);
+    }
+    for facts in by_mod.values() {
+        let mut correct = false;
+        let mut has_provider = false;
+        let mut last_app_file: Option<u32> = None;
+        for &fact in facts {
+            if correct {
+                break;
+            }
+            let is_app = fact.n & 1 != 0;
+            let is_prov = fact.n & 2 != 0;
+            if is_app {
+                last_app_file = Some(fact.file);
+            }
+            if is_prov {
+                has_provider = true;
+            }
+            if is_app && is_prov {
+                correct = true;
+            }
+        }
+        if let Some(file) = last_app_file {
+            if has_provider && !correct {
+                out.report_file(&BAD_CONFIGURATION_PROVIDER, file, BAD_CONFIG_PROVIDER_MSG);
+            }
+        }
+    }
+}
+
+fn finish_remove_work_manager_initializer(p: &Project, out: &mut ProjectSink) {
+    let mut app_implements_provider: HashSet<u32> = HashSet::new();
+    for fact in p.own(APP_OR_PROVIDER) {
+        if fact.n & 3 == 3 && !out.suppressed_at(&REMOVE_WORK_MANAGER_INITIALIZER, fact) {
+            app_implements_provider.insert(p.module(fact.file));
+        }
+    }
+    if app_implements_provider.is_empty() {
+        return;
+    }
+    let mut by_mod: BTreeMap<u32, Vec<&crate::rules::Fact>> = BTreeMap::new();
+    for fact in p.own_lint_order(MANIFEST_WM_INIT) {
+        by_mod.entry(p.module(fact.file)).or_default().push(fact);
+    }
+    for (module, facts) in by_mod {
+        if !app_implements_provider.contains(&module) {
+            continue;
+        }
+        let mut location: Option<&crate::rules::Fact> = None;
+        let mut removed = false;
+        for &fact in &facts {
+            if location.is_none() || (fact.n & 2 != 0 && !removed) {
+                location = Some(fact);
+            }
+            if fact.n & 1 != 0 {
+                removed = true;
+            }
+        }
+        // Also check any external/AAR manifests from `.dittomark/model` for this module.
+        if !removed {
+            if let (Some(model), Some(dir)) = (p.model.as_deref(), p.modules.get(module as usize)) {
+                if let Some(lib_manifests) = model.module_manifests(dir) {
+                    let mut dummy_fg = HashSet::new();
+                    for path in lib_manifests {
+                        if let Ok(bytes) = std::fs::read(path) {
+                            scan_model_manifest_bytes(&bytes, &mut dummy_fg, &mut removed);
+                        }
+                    }
+                }
+            }
+        }
+        if let Some(loc) = location {
+            if !removed {
+                out.report(&REMOVE_WORK_MANAGER_INITIALIZER, loc, REMOVE_WM_INIT_MSG);
+            }
+        }
+    }
+}
+
+fn finish_specify_foreground_service_type(p: &Project, out: &mut ProjectSink) {
+    let calls = p.own(FG_CALL);
+    if calls.is_empty() {
+        return;
+    }
+    let mut known_by_mod: HashMap<u32, HashSet<String>> = HashMap::new();
+    for fact in p.own(FG_MANIFEST_TYPES) {
+        let entry = known_by_mod.entry(p.module(fact.file)).or_default();
+        for part in p.str(fact.a).split('|') {
+            let part = part.trim();
+            if !part.is_empty() {
+                entry.insert(part.to_string());
+            }
+        }
+    }
+    // Include any AAR/merged manifests listed in `.dittomark/model` for each module.
+    if let Some(model) = p.model.as_deref() {
+        for (idx, dir) in p.modules.iter().enumerate() {
+            if let Some(lib_manifests) = model.module_manifests(dir) {
+                let entry = known_by_mod.entry(idx as u32).or_default();
+                let mut dummy_rm = false;
+                for path in lib_manifests {
+                    if let Ok(bytes) = std::fs::read(path) {
+                        scan_model_manifest_bytes(&bytes, entry, &mut dummy_rm);
+                    }
+                }
+            }
+        }
+    }
+    let empty = HashSet::new();
+    for fact in calls {
+        let v = fact.n as i32;
+        let known = known_by_mod.get(&p.module(fact.file)).unwrap_or(&empty);
+        for &(bit, name) in SERVICE_TYPE_MAPPING {
+            if (v & bit) > 0 && !known.contains(name) {
+                out.report(
+                    &SPECIFY_FOREGROUND_SERVICE_TYPE,
+                    fact,
+                    format!("Missing {name} foregroundServiceType in the AndroidManifest.xml"),
+                );
+            }
+        }
+    }
+}
+
+fn finish_specify_job_scheduler_id_range(p: &Project, out: &mut ProjectSink) {
+    if p.has_java() {
+        return;
+    }
+    let mut has_range: HashSet<u32> = HashSet::new();
+    for fact in p.own(SET_JOB_ID_RANGE) {
+        has_range.insert(p.module(fact.file));
+    }
+    let mut reported_mod: HashSet<u32> = HashSet::new();
+    for fact in p.own_lint_order(JOB_SERVICE) {
+        let m = p.module(fact.file);
+        if has_range.contains(&m) || !reported_mod.insert(m) {
+            continue;
+        }
+        out.report(&SPECIFY_JOB_SCHEDULER_ID_RANGE, fact, JOB_ID_RANGE_MSG);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn model_manifest_scans_foreground_types_and_removed_initializer() {
+        let xml = br#"<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+            xmlns:tools="http://schemas.android.com/tools" package="test">
+            <application>
+                <service android:name="androidx.work.impl.foreground.SystemForegroundService"
+                    android:foregroundServiceType="dataSync|location" />
+                <provider android:name="androidx.startup.InitializationProvider"
+                    android:authorities="${applicationId}.androidx-startup"
+                    tools:node="remove" />
+            </application>
+        </manifest>"#;
+        let mut fg = HashSet::new();
+        let mut removed = false;
+        scan_model_manifest_bytes(xml, &mut fg, &mut removed);
+        assert!(fg.contains("dataSync"));
+        assert!(fg.contains("location"));
+        assert!(!fg.contains("mediaPlayback"));
+        assert!(removed);
+    }
+
+    #[test]
+    fn model_manifest_scans_removed_workmanager_metadata() {
+        let xml = br#"<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+            xmlns:tools="http://schemas.android.com/tools" package="test">
+            <application>
+                <provider android:name="androidx.startup.InitializationProvider"
+                    android:authorities="${applicationId}.androidx-startup"
+                    tools:node="merge">
+                    <meta-data android:name="androidx.work.WorkManagerInitializer"
+                        android:value="androidx.startup"
+                        tools:node="remove" />
+                </provider>
+            </application>
+        </manifest>"#;
+        let mut fg = HashSet::new();
+        let mut removed = false;
+        scan_model_manifest_bytes(xml, &mut fg, &mut removed);
+        assert!(fg.is_empty());
+        assert!(removed);
+    }
 }

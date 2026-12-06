@@ -2,7 +2,7 @@
 //!
 //! Source: lint-checks `com/android/tools/lint/checks/RecyclerViewDetector.kt`.
 //! Issues:
-//! - NotifyDataSetChanged: Invalidating All RecyclerView Data (kotlin-semantic)
+//! - NotifyDataSetChanged: Invalidating All RecyclerView Data (kotlin-syntactic)
 //! - PendingBindings: Missing Pending Bindings (kotlin-semantic)
 //! - RecyclerView: RecyclerView Problems (kotlin-syntactic)
 //!
@@ -24,9 +24,24 @@
 //! or a copy in a field does not. dittomark reports that for classes naming `RecyclerView.Adapter`
 //! itself, and leaves a method that declares the parameter's name again, or mentions it inside
 //! `with`, `apply` or `run`. A copy assigned to a `var` and used in the object is missed.
+//!
+//! PendingBindings: in `onBindViewHolder` (2 or 3 parameters) of any `RecyclerView.Adapter`
+//! subclass, collects method calls whose explicit receiver resolves to a JVM field named
+//! `dataBinder` (a Java library field or a Kotlin class-body `@JvmField` property), groups
+//! non-`executePendingBindings()` calls by their enclosing statement parent (keeping the last in
+//! each block), and reports any call from which a matching `executePendingBindings()` on the same
+//! field is not reachable via `CutPasteDetector.isReachableFrom`.
 
+use crate::classpath::CallableKind;
 use crate::rules::lint::bidirectional_text::uast_times;
+use crate::rules::lint::deprecated_since_api::qualified_call_offset;
+use crate::rules::lint::types::Typed;
 use crate::rules::prelude::*;
+use crate::sem::infer::Val;
+use crate::sem::stub::{flag, DeclKind};
+use crate::sem::{ty, Sig, SigKind};
+use std::collections::HashMap;
+use std::path::PathBuf;
 
 pub const IMPLEMENTED: bool = true;
 
@@ -50,26 +65,51 @@ pub static FIXED_POSITION: RuleMeta = RuleMeta {
     aliases: &[],
 };
 
-pub static ISSUES: &[&RuleMeta] = &[&NOTIFY_DATA_SET_CHANGED, &FIXED_POSITION];
+pub static PENDING_BINDINGS: RuleMeta = RuleMeta {
+    id: "PendingBindings",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static ISSUES: &[&RuleMeta] = &[&NOTIFY_DATA_SET_CHANGED, &FIXED_POSITION, &PENDING_BINDINGS];
 
 /// Issues of this detector that dittomark does not report, with the reason for each.
-pub static UNPORTED: &[(&str, &str)] = &[
-    (
-        "PendingBindings",
-        "needs resolved references (a receiver resolving to a field named `dataBinder`) and lint's reachability analysis between calls",
-    ),
-];
+pub static UNPORTED: &[(&str, &str)] = &[];
+
+const ADAPTER_ANDROIDX: &str = "androidx.recyclerview.widget.RecyclerView.Adapter";
+const ADAPTER_SUPPORT: &str = "android.support.v7.widget.RecyclerView.Adapter";
 
 #[derive(Default)]
-pub struct Check;
+pub struct Check {
+    classpath: Vec<PathBuf>,
+}
 
 impl LintCheck for Check {
     fn issues(&self) -> &'static [&'static RuleMeta] {
         ISSUES
     }
 
+    fn configure(&mut self, cfg: &RuleConfig) {
+        self.classpath = cfg.classpath.to_vec();
+    }
+
     fn kinds(&self) -> &'static [K] {
         &[K::Call, K::Fun]
+    }
+
+    fn wants_sem_file(&self) -> bool {
+        true
+    }
+
+    fn sem_file(&self, cx: &mut Typed, out: &mut Sink) {
+        if self.classpath.is_empty() || !out.is_enabled(&PENDING_BINDINGS) {
+            return;
+        }
+        check_pending_bindings_file(cx, out);
     }
 
     fn node(&self, f: &KtFile, call: u32, out: &mut Sink) {
@@ -231,6 +271,325 @@ fn extends_adapter(f: &KtFile, owner: u32) -> bool {
         if hit {
             return true;
         }
+    }
+    false
+}
+
+// --- PendingBindings (RecyclerViewDetector.checkDataBinders) -----------------------------------
+
+fn unquote(b: &[u8]) -> &[u8] {
+    if b.len() >= 2 && b[0] == b'`' && b[b.len() - 1] == b'`' {
+        &b[1..b.len() - 1]
+    } else {
+        b
+    }
+}
+
+fn check_pending_bindings_file(cx: &mut Typed, out: &mut Sink) {
+    let mut adapter_nodes: Vec<u32> = Vec::new();
+    for d in &cx.sem.fs.decls {
+        if !matches!(d.kind, DeclKind::Class | DeclKind::Object | DeclKind::Companion) || d.fq.is_empty() {
+            continue;
+        }
+        let lin = cx.sem.lin(&d.fq);
+        if lin.items.iter().any(|t| matches!(ty::fq_of(t), Some(ADAPTER_ANDROIDX | ADAPTER_SUPPORT))) {
+            adapter_nodes.push(d.node);
+        }
+    }
+    for owner in adapter_nodes {
+        let Some(body) = cx.f.tree.child(owner, K::ClassBody) else { continue };
+        let funs: Vec<u32> = cx
+            .f
+            .tree
+            .children(body)
+            .filter(|&c| {
+                cx.f.tree.k(c) == K::Fun
+                    && cx.f.name(c).map(unquote) == Some(b"onBindViewHolder")
+                    && matches!(value_params(cx.f, c).count(), 2 | 3)
+            })
+            .collect();
+        for fun in funs {
+            check_pending_bindings_method(cx, fun, out);
+        }
+    }
+}
+
+struct BinderCall {
+    call: u32,
+    recv: u32,
+    field_owner: Box<str>,
+}
+
+fn check_pending_bindings_method(cx: &mut Typed, fun: u32, out: &mut Sink) {
+    let f = cx.f;
+    let tree = f.tree;
+    let mut execute_calls: Vec<BinderCall> = Vec::new();
+    let mut other_calls: Vec<BinderCall> = Vec::new();
+
+    for n in tree.descendants(fun) {
+        if tree.k(n) != K::Call {
+            continue;
+        }
+        // Only calls with an explicit receiver (`recv.foo()` / `recv?.foo()`).
+        let Some(parent) = tree.parent_of(n) else { continue };
+        if !matches!(tree.k(parent), K::DotQualified | K::SafeQualified) || tree.last_child(parent) != Some(n) {
+            continue;
+        }
+        let Some(recv) = tree.first_child(parent).filter(|&r| r != n) else { continue };
+        let Some(field_owner) = data_binder_field_owner(cx, recv) else { continue };
+        let entry = BinderCall { call: n, recv, field_owner };
+        if callee_name(f, n).map(unquote) == Some(b"executePendingBindings") {
+            execute_calls.push(entry);
+        } else {
+            other_calls.push(entry);
+        }
+    }
+
+    if other_calls.is_empty() {
+        return;
+    }
+
+    // Group non-`executePendingBindings` calls by the parent of their enclosing qualified
+    // expression (matching `map[call.getParentOfType<UExpression>(true).uastParent] = call`),
+    // keeping the last call in each enclosing block/parent.
+    let mut by_parent: HashMap<u32, usize> = HashMap::new();
+    for (idx, bc) in other_calls.iter().enumerate() {
+        let Some(qual) = tree.parent_of(bc.call) else { continue };
+        let Some(stmt_parent) = tree.parent_of(qual) else { continue };
+        by_parent.insert(stmt_parent, idx);
+    }
+
+    let mut chosen: Vec<usize> = by_parent.into_values().collect();
+    chosen.sort_unstable();
+
+    for idx in chosen {
+        let bc = &other_calls[idx];
+        let reachable = execute_calls
+            .iter()
+            .any(|exec| exec.field_owner == bc.field_owner && is_reachable_from(f, fun, bc.call, exec.call));
+        if !reachable {
+            let recv_src = f.text_str(bc.recv);
+            let msg = format!(
+                "You must call `{recv_src}.executePendingBindings()` before the `onBind` method exits, otherwise, the DataBinding library will update the UI in the next animation frame causing a delayed update & potential jumps if the item resizes."
+            );
+            out.report(&PENDING_BINDINGS, bc.call, qualified_call_offset(f, bc.call), msg);
+        }
+    }
+}
+
+/// Reproduces `RecyclerViewDetector.Companion.getDataBinderReference(receiver)`:
+/// returns the owning class FQN if `recv` is a `UReferenceExpression` resolving to a JVM
+/// `PsiField` named `"dataBinder"` (a Java library field or a Kotlin class-body `@JvmField`
+/// property; plain Kotlin properties without `@JvmField` and primary-constructor `@JvmField`
+/// parameters do not resolve as `PsiField` in UAST).
+fn data_binder_field_owner(cx: &mut Typed, recv: u32) -> Option<Box<str>> {
+    let f = cx.f;
+    let tree = f.tree;
+    match tree.k(recv) {
+        K::NameRef => {
+            if unquote(f.text(recv)) != b"dataBinder" {
+                return None;
+            }
+            let Val::Member(m) = cx.sem.resolve_value(recv, b"dataBinder") else {
+                return None;
+            };
+            if m.sig.kind != SigKind::Prop || m.sig.recv.is_some() {
+                return None;
+            }
+            is_psi_field_data_binder(cx, &m.sig).then(|| m.sig.owner.clone())
+        }
+        K::DotQualified | K::SafeQualified => {
+            let sel = tree.last_child(recv)?;
+            if tree.k(sel) != K::NameRef || unquote(f.text(sel)) != b"dataBinder" {
+                return None;
+            }
+            let qual_recv = tree.first_child(recv).filter(|&r| r != sel)?;
+            let owner_ty = cx.sem.type_of(qual_recv);
+            let (mems, _) = cx.sem.members(&owner_ty, "dataBinder");
+            let m = mems.into_iter().find(|m| m.sig.kind == SigKind::Prop && m.sig.recv.is_none())?;
+            is_psi_field_data_binder(cx, &m.sig).then(|| m.sig.owner.clone())
+        }
+        _ => None,
+    }
+}
+
+fn is_psi_field_data_binder(cx: &mut Typed, sig: &Sig) -> bool {
+    if let Some(id) = sig.decl {
+        let decl = &cx.sem.w.files[id.0 as usize].decls[id.1 as usize];
+        if decl.flags & flag::CTOR_PROP != 0 {
+            return false;
+        }
+        return cx.written_annotations(id).iter().any(|a| matches!(a.as_ref(), "JvmField" | "kotlin.jvm.JvmField"));
+    }
+    if let Some(cls) = cx.sem.w.cp.class(&sig.owner) {
+        if cls.members.iter().any(|m| m.kind == CallableKind::JavaField && m.name.as_ref() == "dataBinder") {
+            return true;
+        }
+        if let Some(anns) = cx.own_method_anns(sig) {
+            return anns.iter().any(|a| a.fq.as_ref() == "kotlin.jvm.JvmField");
+        }
+    }
+    false
+}
+
+/// Port of `CutPasteDetector.isReachableFrom(method, from, target)`.
+fn is_reachable_from(f: &KtFile, method: u32, from: u32, target: u32) -> bool {
+    let mut v = ReachabilityVisitor {
+        f,
+        from,
+        target,
+        from_reached: false,
+        target_reachable: false,
+        finished: false,
+        breaked: None,
+        continued: None,
+    };
+    v.visit(method);
+    v.target_reachable
+}
+
+struct ReachabilityVisitor<'a> {
+    f: &'a KtFile<'a>,
+    from: u32,
+    target: u32,
+    from_reached: bool,
+    target_reachable: bool,
+    finished: bool,
+    breaked: Option<u32>,
+    continued: Option<u32>,
+}
+
+impl ReachabilityVisitor<'_> {
+    fn visit(&mut self, node: u32) {
+        let tree = self.f.tree;
+        if self.finished || self.breaked.is_some() || self.continued.is_some() {
+            return;
+        }
+        if node == self.from {
+            self.from_reached = true;
+        }
+        if node == self.target {
+            self.finished = true;
+            if self.from_reached {
+                self.target_reachable = true;
+            }
+            return;
+        }
+        if self.from_reached {
+            match tree.k(node) {
+                K::Return => {
+                    self.finished = true;
+                }
+                K::Break => {
+                    self.breaked = self.jump_target(node);
+                }
+                K::Continue => {
+                    if let Some(lp) = self.jump_target(node) {
+                        if is_descendant(tree, self.target, lp) {
+                            self.target_reachable = true;
+                            self.finished = true;
+                        } else {
+                            self.continued = Some(lp);
+                        }
+                    }
+                }
+                _ => {
+                    if is_descendant(tree, self.target, node) {
+                        self.target_reachable = true;
+                        self.finished = true;
+                    }
+                }
+            }
+            return;
+        }
+        match tree.k(node) {
+            K::If => {
+                if let Some(cond) = tree.child(node, K::Condition) {
+                    self.visit(cond);
+                }
+                let was = self.from_reached;
+                if let Some(then_br) = tree.child(node, K::Then) {
+                    self.visit(then_br);
+                }
+                if let Some(else_br) = tree.child(node, K::Else) {
+                    if was == self.from_reached {
+                        self.visit(else_br);
+                    }
+                }
+            }
+            K::For | K::While | K::DoWhile => {
+                for c in tree.children(node) {
+                    if tree.k(c) != K::Body {
+                        self.visit(c);
+                    }
+                }
+                let was = self.from_reached;
+                if let Some(body) = tree.child(node, K::Body) {
+                    self.visit(body);
+                }
+                if was != self.from_reached && is_descendant(tree, self.target, node) {
+                    self.target_reachable = true;
+                    self.finished = true;
+                }
+            }
+            K::When => {
+                for c in tree.children(node) {
+                    if tree.k(c) != K::WhenEntry {
+                        self.visit(c);
+                    }
+                }
+                let was = self.from_reached;
+                for entry in tree.children(node).filter(|&c| tree.k(c) == K::WhenEntry) {
+                    if was == self.from_reached {
+                        self.visit(entry);
+                    }
+                }
+            }
+            _ => {
+                for c in tree.children(node) {
+                    self.visit(c);
+                }
+            }
+        }
+        if self.breaked == Some(node) {
+            self.breaked = None;
+        } else if self.continued == Some(node) {
+            self.continued = None;
+        }
+    }
+
+    fn jump_target(&self, jump: u32) -> Option<u32> {
+        let tree = self.f.tree;
+        let label = tree
+            .child(jump, K::LabelQualifier)
+            .map(|l| self.f.text(l).strip_prefix(b"@").unwrap_or(self.f.text(l)));
+        let mut cur = tree.parent_of(jump);
+        while let Some(c) = cur {
+            if let Some(want) = label {
+                if tree.k(c) == K::Labeled {
+                    let got = tree
+                        .child(c, K::LabelQualifier)
+                        .map(|l| self.f.text(l).strip_suffix(b"@").unwrap_or(self.f.text(l)));
+                    if got == Some(want) {
+                        return tree.children(c).find(|&ch| tree.k(ch) != K::LabelQualifier);
+                    }
+                }
+            } else if matches!(tree.k(c), K::For | K::While | K::DoWhile) {
+                return Some(c);
+            }
+            cur = tree.parent_of(c);
+        }
+        None
+    }
+}
+
+fn is_descendant(tree: &crate::kotlin::Tree, node: u32, ancestor: u32) -> bool {
+    let mut cur = Some(node);
+    while let Some(c) = cur {
+        if c == ancestor {
+            return true;
+        }
+        cur = tree.parent_of(c);
     }
     false
 }

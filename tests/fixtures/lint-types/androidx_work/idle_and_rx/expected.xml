@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;idle_and_rx&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="idle_and_rx"/>
+    </issue>
+
+    <issue
+        id="IdleBatteryChargingConstraints"
+        severity="Warning"
+        message="Constraints may not be met for some devices"
+        category="Correctness"
+        priority="5"
+        summary="Constraints may not be met for some devices"
+        explanation="Some devices are never considered charging and idle at the same time.&#xA;Consider removing one of these constraints."
+        errorLine1="    val c1 = Constraints.Builder()"
+        errorLine2="             ^">
+        <location
+            file="src/test/IdleAndRx.kt"
+            line="45"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="IdleBatteryChargingConstraints"
+        severity="Warning"
+        message="Constraints may not be met for some devices"
+        category="Correctness"
+        priority="5"
+        summary="Constraints may not be met for some devices"
+        explanation="Some devices are never considered charging and idle at the same time.&#xA;Consider removing one of these constraints."
+        errorLine1="    val c1 = Constraints.Builder()"
+        errorLine2="             ^">
+        <location
+            file="src/test/IdleAndRx.kt"
+            line="45"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="IdleBatteryChargingConstraints"
+        severity="Warning"
+        message="Constraints may not be met for some devices"
+        category="Correctness"
+        priority="5"
+        summary="Constraints may not be met for some devices"
+        explanation="Some devices are never considered charging and idle at the same time.&#xA;Consider removing one of these constraints."
+        errorLine1="    b.setRequiresCharging(ENABLED)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/IdleAndRx.kt"
+            line="57"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="IdleBatteryChargingConstraints"
+        severity="Warning"
+        message="Constraints may not be met for some devices"
+        category="Correctness"
+        priority="5"
+        summary="Constraints may not be met for some devices"
+        explanation="Some devices are never considered charging and idle at the same time.&#xA;Consider removing one of these constraints."
+        errorLine1="        setRequiresCharging(true)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/IdleAndRx.kt"
+            line="61"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="IdleBatteryChargingConstraints"
+        severity="Warning"
+        message="Constraints may not be met for some devices"
+        category="Correctness"
+        priority="5"
+        summary="Constraints may not be met for some devices"
+        explanation="Some devices are never considered charging and idle at the same time.&#xA;Consider removing one of these constraints."
+        errorLine1="    val c3 = Builder().setRequiresDeviceIdle(true).setRequiresCharging(true).build()"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/IdleAndRx.kt"
+            line="64"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="IdleBatteryChargingConstraints"
+        severity="Warning"
+        message="Constraints may not be met for some devices"
+        category="Correctness"
+        priority="5"
+        summary="Constraints may not be met for some devices"
+        explanation="Some devices are never considered charging and idle at the same time.&#xA;Consider removing one of these constraints."
+        errorLine1="    val ok2 = Constraints.Builder().setRequiresDeviceIdle(DISABLED).setRequiresCharging(true).build()"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/IdleAndRx.kt"
+            line="69"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="UseRxSetProgress2"
+        severity="Fatal"
+        message="`setProgress` is deprecated. Use `setCompletableProgress` instead."
+        category="Correctness"
+        priority="5"
+        summary="`setProgress` is deprecated. Use `setCompletableProgress` instead."
+        explanation="Use `setCompletableProgress(...)` instead of `setProgress(...) in `RxWorker`."
+        errorLine1="        setProgress(Data.EMPTY)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/IdleAndRx.kt"
+            line="26"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseRxSetProgress2"
+        severity="Fatal"
+        message="`setProgress` is deprecated. Use `setCompletableProgress` instead."
+        category="Correctness"
+        priority="5"
+        summary="`setProgress` is deprecated. Use `setCompletableProgress` instead."
+        explanation="Use `setCompletableProgress(...)` instead of `setProgress(...) in `RxWorker`."
+        errorLine1="        this.setProgress(Data.EMPTY)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/IdleAndRx.kt"
+            line="27"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UseRxSetProgress2"
+        severity="Fatal"
+        message="`setProgress` is deprecated. Use `setCompletableProgress` instead."
+        category="Correctness"
+        priority="5"
+        summary="`setProgress` is deprecated. Use `setCompletableProgress` instead."
+        explanation="Use `setCompletableProgress(...)` instead of `setProgress(...) in `RxWorker`."
+        errorLine1="    w.setProgress(Data.EMPTY)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/IdleAndRx.kt"
+            line="39"
+            column="5"/>
+    </issue>
+
+</issues>
