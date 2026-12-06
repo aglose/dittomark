@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="IntentWithNullActionLaunch"
+        severity="Warning"
+        message="This intent has no action set and is not explicit by component. You should either make this intent explicit by component or set an action matching the targeted intent filter."
+        category="Security"
+        priority="9"
+        summary="Unsafe intent launched with no action set"
+        explanation="Intents that have no action and do not specify a component are a potential security risk, and using them will result in a crash in an upcoming version of Android. If a specific app is being targeted (including the case where the current app is the target) then set the targeted component using `setComponent()`, `setClass()`, `setClassName()`, or the Intent constructors that take a Class parameter. If the intent is not intended for a specific app then the action name should be set."
+        errorLine1="        val intent = Intent()"
+        errorLine2="                     ~~~~~~~~">
+        <location
+            file="src/test/pkg/IntentNullActionCases.kt"
+            line="13"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="IntentWithNullActionLaunch"
+        severity="Warning"
+        message="This intent has no action set and is not explicit by component. You should either make this intent explicit by component or set an action matching the targeted intent filter."
+        category="Security"
+        priority="9"
+        summary="Unsafe intent launched with no action set"
+        explanation="Intents that have no action and do not specify a component are a potential security risk, and using them will result in a crash in an upcoming version of Android. If a specific app is being targeted (including the case where the current app is the target) then set the targeted component using `setComponent()`, `setClass()`, `setClassName()`, or the Intent constructors that take a Class parameter. If the intent is not intended for a specific app then the action name should be set."
+        errorLine1="        ctx.startActivity(Intent())"
+        errorLine2="                          ~~~~~~~~">
+        <location
+            file="src/test/pkg/IntentNullActionCases.kt"
+            line="18"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="IntentWithNullActionLaunch"
+        severity="Warning"
+        message="This intent has no action set and is not explicit by component. You should either make this intent explicit by component or set an action matching the targeted intent filter."
+        category="Security"
+        priority="9"
+        summary="Unsafe intent launched with no action set"
+        explanation="Intents that have no action and do not specify a component are a potential security risk, and using them will result in a crash in an upcoming version of Android. If a specific app is being targeted (including the case where the current app is the target) then set the targeted component using `setComponent()`, `setClass()`, `setClassName()`, or the Intent constructors that take a Class parameter. If the intent is not intended for a specific app then the action name should be set."
+        errorLine1="        val intent = Intent()"
+        errorLine2="                     ~~~~~~~~">
+        <location
+            file="src/test/pkg/IntentNullActionCases.kt"
+            line="22"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="IntentWithNullActionLaunch"
+        severity="Warning"
+        message="This intent has no action set and is not explicit by component. You should either make this intent explicit by component or set an action matching the targeted intent filter."
+        category="Security"
+        priority="9"
+        summary="Unsafe intent launched with no action set"
+        explanation="Intents that have no action and do not specify a component are a potential security risk, and using them will result in a crash in an upcoming version of Android. If a specific app is being targeted (including the case where the current app is the target) then set the targeted component using `setComponent()`, `setClass()`, `setClassName()`, or the Intent constructors that take a Class parameter. If the intent is not intended for a specific app then the action name should be set."
+        errorLine1="        val intent = Intent()"
+        errorLine2="                     ~~~~~~~~">
+        <location
+            file="src/test/pkg/IntentNullActionCases.kt"
+            line="27"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="IntentWithNullActionLaunch"
+        severity="Warning"
+        message="This intent has no action set and is not explicit by component. You should either make this intent explicit by component or set an action matching the targeted intent filter."
+        category="Security"
+        priority="9"
+        summary="Unsafe intent launched with no action set"
+        explanation="Intents that have no action and do not specify a component are a potential security risk, and using them will result in a crash in an upcoming version of Android. If a specific app is being targeted (including the case where the current app is the target) then set the targeted component using `setComponent()`, `setClass()`, `setClassName()`, or the Intent constructors that take a Class parameter. If the intent is not intended for a specific app then the action name should be set."
+        errorLine1="        val intent = Intent().putExtra(&quot;k&quot;, &quot;v&quot;)"
+        errorLine2="                     ~~~~~~~~">
+        <location
+            file="src/test/pkg/IntentNullActionCases.kt"
+            line="32"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="IntentWithNullActionLaunch"
+        severity="Warning"
+        message="This intent has no action set and is not explicit by component. You should either make this intent explicit by component or set an action matching the targeted intent filter."
+        category="Security"
+        priority="9"
+        summary="Unsafe intent launched with no action set"
+        explanation="Intents that have no action and do not specify a component are a potential security risk, and using them will result in a crash in an upcoming version of Android. If a specific app is being targeted (including the case where the current app is the target) then set the targeted component using `setComponent()`, `setClass()`, `setClassName()`, or the Intent constructors that take a Class parameter. If the intent is not intended for a specific app then the action name should be set."
+        errorLine1="        val intent = Intent()"
+        errorLine2="                     ~~~~~~~~">
+        <location
+            file="src/test/pkg/IntentNullActionCases.kt"
+            line="37"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="IntentWithNullActionLaunch"
+        severity="Warning"
+        message="This intent has no action set and is not explicit by component. You should either make this intent explicit by component or set an action matching the targeted intent filter."
+        category="Security"
+        priority="9"
+        summary="Unsafe intent launched with no action set"
+        explanation="Intents that have no action and do not specify a component are a potential security risk, and using them will result in a crash in an upcoming version of Android. If a specific app is being targeted (including the case where the current app is the target) then set the targeted component using `setComponent()`, `setClass()`, `setClassName()`, or the Intent constructors that take a Class parameter. If the intent is not intended for a specific app then the action name should be set."
+        errorLine1="        val intent = Intent().apply {"
+        errorLine2="                     ~~~~~~~~">
+        <location
+            file="src/test/pkg/IntentNullActionCases.kt"
+            line="43"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="IntentWithNullActionLaunch"
+        severity="Warning"
+        message="This intent has no action set and is not explicit by component. You should either make this intent explicit by component or set an action matching the targeted intent filter."
+        category="Security"
+        priority="9"
+        summary="Unsafe intent launched with no action set"
+        explanation="Intents that have no action and do not specify a component are a potential security risk, and using them will result in a crash in an upcoming version of Android. If a specific app is being targeted (including the case where the current app is the target) then set the targeted component using `setComponent()`, `setClass()`, `setClassName()`, or the Intent constructors that take a Class parameter. If the intent is not intended for a specific app then the action name should be set."
+        errorLine1="        val intent = android.content.Intent()"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/IntentNullActionCases.kt"
+            line="50"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="IntentWithNullActionLaunch"
+        severity="Warning"
+        message="This intent has no action set and is not explicit by component. You should either make this intent explicit by component or set an action matching the targeted intent filter."
+        category="Security"
+        priority="9"
+        summary="Unsafe intent launched with no action set"
+        explanation="Intents that have no action and do not specify a component are a potential security risk, and using them will result in a crash in an upcoming version of Android. If a specific app is being targeted (including the case where the current app is the target) then set the targeted component using `setComponent()`, `setClass()`, `setClassName()`, or the Intent constructors that take a Class parameter. If the intent is not intended for a specific app then the action name should be set."
+        errorLine1="        Intent().also { ctx.startActivity(it) }"
+        errorLine2="        ~~~~~~~~">
+        <location
+            file="src/test/pkg/IntentNullActionCases.kt"
+            line="55"
+            column="9"/>
+    </issue>
+
+</issues>

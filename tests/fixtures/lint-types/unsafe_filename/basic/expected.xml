@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="UnsanitizedFilenameFromContentProvider"
+        severity="Warning"
+        message="Using `name` is unsafe as it is a filename obtained directly from a `ContentProvider`. You should sanitize it before using it for creating a `File`."
+        category="Security"
+        priority="6"
+        summary="Trusting ContentProvider filenames without any sanitization"
+        explanation="  When communicating between applications with files, the server app can provide the client app with a maliciously constructed filename. The client app should never trust this filename and should either sanitize it or completely discard it."
+        url="https://developer.android.com/privacy-and-security/risks/untrustworthy-contentprovider-provided-filename"
+        urls="https://developer.android.com/privacy-and-security/risks/untrustworthy-contentprovider-provided-filename"
+        errorLine1="        File(dir, name)"
+        errorLine2="                  ~~~~">
+        <location
+            file="src/test/pkg/UnsafeFilenameCases.kt"
+            line="15"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="UnsanitizedFilenameFromContentProvider"
+        severity="Warning"
+        message="Using `name` is unsafe as it is a filename obtained directly from a `ContentProvider`. You should sanitize it before using it for creating a `File`."
+        category="Security"
+        priority="6"
+        summary="Trusting ContentProvider filenames without any sanitization"
+        explanation="  When communicating between applications with files, the server app can provide the client app with a maliciously constructed filename. The client app should never trust this filename and should either sanitize it or completely discard it."
+        url="https://developer.android.com/privacy-and-security/risks/untrustworthy-contentprovider-provided-filename"
+        urls="https://developer.android.com/privacy-and-security/risks/untrustworthy-contentprovider-provided-filename"
+        errorLine1="        File(name)"
+        errorLine2="             ~~~~">
+        <location
+            file="src/test/pkg/UnsafeFilenameCases.kt"
+            line="21"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="UnsanitizedFilenameFromContentProvider"
+        severity="Warning"
+        message="Using `name` is unsafe as it is a filename obtained directly from a `ContentProvider`. You should sanitize it before using it for creating a `File`."
+        category="Security"
+        priority="6"
+        summary="Trusting ContentProvider filenames without any sanitization"
+        explanation="  When communicating between applications with files, the server app can provide the client app with a maliciously constructed filename. The client app should never trust this filename and should either sanitize it or completely discard it."
+        url="https://developer.android.com/privacy-and-security/risks/untrustworthy-contentprovider-provided-filename"
+        urls="https://developer.android.com/privacy-and-security/risks/untrustworthy-contentprovider-provided-filename"
+        errorLine1="        File(dir, name)"
+        errorLine2="                  ~~~~">
+        <location
+            file="src/test/pkg/UnsafeFilenameCases.kt"
+            line="26"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="UnsanitizedFilenameFromContentProvider"
+        severity="Warning"
+        message="Using `cursor.getString(cursor.getColumnIndex(&quot;_display_name&quot;))` is unsafe as it is a filename obtained directly from a `ContentProvider`. You should sanitize it before using it for creating a `File`."
+        category="Security"
+        priority="6"
+        summary="Trusting ContentProvider filenames without any sanitization"
+        explanation="  When communicating between applications with files, the server app can provide the client app with a maliciously constructed filename. The client app should never trust this filename and should either sanitize it or completely discard it."
+        url="https://developer.android.com/privacy-and-security/risks/untrustworthy-contentprovider-provided-filename"
+        urls="https://developer.android.com/privacy-and-security/risks/untrustworthy-contentprovider-provided-filename"
+        errorLine1="        File(dir, cursor.getString(cursor.getColumnIndex(&quot;_display_name&quot;)))"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/UnsafeFilenameCases.kt"
+            line="30"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="UnsanitizedFilenameFromContentProvider"
+        severity="Warning"
+        message="Using `name` is unsafe as it is a filename obtained directly from a `ContentProvider`. You should sanitize it before using it for creating a `File`."
+        category="Security"
+        priority="6"
+        summary="Trusting ContentProvider filenames without any sanitization"
+        explanation="  When communicating between applications with files, the server app can provide the client app with a maliciously constructed filename. The client app should never trust this filename and should either sanitize it or completely discard it."
+        url="https://developer.android.com/privacy-and-security/risks/untrustworthy-contentprovider-provided-filename"
+        urls="https://developer.android.com/privacy-and-security/risks/untrustworthy-contentprovider-provided-filename"
+        errorLine1="        File(dir, name)"
+        errorLine2="                  ~~~~">
+        <location
+            file="src/test/pkg/UnsafeFilenameCases.kt"
+            line="36"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="UnsanitizedFilenameFromContentProvider"
+        severity="Warning"
+        message="Using `name` is unsafe as it is a filename obtained directly from a `ContentProvider`. You should sanitize it before using it for creating a `File`."
+        category="Security"
+        priority="6"
+        summary="Trusting ContentProvider filenames without any sanitization"
+        explanation="  When communicating between applications with files, the server app can provide the client app with a maliciously constructed filename. The client app should never trust this filename and should either sanitize it or completely discard it."
+        url="https://developer.android.com/privacy-and-security/risks/untrustworthy-contentprovider-provided-filename"
+        urls="https://developer.android.com/privacy-and-security/risks/untrustworthy-contentprovider-provided-filename"
+        errorLine1="        File(dir, name)"
+        errorLine2="                  ~~~~">
+        <location
+            file="src/test/pkg/UnsafeFilenameCases.kt"
+            line="42"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="UnsanitizedFilenameFromContentProvider"
+        severity="Warning"
+        message="Using `name` is unsafe as it is a filename obtained directly from a `ContentProvider`. You should sanitize it before using it for creating a `File`."
+        category="Security"
+        priority="6"
+        summary="Trusting ContentProvider filenames without any sanitization"
+        explanation="  When communicating between applications with files, the server app can provide the client app with a maliciously constructed filename. The client app should never trust this filename and should either sanitize it or completely discard it."
+        url="https://developer.android.com/privacy-and-security/risks/untrustworthy-contentprovider-provided-filename"
+        urls="https://developer.android.com/privacy-and-security/risks/untrustworthy-contentprovider-provided-filename"
+        errorLine1="        File(dir, name)"
+        errorLine2="                  ~~~~">
+        <location
+            file="src/test/pkg/UnsafeFilenameCases.kt"
+            line="43"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="UnsanitizedFilenameFromContentProvider"
+        severity="Warning"
+        message="Using `name` is unsafe as it is a filename obtained directly from a `ContentProvider`. You should sanitize it before using it for creating a `File`."
+        category="Security"
+        priority="6"
+        summary="Trusting ContentProvider filenames without any sanitization"
+        explanation="  When communicating between applications with files, the server app can provide the client app with a maliciously constructed filename. The client app should never trust this filename and should either sanitize it or completely discard it."
+        url="https://developer.android.com/privacy-and-security/risks/untrustworthy-contentprovider-provided-filename"
+        urls="https://developer.android.com/privacy-and-security/risks/untrustworthy-contentprovider-provided-filename"
+        errorLine1="        MyFile(dir, name)"
+        errorLine2="                    ~~~~">
+        <location
+            file="src/test/pkg/UnsafeFilenameCases.kt"
+            line="49"
+            column="21"/>
+    </issue>
+
+</issues>

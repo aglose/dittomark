@@ -1,0 +1,41 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="test.pkg">
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
+    <application>
+        <activity android:name=".InternalActivity" android:exported="false">
+            <intent-filter>
+                <action android:name="test.pkg.INTERNAL_ACT" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".DefaultActivity">
+            <intent-filter>
+                <action android:name="test.pkg.DEFAULT_ACT" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".ExportedActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="test.pkg.EXPORTED_ACT" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".ZActivity" android:exported="false">
+            <intent-filter>
+                <action android:name="test.pkg.MULTI_ACT" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".AActivity" android:exported="false">
+            <intent-filter>
+                <action android:name="test.pkg.MULTI_ACT" />
+            </intent-filter>
+        </activity>
+        <receiver android:name=".InternalReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="test.pkg.INTERNAL_RCV" />
+            </intent-filter>
+        </receiver>
+        <service android:name=".InternalService" android:exported="false">
+            <intent-filter>
+                <action android:name="test.pkg.INTERNAL_SVC" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

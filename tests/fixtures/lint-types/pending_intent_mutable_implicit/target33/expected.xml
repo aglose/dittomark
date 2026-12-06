@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;target33&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="target33"/>
+    </issue>
+
+    <issue
+        id="MutableImplicitPendingIntent"
+        severity="Warning"
+        message="Mutable implicit `PendingIntent` will throw an exception once this app starts targeting Android 14 or above, follow either of these recommendations: for an existing `PendingIntent` use `FLAG_NO_CREATE` and for a new `PendingIntent` either make it immutable or make the `Intent` within explicit"
+        category="Security"
+        priority="5"
+        summary="Mutable Implicit PendingIntent is disallowed"
+        explanation="Apps targeting Android 14 and above are not allowed to create `PendingIntents` with `FLAG_MUTABLE` and an implicit intent within for security reasons.&#xA;&#xA;To retrieve an existing PendingIntent, use `FLAG_NO_CREATE`. To create a new `PendingIntent`, either make the intent explicit, or make it immutable with `FLAG_IMMUTABLE`."
+        errorLine1="    PendingIntent.getActivity(ctx, 0, Intent(&quot;test.ACTION&quot;), PendingIntent.FLAG_MUTABLE)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Target33Cases.kt"
+            line="8"
+            column="5"/>
+    </issue>
+
+</issues>
