@@ -79,7 +79,6 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Lint, "Correctness", "JobSchedulerService", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "MemberExtensionConflict", false, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "MissingExplicitUriGrant", true, "needs resolved types or calls"),
-    (Origin::Lint, "Correctness", "MissingPermission", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "MissingSuperCall", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "NoOp", false, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "ObjectAnimatorBinding", true, "needs resolved types or calls"),
