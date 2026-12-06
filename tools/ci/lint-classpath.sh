@@ -1,7 +1,9 @@
 #!/bin/sh
 # Writes the classpath list `tests/lint_types.rs` needs (DITTOMARK_TEST_LINT_CLASSPATH):
-# Android SDK platform 35's android.jar (with data/ beside it), kotlin-stdlib-2.4.21.jar,
-# and the checksummed annotation jars listed in lint-classpath.sha256.
+# Android SDK platform 35's android.jar (with data/ beside it), kotlin-stdlib-2.4.21.jar and
+# kotlinx-coroutines-core-jvm-1.9.0.jar (from classpath.sh), and the checksummed annotation jars
+# and Compose runtime libraries listed in lint-classpath.sha256 (an .aar is read as its
+# classes.jar).
 #
 #   tools/ci/lint-classpath.sh [-o LISTFILE]   prints the list file's path on its last line
 set -eu
@@ -38,7 +40,7 @@ fetch() {
   group=$2
   artifact=$3
   version=$4
-  file=$artifact-$version.jar
+  file=$artifact-$version.${5:-jar}
   want=$(wanted "$file")
   path=$dir/$file
   if [ -f "$path" ] && [ "$(sha256_of "$path")" = "$want" ]; then
@@ -61,14 +63,18 @@ fetch() {
   say "$file: checksum ok"
 }
 
-# Ensure kotlin-stdlib-2.4.21.jar is present via classpath.sh.
-if [ ! -f "$dir/kotlin-stdlib-2.4.21.jar" ]; then
+# Ensure kotlin-stdlib-2.4.21.jar and kotlinx-coroutines-core-jvm-1.9.0.jar are present via
+# classpath.sh.
+if [ ! -f "$dir/kotlin-stdlib-2.4.21.jar" ] || [ ! -f "$dir/kotlinx-coroutines-core-jvm-1.9.0.jar" ]; then
   "$here/classpath.sh" >/dev/null
 fi
 
 fetch https://dl.google.com/dl/android/maven2 androidx.annotation annotation-jvm 1.9.1
 fetch https://repo.maven.apache.org/maven2 com.google.errorprone error_prone_annotations 2.36.0
 fetch https://repo.maven.apache.org/maven2 org.jetbrains annotations 26.0.1
+fetch https://dl.google.com/dl/android/maven2 androidx.collection collection-jvm 1.6.0
+fetch https://dl.google.com/dl/android/maven2 androidx.compose.runtime runtime-android 1.13.0 aar
+fetch https://dl.google.com/dl/android/maven2 androidx.compose.runtime runtime-annotation-android 1.13.0 aar
 
 android_home=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}
 if [ -z "$android_home" ] && [ -d /usr/local/lib/android/sdk ]; then
@@ -85,6 +91,10 @@ mkdir -p "$(dirname "$list")"
   echo "$dir/annotation-jvm-1.9.1.jar"
   echo "$dir/error_prone_annotations-2.36.0.jar"
   echo "$dir/annotations-26.0.1.jar"
+  echo "$dir/kotlinx-coroutines-core-jvm-1.9.0.jar"
+  echo "$dir/collection-jvm-1.6.0.jar"
+  echo "$dir/runtime-android-1.13.0.aar"
+  echo "$dir/runtime-annotation-android-1.13.0.aar"
 } > "$list"
 say "wrote $list"
 echo "$list"

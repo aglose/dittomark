@@ -93,6 +93,8 @@ pub struct SParam {
     pub ty: Ty,
     pub has_default: bool,
     pub vararg: bool,
+    /// `classpath::param_flags` bits.
+    pub flags: u8,
 }
 
 /// A function, property or constructor with its types resolved.
@@ -965,7 +967,7 @@ impl<'a> Sem<'a> {
         let d: &Decl = &fsd.decls[id.1 as usize];
         let ctx = self.decl_ctx(id, false);
         let (owner, member): (Box<str>, bool) = if d.parent == NONE { (fsd.package.clone(), false) } else { (fsd.decls[d.parent as usize].fq.clone(), true) };
-        let params = d.params.iter().map(|p| SParam { name: p.name.clone(), ty: self.resolve_text(&p.ty, &ctx), has_default: p.has_default, vararg: p.vararg }).collect();
+        let params = d.params.iter().map(|p| SParam { name: p.name.clone(), ty: self.resolve_text(&p.ty, &ctx), has_default: p.has_default, vararg: p.vararg, flags: p.flags }).collect();
         let recv = d.receiver.as_ref().map(|r| self.resolve_text(r, &ctx));
         let (kind, ret, tparams) = match d.kind {
             DeclKind::Ctor => {
@@ -1120,7 +1122,7 @@ impl<'a> Sem<'a> {
             owner: owner.into(),
             member,
             recv: c.receiver.clone(),
-            params: c.params.iter().map(|p| SParam { name: p.name.clone(), ty: p.ty.clone(), has_default: p.has_default, vararg: p.vararg }).collect(),
+            params: c.params.iter().enumerate().map(|(i, p)| SParam { name: p.name.clone(), ty: p.ty.clone(), has_default: p.has_default, vararg: p.vararg, flags: c.param_flags.get(i).copied().unwrap_or(0) }).collect(),
             ret: c.ret.clone(),
             tparams: c.type_params.iter().map(|t| t.name.clone()).collect(),
             bounds: c.type_params.iter().flat_map(|t| t.bounds.iter().map(move |b| (t.name.clone(), b.clone()))).collect(),

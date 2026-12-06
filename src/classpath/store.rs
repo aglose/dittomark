@@ -26,7 +26,7 @@ use std::sync::{Arc, OnceLock};
 
 const MAGIC: &[u8; 8] = b"dittolib";
 /// Changes with the layout of the file or of an answer in it.
-const FORMAT: u64 = 3;
+const FORMAT: u64 = 4;
 /// The fixed fields before the key.
 const HEADER: usize = 88;
 /// One entry of the answers' index: where its key and its answer are.
@@ -414,10 +414,11 @@ impl W {
             None => self.u(0),
         }
         self.u(c.params.len() as u64);
-        for p in &c.params {
+        for (i, p) in c.params.iter().enumerate() {
             self.s(&p.name);
             self.ty(&p.ty);
-            self.u(p.has_default as u64 | (p.vararg as u64) << 1);
+            let pf = c.param_flags.get(i).copied().unwrap_or(0) as u64;
+            self.u(p.has_default as u64 | (p.vararg as u64) << 1 | pf << 2);
         }
         self.ty(&c.ret);
         self.type_params(&c.type_params);
@@ -646,15 +647,21 @@ impl<'a> R<'a> {
         };
         let n = self.len();
         let mut params = Vec::with_capacity(n);
-        for _ in 0..n {
+        let mut param_flags = Vec::new();
+        for i in 0..n {
             let name = self.s();
             let ty = self.ty(0);
             let bits = self.u();
             params.push(Param { name, ty, has_default: bits & 1 != 0, vararg: bits & 2 != 0 });
+            let pf = (bits >> 2) as u8;
+            if pf != 0 {
+                param_flags.resize(i, 0);
+                param_flags.push(pf);
+            }
         }
         let ret = self.ty(0);
         let type_params = self.type_params();
-        Callable { name, kind, receiver, params, ret, type_params, flags: self.u() as u32 }
+        Callable { name, kind, receiver, params, ret, type_params, flags: self.u() as u32, param_flags }
     }
 
     pub(crate) fn class(&mut self) -> Class {
