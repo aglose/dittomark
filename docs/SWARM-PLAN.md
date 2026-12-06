@@ -510,7 +510,30 @@ For each wave `N` (Waves 0–7):
   - `git diff --check`: clean; zero edits outside owned files
 
 ### Wave 4 — w4-wear-build-50
-- Status: pending
+- Status: ready for `@verifier-2` review (branch `swarm/w4-lint-wear-50`, worktree `wt-w4-lint-wear-50`)
+- Checks ported (**9**):
+  - `WearRecents` (`src/rules/lint/wear_recents.rs`, `Usability`, `Warning`, `default_active: true`): gated on Wear projects (`WearDetector.isWearProject` via `wear_back_navigation::{note_watch, Wear}`), checking manifest `<activity>` (`excludeFromRecents` without `noHistory`; missing `taskAffinity`) and resolved Kotlin references (including aliased imports) to `FLAG_ACTIVITY_NEW_TASK` / `FLAG_ACTIVITY_CLEAR_TOP`.
+  - `ActivityIconColor` (`src/rules/lint/activity_icon_color.rs`, `Usability:Icons`, `Warning`, `default_active: true`): resolves `androidx.wear.ongoing.OngoingActivity.Builder.setAnimatedIcon` / `setStaticIcon` resource arguments (`R.drawable.*` / `R.mipmap.*` and local/property constants), checking XML `fillColor` / `strokeColor` / `color` 6-hex non-black/non-white values at attribute value locations and decoding binary drawable/mipmap images via `crate::image::read` + `IconDetector.isWhite` (reporting at the Kotlin call argument).
+  - `KotlincFE10` (`src/rules/lint/lint_impl.rs`, `Lint Implementation Issues`, `Warning`, `default_active: false`, `Platform.JDK_SET`): flags K1 compiler internal API usages (`descriptors`, `load.java.descriptors`, `resolve`, `types` minus the 7 allowlisted classes/prefixes) across parameters, type references (`is`/`as`/`when is`), class literals, callable references, name references, and calls (owner + return type), with per-`(file, line, fqName)` deduplication.
+  - `UastImplementation` (`src/rules/lint/lint_impl.rs`, `Lint Implementation Issues`, `Warning`, `default_active: true`, `Platform.JDK_SET`): flags non-allowlisted `org.jetbrains.uast.java.*` / `org.jetbrains.uast.kotlin.*` imports, class literals, and `is`/`as`/`when is` type references, listing corresponding UAST super-interfaces in `InheritanceUtil.getSuperClasses` order (filtering `UElement` / `UMultiResolvable`).
+  - `LintImplDollarEscapes`, `LintImplUseUast`, `LintImplPsiEquals` (`default_active: false`), `LintDocExample` (`default_active: false`) (`src/rules/lint/lint_detector.rs`, `Platform.JDK_SET`; `DollarEscapes` and `DocExample` also run on `Scope.TEST_SOURCES`): `super.visitAnnotationUsage` (4 params via `super_callees`), `PsiMethod#getBody`, `PsiVariable#getInitializer`, `UElement` `getParent`/`getContainingClass`, `PsiTreeUtil.getParentOfType(UElement, ...)`, `PsiElement` `==`/`!=`/`.equals` (excluding `null` literals), `TestLintTask.files`/`projects` raw-string `${"$"}`/`${'$'}` escapes, and `testDocumentationExample*` presence when copyright year >= 2021.
+  - `NioDesugaring` (`src/rules/lint/api.rs`, `Correctness`, `Error` with per-incident `Warning` overrides, `default_active: true`): gated on `minSdk < 26` and module core library NIO desugaring (`isCoreLibraryDesugaringEnabled = true` + `desugar_jdk_libs_nio`), suppressing `NewApi` on desugared `java.nio.*` calls and reporting `AsynchronousFileChannel`, `FileSystem.newWatchService`, POSIX APIs, `FileSystemProvider.createLink`/`createSymbolicLink`, `Files.copy` `ATOMIC_MOVE`/`COPY_ATTRIBUTES` (Warning), `FileChannel.open` `SPARSE` (Error) / `DELETE_ON_CLOSE` (Warning), and `catch (NoSuchFileException)` without `IOException`.
+- Checks kept in `UNPORTED`/`NOT_PORTED`:
+  - `UElementAsPsi` remains in `src/rules/inventory.rs` (`NOT_PORTED`) — owned by `w2-correctness-29-31`.
+  - `LintImplUseKotlin` remains in `lint_detector::UNPORTED` (Java-only).
+  - `WrongSdkInt` remains in `api::UNPORTED` (API 36 `SDK_INT_FULL`).
+- Real `lint 8.9.0` oracle fixtures (**8** new fixtures, **71/71** findings decided, **0** missed, **0** over-reports):
+  - `tests/fixtures/lint-types/wear_recents/{basic,non_wear}`: 10 / 0
+  - `tests/fixtures/lint-types/activity_icon_color/basic`: 6
+  - `tests/fixtures/lint-types/lint_impl/{basic,android_module}`: 26 / 0
+  - `tests/fixtures/lint-types/lint_detector/basic`: 14
+  - `tests/fixtures/lint-types/api/{nio_desugaring,nio_desugaring_api26}`: 15 / 0
+- Verification (`RUSTFLAGS="-D warnings"`, `CARGO_BUILD_JOBS=1`, `RUST_MIN_STACK=16777216`):
+  - `cargo test --lib --locked`: 212 passed, 0 failed, 1 ignored (incl. `inventory_has_no_duplicates_or_ported_rules`, `kotlinc_fe10_is_opt_in_by_default`, `opt_in_lint_detector_issues_are_disabled_by_default`)
+  - `cargo test --test lint_types --locked -- --nocapture`: 2 passed (`170 run, 1465 findings decided, 10 left to the real tool`, cold + record + warm cache clean)
+  - `cargo test --test fixtures --locked -- --nocapture`: 6 passed (`ktlint: 216/0`, `detekt: 527/0`, `lint: 1057/0`)
+  - `cargo check --release --all-targets --locked`: 0 warnings, 0 errors
+  - `git diff --check`: clean
 
 ### Wave 5 — w5-engine-speed
 - Status: pending

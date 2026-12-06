@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintDocExample"
+        severity="Warning"
+        message="Expected to also find a documentation example test (`testDocumentationExample`) which shows a simple, typical scenario which triggers the test, and which will be extracted into lint&apos;s per-issue documentation pages"
+        category="Lint Implementation Issues"
+        priority="6"
+        summary="Missing Documentation Example"
+        explanation="Lint&apos;s tool for generating documentation for each issue has special support for including a code example which shows how to trigger the report. It will pick the first unit test it can find and pick out the source file referenced from the error message, but you can instead designate a unit test to be the documentation example, and in that case, all the files are included.&#xA;&#xA;To designate a unit test as the documentation example for an issue, name the test `testDocumentationExample`, or if your detector reports multiple issues, `testDocumentationExample`&lt;Id>, such as `testDocumentationExampleMyId`."
+        errorLine1="    @MyTest"
+        errorLine2="    ^">
+        <location
+            file="src/test/kotlin/test/pkg/MissingDocTest.kt"
+            line="17"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="LintImplDollarEscapes"
+        severity="Error"
+        message="In unit tests, use the fullwidth dollar sign, `＄`, instead of `$`, to avoid having to use cumbersome escapes. Lint will treat a `＄` as a `$`."
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Using Dollar Escapes"
+        explanation="Instead of putting `${&quot;$&quot;}` in your Kotlin raw string literals you can simply use ＄. This looks like the dollar sign but is instead the full width dollar sign, U+FF04. And this character does not need to be escaped in Kotlin raw strings, since it does not start a string template.&#xA;&#xA;Lint will automatically convert references to ＄ in unit test files into a real dollar sign, and when pulling results and error messages out of lint, the dollar sign back into the full width dollar sign.&#xA;&#xA;That means you can use ＄ everywhere instead of `${&quot;$&quot;}`, which makes the test strings more readable -- especially `$`-heavy code such as references to inner classes."
+        errorLine1="                val a = &quot;${&quot;$&quot;}&quot;"
+        errorLine2="                         ~~~~~~">
+        <location
+            file="src/test/kotlin/test/pkg/MissingDocTest.kt"
+            line="22"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="LintImplDollarEscapes"
+        severity="Error"
+        message="In unit tests, use the fullwidth dollar sign, `＄`, instead of `$`, to avoid having to use cumbersome escapes. Lint will treat a `＄` as a `$`."
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Using Dollar Escapes"
+        explanation="Instead of putting `${&quot;$&quot;}` in your Kotlin raw string literals you can simply use ＄. This looks like the dollar sign but is instead the full width dollar sign, U+FF04. And this character does not need to be escaped in Kotlin raw strings, since it does not start a string template.&#xA;&#xA;Lint will automatically convert references to ＄ in unit test files into a real dollar sign, and when pulling results and error messages out of lint, the dollar sign back into the full width dollar sign.&#xA;&#xA;That means you can use ＄ everywhere instead of `${&quot;$&quot;}`, which makes the test strings more readable -- especially `$`-heavy code such as references to inner classes."
+        errorLine1="                String c = &quot;${&apos;$&apos;}&quot;;"
+        errorLine2="                            ~~~~~~">
+        <location
+            file="src/test/kotlin/test/pkg/MissingDocTest.kt"
+            line="28"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="LintImplDollarEscapes"
+        severity="Error"
+        message="In unit tests, use the fullwidth dollar sign, `＄`, instead of `$`, to avoid having to use cumbersome escapes. Lint will treat a `＄` as a `$`."
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Using Dollar Escapes"
+        explanation="Instead of putting `${&quot;$&quot;}` in your Kotlin raw string literals you can simply use ＄. This looks like the dollar sign but is instead the full width dollar sign, U+FF04. And this character does not need to be escaped in Kotlin raw strings, since it does not start a string template.&#xA;&#xA;Lint will automatically convert references to ＄ in unit test files into a real dollar sign, and when pulling results and error messages out of lint, the dollar sign back into the full width dollar sign.&#xA;&#xA;That means you can use ＄ everywhere instead of `${&quot;$&quot;}`, which makes the test strings more readable -- especially `$`-heavy code such as references to inner classes."
+        errorLine1="                &lt;string name=&quot;x&quot;>${&quot;$&quot;}&lt;/string>"
+        errorLine2="                                 ~~~~~~">
+        <location
+            file="src/test/kotlin/test/pkg/MissingDocTest.kt"
+            line="34"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="LintImplDollarEscapes"
+        severity="Error"
+        message="In unit tests, use the fullwidth dollar sign, `＄`, instead of `$`, to avoid having to use cumbersome escapes. Lint will treat a `＄` as a `$`."
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Using Dollar Escapes"
+        explanation="Instead of putting `${&quot;$&quot;}` in your Kotlin raw string literals you can simply use ＄. This looks like the dollar sign but is instead the full width dollar sign, U+FF04. And this character does not need to be escaped in Kotlin raw strings, since it does not start a string template.&#xA;&#xA;Lint will automatically convert references to ＄ in unit test files into a real dollar sign, and when pulling results and error messages out of lint, the dollar sign back into the full width dollar sign.&#xA;&#xA;That means you can use ＄ everywhere instead of `${&quot;$&quot;}`, which makes the test strings more readable -- especially `$`-heavy code such as references to inner classes."
+        errorLine1="                def x = &quot;${&quot;$&quot;}&quot;"
+        errorLine2="                         ~~~~~~">
+        <location
+            file="src/test/kotlin/test/pkg/MissingDocTest.kt"
+            line="55"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="LintImplPsiEquals"
+        severity="Error"
+        message="Don&apos;t compare PsiElements with `equals`, use `isEquivalentTo(PsiElement)` instead"
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Comparing PsiElements with Equals"
+        explanation="You should never compare two PSI elements for equality with `equals`; use `PsiEquivalenceUtil.areElementsEquivalent(PsiElement, PsiElement)` instead."
+        errorLine1="        val eq1 = plainPsi == m"
+        errorLine2="                  ~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="26"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="LintImplPsiEquals"
+        severity="Error"
+        message="Don&apos;t compare PsiElements with `equals`, use `isEquivalentTo(PsiElement)` instead"
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Comparing PsiElements with Equals"
+        explanation="You should never compare two PSI elements for equality with `equals`; use `PsiEquivalenceUtil.areElementsEquivalent(PsiElement, PsiElement)` instead."
+        errorLine1="        val eq2 = plainPsi != m"
+        errorLine2="                  ~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="27"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="LintImplPsiEquals"
+        severity="Error"
+        message="Don&apos;t compare PsiElements with `equals`, use `isEquivalentTo(PsiElement)` instead"
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Comparing PsiElements with Equals"
+        explanation="You should never compare two PSI elements for equality with `equals`; use `PsiEquivalenceUtil.areElementsEquivalent(PsiElement, PsiElement)` instead."
+        errorLine1="        val eq3 = plainPsi.equals(m)"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="28"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="LintImplUseUast"
+        severity="Error"
+        message="Don&apos;t call PsiMethod#getBody(); you must use UAST instead. If you don&apos;t have a UMethod call UastFacade.getMethodBody(method)"
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Using Wrong UAST Method"
+        explanation="UAST is a library that sits on top of PSI, and in many cases PSI is part of the UAST API; for example, UResolvable#resolve returns a PsiElement.&#xA;&#xA;Also, for convenience, a UClass is a PsiClass, a UMethod is a PsiMethod, and so on.&#xA;&#xA;However, there are some parts of the PSI API that does not work correctly when used in this way. For example, if you call `PsiMethod#getBody` or `PsiVariable#getInitializer`, this will only work in Java, not for Kotlin (or potentially other languages).&#xA;&#xA;There are UAST specific methods you need to call instead and lint will flag these."
+        errorLine1="        m.getBody()"
+        errorLine2="        ~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="12"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="LintImplUseUast"
+        severity="Error"
+        message="Don&apos;t call PsiField#getInitializer(); you must use UAST instead. If you don&apos;t have a UField call UastFacade.getInitializerBody(field)"
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Using Wrong UAST Method"
+        explanation="UAST is a library that sits on top of PSI, and in many cases PSI is part of the UAST API; for example, UResolvable#resolve returns a PsiElement.&#xA;&#xA;Also, for convenience, a UClass is a PsiClass, a UMethod is a PsiMethod, and so on.&#xA;&#xA;However, there are some parts of the PSI API that does not work correctly when used in this way. For example, if you call `PsiMethod#getBody` or `PsiVariable#getInitializer`, this will only work in Java, not for Kotlin (or potentially other languages).&#xA;&#xA;There are UAST specific methods you need to call instead and lint will flag these."
+        errorLine1="        f.getInitializer()"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="13"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="LintImplUseUast"
+        severity="Error"
+        message="Don&apos;t call `PsiElement#getParent()`; you should use UAST instead and call `getUastParent()`"
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Using Wrong UAST Method"
+        explanation="UAST is a library that sits on top of PSI, and in many cases PSI is part of the UAST API; for example, UResolvable#resolve returns a PsiElement.&#xA;&#xA;Also, for convenience, a UClass is a PsiClass, a UMethod is a PsiMethod, and so on.&#xA;&#xA;However, there are some parts of the PSI API that does not work correctly when used in this way. For example, if you call `PsiMethod#getBody` or `PsiVariable#getInitializer`, this will only work in Java, not for Kotlin (or potentially other languages).&#xA;&#xA;There are UAST specific methods you need to call instead and lint will flag these."
+        errorLine1="        um.getParent()"
+        errorLine2="        ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="14"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="LintImplUseUast"
+        severity="Error"
+        message="Don&apos;t call `PsiMember#getContainingClass()`; you should use UAST instead and call `getContainingUClass()`"
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Using Wrong UAST Method"
+        explanation="UAST is a library that sits on top of PSI, and in many cases PSI is part of the UAST API; for example, UResolvable#resolve returns a PsiElement.&#xA;&#xA;Also, for convenience, a UClass is a PsiClass, a UMethod is a PsiMethod, and so on.&#xA;&#xA;However, there are some parts of the PSI API that does not work correctly when used in this way. For example, if you call `PsiMethod#getBody` or `PsiVariable#getInitializer`, this will only work in Java, not for Kotlin (or potentially other languages).&#xA;&#xA;There are UAST specific methods you need to call instead and lint will flag these."
+        errorLine1="        um.getContainingClass()"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="15"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="LintImplUseUast"
+        severity="Error"
+        message="Don&apos;t call `PsiTreeUtil#getParentOfType()`; you should use UAST instead and call `UElement.parentOfType`"
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Using Wrong UAST Method"
+        explanation="UAST is a library that sits on top of PSI, and in many cases PSI is part of the UAST API; for example, UResolvable#resolve returns a PsiElement.&#xA;&#xA;Also, for convenience, a UClass is a PsiClass, a UMethod is a PsiMethod, and so on.&#xA;&#xA;However, there are some parts of the PSI API that does not work correctly when used in this way. For example, if you call `PsiMethod#getBody` or `PsiVariable#getInitializer`, this will only work in Java, not for Kotlin (or potentially other languages).&#xA;&#xA;There are UAST specific methods you need to call instead and lint will flag these."
+        errorLine1="        PsiTreeUtil.getParentOfType(um, PsiClass::class.java)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="16"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="LintImplUseUast"
+        severity="Error"
+        message="Do not invoke `super.visitAnnotationUsage`"
+        category="Lint Implementation Issues"
+        priority="4"
+        summary="Using Wrong UAST Method"
+        explanation="UAST is a library that sits on top of PSI, and in many cases PSI is part of the UAST API; for example, UResolvable#resolve returns a PsiElement.&#xA;&#xA;Also, for convenience, a UClass is a PsiClass, a UMethod is a PsiMethod, and so on.&#xA;&#xA;However, there are some parts of the PSI API that does not work correctly when used in this way. For example, if you call `PsiMethod#getBody` or `PsiVariable#getInitializer`, this will only work in Java, not for Kotlin (or potentially other languages).&#xA;&#xA;There are UAST specific methods you need to call instead and lint will flag these."
+        errorLine1="        super.visitAnnotationUsage(context, element, annotationInfo, usageInfo)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/MyDetector.kt"
+            line="37"
+            column="9"/>
+    </issue>
+
+</issues>

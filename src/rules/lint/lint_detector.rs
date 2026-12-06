@@ -2,25 +2,23 @@
 //!
 //! Source: lint-checks `com/android/tools/lint/checks/LintDetectorDetector.kt`.
 //! Issues: LintImplIdFormat, LintImplBadUrl, LintImplTextFormat, LintImplTrimIndent,
-//! LintImplUnexpectedDomain (off by default).
+//! LintImplUnexpectedDomain (off by default), LintImplDollarEscapes, LintImplUseUast,
+//! LintImplPsiEquals (off by default), LintDocExample (off by default).
 //!
 //! These are `platforms = JDK_SET` issues: lint runs them only on a module that is not an Android
 //! one, which under Gradle means a module applying `com.android.lint`. dittomark asks for that
 //! plugin (by id, or through the version catalog) and no Android plugin.
 //!
-//! Only Kotlin inside a class or object whose supertype list names `Detector`, `LayoutDetector`,
-//! `ResourceXmlDetector`, `BinaryResourceDetector` or `IssueRegistry` itself is looked at, and
-//! only strings the call writes out: literals and templates, joined by `+`, with `trimIndent()`.
 //! Left out (a miss, never an extra finding):
-//! - detectors extending a base class of the project's own;
 //! - strings held in a `val` or built by a function, and issues declared outside the class and
 //!   registered through `issues`;
-//! - spelling (lint's typo dictionary), so of `LintImplTextFormat`'s messages about words;
-//! - the checks of lint tests (`files(…)`, `expect(…)`), which need the test API's types: no
-//!   `LintImplDollarEscapes` at all.
+//! - spelling (lint's typo dictionary), so of `LintImplTextFormat`'s messages about words.
 
+use super::types::Typed;
 use crate::project::ModuleKind;
 use crate::rules::prelude::*;
+use crate::sem::ty::{self, Ty};
+use std::collections::HashSet;
 
 pub const IMPLEMENTED: bool = true;
 
@@ -35,27 +33,49 @@ pub static BAD_URL: RuleMeta = issue("LintImplBadUrl", Severity::Error, true);
 pub static TEXT_FORMAT: RuleMeta = issue("LintImplTextFormat", Severity::Warning, true);
 pub static TRIM_INDENT: RuleMeta = issue("LintImplTrimIndent", Severity::Error, true);
 pub static UNEXPECTED_DOMAIN: RuleMeta = issue("LintImplUnexpectedDomain", Severity::Error, false);
+pub static DOLLAR_ESCAPES: RuleMeta = issue("LintImplDollarEscapes", Severity::Error, true);
+pub static USE_UAST: RuleMeta = issue("LintImplUseUast", Severity::Error, true);
+pub static PSI_EQUALS: RuleMeta = issue("LintImplPsiEquals", Severity::Error, false);
+pub static DOC_EXAMPLE: RuleMeta = issue("LintDocExample", Severity::Warning, false);
 
-pub static ISSUES: &[&RuleMeta] = &[&ID_FORMAT, &BAD_URL, &TEXT_FORMAT, &TRIM_INDENT, &UNEXPECTED_DOMAIN];
+pub static ISSUES: &[&RuleMeta] = &[
+    &ID_FORMAT,
+    &BAD_URL,
+    &TEXT_FORMAT,
+    &TRIM_INDENT,
+    &UNEXPECTED_DOMAIN,
+    &DOLLAR_ESCAPES,
+    &USE_UAST,
+    &PSI_EQUALS,
+    &DOC_EXAMPLE,
+];
 
 /// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
-    ("LintImplDollarEscapes", "looks only at the test files of lint tests, which are found by the return types of the test API"),
     ("LintImplUseKotlin", "reports Java classes (Java sources are not parsed)"),
-    ("LintImplUseUast", "needs resolved types or calls"),
-    ("LintImplPsiEquals", "needs resolved types or calls"),
-    ("LintDocExample", "needs the types of lint tests (off by default)"),
 ];
 
-/// A finding that waits to learn its module: `a` the message, `n` the issue (an index into
-/// `ISSUES`).
+/// A main-source finding that waits to learn its module: `a` the message, `n` the issue (an index
+/// into `ISSUES`).
 const FINDING: u16 = 1;
 /// A URL lint checks once for each class: `b` the URL, `n` the class's offset.
 const URL: u16 = 2;
+/// A test-scoped finding (`TEST_IMPLEMENTATION`: `LintImplDollarEscapes`, `LintDocExample`):
+/// `a` the message, `n` the issue index in `ISSUES`.
+const TEST_FINDING: u16 = 3;
 
 const DETECTORS: &[&str] = &["Detector", "LayoutDetector", "ResourceXmlDetector", "BinaryResourceDetector"];
 const CONTEXTS: &[&str] = &["Context", "JavaContext", "XmlContext", "GradleContext", "ClassContext", "ResourceContext"];
 const API: &str = "com.android.tools.lint.detector.api.";
+const DETECTOR_FQ: &str = "com.android.tools.lint.detector.api.Detector";
+const ISSUE_REGISTRY_FQ: &str = "com.android.tools.lint.client.api.IssueRegistry";
+const TEST_LINT_TASK_FQ: &str = "com.android.tools.lint.checks.infrastructure.TestLintTask";
+const U_ELEMENT_FQ: &str = "org.jetbrains.uast.UElement";
+const PSI_ELEMENT_FQ: &str = "com.intellij.psi.PsiElement";
+const PSI_MEMBER_FQ: &str = "com.intellij.psi.PsiMember";
+const PSI_METHOD_FQ: &str = "com.intellij.psi.PsiMethod";
+const PSI_VARIABLE_FQ: &str = "com.intellij.psi.PsiVariable";
+const PSI_TREE_UTIL_FQ: &str = "com.intellij.psi.util.PsiTreeUtil";
 
 #[derive(Default)]
 pub struct Check;
@@ -93,24 +113,78 @@ impl LintCheck for Check {
         }
     }
 
+    fn sem_kinds(&self) -> &'static [K] {
+        &[K::Call, K::Binary]
+    }
+
+    fn sem_node(&self, cx: &mut Typed, node: u32, out: &mut Sink) {
+        let use_uast_on = out.is_enabled(&USE_UAST);
+        let psi_eq_on = out.is_enabled(&PSI_EQUALS);
+        let dollar_on = out.is_enabled(&DOLLAR_ESCAPES);
+        let doc_on = out.is_enabled(&DOC_EXAMPLE);
+        if !use_uast_on && !psi_eq_on && !dollar_on && !doc_on {
+            return;
+        }
+        let f = cx.f;
+        match f.tree.k(node) {
+            K::Call => {
+                let Some(name) = callee_name(f, node) else { return };
+                match name {
+                    b"visitAnnotationUsage" if use_uast_on => check_super_visit_annotation_usage(cx, node, out),
+                    b"files" | b"projects" if dollar_on => check_test_files_dollar(cx, node, out),
+                    b"lint" if doc_on => check_doc_example_call(cx, node, out),
+                    b"getBody" | b"getInitializer" | b"getParent" | b"getContainingClass" | b"getParentOfType" if use_uast_on => {
+                        if in_detector_or_registry(cx, node) {
+                            check_use_uast_call(cx, node, name, out);
+                        }
+                    }
+                    b"equals" if psi_eq_on => {
+                        if in_detector_or_registry(cx, node) {
+                            check_psi_equals_call(cx, node, out);
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            K::Binary if psi_eq_on => {
+                if matches!(f.op_kind(node), T::EqEq | T::ExclEq) && in_detector_or_registry(cx, node) {
+                    check_psi_equals_binary(cx, node, out);
+                }
+            }
+            _ => {}
+        }
+    }
+
     fn wants_project(&self) -> bool {
         true
     }
 
     fn finish(&self, p: &Project, out: &mut ProjectSink) {
-        let lint_module = |file: u32| {
+        let is_lint_plugin_module = |file: u32| {
             let m = p.module(file);
-            m != u32::MAX && !p.in_test_sources(file) && {
+            m != u32::MAX && {
                 let info = &p.module_info[m as usize];
                 info.kind == ModuleKind::Unknown && info.plugins.iter().any(|x| x == "com.android.lint")
             }
         };
+        let lint_module = |file: u32| !p.in_test_sources(file) && is_lint_plugin_module(file);
         for fact in p.own(FINDING) {
             if lint_module(fact.file) {
                 out.report(ISSUES[fact.n as usize], fact, p.str(fact.a).to_string());
             }
         }
-        let mut seen: std::collections::HashSet<(u32, u64, &str)> = std::collections::HashSet::new();
+        let mut seen_doc: HashSet<(u32, u32)> = HashSet::new();
+        for fact in p.own(TEST_FINDING) {
+            if !is_lint_plugin_module(fact.file) {
+                continue;
+            }
+            let issue = ISSUES[fact.n as usize];
+            if std::ptr::eq(issue, &DOC_EXAMPLE) && !seen_doc.insert((fact.file, fact.off)) {
+                continue;
+            }
+            out.report(issue, fact, p.str(fact.a).to_string());
+        }
+        let mut seen: HashSet<(u32, u64, &str)> = HashSet::new();
         for fact in p.own(URL) {
             if lint_module(fact.file) && seen.insert((fact.file, u64::from(fact.n), p.str(fact.b))) {
                 let message = p.str(fact.a);
@@ -694,4 +768,338 @@ fn implies_new_line(previous: &str, line: &str) -> bool {
         return n > 0 && inner[n..].starts_with(')');
     }
     first.is_ascii_digit() && line.trim_start_matches(|c: char| c.is_ascii_digit()).starts_with('.')
+}
+
+// --- Semantic checks: LintImplUseUast, LintImplPsiEquals, LintImplDollarEscapes, LintDocExample
+
+fn issue_idx(meta: &'static RuleMeta) -> u64 {
+    ISSUES.iter().position(|m| std::ptr::eq(*m, meta)).unwrap_or(0) as u64
+}
+
+fn emit_finding(out: &mut Sink, issue: &'static RuleMeta, node: u32, off: u32, msg: &str) {
+    out.fact(FINDING, node, off, msg.as_bytes(), b"", b"", issue_idx(issue));
+}
+
+fn emit_test_finding(out: &mut Sink, issue: &'static RuleMeta, node: u32, off: u32, msg: &str) {
+    out.fact(TEST_FINDING, node, off, msg.as_bytes(), b"", b"", issue_idx(issue));
+}
+
+/// Whole call span as UAST `context.getLocation(call: UCallExpression)` sees it: includes the
+/// receiver for `a.foo()` / `a?.foo()`.
+fn call_location_node(f: &KtFile, call: u32) -> u32 {
+    if let Some(p) = f.tree.parent_of(call) {
+        if matches!(f.tree.k(p), K::DotQualified | K::SafeQualified) && f.tree.last_child(p) == Some(call) {
+            return p;
+        }
+    }
+    call
+}
+
+fn call_receiver(f: &KtFile, call: u32) -> Option<u32> {
+    let p = f.tree.parent_of(call)?;
+    if matches!(f.tree.k(p), K::DotQualified | K::SafeQualified) && f.tree.last_child(p) == Some(call) {
+        f.tree.first_child(p)
+    } else {
+        None
+    }
+}
+
+fn unwrap_parens(f: &KtFile, mut e: u32) -> u32 {
+    while f.tree.k(e) == K::Parenthesized {
+        match f.tree.first_child(e) {
+            Some(c) => e = c,
+            None => break,
+        }
+    }
+    e
+}
+
+fn is_null_literal(f: &KtFile, e: u32) -> bool {
+    f.tree.k(unwrap_parens(f, e)) == K::Null
+}
+
+fn inherits_from(cx: &mut Typed, ty: &Ty, target: &str) -> bool {
+    matches!(cx.sem.as_super(ty, target), Ok(Some(_)))
+}
+
+fn fq_inherits_from(cx: &mut Typed, fq: &str, target: &str) -> bool {
+    if fq == target {
+        return true;
+    }
+    let t = ty::cls(fq);
+    inherits_from(cx, &t, target)
+}
+
+/// Whether `node` sits inside a class or object inheriting from `Detector` or `IssueRegistry`.
+fn in_detector_or_registry(cx: &mut Typed, node: u32) -> bool {
+    let tree = cx.f.tree;
+    let mut cur = tree.parent_of(node);
+    while let Some(c) = cur {
+        if matches!(tree.k(c), K::Class | K::ObjectDeclaration) {
+            if let Some(fq) = cx.sem.class_fq_of_node(c) {
+                if fq_inherits_from(cx, &fq, DETECTOR_FQ) || fq_inherits_from(cx, &fq, ISSUE_REGISTRY_FQ) {
+                    return true;
+                }
+            }
+        }
+        cur = tree.parent_of(c);
+    }
+    false
+}
+
+/// `super.visitAnnotationUsage(...)` with 4 parameters (`LintDetectorDetector.visitMethodCall`).
+fn check_super_visit_annotation_usage(cx: &mut Typed, call: u32, out: &mut Sink) {
+    let f = cx.f;
+    let Some(recv) = call_receiver(f, call) else { return };
+    if f.tree.k(recv) != K::Super {
+        return;
+    }
+    let mut cur = f.tree.parent_of(call);
+    let mut class = None;
+    while let Some(c) = cur {
+        if matches!(f.tree.k(c), K::Class | K::ObjectDeclaration | K::ObjectLiteral) {
+            class = Some(c);
+            break;
+        }
+        cur = f.tree.parent_of(c);
+    }
+    let Some(c) = class else { return };
+    let matches_4_params = cx
+        .super_callees(recv, call, c)
+        .is_some_and(|sigs| !sigs.is_empty() && sigs.iter().all(|s| s.params.len() == 4));
+    if matches_4_params {
+        let loc_node = call_location_node(f, call);
+        emit_finding(out, &USE_UAST, loc_node, f.span(loc_node).0, "Do not invoke `super.visitAnnotationUsage`");
+    }
+}
+
+/// `LintDetectorVisitor.visitCallExpression` checks for `LintImplUseUast`.
+fn check_use_uast_call(cx: &mut Typed, call: u32, name: &[u8], out: &mut Sink) {
+    let f = cx.f;
+    let (target_class, msg, check_uast): (&str, &str, bool) = match name {
+        b"getBody" => (
+            PSI_METHOD_FQ,
+            "Don't call PsiMethod#getBody(); you must use UAST instead. If you don't have a UMethod call UastFacade.getMethodBody(method)",
+            false,
+        ),
+        b"getInitializer" => (
+            PSI_VARIABLE_FQ,
+            "Don't call PsiField#getInitializer(); you must use UAST instead. If you don't have a UField call UastFacade.getInitializerBody(field)",
+            false,
+        ),
+        b"getParent" => (
+            PSI_ELEMENT_FQ,
+            "Don't call `PsiElement#getParent()`; you should use UAST instead and call `getUastParent()`",
+            true,
+        ),
+        b"getContainingClass" => (
+            PSI_MEMBER_FQ,
+            "Don't call `PsiMember#getContainingClass()`; you should use UAST instead and call `getContainingUClass()`",
+            true,
+        ),
+        b"getParentOfType" => {
+            let Some(first_arg) = value_args(f, call).next().and_then(|a| arg_expression(f, a)) else { return };
+            let arg_ty = cx.sem.type_of(first_arg);
+            if !inherits_from(cx, &arg_ty, U_ELEMENT_FQ) {
+                return;
+            }
+            (
+                PSI_TREE_UTIL_FQ,
+                "Don't call `PsiTreeUtil#getParentOfType()`; you should use UAST instead and call `UElement.parentOfType`",
+                false,
+            )
+        }
+        _ => return,
+    };
+
+    if check_uast {
+        if let Some(recv) = call_receiver(f, call) {
+            let recv_ty = cx.sem.type_of(recv);
+            if ty::fq_of(&recv_ty).is_some() && !inherits_from(cx, &recv_ty, U_ELEMENT_FQ) {
+                return;
+            }
+        }
+    }
+
+    let ok = cx
+        .for_all_callees(call, |cx, callee| {
+            let owner = &*callee.sig.owner;
+            Some(fq_inherits_from(cx, owner, target_class))
+        })
+        .unwrap_or(false);
+    if ok {
+        let loc_node = call_location_node(f, call);
+        emit_finding(out, &USE_UAST, loc_node, f.span(loc_node).0, msg);
+    }
+}
+
+const PSI_EQ_MSG: &str = "Don't compare PsiElements with `equals`, use `isEquivalentTo(PsiElement)` instead";
+
+/// `LintDetectorVisitor.visitBinaryExpression` (`==` / `!=`) for `LintImplPsiEquals`.
+fn check_psi_equals_binary(cx: &mut Typed, bin: u32, out: &mut Sink) {
+    let f = cx.f;
+    let tree = f.tree;
+    let mut exprs = tree.children(bin).filter(|&c| tree.k(c) != K::OperationRef);
+    let (Some(left), Some(right)) = (exprs.next(), exprs.next()) else { return };
+    if is_null_literal(f, left) || is_null_literal(f, right) {
+        return;
+    }
+    let left_ty = cx.sem.type_of(left);
+    if inherits_from(cx, &left_ty, PSI_ELEMENT_FQ) {
+        emit_finding(out, &PSI_EQUALS, bin, f.span(bin).0, PSI_EQ_MSG);
+    }
+}
+
+/// `LintDetectorVisitor.visitCallExpression` (`equals(...)`) for `LintImplPsiEquals`.
+fn check_psi_equals_call(cx: &mut Typed, call: u32, out: &mut Sink) {
+    let f = cx.f;
+    let Some(recv) = call_receiver(f, call) else { return };
+    let first_arg = value_args(f, call).next().and_then(|a| arg_expression(f, a));
+    if is_null_literal(f, recv) || first_arg.is_some_and(|a| is_null_literal(f, a)) {
+        return;
+    }
+    let recv_ty = cx.sem.type_of(recv);
+    if inherits_from(cx, &recv_ty, PSI_ELEMENT_FQ) {
+        let loc_node = call_location_node(f, call);
+        emit_finding(out, &PSI_EQUALS, loc_node, f.span(loc_node).0, PSI_EQ_MSG);
+    }
+}
+
+/// `LintDetectorDetector.visitMethodCall` (`files` / `projects` returning `TestLintTask`) for
+/// `LintImplDollarEscapes`.
+fn check_test_files_dollar(cx: &mut Typed, call: u32, out: &mut Sink) {
+    let f = cx.f;
+    let returns_task = cx
+        .for_all_callees(call, |_, callee| Some(ty::fq_of(&callee.sig.ret) == Some(TEST_LINT_TASK_FQ)))
+        .unwrap_or(false);
+    if !returns_task {
+        return;
+    }
+    for arg in value_args(f, call) {
+        let Some(e) = arg_expression(f, arg) else { continue };
+        check_test_file_arg_for_dollar(f, e, out);
+    }
+}
+
+fn check_test_file_arg_for_dollar(f: &KtFile, expr: u32, out: &mut Sink) {
+    let tree = f.tree;
+    let e = unwrap_parens(f, expr);
+    // `findSelector`: `a.b()` -> `b()`, `b()` -> `b()`.
+    let sel = if matches!(tree.k(e), K::DotQualified | K::SafeQualified) {
+        tree.last_child(e).unwrap_or(e)
+    } else {
+        e
+    };
+    if tree.k(sel) != K::Call {
+        return;
+    }
+    let Some(method) = callee_name(f, sel) else { return };
+    if !matches!(method, b"gradle" | b"java" | b"manifest" | b"xml" | b"kotlin" | b"kt" | b"kts") {
+        return;
+    }
+    let args: Vec<u32> = value_args(f, sel).collect();
+    let source_arg = if args.len() > 1 {
+        args[1]
+    } else if args.len() == 1 {
+        args[0]
+    } else {
+        return;
+    };
+    let Some(source) = arg_expression(f, source_arg) else { return };
+    let text = f.text_str(source);
+    // Mirrors `checkDollarSubstitutions`: prefers `${"$"}` over `${'$'}`, reports once per
+    // test file source expression at the start of the first matching escape.
+    let idx = text.find("${\"$\"}").or_else(|| text.find("${'$'}"));
+    if let Some(rel) = idx {
+        let off = f.span(source).0 + rel as u32;
+        emit_test_finding(
+            out,
+            &DOLLAR_ESCAPES,
+            source,
+            off,
+            "In unit tests, use the fullwidth dollar sign, `＄`, instead of `$`, to avoid having to use cumbersome escapes. Lint will treat a `＄` as a `$`.",
+        );
+    }
+}
+
+/// `LintDetectorDetector.visitMethodCall` (`lint()` returning `TestLintTask`) for `LintDocExample`.
+fn check_doc_example_call(cx: &mut Typed, call: u32, out: &mut Sink) {
+    let f = cx.f;
+    let returns_task = cx
+        .for_all_callees(call, |_, callee| Some(ty::fq_of(&callee.sig.ret) == Some(TEST_LINT_TASK_FQ)))
+        .unwrap_or(false);
+    if !returns_task {
+        return;
+    }
+    if copyright_year(f.src) < 2021 {
+        return;
+    }
+    let tree = f.tree;
+    let mut cur = tree.parent_of(call);
+    let mut cls = None;
+    while let Some(c) = cur {
+        if matches!(tree.k(c), K::Class | K::ObjectDeclaration) {
+            cls = Some(c);
+            break;
+        }
+        cur = tree.parent_of(c);
+    }
+    let Some(class_node) = cls else { return };
+    let Some(body) = tree.child(class_node, K::ClassBody) else { return };
+    let mut first_test: Option<u32> = None;
+    for child in tree.children(body) {
+        if tree.k(child) != K::Fun {
+            continue;
+        }
+        let Some(name) = f.name(child) else { continue };
+        if name.starts_with(b"testDocumentationExample") {
+            return;
+        }
+        if name.starts_with(b"test") && first_test.is_none() {
+            first_test = Some(child);
+        }
+    }
+    if let Some(first) = first_test {
+        emit_test_finding(
+            out,
+            &DOC_EXAMPLE,
+            first,
+            f.span(first).0,
+            "Expected to also find a documentation example test (`testDocumentationExample`) which shows a simple, typical scenario which triggers the test, and which will be extracted into lint's per-issue documentation pages",
+        );
+    }
+}
+
+/// `LintDetectorDetector.getCopyrightYear`: finds the first `" 20"` followed by two ASCII digits.
+fn copyright_year(src: &[u8]) -> i32 {
+    let Ok(text) = std::str::from_utf8(src) else { return -1 };
+    let Some(idx) = text.find(" 20") else { return -1 };
+    let Some(year) = text.get(idx + 1..idx + 5) else { return -1 };
+    let b = year.as_bytes();
+    if b.len() == 4 && b[2].is_ascii_digit() && b[3].is_ascii_digit() {
+        year.parse::<i32>().unwrap_or(-1)
+    } else {
+        -1
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::config::Config;
+    use crate::engine::Engine;
+
+    #[test]
+    fn opt_in_lint_detector_issues_are_disabled_by_default() {
+        assert!(!PSI_EQUALS.default_active);
+        assert!(!DOC_EXAMPLE.default_active);
+        assert!(DOLLAR_ESCAPES.default_active);
+        assert!(USE_UAST.default_active);
+        let cfg = Config::new(std::path::PathBuf::from("."));
+        let engine = Engine::new(cfg);
+        for id in ["LintImplPsiEquals", "LintDocExample"] {
+            let active = engine.metas.iter().zip(&engine.states).any(|(m, st)| m.id == id && st.active);
+            assert!(!active, "{id} must be disabled by default");
+        }
+    }
 }

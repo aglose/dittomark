@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="WearRecents"
+        severity="Warning"
+        message="Set `taskAffinity` for Wear activities to make them appear correctly in recents"
+        category="Usability"
+        priority="5"
+        summary="Wear OS: Recents and app resume"
+        explanation="In recents, correctly represent your app&apos;s activities, consistent with device implementation."
+        url="https://developer.android.com/training/wearables/apps/launcher"
+        urls="https://developer.android.com/training/wearables/apps/launcher"
+        errorLine1="        &lt;activity android:name=&quot;.MissingAffinity&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="8"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="WearRecents"
+        severity="Warning"
+        message="In addition to `excludeFromRecents`, set `noHistory` flag to avoid showing this activity in recents"
+        category="Usability"
+        priority="5"
+        summary="Wear OS: Recents and app resume"
+        explanation="In recents, correctly represent your app&apos;s activities, consistent with device implementation."
+        url="https://developer.android.com/training/wearables/apps/launcher"
+        urls="https://developer.android.com/training/wearables/apps/launcher"
+        errorLine1="        &lt;activity android:name=&quot;.ExcludeNoHistoryMissing&quot; android:excludeFromRecents=&quot;true&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="10"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="WearRecents"
+        severity="Warning"
+        message="In addition to `excludeFromRecents`, set `noHistory` flag to avoid showing this activity in recents"
+        category="Usability"
+        priority="5"
+        summary="Wear OS: Recents and app resume"
+        explanation="In recents, correctly represent your app&apos;s activities, consistent with device implementation."
+        url="https://developer.android.com/training/wearables/apps/launcher"
+        urls="https://developer.android.com/training/wearables/apps/launcher"
+        errorLine1="        &lt;activity android:name=&quot;.ExcludeFalseNoHistoryMissing&quot; android:excludeFromRecents=&quot;false&quot; />"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="AndroidManifest.xml"
+            line="11"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="WearRecents"
+        severity="Warning"
+        message="Avoid using `FLAG_ACTIVITY_NEW_TASK` and `FLAG_ACTIVITY_CLEAR_TOP`"
+        category="Usability"
+        priority="5"
+        summary="Wear OS: Recents and app resume"
+        explanation="In recents, correctly represent your app&apos;s activities, consistent with device implementation."
+        url="https://developer.android.com/training/wearables/apps/launcher"
+        urls="https://developer.android.com/training/wearables/apps/launcher"
+        errorLine1="        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/WearCases.kt"
+            line="18"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="WearRecents"
+        severity="Warning"
+        message="Avoid using `FLAG_ACTIVITY_NEW_TASK` and `FLAG_ACTIVITY_CLEAR_TOP`"
+        category="Usability"
+        priority="5"
+        summary="Wear OS: Recents and app resume"
+        explanation="In recents, correctly represent your app&apos;s activities, consistent with device implementation."
+        url="https://developer.android.com/training/wearables/apps/launcher"
+        urls="https://developer.android.com/training/wearables/apps/launcher"
+        errorLine1="        intent.addFlags(FLAG_ACTIVITY_CLEAR_TOP)"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/WearCases.kt"
+            line="19"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="WearRecents"
+        severity="Warning"
+        message="Avoid using `FLAG_ACTIVITY_NEW_TASK` and `FLAG_ACTIVITY_CLEAR_TOP`"
+        category="Usability"
+        priority="5"
+        summary="Wear OS: Recents and app resume"
+        explanation="In recents, correctly represent your app&apos;s activities, consistent with device implementation."
+        url="https://developer.android.com/training/wearables/apps/launcher"
+        urls="https://developer.android.com/training/wearables/apps/launcher"
+        errorLine1="        intent.addFlags(NEW_TASK_ALIAS)"
+        errorLine2="                        ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/WearCases.kt"
+            line="20"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="WearRecents"
+        severity="Warning"
+        message="Avoid using `FLAG_ACTIVITY_NEW_TASK` and `FLAG_ACTIVITY_CLEAR_TOP`"
+        category="Usability"
+        priority="5"
+        summary="Wear OS: Recents and app resume"
+        explanation="In recents, correctly represent your app&apos;s activities, consistent with device implementation."
+        url="https://developer.android.com/training/wearables/apps/launcher"
+        urls="https://developer.android.com/training/wearables/apps/launcher"
+        errorLine1="        val a = CustomFlags.FLAG_ACTIVITY_NEW_TASK"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/WearCases.kt"
+            line="21"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="WearRecents"
+        severity="Warning"
+        message="Avoid using `FLAG_ACTIVITY_NEW_TASK` and `FLAG_ACTIVITY_CLEAR_TOP`"
+        category="Usability"
+        priority="5"
+        summary="Wear OS: Recents and app resume"
+        explanation="In recents, correctly represent your app&apos;s activities, consistent with device implementation."
+        url="https://developer.android.com/training/wearables/apps/launcher"
+        urls="https://developer.android.com/training/wearables/apps/launcher"
+        errorLine1="        val b = CustomFlags.FLAG_ACTIVITY_CLEAR_TOP"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/WearCases.kt"
+            line="22"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="WearRecents"
+        severity="Warning"
+        message="Avoid using `FLAG_ACTIVITY_NEW_TASK` and `FLAG_ACTIVITY_CLEAR_TOP`"
+        category="Usability"
+        priority="5"
+        summary="Wear OS: Recents and app resume"
+        explanation="In recents, correctly represent your app&apos;s activities, consistent with device implementation."
+        url="https://developer.android.com/training/wearables/apps/launcher"
+        urls="https://developer.android.com/training/wearables/apps/launcher"
+        errorLine1="        val y = FLAG_ACTIVITY_NEW_TASK"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/WearCases.kt"
+            line="26"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="WearRecents"
+        severity="Warning"
+        message="Avoid using `FLAG_ACTIVITY_NEW_TASK` and `FLAG_ACTIVITY_CLEAR_TOP`"
+        category="Usability"
+        priority="5"
+        summary="Wear OS: Recents and app resume"
+        explanation="In recents, correctly represent your app&apos;s activities, consistent with device implementation."
+        url="https://developer.android.com/training/wearables/apps/launcher"
+        urls="https://developer.android.com/training/wearables/apps/launcher"
+        errorLine1="        val z = intent.flags and Intent.FLAG_ACTIVITY_CLEAR_TOP"
+        errorLine2="                                        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/WearCases.kt"
+            line="27"
+            column="41"/>
+    </issue>
+
+</issues>
