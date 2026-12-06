@@ -255,6 +255,9 @@ pub struct Sem<'a> {
     pub(crate) types: FxMap<u32, Ty>,
     pub(crate) lams: FxMap<u32, Rc<infer::LamSig>>,
     pub(crate) busy: Vec<u32>,
+    /// The lowest index into `busy` whose unfinished answer was taken as unknown (a cycle):
+    /// what is worked out while that entry is open is not kept, as it may be known once it is.
+    pub(crate) cut: usize,
     scopes: FxMap<Box<[u8]>, Rc<Scopes>>,
     /// The implicit receiver each class-like node of the file gives its body.
     recvs: FxMap<u32, Recv>,
@@ -331,7 +334,7 @@ pub(crate) fn name_str(b: &[u8]) -> &str {
 
 impl<'a> Sem<'a> {
     pub fn new(f: &'a KtFile<'a>, w: &'a World, fs: &'a FileStub, c: &'a mut Cache) -> Sem<'a> {
-        Sem { f, w, fs, c, types: FxMap::default(), lams: FxMap::default(), busy: Vec::new(), scopes: FxMap::default(), recvs: FxMap::default(), node_decl: None, inner_exts: None, trace: trace_line(f.path), envs: FxMap::default(), lres: FxMap::default(), casts: None, locals: None, cands: FxMap::default(), fitting: FxMap::default(), flows: Vec::new(), flow_idx: FxMap::default(), flow_depth: 0, vague: 0, last_owner: None, name_idx: FxMap::default(), parsed_clean: None }
+        Sem { f, w, fs, c, types: FxMap::default(), lams: FxMap::default(), busy: Vec::new(), cut: usize::MAX, scopes: FxMap::default(), recvs: FxMap::default(), node_decl: None, inner_exts: None, trace: trace_line(f.path), envs: FxMap::default(), lres: FxMap::default(), casts: None, locals: None, cands: FxMap::default(), fitting: FxMap::default(), flows: Vec::new(), flow_idx: FxMap::default(), flow_depth: 0, vague: 0, last_owner: None, name_idx: FxMap::default(), parsed_clean: None }
     }
 
     pub fn why(&mut self, w: Why) -> Why {
@@ -343,6 +346,32 @@ impl<'a> Sem<'a> {
     }
 
     /// Whether the node `n` is on the traced line.
+    /// Whether `x` is being worked out (a cycle), noting what the answer then depends on.
+    pub(crate) fn cycle(&mut self, x: u32) -> bool {
+        if self.busy.len() > 64 {
+            self.cut = 0;
+            return true;
+        }
+        match self.busy.iter().position(|&b| b == x) {
+            Some(i) => {
+                self.cut = self.cut.min(i);
+                true
+            }
+            None => false,
+        }
+    }
+
+    /// Whether what was just worked out may be kept: it took no entry of `busy` still open as
+    /// unknown. Clears the mark once no open entry is concerned.
+    pub(crate) fn keep(&mut self) -> bool {
+        if self.cut >= self.busy.len() {
+            self.cut = usize::MAX;
+            true
+        } else {
+            false
+        }
+    }
+
     pub(crate) fn traced(&self, n: u32) -> bool {
         match self.trace {
             Some((a, b)) => (a..=b).contains(&self.f.start_line(n)),
