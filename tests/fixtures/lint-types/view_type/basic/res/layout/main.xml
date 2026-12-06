@@ -1,0 +1,17 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:orientation="vertical">
+    <TextView android:id="@+id/tv" />
+    <Button android:id="@+id/btn" />
+    <CheckBox android:id="@+id/cb" />
+    <ImageButton android:id="@+id/ib" />
+    <view class="android.widget.EditText" android:id="@+id/viewtag" />
+    <test.pkg.MyEditText android:id="@+id/custom_et" />
+    <EditText android:id="@+id/conflict" />
+    <FrameLayout android:id="@+id/container" android:tag="frame_tag" />
+    <fragment
+        android:id="@+id/frag_elem"
+        android:name="test.pkg.MyFrag"
+        class="test.pkg.MyFrag"
+        android:tag="my_frag" />
+</LinearLayout>

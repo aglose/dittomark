@@ -1,0 +1,8 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android">
+    <test.pkg.GoodView android:id="@+id/v1" />
+    <test.pkg.NotAView android:id="@+id/v2" />
+    <test.pkg.MissingView android:id="@+id/v3" />
+    <view class="test.pkg.NotAView2" />
+    <fragment android:id="@+id/f1" android:name="test.pkg.GoodFrag" />
+    <fragment android:id="@+id/f2" android:name="test.pkg.NotAFrag" />
+</LinearLayout>
