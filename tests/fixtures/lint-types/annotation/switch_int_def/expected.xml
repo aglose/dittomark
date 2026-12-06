@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;switch_int_def&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="switch_int_def"/>
+    </issue>
+
+    <issue
+        id="SwitchIntDef"
+        severity="Warning"
+        message="Switch statement on an `int` with known associated constant missing case `LOCAL_Y`"
+        category="Correctness"
+        priority="3"
+        summary="Missing @IntDef in Switch"
+        explanation="This check warns if a `switch` statement does not explicitly include all the values declared by the typedef `@IntDef` declaration."
+        errorLine1="        when (m) {"
+        errorLine2="        ~~~~">
+        <location
+            file="src/test/pkg/SwitchIntDefCases.kt"
+            line="48"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SwitchIntDef"
+        severity="Warning"
+        message="Switch statement on an `int` with known associated constant missing case `Modes.MODE_B`, `Modes.MODE_C`"
+        category="Correctness"
+        priority="3"
+        summary="Missing @IntDef in Switch"
+        explanation="This check warns if a `switch` statement does not explicitly include all the values declared by the typedef `@IntDef` declaration."
+        errorLine1="        when (m) {"
+        errorLine2="        ~~~~">
+        <location
+            file="src/test/pkg/SwitchIntDefCases.kt"
+            line="54"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SwitchIntDef"
+        severity="Warning"
+        message="Don&apos;t use a constant here; expected one of: `Modes.MODE_A`, `Modes.MODE_B`, `Modes.MODE_C`"
+        category="Correctness"
+        priority="3"
+        summary="Missing @IntDef in Switch"
+        explanation="This check warns if a `switch` statement does not explicitly include all the values declared by the typedef `@IntDef` declaration."
+        errorLine1="            0 -> println(&quot;zero&quot;)"
+        errorLine2="            ~">
+        <location
+            file="src/test/pkg/SwitchIntDefCases.kt"
+            line="76"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="SwitchIntDef"
+        severity="Warning"
+        message="Switch statement on an `int` with known associated constant missing case `Modes.MODE_B`, `Modes.MODE_C`"
+        category="Correctness"
+        priority="3"
+        summary="Missing @IntDef in Switch"
+        explanation="This check warns if a `switch` statement does not explicitly include all the values declared by the typedef `@IntDef` declaration."
+        errorLine1="        when (m) {"
+        errorLine2="        ~~~~">
+        <location
+            file="src/test/pkg/SwitchIntDefCases.kt"
+            line="82"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SwitchIntDef"
+        severity="Warning"
+        message="Unexpected constant; expected one of: `Modes.MODE_A`, `Modes.MODE_B`, `Modes.MODE_C`"
+        category="Correctness"
+        priority="3"
+        summary="Missing @IntDef in Switch"
+        explanation="This check warns if a `switch` statement does not explicitly include all the values declared by the typedef `@IntDef` declaration."
+        errorLine1="            Modes.OTHER -> println(&quot;wrong&quot;)"
+        errorLine2="            ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/SwitchIntDefCases.kt"
+            line="84"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="SwitchIntDef"
+        severity="Warning"
+        message="Switch statement on an `int` with known associated constant missing case `SwitchIntDefCasesKt.FLAG_2`"
+        category="Correctness"
+        priority="3"
+        summary="Missing @IntDef in Switch"
+        explanation="This check warns if a `switch` statement does not explicitly include all the values declared by the typedef `@IntDef` declaration."
+        errorLine1="        when (f) {"
+        errorLine2="        ~~~~">
+        <location
+            file="src/test/pkg/SwitchIntDefCases.kt"
+            line="103"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SwitchIntDef"
+        severity="Warning"
+        message="Switch statement on an `int` with known associated constant missing case `SwitchIntDefCasesKt.TOP_B`"
+        category="Correctness"
+        priority="3"
+        summary="Missing @IntDef in Switch"
+        explanation="This check warns if a `switch` statement does not explicitly include all the values declared by the typedef `@IntDef` declaration."
+        errorLine1="        when (t) {"
+        errorLine2="        ~~~~">
+        <location
+            file="src/test/pkg/SwitchIntDefCases.kt"
+            line="109"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SwitchIntDef"
+        severity="Warning"
+        message="Switch statement on an `int` with known associated constant missing case `Modes.MODE_B`, `Modes.MODE_C`"
+        category="Correctness"
+        priority="3"
+        summary="Missing @IntDef in Switch"
+        explanation="This check warns if a `switch` statement does not explicitly include all the values declared by the typedef `@IntDef` declaration."
+        errorLine1="        when (getMode()) {"
+        errorLine2="        ~~~~">
+        <location
+            file="src/test/pkg/SwitchIntDefCases.kt"
+            line="118"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SwitchIntDef"
+        severity="Warning"
+        message="Switch statement on an `int` with known associated constant missing case `Modes.MODE_A`, `Modes.MODE_C`"
+        category="Correctness"
+        priority="3"
+        summary="Missing @IntDef in Switch"
+        explanation="This check warns if a `switch` statement does not explicitly include all the values declared by the typedef `@IntDef` declaration."
+        errorLine1="        when (m) {"
+        errorLine2="        ~~~~">
+        <location
+            file="src/test/pkg/SwitchIntDefCases.kt"
+            line="125"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SwitchIntDef"
+        severity="Warning"
+        message="Switch statement on an `int` with known associated constant missing case `View.GONE`, `View.INVISIBLE`"
+        category="Correctness"
+        priority="3"
+        summary="Missing @IntDef in Switch"
+        explanation="This check warns if a `switch` statement does not explicitly include all the values declared by the typedef `@IntDef` declaration."
+        errorLine1="        when (view.visibility) {"
+        errorLine2="        ~~~~">
+        <location
+            file="src/test/pkg/SwitchIntDefCases.kt"
+            line="131"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SwitchIntDef"
+        severity="Warning"
+        message="Switch statement on an `int` with known associated constant missing case `View.INVISIBLE`"
+        category="Correctness"
+        priority="3"
+        summary="Missing @IntDef in Switch"
+        explanation="This check warns if a `switch` statement does not explicitly include all the values declared by the typedef `@IntDef` declaration."
+        errorLine1="        when (view.getVisibility()) {"
+        errorLine2="        ~~~~">
+        <location
+            file="src/test/pkg/SwitchIntDefCases.kt"
+            line="134"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SwitchIntDef"
+        severity="Warning"
+        message="Switch statement on an `int` with known associated constant missing case `View.GONE`, `View.VISIBLE`"
+        category="Correctness"
+        priority="3"
+        summary="Missing @IntDef in Switch"
+        explanation="This check warns if a `switch` statement does not explicitly include all the values declared by the typedef `@IntDef` declaration."
+        errorLine1="        when (vis) {"
+        errorLine2="        ~~~~">
+        <location
+            file="src/test/pkg/SwitchIntDefCases.kt"
+            line="138"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SwitchIntDef"
+        severity="Warning"
+        message="Switch statement on an `int` with known associated constant missing case `Modes.MODE_B`, `Modes.MODE_C`"
+        category="Correctness"
+        priority="3"
+        summary="Missing @IntDef in Switch"
+        explanation="This check warns if a `switch` statement does not explicitly include all the values declared by the typedef `@IntDef` declaration."
+        errorLine1="        when (m) {"
+        errorLine2="        ~~~~">
+        <location
+            file="src/test/pkg/SwitchIntDefCases.kt"
+            line="144"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SwitchIntDef"
+        severity="Warning"
+        message="Switch statement on an `int` with known associated constant missing case `Modes.MODE_B`, `Modes.MODE_C`"
+        category="Correctness"
+        priority="3"
+        summary="Missing @IntDef in Switch"
+        explanation="This check warns if a `switch` statement does not explicitly include all the values declared by the typedef `@IntDef` declaration."
+        errorLine1="        when (if (cond) a else b) {"
+        errorLine2="        ~~~~">
+        <location
+            file="src/test/pkg/SwitchIntDefCases.kt"
+            line="150"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SwitchIntDef"
+        severity="Warning"
+        message="Switch statement on an `int` with known associated constant missing case `Modes.MODE_B`, `Modes.MODE_C`"
+        category="Correctness"
+        priority="3"
+        summary="Missing @IntDef in Switch"
+        explanation="This check warns if a `switch` statement does not explicitly include all the values declared by the typedef `@IntDef` declaration."
+        errorLine1="        when ((m)) {"
+        errorLine2="        ~~~~">
+        <location
+            file="src/test/pkg/SwitchIntDefCases.kt"
+            line="156"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SwitchIntDef"
+        severity="Warning"
+        message="Switch statement on an `int` with known associated constant missing case `TOP_B`"
+        category="Correctness"
+        priority="3"
+        summary="Missing @IntDef in Switch"
+        explanation="This check warns if a `switch` statement does not explicitly include all the values declared by the typedef `@IntDef` declaration."
+        errorLine1="    when (t) {"
+        errorLine2="    ~~~~">
+        <location
+            file="src/test/pkg/SwitchIntDefCases.kt"
+            line="176"
+            column="5"/>
+    </issue>
+
+</issues>
