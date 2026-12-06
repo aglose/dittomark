@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;detach_attach&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="detach_attach"/>
+    </issue>
+
+    <issue
+        id="DetachAndAttachSameFragment"
+        severity="Warning"
+        message="Calling detach() and attach() in the same FragmentTransaction is a no-op, meaning it does not recreate the Fragment&apos;s view. If you would like the view to be recreated, separate these operations into separate transactions."
+        category="Correctness"
+        priority="5"
+        summary="Separate attach() and detach() into separate FragmentTransactions"
+        explanation="When doing a FragmentTransaction that includes both attach()                 and detach() operations being committed on the same fragment instance, it is a                 no-op. The reason for this is that the FragmentManager optimizes all operations                 within a single transaction so the attach() and detach() cancel each other out                 and neither is actually executed. To get the desired behavior, you should separate                 the attach() and detach() calls into separate FragmentTransactions."
+        errorLine1="        fm.beginTransaction()"
+        errorLine2="           ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="13"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="DetachAndAttachSameFragment"
+        severity="Warning"
+        message="Calling detach() and attach() in the same FragmentTransaction is a no-op, meaning it does not recreate the Fragment&apos;s view. If you would like the view to be recreated, separate these operations into separate transactions."
+        category="Correctness"
+        priority="5"
+        summary="Separate attach() and detach() into separate FragmentTransactions"
+        explanation="When doing a FragmentTransaction that includes both attach()                 and detach() operations being committed on the same fragment instance, it is a                 no-op. The reason for this is that the FragmentManager optimizes all operations                 within a single transaction so the attach() and detach() cancel each other out                 and neither is actually executed. To get the desired behavior, you should separate                 the attach() and detach() calls into separate FragmentTransactions."
+        errorLine1="        fm.beginTransaction()"
+        errorLine2="           ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="20"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="DetachAndAttachSameFragment"
+        severity="Warning"
+        message="Calling detach() and attach() in the same FragmentTransaction is a no-op, meaning it does not recreate the Fragment&apos;s view. If you would like the view to be recreated, separate these operations into separate transactions."
+        category="Correctness"
+        priority="5"
+        summary="Separate attach() and detach() into separate FragmentTransactions"
+        explanation="When doing a FragmentTransaction that includes both attach()                 and detach() operations being committed on the same fragment instance, it is a                 no-op. The reason for this is that the FragmentManager optimizes all operations                 within a single transaction so the attach() and detach() cancel each other out                 and neither is actually executed. To get the desired behavior, you should separate                 the attach() and detach() calls into separate FragmentTransactions."
+        errorLine1="        fm.beginTransaction().detach(f).attach(f)"
+        errorLine2="           ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="27"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="DetachAndAttachSameFragment"
+        severity="Warning"
+        message="Calling detach() and attach() in the same FragmentTransaction is a no-op, meaning it does not recreate the Fragment&apos;s view. If you would like the view to be recreated, separate these operations into separate transactions."
+        category="Correctness"
+        priority="5"
+        summary="Separate attach() and detach() into separate FragmentTransactions"
+        explanation="When doing a FragmentTransaction that includes both attach()                 and detach() operations being committed on the same fragment instance, it is a                 no-op. The reason for this is that the FragmentManager optimizes all operations                 within a single transaction so the attach() and detach() cancel each other out                 and neither is actually executed. To get the desired behavior, you should separate                 the attach() and detach() calls into separate FragmentTransactions."
+        errorLine1="        val tx = fm.beginTransaction()"
+        errorLine2="                    ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="31"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="DetachAndAttachSameFragment"
+        severity="Warning"
+        message="Calling detach() and attach() in the same FragmentTransaction is a no-op, meaning it does not recreate the Fragment&apos;s view. If you would like the view to be recreated, separate these operations into separate transactions."
+        category="Correctness"
+        priority="5"
+        summary="Separate attach() and detach() into separate FragmentTransactions"
+        explanation="When doing a FragmentTransaction that includes both attach()                 and detach() operations being committed on the same fragment instance, it is a                 no-op. The reason for this is that the FragmentManager optimizes all operations                 within a single transaction so the attach() and detach() cancel each other out                 and neither is actually executed. To get the desired behavior, you should separate                 the attach() and detach() calls into separate FragmentTransactions."
+        errorLine1="        var tx = fm.beginTransaction()"
+        errorLine2="                    ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="39"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="DetachAndAttachSameFragment"
+        severity="Warning"
+        message="Calling detach() and attach() in the same FragmentTransaction is a no-op, meaning it does not recreate the Fragment&apos;s view. If you would like the view to be recreated, separate these operations into separate transactions."
+        category="Correctness"
+        priority="5"
+        summary="Separate attach() and detach() into separate FragmentTransactions"
+        explanation="When doing a FragmentTransaction that includes both attach()                 and detach() operations being committed on the same fragment instance, it is a                 no-op. The reason for this is that the FragmentManager optimizes all operations                 within a single transaction so the attach() and detach() cancel each other out                 and neither is actually executed. To get the desired behavior, you should separate                 the attach() and detach() calls into separate FragmentTransactions."
+        errorLine1="        fm.beginTransaction().apply {"
+        errorLine2="           ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="46"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="DetachAndAttachSameFragment"
+        severity="Warning"
+        message="Calling detach() and attach() in the same FragmentTransaction is a no-op, meaning it does not recreate the Fragment&apos;s view. If you would like the view to be recreated, separate these operations into separate transactions."
+        category="Correctness"
+        priority="5"
+        summary="Separate attach() and detach() into separate FragmentTransactions"
+        explanation="When doing a FragmentTransaction that includes both attach()                 and detach() operations being committed on the same fragment instance, it is a                 no-op. The reason for this is that the FragmentManager optimizes all operations                 within a single transaction so the attach() and detach() cancel each other out                 and neither is actually executed. To get the desired behavior, you should separate                 the attach() and detach() calls into separate FragmentTransactions."
+        errorLine1="        fm.beginTransaction().also {"
+        errorLine2="           ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="53"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="DetachAndAttachSameFragment"
+        severity="Warning"
+        message="Calling detach() and attach() in the same FragmentTransaction is a no-op, meaning it does not recreate the Fragment&apos;s view. If you would like the view to be recreated, separate these operations into separate transactions."
+        category="Correctness"
+        priority="5"
+        summary="Separate attach() and detach() into separate FragmentTransactions"
+        explanation="When doing a FragmentTransaction that includes both attach()                 and detach() operations being committed on the same fragment instance, it is a                 no-op. The reason for this is that the FragmentManager optimizes all operations                 within a single transaction so the attach() and detach() cancel each other out                 and neither is actually executed. To get the desired behavior, you should separate                 the attach() and detach() calls into separate FragmentTransactions."
+        errorLine1="        with(fm.beginTransaction()) {"
+        errorLine2="                ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="60"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="DetachAndAttachSameFragment"
+        severity="Warning"
+        message="Calling detach() and attach() in the same FragmentTransaction is a no-op, meaning it does not recreate the Fragment&apos;s view. If you would like the view to be recreated, separate these operations into separate transactions."
+        category="Correctness"
+        priority="5"
+        summary="Separate attach() and detach() into separate FragmentTransactions"
+        explanation="When doing a FragmentTransaction that includes both attach()                 and detach() operations being committed on the same fragment instance, it is a                 no-op. The reason for this is that the FragmentManager optimizes all operations                 within a single transaction so the attach() and detach() cancel each other out                 and neither is actually executed. To get the desired behavior, you should separate                 the attach() and detach() calls into separate FragmentTransactions."
+        errorLine1="        parentFragmentManager.beginTransaction()"
+        errorLine2="                              ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="68"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="DetachAndAttachSameFragment"
+        severity="Warning"
+        message="Calling detach() and attach() in the same FragmentTransaction is a no-op, meaning it does not recreate the Fragment&apos;s view. If you would like the view to be recreated, separate these operations into separate transactions."
+        category="Correctness"
+        priority="5"
+        summary="Separate attach() and detach() into separate FragmentTransactions"
+        explanation="When doing a FragmentTransaction that includes both attach()                 and detach() operations being committed on the same fragment instance, it is a                 no-op. The reason for this is that the FragmentManager optimizes all operations                 within a single transaction so the attach() and detach() cancel each other out                 and neither is actually executed. To get the desired behavior, you should separate                 the attach() and detach() calls into separate FragmentTransactions."
+        errorLine1="        childFragmentManager.beginTransaction()"
+        errorLine2="                             ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="75"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="DetachAndAttachSameFragment"
+        severity="Warning"
+        message="Calling detach() and attach() in the same FragmentTransaction is a no-op, meaning it does not recreate the Fragment&apos;s view. If you would like the view to be recreated, separate these operations into separate transactions."
+        category="Correctness"
+        priority="5"
+        summary="Separate attach() and detach() into separate FragmentTransactions"
+        explanation="When doing a FragmentTransaction that includes both attach()                 and detach() operations being committed on the same fragment instance, it is a                 no-op. The reason for this is that the FragmentManager optimizes all operations                 within a single transaction so the attach() and detach() cancel each other out                 and neither is actually executed. To get the desired behavior, you should separate                 the attach() and detach() calls into separate FragmentTransactions."
+        errorLine1="        fm.beginTransaction().let { tx ->"
+        errorLine2="           ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="82"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="DetachAndAttachSameFragment"
+        severity="Warning"
+        message="Calling detach() and attach() in the same FragmentTransaction is a no-op, meaning it does not recreate the Fragment&apos;s view. If you would like the view to be recreated, separate these operations into separate transactions."
+        category="Correctness"
+        priority="5"
+        summary="Separate attach() and detach() into separate FragmentTransactions"
+        explanation="When doing a FragmentTransaction that includes both attach()                 and detach() operations being committed on the same fragment instance, it is a                 no-op. The reason for this is that the FragmentManager optimizes all operations                 within a single transaction so the attach() and detach() cancel each other out                 and neither is actually executed. To get the desired behavior, you should separate                 the attach() and detach() calls into separate FragmentTransactions."
+        errorLine1="        fm.beginTransaction().run {"
+        errorLine2="           ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="87"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="DetachAndAttachSameFragment"
+        severity="Warning"
+        message="Calling detach() and attach() in the same FragmentTransaction is a no-op, meaning it does not recreate the Fragment&apos;s view. If you would like the view to be recreated, separate these operations into separate transactions."
+        category="Correctness"
+        priority="5"
+        summary="Separate attach() and detach() into separate FragmentTransactions"
+        explanation="When doing a FragmentTransaction that includes both attach()                 and detach() operations being committed on the same fragment instance, it is a                 no-op. The reason for this is that the FragmentManager optimizes all operations                 within a single transaction so the attach() and detach() cancel each other out                 and neither is actually executed. To get the desired behavior, you should separate                 the attach() and detach() calls into separate FragmentTransactions."
+        errorLine1="        fm.beginTransaction()"
+        errorLine2="           ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="95"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="DetachAndAttachSameFragment"
+        severity="Warning"
+        message="Calling detach() and attach() in the same FragmentTransaction is a no-op, meaning it does not recreate the Fragment&apos;s view. If you would like the view to be recreated, separate these operations into separate transactions."
+        category="Correctness"
+        priority="5"
+        summary="Separate attach() and detach() into separate FragmentTransactions"
+        explanation="When doing a FragmentTransaction that includes both attach()                 and detach() operations being committed on the same fragment instance, it is a                 no-op. The reason for this is that the FragmentManager optimizes all operations                 within a single transaction so the attach() and detach() cancel each other out                 and neither is actually executed. To get the desired behavior, you should separate                 the attach() and detach() calls into separate FragmentTransactions."
+        errorLine1="        fm.beginTransaction()"
+        errorLine2="           ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="102"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="DetachAndAttachSameFragment"
+        severity="Warning"
+        message="Calling detach() and attach() in the same FragmentTransaction is a no-op, meaning it does not recreate the Fragment&apos;s view. If you would like the view to be recreated, separate these operations into separate transactions."
+        category="Correctness"
+        priority="5"
+        summary="Separate attach() and detach() into separate FragmentTransactions"
+        explanation="When doing a FragmentTransaction that includes both attach()                 and detach() operations being committed on the same fragment instance, it is a                 no-op. The reason for this is that the FragmentManager optimizes all operations                 within a single transaction so the attach() and detach() cancel each other out                 and neither is actually executed. To get the desired behavior, you should separate                 the attach() and detach() calls into separate FragmentTransactions."
+        errorLine1="        fm.beginTransaction()"
+        errorLine2="           ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="109"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="DetachAndAttachSameFragment"
+        severity="Warning"
+        message="Calling detach() and attach() in the same FragmentTransaction is a no-op, meaning it does not recreate the Fragment&apos;s view. If you would like the view to be recreated, separate these operations into separate transactions."
+        category="Correctness"
+        priority="5"
+        summary="Separate attach() and detach() into separate FragmentTransactions"
+        explanation="When doing a FragmentTransaction that includes both attach()                 and detach() operations being committed on the same fragment instance, it is a                 no-op. The reason for this is that the FragmentManager optimizes all operations                 within a single transaction so the attach() and detach() cancel each other out                 and neither is actually executed. To get the desired behavior, you should separate                 the attach() and detach() calls into separate FragmentTransactions."
+        errorLine1="        fm.beginTransaction()"
+        errorLine2="           ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="116"
+            column="12"/>
+    </issue>
+
+</issues>

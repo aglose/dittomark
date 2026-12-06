@@ -1,0 +1,384 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;unsafe_observer&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="unsafe_observer"/>
+    </issue>
+
+    <issue
+        id="FragmentAddMenuProvider"
+        severity="Error"
+        message="Use viewLifecycleOwner as the LifecycleOwner."
+        category="Correctness"
+        priority="5"
+        summary="Use getViewLifecycleOwner() as the LifecycleOwner instead of a Fragment instance."
+        explanation="The Fragment lifecycle can result in a Fragment being active                 longer than its view. This can lead to unexpected behavior from lifecycle aware                 objects remaining active longer than the Fragment&apos;s view. To solve this issue,                 getViewLifecycleOwner() should be used as a LifecycleOwner rather than the                 Fragment instance once it is safe to access the view lifecycle in a                 Fragment&apos;s onCreateView, onViewCreated, onActivityCreated, or                 onViewStateRestored methods."
+        errorLine1="        menuHost.addMenuProvider(provider, this)"
+        errorLine2="                                           ~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="76"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="FragmentAddMenuProvider"
+        severity="Error"
+        message="Use viewLifecycleOwner as the LifecycleOwner."
+        category="Correctness"
+        priority="5"
+        summary="Use getViewLifecycleOwner() as the LifecycleOwner instead of a Fragment instance."
+        explanation="The Fragment lifecycle can result in a Fragment being active                 longer than its view. This can lead to unexpected behavior from lifecycle aware                 objects remaining active longer than the Fragment&apos;s view. To solve this issue,                 getViewLifecycleOwner() should be used as a LifecycleOwner rather than the                 Fragment instance once it is safe to access the view lifecycle in a                 Fragment&apos;s onCreateView, onViewCreated, onActivityCreated, or                 onViewStateRestored methods."
+        errorLine1="        menuHost.addMenuProvider(provider, this, Lifecycle.State.RESUMED)"
+        errorLine2="                                           ~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="77"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="FragmentAddMenuProvider"
+        severity="Error"
+        message="Use viewLifecycleOwner as the LifecycleOwner."
+        category="Correctness"
+        priority="5"
+        summary="Use getViewLifecycleOwner() as the LifecycleOwner instead of a Fragment instance."
+        explanation="The Fragment lifecycle can result in a Fragment being active                 longer than its view. This can lead to unexpected behavior from lifecycle aware                 objects remaining active longer than the Fragment&apos;s view. To solve this issue,                 getViewLifecycleOwner() should be used as a LifecycleOwner rather than the                 Fragment instance once it is safe to access the view lifecycle in a                 Fragment&apos;s onCreateView, onViewCreated, onActivityCreated, or                 onViewStateRestored methods."
+        errorLine1="        menuHostHelper.addMenuProvider(provider, this)"
+        errorLine2="                                                 ~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="87"
+            column="50"/>
+    </issue>
+
+    <issue
+        id="FragmentAddMenuProvider"
+        severity="Error"
+        message="Use viewLifecycleOwner as the LifecycleOwner."
+        category="Correctness"
+        priority="5"
+        summary="Use getViewLifecycleOwner() as the LifecycleOwner instead of a Fragment instance."
+        explanation="The Fragment lifecycle can result in a Fragment being active                 longer than its view. This can lead to unexpected behavior from lifecycle aware                 objects remaining active longer than the Fragment&apos;s view. To solve this issue,                 getViewLifecycleOwner() should be used as a LifecycleOwner rather than the                 Fragment instance once it is safe to access the view lifecycle in a                 Fragment&apos;s onCreateView, onViewCreated, onActivityCreated, or                 onViewStateRestored methods."
+        errorLine1="        requireActivity().addMenuProvider(provider, this)"
+        errorLine2="                                                    ~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="89"
+            column="53"/>
+    </issue>
+
+    <issue
+        id="FragmentAddMenuProvider"
+        severity="Error"
+        message="Use viewLifecycleOwner as the LifecycleOwner."
+        category="Correctness"
+        priority="5"
+        summary="Use getViewLifecycleOwner() as the LifecycleOwner instead of a Fragment instance."
+        explanation="The Fragment lifecycle can result in a Fragment being active                 longer than its view. This can lead to unexpected behavior from lifecycle aware                 objects remaining active longer than the Fragment&apos;s view. To solve this issue,                 getViewLifecycleOwner() should be used as a LifecycleOwner rather than the                 Fragment instance once it is safe to access the view lifecycle in a                 Fragment&apos;s onCreateView, onViewCreated, onActivityCreated, or                 onViewStateRestored methods."
+        errorLine1="        menuHost.addMenuProvider(this, this)"
+        errorLine2="                                       ~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="233"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="FragmentAddMenuProvider"
+        severity="Error"
+        message="Unsafe call to addMenuProvider with Fragment instance as LifecycleOwner from MyFragment.onViewCreated."
+        category="Correctness"
+        priority="5"
+        summary="Use getViewLifecycleOwner() as the LifecycleOwner instead of a Fragment instance."
+        explanation="The Fragment lifecycle can result in a Fragment being active                 longer than its view. This can lead to unexpected behavior from lifecycle aware                 objects remaining active longer than the Fragment&apos;s view. To solve this issue,                 getViewLifecycleOwner() should be used as a LifecycleOwner rather than the                 Fragment instance once it is safe to access the view lifecycle in a                 Fragment&apos;s onCreateView, onViewCreated, onActivityCreated, or                 onViewStateRestored methods."
+        errorLine1="        menuHost.addMenuProvider(provider, fragment)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="260"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="FragmentBackPressedCallback"
+        severity="Error"
+        message="Use viewLifecycleOwner as the LifecycleOwner."
+        category="Correctness"
+        priority="5"
+        summary="Use getViewLifecycleOwner() as the LifecycleOwner instead of a Fragment instance."
+        explanation="The Fragment lifecycle can result in a Fragment being active                 longer than its view. This can lead to unexpected behavior from lifecycle aware                 objects remaining active longer than the Fragment&apos;s view. To solve this issue,                 getViewLifecycleOwner() should be used as a LifecycleOwner rather than the                 Fragment instance once it is safe to access the view lifecycle in a                 Fragment&apos;s onCreateView, onViewCreated, onActivityCreated, or                 onViewStateRestored methods."
+        errorLine1="        dispatcher.addCallback(this, cb)"
+        errorLine2="                               ~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="69"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="FragmentBackPressedCallback"
+        severity="Error"
+        message="Use viewLifecycleOwner as the LifecycleOwner."
+        category="Correctness"
+        priority="5"
+        summary="Use getViewLifecycleOwner() as the LifecycleOwner instead of a Fragment instance."
+        explanation="The Fragment lifecycle can result in a Fragment being active                 longer than its view. This can lead to unexpected behavior from lifecycle aware                 objects remaining active longer than the Fragment&apos;s view. To solve this issue,                 getViewLifecycleOwner() should be used as a LifecycleOwner rather than the                 Fragment instance once it is safe to access the view lifecycle in a                 Fragment&apos;s onCreateView, onViewCreated, onActivityCreated, or                 onViewStateRestored methods."
+        errorLine1="        dispatcher.addCallback(owner = this, onBackPressedCallback = cb)"
+        errorLine2="                                       ~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="80"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="FragmentBackPressedCallback"
+        severity="Error"
+        message="Use viewLifecycleOwner as the LifecycleOwner."
+        category="Correctness"
+        priority="5"
+        summary="Use getViewLifecycleOwner() as the LifecycleOwner instead of a Fragment instance."
+        explanation="The Fragment lifecycle can result in a Fragment being active                 longer than its view. This can lead to unexpected behavior from lifecycle aware                 objects remaining active longer than the Fragment&apos;s view. To solve this issue,                 getViewLifecycleOwner() should be used as a LifecycleOwner rather than the                 Fragment instance once it is safe to access the view lifecycle in a                 Fragment&apos;s onCreateView, onViewCreated, onActivityCreated, or                 onViewStateRestored methods."
+        errorLine1="        dispatcher.addCallback(this, cb)"
+        errorLine2="                               ~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="131"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="FragmentBackPressedCallback"
+        severity="Error"
+        message="Unsafe call to addCallback with Fragment instance as LifecycleOwner from MyFragment.onViewCreated."
+        category="Correctness"
+        priority="5"
+        summary="Use getViewLifecycleOwner() as the LifecycleOwner instead of a Fragment instance."
+        explanation="The Fragment lifecycle can result in a Fragment being active                 longer than its view. This can lead to unexpected behavior from lifecycle aware                 objects remaining active longer than the Fragment&apos;s view. To solve this issue,                 getViewLifecycleOwner() should be used as a LifecycleOwner rather than the                 Fragment instance once it is safe to access the view lifecycle in a                 Fragment&apos;s onCreateView, onViewCreated, onActivityCreated, or                 onViewStateRestored methods."
+        errorLine1="        dispatcher.addCallback(fragment, cb)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="259"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="FragmentLiveDataObserve"
+        severity="Error"
+        message="Unsafe call to observe with Fragment instance as LifecycleOwner from MyFragment.onViewCreated."
+        category="Correctness"
+        priority="5"
+        summary="Use getViewLifecycleOwner() as the LifecycleOwner instead of a Fragment instance when observing a LiveData object."
+        explanation="When observing a LiveData object from a fragment&apos;s onCreateView,                 onViewCreated, onActivityCreated, or onViewStateRestored method                 getViewLifecycleOwner() should be used as the LifecycleOwner rather than the                 Fragment instance. The Fragment lifecycle can result in the Fragment being                 active longer than its view. This can lead to unexpected behavior from                 LiveData objects being observed longer than the Fragment&apos;s view is active."
+        errorLine1="    liveData.observe(fragment, Observer { })"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Helper.kt"
+            line="8"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="FragmentLiveDataObserve"
+        severity="Error"
+        message="Use viewLifecycleOwner as the LifecycleOwner."
+        category="Correctness"
+        priority="5"
+        summary="Use getViewLifecycleOwner() as the LifecycleOwner instead of a Fragment instance when observing a LiveData object."
+        explanation="When observing a LiveData object from a fragment&apos;s onCreateView,                 onViewCreated, onActivityCreated, or onViewStateRestored method                 getViewLifecycleOwner() should be used as the LifecycleOwner rather than the                 Fragment instance. The Fragment lifecycle can result in the Fragment being                 active longer than its view. This can lead to unexpected behavior from                 LiveData objects being observed longer than the Fragment&apos;s view is active."
+        errorLine1="        liveData.observe(this, Observer { })"
+        errorLine2="                         ~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="28"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="FragmentLiveDataObserve"
+        severity="Error"
+        message="Use viewLifecycleOwner as the LifecycleOwner."
+        category="Correctness"
+        priority="5"
+        summary="Use getViewLifecycleOwner() as the LifecycleOwner instead of a Fragment instance when observing a LiveData object."
+        explanation="When observing a LiveData object from a fragment&apos;s onCreateView,                 onViewCreated, onActivityCreated, or onViewStateRestored method                 getViewLifecycleOwner() should be used as the LifecycleOwner rather than the                 Fragment instance. The Fragment lifecycle can result in the Fragment being                 active longer than its view. This can lead to unexpected behavior from                 LiveData objects being observed longer than the Fragment&apos;s view is active."
+        errorLine1="        liveData.observe(this, Observer { })"
+        errorLine2="                         ~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="56"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="FragmentLiveDataObserve"
+        severity="Error"
+        message="Use viewLifecycleOwner as the LifecycleOwner."
+        category="Correctness"
+        priority="5"
+        summary="Use getViewLifecycleOwner() as the LifecycleOwner instead of a Fragment instance when observing a LiveData object."
+        explanation="When observing a LiveData object from a fragment&apos;s onCreateView,                 onViewCreated, onActivityCreated, or onViewStateRestored method                 getViewLifecycleOwner() should be used as the LifecycleOwner rather than the                 Fragment instance. The Fragment lifecycle can result in the Fragment being                 active longer than its view. This can lead to unexpected behavior from                 LiveData objects being observed longer than the Fragment&apos;s view is active."
+        errorLine1="        mutableLiveData.observe(this) { }"
+        errorLine2="                                ~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="58"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="FragmentLiveDataObserve"
+        severity="Error"
+        message="Use viewLifecycleOwner as the LifecycleOwner."
+        category="Correctness"
+        priority="5"
+        summary="Use getViewLifecycleOwner() as the LifecycleOwner instead of a Fragment instance when observing a LiveData object."
+        explanation="When observing a LiveData object from a fragment&apos;s onCreateView,                 onViewCreated, onActivityCreated, or onViewStateRestored method                 getViewLifecycleOwner() should be used as the LifecycleOwner rather than the                 Fragment instance. The Fragment lifecycle can result in the Fragment being                 active longer than its view. This can lead to unexpected behavior from                 LiveData objects being observed longer than the Fragment&apos;s view is active."
+        errorLine1="        mutableLiveData.observe(owner = this) { }"
+        errorLine2="                                        ~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="79"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="FragmentLiveDataObserve"
+        severity="Error"
+        message="Unsafe call to observe with Fragment instance as LifecycleOwner from MyFragment.onViewCreated."
+        category="Correctness"
+        priority="5"
+        summary="Use getViewLifecycleOwner() as the LifecycleOwner instead of a Fragment instance when observing a LiveData object."
+        explanation="When observing a LiveData object from a fragment&apos;s onCreateView,                 onViewCreated, onActivityCreated, or onViewStateRestored method                 getViewLifecycleOwner() should be used as the LifecycleOwner rather than the                 Fragment instance. The Fragment lifecycle can result in the Fragment being                 active longer than its view. This can lead to unexpected behavior from                 LiveData objects being observed longer than the Fragment&apos;s view is active."
+        errorLine1="        liveData.observe(otherFragment, Observer { })"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="92"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="FragmentLiveDataObserve"
+        severity="Error"
+        message="Unsafe call to observe with Fragment instance as LifecycleOwner from MyFragment.onViewCreated."
+        category="Correctness"
+        priority="5"
+        summary="Use getViewLifecycleOwner() as the LifecycleOwner instead of a Fragment instance when observing a LiveData object."
+        explanation="When observing a LiveData object from a fragment&apos;s onCreateView,                 onViewCreated, onActivityCreated, or onViewStateRestored method                 getViewLifecycleOwner() should be used as the LifecycleOwner rather than the                 Fragment instance. The Fragment lifecycle can result in the Fragment being                 active longer than its view. This can lead to unexpected behavior from                 LiveData objects being observed longer than the Fragment&apos;s view is active."
+        errorLine1="                liveData.observe(this@MyFragment, Observer { })"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="111"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="FragmentLiveDataObserve"
+        severity="Error"
+        message="Use viewLifecycleOwner as the LifecycleOwner."
+        category="Correctness"
+        priority="5"
+        summary="Use getViewLifecycleOwner() as the LifecycleOwner instead of a Fragment instance when observing a LiveData object."
+        explanation="When observing a LiveData object from a fragment&apos;s onCreateView,                 onViewCreated, onActivityCreated, or onViewStateRestored method                 getViewLifecycleOwner() should be used as the LifecycleOwner rather than the                 Fragment instance. The Fragment lifecycle can result in the Fragment being                 active longer than its view. This can lead to unexpected behavior from                 LiveData objects being observed longer than the Fragment&apos;s view is active."
+        errorLine1="            liveData.observe(this, Observer { })"
+        errorLine2="                             ~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="119"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="FragmentLiveDataObserve"
+        severity="Error"
+        message="Use viewLifecycleOwner as the LifecycleOwner."
+        category="Correctness"
+        priority="5"
+        summary="Use getViewLifecycleOwner() as the LifecycleOwner instead of a Fragment instance when observing a LiveData object."
+        explanation="When observing a LiveData object from a fragment&apos;s onCreateView,                 onViewCreated, onActivityCreated, or onViewStateRestored method                 getViewLifecycleOwner() should be used as the LifecycleOwner rather than the                 Fragment instance. The Fragment lifecycle can result in the Fragment being                 active longer than its view. This can lead to unexpected behavior from                 LiveData objects being observed longer than the Fragment&apos;s view is active."
+        errorLine1="        liveData.observe(this, Observer { })"
+        errorLine2="                         ~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="126"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="FragmentLiveDataObserve"
+        severity="Error"
+        message="Use viewLifecycleOwner as the LifecycleOwner."
+        category="Correctness"
+        priority="5"
+        summary="Use getViewLifecycleOwner() as the LifecycleOwner instead of a Fragment instance when observing a LiveData object."
+        explanation="When observing a LiveData object from a fragment&apos;s onCreateView,                 onViewCreated, onActivityCreated, or onViewStateRestored method                 getViewLifecycleOwner() should be used as the LifecycleOwner rather than the                 Fragment instance. The Fragment lifecycle can result in the Fragment being                 active longer than its view. This can lead to unexpected behavior from                 LiveData objects being observed longer than the Fragment&apos;s view is active."
+        errorLine1="        liveData.observe(this, Observer { })"
+        errorLine2="                         ~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="148"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="FragmentLiveDataObserve"
+        severity="Error"
+        message="Use viewLifecycleOwner as the LifecycleOwner."
+        category="Correctness"
+        priority="5"
+        summary="Use getViewLifecycleOwner() as the LifecycleOwner instead of a Fragment instance when observing a LiveData object."
+        explanation="When observing a LiveData object from a fragment&apos;s onCreateView,                 onViewCreated, onActivityCreated, or onViewStateRestored method                 getViewLifecycleOwner() should be used as the LifecycleOwner rather than the                 Fragment instance. The Fragment lifecycle can result in the Fragment being                 active longer than its view. This can lead to unexpected behavior from                 LiveData objects being observed longer than the Fragment&apos;s view is active."
+        errorLine1="        mutableLiveData.observe(this, Observer { })"
+        errorLine2="                                ~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="152"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="FragmentLiveDataObserve"
+        severity="Error"
+        message="Use viewLifecycleOwner as the LifecycleOwner."
+        category="Correctness"
+        priority="5"
+        summary="Use getViewLifecycleOwner() as the LifecycleOwner instead of a Fragment instance when observing a LiveData object."
+        explanation="When observing a LiveData object from a fragment&apos;s onCreateView,                 onViewCreated, onActivityCreated, or onViewStateRestored method                 getViewLifecycleOwner() should be used as the LifecycleOwner rather than the                 Fragment instance. The Fragment lifecycle can result in the Fragment being                 active longer than its view. This can lead to unexpected behavior from                 LiveData objects being observed longer than the Fragment&apos;s view is active."
+        errorLine1="        liveData.observe(this, Observer { })"
+        errorLine2="                         ~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="160"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="FragmentLiveDataObserve"
+        severity="Error"
+        message="Unsafe call to observe with Fragment instance as LifecycleOwner from MyFragment.onViewCreated."
+        category="Correctness"
+        priority="5"
+        summary="Use getViewLifecycleOwner() as the LifecycleOwner instead of a Fragment instance when observing a LiveData object."
+        explanation="When observing a LiveData object from a fragment&apos;s onCreateView,                 onViewCreated, onActivityCreated, or onViewStateRestored method                 getViewLifecycleOwner() should be used as the LifecycleOwner rather than the                 Fragment instance. The Fragment lifecycle can result in the Fragment being                 active longer than its view. This can lead to unexpected behavior from                 LiveData objects being observed longer than the Fragment&apos;s view is active."
+        errorLine1="    liveData.observe(fragment, Observer { })"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Main.kt"
+            line="248"
+            column="5"/>
+    </issue>
+
+</issues>

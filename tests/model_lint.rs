@@ -1041,3 +1041,145 @@ fn wearable_configuration_action_uses_model_and_aar_manifests() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+#[test]
+fn invalid_fragment_version_for_activity_result_model_and_gradle() {
+    let dir = temp_dir("act-result-frag-ver");
+    write_file(
+        &dir,
+        "settings.gradle.kts",
+        "include(\":app_old\", \":app_old_rc\", \":app_ok_130\", \":app_ok_alpha\", \":app_ok_191\", \":app_ok_1100\", \":app_ktx_only\", \":app_no_frag\", \":lib_old\", \":lib_api_dsl\")\n",
+    );
+    for m in [
+        "app_old",
+        "app_old_rc",
+        "app_ok_130",
+        "app_ok_alpha",
+        "app_ok_191",
+        "app_ok_1100",
+        "app_ktx_only",
+        "app_no_frag",
+    ] {
+        write_file(&dir, &format!("{m}/build.gradle.kts"), "plugins { id(\"com.android.application\") }\n");
+    }
+    write_file(&dir, "lib_old/build.gradle.kts", "plugins { id(\"com.android.library\") }\n");
+    write_file(
+        &dir,
+        "lib_api_dsl/build.gradle.kts",
+        "plugins { id(\"com.android.library\") }\ndependencies {\n    api(\"androidx.fragment:fragment:1.2.5\")\n}\n",
+    );
+
+    let sample_kt = r#"package test.pkg
+
+import android.annotation.SuppressLint
+
+class Caller {
+    fun registerForActivityResult(x: Int) {}
+
+    fun bad() {
+        registerForActivityResult(1)
+        this.registerForActivityResult(2)
+        val registerForActivityResult: (Int) -> Unit = {}
+        registerForActivityResult(3)
+    }
+
+    @Suppress("InvalidFragmentVersionForActivityResult")
+    fun suppressedKotlin() {
+        registerForActivityResult(4)
+    }
+
+    @SuppressLint("InvalidFragmentVersionForActivityResult")
+    fun suppressedLint() {
+        registerForActivityResult(5)
+    }
+}
+"#;
+    for m in [
+        "app_old",
+        "app_old_rc",
+        "app_ok_130",
+        "app_ok_alpha",
+        "app_ok_191",
+        "app_ok_1100",
+        "app_ktx_only",
+        "app_no_frag",
+        "lib_old",
+        "lib_api_dsl",
+    ] {
+        write_file(&dir, &format!("{m}/src/main/java/test/pkg/Caller.kt"), sample_kt);
+    }
+    // Test source in :app_old must NOT be reported (Scope.JAVA_FILE + Scope.GRADLE_FILE, no TEST_SOURCES).
+    write_file(
+        &dir,
+        "app_old/src/test/java/test/pkg/CallerTest.kt",
+        "package test.pkg\nclass CallerTest { fun registerForActivityResult() {} fun t() { registerForActivityResult() } }\n",
+    );
+
+    let model = Arc::new(Model {
+        key: key::staleness_key(&dir),
+        artifacts: vec![
+            Artifact { coordinates: "androidx.fragment:fragment:1.2.5".into(), path: dir.join("frag-1.2.5.aar") },
+            Artifact { coordinates: "androidx.fragment:fragment:1.2.5-rc01".into(), path: dir.join("frag-1.2.5-rc01.aar") },
+            Artifact { coordinates: "androidx.fragment:fragment:1.3.0".into(), path: dir.join("frag-1.3.0.aar") },
+            Artifact { coordinates: "androidx.fragment:fragment:1.3.0-alpha01".into(), path: dir.join("frag-1.3.0-alpha01.aar") },
+            Artifact { coordinates: "androidx.fragment:fragment:1.9.1".into(), path: dir.join("frag-1.9.1.aar") },
+            Artifact { coordinates: "androidx.fragment:fragment:1.10.0".into(), path: dir.join("frag-1.10.0.aar") },
+            Artifact { coordinates: "androidx.fragment:fragment-ktx:1.2.5".into(), path: dir.join("frag-ktx-1.2.5.aar") },
+            Artifact { coordinates: "androidx.fragment:fragment:1.2.0".into(), path: dir.join("frag-1.2.0.aar") },
+        ],
+        modules: vec![
+            Module { path: ":app_old".into(), dir: "app_old".into(), kind: Some("app".into()), classpaths: vec![("debugCompileClasspath".into(), vec![0])], ..Module::default() },
+            Module { path: ":app_old_rc".into(), dir: "app_old_rc".into(), kind: Some("app".into()), classpaths: vec![("debugCompileClasspath".into(), vec![1])], ..Module::default() },
+            Module { path: ":app_ok_130".into(), dir: "app_ok_130".into(), kind: Some("app".into()), classpaths: vec![("debugCompileClasspath".into(), vec![2])], ..Module::default() },
+            Module { path: ":app_ok_alpha".into(), dir: "app_ok_alpha".into(), kind: Some("app".into()), classpaths: vec![("debugCompileClasspath".into(), vec![3])], ..Module::default() },
+            Module { path: ":app_ok_191".into(), dir: "app_ok_191".into(), kind: Some("app".into()), classpaths: vec![("debugCompileClasspath".into(), vec![4])], ..Module::default() },
+            Module { path: ":app_ok_1100".into(), dir: "app_ok_1100".into(), kind: Some("app".into()), classpaths: vec![("debugCompileClasspath".into(), vec![5])], ..Module::default() },
+            Module { path: ":app_ktx_only".into(), dir: "app_ktx_only".into(), kind: Some("app".into()), classpaths: vec![("debugCompileClasspath".into(), vec![6])], ..Module::default() },
+            Module { path: ":app_no_frag".into(), dir: "app_no_frag".into(), kind: Some("app".into()), classpaths: vec![("debugCompileClasspath".into(), vec![])], ..Module::default() },
+            Module { path: ":lib_old".into(), dir: "lib_old".into(), kind: Some("lib".into()), classpaths: vec![("debugCompileClasspath".into(), vec![7])], ..Module::default() },
+            Module { path: ":lib_api_dsl".into(), dir: "lib_api_dsl".into(), kind: Some("lib".into()), classpaths: vec![("debugCompileClasspath".into(), vec![0])], ..Module::default() },
+        ],
+        ..Model::default()
+    });
+
+    let run = |with_model: bool| {
+        let mut cfg = Config::new(dir.clone());
+        cfg.detekt_enabled = false;
+        cfg.only = vec!["InvalidFragmentVersionForActivityResult".into()];
+        if with_model {
+            cfg.model = Some(Arc::clone(&model));
+        }
+        let r = Engine::new(cfg).run();
+        r.findings
+            .iter()
+            .map(|f| (r.files[f.file as usize].rel.clone(), f.line, f.col, f.msg.clone()))
+            .collect::<Vec<_>>()
+    };
+
+    let msg = "Upgrade Fragment version to at least 1.3.0.".to_string();
+    let got = run(true);
+    assert_eq!(
+        got,
+        vec![
+            ("app_old/src/main/java/test/pkg/Caller.kt".into(), 9, 9, msg.clone()),
+            ("app_old/src/main/java/test/pkg/Caller.kt".into(), 10, 9, msg.clone()),
+            ("app_old_rc/src/main/java/test/pkg/Caller.kt".into(), 9, 9, msg.clone()),
+            ("app_old_rc/src/main/java/test/pkg/Caller.kt".into(), 10, 9, msg.clone()),
+            ("lib_api_dsl/src/main/java/test/pkg/Caller.kt".into(), 9, 9, msg.clone()),
+            ("lib_api_dsl/src/main/java/test/pkg/Caller.kt".into(), 10, 9, msg.clone()),
+            ("lib_old/src/main/java/test/pkg/Caller.kt".into(), 9, 9, msg.clone()),
+            ("lib_old/src/main/java/test/pkg/Caller.kt".into(), 10, 9, msg.clone()),
+        ]
+    );
+
+    // Without .dittomark/model, only the explicit `api("androidx.fragment:fragment:1.2.5")` DSL module reports.
+    let no_model = run(false);
+    assert_eq!(
+        no_model,
+        vec![
+            ("lib_api_dsl/src/main/java/test/pkg/Caller.kt".into(), 9, 9, msg.clone()),
+            ("lib_api_dsl/src/main/java/test/pkg/Caller.kt".into(), 10, 9, msg.clone()),
+        ]
+    );
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
