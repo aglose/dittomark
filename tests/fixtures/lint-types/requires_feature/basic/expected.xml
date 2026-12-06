@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="RequiresFeature"
+        severity="Warning"
+        message="`takePhoto` should only be called if the feature `android.hardware.camera` is present; to check call `android.content.pm.PackageManager#hasSystemFeature`"
+        category="Correctness"
+        priority="6"
+        summary="Requires Feature"
+        explanation="Some APIs require optional features to be present. This check makes sure that calls to these APIs are surrounded by a check which enforces this."
+        errorLine1="    takePhoto()"
+        errorLine2="    ~~~~~~~~~~~">
+        <location
+            file="src/Test.kt"
+            line="37"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RequiresFeature"
+        severity="Warning"
+        message="`readNfc` should only be called if the feature `android.hardware.nfc` is present; to check call `isNfcEnabled`"
+        category="Correctness"
+        priority="6"
+        summary="Requires Feature"
+        explanation="Some APIs require optional features to be present. This check makes sure that calls to these APIs are surrounded by a check which enforces this."
+        errorLine1="    readNfc()"
+        errorLine2="    ~~~~~~~~~">
+        <location
+            file="src/Test.kt"
+            line="38"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RequiresFeature"
+        severity="Warning"
+        message="`doWork` should only be called if the feature `feat.x` is present; to check call `hasFeat`"
+        category="Correctness"
+        priority="6"
+        summary="Requires Feature"
+        explanation="Some APIs require optional features to be present. This check makes sure that calls to these APIs are surrounded by a check which enforces this."
+        errorLine1="    fc.doWork()"
+        errorLine2="    ~~~~~~~~~~~">
+        <location
+            file="src/Test.kt"
+            line="39"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RequiresFeature"
+        severity="Warning"
+        message="`takePhoto` should only be called if the feature `android.hardware.camera` is present; to check call `android.content.pm.PackageManager#hasSystemFeature`"
+        category="Correctness"
+        priority="6"
+        summary="Requires Feature"
+        explanation="Some APIs require optional features to be present. This check makes sure that calls to these APIs are surrounded by a check which enforces this."
+        errorLine1="        takePhoto()"
+        errorLine2="        ~~~~~~~~~~~">
+        <location
+            file="src/Test.kt"
+            line="41"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RequiresFeature"
+        severity="Warning"
+        message="`takePhoto` should only be called if the feature `android.hardware.camera` is present; to check call `android.content.pm.PackageManager#hasSystemFeature`"
+        category="Correctness"
+        priority="6"
+        summary="Requires Feature"
+        explanation="Some APIs require optional features to be present. This check makes sure that calls to these APIs are surrounded by a check which enforces this."
+        errorLine1="        takePhoto()"
+        errorLine2="        ~~~~~~~~~~~">
+        <location
+            file="src/Test.kt"
+            line="59"
+            column="9"/>
+    </issue>
+
+</issues>

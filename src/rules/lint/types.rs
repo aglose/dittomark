@@ -727,6 +727,9 @@ impl<'s, 'a> Typed<'s, 'a> {
         match sig.decl {
             Some(id) => self.decl_anns(id, None, inherited, out),
             None => {
+                if sig.kind == SigKind::Ctor && matches!(self.sem.class(&sig.owner), Some(Cls::Proj(_))) {
+                    return Some(());
+                }
                 let m = self.lib_member(sig)?;
                 out.extend(m.anns.into_iter().map(|a| (Arc::new(a), inherited)));
                 Some(())
