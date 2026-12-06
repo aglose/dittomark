@@ -1,0 +1,2 @@
+lifecycle-livedata-core
+lifecycle-common-jvm

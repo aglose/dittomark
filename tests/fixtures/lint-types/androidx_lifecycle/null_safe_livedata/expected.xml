@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;null_safe_livedata&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="null_safe_livedata"/>
+    </issue>
+
+    <issue
+        id="NullSafeMutableLiveData"
+        severity="Fatal"
+        message="Cannot set non-nullable LiveData value to `null`"
+        category="Interoperability:Kotlin Interoperability"
+        priority="5"
+        summary="LiveData value assignment nullability mismatch"
+        explanation="This check ensures that LiveData values are not null when explicitly                 declared as non-nullable.&#xA;&#xA;                Kotlin interoperability does not support enforcing explicit null-safety when using                 generic Java type parameters. Since LiveData is a Java class its value can always                 be null even when its type is explicitly declared as non-nullable. This can lead                 to runtime exceptions from reading a null LiveData value that is assumed to be                 non-nullable."
+        errorLine1="        nonNullField.value = null"
+        errorLine2="                             ~~~~">
+        <location
+            file="src/Main.kt"
+            line="27"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="NullSafeMutableLiveData"
+        severity="Fatal"
+        message="Cannot set non-nullable LiveData value to `null`"
+        category="Interoperability:Kotlin Interoperability"
+        priority="5"
+        summary="LiveData value assignment nullability mismatch"
+        explanation="This check ensures that LiveData values are not null when explicitly                 declared as non-nullable.&#xA;&#xA;                Kotlin interoperability does not support enforcing explicit null-safety when using                 generic Java type parameters. Since LiveData is a Java class its value can always                 be null even when its type is explicitly declared as non-nullable. This can lead                 to runtime exceptions from reading a null LiveData value that is assumed to be                 non-nullable."
+        errorLine1="        nonNullField.setValue(null)"
+        errorLine2="                              ~~~~">
+        <location
+            file="src/Main.kt"
+            line="28"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="NullSafeMutableLiveData"
+        severity="Fatal"
+        message="Cannot set non-nullable LiveData value to `null`"
+        category="Interoperability:Kotlin Interoperability"
+        priority="5"
+        summary="LiveData value assignment nullability mismatch"
+        explanation="This check ensures that LiveData values are not null when explicitly                 declared as non-nullable.&#xA;&#xA;                Kotlin interoperability does not support enforcing explicit null-safety when using                 generic Java type parameters. Since LiveData is a Java class its value can always                 be null even when its type is explicitly declared as non-nullable. This can lead                 to runtime exceptions from reading a null LiveData value that is assumed to be                 non-nullable."
+        errorLine1="        nonNullField.postValue(null)"
+        errorLine2="                               ~~~~">
+        <location
+            file="src/Main.kt"
+            line="29"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="NullSafeMutableLiveData"
+        severity="Fatal"
+        message="Cannot set non-nullable LiveData value to `null`"
+        category="Interoperability:Kotlin Interoperability"
+        priority="5"
+        summary="LiveData value assignment nullability mismatch"
+        explanation="This check ensures that LiveData values are not null when explicitly                 declared as non-nullable.&#xA;&#xA;                Kotlin interoperability does not support enforcing explicit null-safety when using                 generic Java type parameters. Since LiveData is a Java class its value can always                 be null even when its type is explicitly declared as non-nullable. This can lead                 to runtime exceptions from reading a null LiveData value that is assumed to be                 non-nullable."
+        errorLine1="        nonNullTypedField.value = null"
+        errorLine2="                                  ~~~~">
+        <location
+            file="src/Main.kt"
+            line="31"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="NullSafeMutableLiveData"
+        severity="Fatal"
+        message="Cannot set non-nullable LiveData value to `null`"
+        category="Interoperability:Kotlin Interoperability"
+        priority="5"
+        summary="LiveData value assignment nullability mismatch"
+        explanation="This check ensures that LiveData values are not null when explicitly                 declared as non-nullable.&#xA;&#xA;                Kotlin interoperability does not support enforcing explicit null-safety when using                 generic Java type parameters. Since LiveData is a Java class its value can always                 be null even when its type is explicitly declared as non-nullable. This can lead                 to runtime exceptions from reading a null LiveData value that is assumed to be                 non-nullable."
+        errorLine1="        nonNullTypedField.postValue(null)"
+        errorLine2="                                    ~~~~">
+        <location
+            file="src/Main.kt"
+            line="32"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="NullSafeMutableLiveData"
+        severity="Fatal"
+        message="Expected non-nullable value"
+        category="Interoperability:Kotlin Interoperability"
+        priority="5"
+        summary="LiveData value assignment nullability mismatch"
+        explanation="This check ensures that LiveData values are not null when explicitly                 declared as non-nullable.&#xA;&#xA;                Kotlin interoperability does not support enforcing explicit null-safety when using                 generic Java type parameters. Since LiveData is a Java class its value can always                 be null even when its type is explicitly declared as non-nullable. This can lead                 to runtime exceptions from reading a null LiveData value that is assumed to be                 non-nullable."
+        errorLine1="        nonNullField.value = nullableParam"
+        errorLine2="                             ~~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="35"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="NullSafeMutableLiveData"
+        severity="Fatal"
+        message="Expected non-nullable value"
+        category="Interoperability:Kotlin Interoperability"
+        priority="5"
+        summary="LiveData value assignment nullability mismatch"
+        explanation="This check ensures that LiveData values are not null when explicitly                 declared as non-nullable.&#xA;&#xA;                Kotlin interoperability does not support enforcing explicit null-safety when using                 generic Java type parameters. Since LiveData is a Java class its value can always                 be null even when its type is explicitly declared as non-nullable. This can lead                 to runtime exceptions from reading a null LiveData value that is assumed to be                 non-nullable."
+        errorLine1="        nonNullField.setValue(nullableReturn())"
+        errorLine2="                              ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="36"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="NullSafeMutableLiveData"
+        severity="Fatal"
+        message="Expected non-nullable value"
+        category="Interoperability:Kotlin Interoperability"
+        priority="5"
+        summary="LiveData value assignment nullability mismatch"
+        explanation="This check ensures that LiveData values are not null when explicitly                 declared as non-nullable.&#xA;&#xA;                Kotlin interoperability does not support enforcing explicit null-safety when using                 generic Java type parameters. Since LiveData is a Java class its value can always                 be null even when its type is explicitly declared as non-nullable. This can lead                 to runtime exceptions from reading a null LiveData value that is assumed to be                 non-nullable."
+        errorLine1="            nonNullField.value = nullableParam"
+        errorLine2="                                 ~~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="48"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="NullSafeMutableLiveData"
+        severity="Fatal"
+        message="Expected non-nullable value"
+        category="Interoperability:Kotlin Interoperability"
+        priority="5"
+        summary="LiveData value assignment nullability mismatch"
+        explanation="This check ensures that LiveData values are not null when explicitly                 declared as non-nullable.&#xA;&#xA;                Kotlin interoperability does not support enforcing explicit null-safety when using                 generic Java type parameters. Since LiveData is a Java class its value can always                 be null even when its type is explicitly declared as non-nullable. This can lead                 to runtime exceptions from reading a null LiveData value that is assumed to be                 non-nullable."
+        errorLine1="            nonNullField.postValue(nullableParam)"
+        errorLine2="                                   ~~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="49"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="NullSafeMutableLiveData"
+        severity="Fatal"
+        message="Cannot set non-nullable LiveData value to `null`"
+        category="Interoperability:Kotlin Interoperability"
+        priority="5"
+        summary="LiveData value assignment nullability mismatch"
+        explanation="This check ensures that LiveData values are not null when explicitly                 declared as non-nullable.&#xA;&#xA;                Kotlin interoperability does not support enforcing explicit null-safety when using                 generic Java type parameters. Since LiveData is a Java class its value can always                 be null even when its type is explicitly declared as non-nullable. This can lead                 to runtime exceptions from reading a null LiveData value that is assumed to be                 non-nullable."
+        errorLine1="        customField.value = null"
+        errorLine2="                            ~~~~">
+        <location
+            file="src/Main.kt"
+            line="58"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="NullSafeMutableLiveData"
+        severity="Fatal"
+        message="Expected non-nullable value"
+        category="Interoperability:Kotlin Interoperability"
+        priority="5"
+        summary="LiveData value assignment nullability mismatch"
+        explanation="This check ensures that LiveData values are not null when explicitly                 declared as non-nullable.&#xA;&#xA;                Kotlin interoperability does not support enforcing explicit null-safety when using                 generic Java type parameters. Since LiveData is a Java class its value can always                 be null even when its type is explicitly declared as non-nullable. This can lead                 to runtime exceptions from reading a null LiveData value that is assumed to be                 non-nullable."
+        errorLine1="        customField.postValue(nullableParam)"
+        errorLine2="                              ~~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="59"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="NullSafeMutableLiveData"
+        severity="Fatal"
+        message="Cannot set non-nullable LiveData value to `null`"
+        category="Interoperability:Kotlin Interoperability"
+        priority="5"
+        summary="LiveData value assignment nullability mismatch"
+        explanation="This check ensures that LiveData values are not null when explicitly                 declared as non-nullable.&#xA;&#xA;                Kotlin interoperability does not support enforcing explicit null-safety when using                 generic Java type parameters. Since LiveData is a Java class its value can always                 be null even when its type is explicitly declared as non-nullable. This can lead                 to runtime exceptions from reading a null LiveData value that is assumed to be                 non-nullable."
+        errorLine1="        subCustomField.value = null"
+        errorLine2="                               ~~~~">
+        <location
+            file="src/Main.kt"
+            line="61"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="NullSafeMutableLiveData"
+        severity="Fatal"
+        message="Cannot set non-nullable LiveData value to `null`"
+        category="Interoperability:Kotlin Interoperability"
+        priority="5"
+        summary="LiveData value assignment nullability mismatch"
+        explanation="This check ensures that LiveData values are not null when explicitly                 declared as non-nullable.&#xA;&#xA;                Kotlin interoperability does not support enforcing explicit null-safety when using                 generic Java type parameters. Since LiveData is a Java class its value can always                 be null even when its type is explicitly declared as non-nullable. This can lead                 to runtime exceptions from reading a null LiveData value that is assumed to be                 non-nullable."
+        errorLine1="        localExplicit.value = null"
+        errorLine2="                              ~~~~">
+        <location
+            file="src/Main.kt"
+            line="69"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="NullSafeMutableLiveData"
+        severity="Fatal"
+        message="Expected non-nullable value"
+        category="Interoperability:Kotlin Interoperability"
+        priority="5"
+        summary="LiveData value assignment nullability mismatch"
+        explanation="This check ensures that LiveData values are not null when explicitly                 declared as non-nullable.&#xA;&#xA;                Kotlin interoperability does not support enforcing explicit null-safety when using                 generic Java type parameters. Since LiveData is a Java class its value can always                 be null even when its type is explicitly declared as non-nullable. This can lead                 to runtime exceptions from reading a null LiveData value that is assumed to be                 non-nullable."
+        errorLine1="        localExplicit.postValue(nullableParam)"
+        errorLine2="                                ~~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="70"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="NullSafeMutableLiveData"
+        severity="Fatal"
+        message="Expected non-nullable value"
+        category="Interoperability:Kotlin Interoperability"
+        priority="5"
+        summary="LiveData value assignment nullability mismatch"
+        explanation="This check ensures that LiveData values are not null when explicitly                 declared as non-nullable.&#xA;&#xA;                Kotlin interoperability does not support enforcing explicit null-safety when using                 generic Java type parameters. Since LiveData is a Java class its value can always                 be null even when its type is explicitly declared as non-nullable. This can lead                 to runtime exceptions from reading a null LiveData value that is assumed to be                 non-nullable."
+        errorLine1="        nonNullField.value = suspendNullable()"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="94"
+            column="30"/>
+    </issue>
+
+</issues>

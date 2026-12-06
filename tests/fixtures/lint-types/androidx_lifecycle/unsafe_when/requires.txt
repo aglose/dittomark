@@ -1,0 +1,3 @@
+lifecycle-runtime-android
+lifecycle-common-jvm
+kotlinx-coroutines-core-jvm

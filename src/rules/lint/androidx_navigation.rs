@@ -8,15 +8,23 @@
 //! `WrongStartDestinationTypeDetector`, `WrongNavigateRouteDetector`,
 //! `TypeSafeDestinationMissingAnnotationDetector`), `navigation/lint/common` (their bases),
 //! `navigation3/navigation3-ui-lint` (`SceneEqualsHashCodeDetector`).
-//! Issues: DeepLinkInActivityDestination, EmptyNavDeepLink, SceneEqualsHashCode; not ported:
+//! Issues: DeepLinkInActivityDestination, EmptyNavDeepLink, SceneEqualsHashCode,
 //! WrongStartDestinationType, WrongNavigateRouteType, MissingSerializableAnnotation,
 //! MissingKeepAnnotation.
 //!
 //! lint runs a library's checks only in modules that depend on it. These go by what only the
 //! library gives: a `res/navigation` graph (read by the navigation runtime), a call of
-//! `androidx.navigation.navDeepLink`, a class implementing `androidx.navigation3.scene.Scene`.
+//! `androidx.navigation.navDeepLink`, a class implementing `androidx.navigation3.scene.Scene`,
+//! and resolved type-safe navigation calls in the semantic pass (`sem_file` + `finish`).
 
+use super::types::Typed;
+use crate::classpath as cp;
 use crate::rules::prelude::*;
+use crate::sem::infer::{Qual, Val};
+use crate::sem::stub::DeclKind;
+use crate::sem::ty::{self, Ty};
+use crate::sem::{Cls, SigKind};
+use std::collections::HashMap;
 
 pub const IMPLEMENTED: bool = true;
 
@@ -50,27 +58,58 @@ pub static SCENE_EQUALS_HASH_CODE: RuleMeta = RuleMeta {
     aliases: &[],
 };
 
-pub static ISSUES: &[&RuleMeta] = &[&DEEP_LINK_IN_ACTIVITY, &EMPTY_NAV_DEEP_LINK, &SCENE_EQUALS_HASH_CODE];
+pub static WRONG_START_DESTINATION_TYPE: RuleMeta = RuleMeta {
+    id: "WrongStartDestinationType",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static WRONG_NAVIGATE_ROUTE_TYPE: RuleMeta = RuleMeta {
+    id: "WrongNavigateRouteType",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static MISSING_SERIALIZABLE_ANNOTATION: RuleMeta = RuleMeta {
+    id: "MissingSerializableAnnotation",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static MISSING_KEEP_ANNOTATION: RuleMeta = RuleMeta {
+    id: "MissingKeepAnnotation",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Warning,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static ISSUES: &[&RuleMeta] = &[
+    &DEEP_LINK_IN_ACTIVITY,
+    &EMPTY_NAV_DEEP_LINK,
+    &SCENE_EQUALS_HASH_CODE,
+    &WRONG_START_DESTINATION_TYPE,
+    &WRONG_NAVIGATE_ROUTE_TYPE,
+    &MISSING_SERIALIZABLE_ANNOTATION,
+    &MISSING_KEEP_ANNOTATION,
+];
 
 /// Issues of this detector that dittomark does not report, with the reason for each.
-pub static UNPORTED: &[(&str, &str)] = &[
-    (
-        "WrongStartDestinationType",
-        "maps the argument to the resolved overload's parameter (`startDestination`, `startDestRoute`) and asks the compiler whether the expression names a class (not an object, a companion's value or a variable of that name)",
-    ),
-    (
-        "WrongNavigateRouteType",
-        "maps the argument to the resolved `navigate` overload's `route` parameter and asks the compiler whether the expression names a class",
-    ),
-    (
-        "MissingSerializableAnnotation",
-        "finds the route class through the resolved call: the callee's package for member builders (`deepLink`, `setUriPattern`, `activity` on implicit receivers), the receiver's type for `NavigatorProvider.navigation`, and the call's type arguments as the compiler infers them",
-    ),
-    (
-        "MissingKeepAnnotation",
-        "as MissingSerializableAnnotation, then the route class's fields' types (inferred ones included) resolved to enum classes, from libraries too",
-    ),
-];
+pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]
 pub struct Check;
@@ -116,12 +155,21 @@ impl LintCheck for Check {
         }
     }
 
+    fn wants_sem_file(&self) -> bool {
+        true
+    }
+
+    fn sem_file(&self, cx: &mut Typed, out: &mut Sink) {
+        nav_sem_file(cx, out);
+    }
+
     fn wants_project(&self) -> bool {
         true
     }
 
     fn finish(&self, p: &Project, out: &mut ProjectSink) {
         scene_finish(p, out);
+        nav_finish(p, out);
     }
 }
 
@@ -448,5 +496,465 @@ fn unquote(t: &[u8]) -> &[u8] {
         &t[1..t.len() - 1]
     } else {
         t
+    }
+}
+
+// --- Type-safe Navigation checks --------------------------------------------------------------
+//
+// `WrongStartDestinationType` (`navigation`, `setStartDestination`, `createGraph`),
+// `WrongNavigateRouteType` (`navigate`),
+// `MissingSerializableAnnotation` & `MissingKeepAnnotation`
+// (`navigation`, `deepLink`, `setUriPattern`, `navDeepLink`, `activity`, and constructors of
+// `NavDestinationBuilder`, `NavGraphBuilder`, `ActivityNavigatorDestinationBuilder`).
+
+/// Fact recorded for every non-local class/object/enum in a file:
+/// `a` = FQ name, `n` = `NAV_IS_INTERFACE | NAV_HAS_SERIALIZABLE | NAV_HAS_KEEP`.
+const NAV_DECL_LOC: u16 = 2;
+/// Fact recorded for every backing-field property whose type is an enum class:
+/// `a` = owner class FQ, `b` = enum class FQ.
+const NAV_ENUM_FIELD: u16 = 3;
+/// Fact recorded at each type-safe navigation builder call/constructor:
+/// `a` = route class FQ.
+const NAV_DEST_USE: u16 = 4;
+
+const NAV_IS_INTERFACE: u64 = 1;
+const NAV_HAS_SERIALIZABLE: u64 = 2;
+const NAV_HAS_KEEP: u64 = 4;
+
+const SERIALIZABLE_FQ: &str = "kotlinx.serialization.Serializable";
+const KEEP_FQ: &str = "androidx.annotation.Keep";
+const NAV_PKG: &str = "androidx.navigation";
+const NAV_COMPOSE_PKG: &str = "androidx.navigation.compose";
+const NAVIGATOR_PROVIDER_FQ: &str = "androidx.navigation.NavigatorProvider";
+const NAV_BUILDER_CTORS: &[&str] = &[
+    "androidx.navigation.NavDestinationBuilder",
+    "androidx.navigation.NavGraphBuilder",
+    "androidx.navigation.ActivityNavigatorDestinationBuilder",
+];
+
+fn nav_sem_file(cx: &mut Typed, out: &mut Sink) {
+    let f = cx.f;
+    let tree = f.tree;
+
+    // 1. Record declaration locations + enum fields for all non-local classes/objects/enums in
+    // this file so `MissingSerializableAnnotation` and `MissingKeepAnnotation` work across files
+    // and respect `@Suppress`/`@SuppressLint` on the target class/enum declarations.
+    record_file_decls_and_enum_fields(cx, out);
+
+    // 2. Scan calls in this file.
+    for n in 0..tree.len() {
+        if tree.k(n) != K::Call {
+            continue;
+        }
+        let Some(name_bytes) = callee_name(f, n) else { continue };
+        let name = unquote(name_bytes);
+        match name {
+            b"navigation" | b"setStartDestination" => {
+                check_wrong_start_destination(cx, n, &["startDestination", "startDestRoute"], out);
+            }
+            b"createGraph" => {
+                check_wrong_start_destination(cx, n, &["startDestination"], out);
+            }
+            b"navigate" => {
+                check_wrong_navigate_route(cx, n, out);
+            }
+            _ => {}
+        }
+        if matches!(
+            name,
+            b"navigation"
+                | b"deepLink"
+                | b"setUriPattern"
+                | b"navDeepLink"
+                | b"activity"
+                | b"NavDestinationBuilder"
+                | b"NavGraphBuilder"
+                | b"ActivityNavigatorDestinationBuilder"
+        ) {
+            record_type_safe_destination_use(cx, n, name, out);
+        }
+    }
+}
+
+fn record_file_decls_and_enum_fields(cx: &mut Typed, out: &mut Sink) {
+    let f = cx.f;
+    let tree = f.tree;
+    for n in 0..tree.len() {
+        let k = tree.k(n);
+        if !matches!(k, K::Class | K::ObjectDeclaration) {
+            continue;
+        }
+        if k == K::ObjectDeclaration && is_companion(f, n) {
+            continue;
+        }
+        let Some(name_node) = f.name_node(n) else { continue };
+        let Some(fq) = cx.sem.class_fq_of_node(n) else { continue };
+        if cx.sem.w.classifier(&fq).is_none() {
+            continue;
+        }
+        let mut flags = 0u64;
+        if k == K::Class && (is_interface(f, n) || f.has_modifier(n, Soft::Annotation)) {
+            flags |= NAV_IS_INTERFACE;
+        }
+        for entry in f.annotations(n) {
+            let Some(tr) = tree.child(entry, K::TypeReference) else { continue };
+            let t = cx.sem.type_of_ref(tr);
+            match ty::fq_of(&t) {
+                Some(SERIALIZABLE_FQ) => flags |= NAV_HAS_SERIALIZABLE,
+                Some(KEEP_FQ) => flags |= NAV_HAS_KEEP,
+                _ => {}
+            }
+        }
+        out.fact(NAV_DECL_LOC, n, f.span(name_node).0, fq.as_bytes(), b"", b"", flags);
+
+        // Collect backing-field properties of this class/object (primary constructor `val`/`var`
+        // properties and body properties that have a backing field).
+        if let Some(ctor) = tree.child(n, K::PrimaryConstructor) {
+            for p in value_params(f, ctor) {
+                if f.own_token(p, T::Val).is_some() || f.own_token(p, T::Var).is_some() {
+                    if let Some(tr) = declared_type(f, p) {
+                        let t = cx.sem.type_of_ref(tr);
+                        if let Some(enum_fq) = enum_fq_of_type(cx, &t) {
+                            out.fact(NAV_ENUM_FIELD, p, f.span(p).0, fq.as_bytes(), enum_fq.as_bytes(), b"", 0);
+                        }
+                    }
+                }
+            }
+        }
+        for m in members(f, n) {
+            if tree.k(m) != K::Property {
+                continue;
+            }
+            if tree.child(m, K::PropertyDelegate).is_some() {
+                continue;
+            }
+            // A property with custom getter and no initializer has no backing field.
+            let has_init = initializer(f, m).is_some();
+            let has_accessor = tree.child(m, K::PropertyAccessor).is_some();
+            if has_accessor && !has_init {
+                continue;
+            }
+            let prop_ty = if let Some(tr) = declared_type(f, m) {
+                cx.sem.type_of_ref(tr)
+            } else if let Some(init) = initializer(f, m) {
+                cx.sem.type_of(init)
+            } else {
+                continue;
+            };
+            if let Some(enum_fq) = enum_fq_of_type(cx, &prop_ty) {
+                out.fact(NAV_ENUM_FIELD, m, f.span(m).0, fq.as_bytes(), enum_fq.as_bytes(), b"", 0);
+            }
+        }
+    }
+}
+
+fn enum_fq_of_type(cx: &mut Typed, t: &Ty) -> Option<String> {
+    let fq = ty::fq_of(t)?;
+    let is_enum = match cx.sem.class(fq)? {
+        Cls::Proj(id) => cx.sem.w.decl(id).kind == DeclKind::EnumClass,
+        Cls::Lib(l) => l.kind == cp::ClassKind::EnumClass,
+    };
+    is_enum.then(|| fq.to_string())
+}
+
+/// Finds the argument expression passed for any parameter whose name is in `param_names` across
+/// all compatible resolved callees of `call`.
+fn find_param_arg(cx: &mut Typed, call: u32, param_names: &[&str]) -> Option<u32> {
+    let callees = cx.callees(call).ok()?;
+    if callees.is_empty() {
+        return None;
+    }
+    // Keep only overloads that accept the call's argument shape & names.
+    let mut matching: Vec<(usize, Vec<(u32, usize)>)> = Vec::new();
+    for (i, c) in callees.iter().enumerate() {
+        if let Some(args) = cx.arguments(call, c) {
+            matching.push((i, args));
+        }
+    }
+    if matching.is_empty() {
+        return None;
+    }
+    // When multiple overloads still match (e.g. `NavController.navigate(Int)` vs `navigate(T)`
+    // or `NavGraph.setStartDestination(String)` vs `setStartDestination(T)`), narrow to those
+    // whose parameter types are compatible with the actual argument types.
+    if matching.len() > 1 {
+        let mut arg_fqs: Vec<(u32, Option<String>)> = Vec::new();
+        for (_, args) in &matching {
+            for &(e, _) in args {
+                if !arg_fqs.iter().any(|(x, _)| *x == e) {
+                    let t = cx.sem.type_of(e);
+                    let fq = ty::fq_of(&t).map(str::to_string).or_else(|| {
+                        if cx.f.tree.k(e) == K::DotQualified {
+                            if let Qual::Class(fq) = cx.sem.qualifier(e) {
+                                return Some(fq.to_string());
+                            }
+                        }
+                        None
+                    });
+                    arg_fqs.push((e, fq));
+                }
+            }
+        }
+        let filtered: Vec<(usize, Vec<(u32, usize)>)> = matching
+            .iter()
+            .filter(|(ci, args)| {
+                let c = &callees[*ci];
+                args.iter().all(|&(e, idx)| {
+                    let Some(p) = c.sig.params.get(idx) else { return false };
+                    let pt = ty::subst(&p.ty, &c.env);
+                    let Some(pfq) = ty::fq_of(&pt) else { return true };
+                    if pfq == "kotlin.Any" || pfq == "java.lang.Object" {
+                        return true;
+                    }
+                    let Some(Some(afq)) = arg_fqs.iter().find(|(x, _)| *x == e).map(|(_, f)| f) else {
+                        return true;
+                    };
+                    cx.is_subclass_of(afq, pfq)
+                })
+            })
+            .cloned()
+            .collect();
+        if !filtered.is_empty() {
+            matching = filtered;
+        }
+    }
+    let mut found: Option<u32> = None;
+    for (ci, args) in &matching {
+        let c = &callees[*ci];
+        let arg = args.iter().find_map(|&(expr, idx)| {
+            let p = c.sig.params.get(idx)?;
+            param_names.contains(&&*p.name).then_some(expr)
+        })?;
+        match found {
+            None => found = Some(arg),
+            Some(prev) if prev == arg => {}
+            Some(_) => return None,
+        }
+    }
+    found
+}
+
+/// Mirrors `androidx.navigation.lint.UtilKt.isClassReference(checkClass=true, checkInterface=true,
+/// checkCompanion=true)`: returns `Some(simple_name)` when `expr` is a simple or qualified name
+/// reference resolving to a class, interface, or companion object (NOT a plain `object`, variable,
+/// constructor call, or `::class` literal).
+fn is_class_reference(cx: &mut Typed, expr: u32) -> Option<String> {
+    let f = cx.f;
+    let tree = f.tree;
+    let fq: String = match tree.k(expr) {
+        K::NameRef => match cx.sem.resolve_value(expr, f.text(expr)) {
+            Val::Classifier(fq) => fq.to_string(),
+            _ => return None,
+        },
+        K::DotQualified => match cx.sem.qualifier(expr) {
+            Qual::Class(fq) => fq.to_string(),
+            _ => return None,
+        },
+        _ => return None,
+    };
+    class_ref_simple_name(cx, &fq)
+}
+
+fn class_ref_simple_name(cx: &mut Typed, fq: &str) -> Option<String> {
+    match cx.sem.class(fq)? {
+        Cls::Proj(id) => {
+            let fs = &cx.sem.w.files[id.0 as usize];
+            let d = &fs.decls[id.1 as usize];
+            match d.kind {
+                DeclKind::Object => None, // plain `object Route` is a valid route instance!
+                DeclKind::Companion => Some(d.name.to_string()),
+                DeclKind::Class | DeclKind::Interface | DeclKind::AnnotationClass | DeclKind::EnumClass => {
+                    // When a class with a companion object is referenced as an expression
+                    // (`RouteWithCompanion`), Kotlin resolves the expression to its companion
+                    // object, whose `KaClassSymbol.name` is the companion's name (`Companion` or
+                    // its explicit name).
+                    if let Some(comp) = d
+                        .children
+                        .iter()
+                        .map(|&c| &fs.decls[c as usize])
+                        .find(|c| c.kind == DeclKind::Companion)
+                    {
+                        Some(comp.name.to_string())
+                    } else {
+                        Some(d.name.to_string())
+                    }
+                }
+                _ => None,
+            }
+        }
+        Cls::Lib(l) => match l.kind {
+            cp::ClassKind::Object | cp::ClassKind::EnumEntry => None,
+            cp::ClassKind::CompanionObject => Some(fq.rsplit('.').next().unwrap_or("Companion").to_string()),
+            cp::ClassKind::Class | cp::ClassKind::Interface | cp::ClassKind::AnnotationClass | cp::ClassKind::EnumClass => {
+                if let Some(comp_fq) = l.companion.as_deref() {
+                    Some(comp_fq.rsplit('.').next().unwrap_or("Companion").to_string())
+                } else {
+                    Some(fq.rsplit('.').next().unwrap_or(fq).to_string())
+                }
+            }
+        },
+    }
+}
+
+fn name_location_start(f: &KtFile, expr: u32) -> u32 {
+    f.span(expr).0
+}
+
+fn check_wrong_start_destination(cx: &mut Typed, call: u32, param_names: &[&str], out: &mut Sink) {
+    let Some(arg) = find_param_arg(cx, call, param_names) else { return };
+    let Some(class_name) = is_class_reference(cx, arg) else { return };
+    let msg = format!(
+        "StartDestination should not be a simple class name reference.\n\
+         Did you mean to call its constructor {class_name}(...)?\n\
+         If the class {class_name} does not contain arguments,\n\
+         you can also pass in its KClass reference {class_name}::class"
+    );
+    out.report(&WRONG_START_DESTINATION_TYPE, arg, name_location_start(cx.f, arg), msg);
+}
+
+fn check_wrong_navigate_route(cx: &mut Typed, call: u32, out: &mut Sink) {
+    let Some(arg) = find_param_arg(cx, call, &["route"]) else { return };
+    let is_class_literal = cx.f.tree.k(arg) == K::ClassLiteral;
+    let is_class_ref = is_class_reference(cx, arg).is_some();
+    if is_class_literal || is_class_ref {
+        out.report(
+            &WRONG_NAVIGATE_ROUTE_TYPE,
+            arg,
+            name_location_start(cx.f, arg),
+            "The route should be a destination class instance or destination object.",
+        );
+    }
+}
+
+fn record_type_safe_destination_use(cx: &mut Typed, call: u32, name: &[u8], out: &mut Sink) {
+    let Ok(callees) = cx.callees(call) else { return };
+    if callees.is_empty() {
+        return;
+    }
+    let Some(first) = callees.first() else { return };
+    let dest_fq: Option<String> = if first.sig.kind == SigKind::Ctor {
+        if !callees.iter().all(|c| c.sig.kind == SigKind::Ctor && NAV_BUILDER_CTORS.contains(&&*c.sig.owner)) {
+            return;
+        }
+        route_kclass_type(cx, call)
+    } else {
+        // Method call: package must be `androidx.navigation` or `androidx.navigation.compose`
+        // (walking outer classes for nested classes such as `NavDeepLink.Builder`).
+        let in_nav_pkg = callees.iter().all(|c| {
+            let pkg = if c.sig.member {
+                package_of_owner(cx, &c.sig.owner)
+            } else {
+                c.sig.owner.to_string()
+            };
+            pkg == NAV_PKG || pkg == NAV_COMPOSE_PKG
+        });
+        if !in_nav_pkg {
+            return;
+        }
+        let is_provider_navigation = name == b"navigation" && call_receiver_is_exact(cx, call, NAVIGATOR_PROVIDER_FQ);
+        if is_provider_navigation {
+            route_kclass_type(cx, call)
+        } else {
+            first_type_arg_fq(cx, call)
+        }
+    };
+    if let Some(fq) = dest_fq {
+        out.fact(NAV_DEST_USE, call, cx.f.span(call).0, fq.as_bytes(), b"", b"", 0);
+    }
+}
+
+fn package_of_owner(cx: &mut Typed, owner_fq: &str) -> String {
+    let mut cur = owner_fq.to_string();
+    for _ in 0..8 {
+        match cx.sem.class(&cur) {
+            Some(Cls::Proj(id)) => {
+                return cx.sem.w.files[id.0 as usize].package.to_string();
+            }
+            Some(Cls::Lib(_)) => {
+                let Some((before, last)) = cur.rsplit_once('.') else { return String::new() };
+                if cx.sem.w.cp.class(before).is_some_and(|outer| outer.nested.iter().any(|n| &**n == last)) {
+                    cur = before.to_string();
+                } else {
+                    return before.to_string();
+                }
+            }
+            None => return cur.rsplit_once('.').map_or("", |(p, _)| p).to_string(),
+        }
+    }
+    cur.rsplit_once('.').map_or("", |(p, _)| p).to_string()
+}
+
+fn call_receiver_is_exact(cx: &mut Typed, call: u32, expected_fq: &str) -> bool {
+    if let Some(recv) = cx.sem.call_receiver(call) {
+        let t = cx.sem.type_of(recv);
+        return ty::fq_of(&t) == Some(expected_fq);
+    }
+    let Ok(cands) = cx.sem.call_cands(call) else { return false };
+    !cands.is_empty() && cands.iter().all(|c| c.recv.as_ref().and_then(ty::fq_of) == Some(expected_fq))
+}
+
+fn first_type_arg_fq(cx: &mut Typed, call: u32) -> Option<String> {
+    let f = cx.f;
+    let list = f.tree.child(call, K::TypeArgumentList)?;
+    let first_proj = f.tree.children(list).find(|&c| f.tree.k(c) == K::TypeProjection)?;
+    let tr = f.tree.child(first_proj, K::TypeReference)?;
+    let t = cx.sem.type_of_ref(tr);
+    ty::fq_of(&t).map(str::to_string)
+}
+
+fn route_kclass_type(cx: &mut Typed, call: u32) -> Option<String> {
+    let arg = find_param_arg(cx, call, &["route"])?;
+    let f = cx.f;
+    if f.tree.k(arg) != K::ClassLiteral {
+        return None;
+    }
+    let lhs = f.tree.first_child(arg)?;
+    let text = f.text_str(lhs).trim();
+    let ctx = cx.sem.node_ctx(arg);
+    let t = cx.sem.resolve_text(text, &ctx);
+    ty::fq_of(&t).map(str::to_string)
+}
+
+fn nav_finish(p: &Project, out: &mut ProjectSink) {
+    let uses = p.own(NAV_DEST_USE);
+    if uses.is_empty() {
+        return;
+    }
+    let decls: HashMap<&[u8], &Fact> = p
+        .own(NAV_DECL_LOC)
+        .iter()
+        .map(|f| (p.s(f.a), f))
+        .collect();
+    let mut enum_fields: HashMap<&[u8], Vec<&[u8]>> = HashMap::new();
+    for ef in p.own(NAV_ENUM_FIELD) {
+        enum_fields.entry(p.s(ef.a)).or_default().push(p.s(ef.b));
+    }
+    for u in uses {
+        let dest_fq = p.s(u.a);
+        let Some(&decl) = decls.get(dest_fq) else { continue };
+        if decl.n & NAV_IS_INTERFACE == 0 && decl.n & NAV_HAS_SERIALIZABLE == 0 {
+            out.report(
+                &MISSING_SERIALIZABLE_ANNOTATION,
+                decl,
+                "To use this class or object as a type-safe destination, annotate it with @Serializable",
+            );
+        }
+        if let Some(enums) = enum_fields.get(dest_fq) {
+            for &enum_fq in enums {
+                let Some(&enum_decl) = decls.get(enum_fq) else {
+                    // Matches `BaseTypeSafeDestinationMissingAnnotationDetector.checkMissingKeepAnnotation`:
+                    // `toUElement(enumPsiClass) ?: return` stops checking remaining enums when one
+                    // is a compiled library enum.
+                    break;
+                };
+                if enum_decl.n & NAV_HAS_KEEP == 0 {
+                    out.report(
+                        &MISSING_KEEP_ANNOTATION,
+                        enum_decl,
+                        "To prevent this Enum's serializer from being obfuscated in minified builds, annotate it with @androidx.annotation.Keep",
+                    );
+                }
+            }
+        }
     }
 }
