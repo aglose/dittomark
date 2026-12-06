@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;unnecessary_composed&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="unnecessary_composed"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryComposedModifier"
+        severity="Warning"
+        message="Unnecessary use of Modifier.composed"
+        category="Correctness"
+        priority="3"
+        summary="Modifier.composed should only be used for modifiers that invoke @Composable functions"
+        explanation="`Modifier.composed` allows invoking @Composable functions when creating a `Modifier` instance - for example, using `remember` to have instance-specific state, allowing the same `Modifier` object to be safely used in multiple places. Using `Modifier.composed` without calling any @Composable functions inside is unnecessary, and since the Modifier is no longer skippable, this can cause a lot of extra work inside the composed body, leading to worse performance."
+        errorLine1="fun Modifier.badEmpty(): Modifier = composed {"
+        errorLine2="                                    ~~~~~~~~">
+        <location
+            file="src/test/pkg/ComposedCases.kt"
+            line="27"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryComposedModifier"
+        severity="Warning"
+        message="Unnecessary use of Modifier.composed"
+        category="Correctness"
+        priority="3"
+        summary="Modifier.composed should only be used for modifiers that invoke @Composable functions"
+        explanation="`Modifier.composed` allows invoking @Composable functions when creating a `Modifier` instance - for example, using `remember` to have instance-specific state, allowing the same `Modifier` object to be safely used in multiple places. Using `Modifier.composed` without calling any @Composable functions inside is unnecessary, and since the Modifier is no longer skippable, this can cause a lot of extra work inside the composed body, leading to worse performance."
+        errorLine1="fun Modifier.badWithPadding(): Modifier = this.composed {"
+        errorLine2="                                               ~~~~~~~~">
+        <location
+            file="src/test/pkg/ComposedCases.kt"
+            line="31"
+            column="48"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryComposedModifier"
+        severity="Warning"
+        message="Unnecessary use of Modifier.composed"
+        category="Correctness"
+        priority="3"
+        summary="Modifier.composed should only be used for modifiers that invoke @Composable functions"
+        explanation="`Modifier.composed` allows invoking @Composable functions when creating a `Modifier` instance - for example, using `remember` to have instance-specific state, allowing the same `Modifier` object to be safely used in multiple places. Using `Modifier.composed` without calling any @Composable functions inside is unnecessary, and since the Modifier is no longer skippable, this can cause a lot of extra work inside the composed body, leading to worse performance."
+        errorLine1="fun Modifier.badWithInspector(): Modifier = composed(inspectorInfo = {}) {"
+        errorLine2="                                            ~~~~~~~~">
+        <location
+            file="src/test/pkg/ComposedCases.kt"
+            line="35"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryComposedModifier"
+        severity="Warning"
+        message="Unnecessary use of Modifier.composed"
+        category="Correctness"
+        priority="3"
+        summary="Modifier.composed should only be used for modifiers that invoke @Composable functions"
+        explanation="`Modifier.composed` allows invoking @Composable functions when creating a `Modifier` instance - for example, using `remember` to have instance-specific state, allowing the same `Modifier` object to be safely used in multiple places. Using `Modifier.composed` without calling any @Composable functions inside is unnecessary, and since the Modifier is no longer skippable, this can cause a lot of extra work inside the composed body, leading to worse performance."
+        errorLine1="fun Modifier.badKeyed(): Modifier = composed(fullyQualifiedName = &quot;test&quot;, key1 = 1) {"
+        errorLine2="                                    ~~~~~~~~">
+        <location
+            file="src/test/pkg/ComposedCases.kt"
+            line="41"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryComposedModifier"
+        severity="Warning"
+        message="Unnecessary use of Modifier.composed"
+        category="Correctness"
+        priority="3"
+        summary="Modifier.composed should only be used for modifiers that invoke @Composable functions"
+        explanation="`Modifier.composed` allows invoking @Composable functions when creating a `Modifier` instance - for example, using `remember` to have instance-specific state, allowing the same `Modifier` object to be safely used in multiple places. Using `Modifier.composed` without calling any @Composable functions inside is unnecessary, and since the Modifier is no longer skippable, this can cause a lot of extra work inside the composed body, leading to worse performance."
+        errorLine1="fun Modifier.badNamedFactory(): Modifier = composed(factory = {"
+        errorLine2="                                           ~~~~~~~~">
+        <location
+            file="src/test/pkg/ComposedCases.kt"
+            line="45"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryComposedModifier"
+        severity="Warning"
+        message="Unnecessary use of Modifier.composed"
+        category="Correctness"
+        priority="3"
+        summary="Modifier.composed should only be used for modifiers that invoke @Composable functions"
+        explanation="`Modifier.composed` allows invoking @Composable functions when creating a `Modifier` instance - for example, using `remember` to have instance-specific state, allowing the same `Modifier` object to be safely used in multiple places. Using `Modifier.composed` without calling any @Composable functions inside is unnecessary, and since the Modifier is no longer skippable, this can cause a lot of extra work inside the composed body, leading to worse performance."
+        errorLine1="fun Modifier.composableLambdaParam(block: @Composable () -> Unit): Modifier = composed {"
+        errorLine2="                                                                              ~~~~~~~~">
+        <location
+            file="src/test/pkg/ComposedCases.kt"
+            line="74"
+            column="79"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryComposedModifier"
+        severity="Warning"
+        message="Unnecessary use of Modifier.composed"
+        category="Correctness"
+        priority="3"
+        summary="Modifier.composed should only be used for modifiers that invoke @Composable functions"
+        explanation="`Modifier.composed` allows invoking @Composable functions when creating a `Modifier` instance - for example, using `remember` to have instance-specific state, allowing the same `Modifier` object to be safely used in multiple places. Using `Modifier.composed` without calling any @Composable functions inside is unnecessary, and since the Modifier is no longer skippable, this can cause a lot of extra work inside the composed body, leading to worse performance."
+        errorLine1="fun Modifier.factoryVar(f: @Composable Modifier.() -> Modifier): Modifier = composed(factory = f)"
+        errorLine2="                                                                            ~~~~~~~~">
+        <location
+            file="src/test/pkg/ComposedCases.kt"
+            line="79"
+            column="77"/>
+    </issue>
+
+</issues>

@@ -16,9 +16,18 @@
 //! source does not spell out, dittomark reports nothing (a miss, never a guess); each issue's notes
 //! say which branches those are.
 
+use super::composable::{callee_is_composable, has_composable_annotation, in_composition, COMPOSABLE};
 use super::compose_runtime::{shadowed, times};
+use super::types::Typed;
+use crate::classpath::{self as cp, CallableKind};
+use crate::kotlin::{KtFile, KtWorkspace};
 use crate::rules::lint::chrome_os_source::{resolve_local, type_name};
 use crate::rules::prelude::*;
+use crate::sem::infer::{Qual, Val};
+use crate::sem::ty::{self, Null, Ty};
+use crate::sem::{Sig, SigKind};
+use crate::xml::XmlDoc;
+use std::collections::HashSet;
 
 pub const IMPLEMENTED: bool = true;
 
@@ -34,6 +43,66 @@ pub static MODIFIER_PARAMETER: RuleMeta = RuleMeta {
 
 pub static MODIFIER_FACTORY_EXTENSION_FUNCTION: RuleMeta = RuleMeta {
     id: "ModifierFactoryExtensionFunction",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Warning,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static MODIFIER_FACTORY_RETURN_TYPE: RuleMeta = RuleMeta {
+    id: "ModifierFactoryReturnType",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Warning,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static MODIFIER_FACTORY_UNREFERENCED_RECEIVER: RuleMeta = RuleMeta {
+    id: "ModifierFactoryUnreferencedReceiver",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static UNNECESSARY_COMPOSED_MODIFIER: RuleMeta = RuleMeta {
+    id: "UnnecessaryComposedModifier",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Warning,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static MULTIPLE_AWAIT_POINTER_EVENT_SCOPES: RuleMeta = RuleMeta {
+    id: "MultipleAwaitPointerEventScopes",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Warning,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static SUSPICIOUS_MODIFIER_THEN: RuleMeta = RuleMeta {
+    id: "SuspiciousModifierThen",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static CONFIGURATION_SCREEN_WIDTH_HEIGHT: RuleMeta = RuleMeta {
+    id: "ConfigurationScreenWidthHeight",
     origin: Origin::Lint,
     set: "Correctness",
     default_active: true,
@@ -147,6 +216,12 @@ pub static NON_OBSERVABLE_LOCALE: RuleMeta = RuleMeta {
 pub static ISSUES: &[&RuleMeta] = &[
     &MODIFIER_PARAMETER,
     &MODIFIER_FACTORY_EXTENSION_FUNCTION,
+    &MODIFIER_FACTORY_RETURN_TYPE,
+    &MODIFIER_FACTORY_UNREFERENCED_RECEIVER,
+    &UNNECESSARY_COMPOSED_MODIFIER,
+    &MULTIPLE_AWAIT_POINTER_EVENT_SCOPES,
+    &SUSPICIOUS_MODIFIER_THEN,
+    &CONFIGURATION_SCREEN_WIDTH_HEIGHT,
     &MODIFIER_NODE_INSPECTABLE_PROPERTIES,
     &LOCAL_CONTEXT_CONFIGURATION_READ,
     &LOCAL_CONTEXT_GET_RESOURCE_VALUE_CALL,
@@ -161,22 +236,19 @@ pub static ISSUES: &[&RuleMeta] = &[
 
 /// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
-    ("UnnecessaryComposedModifier", "needs resolved calls: whether any call or reference inside `composed { }` resolves to a @Composable function"),
-    ("ModifierFactoryReturnType", "needs resolved types: it reports factories whose return type is a subtype of Modifier (declared or inferred), which takes the type's supertypes"),
-    ("ModifierFactoryUnreferencedReceiver", "needs resolved calls: whether a call's implicit receiver is the factory's own Modifier receiver"),
-    ("MultipleAwaitPointerEventScopes", "needs expression types: the scope searched ends at the nearest enclosing expression whose type is a Modifier"),
-    (
-        "ConfigurationScreenWidthHeight",
-        "needs expression types (the receiver must be an android.content.res.Configuration, from anywhere) and the merged manifest: lint drops it in a Wear project, which a library's manifest can make one",
-    ),
-    ("SuspiciousModifierThen", "needs resolved calls: the receiver type of each call inside `then(…)` and the declaration its implicit receiver comes from"),
     ("TestManifestGradleConfiguration", "Gradle-only (checkDslPropertyAssignment on build scripts): lint's command line refuses a Gradle project, so no case can be measured"),
 ];
 
 const MODIFIER: &str = "androidx.compose.ui.Modifier";
-const COMPOSABLE: &str = "androidx.compose.runtime.Composable";
+const PARENT_DATA_MODIFIER: &str = "androidx.compose.ui.layout.ParentDataModifier";
 const MODIFIER_NODE_ELEMENT: &str = "androidx.compose.ui.node.ModifierNodeElement";
 const INSPECTOR_INFO: &str = "androidx.compose.ui.platform.InspectorInfo";
+const CONFIGURATION: &str = "android.content.res.Configuration";
+const POINTER_PKG: &str = "androidx.compose.ui.input.pointer";
+
+/// Facts for `ConfigurationScreenWidthHeight` (filtered by merged Wear manifest in `finish`).
+const FACT_CONFIG_SCREEN_DIM: u16 = 1;
+const FACT_WEAR_MANIFEST: u16 = 2;
 
 #[derive(Default)]
 pub struct Check;
@@ -219,6 +291,63 @@ impl LintCheck for Check {
             },
             _ => inspectable_properties(f, n, out),
         }
+    }
+
+    fn sem_kinds(&self) -> &'static [K] {
+        &[K::Fun, K::Property, K::Call, K::DotQualified, K::SafeQualified]
+    }
+
+    fn sem_node(&self, cx: &mut Typed, n: u32, out: &mut Sink) {
+        match cx.f.tree.k(n) {
+            K::Fun => {
+                if !is_local(cx.f, n) && cx.f.name_node(n).is_some() {
+                    modifier_declaration_fun_sem(cx, n, out);
+                }
+            }
+            K::Property => modifier_declaration_prop_sem(cx, n, out),
+            K::Call => match callee_name(cx.f, n) {
+                Some(b"composed") if out.is_enabled(&UNNECESSARY_COMPOSED_MODIFIER) => {
+                    unnecessary_composed(cx, n, out);
+                }
+                Some(b"awaitPointerEventScope") if out.is_enabled(&MULTIPLE_AWAIT_POINTER_EVENT_SCOPES) => {
+                    multiple_await_pointer_event_scopes(cx, n, out);
+                }
+                Some(b"then") if out.is_enabled(&SUSPICIOUS_MODIFIER_THEN) => {
+                    suspicious_modifier_then(cx, n, out);
+                }
+                _ => {}
+            },
+            K::DotQualified | K::SafeQualified if out.is_enabled(&CONFIGURATION_SCREEN_WIDTH_HEIGHT) => {
+                configuration_screen_width_height(cx, n, out);
+            }
+            _ => {}
+        }
+    }
+
+    fn xml_kinds(&self) -> &'static [XmlKind] {
+        &[XmlKind::Manifest]
+    }
+
+    fn wants_xml_file(&self) -> bool {
+        true
+    }
+
+    fn xml_file(&self, f: &XmlFile, out: &mut Sink) {
+        if f.kind == XmlKind::Manifest && manifest_has_wear_feature(f) {
+            out.fact(FACT_WEAR_MANIFEST, u32::MAX, 0, b"", b"", b"", 0);
+        }
+    }
+
+    fn wants_project(&self) -> bool {
+        true
+    }
+
+    fn wants_model(&self) -> bool {
+        true
+    }
+
+    fn finish(&self, p: &Project, out: &mut ProjectSink) {
+        finish_configuration_screen_width_height(p, out);
     }
 }
 
@@ -1151,4 +1280,1261 @@ fn non_observable_locale(f: &KtFile, call: u32, out: &mut Sink) {
         return;
     }
     out.report(&NON_OBSERVABLE_LOCALE, call, call_start(f, call), "Reading locale in a non-observable way in a composable function");
+}
+
+// --- Shared semantic helpers -------------------------------------------------------------------
+
+fn callee_ident_offset(f: &KtFile, call: u32) -> u32 {
+    f.tree
+        .first_child(call)
+        .filter(|&c| f.tree.k(c) == K::NameRef)
+        .map_or_else(|| f.span(call).0, |c| f.span(c).0)
+}
+
+fn strip_backticks(bytes: &[u8]) -> &[u8] {
+    bytes.strip_prefix(b"`").and_then(|b| b.strip_suffix(b"`")).unwrap_or(bytes)
+}
+
+fn owner_package(cx: &mut Typed, sig: &Sig) -> String {
+    if !sig.member {
+        return sig.owner.to_string();
+    }
+    let owner = &*sig.owner;
+    if let Some(crate::sem::Cls::Proj(id)) = cx.sem.class(owner) {
+        return cx.sem.w.files[id.0 as usize].package.to_string();
+    }
+    // Library class: walk outer classes until top-level class, then drop simple name.
+    let mut cur = owner;
+    while let Some((before, last)) = cur.rsplit_once('.') {
+        if cx.sem.w.cp.class(before).is_some_and(|outer| outer.nested.iter().any(|n| &**n == last)) {
+            cur = before;
+        } else {
+            return before.to_string();
+        }
+    }
+    String::new()
+}
+
+/// Whether `recv_ty` (at lexical receiver node `recv_node`) satisfies candidate `c` as an implicit
+/// receiver (either as a member of `c.sig.owner` or as an applicable extension receiver).
+/// `None` if unknown (conservative).
+fn implicit_recv_matches_cand(cx: &mut Typed, recv_node: u32, recv_ty: &Ty, sig: &Sig) -> Option<bool> {
+    if let Some(ext_recv) = &sig.recv {
+        match ext_recv {
+            Ty::Param { name, .. } if sig.tparams.iter().any(|t| **t == **name) => {
+                for (_, bound) in sig.bounds.iter().filter(|(n, _)| **n == **name) {
+                    if let Ty::Class { fq, .. } = bound {
+                        if &**fq == "kotlin.Any" {
+                            continue;
+                        }
+                        match recv_ty {
+                            Ty::Class { fq: rfq, .. } => {
+                                if !cx.is_subclass_of(rfq, fq) {
+                                    return Some(false);
+                                }
+                            }
+                            Ty::Unknown => {
+                                if matches!(cx.f.tree.k(recv_node), K::Class | K::ObjectDeclaration | K::EnumEntry) {
+                                    let (supers, complete) = cx.sem.node_supers(recv_node);
+                                    if supers.iter().any(|s| ty::fq_of(s).is_some_and(|sfq| cx.is_subclass_of(sfq, fq))) {
+                                        continue;
+                                    }
+                                    return if complete { Some(false) } else { None };
+                                }
+                                return None;
+                            }
+                            _ => return None,
+                        }
+                    }
+                }
+                return Some(true);
+            }
+            Ty::Class { fq, null, .. } => {
+                if &**fq == "kotlin.Any" {
+                    return Some(true);
+                }
+                match recv_ty {
+                    Ty::Class { fq: rfq, null: rnull, .. } => {
+                        if *null == Null::NotNull && *rnull == Null::Nullable {
+                            return Some(false);
+                        }
+                        return Some(cx.is_subclass_of(rfq, fq));
+                    }
+                    Ty::Unknown => {
+                        if matches!(cx.f.tree.k(recv_node), K::Class | K::ObjectDeclaration | K::EnumEntry) {
+                            let (supers, complete) = cx.sem.node_supers(recv_node);
+                            if supers.iter().any(|s| ty::fq_of(s).is_some_and(|sfq| cx.is_subclass_of(sfq, fq))) {
+                                return Some(true);
+                            }
+                            return if complete { Some(false) } else { None };
+                        }
+                        return None;
+                    }
+                    _ => return None,
+                }
+            }
+            _ => return None,
+        }
+    }
+    if !sig.member {
+        return Some(false);
+    }
+    match recv_ty {
+        Ty::Class { fq: rfq, .. } => Some(cx.is_subclass_of(rfq, &sig.owner)),
+        Ty::Unknown => {
+            if matches!(cx.f.tree.k(recv_node), K::Class | K::ObjectDeclaration | K::EnumEntry) {
+                let (supers, complete) = cx.sem.node_supers(recv_node);
+                if supers.iter().any(|s| ty::fq_of(s).is_some_and(|sfq| cx.is_subclass_of(sfq, &sig.owner))) {
+                    return Some(true);
+                }
+                return if complete { Some(false) } else { None };
+            }
+            None
+        }
+        _ => None,
+    }
+}
+
+/// For an unqualified `call`, find the enclosing AST node (`K::Fun`, `K::Property`, `K::Lambda`,
+/// `K::Class`, `K::ObjectDeclaration`, `K::EnumEntry`) that supplies its implicit receiver.
+///
+/// Returns:
+/// - `Some(Some(owner_node))` if all candidates agree on that implicit receiver node;
+/// - `Some(None)` if the call has no implicit receiver (top-level non-extension, constructor, local);
+/// - `None` if unknown or ambiguous.
+fn implicit_receiver_owner_node(cx: &mut Typed, call: u32) -> Option<Option<u32>> {
+    if cx.sem.call_receiver(call).is_some() {
+        return Some(None);
+    }
+    let cands = cx.sem.call_cands(call).ok()?;
+    if cands.is_empty() {
+        return None;
+    }
+    if cands.iter().all(|c| c.recv.is_none()) {
+        return Some(None);
+    }
+    if cands.iter().any(|c| c.recv.is_none()) {
+        return None;
+    }
+
+    // Collect lexical implicit receivers from innermost to outermost.
+    let f = cx.f;
+    let tree = f.tree;
+    let mut receivers: Vec<(u32, Ty)> = Vec::new();
+    let mut child = call;
+    let mut cur = tree.parent_of(call);
+    while let Some(n) = cur {
+        match tree.k(n) {
+            K::Lambda => {
+                let sig = cx.sem.lambda_sig(n);
+                if !sig.known {
+                    return None;
+                }
+                if let Some(rty) = &sig.recv {
+                    receivers.push((n, rty.clone()));
+                }
+            }
+            K::Fun => {
+                if let Some(rt) = receiver_type(f, n) {
+                    let rty = cx.sem.type_of_ref(rt);
+                    if matches!(rty, Ty::Unknown) {
+                        return None;
+                    }
+                    receivers.push((n, rty));
+                }
+            }
+            K::Property => {
+                // Only inside the property's accessor/initializer (not outside it).
+                if let Some(rt) = receiver_type(f, n) {
+                    let rty = cx.sem.type_of_ref(rt);
+                    if matches!(rty, Ty::Unknown) {
+                        return None;
+                    }
+                    receivers.push((n, rty));
+                }
+            }
+            K::Class | K::ObjectDeclaration | K::EnumEntry => {
+                // Only if `call` is inside the body / init / constructor, not a supertype call.
+                let in_super = tree.child(n, K::SuperTypeList).is_some_and(|sl| within(f, child, sl));
+                if !in_super {
+                    let rty = cx.sem.class_recv(n).ty;
+                    receivers.push((n, rty));
+                }
+                // Non-inner nested class does not capture outer class's `this`.
+                if tree.k(n) == K::Class && !f.has_modifier(n, Soft::Inner) {
+                    break;
+                }
+                if tree.k(n) == K::ObjectDeclaration && !tree.parent_of(n).is_some_and(|p| tree.k(p) == K::ObjectLiteral) {
+                    break;
+                }
+            }
+            _ => {}
+        }
+        child = n;
+        cur = tree.parent_of(n);
+    }
+
+    let mut chosen: Option<u32> = None;
+    for c in &cands {
+        let mut found: Option<u32> = None;
+        for &(rnode, ref rty) in &receivers {
+            match implicit_recv_matches_cand(cx, rnode, rty, &c.sig)? {
+                true => {
+                    found = Some(rnode);
+                    break;
+                }
+                false => {}
+            }
+        }
+        let owner = found?;
+        match chosen {
+            None => chosen = Some(owner),
+            Some(prev) if prev == owner => {}
+            Some(_) => return None,
+        }
+    }
+    Some(chosen)
+}
+
+// --- ModifierDeclarationDetector (semantic: ReturnType, UnreferencedReceiver, inferred ExtFn) ---
+
+fn fun_expr_body(f: &KtFile, decl: u32) -> Option<u32> {
+    let eq = f.own_token(decl, T::Eq)?;
+    let eq_end = f.tok(eq).end;
+    f.tree.children(decl).find(|&c| f.span(c).0 >= eq_end)
+}
+
+fn has_body(f: &KtFile, decl: u32) -> bool {
+    f.tree.child(decl, K::Block).is_some() || f.own_token(decl, T::Eq).is_some()
+}
+
+fn receiver_kind_sem(cx: &mut Typed, decl: u32) -> Option<bool> {
+    let f = cx.f;
+    let Some(r) = receiver_type(f, decl) else {
+        return Some(false);
+    };
+    let mut te = f.tree.first_child(r);
+    if te.is_some_and(|t| f.tree.k(t) == K::NullableType) {
+        te = te.and_then(|t| f.tree.first_child(t));
+    }
+    if !te.is_some_and(|ut| f.tree.k(ut) == K::UserType) {
+        // Function type or non-user-type receiver: lint returns without reporting.
+        return None;
+    }
+    let rty = cx.sem.type_of_ref(r);
+    let is_mod = match ty::fq_of(&rty) {
+        Some(fq) => fq == MODIFIER,
+        None => type_name(f, r).is_some_and(|n| n.rsplit(|&b| b == b'.').next() == Some(b"Modifier")),
+    };
+    Some(is_mod)
+}
+
+fn modifier_declaration_fun_sem(cx: &mut Typed, fun: u32, out: &mut Sink) {
+    let f = cx.f;
+    if f.has_modifier(fun, Soft::Suspend) {
+        return;
+    }
+    let Some(name_node) = f.name_node(fun) else { return };
+    let explicit_ret = return_type(f, fun);
+    let ret_ty = match explicit_ret {
+        Some(t) => cx.sem.type_of_ref(t),
+        None => match fun_expr_body(f, fun) {
+            Some(body) => cx.sem.type_of(body),
+            None => return,
+        },
+    };
+    let Some(ret_fq) = ty::fq_of(&ret_ty) else { return };
+    if !cx.is_subclass_of(ret_fq, MODIFIER) || cx.is_subclass_of(ret_fq, PARENT_DATA_MODIFIER) {
+        return;
+    }
+    let at = f.span(name_node).0;
+    let rep = f.tree.child(fun, K::ModifierList).map_or(1, |l| times(f, fun, l));
+
+    // 1. ModifierFactoryReturnType
+    if out.is_enabled(&MODIFIER_FACTORY_RETURN_TYPE) && ret_fq != MODIFIER {
+        if explicit_ret.is_some() || f.own_token(fun, T::Eq).is_some() {
+            for _ in 0..rep {
+                out.report(
+                    &MODIFIER_FACTORY_RETURN_TYPE,
+                    fun,
+                    at,
+                    "Modifier factory functions should have a return type of Modifier",
+                );
+            }
+        }
+    }
+
+    // 2. ModifierFactoryExtensionFunction (semantic pass for inferred/subtype return types)
+    //    and ModifierFactoryUnreferencedReceiver.
+    let Some(recv_is_mod) = receiver_kind_sem(cx, fun) else { return };
+    if !recv_is_mod {
+        let already_reported_syntactically = explicit_ret.is_some_and(|t| type_is(f, t, MODIFIER));
+        if !already_reported_syntactically && out.is_enabled(&MODIFIER_FACTORY_EXTENSION_FUNCTION) {
+            for _ in 0..rep {
+                out.report(
+                    &MODIFIER_FACTORY_EXTENSION_FUNCTION,
+                    fun,
+                    at,
+                    "Modifier factory functions should be extensions on Modifier",
+                );
+            }
+        }
+        return;
+    }
+
+    if out.is_enabled(&MODIFIER_FACTORY_UNREFERENCED_RECEIVER) && has_body(f, fun) {
+        if receiver_referenced_in_fun(cx, fun) == Some(false) {
+            for _ in 0..rep {
+                out.report(
+                    &MODIFIER_FACTORY_UNREFERENCED_RECEIVER,
+                    fun,
+                    at,
+                    "Modifier factory functions must use the receiver Modifier instance",
+                );
+            }
+        }
+    }
+}
+
+fn modifier_declaration_prop_sem(cx: &mut Typed, prop: u32, out: &mut Sink) {
+    let f = cx.f;
+    if !is_top_level(f, prop) || f.own_token(prop, T::Val).is_none() {
+        return;
+    }
+    let Some(getter) = f.tree.children(prop).find(|&c| f.tree.k(c) == K::PropertyAccessor && is_getter(f, c)) else {
+        return;
+    };
+    let Some(name_node) = f.name_node(prop) else { return };
+    let decl_ty = declared_type(f, prop).or_else(|| return_type(f, getter));
+    let ret_ty = match decl_ty {
+        Some(t) => cx.sem.type_of_ref(t),
+        None => match fun_expr_body(f, getter) {
+            Some(body) => cx.sem.type_of(body),
+            None => return,
+        },
+    };
+    let Some(ret_fq) = ty::fq_of(&ret_ty) else { return };
+    if !cx.is_subclass_of(ret_fq, MODIFIER) || cx.is_subclass_of(ret_fq, PARENT_DATA_MODIFIER) {
+        return;
+    }
+    let at = f.span(name_node).0;
+
+    // 1. ModifierFactoryReturnType
+    if out.is_enabled(&MODIFIER_FACTORY_RETURN_TYPE) && ret_fq != MODIFIER {
+        if decl_ty.is_some() || f.own_token(getter, T::Eq).is_some() {
+            out.report(
+                &MODIFIER_FACTORY_RETURN_TYPE,
+                prop,
+                at,
+                "Modifier factory functions should have a return type of Modifier",
+            );
+        }
+    }
+
+    // 2. Receiver check
+    let Some(recv_is_mod) = receiver_kind_sem(cx, prop) else { return };
+    if !recv_is_mod {
+        let already_reported_syntactically = decl_ty.is_some_and(|t| type_is(f, t, MODIFIER));
+        if !already_reported_syntactically && out.is_enabled(&MODIFIER_FACTORY_EXTENSION_FUNCTION) {
+            out.report(
+                &MODIFIER_FACTORY_EXTENSION_FUNCTION,
+                prop,
+                at,
+                "Modifier factory functions should be extensions on Modifier",
+            );
+        }
+        return;
+    }
+
+    // Per `ModifierDeclarationDetectorKt$ensureReceiverIsReferenced$1`: lint casts the method's
+    // KaDeclarationSymbol `as? KaNamedFunctionSymbol`, which is always `null` for a
+    // `KtPropertyAccessor`, so top-level `val Modifier.x get() = ...` always reports.
+    if out.is_enabled(&MODIFIER_FACTORY_UNREFERENCED_RECEIVER) && has_body(f, getter) {
+        out.report(
+            &MODIFIER_FACTORY_UNREFERENCED_RECEIVER,
+            prop,
+            at,
+            "Modifier factory functions must use the receiver Modifier instance",
+        );
+    }
+}
+
+/// Whether `this` expression `this_node` resolves to `factory_fun`'s extension receiver.
+fn this_resolves_to_fun(cx: &mut Typed, this_node: u32, factory_fun: u32) -> Option<bool> {
+    let f = cx.f;
+    let tree = f.tree;
+    if let Some(q) = tree.child(this_node, K::LabelQualifier) {
+        let label = strip_backticks(f.text(q).strip_prefix(b"@").unwrap_or(f.text(q)));
+        let mut cur = tree.parent_of(this_node);
+        let mut prev_lambda: Option<u32> = None;
+        while let Some(a) = cur {
+            if a == factory_fun {
+                return Some(f.name(factory_fun).map(strip_backticks) == Some(label));
+            }
+            match tree.k(a) {
+                K::Class | K::ObjectDeclaration | K::EnumEntry | K::Fun => {
+                    if f.name(a).map(strip_backticks) == Some(label) {
+                        return Some(false);
+                    }
+                }
+                K::Lambda => prev_lambda = Some(a),
+                K::Labeled => {
+                    let t = f.text(a);
+                    if t.len() > label.len() && t.starts_with(label) && t[label.len()] == b'@' {
+                        if tree.last_child(a) == prev_lambda {
+                            return Some(false);
+                        }
+                    }
+                }
+                K::Call => {
+                    if let Some(c) = tree.first_child(a).filter(|&c| tree.k(c) == K::NameRef) {
+                        if strip_backticks(f.text(c)) == label && prev_lambda.is_some() {
+                            return Some(false);
+                        }
+                    }
+                }
+                _ => {}
+            }
+            cur = tree.parent_of(a);
+        }
+        return Some(false);
+    }
+    // Unlabeled `this`: resolves to the innermost enclosing receiver.
+    let mut cur = tree.parent_of(this_node);
+    while let Some(a) = cur {
+        if a == factory_fun {
+            return Some(true);
+        }
+        match tree.k(a) {
+            K::Class | K::ObjectDeclaration | K::EnumEntry => return Some(false),
+            K::Fun => {
+                if receiver_type(f, a).is_some() {
+                    return Some(false);
+                }
+            }
+            K::Lambda => {
+                let sig = cx.sem.lambda_sig(a);
+                if !sig.known {
+                    return None;
+                }
+                if sig.recv.is_some() {
+                    return Some(false);
+                }
+            }
+            _ => {}
+        }
+        cur = tree.parent_of(a);
+    }
+    Some(false)
+}
+
+/// Whether `factory_fun`'s own `Modifier` receiver is referenced via `this` or an unqualified call.
+fn receiver_referenced_in_fun(cx: &mut Typed, factory_fun: u32) -> Option<bool> {
+    let f = cx.f;
+    let tree = f.tree;
+    let mut uncertain = false;
+    for d in tree.descendants(factory_fun) {
+        match tree.k(d) {
+            K::This => match this_resolves_to_fun(cx, d, factory_fun) {
+                Some(true) => return Some(true),
+                Some(false) => {}
+                None => uncertain = true,
+            },
+            K::Call => {
+                if cx.sem.call_receiver(d).is_none() {
+                    match implicit_receiver_owner_node(cx, d) {
+                        Some(Some(owner)) if owner == factory_fun => return Some(true),
+                        Some(_) => {}
+                        None => uncertain = true,
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    if uncertain { None } else { Some(false) }
+}
+
+// --- ComposedModifierDetector (UnnecessaryComposedModifier) ------------------------------------
+
+fn lib_callable_matches_sig(m: &cp::Callable, sig: &Sig) -> bool {
+    let kind = match m.kind {
+        CallableKind::Fun => SigKind::Fun,
+        CallableKind::Ctor => SigKind::Ctor,
+        CallableKind::Prop | CallableKind::JavaField => SigKind::Prop,
+    };
+    kind == sig.kind
+        && (kind == SigKind::Ctor || (m.name == sig.name && m.ret == sig.ret))
+        && m.receiver == sig.recv
+        && m.params.len() == sig.params.len()
+        && m.params.iter().zip(&sig.params).all(|(p, s)| p.ty == s.ty && p.vararg == s.vararg)
+}
+
+fn prop_node_has_composable_getter(f: &KtFile, prop: u32) -> bool {
+    // `@Composable get() = ...` on the getter accessor itself
+    if let Some(getter) = f.tree.children(prop).find(|&c| f.tree.k(c) == K::PropertyAccessor && is_getter(f, c)) {
+        if has_composable_annotation(f, getter) {
+            return true;
+        }
+    }
+    // `@get:Composable` or `@get:[Composable ...]` on the property declaration
+    for a in f.annotations(prop) {
+        let holder = match f.tree.parent_of(a) {
+            Some(p) if f.tree.k(p) == K::Annotation => p,
+            _ => a,
+        };
+        let text = f.text_str(holder);
+        let is_get_target = text.strip_prefix('@').is_some_and(|t| {
+            t.strip_prefix("get").is_some_and(|rest| rest.trim_start().starts_with(':'))
+        });
+        if is_get_target {
+            if let Some(tr) = f.tree.child(a, K::TypeReference) {
+                let t = f.text(tr);
+                if t == COMPOSABLE.as_bytes() || (t == b"Composable" && has_import(f, COMPOSABLE)) {
+                    return true;
+                }
+            }
+        }
+    }
+    false
+}
+
+/// Whether a resolved property signature has a `@Composable` getter.
+fn prop_sig_is_composable(cx: &mut Typed, sig: &Sig) -> Option<bool> {
+    if sig.kind != SigKind::Prop {
+        return Some(false);
+    }
+    if let Some(id) = sig.decl {
+        let cur_fi = cx.sem.w.file_index(cx.sem.fs.file);
+        if cur_fi == Some(id.0) {
+            let prop_node = cx.sem.w.decl(id).node;
+            return Some(prop_node_has_composable_getter(cx.f, prop_node));
+        }
+        let fs = &cx.sem.w.files[id.0 as usize];
+        if !cp::contains(&fs.src, b"Composable") {
+            return Some(false);
+        }
+        let mut ws = KtWorkspace::default();
+        ws.parse(&fs.src);
+        let other = KtFile::new("", &fs.src, &ws.lexed, &ws.tree);
+        let prop_node = fs.decls[id.1 as usize].node;
+        if prop_node >= other.tree.len() {
+            return None;
+        }
+        return Some(prop_node_has_composable_getter(&other, prop_node));
+    }
+    let cp = &cx.sem.w.cp;
+    if sig.member {
+        let class = cp.class(&sig.owner)?;
+        if class.origin == cp::Origin::Builtin {
+            return Some(false);
+        }
+        let idx = class.members.iter().position(|m| lib_callable_matches_sig(m, sig))?;
+        let Some(anns) = cp.class_anns(&sig.owner) else { return Some(false) };
+        let has = anns
+            .members
+            .get(idx)
+            .and_then(|m| m.as_ref())
+            .is_some_and(|m| m.anns.iter().any(|a| &*a.fq == COMPOSABLE));
+        return Some(has);
+    }
+    let callables = cp.callables(&sig.owner, &sig.name);
+    let idx = callables.iter().position(|m| lib_callable_matches_sig(m, sig))?;
+    let tops = cp.callable_anns(&sig.owner, &sig.name);
+    let has = tops
+        .get(idx)
+        .and_then(|m| m.as_ref())
+        .is_some_and(|m| m.member.anns.iter().any(|a| &*a.fq == COMPOSABLE));
+    Some(has)
+}
+
+fn name_ref_is_composable_prop(cx: &mut Typed, n: u32) -> Option<bool> {
+    let f = cx.f;
+    let tree = f.tree;
+    if let Some(p) = tree.parent_of(n).filter(|&p| matches!(tree.k(p), K::DotQualified | K::SafeQualified)) {
+        if let Some((recv, sel)) = qualified_parts(f, p) {
+            if sel == n {
+                let name = std::str::from_utf8(strip_backticks(f.text(n))).unwrap_or("");
+                return match cx.sem.qualifier(recv) {
+                    Qual::Package(pkg) => {
+                        let sc = cx.sem.scan_scopes(cx.sem.fs, name);
+                        let mut any_prop = false;
+                        for s in sc.levels.iter().flat_map(|l| l.iter()) {
+                            if s.kind == SigKind::Prop && &*s.owner == pkg && s.recv.is_none() {
+                                any_prop = true;
+                                if prop_sig_is_composable(cx, s)? {
+                                    return Some(true);
+                                }
+                            }
+                        }
+                        if !any_prop {
+                            for m in cx.sem.w.cp.callables(&pkg, name).iter() {
+                                if m.kind == CallableKind::Prop && m.receiver.is_none() {
+                                    let tops = cx.sem.w.cp.callable_anns(&pkg, name);
+                                    if tops.iter().flatten().any(|a| a.member.anns.iter().any(|ann| &*ann.fq == COMPOSABLE)) {
+                                        return Some(true);
+                                    }
+                                }
+                            }
+                        }
+                        Some(false)
+                    }
+                    Qual::Class(cls_fq) => {
+                        let t = ty::cls(&cls_fq);
+                        let (mems, complete) = cx.sem.members(&t, name);
+                        for m in &mems {
+                            if m.sig.kind == SigKind::Prop && prop_sig_is_composable(cx, &m.sig)? {
+                                return Some(true);
+                            }
+                        }
+                        if !complete {
+                            return None;
+                        }
+                        Some(false)
+                    }
+                    Qual::Value => {
+                        let rty = cx.sem.type_of(recv);
+                        if matches!(rty, Ty::Unknown) {
+                            return None;
+                        }
+                        let (mems, complete) = cx.sem.members(&rty, name);
+                        for m in &mems {
+                            if m.sig.kind == SigKind::Prop && prop_sig_is_composable(cx, &m.sig)? {
+                                return Some(true);
+                            }
+                        }
+                        if !complete {
+                            return None;
+                        }
+                        // Check extension properties in scope.
+                        let sc = cx.sem.scan_scopes(cx.sem.fs, name);
+                        for s in sc.levels.iter().flat_map(|l| l.iter()) {
+                            if s.kind == SigKind::Prop && s.recv.is_some() {
+                                if prop_sig_is_composable(cx, s)? {
+                                    return Some(true);
+                                }
+                            }
+                        }
+                        if sc.unknown_explicit || sc.unknown_star {
+                            return None;
+                        }
+                        Some(false)
+                    }
+                    Qual::Unknown(_) => None,
+                };
+            }
+        }
+    }
+    match cx.sem.resolve_value(n, f.text(n)) {
+        Val::Local(_) | Val::Classifier(_) | Val::EnumEntry(_) | Val::Package(_) | Val::NodeMember(_) => Some(false),
+        Val::Member(m) => prop_sig_is_composable(cx, &m.sig),
+        Val::Top(sigs) => {
+            for s in &sigs {
+                if s.kind == SigKind::Prop && prop_sig_is_composable(cx, s)? {
+                    return Some(true);
+                }
+            }
+            Some(false)
+        }
+        Val::Unknown(_) => None,
+    }
+}
+
+fn is_builtin_function_invoke(sig: &Sig) -> bool {
+    if !sig.member || &*sig.name != "invoke" {
+        return false;
+    }
+    let rest = sig
+        .owner
+        .strip_prefix("kotlin.Function")
+        .or_else(|| sig.owner.strip_prefix("kotlin.coroutines.SuspendFunction"))
+        .or_else(|| sig.owner.strip_prefix("kotlin.jvm.functions.Function"));
+    rest.is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+}
+
+fn synthetic_local_call_is_composable(cx: &mut Typed, call: u32) -> Option<bool> {
+    let f = cx.f;
+    let callee = f.tree.first_child(call).filter(|&c| f.tree.k(c) == K::NameRef)?;
+    match cx.sem.resolve_value(callee, f.text(callee)) {
+        Val::Local(crate::sem::Local::Fun(fun_node)) => Some(has_composable_annotation(f, fun_node)),
+        // Invoking a function-typed local variable or parameter (`block()`) resolves to
+        // `FunctionN.invoke` in UAST, whose PsiMethod never has `@Composable`.
+        Val::Local(_) => Some(false),
+        _ => None,
+    }
+}
+
+/// `ComposedModifierDetector`: `androidx.compose.ui.composed` whose `factory` argument contains no
+/// call or reference resolving to a `@Composable` method/property getter.
+fn unnecessary_composed(cx: &mut Typed, call: u32, out: &mut Sink) {
+    let Ok(callees) = cx.callees(call) else { return };
+    if callees.is_empty()
+        || !callees.iter().all(|c| !c.sig.member && &*c.sig.owner == "androidx.compose.ui" && &*c.sig.name == "composed")
+    {
+        return;
+    }
+    let mut factory_arg: Option<u32> = None;
+    for c in &callees {
+        let Some(args) = cx.arguments(call, c) else { continue };
+        let Some(&(expr, _)) = args.iter().find(|&&(_, idx)| c.sig.params.get(idx).is_some_and(|p| &*p.name == "factory")) else {
+            continue;
+        };
+        match factory_arg {
+            None => factory_arg = Some(expr),
+            Some(prev) if prev == expr => {}
+            Some(_) => return,
+        }
+    }
+    let Some(factory) = factory_arg else { return };
+
+    let f = cx.f;
+    let tree = f.tree;
+    let mut uncertain = false;
+    for n in std::iter::once(factory).chain(tree.descendants(factory)) {
+        match tree.k(n) {
+            K::Call => match cx.callees(n) {
+                Ok(cs) if !cs.is_empty() => {
+                    for c in &cs {
+                        if is_builtin_function_invoke(&c.sig) {
+                            continue;
+                        }
+                        if c.sig.owner.is_empty() && c.sig.decl.is_none() {
+                            match synthetic_local_call_is_composable(cx, n) {
+                                Some(true) => return,
+                                Some(false) => continue,
+                                None => {
+                                    uncertain = true;
+                                    continue;
+                                }
+                            }
+                        }
+                        match callee_is_composable(cx, c) {
+                            Some(true) => return,
+                            Some(false) => {}
+                            None => uncertain = true,
+                        }
+                    }
+                }
+                _ => uncertain = true,
+            },
+            K::NameRef => {
+                let skip = tree.parent_of(n).is_none_or(|p| match tree.k(p) {
+                    K::Call if tree.first_child(p) == Some(n) => true,
+                    K::UserType | K::ValueArgumentName | K::LabelQualifier => true,
+                    _ => false,
+                });
+                if skip {
+                    continue;
+                }
+                match name_ref_is_composable_prop(cx, n) {
+                    Some(true) => return,
+                    Some(false) => {}
+                    None => uncertain = true,
+                }
+            }
+            _ => {}
+        }
+    }
+    if uncertain {
+        return;
+    }
+    out.report(&UNNECESSARY_COMPOSED_MODIFIER, call, callee_ident_offset(f, call), "Unnecessary use of Modifier.composed");
+}
+
+// --- MultipleAwaitPointerEventScopesDetector ---------------------------------------------------
+
+/// Whether `call` is lexically inside a lambda whose enclosing resolved call provides a
+/// `PointerInputScope` receiver (`pointerInput`, `SuspendingPointerInputModifierNode`, or
+/// `PointerInputEventHandler` in `androidx.compose.ui.input.pointer`). Needed because
+/// `Modifier.pointerInput` has both a `Function2` and a `PointerInputEventHandler` SAM overload,
+/// so `Sem::lambda_sig` leaves the trailing lambda's receiver unknown.
+fn in_resolved_pointer_input_lambda(cx: &mut Typed, call: u32) -> bool {
+    let f = cx.f;
+    let tree = f.tree;
+    let mut cur = tree.parent_of(call);
+    while let Some(n) = cur {
+        match tree.k(n) {
+            K::Lambda => {
+                // Check if this lambda is an argument to a call in `androidx.compose.ui.input.pointer`.
+                let mut top = n;
+                while let Some(p) = tree.parent_of(top) {
+                    if matches!(tree.k(p), K::Labeled | K::Parenthesized | K::Annotated) {
+                        top = p;
+                    } else {
+                        break;
+                    }
+                }
+                let outer_call = match tree.parent_of(top) {
+                    Some(p) if tree.k(p) == K::LambdaArgument => tree.parent_of(p),
+                    Some(p) if tree.k(p) == K::ValueArgument => tree.parent_of(p).and_then(|l| tree.parent_of(l)),
+                    _ => None,
+                };
+                if let Some(oc) = outer_call.filter(|&c| tree.k(c) == K::Call) {
+                    if let Ok(ocs) = cx.callees(oc) {
+                        if !ocs.is_empty()
+                            && ocs.iter().all(|c| {
+                                matches!(
+                                    &*c.sig.name,
+                                    "pointerInput" | "SuspendingPointerInputModifierNode" | "PointerInputEventHandler"
+                                ) && owner_package(cx, &c.sig) == POINTER_PKG
+                            })
+                        {
+                            return true;
+                        }
+                    }
+                }
+                // If an intervening lambda has a known receiver that declares `awaitPointerEventScope`,
+                // it could shadow `PointerInputScope.awaitPointerEventScope`.
+                let sig = cx.sem.lambda_sig(n);
+                if let Some(ref rty) = sig.recv {
+                    let (mems, complete) = cx.sem.members(rty, "awaitPointerEventScope");
+                    if !complete || !mems.is_empty() {
+                        return false;
+                    }
+                }
+            }
+            K::Fun => {
+                if f.name_node(n).is_some() {
+                    return false;
+                }
+            }
+            K::Class | K::ObjectDeclaration | K::EnumEntry | K::File => return false,
+            _ => {}
+        }
+        cur = tree.parent_of(n);
+    }
+    false
+}
+
+/// Whether an unresolved call inside a `pointerInput` lambda is a known `kotlinx.coroutines`
+/// builder/scope call (`launch`, `async`, `coroutineScope`, `supervisorScope`, `withContext`,
+/// `withTimeout`, `withTimeoutOrNull`) that does not return a `Modifier`.
+fn is_non_modifier_coroutine_call(f: &KtFile, call: u32) -> bool {
+    let Some(name) = callee_name(f, call) else { return false };
+    if matches!(name, b"launch" | b"async") {
+        return is_call_to(f, call, name, "kotlinx.coroutines", true);
+    }
+    if matches!(name, b"coroutineScope" | b"supervisorScope" | b"withContext" | b"withTimeout" | b"withTimeoutOrNull") {
+        // Only safe to treat as non-Modifier when its value is not directly used as a Modifier
+        // (i.e. it is a statement inside a lambda block whose return value is Unit or non-Modifier).
+        return is_call_to(f, call, name, "kotlinx.coroutines", false)
+            && f.tree.parent_of(call).is_some_and(|p| f.tree.k(p) == K::Block);
+    }
+    false
+}
+
+fn is_pointer_await_call(cx: &mut Typed, call: u32) -> bool {
+    if callee_name(cx.f, call) != Some(b"awaitPointerEventScope") {
+        return false;
+    }
+    if let Ok(callees) = cx.callees(call) {
+        return !callees.is_empty()
+            && callees
+                .iter()
+                .all(|c| &*c.sig.name == "awaitPointerEventScope" && owner_package(cx, &c.sig) == POINTER_PKG);
+    }
+    cx.sem.call_receiver(call).is_none()
+        && imported(cx.f, b"awaitPointerEventScope").is_none()
+        && !shadowed(cx.f, call, b"awaitPointerEventScope")
+        && in_resolved_pointer_input_lambda(cx, call)
+}
+
+fn is_uast_declaration(f: &KtFile, n: u32) -> bool {
+    match f.tree.k(n) {
+        K::Fun => f.name_node(n).is_some(),
+        K::Property
+        | K::PropertyAccessor
+        | K::ValueParameter
+        | K::Class
+        | K::ObjectDeclaration
+        | K::SecondaryConstructor
+        | K::ClassInitializer
+        | K::EnumEntry => true,
+        _ => false,
+    }
+}
+
+/// `MultipleAwaitPointerEventScopesDetector`: multiple `awaitPointerEventScope` calls inside the
+/// nearest enclosing `Modifier`-typed expression or declaration.
+fn multiple_await_pointer_event_scopes(cx: &mut Typed, call: u32, out: &mut Sink) {
+    if !is_pointer_await_call(cx, call) {
+        return;
+    }
+    let f = cx.f;
+    let tree = f.tree;
+    let mut scope = call;
+    let mut cur = tree.parent_of(call);
+    while let Some(n) = cur {
+        if is_uast_declaration(f, n) {
+            scope = n;
+            break;
+        }
+        let expr_ty = match tree.k(n) {
+            K::Call => Some(cx.sem.call_type(n)),
+            K::DotQualified | K::SafeQualified | K::If | K::When | K::Try | K::Binary | K::Parenthesized => Some(cx.sem.type_of(n)),
+            _ => None,
+        };
+        if let Some(ty) = expr_ty {
+            match ty::fq_of(&ty) {
+                Some(fq) if cx.is_subclass_of(fq, MODIFIER) => {
+                    scope = n;
+                    break;
+                }
+                None if matches!(tree.k(n), K::Call) && !is_non_modifier_coroutine_call(f, n) => {
+                    // Conservative: an unknown call might return `Modifier`, so stop here.
+                    scope = n;
+                    break;
+                }
+                _ => {}
+            }
+        }
+        cur = tree.parent_of(n);
+    }
+
+    let mut count = 0u32;
+    for d in std::iter::once(scope).chain(tree.descendants(scope)) {
+        if tree.k(d) == K::Call && is_pointer_await_call(cx, d) {
+            count += 1;
+            if count > 1 {
+                break;
+            }
+        }
+    }
+    if count > 1 {
+        out.report(
+            &MULTIPLE_AWAIT_POINTER_EVENT_SCOPES,
+            call,
+            callee_ident_offset(f, call),
+            "Suspicious use of multiple awaitPointerEventScope blocks. Using multiple awaitPointerEventScope blocks may cause some input events to be dropped.",
+        );
+    }
+}
+
+// --- SuspiciousModifierThenDetector ------------------------------------------------------------
+
+/// `SuspiciousModifierThenDetector`: inside the argument of `Modifier.then(...)`, an unqualified
+/// call whose receiver type inherits from `Modifier` and whose implicit receiver comes from
+/// outside the `then(...)` argument.
+fn suspicious_modifier_then(cx: &mut Typed, call: u32, out: &mut Sink) {
+    let Ok(callees) = cx.callees(call) else { return };
+    if callees.is_empty()
+        || !callees.iter().all(|c| &*c.sig.name == "then" && owner_package(cx, &c.sig) == "androidx.compose.ui")
+    {
+        return;
+    }
+    let f = cx.f;
+    let Some(arg) = value_args(f, call).next().and_then(|a| arg_expression(f, a)) else { return };
+
+    for inner in std::iter::once(arg).chain(f.tree.descendants(arg)) {
+        if f.tree.k(inner) != K::Call || cx.sem.call_receiver(inner).is_some() {
+            continue;
+        }
+        let Ok(cands) = cx.sem.call_cands(inner) else { continue };
+        if cands.is_empty() {
+            continue;
+        }
+        let all_mod_recv = cands.iter().all(|c| {
+            c.recv
+                .as_ref()
+                .and_then(ty::fq_of)
+                .is_some_and(|fq| cx.is_subclass_of(fq, MODIFIER))
+        });
+        if !all_mod_recv {
+            continue;
+        }
+        let Some(Some(owner_node)) = implicit_receiver_owner_node(cx, inner) else { continue };
+        if within(f, owner_node, arg) {
+            continue;
+        }
+        out.report(
+            &SUSPICIOUS_MODIFIER_THEN,
+            inner,
+            callee_ident_offset(f, inner),
+            "Using Modifier.then with a Modifier factory function with an implicit receiver",
+        );
+    }
+}
+
+// --- ConfigurationScreenWidthHeightDetector ----------------------------------------------------
+
+fn file_has_wear_import(f: &KtFile) -> bool {
+    let Some(list) = f.tree.child(0, K::ImportList) else { return false };
+    f.tree.children(list).any(|imp| f.tree.k(imp) == K::ImportDirective && f.text_str(imp).contains("androidx.wear"))
+}
+
+fn matches_local_configuration_current(f: &KtFile, expr: u32) -> bool {
+    let mut names: Vec<&[u8]> = Vec::with_capacity(8);
+    let mut cur = deparenthesize_only(f, expr);
+    loop {
+        if is_qualified(f, cur) {
+            let Some((recv, sel)) = qualified_parts(f, cur) else { return false };
+            if f.tree.k(sel) != K::NameRef {
+                return false;
+            }
+            names.push(f.text(sel));
+            cur = deparenthesize_only(f, recv);
+        } else if f.tree.k(cur) == K::NameRef {
+            names.push(f.text(cur));
+            break;
+        } else {
+            return false;
+        }
+        if names.len() > 8 {
+            return false;
+        }
+    }
+    names.reverse();
+    names.as_slice() == [b"LocalConfiguration".as_slice(), b"current"]
+        || names.as_slice() == [b"androidx".as_slice(), b"compose", b"ui", b"platform", b"LocalConfiguration", b"current"]
+}
+
+fn configuration_screen_width_height(cx: &mut Typed, q: u32, out: &mut Sink) {
+    let f = cx.f;
+    let Some((recv, sel)) = qualified_parts(f, q) else { return };
+    if f.tree.k(sel) != K::NameRef {
+        return;
+    }
+    let name = f.text(sel);
+    if !matches!(name, b"screenWidthDp" | b"screenHeightDp") {
+        return;
+    }
+    if file_has_wear_import(f) {
+        return;
+    }
+    if !matches!(cx.sem.qualifier(recv), Qual::Value) {
+        return;
+    }
+    let rty = cx.sem.type_of(recv);
+    let Some(rfq) = ty::fq_of(&rty) else { return };
+    if !cx.is_subclass_of(rfq, CONFIGURATION) {
+        return;
+    }
+    let in_comp = in_composition(cx, q) == Some(true);
+    let from_local_config = if in_comp {
+        true
+    } else {
+        let r = deparenthesize_only(f, recv);
+        f.tree.k(r) == K::NameRef
+            && variable_initializer(f, r).is_some_and(|init| matches_local_configuration_current(f, init))
+    };
+    if !from_local_config {
+        return;
+    }
+    out.fact(FACT_CONFIG_SCREEN_DIM, q, f.span(q).0, name, b"", b"", 0);
+}
+
+fn manifest_has_wear_feature(f: &XmlFile) -> bool {
+    if f.doc.elems.is_empty() {
+        return false;
+    }
+    // `DomExtensions.iterator(documentElement)` iterates direct children of `<manifest>`.
+    for e in 1..f.doc.elems.len() as u32 {
+        if f.doc.elems[e as usize].parent == 0
+            && f.name(e) == b"uses-feature"
+            && f.attr_uri(e, ANDROID_URI, b"name")
+                .is_some_and(|a| f.value(a).as_ref() == b"android.hardware.type.watch")
+        {
+            return true;
+        }
+    }
+    false
+}
+
+fn manifest_bytes_has_wear_feature(src: &[u8]) -> bool {
+    let mut doc = XmlDoc::default();
+    doc.parse(src);
+    let f = XmlFile { path: "", src, doc: &doc, kind: XmlKind::Manifest };
+    manifest_has_wear_feature(&f)
+}
+
+fn module_is_wear_project(p: &Project, module: u32, wear_mods: &HashSet<u32>, any_wear_cli: bool) -> bool {
+    if p.modules.is_empty() {
+        return any_wear_cli;
+    }
+    if wear_mods.contains(&module) {
+        return true;
+    }
+    let Some(model) = p.model.as_deref() else { return false };
+    let Some(dir) = p.modules.get(module as usize) else { return false };
+    let Some(mains) = model.main_modules_for(dir) else { return false };
+    for main in mains {
+        if let Some(midx) = p.modules.iter().position(|d| d == &main.dir) {
+            if wear_mods.contains(&(midx as u32)) {
+                return true;
+            }
+        }
+        for dep in model.transitive_project_deps(main) {
+            if let Some(didx) = p.modules.iter().position(|d| d == &dep.dir) {
+                if wear_mods.contains(&(didx as u32)) {
+                    return true;
+                }
+            }
+        }
+        if let Some(lib_manifests) = model.module_manifests(&main.dir) {
+            for path in lib_manifests {
+                if let Ok(bytes) = std::fs::read(path) {
+                    if manifest_bytes_has_wear_feature(&bytes) {
+                        return true;
+                    }
+                }
+            }
+        }
+    }
+    false
+}
+
+fn finish_configuration_screen_width_height(p: &Project, out: &mut ProjectSink) {
+    if !out.is_enabled(&CONFIGURATION_SCREEN_WIDTH_HEIGHT) {
+        return;
+    }
+    let dims = p.own(FACT_CONFIG_SCREEN_DIM);
+    if dims.is_empty() {
+        return;
+    }
+    let mut wear_mods: HashSet<u32> = HashSet::new();
+    let mut any_wear_cli = false;
+    for wf in p.own(FACT_WEAR_MANIFEST) {
+        any_wear_cli = true;
+        wear_mods.insert(p.module(wf.file));
+    }
+    for fact in dims {
+        let m = p.module(fact.file);
+        if module_is_wear_project(p, m, &wear_mods, any_wear_cli) {
+            continue;
+        }
+        let field = p.str(fact.a);
+        out.report(
+            &CONFIGURATION_SCREEN_WIDTH_HEIGHT,
+            fact,
+            format!("Using Configuration.{field} instead of LocalWindowInfo.current.containerSize"),
+        );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn manifest_detects_wear_watch_feature() {
+        let wear = br#"<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="test.wear">
+            <uses-feature android:name="android.hardware.type.watch" />
+            <application />
+        </manifest>"#;
+        assert!(manifest_bytes_has_wear_feature(wear));
+
+        let wear_optional = br#"<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="test.wear">
+            <uses-feature android:name="android.hardware.type.watch" android:required="false" />
+        </manifest>"#;
+        assert!(manifest_bytes_has_wear_feature(wear_optional));
+
+        let phone = br#"<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="test.phone">
+            <uses-feature android:name="android.hardware.camera" />
+            <application />
+        </manifest>"#;
+        assert!(!manifest_bytes_has_wear_feature(phone));
+
+        // Nested under `<application>` (not a direct child of `<manifest>`) does not count.
+        let nested = br#"<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="test.nested">
+            <application>
+                <uses-feature android:name="android.hardware.type.watch" />
+            </application>
+        </manifest>"#;
+        assert!(!manifest_bytes_has_wear_feature(nested));
+    }
+
+    #[test]
+    fn configuration_screen_width_height_wear_model_manifest() {
+        use crate::config::Config;
+        use crate::engine::Engine;
+        use crate::model::{key, Artifact, Model, Module};
+        use std::sync::Arc;
+
+        let dir = std::env::temp_dir().join(format!("dittomark-compose-ui-wear-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let write = |rel: &str, text: &str| {
+            let p = dir.join(rel);
+            if let Some(parent) = p.parent() {
+                std::fs::create_dir_all(parent).unwrap();
+            }
+            std::fs::write(&p, text).unwrap();
+            p
+        };
+
+        write("settings.gradle.kts", "include(\":phone\", \":wear_aar\", \":wear_direct\")\n");
+        let stubs = r#"
+package android.content.res
+class Configuration { val screenWidthDp: Int = 0; val screenHeightDp: Int = 0 }
+"#;
+        let comp_stub = r#"
+package androidx.compose.runtime
+annotation class Composable
+"#;
+        let kt = r#"
+package test.pkg
+import android.content.res.Configuration
+import androidx.compose.runtime.Composable
+
+@Composable
+fun Screen(c: Configuration) {
+    val w = c.screenWidthDp
+}
+"#;
+        let plain_manifest = r#"<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="test.pkg"><application/></manifest>"#;
+        let wear_manifest = r#"<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="test.pkg"><uses-feature android:name="android.hardware.type.watch"/><application/></manifest>"#;
+
+        write("phone/src/main/java/android/content/res/Configuration.kt", stubs);
+        write("phone/src/main/java/androidx/compose/runtime/Composable.kt", comp_stub);
+        for m in ["phone", "wear_aar", "wear_direct"] {
+            write(&format!("{m}/build.gradle.kts"), "plugins { id(\"com.android.application\") }\n");
+            write(&format!("{m}/src/main/java/test/pkg/Screen.kt"), kt);
+        }
+        write("phone/src/main/AndroidManifest.xml", plain_manifest);
+        write("wear_aar/src/main/AndroidManifest.xml", plain_manifest);
+        write("wear_direct/src/main/AndroidManifest.xml", wear_manifest);
+
+        let phone_aar_manifest = write("aar_manifests/phone_lib.xml", plain_manifest);
+        let wear_aar_manifest = write("aar_manifests/wear_lib.xml", wear_manifest);
+
+        let model = Model {
+            key: key::staleness_key(&dir),
+            lib_manifests: vec![
+                Artifact { coordinates: "com.example:phone-lib:1.0".into(), path: phone_aar_manifest },
+                Artifact { coordinates: "com.example:wear-lib:1.0".into(), path: wear_aar_manifest },
+            ],
+            modules: vec![
+                Module {
+                    path: ":phone".into(),
+                    dir: "phone".into(),
+                    kind: Some("app".into()),
+                    manifests: vec![("debugRuntimeClasspath".into(), vec![0])],
+                    ..Module::default()
+                },
+                Module {
+                    path: ":wear_aar".into(),
+                    dir: "wear_aar".into(),
+                    kind: Some("app".into()),
+                    manifests: vec![("debugRuntimeClasspath".into(), vec![1])],
+                    ..Module::default()
+                },
+                Module {
+                    path: ":wear_direct".into(),
+                    dir: "wear_direct".into(),
+                    kind: Some("app".into()),
+                    manifests: vec![("debugRuntimeClasspath".into(), vec![0])],
+                    ..Module::default()
+                },
+            ],
+            ..Model::default()
+        };
+
+        let mut cfg = Config::new(dir.clone());
+        cfg.detekt_enabled = false;
+        cfg.only = vec!["ConfigurationScreenWidthHeight".into()];
+        cfg.model = Some(Arc::new(model));
+        let run = Engine::new(cfg).run();
+        let files: Vec<&str> = run.findings.iter().map(|f| run.files[f.file as usize].rel.as_str()).collect();
+        assert_eq!(files, vec!["phone/src/main/java/test/pkg/Screen.kt"]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }

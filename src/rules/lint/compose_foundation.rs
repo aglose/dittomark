@@ -13,8 +13,12 @@
 
 use super::compose_runtime::shadowed;
 use super::compose_ui::resolve_local_exact as resolve_local;
+use super::types::Typed;
 use crate::rules::lint::chrome_os_source::type_name;
 use crate::rules::prelude::*;
+use crate::sem::infer::{Qual, Val};
+use crate::sem::ty::{self, Ty};
+use crate::sem::SigKind;
 
 pub const IMPLEMENTED: bool = true;
 
@@ -28,21 +32,38 @@ pub static USE_OF_NON_LAMBDA_OFFSET_OVERLOAD: RuleMeta = RuleMeta {
     aliases: &[],
 };
 
-pub static ISSUES: &[&RuleMeta] = &[&USE_OF_NON_LAMBDA_OFFSET_OVERLOAD];
+pub static UNUSED_BOX_WITH_CONSTRAINTS_SCOPE: RuleMeta = RuleMeta {
+    id: "UnusedBoxWithConstraintsScope",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
-pub static UNPORTED: &[(&str, &str)] = &[
-    (
-        "UnusedBoxWithConstraintsScope",
-        "needs resolved calls: whether a name or call inside the content lambda resolves to a member of BoxWithConstraintsScope (or a call's receiver type is one)",
-    ),
-    (
-        "TextFieldBufferInternalAppend",
-        "needs the receiver type of `append` (a TextFieldBuffer), and only reports inside androidx.compose.foundation's own packages",
-    ),
+pub static TEXT_FIELD_BUFFER_INTERNAL_APPEND: RuleMeta = RuleMeta {
+    id: "TextFieldBufferInternalAppend",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static ISSUES: &[&RuleMeta] = &[
+    &USE_OF_NON_LAMBDA_OFFSET_OVERLOAD,
+    &UNUSED_BOX_WITH_CONSTRAINTS_SCOPE,
+    &TEXT_FIELD_BUFFER_INTERNAL_APPEND,
 ];
 
+/// Issues of this detector that dittomark does not report, with the reason for each.
+pub static UNPORTED: &[(&str, &str)] = &[];
+
 const LAYOUT: &str = "androidx.compose.foundation.layout";
+const BOX_WITH_CONSTRAINTS_SCOPE: &str = "androidx.compose.foundation.layout.BoxWithConstraintsScope";
+const TEXT_FIELD_BUFFER: &str = "androidx.compose.foundation.text.input.TextFieldBuffer";
 
 #[derive(Default)]
 pub struct Check;
@@ -59,6 +80,22 @@ impl LintCheck for Check {
     fn node(&self, f: &KtFile, call: u32, out: &mut Sink) {
         let Some(name @ (b"offset" | b"absoluteOffset")) = callee_name(f, call) else { return };
         non_lambda_offset(f, call, name, out);
+    }
+
+    fn sem_kinds(&self) -> &'static [K] {
+        &[K::Call]
+    }
+
+    fn sem_node(&self, cx: &mut Typed, call: u32, out: &mut Sink) {
+        match callee_name(cx.f, call) {
+            Some(b"BoxWithConstraints") if out.is_enabled(&UNUSED_BOX_WITH_CONSTRAINTS_SCOPE) => {
+                unused_box_with_constraints_scope(cx, call, out);
+            }
+            Some(b"append") if out.is_enabled(&TEXT_FIELD_BUFFER_INTERNAL_APPEND) => {
+                text_field_buffer_internal_append(cx, call, out);
+            }
+            _ => {}
+        }
     }
 }
 
@@ -341,4 +378,244 @@ fn expr_is_state(f: &KtFile, e: u32, depth: u32) -> bool {
         return last.is_some_and(|s| expr_is_state(f, s, depth + 1));
     }
     false
+}
+
+// --- BoxWithConstraintsDetector (UnusedBoxWithConstraintsScope) --------------------------------
+
+/// `BoxWithConstraintsDetector`: `androidx.compose.foundation.layout.BoxWithConstraints` whose
+/// `content` lambda never uses `BoxWithConstraintsScope` (`this`, a property declared on or
+/// extending `BoxWithConstraintsScope`, a call whose receiver inherits from
+/// `BoxWithConstraintsScope`, or invoking a function type whose receiver/first parameter inherits
+/// from `BoxWithConstraintsScope`).
+fn unused_box_with_constraints_scope(cx: &mut Typed, call: u32, out: &mut Sink) {
+    let Ok(callees) = cx.callees(call) else { return };
+    if callees.is_empty()
+        || !callees.iter().all(|c| !c.sig.member && &*c.sig.owner == LAYOUT && &*c.sig.name == "BoxWithConstraints")
+    {
+        return;
+    }
+    // Find the argument mapped to the `content` parameter across all callees.
+    let mut content_arg: Option<u32> = None;
+    for c in &callees {
+        let Some(args) = cx.arguments(call, c) else { return };
+        let Some(&(expr, _)) = args.iter().find(|&&(_, idx)| c.sig.params.get(idx).is_some_and(|p| &*p.name == "content")) else {
+            return;
+        };
+        match content_arg {
+            None => content_arg = Some(expr),
+            Some(prev) if prev == expr => {}
+            Some(_) => return,
+        }
+    }
+    let Some(content_expr) = content_arg else { return };
+    let lambda = deparenthesize_only(cx.f, content_expr);
+    let is_lambda = matches!(cx.f.tree.k(lambda), K::Lambda)
+        || (cx.f.tree.k(lambda) == K::Fun && cx.f.name_node(lambda).is_none());
+    if !is_lambda {
+        return;
+    }
+
+    let f = cx.f;
+    let tree = f.tree;
+    let mut uncertain = false;
+    for n in tree.descendants(lambda) {
+        match tree.k(n) {
+            K::This => return,
+            K::Call => match call_uses_box_scope(cx, n) {
+                Some(true) => return,
+                Some(false) => {}
+                None => uncertain = true,
+            },
+            K::NameRef => {
+                if skip_name_ref(f, n) {
+                    continue;
+                }
+                match name_ref_uses_box_scope(cx, n) {
+                    Some(true) => return,
+                    Some(false) => {}
+                    None => uncertain = true,
+                }
+            }
+            _ => {}
+        }
+    }
+    if uncertain {
+        return;
+    }
+    out.report(&UNUSED_BOX_WITH_CONSTRAINTS_SCOPE, call, f.span(lambda).0, "BoxWithConstraints scope is not used");
+}
+
+fn skip_name_ref(f: &KtFile, n: u32) -> bool {
+    let Some(p) = f.tree.parent_of(n) else { return true };
+    match f.tree.k(p) {
+        K::Call if f.tree.first_child(p) == Some(n) => true,
+        K::UserType | K::ValueArgumentName | K::LabelQualifier => true,
+        _ => false,
+    }
+}
+
+fn type_uses_box_scope(cx: &mut Typed, ty: &Ty) -> Option<bool> {
+    match ty {
+        Ty::Class { fq, .. } => {
+            if cx.is_subclass_of(fq, BOX_WITH_CONSTRAINTS_SCOPE) {
+                return Some(true);
+            }
+            if let Some((recv, params, _)) = ty::fn_parts(ty) {
+                if let Some(r) = recv {
+                    return match ty::fq_of(r) {
+                        Some(rfq) => Some(cx.is_subclass_of(rfq, BOX_WITH_CONSTRAINTS_SCOPE)),
+                        None => None,
+                    };
+                }
+                if let Some(first) = params.first() {
+                    return match ty::fq_of(first) {
+                        Some(pfq) => Some(cx.is_subclass_of(pfq, BOX_WITH_CONSTRAINTS_SCOPE)),
+                        None => None,
+                    };
+                }
+            }
+            Some(false)
+        }
+        Ty::Param { .. } => Some(false),
+        Ty::Unknown => None,
+    }
+}
+
+fn call_uses_box_scope(cx: &mut Typed, call: u32) -> Option<bool> {
+    // Check explicit receiver first.
+    if let Some(recv) = cx.sem.call_receiver(call) {
+        match cx.sem.qualifier(recv) {
+            Qual::Class(_) | Qual::Package(_) => return Some(false),
+            Qual::Unknown(_) => return None,
+            Qual::Value => {
+                let rty = cx.sem.type_of(recv);
+                return type_uses_box_scope(cx, &rty);
+            }
+        }
+    }
+    // Unqualified call: check if invoking a function-typed local/member/top-level variable
+    // (e.g. `customContent()` where `customContent: @Composable BoxWithConstraintsScope.() -> Unit`).
+    if let Some(callee) = cx.f.tree.first_child(call).filter(|&c| cx.f.tree.k(c) == K::NameRef) {
+        match cx.sem.resolve_value(callee, cx.f.text(callee)) {
+            Val::Local(l) => {
+                let lt = cx.sem.local_type(l);
+                if type_uses_box_scope(cx, &lt)? {
+                    return Some(true);
+                }
+            }
+            Val::Member(m) => {
+                let mt = ty::subst(&m.sig.ret, &m.env);
+                if type_uses_box_scope(cx, &mt)? {
+                    return Some(true);
+                }
+            }
+            Val::Top(sigs) => {
+                for s in &sigs {
+                    if s.kind == SigKind::Prop && type_uses_box_scope(cx, &s.ret)? {
+                        return Some(true);
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    let Ok(cands) = cx.sem.call_cands(call) else { return None };
+    if cands.is_empty() {
+        return None;
+    }
+    for c in &cands {
+        if let Some(ref rt) = c.recv {
+            if type_uses_box_scope(cx, rt)? {
+                return Some(true);
+            }
+        }
+    }
+    Some(false)
+}
+
+fn name_ref_uses_box_scope(cx: &mut Typed, n: u32) -> Option<bool> {
+    let f = cx.f;
+    let tree = f.tree;
+    if let Some(p) = tree.parent_of(n).filter(|&p| matches!(tree.k(p), K::DotQualified | K::SafeQualified)) {
+        if let Some((recv, sel)) = qualified_parts(f, p) {
+            if sel == n {
+                return match cx.sem.qualifier(recv) {
+                    Qual::Class(_) | Qual::Package(_) => Some(false),
+                    Qual::Unknown(_) => None,
+                    Qual::Value => {
+                        let rty = cx.sem.type_of(recv);
+                        let Some(rfq) = ty::fq_of(&rty) else { return None };
+                        if !cx.is_subclass_of(rfq, BOX_WITH_CONSTRAINTS_SCOPE) {
+                            return Some(false);
+                        }
+                        let name = std::str::from_utf8(f.text(n)).unwrap_or("").trim_matches('`');
+                        let (mems, complete) = cx.sem.members(&rty, name);
+                        if mems.iter().any(|m| m.sig.kind == SigKind::Prop && &*m.sig.owner == BOX_WITH_CONSTRAINTS_SCOPE) {
+                            return Some(true);
+                        }
+                        if !complete {
+                            return None;
+                        }
+                        // Check extension properties with receiver `BoxWithConstraintsScope`.
+                        let sc = cx.sem.scan_scopes(cx.sem.fs, name);
+                        if sc.levels.iter().flat_map(|l| l.iter()).any(|s| {
+                            s.kind == SigKind::Prop
+                                && s.recv.as_ref().and_then(ty::fq_of) == Some(BOX_WITH_CONSTRAINTS_SCOPE)
+                        }) {
+                            return Some(true);
+                        }
+                        if sc.unknown_explicit || sc.unknown_star {
+                            return None;
+                        }
+                        Some(false)
+                    }
+                };
+            }
+        }
+    }
+    match cx.sem.resolve_value(n, f.text(n)) {
+        Val::Local(_) | Val::Classifier(_) | Val::EnumEntry(_) | Val::Package(_) | Val::NodeMember(_) => Some(false),
+        Val::Member(m) => Some(m.sig.kind == SigKind::Prop && &*m.sig.owner == BOX_WITH_CONSTRAINTS_SCOPE),
+        Val::Top(sigs) => Some(sigs.iter().any(|s| {
+            s.kind == SigKind::Prop
+                && s.recv.as_ref().and_then(ty::fq_of) == Some(BOX_WITH_CONSTRAINTS_SCOPE)
+        })),
+        Val::Unknown(_) => None,
+    }
+}
+
+// --- TextFieldBufferAppendDetector (TextFieldBufferInternalAppend) -----------------------------
+
+/// `TextFieldBufferAppendDetector`: any `append(...)` call whose receiver type inherits from
+/// `androidx.compose.foundation.text.input.TextFieldBuffer`, inside a file whose package starts
+/// with `androidx.compose.foundation`.
+fn text_field_buffer_internal_append(cx: &mut Typed, call: u32, out: &mut Sink) {
+    if !cx.sem.fs.package.starts_with("androidx.compose.foundation") {
+        return;
+    }
+    let Ok(cands) = cx.sem.call_cands(call) else { return };
+    if cands.is_empty() {
+        return;
+    }
+    let on_buffer = cands.iter().all(|c| {
+        c.recv
+            .as_ref()
+            .and_then(ty::fq_of)
+            .is_some_and(|fq| cx.is_subclass_of(fq, TEXT_FIELD_BUFFER))
+    });
+    if !on_buffer {
+        return;
+    }
+    let at = match cx.f.tree.parent_of(call) {
+        Some(p) if matches!(cx.f.tree.k(p), K::DotQualified | K::SafeQualified) && cx.f.tree.last_child(p) == Some(call) => {
+            cx.f.span(p).0
+        }
+        _ => cx.f.span(call).0,
+    };
+    out.report(
+        &TEXT_FIELD_BUFFER_INTERNAL_APPEND,
+        call,
+        at,
+        "Do not use `append` on TextFieldBuffer internally as it swallows the hardware source tracking information. Use the internal `replace` overload instead.",
+    );
 }

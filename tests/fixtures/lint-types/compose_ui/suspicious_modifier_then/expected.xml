@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;suspicious_modifier_then&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="suspicious_modifier_then"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryExtensionFunction"
+        severity="Warning"
+        message="Modifier factory functions should be extensions on Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should be extensions on Modifier"
+        explanation="Modifier factory functions should be defined as extension functions on Modifier to allow modifiers to be fluently chained."
+        errorLine1="    fun build(): Modifier = then(padding(1.dp))"
+        errorLine2="        ~~~~~">
+        <location
+            file="src/test/pkg/ThenCases.kt"
+            line="23"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryExtensionFunction"
+        severity="Warning"
+        message="Modifier factory functions should be extensions on Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should be extensions on Modifier"
+        explanation="Modifier factory functions should be defined as extension functions on Modifier to allow modifiers to be fluently chained."
+        errorLine1="    fun then(x: Modifier): Modifier = x"
+        errorLine2="        ~~~~">
+        <location
+            file="src/test/pkg/ThenCases.kt"
+            line="42"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="SuspiciousModifierThen"
+        severity="Error"
+        message="Using Modifier.then with a Modifier factory function with an implicit receiver"
+        category="Correctness"
+        priority="3"
+        summary="Using Modifier.then with a Modifier factory function with an implicit receiver"
+        explanation="Calling a Modifier factory function with an implicit receiver inside Modifier.then will result in the receiver (`this`) being added twice to the chain. For example, fun Modifier.myModifier() = this.then(otherModifier()) - the implementation of factory functions such as Modifier.otherModifier() will internally call this.then(...) to chain the provided modifier with their implementation. When you expand this.then(otherModifier()), it becomes: this.then(this.then(OtherModifierImplementation)) - so you can see that `this` is included twice in the chain, which results in modifiers such as padding being applied twice, for example. Instead, you should either remove the then() and directly chain the factory function on the receiver, this.otherModifier(), or add the empty Modifier as the receiver for the factory, such as this.then(Modifier.otherModifier())"
+        errorLine1="fun Modifier.badDirect(): Modifier = this.then(padding(1.dp))"
+        errorLine2="                                               ~~~~~~~">
+        <location
+            file="src/test/pkg/ThenCases.kt"
+            line="12"
+            column="48"/>
+    </issue>
+
+    <issue
+        id="SuspiciousModifierThen"
+        severity="Error"
+        message="Using Modifier.then with a Modifier factory function with an implicit receiver"
+        category="Correctness"
+        priority="3"
+        summary="Using Modifier.then with a Modifier factory function with an implicit receiver"
+        explanation="Calling a Modifier factory function with an implicit receiver inside Modifier.then will result in the receiver (`this`) being added twice to the chain. For example, fun Modifier.myModifier() = this.then(otherModifier()) - the implementation of factory functions such as Modifier.otherModifier() will internally call this.then(...) to chain the provided modifier with their implementation. When you expand this.then(otherModifier()), it becomes: this.then(this.then(OtherModifierImplementation)) - so you can see that `this` is included twice in the chain, which results in modifiers such as padding being applied twice, for example. Instead, you should either remove the then() and directly chain the factory function on the receiver, this.otherModifier(), or add the empty Modifier as the receiver for the factory, such as this.then(Modifier.otherModifier())"
+        errorLine1="fun Modifier.badImplicitThen(): Modifier = then(otherMod())"
+        errorLine2="                                                ~~~~~~~~">
+        <location
+            file="src/test/pkg/ThenCases.kt"
+            line="14"
+            column="49"/>
+    </issue>
+
+    <issue
+        id="SuspiciousModifierThen"
+        severity="Error"
+        message="Using Modifier.then with a Modifier factory function with an implicit receiver"
+        category="Correctness"
+        priority="3"
+        summary="Using Modifier.then with a Modifier factory function with an implicit receiver"
+        explanation="Calling a Modifier factory function with an implicit receiver inside Modifier.then will result in the receiver (`this`) being added twice to the chain. For example, fun Modifier.myModifier() = this.then(otherModifier()) - the implementation of factory functions such as Modifier.otherModifier() will internally call this.then(...) to chain the provided modifier with their implementation. When you expand this.then(otherModifier()), it becomes: this.then(this.then(OtherModifierImplementation)) - so you can see that `this` is included twice in the chain, which results in modifiers such as padding being applied twice, for example. Instead, you should either remove the then() and directly chain the factory function on the receiver, this.otherModifier(), or add the empty Modifier as the receiver for the factory, such as this.then(Modifier.otherModifier())"
+        errorLine1="fun Modifier.badInIf(cond: Boolean): Modifier = this.then(if (cond) padding(1.dp) else Modifier)"
+        errorLine2="                                                                    ~~~~~~~">
+        <location
+            file="src/test/pkg/ThenCases.kt"
+            line="16"
+            column="69"/>
+    </issue>
+
+    <issue
+        id="SuspiciousModifierThen"
+        severity="Error"
+        message="Using Modifier.then with a Modifier factory function with an implicit receiver"
+        category="Correctness"
+        priority="3"
+        summary="Using Modifier.then with a Modifier factory function with an implicit receiver"
+        explanation="Calling a Modifier factory function with an implicit receiver inside Modifier.then will result in the receiver (`this`) being added twice to the chain. For example, fun Modifier.myModifier() = this.then(otherModifier()) - the implementation of factory functions such as Modifier.otherModifier() will internally call this.then(...) to chain the provided modifier with their implementation. When you expand this.then(otherModifier()), it becomes: this.then(this.then(OtherModifierImplementation)) - so you can see that `this` is included twice in the chain, which results in modifiers such as padding being applied twice, for example. Instead, you should either remove the then() and directly chain the factory function on the receiver, this.otherModifier(), or add the empty Modifier as the receiver for the factory, such as this.then(Modifier.otherModifier())"
+        errorLine1="fun Modifier.badInRun(): Modifier = this.then(run { padding(1.dp) })"
+        errorLine2="                                              ~~~">
+        <location
+            file="src/test/pkg/ThenCases.kt"
+            line="18"
+            column="47"/>
+    </issue>
+
+    <issue
+        id="SuspiciousModifierThen"
+        severity="Error"
+        message="Using Modifier.then with a Modifier factory function with an implicit receiver"
+        category="Correctness"
+        priority="3"
+        summary="Using Modifier.then with a Modifier factory function with an implicit receiver"
+        explanation="Calling a Modifier factory function with an implicit receiver inside Modifier.then will result in the receiver (`this`) being added twice to the chain. For example, fun Modifier.myModifier() = this.then(otherModifier()) - the implementation of factory functions such as Modifier.otherModifier() will internally call this.then(...) to chain the provided modifier with their implementation. When you expand this.then(otherModifier()), it becomes: this.then(this.then(OtherModifierImplementation)) - so you can see that `this` is included twice in the chain, which results in modifiers such as padding being applied twice, for example. Instead, you should either remove the then() and directly chain the factory function on the receiver, this.otherModifier(), or add the empty Modifier as the receiver for the factory, such as this.then(Modifier.otherModifier())"
+        errorLine1="fun Modifier.badInLet(): Modifier = this.then(let { Modifier })"
+        errorLine2="                                              ~~~">
+        <location
+            file="src/test/pkg/ThenCases.kt"
+            line="20"
+            column="47"/>
+    </issue>
+
+    <issue
+        id="SuspiciousModifierThen"
+        severity="Error"
+        message="Using Modifier.then with a Modifier factory function with an implicit receiver"
+        category="Correctness"
+        priority="3"
+        summary="Using Modifier.then with a Modifier factory function with an implicit receiver"
+        explanation="Calling a Modifier factory function with an implicit receiver inside Modifier.then will result in the receiver (`this`) being added twice to the chain. For example, fun Modifier.myModifier() = this.then(otherModifier()) - the implementation of factory functions such as Modifier.otherModifier() will internally call this.then(...) to chain the provided modifier with their implementation. When you expand this.then(otherModifier()), it becomes: this.then(this.then(OtherModifierImplementation)) - so you can see that `this` is included twice in the chain, which results in modifiers such as padding being applied twice, for example. Instead, you should either remove the then() and directly chain the factory function on the receiver, this.otherModifier(), or add the empty Modifier as the receiver for the factory, such as this.then(Modifier.otherModifier())"
+        errorLine1="    fun build(): Modifier = then(padding(1.dp))"
+        errorLine2="                                 ~~~~~~~">
+        <location
+            file="src/test/pkg/ThenCases.kt"
+            line="23"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="SuspiciousModifierThen"
+        severity="Error"
+        message="Using Modifier.then with a Modifier factory function with an implicit receiver"
+        category="Correctness"
+        priority="3"
+        summary="Using Modifier.then with a Modifier factory function with an implicit receiver"
+        explanation="Calling a Modifier factory function with an implicit receiver inside Modifier.then will result in the receiver (`this`) being added twice to the chain. For example, fun Modifier.myModifier() = this.then(otherModifier()) - the implementation of factory functions such as Modifier.otherModifier() will internally call this.then(...) to chain the provided modifier with their implementation. When you expand this.then(otherModifier()), it becomes: this.then(this.then(OtherModifierImplementation)) - so you can see that `this` is included twice in the chain, which results in modifiers such as padding being applied twice, for example. Instead, you should either remove the then() and directly chain the factory function on the receiver, this.otherModifier(), or add the empty Modifier as the receiver for the factory, such as this.then(Modifier.otherModifier())"
+        errorLine1="fun Modifier.badNestedThen(): Modifier = this.then(Modifier.then(padding(1.dp)))"
+        errorLine2="                                                                 ~~~~~~~">
+        <location
+            file="src/test/pkg/ThenCases.kt"
+            line="26"
+            column="66"/>
+    </issue>
+
+    <issue
+        id="SuspiciousModifierThen"
+        severity="Error"
+        message="Using Modifier.then with a Modifier factory function with an implicit receiver"
+        category="Correctness"
+        priority="3"
+        summary="Using Modifier.then with a Modifier factory function with an implicit receiver"
+        explanation="Calling a Modifier factory function with an implicit receiver inside Modifier.then will result in the receiver (`this`) being added twice to the chain. For example, fun Modifier.myModifier() = this.then(otherModifier()) - the implementation of factory functions such as Modifier.otherModifier() will internally call this.then(...) to chain the provided modifier with their implementation. When you expand this.then(otherModifier()), it becomes: this.then(this.then(OtherModifierImplementation)) - so you can see that `this` is included twice in the chain, which results in modifiers such as padding being applied twice, for example. Instead, you should either remove the then() and directly chain the factory function on the receiver, this.otherModifier(), or add the empty Modifier as the receiver for the factory, such as this.then(Modifier.otherModifier())"
+        errorLine1="fun Modifier.badNestedThen(): Modifier = this.then(Modifier.then(padding(1.dp)))"
+        errorLine2="                                                                 ~~~~~~~">
+        <location
+            file="src/test/pkg/ThenCases.kt"
+            line="26"
+            column="66"/>
+    </issue>
+
+</issues>

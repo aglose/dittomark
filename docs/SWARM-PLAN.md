@@ -453,7 +453,34 @@ For each wave `N` (Waves 0–7):
 
 
 ### Wave 4 — w4-compose-ui-mod
-- Status: pending
+- Status: ready for `@verifier-2` review (branch `swarm/w4-compose-ui-mod`, worktree `wt-w4-compose-ui-mod`)
+- Checks ported (**8** total, moved from `UNPORTED` to `ISSUES` in their existing modules; zero edits to `compose_runtime.rs`, `mod.rs`, `inventory.rs`, `composable.rs`, `docs/PLAN.md`, `Cargo.toml`, `src/sem/*`, or `dataflow.rs`):
+  1. `src/rules/lint/compose_ui.rs` (**6**, oracle `/tmp/androidx-lint-jars/ui-android-lint.jar`; `TestManifestGradleConfiguration` left in `UNPORTED`):
+     - `ModifierFactoryReturnType` (`Warning`, `default_active: true`): non-local functions and top-level `val` getters whose declared or inferred return type is a proper subtype of `androidx.compose.ui.Modifier` (excluding `ParentDataModifier` subclasses and `suspend` functions, matching `@JvmStatic` duplication).
+     - `ModifierFactoryUnreferencedReceiver` (`Error`, `default_active: true`): `Modifier`-receiver factory functions with a body that never reference their own `Modifier` receiver via `this`/labeled `this` or an unqualified call whose lexical implicit receiver resolves to the factory function (plus UAST `KtPropertyAccessor` `KaNamedFunctionSymbol` parity). Also supplements `ModifierFactoryExtensionFunction` semantically for inferred/subtype returns.
+     - `UnnecessaryComposedModifier` (`Warning`, `default_active: true`): `androidx.compose.ui.composed` calls whose `factory` argument invokes no `@Composable` function or `@Composable` property getter (handling library `@Composable` getters like `LocalContext.current`, project `@Composable`/`@get:Composable` getters, local functions, and matching UAST's non-composable `FunctionN.invoke` behavior on lambda parameters/variables).
+     - `MultipleAwaitPointerEventScopes` (`Warning`, `default_active: true`): `androidx.compose.ui.input.pointer.awaitPointerEventScope` calls when more than one appears within the nearest enclosing `Modifier`-typed expression or UAST declaration (including `ULocalVariable` boundaries and `Modifier.pointerInput` `PointerInputEventHandler` SAM overloads).
+     - `SuspiciousModifierThen` (`Error`, `default_active: true`): unqualified calls inside `Modifier.then(...)`'s argument whose receiver type inherits from `Modifier` and whose implicit receiver declaration lies outside the `then(...)` argument (including `run`/`let` extension calls and nested `then` visits).
+     - `ConfigurationScreenWidthHeight` (`Warning`, `default_active: true`): `android.content.res.Configuration` `screenWidthDp`/`screenHeightDp` qualified reads inside `@Composable` (`composable::in_composition`) or on variables initialized from `LocalConfiguration.current`, suppressed on `androidx.wear` file imports and on Wear OS projects (`<uses-feature android:name="android.hardware.type.watch"/>` in project manifests or `.dittomark/model` `Model::module_manifests` AAR manifests, with unit tests `manifest_detects_wear_watch_feature` and `configuration_screen_width_height_wear_model_manifest`).
+  2. `src/rules/lint/compose_foundation.rs` (**2**, oracle `/tmp/androidx-lint-jars/foundation-android-lint.jar`; `UNPORTED` now empty):
+     - `UnusedBoxWithConstraintsScope` (`Error`, `default_active: true`): `androidx.compose.foundation.layout.BoxWithConstraints` `content` lambdas / anonymous functions that never use `this`, a `BoxWithConstraintsScope` member or extension property, a call with receiver inheriting `BoxWithConstraintsScope`, or a function invocation whose receiver/first parameter inherits `BoxWithConstraintsScope`.
+     - `TextFieldBufferInternalAppend` (`Error`, `default_active: true`): `append(...)` calls whose receiver inherits from `androidx.compose.foundation.text.input.TextFieldBuffer` inside files whose package starts with `androidx.compose.foundation`.
+- Real `lint 8.9.0` + Compose AAR `lint.jar` oracle fixtures (**8** fixtures, **96** real findings, **96/96** decided, **0** missed, **0** extra, cold + recording + warm cache `!warm.stats.lib_opened` clean):
+  - `compose_foundation/box_with_constraints` (7: `UnusedBoxWithConstraintsScope` 7)
+  - `compose_foundation/text_field_buffer_append` (10: `TextFieldBufferInternalAppend` 10)
+  - `compose_ui/modifier_declaration` (34: `ModifierFactoryReturnType` 13, `ModifierFactoryUnreferencedReceiver` 18, `ModifierFactoryExtensionFunction` 2, `UnnecessaryComposedModifier` 1)
+  - `compose_ui/unnecessary_composed` (7: `UnnecessaryComposedModifier` 7)
+  - `compose_ui/multiple_await_pointer` (18: `MultipleAwaitPointerEventScopes` 8, `ModifierFactoryExtensionFunction` 8, `ReturnFromAwaitPointerEventScope` 2)
+  - `compose_ui/suspicious_modifier_then` (10: `SuspiciousModifierThen` 8, `ModifierFactoryExtensionFunction` 2)
+  - `compose_ui/configuration_screen_width_height` (10: `ConfigurationScreenWidthHeight` 10, incl. `WearImportCase.kt` 0)
+  - `compose_ui/configuration_screen_width_height_wear` (0: Wear manifest suppression)
+- Verification (`CARGO_BUILD_JOBS=1`, `RUST_MIN_STACK=16777216`, `RUSTFLAGS="-D warnings"`, `DITTOMARK_REQUIRE_CLASSPATH=1`):
+  - `cargo test --lib --locked`: 212 passed, 0 failed, 1 ignored (incl. `inventory_has_no_duplicates_or_ported_rules`, `manifest_detects_wear_watch_feature`, `configuration_screen_width_height_wear_model_manifest`)
+  - `cargo test --test lint_types --locked -- --nocapture`: 2 passed (`170 run, 1490 findings decided, 10 left to the real tool`, 0 over-reports, cold/recording/warm cache clean)
+  - `cargo test --test model_lint --locked -- --nocapture`: 7 passed, 0 failed
+  - `cargo test --test fixtures --locked -- --nocapture`: 6 passed (`ktlint`: 216/0, `detekt`: 527/0, `lint`: 1057/0, `types`: 4130 decided)
+  - `cargo check --release --all-targets --locked`: clean (0 warnings)
+  - `git diff --check`: clean; zero edits outside owned files
 
 ### Wave 4 — w4-compose-activity-mat
 - Status: pending
