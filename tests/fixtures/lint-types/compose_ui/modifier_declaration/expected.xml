@@ -1,0 +1,560 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;modifier_declaration&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="modifier_declaration"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryExtensionFunction"
+        severity="Warning"
+        message="Modifier factory functions should be extensions on Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should be extensions on Modifier"
+        explanation="Modifier factory functions should be defined as extension functions on Modifier to allow modifiers to be fluently chained."
+        errorLine1="fun badNoReceiverAndReturnType(): MyModifier = MyModifier()"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="32"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryExtensionFunction"
+        severity="Warning"
+        message="Modifier factory functions should be extensions on Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should be extensions on Modifier"
+        explanation="Modifier factory functions should be defined as extension functions on Modifier to allow modifiers to be fluently chained."
+        errorLine1="fun badInferredNoReceiver() = Modifier.padding(1.dp)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="34"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryReturnType"
+        severity="Warning"
+        message="Modifier factory functions should have a return type of Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should return Modifier"
+        explanation="Modifier factory functions should return Modifier as their type, and not a subtype of Modifier (such as Modifier.Element)."
+        errorLine1="fun Modifier.badExplicitElement(): Modifier.Element = MyModifier()"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="19"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryReturnType"
+        severity="Warning"
+        message="Modifier factory functions should have a return type of Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should return Modifier"
+        explanation="Modifier factory functions should return Modifier as their type, and not a subtype of Modifier (such as Modifier.Element)."
+        errorLine1="fun Modifier.badExplicitSubclass(): MyModifier = MyModifier()"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="21"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryReturnType"
+        severity="Warning"
+        message="Modifier factory functions should have a return type of Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should return Modifier"
+        explanation="Modifier factory functions should return Modifier as their type, and not a subtype of Modifier (such as Modifier.Element)."
+        errorLine1="fun Modifier.badInferredSubclass() = MyModifier()"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="23"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryReturnType"
+        severity="Warning"
+        message="Modifier factory functions should have a return type of Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should return Modifier"
+        explanation="Modifier factory functions should return Modifier as their type, and not a subtype of Modifier (such as Modifier.Element)."
+        errorLine1="fun Modifier.badNullableSubclass(): MyModifier? = null"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="25"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryReturnType"
+        severity="Warning"
+        message="Modifier factory functions should have a return type of Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should return Modifier"
+        explanation="Modifier factory functions should return Modifier as their type, and not a subtype of Modifier (such as Modifier.Element)."
+        errorLine1="fun Modifier.badWithThis(): MyModifier {"
+        errorLine2="             ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="27"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryReturnType"
+        severity="Warning"
+        message="Modifier factory functions should have a return type of Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should return Modifier"
+        explanation="Modifier factory functions should return Modifier as their type, and not a subtype of Modifier (such as Modifier.Element)."
+        errorLine1="fun badNoReceiverAndReturnType(): MyModifier = MyModifier()"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="32"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryReturnType"
+        severity="Warning"
+        message="Modifier factory functions should have a return type of Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should return Modifier"
+        explanation="Modifier factory functions should return Modifier as their type, and not a subtype of Modifier (such as Modifier.Element)."
+        errorLine1="val Modifier.badPropExplicit: MyModifier"
+        errorLine2="             ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="36"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryReturnType"
+        severity="Warning"
+        message="Modifier factory functions should have a return type of Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should return Modifier"
+        explanation="Modifier factory functions should return Modifier as their type, and not a subtype of Modifier (such as Modifier.Element)."
+        errorLine1="val Modifier.badPropGetterTyped"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="39"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryReturnType"
+        severity="Warning"
+        message="Modifier factory functions should have a return type of Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should return Modifier"
+        explanation="Modifier factory functions should return Modifier as their type, and not a subtype of Modifier (such as Modifier.Element)."
+        errorLine1="val Modifier.badPropInferred"
+        errorLine2="             ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="42"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryReturnType"
+        severity="Warning"
+        message="Modifier factory functions should have a return type of Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should return Modifier"
+        explanation="Modifier factory functions should return Modifier as their type, and not a subtype of Modifier (such as Modifier.Element)."
+        errorLine1="    fun Modifier.memberBadReturn(): MyModifier {"
+        errorLine2="                 ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="59"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryReturnType"
+        severity="Warning"
+        message="Modifier factory functions should have a return type of Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should return Modifier"
+        explanation="Modifier factory functions should return Modifier as their type, and not a subtype of Modifier (such as Modifier.Element)."
+        errorLine1="        fun Modifier.jvmStaticBad(): MyModifier = MyModifier()"
+        errorLine2="                     ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="66"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryReturnType"
+        severity="Warning"
+        message="Modifier factory functions should have a return type of Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should return Modifier"
+        explanation="Modifier factory functions should return Modifier as their type, and not a subtype of Modifier (such as Modifier.Element)."
+        errorLine1="        fun Modifier.jvmStaticBad(): MyModifier = MyModifier()"
+        errorLine2="                     ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="66"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryReturnType"
+        severity="Warning"
+        message="Modifier factory functions should have a return type of Modifier"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions should return Modifier"
+        explanation="Modifier factory functions should return Modifier as their type, and not a subtype of Modifier (such as Modifier.Element)."
+        errorLine1="    fun Modifier.abstractBadReturn(): MyModifier"
+        errorLine2="                 ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="71"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryUnreferencedReceiver"
+        severity="Error"
+        message="Modifier factory functions must use the receiver Modifier instance"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions must use the receiver Modifier instance"
+        explanation="Modifier factory functions are fluently chained to construct a chain of Modifier objects that will be applied to a layout. As a result, each factory function *must* use the receiver `Modifier` parameter, to ensure that the function is returning a chain that includes previous items in the chain. Make sure the returned chain either explicitly includes `this`, such as `return this.then(MyModifier)` or implicitly by returning a chain that starts with an implicit call to another factory function, such as `return myModifier()`, where `myModifier` is defined as `fun Modifier.myModifier(): Modifier`."
+        errorLine1="fun Modifier.badExplicitElement(): Modifier.Element = MyModifier()"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="19"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryUnreferencedReceiver"
+        severity="Error"
+        message="Modifier factory functions must use the receiver Modifier instance"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions must use the receiver Modifier instance"
+        explanation="Modifier factory functions are fluently chained to construct a chain of Modifier objects that will be applied to a layout. As a result, each factory function *must* use the receiver `Modifier` parameter, to ensure that the function is returning a chain that includes previous items in the chain. Make sure the returned chain either explicitly includes `this`, such as `return this.then(MyModifier)` or implicitly by returning a chain that starts with an implicit call to another factory function, such as `return myModifier()`, where `myModifier` is defined as `fun Modifier.myModifier(): Modifier`."
+        errorLine1="fun Modifier.badExplicitSubclass(): MyModifier = MyModifier()"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="21"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryUnreferencedReceiver"
+        severity="Error"
+        message="Modifier factory functions must use the receiver Modifier instance"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions must use the receiver Modifier instance"
+        explanation="Modifier factory functions are fluently chained to construct a chain of Modifier objects that will be applied to a layout. As a result, each factory function *must* use the receiver `Modifier` parameter, to ensure that the function is returning a chain that includes previous items in the chain. Make sure the returned chain either explicitly includes `this`, such as `return this.then(MyModifier)` or implicitly by returning a chain that starts with an implicit call to another factory function, such as `return myModifier()`, where `myModifier` is defined as `fun Modifier.myModifier(): Modifier`."
+        errorLine1="fun Modifier.badInferredSubclass() = MyModifier()"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="23"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryUnreferencedReceiver"
+        severity="Error"
+        message="Modifier factory functions must use the receiver Modifier instance"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions must use the receiver Modifier instance"
+        explanation="Modifier factory functions are fluently chained to construct a chain of Modifier objects that will be applied to a layout. As a result, each factory function *must* use the receiver `Modifier` parameter, to ensure that the function is returning a chain that includes previous items in the chain. Make sure the returned chain either explicitly includes `this`, such as `return this.then(MyModifier)` or implicitly by returning a chain that starts with an implicit call to another factory function, such as `return myModifier()`, where `myModifier` is defined as `fun Modifier.myModifier(): Modifier`."
+        errorLine1="fun Modifier.badNullableSubclass(): MyModifier? = null"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="25"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryUnreferencedReceiver"
+        severity="Error"
+        message="Modifier factory functions must use the receiver Modifier instance"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions must use the receiver Modifier instance"
+        explanation="Modifier factory functions are fluently chained to construct a chain of Modifier objects that will be applied to a layout. As a result, each factory function *must* use the receiver `Modifier` parameter, to ensure that the function is returning a chain that includes previous items in the chain. Make sure the returned chain either explicitly includes `this`, such as `return this.then(MyModifier)` or implicitly by returning a chain that starts with an implicit call to another factory function, such as `return myModifier()`, where `myModifier` is defined as `fun Modifier.myModifier(): Modifier`."
+        errorLine1="val Modifier.badPropExplicit: MyModifier"
+        errorLine2="             ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="36"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryUnreferencedReceiver"
+        severity="Error"
+        message="Modifier factory functions must use the receiver Modifier instance"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions must use the receiver Modifier instance"
+        explanation="Modifier factory functions are fluently chained to construct a chain of Modifier objects that will be applied to a layout. As a result, each factory function *must* use the receiver `Modifier` parameter, to ensure that the function is returning a chain that includes previous items in the chain. Make sure the returned chain either explicitly includes `this`, such as `return this.then(MyModifier)` or implicitly by returning a chain that starts with an implicit call to another factory function, such as `return myModifier()`, where `myModifier` is defined as `fun Modifier.myModifier(): Modifier`."
+        errorLine1="val Modifier.badPropGetterTyped"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="39"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryUnreferencedReceiver"
+        severity="Error"
+        message="Modifier factory functions must use the receiver Modifier instance"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions must use the receiver Modifier instance"
+        explanation="Modifier factory functions are fluently chained to construct a chain of Modifier objects that will be applied to a layout. As a result, each factory function *must* use the receiver `Modifier` parameter, to ensure that the function is returning a chain that includes previous items in the chain. Make sure the returned chain either explicitly includes `this`, such as `return this.then(MyModifier)` or implicitly by returning a chain that starts with an implicit call to another factory function, such as `return myModifier()`, where `myModifier` is defined as `fun Modifier.myModifier(): Modifier`."
+        errorLine1="val Modifier.badPropInferred"
+        errorLine2="             ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="42"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryUnreferencedReceiver"
+        severity="Error"
+        message="Modifier factory functions must use the receiver Modifier instance"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions must use the receiver Modifier instance"
+        explanation="Modifier factory functions are fluently chained to construct a chain of Modifier objects that will be applied to a layout. As a result, each factory function *must* use the receiver `Modifier` parameter, to ensure that the function is returning a chain that includes previous items in the chain. Make sure the returned chain either explicitly includes `this`, such as `return this.then(MyModifier)` or implicitly by returning a chain that starts with an implicit call to another factory function, such as `return myModifier()`, where `myModifier` is defined as `fun Modifier.myModifier(): Modifier`."
+        errorLine1="        fun Modifier.jvmStaticBad(): MyModifier = MyModifier()"
+        errorLine2="                     ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="66"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryUnreferencedReceiver"
+        severity="Error"
+        message="Modifier factory functions must use the receiver Modifier instance"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions must use the receiver Modifier instance"
+        explanation="Modifier factory functions are fluently chained to construct a chain of Modifier objects that will be applied to a layout. As a result, each factory function *must* use the receiver `Modifier` parameter, to ensure that the function is returning a chain that includes previous items in the chain. Make sure the returned chain either explicitly includes `this`, such as `return this.then(MyModifier)` or implicitly by returning a chain that starts with an implicit call to another factory function, such as `return myModifier()`, where `myModifier` is defined as `fun Modifier.myModifier(): Modifier`."
+        errorLine1="        fun Modifier.jvmStaticBad(): MyModifier = MyModifier()"
+        errorLine2="                     ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="66"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryUnreferencedReceiver"
+        severity="Error"
+        message="Modifier factory functions must use the receiver Modifier instance"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions must use the receiver Modifier instance"
+        explanation="Modifier factory functions are fluently chained to construct a chain of Modifier objects that will be applied to a layout. As a result, each factory function *must* use the receiver `Modifier` parameter, to ensure that the function is returning a chain that includes previous items in the chain. Make sure the returned chain either explicitly includes `this`, such as `return this.then(MyModifier)` or implicitly by returning a chain that starts with an implicit call to another factory function, such as `return myModifier()`, where `myModifier` is defined as `fun Modifier.myModifier(): Modifier`."
+        errorLine1="fun Modifier.unusedDirect(): Modifier = Modifier"
+        errorLine2="             ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="77"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryUnreferencedReceiver"
+        severity="Error"
+        message="Modifier factory functions must use the receiver Modifier instance"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions must use the receiver Modifier instance"
+        explanation="Modifier factory functions are fluently chained to construct a chain of Modifier objects that will be applied to a layout. As a result, each factory function *must* use the receiver `Modifier` parameter, to ensure that the function is returning a chain that includes previous items in the chain. Make sure the returned chain either explicitly includes `this`, such as `return this.then(MyModifier)` or implicitly by returning a chain that starts with an implicit call to another factory function, such as `return myModifier()`, where `myModifier` is defined as `fun Modifier.myModifier(): Modifier`."
+        errorLine1="fun Modifier.unusedPadding(): Modifier = Modifier.padding(1.dp)"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="79"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryUnreferencedReceiver"
+        severity="Error"
+        message="Modifier factory functions must use the receiver Modifier instance"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions must use the receiver Modifier instance"
+        explanation="Modifier factory functions are fluently chained to construct a chain of Modifier objects that will be applied to a layout. As a result, each factory function *must* use the receiver `Modifier` parameter, to ensure that the function is returning a chain that includes previous items in the chain. Make sure the returned chain either explicitly includes `this`, such as `return this.then(MyModifier)` or implicitly by returning a chain that starts with an implicit call to another factory function, such as `return myModifier()`, where `myModifier` is defined as `fun Modifier.myModifier(): Modifier`."
+        errorLine1="fun Modifier.unusedShadowedRun(): Modifier = Modifier.run {"
+        errorLine2="             ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="81"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryUnreferencedReceiver"
+        severity="Error"
+        message="Modifier factory functions must use the receiver Modifier instance"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions must use the receiver Modifier instance"
+        explanation="Modifier factory functions are fluently chained to construct a chain of Modifier objects that will be applied to a layout. As a result, each factory function *must* use the receiver `Modifier` parameter, to ensure that the function is returning a chain that includes previous items in the chain. Make sure the returned chain either explicitly includes `this`, such as `return this.then(MyModifier)` or implicitly by returning a chain that starts with an implicit call to another factory function, such as `return myModifier()`, where `myModifier` is defined as `fun Modifier.myModifier(): Modifier`."
+        errorLine1="fun Modifier.unusedShadowedWith(other: Modifier): Modifier = with(other) {"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="85"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryUnreferencedReceiver"
+        severity="Error"
+        message="Modifier factory functions must use the receiver Modifier instance"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions must use the receiver Modifier instance"
+        explanation="Modifier factory functions are fluently chained to construct a chain of Modifier objects that will be applied to a layout. As a result, each factory function *must* use the receiver `Modifier` parameter, to ensure that the function is returning a chain that includes previous items in the chain. Make sure the returned chain either explicitly includes `this`, such as `return this.then(MyModifier)` or implicitly by returning a chain that starts with an implicit call to another factory function, such as `return myModifier()`, where `myModifier` is defined as `fun Modifier.myModifier(): Modifier`."
+        errorLine1="fun Modifier.unusedShadowedApply(): Modifier = Modifier.apply {"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="89"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryUnreferencedReceiver"
+        severity="Error"
+        message="Modifier factory functions must use the receiver Modifier instance"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions must use the receiver Modifier instance"
+        explanation="Modifier factory functions are fluently chained to construct a chain of Modifier objects that will be applied to a layout. As a result, each factory function *must* use the receiver `Modifier` parameter, to ensure that the function is returning a chain that includes previous items in the chain. Make sure the returned chain either explicitly includes `this`, such as `return this.then(MyModifier)` or implicitly by returning a chain that starts with an implicit call to another factory function, such as `return myModifier()`, where `myModifier` is defined as `fun Modifier.myModifier(): Modifier`."
+        errorLine1="    fun Modifier.unusedOuterThis(): Modifier = this@OuterMod"
+        errorLine2="                 ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="94"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryUnreferencedReceiver"
+        severity="Error"
+        message="Modifier factory functions must use the receiver Modifier instance"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions must use the receiver Modifier instance"
+        explanation="Modifier factory functions are fluently chained to construct a chain of Modifier objects that will be applied to a layout. As a result, each factory function *must* use the receiver `Modifier` parameter, to ensure that the function is returning a chain that includes previous items in the chain. Make sure the returned chain either explicitly includes `this`, such as `return this.then(MyModifier)` or implicitly by returning a chain that starts with an implicit call to another factory function, such as `return myModifier()`, where `myModifier` is defined as `fun Modifier.myModifier(): Modifier`."
+        errorLine1="val Modifier.propUnused: Modifier"
+        errorLine2="             ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="121"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryUnreferencedReceiver"
+        severity="Error"
+        message="Modifier factory functions must use the receiver Modifier instance"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions must use the receiver Modifier instance"
+        explanation="Modifier factory functions are fluently chained to construct a chain of Modifier objects that will be applied to a layout. As a result, each factory function *must* use the receiver `Modifier` parameter, to ensure that the function is returning a chain that includes previous items in the chain. Make sure the returned chain either explicitly includes `this`, such as `return this.then(MyModifier)` or implicitly by returning a chain that starts with an implicit call to another factory function, such as `return myModifier()`, where `myModifier` is defined as `fun Modifier.myModifier(): Modifier`."
+        errorLine1="val Modifier.propUsedThis: Modifier"
+        errorLine2="             ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="124"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="ModifierFactoryUnreferencedReceiver"
+        severity="Error"
+        message="Modifier factory functions must use the receiver Modifier instance"
+        category="Correctness"
+        priority="3"
+        summary="Modifier factory functions must use the receiver Modifier instance"
+        explanation="Modifier factory functions are fluently chained to construct a chain of Modifier objects that will be applied to a layout. As a result, each factory function *must* use the receiver `Modifier` parameter, to ensure that the function is returning a chain that includes previous items in the chain. Make sure the returned chain either explicitly includes `this`, such as `return this.then(MyModifier)` or implicitly by returning a chain that starts with an implicit call to another factory function, such as `return myModifier()`, where `myModifier` is defined as `fun Modifier.myModifier(): Modifier`."
+        errorLine1="val Modifier.propUsedImplicit: Modifier"
+        errorLine2="             ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="127"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="UnnecessaryComposedModifier"
+        severity="Warning"
+        message="Unnecessary use of Modifier.composed"
+        category="Correctness"
+        priority="3"
+        summary="Modifier.composed should only be used for modifiers that invoke @Composable functions"
+        explanation="`Modifier.composed` allows invoking @Composable functions when creating a `Modifier` instance - for example, using `remember` to have instance-specific state, allowing the same `Modifier` object to be safely used in multiple places. Using `Modifier.composed` without calling any @Composable functions inside is unnecessary, and since the Modifier is no longer skippable, this can cause a lot of extra work inside the composed body, leading to worse performance."
+        errorLine1="fun Modifier.usedImplicitComposed(): Modifier = composed {"
+        errorLine2="                                                ~~~~~~~~">
+        <location
+            file="src/test/pkg/ModDecls.kt"
+            line="116"
+            column="49"/>
+    </issue>
+
+</issues>

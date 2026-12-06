@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;text_field_buffer_append&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="text_field_buffer_append"/>
+    </issue>
+
+    <issue
+        id="TextFieldBufferInternalAppend"
+        severity="Error"
+        message="Do not use `append` on TextFieldBuffer internally as it swallows the hardware source tracking information. Use the internal `replace` overload instead."
+        category="Correctness"
+        priority="5"
+        summary="Using append on TextFieldBuffer internally"
+        explanation="Internally, TextFieldBuffer.append hardcodes the hardware source tracking to `false`. To ensure accurate source tracking through the pipeline, internal foundation code must use the internal `replace` method overload to explicitly pass the `isFromHardwareSource` flag."
+        errorLine1="    buffer.append(&quot;hello&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/androidx/compose/foundation/text/input/InternalAppend.kt"
+            line="6"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="TextFieldBufferInternalAppend"
+        severity="Error"
+        message="Do not use `append` on TextFieldBuffer internally as it swallows the hardware source tracking information. Use the internal `replace` overload instead."
+        category="Correctness"
+        priority="5"
+        summary="Using append on TextFieldBuffer internally"
+        explanation="Internally, TextFieldBuffer.append hardcodes the hardware source tracking to `false`. To ensure accurate source tracking through the pipeline, internal foundation code must use the internal `replace` method overload to explicitly pass the `isFromHardwareSource` flag."
+        errorLine1="    buffer.append(&apos;c&apos;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/androidx/compose/foundation/text/input/InternalAppend.kt"
+            line="7"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="TextFieldBufferInternalAppend"
+        severity="Error"
+        message="Do not use `append` on TextFieldBuffer internally as it swallows the hardware source tracking information. Use the internal `replace` overload instead."
+        category="Correctness"
+        priority="5"
+        summary="Using append on TextFieldBuffer internally"
+        explanation="Internally, TextFieldBuffer.append hardcodes the hardware source tracking to `false`. To ensure accurate source tracking through the pipeline, internal foundation code must use the internal `replace` method overload to explicitly pass the `isFromHardwareSource` flag."
+        errorLine1="    buffer.append(&quot;hello&quot;, 0, 2)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/androidx/compose/foundation/text/input/InternalAppend.kt"
+            line="8"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="TextFieldBufferInternalAppend"
+        severity="Error"
+        message="Do not use `append` on TextFieldBuffer internally as it swallows the hardware source tracking information. Use the internal `replace` overload instead."
+        category="Correctness"
+        priority="5"
+        summary="Using append on TextFieldBuffer internally"
+        explanation="Internally, TextFieldBuffer.append hardcodes the hardware source tracking to `false`. To ensure accurate source tracking through the pipeline, internal foundation code must use the internal `replace` method overload to explicitly pass the `isFromHardwareSource` flag."
+        errorLine1="    nullable?.append(&quot;safe&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/androidx/compose/foundation/text/input/InternalAppend.kt"
+            line="9"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="TextFieldBufferInternalAppend"
+        severity="Error"
+        message="Do not use `append` on TextFieldBuffer internally as it swallows the hardware source tracking information. Use the internal `replace` overload instead."
+        category="Correctness"
+        priority="5"
+        summary="Using append on TextFieldBuffer internally"
+        explanation="Internally, TextFieldBuffer.append hardcodes the hardware source tracking to `false`. To ensure accurate source tracking through the pipeline, internal foundation code must use the internal `replace` method overload to explicitly pass the `isFromHardwareSource` flag."
+        errorLine1="    buffer.append(&quot;a&quot;).append(&quot;b&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/androidx/compose/foundation/text/input/InternalAppend.kt"
+            line="10"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="TextFieldBufferInternalAppend"
+        severity="Error"
+        message="Do not use `append` on TextFieldBuffer internally as it swallows the hardware source tracking information. Use the internal `replace` overload instead."
+        category="Correctness"
+        priority="5"
+        summary="Using append on TextFieldBuffer internally"
+        explanation="Internally, TextFieldBuffer.append hardcodes the hardware source tracking to `false`. To ensure accurate source tracking through the pipeline, internal foundation code must use the internal `replace` method overload to explicitly pass the `isFromHardwareSource` flag."
+        errorLine1="        append(&quot;implicit&quot;)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/androidx/compose/foundation/text/input/InternalAppend.kt"
+            line="12"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="TextFieldBufferInternalAppend"
+        severity="Error"
+        message="Do not use `append` on TextFieldBuffer internally as it swallows the hardware source tracking information. Use the internal `replace` overload instead."
+        category="Correctness"
+        priority="5"
+        summary="Using append on TextFieldBuffer internally"
+        explanation="Internally, TextFieldBuffer.append hardcodes the hardware source tracking to `false`. To ensure accurate source tracking through the pipeline, internal foundation code must use the internal `replace` method overload to explicitly pass the `isFromHardwareSource` flag."
+        errorLine1="    append(&quot;ext&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~">
+        <location
+            file="src/androidx/compose/foundation/text/input/InternalAppend.kt"
+            line="17"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="TextFieldBufferInternalAppend"
+        severity="Error"
+        message="Do not use `append` on TextFieldBuffer internally as it swallows the hardware source tracking information. Use the internal `replace` overload instead."
+        category="Correctness"
+        priority="5"
+        summary="Using append on TextFieldBuffer internally"
+        explanation="Internally, TextFieldBuffer.append hardcodes the hardware source tracking to `false`. To ensure accurate source tracking through the pipeline, internal foundation code must use the internal `replace` method overload to explicitly pass the `isFromHardwareSource` flag."
+        errorLine1="    this.append(&quot;thisExt&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/androidx/compose/foundation/text/input/InternalAppend.kt"
+            line="18"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="TextFieldBufferInternalAppend"
+        severity="Error"
+        message="Do not use `append` on TextFieldBuffer internally as it swallows the hardware source tracking information. Use the internal `replace` overload instead."
+        category="Correctness"
+        priority="5"
+        summary="Using append on TextFieldBuffer internally"
+        explanation="Internally, TextFieldBuffer.append hardcodes the hardware source tracking to `false`. To ensure accurate source tracking through the pipeline, internal foundation code must use the internal `replace` method overload to explicitly pass the `isFromHardwareSource` flag."
+        errorLine1="    buffer.append(&quot;prefix&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/androidx/compose/foundation2/PrefixAppend.kt"
+            line="6"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="TextFieldBufferInternalAppend"
+        severity="Error"
+        message="Do not use `append` on TextFieldBuffer internally as it swallows the hardware source tracking information. Use the internal `replace` overload instead."
+        category="Correctness"
+        priority="5"
+        summary="Using append on TextFieldBuffer internally"
+        explanation="Internally, TextFieldBuffer.append hardcodes the hardware source tracking to `false`. To ensure accurate source tracking through the pipeline, internal foundation code must use the internal `replace` method overload to explicitly pass the `isFromHardwareSource` flag."
+        errorLine1="    buffer.append(&quot;root&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/androidx/compose/foundation/RootAppend.kt"
+            line="6"
+            column="5"/>
+    </issue>
+
+</issues>

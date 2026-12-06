@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;box_with_constraints&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="box_with_constraints"/>
+    </issue>
+
+    <issue
+        id="UnusedBoxWithConstraintsScope"
+        severity="Error"
+        message="BoxWithConstraints scope is not used"
+        category="Correctness"
+        priority="3"
+        summary="BoxWithConstraints content should use the constraints provided via BoxWithConstraintsScope"
+        explanation="The `content` lambda in BoxWithConstraints has a scope which will include the incoming constraints. If this scope is ignored, then the cost of subcomposition is being wasted and this BoxWithConstraints should be replaced with a Box."
+        errorLine1="    BoxWithConstraints {}"
+        errorLine2="                       ~~">
+        <location
+            file="src/test/pkg/BoxCases.kt"
+            line="22"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="UnusedBoxWithConstraintsScope"
+        severity="Error"
+        message="BoxWithConstraints scope is not used"
+        category="Correctness"
+        priority="3"
+        summary="BoxWithConstraints content should use the constraints provided via BoxWithConstraintsScope"
+        explanation="The `content` lambda in BoxWithConstraints has a scope which will include the incoming constraints. If this scope is ignored, then the cost of subcomposition is being wasted and this BoxWithConstraints should be replaced with a Box."
+        errorLine1="    BoxWithConstraints {"
+        errorLine2="                       ^">
+        <location
+            file="src/test/pkg/BoxCases.kt"
+            line="24"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="UnusedBoxWithConstraintsScope"
+        severity="Error"
+        message="BoxWithConstraints scope is not used"
+        category="Correctness"
+        priority="3"
+        summary="BoxWithConstraints content should use the constraints provided via BoxWithConstraintsScope"
+        explanation="The `content` lambda in BoxWithConstraints has a scope which will include the incoming constraints. If this scope is ignored, then the cost of subcomposition is being wasted and this BoxWithConstraints should be replaced with a Box."
+        errorLine1="    BoxWithConstraints {"
+        errorLine2="                       ^">
+        <location
+            file="src/test/pkg/BoxCases.kt"
+            line="28"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="UnusedBoxWithConstraintsScope"
+        severity="Error"
+        message="BoxWithConstraints scope is not used"
+        category="Correctness"
+        priority="3"
+        summary="BoxWithConstraints content should use the constraints provided via BoxWithConstraintsScope"
+        explanation="The `content` lambda in BoxWithConstraints has a scope which will include the incoming constraints. If this scope is ignored, then the cost of subcomposition is being wasted and this BoxWithConstraints should be replaced with a Box."
+        errorLine1="    BoxWithConstraints(content = {"
+        errorLine2="                                 ^">
+        <location
+            file="src/test/pkg/BoxCases.kt"
+            line="32"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="UnusedBoxWithConstraintsScope"
+        severity="Error"
+        message="BoxWithConstraints scope is not used"
+        category="Correctness"
+        priority="3"
+        summary="BoxWithConstraints content should use the constraints provided via BoxWithConstraintsScope"
+        explanation="The `content` lambda in BoxWithConstraints has a scope which will include the incoming constraints. If this scope is ignored, then the cost of subcomposition is being wasted and this BoxWithConstraints should be replaced with a Box."
+        errorLine1="    BoxWithConstraints {"
+        errorLine2="                       ^">
+        <location
+            file="src/test/pkg/BoxCases.kt"
+            line="36"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="UnusedBoxWithConstraintsScope"
+        severity="Error"
+        message="BoxWithConstraints scope is not used"
+        category="Correctness"
+        priority="3"
+        summary="BoxWithConstraints content should use the constraints provided via BoxWithConstraintsScope"
+        explanation="The `content` lambda in BoxWithConstraints has a scope which will include the incoming constraints. If this scope is ignored, then the cost of subcomposition is being wasted and this BoxWithConstraints should be replaced with a Box."
+        errorLine1="        BoxWithConstraints {"
+        errorLine2="                           ^">
+        <location
+            file="src/test/pkg/BoxCases.kt"
+            line="43"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="UnusedBoxWithConstraintsScope"
+        severity="Error"
+        message="BoxWithConstraints scope is not used"
+        category="Correctness"
+        priority="3"
+        summary="BoxWithConstraints content should use the constraints provided via BoxWithConstraintsScope"
+        explanation="The `content` lambda in BoxWithConstraints has a scope which will include the incoming constraints. If this scope is ignored, then the cost of subcomposition is being wasted and this BoxWithConstraints should be replaced with a Box."
+        errorLine1="    BoxWithConstraints(content = fun BoxWithConstraintsScope.() {"
+        errorLine2="                                 ^">
+        <location
+            file="src/test/pkg/BoxCases.kt"
+            line="114"
+            column="34"/>
+    </issue>
+
+</issues>

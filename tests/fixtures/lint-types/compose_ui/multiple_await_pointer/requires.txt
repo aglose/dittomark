@@ -1,0 +1,6 @@
+runtime-android
+runtime-annotation-android
+ui-android
+ui-unit-android
+ui-geometry-android
+kotlinx-coroutines-core-jvm
