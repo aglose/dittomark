@@ -25,7 +25,9 @@
 //! Known gap: a Gradle module whose kind dittomark cannot tell (convention plugins) is taken to be a
 //! library: nothing is reported there.
 
+use super::types::Typed;
 use crate::rules::prelude::*;
+use crate::sem::ty;
 
 pub const IMPLEMENTED: bool = true;
 
@@ -59,18 +61,32 @@ pub static MISSING_MEDIA_BROWSER_SERVICE_INTENT_FILTER: RuleMeta = RuleMeta {
     aliases: &[],
 };
 
-pub static ISSUES: &[&RuleMeta] = &[&INVALID_USES_TAG_ATTRIBUTE, &MISSING_INTENT_FILTER_FOR_MEDIA_SEARCH, &MISSING_MEDIA_BROWSER_SERVICE_INTENT_FILTER];
+pub static MISSING_ON_PLAY_FROM_SEARCH: RuleMeta = RuleMeta {
+    id: "MissingOnPlayFromSearch",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static ISSUES: &[&RuleMeta] = &[
+    &INVALID_USES_TAG_ATTRIBUTE,
+    &MISSING_INTENT_FILTER_FOR_MEDIA_SEARCH,
+    &MISSING_MEDIA_BROWSER_SERVICE_INTENT_FILTER,
+    &MISSING_ON_PLAY_FROM_SEARCH,
+];
 
 /// Issues of this detector that dittomark does not report, with the reason for each.
-pub static UNPORTED: &[(&str, &str)] = &[(
-    "MissingOnPlayFromSearch",
-    "needs resolved supertypes (classes extending android.media.session.MediaSession.Callback or MediaSessionCompat.Callback, directly or through library classes) and resolved parameter types (String, android.os.Bundle) of onPlayFromSearch overrides",
-)];
+pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// An element the detector's state follows, in `n`: `META` (`a` the descriptor's file name),
 /// `AUTO_APP` (`a` the file's name; `MEDIA` if it has a `<uses name="media">`), `APPLICATION`,
 /// `SERVICE` (with the browser action), `SEARCH` (an `<intent-filter>` with the search action).
 const EVENT: u16 = 1;
+/// Non-abstract `MediaSession.Callback` / `MediaSessionCompat.Callback` subclass without `onPlayFromSearch(String, Bundle)`.
+const MISSING_CALLBACK: u16 = 2;
 const META: u64 = 1;
 const AUTO_APP: u64 = 2;
 const APPLICATION: u64 = 3;
@@ -78,8 +94,43 @@ const SERVICE: u64 = 4;
 const SEARCH: u64 = 5;
 const MEDIA: u64 = 8;
 
+const CALLBACK_SUPERS: &[&str] = &[
+    "android.media.session.MediaSession.Callback",
+    "android.support.v4.media.session.MediaSessionCompat.Callback",
+];
+const MSG_MISSING_PLAY_FROM_SEARCH: &str = "This class does not override `onPlayFromSearch` from `MediaSession.Callback` The method should be overridden and implemented to support Voice search on Android Auto.";
+
 #[derive(Default)]
 pub struct Check;
+
+fn has_on_play_from_search(cx: &mut Typed, cls: u32) -> Option<bool> {
+    let f = cx.f;
+    let tree = f.tree;
+    for node in tree.descendants(cls) {
+        if tree.k(node) != K::Fun {
+            continue;
+        }
+        let Some(name_node) = tree.child(node, K::Name) else { continue };
+        if f.text_str(name_node).trim_matches('`') != "onPlayFromSearch" {
+            continue;
+        }
+        let Some(plist) = tree.child(node, K::ValueParameterList) else { continue };
+        let params: Vec<u32> = tree.children(plist).filter(|&c| tree.k(c) == K::ValueParameter).collect();
+        if params.len() != 2 {
+            continue;
+        }
+        let Some(t0) = tree.child(params[0], K::TypeReference) else { return None };
+        let Some(t1) = tree.child(params[1], K::TypeReference) else { return None };
+        let ty0 = cx.sem.type_of_ref(t0);
+        let ty1 = cx.sem.type_of_ref(t1);
+        let fq0 = ty::fq_of(&ty0)?;
+        let fq1 = ty::fq_of(&ty1)?;
+        if matches!(fq0, "kotlin.String" | "java.lang.String") && fq1 == "android.os.Bundle" {
+            return Some(true);
+        }
+    }
+    Some(false)
+}
 
 impl LintCheck for Check {
     fn issues(&self) -> &'static [&'static RuleMeta] {
@@ -144,6 +195,37 @@ impl LintCheck for Check {
         }
     }
 
+    fn sem_kinds(&self) -> &'static [K] {
+        &[K::Class, K::ObjectDeclaration]
+    }
+
+    fn sem_node(&self, cx: &mut Typed, cls: u32, out: &mut Sink) {
+        if cx.is_test_source() {
+            return;
+        }
+        let f = cx.f;
+        let tree = f.tree;
+        if f.has_modifier(cls, Soft::Abstract) {
+            return;
+        }
+        let Some(name_node) = tree.child(cls, K::Name) else { return };
+        let Some(fq) = cx.sem.fs.decls.iter().find(|d| d.node == cls).map(|d| d.fq.to_string()) else {
+            return;
+        };
+        let extends_cb = cx
+            .sem
+            .lin(&fq)
+            .items
+            .iter()
+            .any(|t| ty::fq_of(t).is_some_and(|s| CALLBACK_SUPERS.contains(&s)));
+        if !extends_cb {
+            return;
+        }
+        if has_on_play_from_search(cx, cls) == Some(false) {
+            out.fact(MISSING_CALLBACK, cls, f.span(name_node).0, b"", b"", b"", 0);
+        }
+    }
+
     fn wants_project(&self) -> bool {
         true
     }
@@ -153,11 +235,14 @@ impl LintCheck for Check {
         if !events.iter().any(|f| f.n & MEDIA != 0) {
             return;
         }
+        let gradle = !p.modules.is_empty();
         // One lint run per module (lint's command line: the whole project): its manifests,
         // then its resource files in lint's order; within a file, document order.
-        let mut ordered: Vec<&Fact> = events.iter().filter(|f| !p.in_test_sources(f.file)).collect();
+        let mut ordered: Vec<&Fact> = events.iter().filter(|f| !gradle || !p.in_test_sources(f.file)).collect();
         let is_manifest = |f: &Fact| p.path(f.file).ends_with("AndroidManifest.xml");
         ordered.sort_by_key(|f| (p.module(f.file), !is_manifest(f), p.lint_rank(f.file), f.off));
+        let callbacks = p.own(MISSING_CALLBACK);
+        let check_cb = out.is_enabled(&MISSING_ON_PLAY_FROM_SEARCH);
         for run in ordered.chunk_by(|a, b| p.module(a.file) == p.module(b.file)) {
             let module = p.module(run[0].file);
             let library = if module == u32::MAX {
@@ -192,6 +277,13 @@ impl LintCheck for Check {
                     SERVICE => browser = true,
                     SEARCH => search = true,
                     _ => {}
+                }
+            }
+            if check_cb && media {
+                for cb in callbacks {
+                    if p.module(cb.file) == module && (!gradle || !p.in_test_sources(cb.file)) {
+                        out.report(&MISSING_ON_PLAY_FROM_SEARCH, cb, MSG_MISSING_PLAY_FROM_SEARCH);
+                    }
                 }
             }
         }

@@ -1290,7 +1290,7 @@ pub(super) fn module_manifest_paths(root: &std::path::Path, module_dir: &str) ->
 }
 
 /// Compute merged manifest permissions and SDK levels for a Gradle module using `.dittomark/model`.
-fn compute_gradle_manifest(root: &std::path::Path, model: &crate::model::Model, module_dir: &str) -> Option<super::permission::GradleManifest> {
+pub(super) fn compute_gradle_manifest(root: &std::path::Path, model: &crate::model::Model, module_dir: &str) -> Option<super::permission::GradleManifest> {
     use super::permission::{GradleManifest, Held, ManifestPerms};
 
     let mains = model.main_modules_for(module_dir)?;

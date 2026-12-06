@@ -146,7 +146,7 @@ pub struct GradleManifest {
 }
 
 impl Held {
-    fn has(&self, name: &str) -> bool {
+    pub(super) fn has(&self, name: &str) -> bool {
         self.permissions.iter().any(|p| &**p == name)
     }
 
@@ -465,7 +465,7 @@ fn no_local_permissions(f: &KtFile, method: Option<u32>) -> Option<()> {
 
 /// `handlesSecurityException`: a `catch` of `java.lang.SecurityException` in any `try` around the
 /// node, or the method's `@Throws`. `None`: not known.
-fn handles_security_exception(cx: &mut Typed, node: u32, method: Option<u32>) -> Option<bool> {
+pub(super) fn handles_security_exception(cx: &mut Typed, node: u32, method: Option<u32>) -> Option<bool> {
     let f = cx.f;
     let tree = f.tree;
     let mut at = tree.parent_of(node);
@@ -605,6 +605,30 @@ fn reports_for(cx: &mut Typed, call: u32, callee: &Callee, r: &Requirement, leve
         out.push(("Call requires permission which may be rejected by user: code should explicitly check to see if permission is available (with `checkPermission`) or explicitly handle a potential `SecurityException`".into(), false));
     }
     Some(())
+}
+
+/// Whether `callee` carries a `@RequiresPermission` annotation whose requirement mentions `perm`
+/// (in `value`, `allOf`, or `anyOf`). Returns `None` when annotations cannot be decided.
+pub(super) fn callee_requires_permission(cx: &mut Typed, callee: &Callee, perm: &str) -> Option<bool> {
+    if callee.sig.kind != SigKind::Fun {
+        return Some(false);
+    }
+    let context = cx.context(callee)?;
+    if context.is_empty() {
+        return Some(false);
+    }
+    let infos = cx.relevant(&context, ANNOTATIONS)?;
+    for info in &infos {
+        if !is_permission_annotation(info.fq()) {
+            continue;
+        }
+        if let Some(req) = Requirement::create(&info.ann)? {
+            if req.names.iter().any(|n| n.as_ref() == perm) {
+                return Some(true);
+            }
+        }
+    }
+    Some(false)
 }
 
 /// What lint reports for a call of `callee`. `None`: not known.
