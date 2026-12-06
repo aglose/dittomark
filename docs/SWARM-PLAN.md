@@ -362,7 +362,29 @@ For each wave `N` (Waves 0–7):
 - Status: pending
 
 ### Wave 3 — w3-androidx-lifecycle-nav
-- Status: pending
+- Status: ready for `@verifier-2` review (branch `swarm/w3-androidx-lifecycle-nav`, worktree `wt-w3-androidx-lifecycle-nav`)
+- Checks ported (**9**, `#48` + `#47` nav — moved from `UNPORTED` to `ISSUES` in their 4 existing modules; zero edits to `mod.rs` or `inventory.rs`):
+  - `src/rules/lint/androidx_appcompat.rs` (**1**): `UseSupportActionBar` (`Warning`, `default_active: true`, `SetActionBarDetector` — `android.app.Activity.setActionBar(android.widget.Toolbar)` on receivers extending `androidx.appcompat.app.AppCompatActivity`, including implicit `this`, `super`, extensions, scope lambdas, explicit casts, and matching UAST's un-narrowed receiver behavior on smart casts and anonymous/local classes).
+  - `src/rules/lint/androidx_lifecycle.rs` (**2**):
+    - `UnsafeLifecycleWhenUsage` (`Error`, `default_active: true`, `LifecycleWhenChecks` — `whenCreated`/`whenStarted`/`whenResumed` from `androidx.lifecycle.PausingDispatcherKt`, `try`/`finally` suspend tracking skipping `catch`/declarations/suspend lambdas, `android.view.View` access including synthetic getters/setters and bounded depth-3 recursion, and exact `androidx.lifecycle.Lifecycle.isAtLeast` guard check).
+    - `NullSafeMutableLiveData` (`Error`, `default_active: true`, `NonNullableMutableLiveDataDetector` — `setValue`/`postValue`/`.value =` on `androidx.lifecycle.LiveData` subclasses, field `typesMap` + local explicit call type arg + non-generic Kotlin superclass chain, skipping generic type parameters, distinguishing `null` literal vs nullable calls/refs/backing fields, and respecting `Sem::flow_type`).
+    - Wave 4 Compose checks `LifecycleCurrentStateInComposition` and `ViewModelConstructorInComposable` left untouched in `UNPORTED`.
+  - `src/rules/lint/androidx_annotation_experimental.rs` (**2**): `UnsafeOptInUsageError` (`Error`, `default_active: true`) and `UnsafeOptInUsageWarning` (`Warning`, `default_active: true`, `ExperimentalDetector` — Kotlin usages of declarations marked with `@androidx.annotation.RequiresOptIn` / `@androidx.annotation.experimental.Experimental` markers across calls, supertype references + super-constructors, type references, inferred properties, `@JvmField`/private/Java fields, method overrides, and SAM lambdas; respects `@Marker` propagation, `@androidx.annotation.OptIn`, `@androidx.annotation.experimental.UseExperimental`, and `@file:OptIn`, while skipping `kotlin.RequiresOptIn` markers and `@kotlin.OptIn` in Kotlin as lint does). Note: `lint.xml` `<option name="opt-in">` awaits Wave 5's `#21` `RuleConfig` `<option>` plumbing.
+  - `src/rules/lint/androidx_navigation.rs` (**4**): `WrongStartDestinationType` (`Error`, `navigation`/`setStartDestination`/`createGraph`), `WrongNavigateRouteType` (`Error`, `navigate`), `MissingSerializableAnnotation` (`Error`, `navigation`/`deepLink`/`setUriPattern`/`navDeepLink`/`activity` + `NavDestinationBuilder`/`NavGraphBuilder`/`ActivityNavigatorDestinationBuilder` constructors), and `MissingKeepAnnotation` (`Warning`, enum fields including inferred properties on destination classes), with cross-file `finish` reporting and declaration-site suppression.
+- Real `lint 8.9.0` + AndroidX lint jar oracle fixtures (**7** fixtures, **94** oracle findings, **94/94** decided, **0** missed, **0** extra, cold + warm cache `!warm.stats.lib_opened` clean):
+  - `androidx_appcompat/use_support_action_bar` (15: `UseSupportActionBar` 15)
+  - `androidx_lifecycle/unsafe_when` (18: `UnsafeLifecycleWhenUsage` 18)
+  - `androidx_lifecycle/null_safe_livedata` (15: `NullSafeMutableLiveData` 15)
+  - `androidx_annotation_experimental/unsafe_opt_in` (16: `UnsafeOptInUsageError` 11, `UnsafeOptInUsageWarning` 2, `WrongRequiresOptIn` 3)
+  - `androidx_annotation_experimental/cross_file_and_types` (7: `UnsafeOptInUsageError` 1, `UnsafeOptInUsageWarning` 4, `WrongRequiresOptIn` 2)
+  - `androidx_navigation/type_safe_routes` (16: `MissingKeepAnnotation` 2, `MissingSerializableAnnotation` 7, `WrongNavigateRouteType` 3, `WrongStartDestinationType` 4)
+  - `androidx_navigation/cross_file` (7: `MissingKeepAnnotation` 1, `MissingSerializableAnnotation` 4, `WrongNavigateRouteType` 1, `WrongStartDestinationType` 1)
+- Verification (`CARGO_BUILD_JOBS=1`, `RUST_MIN_STACK=16777216`, `RUSTFLAGS="-D warnings"`, `DITTOMARK_REQUIRE_CLASSPATH=1`):
+  - `cargo test --lib --locked`: 206 passed, 0 failed, 1 ignored (`inventory_has_no_duplicates_or_ported_rules` ok)
+  - `cargo test --test lint_types --locked`: 2 passed (`139 run, 1168 findings decided, 10 left to the real tool`, 0 over-reports, cold/recording/warm cache clean)
+  - `cargo test --test fixtures --locked`: 6 passed (`ktlint`: 216/0, `detekt`: 527/0, `lint`: 1057/0, `types`: 4130 decided)
+  - `cargo check --release --all-targets --locked`: passed with 0 warnings
+  - `git diff --check`: clean; zero edits to forbidden files
 
 ### Wave 3 — w3-androidx-work-misc
 - Status: pending
