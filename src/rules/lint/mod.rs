@@ -5,6 +5,7 @@
 
 use crate::rules::{LintCheck, Registry, RuleMeta};
 
+pub mod composable;
 pub mod types;
 
 macro_rules! checks {
@@ -110,6 +111,8 @@ checks! {
     compose_saveable,
     compose_stability,
     compose_ui,
+    composable_flow_operator,
+    composable_state_flow_value,
     constraint_layout,
     credential_manager_dependency,
     credential_manager_digital_asset_link,

@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;edges&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="edges"/>
+    </issue>
+
+    <issue
+        id="StateFlowValueCalledInComposition"
+        severity="Error"
+        message="StateFlow.value should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="StateFlow.value should not be called within composition"
+        explanation="Calling StateFlow.value within composition will not observe changes to the StateFlow, so changes might not be reflected within the composition. Instead you should use stateFlow.collectAsState() to observe changes to the StateFlow, and recompose when it changes."
+        errorLine1="        value"
+        errorLine2="        ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="23"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="StateFlowValueCalledInComposition"
+        severity="Error"
+        message="StateFlow.value should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="StateFlow.value should not be called within composition"
+        explanation="Calling StateFlow.value within composition will not observe changes to the StateFlow, so changes might not be reflected within the composition. Instead you should use stateFlow.collectAsState() to observe changes to the StateFlow, and recompose when it changes."
+        errorLine1="        this.value"
+        errorLine2="             ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="24"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="StateFlowValueCalledInComposition"
+        severity="Error"
+        message="StateFlow.value should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="StateFlow.value should not be called within composition"
+        explanation="Calling StateFlow.value within composition will not observe changes to the StateFlow, so changes might not be reflected within the composition. Instead you should use stateFlow.collectAsState() to observe changes to the StateFlow, and recompose when it changes."
+        errorLine1="    msf.value = 2"
+        errorLine2="        ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="35"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="StateFlowValueCalledInComposition"
+        severity="Error"
+        message="StateFlow.value should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="StateFlow.value should not be called within composition"
+        explanation="Calling StateFlow.value within composition will not observe changes to the StateFlow, so changes might not be reflected within the composition. Instead you should use stateFlow.collectAsState() to observe changes to the StateFlow, and recompose when it changes."
+        errorLine1="    msf.value += 1"
+        errorLine2="        ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="36"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="StateFlowValueCalledInComposition"
+        severity="Error"
+        message="StateFlow.value should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="StateFlow.value should not be called within composition"
+        explanation="Calling StateFlow.value within composition will not observe changes to the StateFlow, so changes might not be reflected within the composition. Instead you should use stateFlow.collectAsState() to observe changes to the StateFlow, and recompose when it changes."
+        errorLine1="    sf?.value"
+        errorLine2="        ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="37"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="StateFlowValueCalledInComposition"
+        severity="Error"
+        message="StateFlow.value should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="StateFlow.value should not be called within composition"
+        explanation="Calling StateFlow.value within composition will not observe changes to the StateFlow, so changes might not be reflected within the composition. Instead you should use stateFlow.collectAsState() to observe changes to the StateFlow, and recompose when it changes."
+        errorLine1="    sf!!.value"
+        errorLine2="         ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="38"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="StateFlowValueCalledInComposition"
+        severity="Error"
+        message="StateFlow.value should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="StateFlow.value should not be called within composition"
+        explanation="Calling StateFlow.value within composition will not observe changes to the StateFlow, so changes might not be reflected within the composition. Instead you should use stateFlow.collectAsState() to observe changes to the StateFlow, and recompose when it changes."
+        errorLine1="    model.state.value"
+        errorLine2="                ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="39"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="StateFlowValueCalledInComposition"
+        severity="Error"
+        message="StateFlow.value should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="StateFlow.value should not be called within composition"
+        explanation="Calling StateFlow.value within composition will not observe changes to the StateFlow, so changes might not be reflected within the composition. Instead you should use stateFlow.collectAsState() to observe changes to the StateFlow, and recompose when it changes."
+        errorLine1="    with(msf) { value }"
+        errorLine2="                ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="41"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="StateFlowValueCalledInComposition"
+        severity="Error"
+        message="StateFlow.value should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="StateFlow.value should not be called within composition"
+        explanation="Calling StateFlow.value within composition will not observe changes to the StateFlow, so changes might not be reflected within the composition. Instead you should use stateFlow.collectAsState() to observe changes to the StateFlow, and recompose when it changes."
+        errorLine1="    msf.apply { value }"
+        errorLine2="                ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="42"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="StateFlowValueCalledInComposition"
+        severity="Error"
+        message="StateFlow.value should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="StateFlow.value should not be called within composition"
+        explanation="Calling StateFlow.value within composition will not observe changes to the StateFlow, so changes might not be reflected within the composition. Instead you should use stateFlow.collectAsState() to observe changes to the StateFlow, and recompose when it changes."
+        errorLine1="    key(1) { sf.value }"
+        errorLine2="                ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="51"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="StateFlowValueCalledInComposition"
+        severity="Error"
+        message="StateFlow.value should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="StateFlow.value should not be called within composition"
+        explanation="Calling StateFlow.value within composition will not observe changes to the StateFlow, so changes might not be reflected within the composition. Instead you should use stateFlow.collectAsState() to observe changes to the StateFlow, and recompose when it changes."
+        errorLine1="    CompositionLocalProvider { msf.value }"
+        errorLine2="                                   ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="52"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="StateFlowValueCalledInComposition"
+        severity="Error"
+        message="StateFlow.value should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="StateFlow.value should not be called within composition"
+        explanation="Calling StateFlow.value within composition will not observe changes to the StateFlow, so changes might not be reflected within the composition. Instead you should use stateFlow.collectAsState() to observe changes to the StateFlow, and recompose when it changes."
+        errorLine1="    if (msf.value > 0) {"
+        errorLine2="            ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="53"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="StateFlowValueCalledInComposition"
+        severity="Error"
+        message="StateFlow.value should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="StateFlow.value should not be called within composition"
+        explanation="Calling StateFlow.value within composition will not observe changes to the StateFlow, so changes might not be reflected within the composition. Instead you should use stateFlow.collectAsState() to observe changes to the StateFlow, and recompose when it changes."
+        errorLine1="        msf.value"
+        errorLine2="            ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="54"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="StateFlowValueCalledInComposition"
+        severity="Error"
+        message="StateFlow.value should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="StateFlow.value should not be called within composition"
+        explanation="Calling StateFlow.value within composition will not observe changes to the StateFlow, so changes might not be reflected within the composition. Instead you should use stateFlow.collectAsState() to observe changes to the StateFlow, and recompose when it changes."
+        errorLine1="    when (val v = msf.value) { else -> v }"
+        errorLine2="                      ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="56"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="StateFlowValueCalledInComposition"
+        severity="Error"
+        message="StateFlow.value should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="StateFlow.value should not be called within composition"
+        explanation="Calling StateFlow.value within composition will not observe changes to the StateFlow, so changes might not be reflected within the composition. Instead you should use stateFlow.collectAsState() to observe changes to the StateFlow, and recompose when it changes."
+        errorLine1="    for (i in 0 until msf.value) {}"
+        errorLine2="                          ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="57"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="StateFlowValueCalledInComposition"
+        severity="Error"
+        message="StateFlow.value should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="StateFlow.value should not be called within composition"
+        explanation="Calling StateFlow.value within composition will not observe changes to the StateFlow, so changes might not be reflected within the composition. Instead you should use stateFlow.collectAsState() to observe changes to the StateFlow, and recompose when it changes."
+        errorLine1="    try { msf.value } finally { msf.value }"
+        errorLine2="              ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="58"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="StateFlowValueCalledInComposition"
+        severity="Error"
+        message="StateFlow.value should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="StateFlow.value should not be called within composition"
+        explanation="Calling StateFlow.value within composition will not observe changes to the StateFlow, so changes might not be reflected within the composition. Instead you should use stateFlow.collectAsState() to observe changes to the StateFlow, and recompose when it changes."
+        errorLine1="    try { msf.value } finally { msf.value }"
+        errorLine2="                                    ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="58"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="StateFlowValueCalledInComposition"
+        severity="Error"
+        message="StateFlow.value should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="StateFlow.value should not be called within composition"
+        explanation="Calling StateFlow.value within composition will not observe changes to the StateFlow, so changes might not be reflected within the composition. Instead you should use stateFlow.collectAsState() to observe changes to the StateFlow, and recompose when it changes."
+        errorLine1="    val b: (@Composable () -> Unit)? = { sf.value }"
+        errorLine2="                                            ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="74"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="StateFlowValueCalledInComposition"
+        severity="Error"
+        message="StateFlow.value should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="StateFlow.value should not be called within composition"
+        explanation="Calling StateFlow.value within composition will not observe changes to the StateFlow, so changes might not be reflected within the composition. Instead you should use stateFlow.collectAsState() to observe changes to the StateFlow, and recompose when it changes."
+        errorLine1="    val d = @Composable fun() { sf.value }"
+        errorLine2="                                   ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="75"
+            column="36"/>
+    </issue>
+
+</issues>

@@ -10,7 +10,7 @@
 
 use super::classfile::mutf8_push;
 use super::protobuf::{Reader, BYTES};
-use super::{callable_flags as cf, class_flags as kf};
+use super::{callable_flags as cf, class_flags as kf, param_flags as pfl};
 use super::{Callable, CallableKind, Class, ClassKind, Null, Origin, Param, Res, Ty, TyArg, TypeAlias, TypeParam, Variance};
 use std::borrow::Cow;
 use std::sync::Arc;
@@ -513,6 +513,30 @@ impl<'a> Decoder<'a> {
         }
     }
 
+    /// Whether the type `r` refers to carries an annotation of the class `dotted` (field 100 on
+    /// the JVM, extension 150 in builtins), without decoding it.
+    fn ref_annotated(&self, r: TypeRef<'a>, dotted: &str) -> Res<bool> {
+        let msg = match r {
+            TypeRef::None => return Ok(false),
+            TypeRef::Inline(msg) => msg,
+            TypeRef::Id(i) => {
+                let &(a, b) = self.table.ranges.get(i as usize).ok_or("kotlin metadata: type id out of range")?;
+                &self.table.buf[a as usize..b as usize]
+            }
+        };
+        let mut r = Reader::new(msg);
+        while let Some((f, w)) = r.field()? {
+            if (f == 100 || f == 150) && w == BYTES {
+                if self.names.annotation_is(r.bytes(w)?, dotted)? {
+                    return Ok(true);
+                }
+            } else {
+                r.skip(w)?;
+            }
+        }
+        Ok(false)
+    }
+
     /// Whether the type `r` refers to is marked nullable, without decoding it.
     fn ref_nullable(&self, r: TypeRef<'a>) -> Res<bool> {
         match r {
@@ -743,16 +767,36 @@ impl<'a> Decoder<'a> {
             r => Some(self.ty_ref(r)?),
         };
         let mut out_params = Vec::with_capacity(params.len());
+        let mut param_flags: Vec<u8> = Vec::new();
         let mut mixed = false;
-        for p in params {
+        for (i, p) in params.into_iter().enumerate() {
             // Bits 2 and 3 of a parameter's flags: crossinline, noinline.
+            let mut pf = 0u8;
+            let mut ty = TypeRef::None;
             let mut pr = Reader::new(p);
             while let Some((f, w)) = pr.field()? {
-                if f == 1 {
-                    mixed |= pr.int(w)? & 12 != 0;
-                } else {
-                    pr.skip(w)?;
+                match f {
+                    1 => {
+                        let bits = pr.int(w)?;
+                        mixed |= bits & 12 != 0;
+                        if bits & 4 != 0 {
+                            pf |= pfl::CROSSINLINE;
+                        }
+                        if bits & 8 != 0 {
+                            pf |= pfl::NOINLINE;
+                        }
+                    }
+                    3 => ty = TypeRef::Inline(pr.bytes(w)?),
+                    5 => ty = TypeRef::Id(pr.int(w)?),
+                    _ => pr.skip(w)?,
                 }
+            }
+            if self.ref_annotated(ty, "androidx.compose.runtime.Composable")? {
+                pf |= pfl::COMPOSABLE;
+            }
+            if pf != 0 {
+                param_flags.resize(i, 0);
+                param_flags.push(pf);
             }
             out_params.push(self.value_param(p)?);
         }
@@ -777,7 +821,7 @@ impl<'a> Decoder<'a> {
         if contract {
             bits |= cf::CONTRACT;
         }
-        Ok(Callable { name: self.name(name)?, kind: CallableKind::Fun, receiver, params: out_params, ret, type_params, flags: bits })
+        Ok(Callable { name: self.name(name)?, kind: CallableKind::Fun, receiver, params: out_params, ret, type_params, flags: bits, param_flags })
     }
 
     /// A `Property` message.
@@ -833,7 +877,7 @@ impl<'a> Decoder<'a> {
         if deprecated {
             bits |= cf::DEPRECATED;
         }
-        Ok(Callable { name: self.name(name)?, kind: CallableKind::Prop, receiver, params: Vec::new(), ret, type_params, flags: bits })
+        Ok(Callable { name: self.name(name)?, kind: CallableKind::Prop, receiver, params: Vec::new(), ret, type_params, flags: bits, param_flags: Vec::new() })
     }
 
     /// A `Constructor` message; `owner` is the type it makes.
@@ -873,6 +917,7 @@ impl<'a> Decoder<'a> {
             ret: owner.clone(),
             type_params: Vec::new(),
             flags: bits,
+            param_flags: Vec::new(),
         })
     }
 

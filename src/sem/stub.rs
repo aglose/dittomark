@@ -100,6 +100,8 @@ pub struct ParamStub {
     pub ty: Box<str>,
     pub has_default: bool,
     pub vararg: bool,
+    /// `classpath::param_flags` bits.
+    pub flags: u8,
 }
 
 #[derive(Clone, Debug)]
@@ -221,8 +223,44 @@ fn params(f: &KtFile, d: u32) -> Vec<ParamStub> {
             ty: f.tree.child(p, K::TypeReference).map(|t| text(f, t)).unwrap_or_default(),
             has_default: f.own_token(p, T::Eq).is_some(),
             vararg: f.has_modifier(p, Soft::Vararg),
+            flags: param_flags(f, p),
         })
         .collect()
+}
+
+/// A value parameter's `classpath::param_flags`: `noinline`, `crossinline`, and a type annotated
+/// `@Composable` (`androidx.compose.runtime.Composable`, written out or imported).
+pub fn param_flags(f: &KtFile, p: u32) -> u8 {
+    use crate::classpath::param_flags as pf;
+    let mut out = 0;
+    if f.has_modifier(p, Soft::Noinline) {
+        out |= pf::NOINLINE;
+    }
+    if f.has_modifier(p, Soft::Crossinline) {
+        out |= pf::CROSSINLINE;
+    }
+    if f.tree.child(p, K::TypeReference).is_some_and(|t| is_composable_type(f, t)) {
+        out |= pf::COMPOSABLE;
+    }
+    out
+}
+
+/// Whether a type reference is annotated `@Composable` (on itself, or inside `(…)?`).
+pub fn is_composable_type(f: &KtFile, t: u32) -> bool {
+    let tree = f.tree;
+    let holder = match tree.child(t, K::NullableType) {
+        Some(n) => n,
+        None => t,
+    };
+    let Some(mods) = tree.child(holder, K::ModifierList) else { return false };
+    tree.children(mods).filter(|&a| tree.k(a) == K::AnnotationEntry).any(|a| {
+        let Some(r) = tree.child(a, K::TypeReference) else { return false };
+        match f.text(r) {
+            b"androidx.compose.runtime.Composable" => true,
+            b"Composable" => crate::rules::android::has_import(f, "androidx.compose.runtime.Composable"),
+            _ => false,
+        }
+    })
 }
 
 /// The type an expression has on its face: a literal, or a call of a plain name.

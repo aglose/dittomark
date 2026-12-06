@@ -242,6 +242,16 @@ pub struct Callable {
     pub type_params: Vec<TypeParam>,
     /// Bits of `callable_flags`.
     pub flags: u32,
+    /// `param_flags` bits of each parameter, in order; empty when none has any.
+    pub param_flags: Vec<u8>,
+}
+
+/// Bits of `Callable::param_flags`, from a Kotlin function's metadata.
+pub mod param_flags {
+    /// The parameter's type is annotated `@androidx.compose.runtime.Composable`.
+    pub const COMPOSABLE: u8 = 1;
+    pub const NOINLINE: u8 = 1 << 1;
+    pub const CROSSINLINE: u8 = 1 << 2;
 }
 
 /// A top-level Kotlin `typealias`.
@@ -692,6 +702,7 @@ fn function_class(fq: &str) -> Option<Class> {
             | callable_flags::ABSTRACT
             | callable_flags::OPERATOR
             | if suspend { callable_flags::SUSPEND } else { 0 },
+        param_flags: Vec::new(),
     };
     Some(Class {
         fq: fq.into(),

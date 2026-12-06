@@ -164,6 +164,17 @@ impl<'a> Sem<'a> {
         let Some(recv) = &sig.recv else { return Tri::No };
         match recv {
             Ty::Param { name, .. } if sig.tparams.iter().any(|t| **t == **name) => {
+                // `fun <C : Iterable<T>> C.onEach(…)` is not a candidate on a receiver that is
+                // no `Iterable`.
+                if matches!(t, Ty::Class { .. }) {
+                    for (_, b) in sig.bounds.iter().filter(|(n, _)| **n == **name) {
+                        if let Ty::Class { fq, .. } = b {
+                            if &**fq != "kotlin.Any" && self.as_super(t, fq) == Err(()) {
+                                return Tri::No;
+                            }
+                        }
+                    }
+                }
                 let mut env = Env::new();
                 if !matches!(t, Ty::Unknown) {
                     env.push((name.clone(), ty::with_null(t.clone(), Null::NotNull)));
@@ -1153,7 +1164,7 @@ impl<'a> Sem<'a> {
                 owner: "".into(),
                 member: false,
                 recv: None,
-                params: params.into_iter().enumerate().map(|(i, p)| SParam { name: format!("p{i}").into(), ty: p.clone(), has_default: false, vararg: false }).collect(),
+                params: params.into_iter().enumerate().map(|(i, p)| SParam { name: format!("p{i}").into(), ty: p.clone(), has_default: false, vararg: false, flags: 0 }).collect(),
                 ret: ret.clone(),
                 tparams: Vec::new(),
                 bounds: Vec::new(),
@@ -1245,7 +1256,7 @@ impl<'a> Sem<'a> {
                 Some(t) => self.type_of_ref(t),
                 None => Ty::Unknown,
             };
-            params.push(SParam { name: f.name(p).map(name_str).unwrap_or("").into(), ty: t, has_default: f.own_token(p, T::Eq).is_some(), vararg: f.has_modifier(p, crate::kotlin::Soft::Vararg) });
+            params.push(SParam { name: f.name(p).map(name_str).unwrap_or("").into(), ty: t, has_default: f.own_token(p, T::Eq).is_some(), vararg: f.has_modifier(p, crate::kotlin::Soft::Vararg), flags: super::stub::param_flags(f, p) });
         }
         let ret = match ret {
             Some(t) => self.type_of_ref(t),
@@ -1599,7 +1610,7 @@ impl<'a> Sem<'a> {
                         None => Vec::new(),
                     };
                     out.push(Cand {
-                        sig: Arc::new(Sig { name: "<init>".into(), kind: SigKind::Ctor, owner: fq.into(), member: true, recv: None, params: vec![SParam { name: "function".into(), ty: fnty, has_default: false, vararg: false }], ret: me, tparams, bounds: Vec::new(), flags: 0, decl: None }),
+                        sig: Arc::new(Sig { name: "<init>".into(), kind: SigKind::Ctor, owner: fq.into(), member: true, recv: None, params: vec![SParam { name: "function".into(), ty: fnty, has_default: false, vararg: false, flags: 0 }], ret: me, tparams, bounds: Vec::new(), flags: 0, decl: None }),
                         env: Env::new(),
                         recv: None,
                     });

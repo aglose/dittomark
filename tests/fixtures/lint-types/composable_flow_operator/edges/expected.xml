@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;edges&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="edges"/>
+    </issue>
+
+    <issue
+        id="FlowOperatorInvokedInComposition"
+        severity="Error"
+        message="Flow operator functions should not be invoked within composition"
+        category="Correctness"
+        priority="3"
+        summary="Flow operator functions should not be invoked within composition"
+        explanation="Calling a Flow operator function within composition will result in a new Flow being created every recomposition, which will reset collectAsState() and cause other related problems. Instead Flow operators should be called inside `remember`, or a side effect such as LaunchedEffect."
+        errorLine1="    flow.nullableOp()"
+        errorLine2="         ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="44"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="FlowOperatorInvokedInComposition"
+        severity="Error"
+        message="Flow operator functions should not be invoked within composition"
+        category="Correctness"
+        priority="3"
+        summary="Flow operator functions should not be invoked within composition"
+        explanation="Calling a Flow operator function within composition will result in a new Flow being created every recomposition, which will reset collectAsState() and cause other related problems. Instead Flow operators should be called inside `remember`, or a side effect such as LaunchedEffect."
+        errorLine1="    n.onNullable()"
+        errorLine2="      ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="45"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="FlowOperatorInvokedInComposition"
+        severity="Error"
+        message="Flow operator functions should not be invoked within composition"
+        category="Correctness"
+        priority="3"
+        summary="Flow operator functions should not be invoked within composition"
+        explanation="Calling a Flow operator function within composition will result in a new Flow being created every recomposition, which will reset collectAsState() and cause other related problems. Instead Flow operators should be called inside `remember`, or a side effect such as LaunchedEffect."
+        errorLine1="    flow.bounded()"
+        errorLine2="         ~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="46"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="FlowOperatorInvokedInComposition"
+        severity="Error"
+        message="Flow operator functions should not be invoked within composition"
+        category="Correctness"
+        priority="3"
+        summary="Flow operator functions should not be invoked within composition"
+        explanation="Calling a Flow operator function within composition will result in a new Flow being created every recomposition, which will reset collectAsState() and cause other related problems. Instead Flow operators should be called inside `remember`, or a side effect such as LaunchedEffect."
+        errorLine1="    flow.toShared()"
+        errorLine2="         ~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="47"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="FlowOperatorInvokedInComposition"
+        severity="Error"
+        message="Flow operator functions should not be invoked within composition"
+        category="Correctness"
+        priority="3"
+        summary="Flow operator functions should not be invoked within composition"
+        explanation="Calling a Flow operator function within composition will result in a new Flow being created every recomposition, which will reset collectAsState() and cause other related problems. Instead Flow operators should be called inside `remember`, or a side effect such as LaunchedEffect."
+        errorLine1="    n?.map { it }"
+        errorLine2="       ~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="48"
+            column="8"/>
+    </issue>
+
+    <issue
+        id="FlowOperatorInvokedInComposition"
+        severity="Error"
+        message="Flow operator functions should not be invoked within composition"
+        category="Correctness"
+        priority="3"
+        summary="Flow operator functions should not be invoked within composition"
+        explanation="Calling a Flow operator function within composition will result in a new Flow being created every recomposition, which will reset collectAsState() and cause other related problems. Instead Flow operators should be called inside `remember`, or a side effect such as LaunchedEffect."
+        errorLine1="    flowOf(1).map { it }.onEach { }"
+        errorLine2="              ~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="49"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="FlowOperatorInvokedInComposition"
+        severity="Error"
+        message="Flow operator functions should not be invoked within composition"
+        category="Correctness"
+        priority="3"
+        summary="Flow operator functions should not be invoked within composition"
+        explanation="Calling a Flow operator function within composition will result in a new Flow being created every recomposition, which will reset collectAsState() and cause other related problems. Instead Flow operators should be called inside `remember`, or a side effect such as LaunchedEffect."
+        errorLine1="    flowOf(1).map { it }.onEach { }"
+        errorLine2="                         ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="49"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="FlowOperatorInvokedInComposition"
+        severity="Error"
+        message="Flow operator functions should not be invoked within composition"
+        category="Correctness"
+        priority="3"
+        summary="Flow operator functions should not be invoked within composition"
+        explanation="Calling a Flow operator function within composition will result in a new Flow being created every recomposition, which will reset collectAsState() and cause other related problems. Instead Flow operators should be called inside `remember`, or a side effect such as LaunchedEffect."
+        errorLine1="    flow.map { it }.let { it }"
+        errorLine2="         ~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="50"
+            column="10"/>
+    </issue>
+
+</issues>

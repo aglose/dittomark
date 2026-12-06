@@ -678,8 +678,9 @@ fn sample_class() -> Class {
         ret: list.clone(),
         type_params: vec![TypeParam { name: "T".into(), bounds: vec![string.clone(), list.clone()], variance: Variance::In }],
         flags: callable_flags::PUBLIC | callable_flags::SECONDARY,
+        param_flags: vec![super::param_flags::COMPOSABLE | super::param_flags::NOINLINE, super::param_flags::CROSSINLINE],
     };
-    let field = Callable { name: "<init>".into(), kind: CallableKind::JavaField, receiver: None, params: Vec::new(), ret: Ty::Unknown, type_params: Vec::new(), flags: 0 };
+    let field = Callable { name: "<init>".into(), kind: CallableKind::JavaField, receiver: None, params: Vec::new(), ret: Ty::Unknown, type_params: Vec::new(), flags: 0, param_flags: Vec::new() };
     Class {
         fq: "a.b.Outer.Inner".into(),
         kind: ClassKind::AnnotationClass,

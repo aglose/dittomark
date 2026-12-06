@@ -610,6 +610,7 @@ impl<'a> ClassFile<'a> {
                 ret: ty,
                 type_params: Vec::new(),
                 flags,
+                param_flags: Vec::new(),
             });
             Ok(())
         })?;
@@ -726,6 +727,7 @@ impl<'a> ClassFile<'a> {
                 ret,
                 type_params,
                 flags,
+                param_flags: Vec::new(),
             });
             Ok(())
         })?;
