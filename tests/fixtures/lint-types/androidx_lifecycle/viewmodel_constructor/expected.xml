@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;viewmodel_constructor&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="viewmodel_constructor"/>
+    </issue>
+
+    <issue
+        id="ViewModelConstructorInComposable"
+        severity="Error"
+        message="Constructing a view model in a composable"
+        category="Correctness"
+        priority="3"
+        summary="Constructing a view model in a composable"
+        explanation="View models should not be constructed directly inside composable functions. Instead you should use the lifecycle viewmodel extensionfunctions e.g. viewModel&lt;MyViewModel>()"
+        errorLine1="    val a = MyViewModel()"
+        errorLine2="            ~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="38"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ViewModelConstructorInComposable"
+        severity="Error"
+        message="Constructing a view model in a composable"
+        category="Correctness"
+        priority="3"
+        summary="Constructing a view model in a composable"
+        explanation="View models should not be constructed directly inside composable functions. Instead you should use the lifecycle viewmodel extensionfunctions e.g. viewModel&lt;MyViewModel>()"
+        errorLine1="    val b = MyViewModel(&quot;secondary&quot;)"
+        errorLine2="            ~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="39"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ViewModelConstructorInComposable"
+        severity="Error"
+        message="Constructing a view model in a composable"
+        category="Correctness"
+        priority="3"
+        summary="Constructing a view model in a composable"
+        explanation="View models should not be constructed directly inside composable functions. Instead you should use the lifecycle viewmodel extensionfunctions e.g. viewModel&lt;MyViewModel>()"
+        errorLine1="    val c = SubViewModel()"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="40"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ViewModelConstructorInComposable"
+        severity="Error"
+        message="Constructing a view model in a composable"
+        category="Correctness"
+        priority="3"
+        summary="Constructing a view model in a composable"
+        explanation="View models should not be constructed directly inside composable functions. Instead you should use the lifecycle viewmodel extensionfunctions e.g. viewModel&lt;MyViewModel>()"
+        errorLine1="    val d = AndroidViewModel(app)"
+        errorLine2="            ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="41"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ViewModelConstructorInComposable"
+        severity="Error"
+        message="Constructing a view model in a composable"
+        category="Correctness"
+        priority="3"
+        summary="Constructing a view model in a composable"
+        explanation="View models should not be constructed directly inside composable functions. Instead you should use the lifecycle viewmodel extensionfunctions e.g. viewModel&lt;MyViewModel>()"
+        errorLine1="    val e = MyAndroidVm(app)"
+        errorLine2="            ~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="42"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ViewModelConstructorInComposable"
+        severity="Error"
+        message="Constructing a view model in a composable"
+        category="Correctness"
+        priority="3"
+        summary="Constructing a view model in a composable"
+        explanation="View models should not be constructed directly inside composable functions. Instead you should use the lifecycle viewmodel extensionfunctions e.g. viewModel&lt;MyViewModel>()"
+        errorLine1="    val f = GenericVm(&quot;hello&quot;)"
+        errorLine2="            ~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="43"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ViewModelConstructorInComposable"
+        severity="Error"
+        message="Constructing a view model in a composable"
+        category="Correctness"
+        priority="3"
+        summary="Constructing a view model in a composable"
+        explanation="View models should not be constructed directly inside composable functions. Instead you should use the lifecycle viewmodel extensionfunctions e.g. viewModel&lt;MyViewModel>()"
+        errorLine1="    val g = Outer.NestedVm()"
+        errorLine2="                  ~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="44"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="ViewModelConstructorInComposable"
+        severity="Error"
+        message="Constructing a view model in a composable"
+        category="Correctness"
+        priority="3"
+        summary="Constructing a view model in a composable"
+        explanation="View models should not be constructed directly inside composable functions. Instead you should use the lifecycle viewmodel extensionfunctions e.g. viewModel&lt;MyViewModel>()"
+        errorLine1="    val h = com.example.MyViewModel()"
+        errorLine2="                        ~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="45"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="ViewModelConstructorInComposable"
+        severity="Error"
+        message="Constructing a view model in a composable"
+        category="Correctness"
+        priority="3"
+        summary="Constructing a view model in a composable"
+        explanation="View models should not be constructed directly inside composable functions. Instead you should use the lifecycle viewmodel extensionfunctions e.g. viewModel&lt;MyViewModel>()"
+        errorLine1="    val i = VmAlias()"
+        errorLine2="            ~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="46"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ViewModelConstructorInComposable"
+        severity="Error"
+        message="Constructing a view model in a composable"
+        category="Correctness"
+        priority="3"
+        summary="Constructing a view model in a composable"
+        explanation="View models should not be constructed directly inside composable functions. Instead you should use the lifecycle viewmodel extensionfunctions e.g. viewModel&lt;MyViewModel>()"
+        errorLine1="        MyViewModel()"
+        errorLine2="        ~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="49"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ViewModelConstructorInComposable"
+        severity="Error"
+        message="Constructing a view model in a composable"
+        category="Correctness"
+        priority="3"
+        summary="Constructing a view model in a composable"
+        explanation="View models should not be constructed directly inside composable functions. Instead you should use the lifecycle viewmodel extensionfunctions e.g. viewModel&lt;MyViewModel>()"
+        errorLine1="        MyViewModel()"
+        errorLine2="        ~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="56"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ViewModelConstructorInComposable"
+        severity="Error"
+        message="Constructing a view model in a composable"
+        category="Correctness"
+        priority="3"
+        summary="Constructing a view model in a composable"
+        explanation="View models should not be constructed directly inside composable functions. Instead you should use the lifecycle viewmodel extensionfunctions e.g. viewModel&lt;MyViewModel>()"
+        errorLine1="        MyViewModel()"
+        errorLine2="        ~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="59"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ViewModelConstructorInComposable"
+        severity="Error"
+        message="Constructing a view model in a composable"
+        category="Correctness"
+        priority="3"
+        summary="Constructing a view model in a composable"
+        explanation="View models should not be constructed directly inside composable functions. Instead you should use the lifecycle viewmodel extensionfunctions e.g. viewModel&lt;MyViewModel>()"
+        errorLine1="        inlineBlock = { MyViewModel() },"
+        errorLine2="                        ~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="62"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="ViewModelConstructorInComposable"
+        severity="Error"
+        message="Constructing a view model in a composable"
+        category="Correctness"
+        priority="3"
+        summary="Constructing a view model in a composable"
+        explanation="View models should not be constructed directly inside composable functions. Instead you should use the lifecycle viewmodel extensionfunctions e.g. viewModel&lt;MyViewModel>()"
+        errorLine1="    @Composable get() = MyViewModel()"
+        errorLine2="                        ~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="81"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="ViewModelConstructorInComposable"
+        severity="Error"
+        message="Constructing a view model in a composable"
+        category="Correctness"
+        priority="3"
+        summary="Constructing a view model in a composable"
+        explanation="View models should not be constructed directly inside composable functions. Instead you should use the lifecycle viewmodel extensionfunctions e.g. viewModel&lt;MyViewModel>()"
+        errorLine1="    val a = outer.InnerVm()"
+        errorLine2="                  ~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="111"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="ViewModelConstructorInComposable"
+        severity="Error"
+        message="Constructing a view model in a composable"
+        category="Correctness"
+        priority="3"
+        summary="Constructing a view model in a composable"
+        explanation="View models should not be constructed directly inside composable functions. Instead you should use the lifecycle viewmodel extensionfunctions e.g. viewModel&lt;MyViewModel>()"
+        errorLine1="    val b = CrossFileViewModel()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="112"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ViewModelConstructorInComposable"
+        severity="Error"
+        message="Constructing a view model in a composable"
+        category="Correctness"
+        priority="3"
+        summary="Constructing a view model in a composable"
+        explanation="View models should not be constructed directly inside composable functions. Instead you should use the lifecycle viewmodel extensionfunctions e.g. viewModel&lt;MyViewModel>()"
+        errorLine1="        MyViewModel()"
+        errorLine2="        ~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="119"
+            column="9"/>
+    </issue>
+
+</issues>

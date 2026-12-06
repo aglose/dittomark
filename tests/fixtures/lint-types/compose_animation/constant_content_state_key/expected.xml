@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;constant_content_state_key&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="constant_content_state_key"/>
+    </issue>
+
+    <issue
+        id="ConstantContentStateKeyInItemsCall"
+        severity="Error"
+        message="Each Composable within a LazyList `items` call should have unique content state keys. Make sure to either associate a unique key related to the item&apos;s data, or simply append the item&apos;s index to the key."
+        category="Correctness"
+        priority="3"
+        summary="Composables within an LazyList `items` call should have unique content state keys."
+        explanation="When using shared elements (`Modifier.sharedElement` or `Modifier.sharedBounds`) in a LazyList, each Composable within an `items` block should have its own unique key. Otherwise, only one item of the visible layout will be rendered, regardless if there&apos;s an ongoing shared element transition."
+        errorLine1="                        rememberSharedContentState(&quot;literal&quot;),"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="31"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="ConstantContentStateKeyInItemsCall"
+        severity="Error"
+        message="Each Composable within a LazyList `items` call should have unique content state keys. Make sure to either associate a unique key related to the item&apos;s data, or simply append the item&apos;s index to the key."
+        category="Correctness"
+        priority="3"
+        summary="Composables within an LazyList `items` call should have unique content state keys."
+        explanation="When using shared elements (`Modifier.sharedElement` or `Modifier.sharedBounds`) in a LazyList, each Composable within an `items` block should have its own unique key. Otherwise, only one item of the visible layout will be rendered, regardless if there&apos;s an ongoing shared element transition."
+        errorLine1="                        rememberSharedContentState(42),"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="39"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="ConstantContentStateKeyInItemsCall"
+        severity="Error"
+        message="Each Composable within a LazyList `items` call should have unique content state keys. Make sure to either associate a unique key related to the item&apos;s data, or simply append the item&apos;s index to the key."
+        category="Correctness"
+        priority="3"
+        summary="Composables within an LazyList `items` call should have unique content state keys."
+        explanation="When using shared elements (`Modifier.sharedElement` or `Modifier.sharedBounds`) in a LazyList, each Composable within an `items` block should have its own unique key. Otherwise, only one item of the visible layout will be rendered, regardless if there&apos;s an ongoing shared element transition."
+        errorLine1="                        state = rememberSharedContentState(key = CONST_KEY),"
+        errorLine2="                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="47"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="ConstantContentStateKeyInItemsCall"
+        severity="Error"
+        message="Each Composable within a LazyList `items` call should have unique content state keys. Make sure to either associate a unique key related to the item&apos;s data, or simply append the item&apos;s index to the key."
+        category="Correctness"
+        priority="3"
+        summary="Composables within an LazyList `items` call should have unique content state keys."
+        explanation="When using shared elements (`Modifier.sharedElement` or `Modifier.sharedBounds`) in a LazyList, each Composable within an `items` block should have its own unique key. Otherwise, only one item of the visible layout will be rendered, regardless if there&apos;s an ongoing shared element transition."
+        errorLine1="                            rememberSharedContentState(&quot;a&quot; + &quot;b&quot;),"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="57"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="ConstantContentStateKeyInItemsCall"
+        severity="Error"
+        message="Each Composable within a LazyList `items` call should have unique content state keys. Make sure to either associate a unique key related to the item&apos;s data, or simply append the item&apos;s index to the key."
+        category="Correctness"
+        priority="3"
+        summary="Composables within an LazyList `items` call should have unique content state keys."
+        explanation="When using shared elements (`Modifier.sharedElement` or `Modifier.sharedBounds`) in a LazyList, each Composable within an `items` block should have its own unique key. Otherwise, only one item of the visible layout will be rendered, regardless if there&apos;s an ongoing shared element transition."
+        errorLine1="                        this@SharedTransitionLayout.rememberSharedContentState(&quot;prefix_$CONST_KEY&quot;),"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="66"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="ConstantContentStateKeyInItemsCall"
+        severity="Error"
+        message="Each Composable within a LazyList `items` call should have unique content state keys. Make sure to either associate a unique key related to the item&apos;s data, or simply append the item&apos;s index to the key."
+        category="Correctness"
+        priority="3"
+        summary="Composables within an LazyList `items` call should have unique content state keys."
+        explanation="When using shared elements (`Modifier.sharedElement` or `Modifier.sharedBounds`) in a LazyList, each Composable within an `items` block should have its own unique key. Otherwise, only one item of the visible layout will be rendered, regardless if there&apos;s an ongoing shared element transition."
+        errorLine1="                        rememberSharedContentState(localConst),"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="75"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="ConstantContentStateKeyInItemsCall"
+        severity="Error"
+        message="Each Composable within a LazyList `items` call should have unique content state keys. Make sure to either associate a unique key related to the item&apos;s data, or simply append the item&apos;s index to the key."
+        category="Correctness"
+        priority="3"
+        summary="Composables within an LazyList `items` call should have unique content state keys."
+        explanation="When using shared elements (`Modifier.sharedElement` or `Modifier.sharedBounds`) in a LazyList, each Composable within an `items` block should have its own unique key. Otherwise, only one item of the visible layout will be rendered, regardless if there&apos;s an ongoing shared element transition."
+        errorLine1="                        rememberSharedContentState(1 + 2),"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="83"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="ConstantContentStateKeyInItemsCall"
+        severity="Error"
+        message="Each Composable within a LazyList `items` call should have unique content state keys. Make sure to either associate a unique key related to the item&apos;s data, or simply append the item&apos;s index to the key."
+        category="Correctness"
+        priority="3"
+        summary="Composables within an LazyList `items` call should have unique content state keys."
+        explanation="When using shared elements (`Modifier.sharedElement` or `Modifier.sharedBounds`) in a LazyList, each Composable within an `items` block should have its own unique key. Otherwise, only one item of the visible layout will be rendered, regardless if there&apos;s an ongoing shared element transition."
+        errorLine1="                        rememberSharedContentState(true),"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="91"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="ConstantContentStateKeyInItemsCall"
+        severity="Error"
+        message="Each Composable within a LazyList `items` call should have unique content state keys. Make sure to either associate a unique key related to the item&apos;s data, or simply append the item&apos;s index to the key."
+        category="Correctness"
+        priority="3"
+        summary="Composables within an LazyList `items` call should have unique content state keys."
+        explanation="When using shared elements (`Modifier.sharedElement` or `Modifier.sharedBounds`) in a LazyList, each Composable within an `items` block should have its own unique key. Otherwise, only one item of the visible layout will be rendered, regardless if there&apos;s an ongoing shared element transition."
+        errorLine1="                        rememberSharedContentState(&quot;row&quot;, SharedContentConfig()),"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="102"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="ConstantContentStateKeyInItemsCall"
+        severity="Error"
+        message="Each Composable within a LazyList `items` call should have unique content state keys. Make sure to either associate a unique key related to the item&apos;s data, or simply append the item&apos;s index to the key."
+        category="Correctness"
+        priority="3"
+        summary="Composables within an LazyList `items` call should have unique content state keys."
+        explanation="When using shared elements (`Modifier.sharedElement` or `Modifier.sharedBounds`) in a LazyList, each Composable within an `items` block should have its own unique key. Otherwise, only one item of the visible layout will be rendered, regardless if there&apos;s an ongoing shared element transition."
+        errorLine1="                        rememberSharedContentState(&quot;grid&quot;),"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="113"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="ConstantContentStateKeyInItemsCall"
+        severity="Error"
+        message="Each Composable within a LazyList `items` call should have unique content state keys. Make sure to either associate a unique key related to the item&apos;s data, or simply append the item&apos;s index to the key."
+        category="Correctness"
+        priority="3"
+        summary="Composables within an LazyList `items` call should have unique content state keys."
+        explanation="When using shared elements (`Modifier.sharedElement` or `Modifier.sharedBounds`) in a LazyList, each Composable within an `items` block should have its own unique key. Otherwise, only one item of the visible layout will be rendered, regardless if there&apos;s an ongoing shared element transition."
+        errorLine1="                Box(Modifier.sharedElement(rememberSharedContentState(CROSS_FILE_CONST), animatedVisibilityScope))"
+        errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="233"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="ConstantContentStateKeyInItemsCall"
+        severity="Error"
+        message="Each Composable within a LazyList `items` call should have unique content state keys. Make sure to either associate a unique key related to the item&apos;s data, or simply append the item&apos;s index to the key."
+        category="Correctness"
+        priority="3"
+        summary="Composables within an LazyList `items` call should have unique content state keys."
+        explanation="When using shared elements (`Modifier.sharedElement` or `Modifier.sharedBounds`) in a LazyList, each Composable within an `items` block should have its own unique key. Otherwise, only one item of the visible layout will be rendered, regardless if there&apos;s an ongoing shared element transition."
+        errorLine1="                Box(Modifier.sharedElement(rememberSharedContentState(CROSS_FILE_VAL), animatedVisibilityScope))"
+        errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="236"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="ConstantContentStateKeyInItemsCall"
+        severity="Error"
+        message="Each Composable within a LazyList `items` call should have unique content state keys. Make sure to either associate a unique key related to the item&apos;s data, or simply append the item&apos;s index to the key."
+        category="Correctness"
+        priority="3"
+        summary="Composables within an LazyList `items` call should have unique content state keys."
+        explanation="When using shared elements (`Modifier.sharedElement` or `Modifier.sharedBounds`) in a LazyList, each Composable within an `items` block should have its own unique key. Otherwise, only one item of the visible layout will be rendered, regardless if there&apos;s an ongoing shared element transition."
+        errorLine1="                Box(Modifier.sharedElement(rememberSharedContentState(-1), animatedVisibilityScope))"
+        errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="252"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="ConstantContentStateKeyInItemsCall"
+        severity="Error"
+        message="Each Composable within a LazyList `items` call should have unique content state keys. Make sure to either associate a unique key related to the item&apos;s data, or simply append the item&apos;s index to the key."
+        category="Correctness"
+        priority="3"
+        summary="Composables within an LazyList `items` call should have unique content state keys."
+        explanation="When using shared elements (`Modifier.sharedElement` or `Modifier.sharedBounds`) in a LazyList, each Composable within an `items` block should have its own unique key. Otherwise, only one item of the visible layout will be rendered, regardless if there&apos;s an ongoing shared element transition."
+        errorLine1="                Box(Modifier.sharedElement(rememberSharedContentState(&apos;a&apos;), animatedVisibilityScope))"
+        errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="255"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="ConstantContentStateKeyInItemsCall"
+        severity="Error"
+        message="Each Composable within a LazyList `items` call should have unique content state keys. Make sure to either associate a unique key related to the item&apos;s data, or simply append the item&apos;s index to the key."
+        category="Correctness"
+        priority="3"
+        summary="Composables within an LazyList `items` call should have unique content state keys."
+        explanation="When using shared elements (`Modifier.sharedElement` or `Modifier.sharedBounds`) in a LazyList, each Composable within an `items` block should have its own unique key. Otherwise, only one item of the visible layout will be rendered, regardless if there&apos;s an ongoing shared element transition."
+        errorLine1="                Box(Modifier.sharedElement(rememberSharedContentState(1.5f), animatedVisibilityScope))"
+        errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="258"
+            column="44"/>
+    </issue>
+
+</issues>

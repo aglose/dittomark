@@ -456,7 +456,31 @@ For each wave `N` (Waves 0–7):
 - Status: pending
 
 ### Wave 4 — w4-compose-activity-mat
-- Status: pending
+- Status: ready for `@verifier-2` review (branch `swarm/w4-compose-act-mat`, worktree `wt-w4-compose-act-mat`)
+- Checks ported (**5**, unclaimed `#47` Compose checks — moved from `UNPORTED` to `ISSUES` in their 4 existing modules; zero edits to `mod.rs`, `inventory.rs`, `composable.rs`, or `compose_runtime.rs`):
+  1. `src/rules/lint/androidx_activity_fragment.rs` (**1**; `ContextCastToActivity` and `FragmentGradleConfiguration` preserved in `UNPORTED`, all Wave 3 checks untouched):
+     - `LaunchDuringComposition` (`ActivityResultLaunchDetector`, `Error`, `default_active: true`, includes test sources): calls to `launch` declared in package `androidx.activity.compose` (such as `ManagedActivityResultLauncher.launch(input, options)`, while excluding `androidx.activity.result.ActivityResultLauncher.launch(input)`) invoked during composition (`composable::in_composition`), reported at `call_name_offset`.
+  2. `src/rules/lint/androidx_lifecycle.rs` (**2**; `UNPORTED` now empty, all Wave 3 checks untouched):
+     - `LifecycleCurrentStateInComposition` (`ComposableLifecycleCurrentStateDetector`, `Error`, `default_active: true`, includes test sources): `currentState` `K::NameRef` resolving to a property member on `androidx.lifecycle.Lifecycle` or a subclass (reads, writes like `registry.currentState = ...`, implicit receiver, safe calls, `super.currentState`, labeled `this`, excluding primary constructor `val` parameters and explicit `getCurrentState()` calls) inside `composable::in_composition`.
+     - `ViewModelConstructorInComposable` (`ViewModelConstructorInComposableDetector`, `Error`, `default_active: true`, includes test sources): constructor calls (`SigKind::Ctor`, including secondary constructors, `AndroidViewModel`, transitive subclasses, generics, qualified/nested/inner classes, cross-file subclasses, and typealiases, while excluding factory functions, companion `invoke`, callable refs, anonymous objects, `viewModel()`, and `remember {}`) for `androidx.lifecycle.ViewModel` subclasses inside `composable::in_composition`.
+  3. `src/rules/lint/compose_material.rs` (**1**; `UNPORTED` now empty):
+     - `ConflictingOnColor` (`ColorsDetector`, `Error`, `default_active: true`): `androidx.compose.material.lightColors` / `darkColors` (named, positional, import-aliased, package-qualified; compiled `Colors(...)` constructor skipped matching lint 8.9.0's synthetic `DefaultConstructorMarker` behavior), mapping arguments to parameters, recursively resolving local `val`/`var` last assignments (including inside `if`/`for` blocks matching `UastLintUtils.findLastAssignment`) and same-/cross-file top-level/object/companion properties, grouping background colors (`primary`/`primaryVariant`, `secondary`/`secondaryVariant`, `background`, `surface`, `error`), and flagging conflicting `on*` arguments (including omitted `None` vs explicit `on*` argument).
+  4. `src/rules/lint/compose_animation.rs` (**1**; `UNPORTED` now empty):
+     - `ConstantContentStateKeyInItemsCall` (`SharedTransitionScopeDetector`, `Error`, `default_active: true`): `androidx.compose.animation.rememberSharedContentState` whose parameter 0 evaluates to a constant (literals, templates, unary/binary ops, immutable local/top-level/object/cross-file `val`/`const val`s, excluding `var`, `open val`, custom getters, and dynamic expressions), immediately enclosed by `sharedElement`/`sharedBounds` in `androidx.compose.animation`, then a `@Composable` call (`callee_is_composable`), then `items`/`itemsIndexed` in an `androidx.*foundation*` package (`LazyColumn`, `LazyRow`, `LazyVerticalGrid`, etc.), reported at `call_start`.
+- Coil audit (`src/rules/lint/coil.rs`):
+  - `CoilErrorFunction` kept cleanly in `UNPORTED` with doc note: Coil 3 AAR (`coil-core`) is absent from CI's pinned `lint-classpath.sh` / `lint-classpath.sha256` (no new Maven dependencies added).
+- Real `lint 8.9.0` + AndroidX Compose AAR `lint.jar` oracle fixtures (**5** new fixtures, **84/84** real findings decided, **0** missed, **0** extra, exact col/msg/sev, cold + recording + warm cache `!warm.stats.lib_opened` clean):
+  - `tests/fixtures/lint-types/androidx_activity_fragment/launch_during_composition` (10 findings)
+  - `tests/fixtures/lint-types/androidx_lifecycle/lifecycle_current_state` (15 findings)
+  - `tests/fixtures/lint-types/androidx_lifecycle/viewmodel_constructor` (17 findings, cross-file `OtherVm.kt`)
+  - `tests/fixtures/lint-types/compose_material/conflicting_on_color` (27 findings, cross-file `Palette.kt`)
+  - `tests/fixtures/lint-types/compose_animation/constant_content_state_key` (15 findings, cross-file `Keys.kt`)
+- Verification (`CARGO_BUILD_JOBS=1`, `RUST_MIN_STACK=16777216`, `RUSTFLAGS="-D warnings"`, `DITTOMARK_REQUIRE_CLASSPATH=1`):
+  - `cargo test --lib --locked`: 210 passed, 0 failed, 1 ignored (`inventory_has_no_duplicates_or_ported_rules` ok)
+  - `cargo test --test lint_types --locked -- --nocapture`: 2 passed (`167 run, 1478 findings decided, 10 left to the real tool`, 0 over-reports, cold/recording/warm cache clean)
+  - `cargo test --test fixtures --locked -- --nocapture`: 6 passed (`ktlint`: 216/0, `detekt`: 527/0, `lint`: 1057/0, `types`: 4130 decided)
+  - `cargo check --release --all-targets --locked`: passed with 0 warnings
+  - `git diff --check`: clean; zero edits outside owned files
 
 ### Wave 4 — w4-wear-build-50
 - Status: pending

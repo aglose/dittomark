@@ -8,11 +8,12 @@
 //! every fixture here (`lint-args` beside each).
 //! Issues ported: UnusedContentLambdaTargetStateParameter, UnusedTargetStateInContentKeyLambda,
 //! UnusedCrossfadeTargetStateParameter, UnusedSharedTransitionModifierParameter,
-//! UnusedTransitionTargetStateParameter, ArcAnimationSpecTypeIssue,
-//! DisallowLookaheadAnimationVisualDebug.
+//! ConstantContentStateKeyInItemsCall, UnusedTransitionTargetStateParameter,
+//! ArcAnimationSpecTypeIssue, DisallowLookaheadAnimationVisualDebug.
 //!
 //! Kotlin only. lint finds these calls by resolving them; dittomark goes by the callee's name and the
-//! file's imports (`refers_to`), or a fully qualified call.
+//! file's imports (`refers_to`), or a fully qualified call (and resolved types/calls for
+//! `ConstantContentStateKeyInItemsCall`).
 //!
 //! Most of these issues are "the lambda does not use its parameter" (`findUnreferencedParameters`
 //! in compose's lint utilities), which is syntax, with one exception: whether a nested lambda that
@@ -20,8 +21,15 @@
 //! function type the nested lambda is expected to have. Where the only uses of `it` are inside such
 //! nested lambdas, dittomark cannot tell and reports nothing.
 
+use super::composable::callee_is_composable;
 use super::compose_runtime::shadowed;
+use super::types::Typed;
+use crate::kotlin::KtWorkspace;
 use crate::rules::prelude::*;
+use crate::sem::infer::{Qual, Val};
+use crate::sem::stub::{flag, DeclId, DeclKind};
+use crate::sem::ty::Ty;
+use crate::sem::{Cache as SemCache, Cls, Local, Sem, Sig, SigKind};
 
 pub const IMPLEMENTED: bool = true;
 
@@ -97,14 +105,29 @@ pub static ARC_SPEC_TYPE: RuleMeta = RuleMeta {
     aliases: &[],
 };
 
-pub static ISSUES: &[&RuleMeta] =
-    &[&UNUSED_CONTENT, &UNUSED_CONTENT_KEY, &UNUSED_CROSSFADE, &UNUSED_SHARED_MODIFIER, &LOOKAHEAD_DEBUG, &UNUSED_TRANSITION, &ARC_SPEC_TYPE];
+pub static CONSTANT_CONTENT_STATE_KEY: RuleMeta = RuleMeta {
+    id: "ConstantContentStateKeyInItemsCall",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static ISSUES: &[&RuleMeta] = &[
+    &UNUSED_CONTENT,
+    &UNUSED_CONTENT_KEY,
+    &UNUSED_CROSSFADE,
+    &UNUSED_SHARED_MODIFIER,
+    &CONSTANT_CONTENT_STATE_KEY,
+    &LOOKAHEAD_DEBUG,
+    &UNUSED_TRANSITION,
+    &ARC_SPEC_TYPE,
+];
 
 /// Issues of this detector that dittomark does not report, with the reason for each.
-pub static UNPORTED: &[(&str, &str)] = &[(
-    "ConstantContentStateKeyInItemsCall",
-    "needs resolved calls: `sharedElement`/`sharedBounds` and `items` are members found through their receivers' types, and the call between them must resolve to a @Composable function",
-)];
+pub static UNPORTED: &[(&str, &str)] = &[];
 
 const ANIMATION: &str = "androidx.compose.animation";
 const ANIMATION_CORE: &str = "androidx.compose.animation.core";
@@ -203,6 +226,16 @@ impl LintCheck for Check {
                 report_unreferenced(f, call, lambda, &UNUSED_TRANSITION, None, out);
             }
             _ => {}
+        }
+    }
+
+    fn sem_kinds(&self) -> &'static [K] {
+        &[K::Call]
+    }
+
+    fn sem_node(&self, cx: &mut Typed, call: u32, out: &mut Sink) {
+        if out.is_enabled(&CONSTANT_CONTENT_STATE_KEY) {
+            check_constant_content_state_key(cx, call, out);
         }
     }
 }
@@ -520,4 +553,240 @@ fn unannotated(f: &KtFile, mut e: u32) -> u32 {
         }
     }
     e
+}
+
+// --- ConstantContentStateKeyInItemsCall (SharedTransitionScopeDetector) ------------------------
+
+fn sig_package<'a>(cx: &'a Typed, sig: &'a Sig) -> &'a str {
+    if !sig.member {
+        return &sig.owner;
+    }
+    if let Some(id) = sig.decl {
+        return &cx.sem.w.files[id.0 as usize].package;
+    }
+    let mut cur: &str = &sig.owner;
+    while let Some((before, last)) = cur.rsplit_once('.') {
+        if cx.sem.w.cp.class(before).is_some_and(|c| c.nested.iter().any(|n| &**n == last)) {
+            cur = before;
+        } else {
+            return before;
+        }
+    }
+    ""
+}
+
+fn check_constant_content_state_key(cx: &mut Typed, call: u32, out: &mut Sink) {
+    let f = cx.f;
+    if callee_name(f, call) != Some(b"rememberSharedContentState") {
+        return;
+    }
+    let Ok(callees) = cx.callees(call) else { return };
+    if callees.is_empty() {
+        return;
+    }
+    let is_remember_state = callees.iter().all(|c| {
+        c.sig.kind == SigKind::Fun
+            && &*c.sig.name == "rememberSharedContentState"
+            && sig_package(cx, &c.sig) == ANIMATION
+    });
+    if !is_remember_state {
+        return;
+    }
+
+    // Parameter 0 (`key`) must evaluate to a non-null constant (`keyArg?.evaluate() != null`).
+    let mut key_arg: Option<u32> = None;
+    for c in &callees {
+        let Some(args) = cx.arguments(call, c) else { return };
+        let Some(&(expr, _)) = args.iter().find(|&&(_, idx)| idx == 0) else { return };
+        match key_arg {
+            None => key_arg = Some(expr),
+            Some(prev) if prev == expr => {}
+            Some(_) => return,
+        }
+    }
+    let Some(key_expr) = key_arg else { return };
+    if !is_constant_expr(cx.sem, key_expr, 0) {
+        return;
+    }
+
+    // 1st enclosing UCallExpression: `sharedElement` or `sharedBounds` in `androidx.compose.animation`.
+    let Some(parent_call) = f.tree.ancestor(call, &[K::Call]) else { return };
+    let Ok(parent_callees) = cx.callees(parent_call) else { return };
+    if parent_callees.is_empty()
+        || !parent_callees.iter().all(|c| {
+            c.sig.kind == SigKind::Fun
+                && matches!(&*c.sig.name, "sharedElement" | "sharedBounds")
+                && sig_package(cx, &c.sig) == ANIMATION
+        })
+    {
+        return;
+    }
+
+    // 2nd enclosing UCallExpression: must resolve to a `@Composable` method.
+    let Some(grand_call) = f.tree.ancestor(parent_call, &[K::Call]) else { return };
+    let Ok(grand_callees) = cx.callees(grand_call) else { return };
+    if grand_callees.is_empty()
+        || !grand_callees.iter().all(|c| callee_is_composable(cx, c) == Some(true))
+    {
+        return;
+    }
+
+    // 3rd enclosing UCallExpression: `items` or `itemsIndexed` in an `androidx.*foundation*` package.
+    let Some(great_grand_call) = f.tree.ancestor(grand_call, &[K::Call]) else { return };
+    let Ok(great_callees) = cx.callees(great_grand_call) else { return };
+    if great_callees.is_empty()
+        || !great_callees.iter().all(|c| {
+            let pkg = sig_package(cx, &c.sig);
+            c.sig.kind == SigKind::Fun
+                && matches!(&*c.sig.name, "items" | "itemsIndexed")
+                && pkg.starts_with("androidx")
+                && pkg.contains("foundation")
+        })
+    {
+        return;
+    }
+
+    out.report(
+        &CONSTANT_CONTENT_STATE_KEY,
+        call,
+        call_start(f, call),
+        "Each Composable within a LazyList `items` call should have unique content state keys. Make sure to either associate a unique key related to the item's data, or simply append the item's index to the key.",
+    );
+}
+
+/// Conservative approximation of UAST `UExpression.evaluate() != null` for compile-time and
+/// immutable-`val` constant expressions.
+fn is_constant_expr(sem: &mut Sem, expr: u32, depth: u8) -> bool {
+    if depth > 16 {
+        return false;
+    }
+    let f = sem.f;
+    let tree = f.tree;
+    let e = deparenthesize(f, expr);
+    match tree.k(e) {
+        K::IntConst | K::FloatConst | K::BoolConst | K::CharConst => true,
+        K::StringTemplate => tree.children(e).all(|c| match tree.k(c) {
+            K::LiteralStringEntry | K::EscapeStringEntry => true,
+            K::ShortTemplateEntry | K::LongTemplateEntry => {
+                tree.first_child(c).is_some_and(|inner| is_constant_expr(sem, inner, depth + 1))
+            }
+            _ => false,
+        }),
+        K::Prefix => {
+            matches!(f.op_kind(e), T::Plus | T::Minus | T::Excl)
+                && tree.last_child(e).is_some_and(|inner| is_constant_expr(sem, inner, depth + 1))
+        }
+        K::Binary => {
+            let op_ok = matches!(
+                f.op_kind(e),
+                T::Plus
+                    | T::Minus
+                    | T::Mul
+                    | T::Div
+                    | T::Perc
+                    | T::AndAnd
+                    | T::OrOr
+                    | T::EqEq
+                    | T::ExclEq
+                    | T::Lt
+                    | T::LtEq
+                    | T::Gt
+                    | T::GtEq
+            );
+            if !op_ok {
+                return false;
+            }
+            let (Some(lhs), Some(rhs)) = (tree.first_child(e), tree.last_child(e)) else { return false };
+            lhs != rhs && is_constant_expr(sem, lhs, depth + 1) && is_constant_expr(sem, rhs, depth + 1)
+        }
+        K::NameRef => {
+            let name = f.text(e);
+            match sem.resolve_value(e, name) {
+                Val::Local(Local::Var(prop)) => {
+                    f.own_token(prop, T::Var).is_none()
+                        && tree.child(prop, K::PropertyDelegate).is_none()
+                        && initializer(f, prop).is_some_and(|init| is_constant_expr(sem, init, depth + 1))
+                }
+                Val::Member(m) if m.sig.kind == SigKind::Prop => {
+                    m.sig.decl.is_some_and(|id| is_constant_decl_prop(sem, id, depth + 1))
+                }
+                Val::Top(sigs) if sigs.len() == 1 && sigs[0].kind == SigKind::Prop => {
+                    sigs[0].decl.is_some_and(|id| is_constant_decl_prop(sem, id, depth + 1))
+                }
+                _ => false,
+            }
+        }
+        K::DotQualified => {
+            let Some((recv, sel)) = qualified_parts(f, e) else { return false };
+            if tree.k(sel) != K::NameRef {
+                return false;
+            }
+            let prop_name = f.text_str(sel).trim_matches('`');
+            resolve_qualified_prop_decl(sem, recv, prop_name)
+                .is_some_and(|id| is_constant_decl_prop(sem, id, depth + 1))
+        }
+        _ => false,
+    }
+}
+
+fn is_constant_decl_prop(sem: &mut Sem, id: DeclId, depth: u8) -> bool {
+    let d = sem.w.decl(id);
+    if d.flags & (flag::VAR | flag::OPEN | flag::ABSTRACT | flag::OVERRIDE | flag::GETTER | flag::DELEGATED | flag::CTOR_PROP) != 0 {
+        return false;
+    }
+    let other_fs = &sem.w.files[id.0 as usize];
+    let prop_node = d.node;
+    if other_fs.file == sem.fs.file {
+        initializer(sem.f, prop_node).is_some_and(|init| is_constant_expr(sem, init, depth))
+    } else {
+        let mut ws = KtWorkspace::default();
+        ws.parse(&other_fs.src);
+        let other_f = KtFile::new("", &other_fs.src, &ws.lexed, &ws.tree);
+        let Some(init) = initializer(&other_f, prop_node) else { return false };
+        let mut tmp_cache = SemCache::default();
+        let mut other_sem = Sem::new(&other_f, sem.w, other_fs, &mut tmp_cache);
+        is_constant_expr(&mut other_sem, init, depth)
+    }
+}
+
+fn resolve_qualified_prop_decl(sem: &mut Sem, recv: u32, prop_name: &str) -> Option<DeclId> {
+    match sem.qualifier(recv) {
+        Qual::Value => {
+            let t = sem.type_of(recv);
+            if !matches!(t, Ty::Class { .. }) {
+                return None;
+            }
+            let (mems, _) = sem.members(&t, prop_name);
+            mems.into_iter().find(|m| m.sig.kind == SigKind::Prop && m.sig.recv.is_none()).and_then(|m| m.sig.decl)
+        }
+        Qual::Class(fq) => {
+            let t = sem.self_type(&fq);
+            let (mems, _) = sem.members(&t, prop_name);
+            if let Some(id) = mems.into_iter().find(|m| m.sig.kind == SigKind::Prop && m.sig.recv.is_none()).and_then(|m| m.sig.decl) {
+                return Some(id);
+            }
+            let Cls::Proj(cid) = sem.class(&fq)? else { return None };
+            let comp_fq = {
+                let fs = &sem.w.files[cid.0 as usize];
+                let d = &fs.decls[cid.1 as usize];
+                d.children
+                    .iter()
+                    .copied()
+                    .find(|&k| fs.decls[k as usize].kind == DeclKind::Companion)
+                    .map(|k| fs.decls[k as usize].fq.clone())
+            }?;
+            let ct = sem.self_type(&comp_fq);
+            let (cmems, _) = sem.members(&ct, prop_name);
+            cmems.into_iter().find(|m| m.sig.kind == SigKind::Prop && m.sig.recv.is_none()).and_then(|m| m.sig.decl)
+        }
+        Qual::Package(pkg) => {
+            let tops = sem.w.top_level(&pkg, prop_name);
+            let mut props = tops.iter().copied().filter(|&id| sem.w.decl(id).kind == DeclKind::Prop);
+            match (props.next(), props.next()) {
+                (Some(id), None) => Some(id),
+                _ => None,
+            }
+        }
+        Qual::Unknown(_) => None,
+    }
 }

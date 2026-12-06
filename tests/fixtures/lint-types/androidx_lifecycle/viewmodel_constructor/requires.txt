@@ -1,0 +1,5 @@
+lifecycle-viewmodel-compose-android
+lifecycle-viewmodel-android
+lifecycle-common-jvm
+runtime-android
+runtime-annotation-android

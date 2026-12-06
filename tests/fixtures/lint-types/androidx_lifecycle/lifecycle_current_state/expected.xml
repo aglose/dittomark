@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;lifecycle_current_state&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="lifecycle_current_state"/>
+    </issue>
+
+    <issue
+        id="LifecycleCurrentStateInComposition"
+        severity="Error"
+        message="Lifecycle.currentState should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="Lifecycle.currentState should not be called within composition"
+        explanation="Calling Lifecycle.currentState within composition will not observe changes to the Lifecycle, so changes might not be reflected within the composition. Instead you should use lifecycle.currentStateAsState() to observe changes to the Lifecycle, and recompose when it changes."
+        errorLine1="        val s = currentState"
+        errorLine2="                ~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="19"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="LifecycleCurrentStateInComposition"
+        severity="Error"
+        message="Lifecycle.currentState should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="Lifecycle.currentState should not be called within composition"
+        explanation="Calling Lifecycle.currentState within composition will not observe changes to the Lifecycle, so changes might not be reflected within the composition. Instead you should use lifecycle.currentStateAsState() to observe changes to the Lifecycle, and recompose when it changes."
+        errorLine1="        val a = super.currentState"
+        errorLine2="                      ~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="26"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="LifecycleCurrentStateInComposition"
+        severity="Error"
+        message="Lifecycle.currentState should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="Lifecycle.currentState should not be called within composition"
+        explanation="Calling Lifecycle.currentState within composition will not observe changes to the Lifecycle, so changes might not be reflected within the composition. Instead you should use lifecycle.currentStateAsState() to observe changes to the Lifecycle, and recompose when it changes."
+        errorLine1="        val b = this@SubBodyLifecycle.currentState.isAtLeast(State.STARTED)"
+        errorLine2="                                      ~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="27"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="LifecycleCurrentStateInComposition"
+        severity="Error"
+        message="Lifecycle.currentState should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="Lifecycle.currentState should not be called within composition"
+        explanation="Calling Lifecycle.currentState within composition will not observe changes to the Lifecycle, so changes might not be reflected within the composition. Instead you should use lifecycle.currentStateAsState() to observe changes to the Lifecycle, and recompose when it changes."
+        errorLine1="    val a = lifecycle.currentState"
+        errorLine2="                      ~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="50"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="LifecycleCurrentStateInComposition"
+        severity="Error"
+        message="Lifecycle.currentState should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="Lifecycle.currentState should not be called within composition"
+        explanation="Calling Lifecycle.currentState within composition will not observe changes to the Lifecycle, so changes might not be reflected within the composition. Instead you should use lifecycle.currentStateAsState() to observe changes to the Lifecycle, and recompose when it changes."
+        errorLine1="    val b = owner.lifecycle.currentState"
+        errorLine2="                            ~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="51"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="LifecycleCurrentStateInComposition"
+        severity="Error"
+        message="Lifecycle.currentState should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="Lifecycle.currentState should not be called within composition"
+        explanation="Calling Lifecycle.currentState within composition will not observe changes to the Lifecycle, so changes might not be reflected within the composition. Instead you should use lifecycle.currentStateAsState() to observe changes to the Lifecycle, and recompose when it changes."
+        errorLine1="    val c = nullable?.currentState"
+        errorLine2="                      ~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="52"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="LifecycleCurrentStateInComposition"
+        severity="Error"
+        message="Lifecycle.currentState should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="Lifecycle.currentState should not be called within composition"
+        explanation="Calling Lifecycle.currentState within composition will not observe changes to the Lifecycle, so changes might not be reflected within the composition. Instead you should use lifecycle.currentStateAsState() to observe changes to the Lifecycle, and recompose when it changes."
+        errorLine1="    val d = with(lifecycle) { currentState }"
+        errorLine2="                              ~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="53"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="LifecycleCurrentStateInComposition"
+        severity="Error"
+        message="Lifecycle.currentState should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="Lifecycle.currentState should not be called within composition"
+        explanation="Calling Lifecycle.currentState within composition will not observe changes to the Lifecycle, so changes might not be reflected within the composition. Instead you should use lifecycle.currentStateAsState() to observe changes to the Lifecycle, and recompose when it changes."
+        errorLine1="    val e = customBody.currentState"
+        errorLine2="                       ~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="54"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="LifecycleCurrentStateInComposition"
+        severity="Error"
+        message="Lifecycle.currentState should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="Lifecycle.currentState should not be called within composition"
+        explanation="Calling Lifecycle.currentState within composition will not observe changes to the Lifecycle, so changes might not be reflected within the composition. Instead you should use lifecycle.currentStateAsState() to observe changes to the Lifecycle, and recompose when it changes."
+        errorLine1="    registry.currentState = Lifecycle.State.RESUMED"
+        errorLine2="             ~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="57"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="LifecycleCurrentStateInComposition"
+        severity="Error"
+        message="Lifecycle.currentState should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="Lifecycle.currentState should not be called within composition"
+        explanation="Calling Lifecycle.currentState within composition will not observe changes to the Lifecycle, so changes might not be reflected within the composition. Instead you should use lifecycle.currentStateAsState() to observe changes to the Lifecycle, and recompose when it changes."
+        errorLine1="    val h = registry.currentState"
+        errorLine2="                     ~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="58"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="LifecycleCurrentStateInComposition"
+        severity="Error"
+        message="Lifecycle.currentState should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="Lifecycle.currentState should not be called within composition"
+        explanation="Calling Lifecycle.currentState within composition will not observe changes to the Lifecycle, so changes might not be reflected within the composition. Instead you should use lifecycle.currentStateAsState() to observe changes to the Lifecycle, and recompose when it changes."
+        errorLine1="        lifecycle.currentState"
+        errorLine2="                  ~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="60"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="LifecycleCurrentStateInComposition"
+        severity="Error"
+        message="Lifecycle.currentState should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="Lifecycle.currentState should not be called within composition"
+        explanation="Calling Lifecycle.currentState within composition will not observe changes to the Lifecycle, so changes might not be reflected within the composition. Instead you should use lifecycle.currentStateAsState() to observe changes to the Lifecycle, and recompose when it changes."
+        errorLine1="        lifecycle.currentState"
+        errorLine2="                  ~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="67"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="LifecycleCurrentStateInComposition"
+        severity="Error"
+        message="Lifecycle.currentState should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="Lifecycle.currentState should not be called within composition"
+        explanation="Calling Lifecycle.currentState within composition will not observe changes to the Lifecycle, so changes might not be reflected within the composition. Instead you should use lifecycle.currentStateAsState() to observe changes to the Lifecycle, and recompose when it changes."
+        errorLine1="        lifecycle.currentState"
+        errorLine2="                  ~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="70"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="LifecycleCurrentStateInComposition"
+        severity="Error"
+        message="Lifecycle.currentState should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="Lifecycle.currentState should not be called within composition"
+        explanation="Calling Lifecycle.currentState within composition will not observe changes to the Lifecycle, so changes might not be reflected within the composition. Instead you should use lifecycle.currentStateAsState() to observe changes to the Lifecycle, and recompose when it changes."
+        errorLine1="        inlineBlock = { lifecycle.currentState },"
+        errorLine2="                                  ~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="73"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="LifecycleCurrentStateInComposition"
+        severity="Error"
+        message="Lifecycle.currentState should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="Lifecycle.currentState should not be called within composition"
+        explanation="Calling Lifecycle.currentState within composition will not observe changes to the Lifecycle, so changes might not be reflected within the composition. Instead you should use lifecycle.currentStateAsState() to observe changes to the Lifecycle, and recompose when it changes."
+        errorLine1="    }).currentState"
+        errorLine2="       ~~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="94"
+            column="8"/>
+    </issue>
+
+</issues>

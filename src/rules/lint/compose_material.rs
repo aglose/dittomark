@@ -5,17 +5,24 @@
 //! `ScaffoldPaddingDetector`) and `compose/material/material-lint` (`ScaffoldPaddingDetector`,
 //! `ColorsDetector`), with `compose/lint/common` (`KotlinUtils.kt`: `findUnreferencedParameters`).
 //! Issues: UsingMaterialAndMaterial3Libraries, UnusedMaterial3ScaffoldPaddingParameter,
-//! UnusedMaterialScaffoldPaddingParameter; not ported: ConflictingOnColor.
+//! UnusedMaterialScaffoldPaddingParameter, ConflictingOnColor.
 //!
 //! lint runs these checks in a module only when the library that ships them is among the module's
-//! dependencies. For the two Scaffold issues that is implied by what they look for (a call of that
-//! library's `Scaffold`). For UsingMaterialAndMaterial3Libraries it is not: the check is about
-//! `androidx.compose.material` imports and ships with material3. dittomark has no classpath, so it
-//! goes by the sources: the check is on in a Gradle module where some Kotlin file imports from
-//! `androidx.compose.material3`. A module that has material3 among its dependencies (perhaps only
-//! through another module) and never imports it is the case this misses.
+//! dependencies. For the two Scaffold issues and ConflictingOnColor that is implied by what they
+//! look for (a call of that library's `Scaffold` / `lightColors` / `darkColors`). For
+//! UsingMaterialAndMaterial3Libraries it is not: the check is about `androidx.compose.material`
+//! imports and ships with material3. dittomark has no classpath, so it goes by the sources: the
+//! check is on in a Gradle module where some Kotlin file imports from `androidx.compose.material3`.
+//! A module that has material3 among its dependencies (perhaps only through another module) and
+//! never imports it is the case this misses.
 
+use super::types::Typed;
+use crate::kotlin::KtWorkspace;
 use crate::rules::prelude::*;
+use crate::sem::infer::{Qual, Val};
+use crate::sem::stub::{flag, DeclId, DeclKind};
+use crate::sem::ty::Ty;
+use crate::sem::{Cache as SemCache, Cls, Local, Sem, SigKind};
 
 pub const IMPLEMENTED: bool = true;
 
@@ -49,13 +56,20 @@ pub static SCAFFOLD_M2: RuleMeta = RuleMeta {
     aliases: &[],
 };
 
-pub static ISSUES: &[&RuleMeta] = &[&MATERIAL_IMPORT, &SCAFFOLD_M3, &SCAFFOLD_M2];
+pub static CONFLICTING_ON_COLOR: RuleMeta = RuleMeta {
+    id: "ConflictingOnColor",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static ISSUES: &[&RuleMeta] = &[&MATERIAL_IMPORT, &SCAFFOLD_M3, &SCAFFOLD_M2, &CONFLICTING_ON_COLOR];
 
 /// Issues of this detector that dittomark does not report, with the reason for each.
-pub static UNPORTED: &[(&str, &str)] = &[(
-    "ConflictingOnColor",
-    "compares each color argument by the text of the declaration it resolves to (a variable's last assignment, in any file) and maps positional arguments to the parameters of the resolved overload",
-)];
+pub static UNPORTED: &[(&str, &str)] = &[];
 
 const MATERIAL: &[u8] = b"androidx.compose.material";
 const MATERIAL_DOT: &[u8] = b"androidx.compose.material.";
@@ -122,6 +136,16 @@ impl LintCheck for Check {
                     scaffold(f, n, issue, out);
                 }
             }
+        }
+    }
+
+    fn sem_kinds(&self) -> &'static [K] {
+        &[K::Call]
+    }
+
+    fn sem_node(&self, cx: &mut Typed, n: u32, out: &mut Sink) {
+        if out.is_enabled(&CONFLICTING_ON_COLOR) {
+            check_conflicting_on_color(cx, n, out);
         }
     }
 
@@ -358,4 +382,378 @@ fn reference_name<'a>(f: &KtFile<'a>, n: u32) -> Option<&'a [u8]> {
 fn declares(f: &KtFile, fl: u32, name: &[u8]) -> bool {
     let Some(list) = f.tree.child(fl, K::ValueParameterList) else { return false };
     f.tree.children(list).any(|p| f.tree.k(p) == K::ValueParameter && f.tree.child(p, K::DestructuringDeclaration).is_none() && f.name(p) == Some(name))
+}
+
+// --- ConflictingOnColor (ColorsDetector) -------------------------------------------------------
+
+fn on_color_for(bg: &str) -> Option<&'static str> {
+    match bg {
+        "primary" | "primaryVariant" => Some("onPrimary"),
+        "secondary" | "secondaryVariant" => Some("onSecondary"),
+        "background" => Some("onBackground"),
+        "surface" => Some("onSurface"),
+        "error" => Some("onError"),
+        _ => None,
+    }
+}
+
+struct ParamArg<'a> {
+    name: &'a str,
+    arg_expr: Option<u32>,
+    source_text: Option<String>,
+}
+
+fn may_be_colors_call(f: &KtFile, name: &[u8]) -> bool {
+    if matches!(name, b"lightColors" | b"darkColors" | b"Colors") {
+        return true;
+    }
+    imports(f).any(|i| {
+        i.alias == Some(name)
+            && matches!(
+                i.path,
+                b"androidx.compose.material.lightColors"
+                    | b"androidx.compose.material.darkColors"
+                    | b"androidx.compose.material.Colors"
+            )
+    })
+}
+
+fn check_conflicting_on_color(cx: &mut Typed, call: u32, out: &mut Sink) {
+    let f = cx.f;
+    let Some(name) = callee_name(f, call) else { return };
+    if !may_be_colors_call(f, name) {
+        return;
+    }
+    let Ok(callees) = cx.callees(call) else { return };
+    if callees.len() != 1 {
+        return;
+    }
+    let callee = &callees[0];
+    let matched = match callee.sig.kind {
+        SigKind::Ctor => {
+            // `androidx.compose.material.Colors`'s compiled JVM constructor carries a synthetic
+            // `DefaultConstructorMarker` for `value class Color` parameters, and lint 8.9.0 does
+            // not fire on calls to the compiled constructor.
+            callee.sig.decl.is_some() && &*callee.sig.owner == "androidx.compose.material.Colors"
+        }
+        SigKind::Fun => {
+            !callee.sig.member
+                && &*callee.sig.owner == "androidx.compose.material"
+                && matches!(&*callee.sig.name, "lightColors" | "darkColors")
+        }
+        SigKind::Prop => false,
+    };
+    if !matched {
+        return;
+    }
+    let Some(arg_pairs) = cx.arguments(call, callee) else { return };
+    let sig = callee.sig.clone();
+    let mut params_with_args: Vec<ParamArg<'_>> = Vec::with_capacity(sig.params.len());
+    for (i, param) in sig.params.iter().enumerate() {
+        let arg_expr = arg_pairs.iter().find_map(|&(e, idx)| (idx == i).then_some(e));
+        let source_text = match arg_expr {
+            Some(e) => resolve_to_decl_text(cx.sem, e, 0),
+            None => default_param_decl_text(cx.sem, sig.decl, i),
+        };
+        params_with_args.push(ParamArg { name: &param.name, arg_expr, source_text });
+    }
+
+    // Group background color parameters with non-null resolved source text, preserving order.
+    let mut bg_groups: Vec<(&str, Vec<usize>)> = Vec::new();
+    for (idx, p) in params_with_args.iter().enumerate() {
+        if on_color_for(p.name).is_none() {
+            continue;
+        }
+        let Some(ref text) = p.source_text else { continue };
+        if let Some((_, list)) = bg_groups.iter_mut().find(|(k, _)| *k == text.as_str()) {
+            list.push(idx);
+        } else {
+            bg_groups.push((text.as_str(), vec![idx]));
+        }
+    }
+
+    for (_, bg_indices) in bg_groups {
+        // Map each background parameter to its corresponding `on` parameter, deduplicating by name.
+        let mut on_indices: Vec<usize> = Vec::new();
+        let mut all_found = true;
+        for bg_i in bg_indices {
+            let Some(on_name) = on_color_for(params_with_args[bg_i].name) else {
+                all_found = false;
+                break;
+            };
+            let Some(on_i) = params_with_args.iter().position(|p| p.name == on_name) else {
+                all_found = false;
+                break;
+            };
+            if !on_indices.contains(&on_i) {
+                on_indices.push(on_i);
+            }
+        }
+        if !all_found {
+            continue;
+        }
+        // Group distinct `on` parameters by their `source_text` (including `None` as a key,
+        // matching `ColorsDetector.kt`'s `groupBy { it.sourceText }`).
+        let mut on_groups: Vec<(Option<&str>, Vec<usize>)> = Vec::new();
+        for on_i in on_indices {
+            let key = params_with_args[on_i].source_text.as_deref();
+            if let Some((_, list)) = on_groups.iter_mut().find(|(k, _)| *k == key) {
+                list.push(on_i);
+            } else {
+                on_groups.push((key, vec![on_i]));
+            }
+        }
+        if on_groups.len() > 1 {
+            for (_, group) in on_groups {
+                for on_i in group {
+                    if let Some(arg_expr) = params_with_args[on_i].arg_expr {
+                        out.report(
+                            &CONFLICTING_ON_COLOR,
+                            arg_expr,
+                            cx.f.span(arg_expr).0,
+                            "Conflicting 'on' color for a given background",
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// If `decl` is a project Kotlin declaration, resolve the default expression of its `param_idx`-th
+/// parameter. For compiled library functions (`decl == None`), `UParameter.uastInitializer` is null.
+fn default_param_decl_text(sem: &mut Sem, decl: Option<DeclId>, param_idx: usize) -> Option<String> {
+    let id = decl?;
+    let other_fs = &sem.w.files[id.0 as usize];
+    let decl_node = other_fs.decls[id.1 as usize].node;
+    if other_fs.file == sem.fs.file {
+        let param = value_params(sem.f, decl_node).nth(param_idx)?;
+        let init = initializer(sem.f, param)?;
+        resolve_to_decl_text(sem, init, 1)
+    } else {
+        let mut ws = KtWorkspace::default();
+        ws.parse(&other_fs.src);
+        let other_f = KtFile::new("", &other_fs.src, &ws.lexed, &ws.tree);
+        let param = value_params(&other_f, decl_node).nth(param_idx)?;
+        let init = initializer(&other_f, param)?;
+        let mut tmp_cache = SemCache::default();
+        let mut other_sem = Sem::new(&other_f, sem.w, other_fs, &mut tmp_cache);
+        resolve_to_decl_text(&mut other_sem, init, 1)
+    }
+}
+
+/// Mirrors `ParameterWithArgument.resolveToDeclarationText`: follows local variables (via last
+/// assignment) and project properties/fields (in any file) recursively to the source text of the
+/// underlying expression.
+fn resolve_to_decl_text(sem: &mut Sem, expr: u32, depth: u8) -> Option<String> {
+    let f = sem.f;
+    let tree = f.tree;
+    let fallback = || Some(f.text_str(expr).to_string());
+    if depth > 16 {
+        return fallback();
+    }
+    match tree.k(expr) {
+        K::NameRef => {
+            let name = f.text(expr);
+            match sem.resolve_value(expr, name) {
+                Val::Local(Local::Var(prop)) => {
+                    if let Some(rhs) = find_last_local_assignment(sem, prop, expr) {
+                        resolve_to_decl_text(sem, rhs, depth + 1)
+                    } else {
+                        fallback()
+                    }
+                }
+                Val::Member(m) if m.sig.kind == SigKind::Prop => {
+                    if let Some(id) = m.sig.decl {
+                        resolve_decl_prop_text(sem, id, expr, depth + 1).or_else(fallback)
+                    } else {
+                        fallback()
+                    }
+                }
+                Val::Top(sigs) if sigs.len() == 1 && sigs[0].kind == SigKind::Prop => {
+                    if let Some(id) = sigs[0].decl {
+                        resolve_decl_prop_text(sem, id, expr, depth + 1).or_else(fallback)
+                    } else {
+                        fallback()
+                    }
+                }
+                _ => fallback(),
+            }
+        }
+        K::DotQualified => {
+            let Some((recv, sel)) = qualified_parts(f, expr) else { return fallback() };
+            if tree.k(sel) != K::NameRef {
+                return fallback();
+            }
+            let prop_name = f.text_str(sel).trim_matches('`');
+            if let Some(id) = resolve_qualified_proj_prop(sem, recv, prop_name) {
+                resolve_decl_prop_text(sem, id, expr, depth + 1).or_else(fallback)
+            } else {
+                fallback()
+            }
+        }
+        _ => fallback(),
+    }
+}
+
+fn resolve_qualified_proj_prop(sem: &mut Sem, recv: u32, prop_name: &str) -> Option<DeclId> {
+    match sem.qualifier(recv) {
+        Qual::Value => {
+            let t = sem.type_of(recv);
+            if !matches!(t, Ty::Class { .. }) {
+                return None;
+            }
+            let (mems, _) = sem.members(&t, prop_name);
+            mems.into_iter().find(|m| m.sig.kind == SigKind::Prop && m.sig.recv.is_none()).and_then(|m| m.sig.decl)
+        }
+        Qual::Class(fq) => {
+            let t = sem.self_type(&fq);
+            let (mems, _) = sem.members(&t, prop_name);
+            if let Some(id) = mems.into_iter().find(|m| m.sig.kind == SigKind::Prop && m.sig.recv.is_none()).and_then(|m| m.sig.decl) {
+                return Some(id);
+            }
+            // Check companion object of `fq`.
+            let Cls::Proj(cid) = sem.class(&fq)? else { return None };
+            let comp_fq = {
+                let fs = &sem.w.files[cid.0 as usize];
+                let d = &fs.decls[cid.1 as usize];
+                d.children
+                    .iter()
+                    .copied()
+                    .find(|&k| fs.decls[k as usize].kind == DeclKind::Companion)
+                    .map(|k| fs.decls[k as usize].fq.clone())
+            }?;
+            let ct = sem.self_type(&comp_fq);
+            let (cmems, _) = sem.members(&ct, prop_name);
+            cmems.into_iter().find(|m| m.sig.kind == SigKind::Prop && m.sig.recv.is_none()).and_then(|m| m.sig.decl)
+        }
+        Qual::Package(pkg) => {
+            let tops = sem.w.top_level(&pkg, prop_name);
+            let mut props = tops.iter().copied().filter(|&id| sem.w.decl(id).kind == DeclKind::Prop);
+            match (props.next(), props.next()) {
+                (Some(id), None) => Some(id),
+                _ => None,
+            }
+        }
+        Qual::Unknown(_) => None,
+    }
+}
+
+fn resolve_decl_prop_text(sem: &mut Sem, id: DeclId, usage: u32, depth: u8) -> Option<String> {
+    let d = sem.w.decl(id);
+    if d.flags & (flag::CTOR_PROP | flag::GETTER | flag::DELEGATED | flag::ABSTRACT) != 0 {
+        return None;
+    }
+    let other_fs = &sem.w.files[id.0 as usize];
+    let prop_node = d.node;
+    if other_fs.file == sem.fs.file {
+        let rhs = if d.flags & flag::VAR != 0 {
+            find_last_decl_assignment(sem, id, usage).or_else(|| initializer(sem.f, prop_node))
+        } else {
+            initializer(sem.f, prop_node)
+        }?;
+        resolve_to_decl_text(sem, rhs, depth)
+    } else {
+        let mut ws = KtWorkspace::default();
+        ws.parse(&other_fs.src);
+        let other_f = KtFile::new("", &other_fs.src, &ws.lexed, &ws.tree);
+        let init = initializer(&other_f, prop_node)?;
+        let mut tmp_cache = SemCache::default();
+        let mut other_sem = Sem::new(&other_f, sem.w, other_fs, &mut tmp_cache);
+        resolve_to_decl_text(&mut other_sem, init, depth)
+    }
+}
+
+/// Finds the last assignment to local variable `prop` before `usage` (including inside `if`/
+/// `when`/`for`/`while`/`try` bodies in source order, matching `UastLintUtils.findLastAssignment`),
+/// falling back to `prop`'s initializer.
+fn find_last_local_assignment(sem: &mut Sem, prop: u32, usage: u32) -> Option<u32> {
+    let f = sem.f;
+    let tree = f.tree;
+    if f.own_token(prop, T::Var).is_none() {
+        return initializer(f, prop);
+    }
+    let Some(scope) = tree.parent_of(prop) else { return initializer(f, prop) };
+    let mut last: Option<u32> = None;
+    let mut stopped = false;
+    scan_assignments_before(sem, scope, usage, &mut stopped, &mut |sem, lhs, rhs| {
+        if matches!(sem.resolve_value(lhs, sem.f.text(lhs)), Val::Local(Local::Var(p)) if p == prop) {
+            last = Some(rhs);
+        }
+    });
+    last.or_else(|| initializer(f, prop))
+}
+
+/// Finds the last assignment to a file-local `var` property `id` before `usage` in the enclosing
+/// function/accessor/initializer, if any.
+fn find_last_decl_assignment(sem: &mut Sem, id: DeclId, usage: u32) -> Option<u32> {
+    let f = sem.f;
+    let tree = f.tree;
+    let Some(scope) = tree.ancestor(usage, &[K::Fun, K::PropertyAccessor, K::ClassInitializer, K::SecondaryConstructor]) else {
+        return None;
+    };
+    let mut last: Option<u32> = None;
+    let mut stopped = false;
+    scan_assignments_before(sem, scope, usage, &mut stopped, &mut |sem, lhs, rhs| {
+        let matches = match sem.resolve_value(lhs, sem.f.text(lhs)) {
+            Val::Member(m) => m.sig.decl == Some(id),
+            Val::Top(sigs) => sigs.len() == 1 && sigs[0].decl == Some(id),
+            _ => false,
+        };
+        if matches {
+            last = Some(rhs);
+        }
+    });
+    last
+}
+
+/// Pre-order traversal within `root` up to `usage`, invoking `on_assign` for each `lhs = rhs`
+/// assignment where `lhs` is a `K::NameRef`. Stops as soon as `usage` is reached, and does not
+/// descend into nested classes/objects/functions unless they contain `usage`.
+fn scan_assignments_before(
+    sem: &mut Sem,
+    node: u32,
+    usage: u32,
+    stopped: &mut bool,
+    on_assign: &mut impl FnMut(&mut Sem, u32, u32),
+) {
+    if *stopped {
+        return;
+    }
+    if node == usage {
+        *stopped = true;
+        return;
+    }
+    let f = sem.f;
+    let tree = f.tree;
+    let k = tree.k(node);
+    if matches!(k, K::Class | K::ObjectDeclaration | K::Fun) && !contains_node(f, node, usage) {
+        return;
+    }
+    if k == K::Binary && f.op_kind(node) == T::Eq {
+        if let (Some(lhs), Some(rhs)) = (tree.first_child(node), tree.last_child(node)) {
+            if lhs != rhs && tree.k(lhs) == K::NameRef && !contains_node(f, node, usage) {
+                on_assign(sem, lhs, rhs);
+                return;
+            }
+        }
+    }
+    let kids: Vec<u32> = tree.children(node).collect();
+    for c in kids {
+        scan_assignments_before(sem, c, usage, stopped, on_assign);
+        if *stopped {
+            return;
+        }
+    }
+}
+
+fn contains_node(f: &KtFile, ancestor: u32, target: u32) -> bool {
+    let mut cur = Some(target);
+    while let Some(n) = cur {
+        if n == ancestor {
+            return true;
+        }
+        cur = f.tree.parent_of(n);
+    }
+    false
 }

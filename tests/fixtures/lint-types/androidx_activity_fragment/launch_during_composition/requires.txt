@@ -1,0 +1,6 @@
+activity-compose
+activity-1
+core-1
+runtime-android
+runtime-annotation-android
+kotlinx-coroutines-core-jvm
