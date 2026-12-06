@@ -107,13 +107,16 @@ them); the fixture test allows misses there and nothing else.
   rules the config does not name.
 - detekt trims messages in its checkstyle report; rules whose message can end in white space
   must trim themselves.
-- `[detekt] config-version = "2.0.0-alpha.5"` follows alpha.5's default configuration only: the
-  rule set each rule's settings are read from (and `@Suppress` by set name), which rules are on by
-  default, and alpha.5's `maxDestructuringEntries` of 3. A rule whose own behaviour changed between
-  alpha.5 and alpha.7 still behaves as in alpha.7, and the rules alpha.5 does not have
-  (EqualsWithHashCodeUseSameFields, OneTopLevelClassOrObjectPerFile among the ported ones) do not
-  run. alpha.6, other alphas and detekt 1.x are not supported. `dittomark rules` lists alpha.7's
-  rule sets and defaults whatever the version.
+- `[detekt] config-version = "2.0.0-alpha.5"` follows alpha.5's default configuration (the rule set
+  each rule's settings are read from and `@Suppress` by set name, which rules are on by default,
+  alpha.5's `maxDestructuringEntries` of 3) as well as alpha.5's rule behaviour for
+  `UnusedPrivateProperty` (no "only used as constructor parameter" report; non-`val`/`var`
+  constructor parameters checked as `Constructor parameter ... is unused.`) and `UnusedParameter`
+  (skipped on constructor parameters; syntactic per-function reference check). Rules alpha.5 does
+  not have (`EqualsWithHashCodeUseSameFields`, `OneTopLevelClassOrObjectPerFile` among the ported
+  ones) do not run. Any other rules whose own behaviour changed between alpha.5 and alpha.7 still
+  behave as in alpha.7. alpha.6, other alphas and detekt 1.x are not supported. `dittomark rules`
+  lists alpha.7's rule sets and defaults whatever the version.
 - The YAML reader (rule packs, detekt configurations) does not read a `|` or `>` block scalar that
   is a list item, and silently drops what follows it in that list.
 - An imported report's absolute path outside the root loses its leading `/` and is reported under

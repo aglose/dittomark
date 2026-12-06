@@ -213,6 +213,7 @@ checks! {
     plurals,
     power_manager,
     preference_activity,
+    private_api,
     private_compute_core,
     private_key,
     private_resource,

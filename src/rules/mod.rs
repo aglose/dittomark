@@ -20,7 +20,7 @@ pub mod lint;
 pub mod prelude;
 pub mod psi;
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum Origin {
     /// A rule that reports what detekt's rule of the same id reports.
     Detekt,

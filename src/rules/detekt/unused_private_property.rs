@@ -35,11 +35,12 @@ pub static META: RuleMeta = RuleMeta {
 
 pub struct Rule {
     allowed_names: Option<Regex>,
+    alpha5: bool,
 }
 
 impl Default for Rule {
     fn default() -> Rule {
-        let mut r = Rule { allowed_names: None };
+        let mut r = Rule { allowed_names: None, alpha5: false };
         r.configure(&RuleConfig::empty());
         r
     }
@@ -266,6 +267,7 @@ impl KtRule for Rule {
 
     fn configure(&mut self, cfg: &RuleConfig) {
         self.allowed_names = cfg.regex("allowedNames", "ignored|expected|serialVersionUID");
+        self.alpha5 = cfg.detekt_version == crate::rules::detekt_versions::DetektVersion::Alpha5;
     }
 
     fn wants_sem_file(&self) -> bool {
@@ -274,7 +276,20 @@ impl KtRule for Rule {
 
     fn sem_file(&self, cx: &mut Sem, out: &mut Sink) {
         let f = cx.f;
-        let mut cands: Vec<Cand> = Vec::new();
+        let is_expect_or_special = |class: u32| -> bool {
+            let mut expect = false;
+            let mut c = Some(class);
+            while let Some(x) = c {
+                if is_class_like(f.tree.k(x)) && f.has_modifier(x, Soft::Expect) {
+                    expect = true;
+                }
+                c = f.tree.parent_of(x);
+            }
+            expect || f.has_modifier(class, Soft::Data) || f.has_modifier(class, Soft::Value) || f.has_modifier(class, Soft::Inline)
+        };
+
+        // (Cand, is_ctor_param)
+        let mut cands: Vec<(Cand, bool)> = Vec::new();
         for n in 0..f.tree.len() {
             match f.tree.k(n) {
                 K::Property if f.has_modifier(n, Soft::Private) => {
@@ -285,23 +300,34 @@ impl KtRule for Rule {
                         continue;
                     }
                     let extension = crate::sem::stub::receiver_and_type(f, n).0.is_some();
-                    cands.push(Cand { node: n, owner, extension, scoped: true, local: false });
+                    cands.push((Cand { node: n, owner, extension, scoped: true, local: false }, false));
                 }
-                K::ValueParameter if f.has_modifier(n, Soft::Private) && (f.own_token(n, T::Val).is_some() || f.own_token(n, T::Var).is_some()) => {
-                    let Some(class) = owner_of(f, n) else { continue };
-                    // Not an `expect` class's, nor a data, value or inline class's.
-                    let mut expect = false;
-                    let mut c = Some(class);
-                    while let Some(x) = c {
-                        if is_class_like(f.tree.k(x)) && f.has_modifier(x, Soft::Expect) {
-                            expect = true;
+                K::ValueParameter => {
+                    let is_prop = f.own_token(n, T::Val).is_some() || f.own_token(n, T::Var).is_some();
+                    if let Some(class) = owner_of(f, n) {
+                        if is_expect_or_special(class) {
+                            continue;
                         }
-                        c = f.tree.parent_of(x);
+                        if is_prop {
+                            if f.has_modifier(n, Soft::Private) {
+                                cands.push((Cand { node: n, owner: Some(class), extension: false, scoped: true, local: false }, false));
+                            }
+                        } else if self.alpha5 {
+                            cands.push((Cand { node: n, owner: Some(class), extension: false, scoped: true, local: true }, true));
+                        }
+                    } else if self.alpha5 {
+                        // Under alpha.5, secondary constructor parameters are checked here as well.
+                        if let Some(sec_ctor) = f.tree.parent_of(n).filter(|&l| f.tree.k(l) == K::ValueParameterList).and_then(|l| f.tree.parent_of(l)).filter(|&s| f.tree.k(s) == K::SecondaryConstructor) {
+                            if f.has_modifier(sec_ctor, Soft::Actual) {
+                                continue;
+                            }
+                            let class = f.tree.parent_of(sec_ctor).and_then(|p| if f.tree.k(p) == K::ClassBody { f.tree.parent_of(p) } else { Some(p) });
+                            if class.is_some_and(is_expect_or_special) {
+                                continue;
+                            }
+                            cands.push((Cand { node: n, owner: Some(sec_ctor), extension: false, scoped: true, local: true }, true));
+                        }
                     }
-                    if expect || f.has_modifier(class, Soft::Data) || f.has_modifier(class, Soft::Value) || f.has_modifier(class, Soft::Inline) {
-                        continue;
-                    }
-                    cands.push(Cand { node: n, owner: Some(class), extension: false, scoped: true, local: false });
                 }
                 _ => {}
             }
@@ -311,7 +337,7 @@ impl KtRule for Rule {
         }
         // Every name reference of the file with a candidate's name.
         let mut refs: FxMap<&[u8], Vec<u32>> = FxMap::default();
-        for c in &cands {
+        for (c, _) in &cands {
             if let Some(n) = f.name(c.node) {
                 refs.entry(unquote(n)).or_default();
             }
@@ -323,7 +349,7 @@ impl KtRule for Rule {
                 }
             }
         }
-        for c in &cands {
+        for (c, is_ctor_param) in &cands {
             let Some(name) = f.name(c.node).map(unquote) else { continue };
             let name_str = String::from_utf8_lossy(name);
             if self.allowed_names.as_ref().is_some_and(|r| r.matches(&name_str)) {
@@ -351,14 +377,22 @@ impl KtRule for Rule {
                         used = true;
                         break;
                     }
-                    Use::Init => init = true,
+                    Use::Init => {
+                        if self.alpha5 {
+                            used = true;
+                            break;
+                        }
+                        init = true;
+                    }
                     Use::No => {}
                 }
             }
             if used {
                 continue;
             }
-            if init {
+            if *is_ctor_param {
+                out.name(f, c.node, format!("Constructor parameter `{name_str}` is unused."));
+            } else if init {
                 let kw = f.own_token(c.node, T::Val).or_else(|| f.own_token(c.node, T::Var));
                 if let Some(kw) = kw {
                     out.tok(f, c.node, kw, format!("Private property `{name_str}` is only used as constructor parameter."));
@@ -369,5 +403,66 @@ impl KtRule for Rule {
                 out.name(f, c.node, format!("Private top level property `{name_str}` is unused."));
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::config::Config;
+    use crate::engine::Engine;
+    use crate::rules::detekt_versions::DetektVersion;
+
+    #[test]
+    fn alpha5_suppresses_only_used_as_ctor_param_and_checks_ctor_params() {
+        let dir = std::env::temp_dir().join(format!("dittomark-unused-prop-alpha5-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let src = r#"package a
+
+class Observer(val onEvent: () -> Unit)
+
+class Service(
+    private val first: Runnable,
+    private val second: Runnable,
+    unusedParam: Int,
+) {
+    private val observer = Observer(onEvent = { first.run() })
+    private val eager = second.hashCode()
+
+    fun start() = observer.onEvent()
+}
+"#;
+        std::fs::write(dir.join("Service.kt"), src).unwrap();
+
+        let run_ver = |ver: DetektVersion| {
+            let mut cfg = Config::new(dir.clone());
+            cfg.lint_enabled = false;
+            cfg.ktlint_enabled = false;
+            cfg.only = vec!["UnusedPrivateProperty".into()];
+            cfg.detekt_version = ver;
+            let r = Engine::new(cfg).run();
+            r.findings.iter().map(|f| (f.line, f.msg.clone())).collect::<Vec<_>>()
+        };
+
+        let a5 = run_ver(DetektVersion::Alpha5);
+        assert_eq!(
+            a5,
+            vec![
+                (8, "Constructor parameter `unusedParam` is unused.".into()),
+                (11, "Private property `eager` is unused.".into()),
+            ]
+        );
+
+        let a7 = run_ver(DetektVersion::Alpha7);
+        assert_eq!(
+            a7,
+            vec![
+                (6, "Private property `first` is only used as constructor parameter.".into()),
+                (7, "Private property `second` is only used as constructor parameter.".into()),
+                (11, "Private property `eager` is unused.".into()),
+            ]
+        );
+
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

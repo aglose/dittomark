@@ -14,8 +14,8 @@ Measured on this branch, release build, 12 cores:
 | Element X | 4,462 Kotlin, 2,538 XML, 281 Gradle | 501k | 0.38 to 0.51 s | 1.2 s | 262 MB |
 | Large app (from #27) | about 12k Kotlin | | about 2 s | | |
 
-What is missing (`dittomark rules --unported`, 238 entries after #80–#88, #64, and the trace/super/wear batch; it was 377 when this
-plan was written):
+What is missing (`dittomark rules --unported`, 220 entries after #80–#91, #64, #33/#35/inventory
+cleanup, and `PrivateApiDetector`; it was 377 when this plan was written):
 
 - **ktlint**: nothing in check mode. All 101 standard rules are implemented; fix mode (#23) steps
   1–3 (37 standard fixers + `dittomark fix` CLI) are merged (#68, #71, #75), and step 4 (7 more,
@@ -23,23 +23,28 @@ plan was written):
 - **detekt**: 44 rules that need type resolution (one of them, UnsafeCast, on by default), and
   the 9 compose-rules placeholders, which detekt runs only in full analysis mode. 58 type rules
   are ported (counting the ten merged in #72).
-- **lint**: 185 issues: about 121 need resolved types, calls or annotations (the bridge to the
-  resolver exists since round 3, with CheckResult, UseCheckPermission, Range, WrongConstant,
-  RestrictedApi, VisibleForTests, SetTextI18n, UnspecifiedRegisterReceiverFlag, UnusedAttribute,
-  InlinedApi, NewApi, ResourceType, ResourceAsColor, WrongThread, OpenForTesting, ReturnThis,
-  `RequiresWindowSdk`, `SynchronizeOnValueBasedClass` (#78), the `#49` platform batch (#81),
-  `AppCompatCustomView` + `Model::depends_on` (#82), `MissingPermission` (#84, Gradle manifest half
-  via `.dittomark/model` library manifests in #86), `StaticFieldLeak` (#85),
+- **lint**: 167 issues (down from 185 after removing 12 stale/duplicate `inventory` entries,
+  porting 2 `#47` Compose checks in #91, and porting 4 `PrivateApiDetector` issues): about 103
+  need resolved types, calls or annotations (the bridge to the resolver exists since round 3, with
+  CheckResult, UseCheckPermission, Range, WrongConstant, RestrictedApi, VisibleForTests,
+  SetTextI18n, UnspecifiedRegisterReceiverFlag, UnusedAttribute, InlinedApi, NewApi, ResourceType,
+  ResourceAsColor, WrongThread, OpenForTesting, ReturnThis, `RequiresWindowSdk`,
+  `SynchronizeOnValueBasedClass` (#78), the `#49` platform batch (#81),
+  `AppCompatCustomView` + `Model::depends_on` (#82), `MissingPermission` (#84, Gradle manifest
+  half via `.dittomark/model` library manifests in #86), `StaticFieldLeak` (#85),
   `AppBundleLocaleChanges` + `PictureInPictureIssue` + `AppCompatResource` + `CredentialDependency`
   (#86), `CustomSplashScreen` + `SetAndClearCommunicationDevice` + `QueryPermissionsNeeded` +
   `JavascriptInterface` + `ExportedPreferenceActivity` + `AddJavascriptInterface` (#87),
   `ScheduleExactAlarm` + `NotificationPermission` + `MissingOnPlayFromSearch` +
-  `ClickableViewAccessibility` + `PublicKeyCredential` + `WatchFaceForAndroidX` (#88), and
+  `ClickableViewAccessibility` + `PublicKeyCredential` + `WatchFaceForAndroidX` (#88),
   `UnclosedTrace` + `MissingSuperCall` + `EmptySuperCall` + `WearableConfigurationAction` +
-  `WearableActionDuplicate` ported on it, with `tests/lint_types.rs` and `tests/model_lint.rs`
-  running in GitHub Actions CI), about 10 need bytecode or other binary files (images and file
-  headers are read since round 4), about 15 need data from outside the project (the Play SDK index,
-  Maven), about 8 need remaining merged manifest / variant pieces, and 4 run only on Java sources.
+  `WearableActionDuplicate` (#90), `StateFlowValueCalledInComposition` +
+  `FlowOperatorInvokedInComposition` (#91), and `PrivateApi` + `DiscouragedPrivateApi` +
+  `SoonBlockedPrivateApi` + `BlockedPrivateApi` on `PrivateApiDb` ported on it, with
+  `tests/lint_types.rs` and `tests/model_lint.rs` running in GitHub Actions CI), about 10 need
+  bytecode or other binary files (images and file headers are read since round 4), about 15 need
+  data from outside the project (the Play SDK index, Maven), about 8 need remaining merged
+  manifest / variant pieces, and 4 run only on Java sources.
 - **Java sources** are not parsed, and are out of scope for now (decided 2026-12-05): no rule of
   detekt, lint or ktlint reads a project's `.java` files. Java in libraries (class files) is read
   as before. The AGP project model is partial.
@@ -60,10 +65,10 @@ the order below.
    start with one real lint run on the project to tell real misses from stale entries, then fix
    the misses. That run settles the open decision on a real lint report (under "Rounds").
 3. **Three checks shown as unported:** UnclosedTrace, PictureInPictureIssue and
-   AppBundleLocaleChanges. **Done (#80, #86, and this PR).** `AppBundleLocaleChanges` and
+   AppBundleLocaleChanges. **Done (#80, #86, #90).** `AppBundleLocaleChanges` and
    `PictureInPictureIssue` (including external AAR manifests via `.dittomark/model`) merged in
    #86; `UnclosedTrace` (intra-procedural CFG with depth-tracking DFS for suspend, early-return,
-   and exception paths) is now ported and verified against Android lint.
+   and exception paths) merged in #90.
 4. **Track M's merged manifest (#16) moves ahead of the remaining type rules**, for
    MissingPermission (38); then the transitive dependency graph, for AppCompatCustomView (13).
    **Done (#82, #84, #86):**
@@ -76,9 +81,10 @@ the order below.
      `AppBundleLocaleChanges`, `PictureInPictureIssue`, `AppCompatResource`, and
      `CredentialDependency`.
 5. **StaticFieldLeak (#46), then DiscouragedPrivateApi (#45)**, once the decision on the data
-   lint ships is made ("Still open" under track T). **StaticFieldLeak merged in #85**.
-   `DiscouragedPrivateApi` waits on the open decision for how to ship/load lint's bundled
-   `private-apis.txt` data.
+   lint ships is made ("Still open" under track T). **Done (#85 and this PR):** `StaticFieldLeak`
+   merged in #85; `PrivateApi`, `DiscouragedPrivateApi`, `SoonBlockedPrivateApi`, and
+   `BlockedPrivateApi` are now ported via lazy runtime loading of `private-apis.txt` from the
+   installed SDK's `tools.lint-checks.jar` (`DITTOMARK_LINT_CHECKS_JAR` / `ANDROID_HOME`).
 6. **Custom lint jars.** Now: `[import]` of a real lint report, so the findings of the project's
    own checks are merged like those of other unported checks. This works today (`[import] lint`,
    documented in [CUSTOM-RULES.md](CUSTOM-RULES.md)); what is left is setting it up on the project.
@@ -169,10 +175,14 @@ the real tools before it is merged.
       `FlowOperatorInvokedInComposition`, on a shared `isInvokedWithinComposable` port, parameter
       `@Composable`/`noinline`/`crossinline` flags (library store format 4), and the Compose
       runtime AARs on CI's lint classpath;
-  - next up: Priority 2 (on the large project), Priority 5's `DiscouragedPrivateApi` (once bundled
-    data strategy is decided), Priority 7 (the rest of `#47`'s Compose runtime checks, claimed,
-    then the other `#47` and `#48` checks), and wave 2's speed work (shared call resolution, cheaper
-    `UnusedImport`, keeping the first pass's syntax tree).
+    - Parity & Priority 5 completion (`#33`, `#35`, `#45`, this PR): `.java` fact discovery
+      independent of `include` (`#35`), `[detekt] config-version = "2.0.0-alpha.5"` in
+      `UnusedPrivateProperty` and `UnusedParameter` (`#33`), `inventory::NOT_PORTED` duplicate /
+      already-ported cleanup + guard test, and `PrivateApiDetector` (`PrivateApi`,
+      `DiscouragedPrivateApi`, `SoonBlockedPrivateApi`, `BlockedPrivateApi`) on `PrivateApiDb`;
+  - next up: Priority 2 (on the large project), Priority 7 (the rest of `#47`'s Compose runtime
+    checks, claimed, then the other `#47` and `#48` checks), and wave 2's speed work (shared call
+    resolution, cheaper `UnusedImport`, keeping the first pass's syntax tree).
 - **Later:** the merged manifest and variants (#16), the rest of the lint type checks, a
   `Detector`-shaped API (#26), fix mode for detekt and lint. Not planned: Java sources (#15).
 
@@ -240,19 +250,18 @@ Each closes an issue on its own.
   equal largest files in a `HashMap` keyed by absolute paths), ActivityIconColor (resolved
   calls). Not started: ELF and other binary formats.
 - The 9 compose-rules placeholders.
-- **#35** MissingClass, and the other checks that ask whether a Java file may declare a class
-  (`Project::java_may_declare`), depend on `include`: `Engine` sends `.java` files through
-  `wanted()`, so a Kotlin-only `include` (the README's own example) records no Java facts and
-  MissingClass over-reports (37 findings on one project, 0 with the `.java` files included). Fix:
-  record `.java` files as project facts whatever `include` says, still honouring `exclude` (at
-  least `**/build/**`, so generated Java does not widen the silence). This keeps Java out of
-  scope as a language (track J); it is only the facts dittomark already records.
-- **#33** `[detekt] config-version = "2.0.0-alpha.5"` reads the configuration as alpha.5 does but
-  runs alpha.7's rule code: on one project 439 of 442 extra findings were UnusedPrivateProperty's
-  "only used as constructor parameter" (430), which alpha.5 does not have, and UnusedParameter (9).
-  Fix: pass the version to the rules (through `RuleConfig`) and switch behaviour where the
-  releases differ, those two rules first, each against a real alpha.5 report; list any other
-  per-rule difference in `docs/KNOWN-GAPS.md`.
+- **#35 — Done (this PR):** MissingClass, and the other checks that ask whether a Java file may
+  declare a class (`Project::java_may_declare`), depended on `include`: `Engine` sent `.java`
+  files through `wanted()`, so a Kotlin-only `include` (the README's own example) recorded no
+  Java facts and MissingClass over-reported (37 findings on one project, 0 with the `.java` files
+  included). Fixed in `Engine` (`walk` and `list`) so `FileKind::Java` honours `exclude` (such as
+  `**/build/**`) regardless of `include`, keeping Java out of scope as a language (track J).
+- **#33 — Done (this PR):** `[detekt] config-version = "2.0.0-alpha.5"` now passes
+  `RuleConfig::detekt_version` to rules and switches `UnusedPrivateProperty` (suppresses `"only
+  used as constructor parameter"` and checks unused non-`val`/`var` primary and secondary
+  constructor parameters as `"Constructor parameter ... is unused."`) and `UnusedParameter` (skips
+  constructor parameters and matches syntactic references in enclosing functions) to match alpha.5;
+  any other per-rule differences are listed in `docs/KNOWN-GAPS.md`.
 
 ### Track K: ktlint (#22, then #23)
 
@@ -688,11 +697,10 @@ priority order #17 and #18 give:
 
 **The port checklists (#41 to #50).** #17 and #18 are split by rule set into ten issues, one
 checkbox per rule; their checkboxes have not been ticked as rules merged. Where they stand after
-#80–#88, #64, and the trace/super/wear batch: a rule counts as ported when
-`dittomark rules` lists it as implemented, and as left when `dittomark rules --unported` lists it,
-under the inventory or a detector's `UNPORTED` (every rule of the ten is in exactly one of the
-two). What the rest need is a lead from triage, to confirm against each tool's sources when the
-rule is ported.
+#80–#90, #64, and this PR: a rule counts as ported when `dittomark rules` lists it as
+implemented, and as left when `dittomark rules --unported` lists it, under the inventory or a
+detector's `UNPORTED` (every rule of the ten is in exactly one of the two). What the rest need is
+a lead from triage, to confirm against each tool's sources when the rule is ported.
 
 | Issue | Rules | Ported | Left | What the rest need |
 |---|---|---|---|---|
@@ -700,12 +708,12 @@ rule is ported.
 | #42 detekt standard-library | 24 | 15 | 9 | resolved calls on collections and scope functions: CouldBeSequence, DontDowncastCollectionTypes, NestedScopeFunctions, UnnecessaryAny, UnnecessaryLet, UnnecessaryReversed, UseIfEmptyOrIfBlank, UseSumOfInsteadOfFlatMapSize; nullability: ReplaceSafeCallChainWithRun |
 | #43 detekt style | 27 | 9 | 18 | references only: UseDataClass, UnnecessaryInnerClass, UnnecessaryFullyQualifiedName; resolved calls: ForbiddenAnnotation, ForbiddenMethodCall, ForbiddenNamedParam, ForbiddenOptIn, ForbiddenSuperclass, RedundantExplicitType, UnnecessaryCompanionObjectAccess, MaxChainedCallsOnSameLine; flow and "is the value used": CanBeNonNullable, NullableBooleanCheck, UnnecessaryChainedSafeCall, OptionalUnit, DoubleNegativeExpression; not yet read: AvoidDollarLiteralInterpolation, CollapseAnnotationUseSiteTargets |
 | #44 detekt coroutines, exceptions, naming, complexity, performance | 19 | 13 | 6 | `suspend` calls and coroutine library types: CoroutineLaunchedInTestWithoutRunTest, MissingStackTraceRecoverable, SuspendFunInFinallySection, SuspendFunSwallowedCancellation, SuspendFunWithCoroutineScopeReceiver; UnnecessarySubjectlessWhen |
-| #45 lint Correctness | 50 | 15 | 35 | MissingPermission merged in #84 + Gradle library manifests in #86 (`NotificationPermission` also ported in #88 outside #45's list), MissingSuperCall and EmptySuperCall ported; data lint ships (decision below): PrivateApi, BlockedPrivateApi, SoonBlockedPrivateApi, DiscouragedPrivateApi, DeprecatedSinceApi, WebViewApiAvailability; the rest are resolved calls and annotations on the bridge |
+| #45 lint Correctness | 50 | 19 | 31 | MissingPermission merged in #84 + Gradle library manifests in #86 (`NotificationPermission` also ported in #88 outside #45's list), MissingSuperCall and EmptySuperCall (#90), and PrivateApi, BlockedPrivateApi, SoonBlockedPrivateApi, DiscouragedPrivateApi ported via runtime `private-apis.txt`; remaining data-backed checks: DeprecatedSinceApi, WebViewApiAvailability; the rest are resolved calls and annotations on the bridge |
 | #46 lint Security, Performance, Accessibility | 19 | 5 | 14 | StaticFieldLeak (#85), JavascriptInterface and ExportedPreferenceActivity (#87), ClickableViewAccessibility (#88); remaining resolved calls on the bridge (AccessibilityScrollActions, AnimatorKeep, CompileTimeConstant, the Intent and PendingIntent family, ...); lint's own flow walks: Recycle, Wakelock, WakelockTimeout |
 | #47 lint Compose and Navigation | 29 | 2 | 27 | StateFlowValueCalledInComposition and FlowOperatorInvokedInComposition on `rules/lint/composable.rs`'s `in_composition` (lint's `isInvokedWithinComposable`; parameters carry `@Composable`/`noinline`/`crossinline` flags, the CI lint classpath has the Compose runtime AARs). The rest all on the bridge (the remaining Compose runtime type checks claimed, see Priority 7): whether an enclosing lambda is `@Composable` (the parameter type of the library function it is passed to), receiver and expression types with their supertypes (State, Modifier, Flow, StateFlow), and annotations of library declarations (`@RememberInComposition`, `@StateFactoryMarker`, `@FrequentlyChangingValue`, `@DoNotRetain`); ConfigurationScreenWidthHeight also the merged manifest; ContextCastToActivity was measured silent with activity-compose 1.13.0 |
-| #48 lint AndroidX | 24 | 5 | 19 | AppCompatCustomView (#82), AppCompatResource and CredentialDependency (#86), PublicKeyCredential (#88), and UnclosedTrace ported; remaining resolved-graph checks: InvalidFragmentVersionForActivityResult, KtxExtensionAvailable; resolved calls and receiver types on the bridge: the fragment, LiveData, WorkManager, lifecycle, opt-in and navigation-route checks |
+| #48 lint AndroidX | 24 | 5 | 19 | AppCompatCustomView (#82), AppCompatResource and CredentialDependency (#86), PublicKeyCredential (#88), and UnclosedTrace (#90); remaining resolved-graph checks: InvalidFragmentVersionForActivityResult, KtxExtensionAvailable; resolved calls and receiver types on the bridge: the fragment, LiveData, WorkManager, lifecycle, opt-in and navigation-route checks |
 | #49 lint platform APIs and SDK levels | 29 | 17 | 12 | GetContentDescriptionOverride, ShortAlarm, SetWorldReadable, SetWorldWritable (#81); AppBundleLocaleChanges, PictureInPictureIssue (#86); CustomSplashScreen, SetAndClearCommunicationDevice, QueryPermissionsNeeded, AddJavascriptInterface (#87); ScheduleExactAlarm, MissingOnPlayFromSearch (#88); remaining: WrongViewCast, FindViewByIdCast, Instantiatable, InstantAppCall, DontUseAccessibilityNodeInfoGetText, MutatingSharedPrefs, GestureBackNavigation, AnnotateVersionCheck, StringFormatTrivial, SwitchIntDef, UnknownNullness, WrongSdkInt (waits on API 36) |
-| #50 lint Wear, build, lint-implementation | 19 | 3 | 16 | WatchFaceForAndroidX (#88), WearableActionDuplicate and WearableConfigurationAction ported on `Model::depends_on` + AAR manifests; remaining build-variant dependency checks: CoreLibDesugaringV1, DuplicatePlatformClasses, GradleCompatible, SimilarGradleDependency, KaptUsageInsteadOfKsp, WearableBindListener; AAR contents: GlobalOptionInConsumerRules; resolved calls: NioDesugaring, WearRecents and the seven lint-implementation checks |
+| #50 lint Wear, build, lint-implementation | 19 | 3 | 16 | WatchFaceForAndroidX (#88), WearableActionDuplicate and WearableConfigurationAction (#90) on `Model::depends_on` + AAR manifests; remaining build-variant dependency checks: CoreLibDesugaringV1, DuplicatePlatformClasses, GradleCompatible, SimilarGradleDependency, KaptUsageInsteadOfKsp, WearableBindListener; AAR contents: GlobalOptionInConsumerRules; resolved calls: NioDesugaring, WearRecents and the seven lint-implementation checks |
 
 The questions asked in their triage, as this plan answers them now:
 
@@ -722,10 +730,12 @@ The questions asked in their triage, as this plan answers them now:
   via `.dittomark/model` library AAR manifests (#16, track M).
 - **The oracle's detekt version (#42):** type fixtures use alpha.7; the issues' counts came from
   alpha.5. Where a rule's behaviour differs between them, #33 decides.
-- **Still open:** whether the data lint ships (hidden-API lists, `DeprecatedSinceApi`'s and
-  WebView's tables) is read from the installed SDK and lint at run time or generated into the
-  crate (#45); whether making fixtures may fetch AndroidX artifacts from Google's Maven
-  repository, at development time only, or must use the local Gradle cache (#48).
+- **Still open:** hidden-API lists (`private-apis.txt`) for `PrivateApiDetector` (#45) are now
+  read lazily at run time from the installed SDK's `tools.lint-checks.jar` (or
+  `DITTOMARK_LINT_CHECKS_JAR`); whether `DeprecatedSinceApi` and WebView's tables are read the
+  same way or generated into the crate (#45), and whether making fixtures may fetch AndroidX
+  artifacts from Google's Maven repository at development time only or must use the local Gradle
+  cache (#48), remain open.
 
 ### Track J: Java (#15)
 

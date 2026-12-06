@@ -639,6 +639,7 @@ impl Config {
         RuleConfig {
             node,
             defaults,
+            detekt_version: self.detekt_version,
             min_sdk: self.min_sdk,
             min_sdk_known: self.min_sdk_known,
             target_sdk: self.target_sdk,
@@ -840,6 +841,8 @@ pub struct RuleConfig<'a> {
     /// The default options of the configuration's detekt release where they differ from the
     /// ones the rule falls back to (alpha.7's).
     defaults: Option<&'a Yaml>,
+    /// The configured detekt release (`[detekt] config-version`).
+    pub detekt_version: DetektVersion,
     /// lint's minSdkVersion (1 when not stated: see `min_sdk_known`).
     pub min_sdk: u32,
     /// Whether the minSdkVersion was stated (configuration, `--min-sdk`, the manifest).
@@ -871,6 +874,7 @@ impl<'a> RuleConfig<'a> {
         RuleConfig {
             node: None,
             defaults: None,
+            detekt_version: DetektVersion::Alpha7,
             min_sdk: 1,
             min_sdk_known: false,
             target_sdk: None,
