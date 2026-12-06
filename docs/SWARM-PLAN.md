@@ -333,7 +333,8 @@ For each wave `N` (Waves 0–7):
 - Verification: `git diff --check` clean; `RUSTFLAGS="-D warnings" cargo test --lib --locked` (201 passed, 0 failed, 1 ignored); `lint_types` (105 run, 829 findings decided, 8 left to real tool — +9 fixtures / +77 findings / 0 missed / 0 extra); `fixtures` (`ktlint`: 216/0, `detekt`: 527/0, `lint`: 1057/0).
 
 ### Wave 2 — w2-correctness-ann
-- Status: pending
+- Status: rolled up cleanly with PR #104 (`docs-rollup-12`)
+- Outcome: `HalfFloat` ported in PR #104 (`src/rules/lint/half_float.rs`, 42/42 oracle findings); per Wave 0's `lint 8.9.0` jar audit, the other 6 target checks (`CompileTimeConstant`, `GuardedBy`, `Immutable`, `ReflectionAnnotation`, `ThreadConstraint`, `StaticInitializerThreadConstraint`) are present only in `lint-checks:32.6.0-alpha02` (not loadable by `lint 8.9.0`) and stay deferred in `src/rules/inventory.rs` `NOT_PORTED` under Gate 2 (zero over-reports without a runnable oracle).
 
 ### Wave 2 — w2-correctness-calls
 - Status: ready for `@verifier-2` review (branch `swarm/w2-correctness-calls`, worktree `wt-w2-correctness-calls`)
