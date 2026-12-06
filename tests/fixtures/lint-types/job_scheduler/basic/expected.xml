@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="JobSchedulerService"
+        severity="Warning"
+        message="The manifest registration for this service does not declare `android:permission=&quot;android.permission.BIND_JOB_SERVICE&quot;`"
+        category="Correctness"
+        priority="5"
+        summary="JobScheduler problems"
+        explanation="This check looks for various common mistakes in using the JobScheduler API: the service class must extend `JobService`, the service must be registered in the manifest and the registration must require the permission `android.permission.BIND_JOB_SERVICE`."
+        url="https://developer.android.com/topic/performance/scheduling.html"
+        urls="https://developer.android.com/topic/performance/scheduling.html"
+        errorLine1="    JobInfo.Builder(2, makeComp(ctx, MissingPermJobService::class))"
+        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Jobs.kt"
+            line="56"
+            column="38"/>
+        <location
+            file="AndroidManifest.xml"
+            line="8"
+            column="9"
+            message="Service declaration here"/>
+    </issue>
+
+    <issue
+        id="JobSchedulerService"
+        severity="Warning"
+        message="The manifest registration for this service does not declare `android:permission=&quot;android.permission.BIND_JOB_SERVICE&quot;`"
+        category="Correctness"
+        priority="5"
+        summary="JobScheduler problems"
+        explanation="This check looks for various common mistakes in using the JobScheduler API: the service class must extend `JobService`, the service must be registered in the manifest and the registration must require the permission `android.permission.BIND_JOB_SERVICE`."
+        url="https://developer.android.com/topic/performance/scheduling.html"
+        urls="https://developer.android.com/topic/performance/scheduling.html"
+        errorLine1="    JobInfo.Builder(3, makeComp(ctx, WrongPermJobService::class))"
+        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Jobs.kt"
+            line="57"
+            column="38"/>
+        <location
+            file="AndroidManifest.xml"
+            line="9"
+            column="9"
+            message="Service declaration here"/>
+    </issue>
+
+    <issue
+        id="JobSchedulerService"
+        severity="Warning"
+        message="Did not find a manifest registration for this service"
+        category="Correctness"
+        priority="5"
+        summary="JobScheduler problems"
+        explanation="This check looks for various common mistakes in using the JobScheduler API: the service class must extend `JobService`, the service must be registered in the manifest and the registration must require the permission `android.permission.BIND_JOB_SERVICE`."
+        url="https://developer.android.com/topic/performance/scheduling.html"
+        urls="https://developer.android.com/topic/performance/scheduling.html"
+        errorLine1="    JobInfo.Builder(4, makeComp(ctx, UnregisteredJobService::class))"
+        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Jobs.kt"
+            line="58"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="JobSchedulerService"
+        severity="Warning"
+        message="Scheduled job class NotAJobService must extend `android.app.job.JobService`"
+        category="Correctness"
+        priority="5"
+        summary="JobScheduler problems"
+        explanation="This check looks for various common mistakes in using the JobScheduler API: the service class must extend `JobService`, the service must be registered in the manifest and the registration must require the permission `android.permission.BIND_JOB_SERVICE`."
+        url="https://developer.android.com/topic/performance/scheduling.html"
+        urls="https://developer.android.com/topic/performance/scheduling.html"
+        errorLine1="    JobInfo.Builder(5, makeComp(ctx, NotAJobService::class))"
+        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Jobs.kt"
+            line="59"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="JobSchedulerService"
+        severity="Warning"
+        message="Did not find a manifest registration for this service"
+        category="Correctness"
+        priority="5"
+        summary="JobScheduler problems"
+        explanation="This check looks for various common mistakes in using the JobScheduler API: the service class must extend `JobService`, the service must be registered in the manifest and the registration must require the permission `android.permission.BIND_JOB_SERVICE`."
+        url="https://developer.android.com/topic/performance/scheduling.html"
+        urls="https://developer.android.com/topic/performance/scheduling.html"
+        errorLine1="    JobInfo.Builder(6, makeComp(ctx, SubJobService::class))"
+        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Jobs.kt"
+            line="60"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="JobSchedulerService"
+        severity="Warning"
+        message="Scheduled job class NotAJobService must extend `android.app.job.JobService`"
+        category="Correctness"
+        priority="5"
+        summary="JobScheduler problems"
+        explanation="This check looks for various common mistakes in using the JobScheduler API: the service class must extend `JobService`, the service must be registered in the manifest and the registration must require the permission `android.permission.BIND_JOB_SERVICE`."
+        url="https://developer.android.com/topic/performance/scheduling.html"
+        urls="https://developer.android.com/topic/performance/scheduling.html"
+        errorLine1="    val cn1 = makeComp(ctx, NotAJobService::class)"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Jobs.kt"
+            line="62"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="JobSchedulerService"
+        severity="Warning"
+        message="Did not find a manifest registration for this service"
+        category="Correctness"
+        priority="5"
+        summary="JobScheduler problems"
+        explanation="This check looks for various common mistakes in using the JobScheduler API: the service class must extend `JobService`, the service must be registered in the manifest and the registration must require the permission `android.permission.BIND_JOB_SERVICE`."
+        url="https://developer.android.com/topic/performance/scheduling.html"
+        urls="https://developer.android.com/topic/performance/scheduling.html"
+        errorLine1="    val cn2 = makeComp(ctx, UnregisteredJobService::class)"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Jobs.kt"
+            line="65"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="JobSchedulerService"
+        severity="Warning"
+        message="The manifest registration for this service does not declare `android:permission=&quot;android.permission.BIND_JOB_SERVICE&quot;`"
+        category="Correctness"
+        priority="5"
+        summary="JobScheduler problems"
+        explanation="This check looks for various common mistakes in using the JobScheduler API: the service class must extend `JobService`, the service must be registered in the manifest and the registration must require the permission `android.permission.BIND_JOB_SERVICE`."
+        url="https://developer.android.com/topic/performance/scheduling.html"
+        urls="https://developer.android.com/topic/performance/scheduling.html"
+        errorLine1="    JobInfo.Builder(10, makeComp(ctx, Outer.NestedNoPermJobService::class))"
+        errorLine2="                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Jobs.kt"
+            line="69"
+            column="39"/>
+        <location
+            file="AndroidManifest.xml"
+            line="15"
+            column="9"
+            message="Service declaration here"/>
+    </issue>
+
+    <issue
+        id="JobSchedulerService"
+        severity="Warning"
+        message="Did not find a manifest registration for this service"
+        category="Correctness"
+        priority="5"
+        summary="JobScheduler problems"
+        explanation="This check looks for various common mistakes in using the JobScheduler API: the service class must extend `JobService`, the service must be registered in the manifest and the registration must require the permission `android.permission.BIND_JOB_SERVICE`."
+        url="https://developer.android.com/topic/performance/scheduling.html"
+        urls="https://developer.android.com/topic/performance/scheduling.html"
+        errorLine1="    JobInfo.Builder(11, makeComp(ctx, String::class))"
+        errorLine2="                                      ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Jobs.kt"
+            line="70"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="JobSchedulerService"
+        severity="Warning"
+        message="Scheduled job class NotAJobService must extend `android.app.job.JobService`"
+        category="Correctness"
+        priority="5"
+        summary="JobScheduler problems"
+        explanation="This check looks for various common mistakes in using the JobScheduler API: the service class must extend `JobService`, the service must be registered in the manifest and the registration must require the permission `android.permission.BIND_JOB_SERVICE`."
+        url="https://developer.android.com/topic/performance/scheduling.html"
+        urls="https://developer.android.com/topic/performance/scheduling.html"
+        errorLine1="    JobInfo.Builder(12, (makeComp(ctx, NotAJobService::class)))"
+        errorLine2="                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Jobs.kt"
+            line="71"
+            column="26"/>
+    </issue>
+
+</issues>

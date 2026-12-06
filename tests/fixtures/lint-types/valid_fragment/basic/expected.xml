@@ -1,0 +1,412 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="ValidFragment"
+        severity="Error"
+        message="This fragment class should be public (test.pkg.PrivateFragment)"
+        category="Correctness"
+        priority="6"
+        summary="Fragment not instantiatable"
+        explanation="From the Fragment documentation:&#xA;**Every** fragment must have an empty constructor, so it can be instantiated when restoring its activity&apos;s state. It is strongly recommended that subclasses do not have other constructors with parameters, since these constructors will not be called when the fragment is re-instantiated; instead, arguments can be supplied by the caller with `setArguments(Bundle)` and later retrieved by the Fragment with `getArguments()`.&#xA;&#xA;Note that this is no longer true when you are using `androidx.fragment.app.Fragment`; with the `FragmentFactory` you can supply any arguments you want (as of version androidx version 1.1)."
+        url="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        urls="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        errorLine1="private class PrivateFragment : Fragment()"
+        errorLine2="              ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fragments.kt"
+            line="14"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="ValidFragment"
+        severity="Error"
+        message="This fragment class should be public (test.pkg.InternalFragment)"
+        category="Correctness"
+        priority="6"
+        summary="Fragment not instantiatable"
+        explanation="From the Fragment documentation:&#xA;**Every** fragment must have an empty constructor, so it can be instantiated when restoring its activity&apos;s state. It is strongly recommended that subclasses do not have other constructors with parameters, since these constructors will not be called when the fragment is re-instantiated; instead, arguments can be supplied by the caller with `setArguments(Bundle)` and later retrieved by the Fragment with `getArguments()`.&#xA;&#xA;Note that this is no longer true when you are using `androidx.fragment.app.Fragment`; with the `FragmentFactory` you can supply any arguments you want (as of version androidx version 1.1)."
+        url="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        urls="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        errorLine1="internal class InternalFragment : Fragment()"
+        errorLine2="               ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fragments.kt"
+            line="16"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ValidFragment"
+        severity="Error"
+        message="This fragment inner class should be static (test.pkg.Outer.InnerFragment)"
+        category="Correctness"
+        priority="6"
+        summary="Fragment not instantiatable"
+        explanation="From the Fragment documentation:&#xA;**Every** fragment must have an empty constructor, so it can be instantiated when restoring its activity&apos;s state. It is strongly recommended that subclasses do not have other constructors with parameters, since these constructors will not be called when the fragment is re-instantiated; instead, arguments can be supplied by the caller with `setArguments(Bundle)` and later retrieved by the Fragment with `getArguments()`.&#xA;&#xA;Note that this is no longer true when you are using `androidx.fragment.app.Fragment`; with the `FragmentFactory` you can supply any arguments you want (as of version androidx version 1.1)."
+        url="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        urls="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        errorLine1="    inner class InnerFragment : Fragment()"
+        errorLine2="                ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fragments.kt"
+            line="20"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="ValidFragment"
+        severity="Error"
+        message="This fragment class should be public (test.pkg.Outer.ProtectedFragment)"
+        category="Correctness"
+        priority="6"
+        summary="Fragment not instantiatable"
+        explanation="From the Fragment documentation:&#xA;**Every** fragment must have an empty constructor, so it can be instantiated when restoring its activity&apos;s state. It is strongly recommended that subclasses do not have other constructors with parameters, since these constructors will not be called when the fragment is re-instantiated; instead, arguments can be supplied by the caller with `setArguments(Bundle)` and later retrieved by the Fragment with `getArguments()`.&#xA;&#xA;Note that this is no longer true when you are using `androidx.fragment.app.Fragment`; with the `FragmentFactory` you can supply any arguments you want (as of version androidx version 1.1)."
+        url="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        urls="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        errorLine1="    protected class ProtectedFragment : Fragment()"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fragments.kt"
+            line="21"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="ValidFragment"
+        severity="Error"
+        message="This fragment class should be public (test.pkg.Outer.PrivateNestedFragment)"
+        category="Correctness"
+        priority="6"
+        summary="Fragment not instantiatable"
+        explanation="From the Fragment documentation:&#xA;**Every** fragment must have an empty constructor, so it can be instantiated when restoring its activity&apos;s state. It is strongly recommended that subclasses do not have other constructors with parameters, since these constructors will not be called when the fragment is re-instantiated; instead, arguments can be supplied by the caller with `setArguments(Bundle)` and later retrieved by the Fragment with `getArguments()`.&#xA;&#xA;Note that this is no longer true when you are using `androidx.fragment.app.Fragment`; with the `FragmentFactory` you can supply any arguments you want (as of version androidx version 1.1)."
+        url="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        urls="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        errorLine1="    private class PrivateNestedFragment : Fragment()"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fragments.kt"
+            line="22"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="ValidFragment"
+        severity="Error"
+        message="Avoid non-default constructors in fragments: use a default constructor plus `Fragment#setArguments(Bundle)` instead"
+        category="Correctness"
+        priority="6"
+        summary="Fragment not instantiatable"
+        explanation="From the Fragment documentation:&#xA;**Every** fragment must have an empty constructor, so it can be instantiated when restoring its activity&apos;s state. It is strongly recommended that subclasses do not have other constructors with parameters, since these constructors will not be called when the fragment is re-instantiated; instead, arguments can be supplied by the caller with `setArguments(Bundle)` and later retrieved by the Fragment with `getArguments()`.&#xA;&#xA;Note that this is no longer true when you are using `androidx.fragment.app.Fragment`; with the `FragmentFactory` you can supply any arguments you want (as of version androidx version 1.1)."
+        url="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        urls="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        errorLine1="    class NestedNonDefault(val x: Int) : Fragment()"
+        errorLine2="                          ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fragments.kt"
+            line="23"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="ValidFragment"
+        severity="Error"
+        message="This fragment should provide a default constructor (a public constructor with no arguments) (`test.pkg.Outer.NestedNonDefault`)"
+        category="Correctness"
+        priority="6"
+        summary="Fragment not instantiatable"
+        explanation="From the Fragment documentation:&#xA;**Every** fragment must have an empty constructor, so it can be instantiated when restoring its activity&apos;s state. It is strongly recommended that subclasses do not have other constructors with parameters, since these constructors will not be called when the fragment is re-instantiated; instead, arguments can be supplied by the caller with `setArguments(Bundle)` and later retrieved by the Fragment with `getArguments()`.&#xA;&#xA;Note that this is no longer true when you are using `androidx.fragment.app.Fragment`; with the `FragmentFactory` you can supply any arguments you want (as of version androidx version 1.1)."
+        url="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        urls="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        errorLine1="    class NestedNonDefault(val x: Int) : Fragment()"
+        errorLine2="          ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fragments.kt"
+            line="23"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="ValidFragment"
+        severity="Error"
+        message="The default constructor must be public"
+        category="Correctness"
+        priority="6"
+        summary="Fragment not instantiatable"
+        explanation="From the Fragment documentation:&#xA;**Every** fragment must have an empty constructor, so it can be instantiated when restoring its activity&apos;s state. It is strongly recommended that subclasses do not have other constructors with parameters, since these constructors will not be called when the fragment is re-instantiated; instead, arguments can be supplied by the caller with `setArguments(Bundle)` and later retrieved by the Fragment with `getArguments()`.&#xA;&#xA;Note that this is no longer true when you are using `androidx.fragment.app.Fragment`; with the `FragmentFactory` you can supply any arguments you want (as of version androidx version 1.1)."
+        url="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        urls="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        errorLine1="class PrivateDefaultCtor private constructor() : Fragment()"
+        errorLine2="                                 ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fragments.kt"
+            line="26"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="ValidFragment"
+        severity="Error"
+        message="This fragment class should be public (test.pkg.InternalDefaultCtor)"
+        category="Correctness"
+        priority="6"
+        summary="Fragment not instantiatable"
+        explanation="From the Fragment documentation:&#xA;**Every** fragment must have an empty constructor, so it can be instantiated when restoring its activity&apos;s state. It is strongly recommended that subclasses do not have other constructors with parameters, since these constructors will not be called when the fragment is re-instantiated; instead, arguments can be supplied by the caller with `setArguments(Bundle)` and later retrieved by the Fragment with `getArguments()`.&#xA;&#xA;Note that this is no longer true when you are using `androidx.fragment.app.Fragment`; with the `FragmentFactory` you can supply any arguments you want (as of version androidx version 1.1)."
+        url="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        urls="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        errorLine1="internal class InternalDefaultCtor internal constructor() : Fragment()"
+        errorLine2="               ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fragments.kt"
+            line="28"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ValidFragment"
+        severity="Error"
+        message="The default constructor must be public"
+        category="Correctness"
+        priority="6"
+        summary="Fragment not instantiatable"
+        explanation="From the Fragment documentation:&#xA;**Every** fragment must have an empty constructor, so it can be instantiated when restoring its activity&apos;s state. It is strongly recommended that subclasses do not have other constructors with parameters, since these constructors will not be called when the fragment is re-instantiated; instead, arguments can be supplied by the caller with `setArguments(Bundle)` and later retrieved by the Fragment with `getArguments()`.&#xA;&#xA;Note that this is no longer true when you are using `androidx.fragment.app.Fragment`; with the `FragmentFactory` you can supply any arguments you want (as of version androidx version 1.1)."
+        url="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        urls="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        errorLine1="class PublicWithInternalDefaultCtor internal constructor() : Fragment()"
+        errorLine2="                                             ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fragments.kt"
+            line="30"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="ValidFragment"
+        severity="Error"
+        message="Avoid non-default constructors in fragments: use a default constructor plus `Fragment#setArguments(Bundle)` instead"
+        category="Correctness"
+        priority="6"
+        summary="Fragment not instantiatable"
+        explanation="From the Fragment documentation:&#xA;**Every** fragment must have an empty constructor, so it can be instantiated when restoring its activity&apos;s state. It is strongly recommended that subclasses do not have other constructors with parameters, since these constructors will not be called when the fragment is re-instantiated; instead, arguments can be supplied by the caller with `setArguments(Bundle)` and later retrieved by the Fragment with `getArguments()`.&#xA;&#xA;Note that this is no longer true when you are using `androidx.fragment.app.Fragment`; with the `FragmentFactory` you can supply any arguments you want (as of version androidx version 1.1)."
+        url="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        urls="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        errorLine1="class NonDefaultCtor(val x: Int) : Fragment()"
+        errorLine2="                    ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fragments.kt"
+            line="32"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="ValidFragment"
+        severity="Error"
+        message="This fragment should provide a default constructor (a public constructor with no arguments) (`test.pkg.NonDefaultCtor`)"
+        category="Correctness"
+        priority="6"
+        summary="Fragment not instantiatable"
+        explanation="From the Fragment documentation:&#xA;**Every** fragment must have an empty constructor, so it can be instantiated when restoring its activity&apos;s state. It is strongly recommended that subclasses do not have other constructors with parameters, since these constructors will not be called when the fragment is re-instantiated; instead, arguments can be supplied by the caller with `setArguments(Bundle)` and later retrieved by the Fragment with `getArguments()`.&#xA;&#xA;Note that this is no longer true when you are using `androidx.fragment.app.Fragment`; with the `FragmentFactory` you can supply any arguments you want (as of version androidx version 1.1)."
+        url="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        urls="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        errorLine1="class NonDefaultCtor(val x: Int) : Fragment()"
+        errorLine2="      ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fragments.kt"
+            line="32"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="ValidFragment"
+        severity="Error"
+        message="Avoid non-default constructors in fragments: use a default constructor plus `Fragment#setArguments(Bundle)` instead"
+        category="Correctness"
+        priority="6"
+        summary="Fragment not instantiatable"
+        explanation="From the Fragment documentation:&#xA;**Every** fragment must have an empty constructor, so it can be instantiated when restoring its activity&apos;s state. It is strongly recommended that subclasses do not have other constructors with parameters, since these constructors will not be called when the fragment is re-instantiated; instead, arguments can be supplied by the caller with `setArguments(Bundle)` and later retrieved by the Fragment with `getArguments()`.&#xA;&#xA;Note that this is no longer true when you are using `androidx.fragment.app.Fragment`; with the `FragmentFactory` you can supply any arguments you want (as of version androidx version 1.1)."
+        url="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        urls="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        errorLine1="class DefaultArgsCtor(val x: Int = 0) : Fragment()"
+        errorLine2="                     ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fragments.kt"
+            line="34"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="ValidFragment"
+        severity="Error"
+        message="Avoid non-default constructors in fragments: use a default constructor plus `Fragment#setArguments(Bundle)` instead"
+        category="Correctness"
+        priority="6"
+        summary="Fragment not instantiatable"
+        explanation="From the Fragment documentation:&#xA;**Every** fragment must have an empty constructor, so it can be instantiated when restoring its activity&apos;s state. It is strongly recommended that subclasses do not have other constructors with parameters, since these constructors will not be called when the fragment is re-instantiated; instead, arguments can be supplied by the caller with `setArguments(Bundle)` and later retrieved by the Fragment with `getArguments()`.&#xA;&#xA;Note that this is no longer true when you are using `androidx.fragment.app.Fragment`; with the `FragmentFactory` you can supply any arguments you want (as of version androidx version 1.1)."
+        url="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        urls="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        errorLine1="class JvmOverloadsCtor @JvmOverloads constructor(val x: Int = 0) : Fragment()"
+        errorLine2="                                     ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fragments.kt"
+            line="36"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="ValidFragment"
+        severity="Error"
+        message="Avoid non-default constructors in fragments: use a default constructor plus `Fragment#setArguments(Bundle)` instead"
+        category="Correctness"
+        priority="6"
+        summary="Fragment not instantiatable"
+        explanation="From the Fragment documentation:&#xA;**Every** fragment must have an empty constructor, so it can be instantiated when restoring its activity&apos;s state. It is strongly recommended that subclasses do not have other constructors with parameters, since these constructors will not be called when the fragment is re-instantiated; instead, arguments can be supplied by the caller with `setArguments(Bundle)` and later retrieved by the Fragment with `getArguments()`.&#xA;&#xA;Note that this is no longer true when you are using `androidx.fragment.app.Fragment`; with the `FragmentFactory` you can supply any arguments you want (as of version androidx version 1.1)."
+        url="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        urls="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        errorLine1="    constructor(x: Int) : super()"
+        errorLine2="    ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fragments.kt"
+            line="40"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ValidFragment"
+        severity="Error"
+        message="This fragment should provide a default constructor (a public constructor with no arguments) (`test.pkg.SecondaryOnlyNonDefault`)"
+        category="Correctness"
+        priority="6"
+        summary="Fragment not instantiatable"
+        explanation="From the Fragment documentation:&#xA;**Every** fragment must have an empty constructor, so it can be instantiated when restoring its activity&apos;s state. It is strongly recommended that subclasses do not have other constructors with parameters, since these constructors will not be called when the fragment is re-instantiated; instead, arguments can be supplied by the caller with `setArguments(Bundle)` and later retrieved by the Fragment with `getArguments()`.&#xA;&#xA;Note that this is no longer true when you are using `androidx.fragment.app.Fragment`; with the `FragmentFactory` you can supply any arguments you want (as of version androidx version 1.1)."
+        url="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        urls="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        errorLine1="class SecondaryOnlyNonDefault : Fragment {"
+        errorLine2="      ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fragments.kt"
+            line="43"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="ValidFragment"
+        severity="Error"
+        message="Avoid non-default constructors in fragments: use a default constructor plus `Fragment#setArguments(Bundle)` instead"
+        category="Correctness"
+        priority="6"
+        summary="Fragment not instantiatable"
+        explanation="From the Fragment documentation:&#xA;**Every** fragment must have an empty constructor, so it can be instantiated when restoring its activity&apos;s state. It is strongly recommended that subclasses do not have other constructors with parameters, since these constructors will not be called when the fragment is re-instantiated; instead, arguments can be supplied by the caller with `setArguments(Bundle)` and later retrieved by the Fragment with `getArguments()`.&#xA;&#xA;Note that this is no longer true when you are using `androidx.fragment.app.Fragment`; with the `FragmentFactory` you can supply any arguments you want (as of version androidx version 1.1)."
+        url="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        urls="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        errorLine1="    constructor(x: Int) : super()"
+        errorLine2="    ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fragments.kt"
+            line="44"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="ValidFragment"
+        severity="Error"
+        message="The default constructor must be public"
+        category="Correctness"
+        priority="6"
+        summary="Fragment not instantiatable"
+        explanation="From the Fragment documentation:&#xA;**Every** fragment must have an empty constructor, so it can be instantiated when restoring its activity&apos;s state. It is strongly recommended that subclasses do not have other constructors with parameters, since these constructors will not be called when the fragment is re-instantiated; instead, arguments can be supplied by the caller with `setArguments(Bundle)` and later retrieved by the Fragment with `getArguments()`.&#xA;&#xA;Note that this is no longer true when you are using `androidx.fragment.app.Fragment`; with the `FragmentFactory` you can supply any arguments you want (as of version androidx version 1.1)."
+        url="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        urls="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        errorLine1="    private constructor() : super()"
+        errorLine2="            ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fragments.kt"
+            line="48"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ValidFragment"
+        severity="Error"
+        message="Avoid non-default constructors in fragments: use a default constructor plus `Fragment#setArguments(Bundle)` instead"
+        category="Correctness"
+        priority="6"
+        summary="Fragment not instantiatable"
+        explanation="From the Fragment documentation:&#xA;**Every** fragment must have an empty constructor, so it can be instantiated when restoring its activity&apos;s state. It is strongly recommended that subclasses do not have other constructors with parameters, since these constructors will not be called when the fragment is re-instantiated; instead, arguments can be supplied by the caller with `setArguments(Bundle)` and later retrieved by the Fragment with `getArguments()`.&#xA;&#xA;Note that this is no longer true when you are using `androidx.fragment.app.Fragment`; with the `FragmentFactory` you can supply any arguments you want (as of version androidx version 1.1)."
+        url="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        urls="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        errorLine1="class IndirectFragment(val x: Int) : ValidFragment()"
+        errorLine2="                      ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fragments.kt"
+            line="52"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="ValidFragment"
+        severity="Error"
+        message="This fragment should provide a default constructor (a public constructor with no arguments) (`test.pkg.IndirectFragment`)"
+        category="Correctness"
+        priority="6"
+        summary="Fragment not instantiatable"
+        explanation="From the Fragment documentation:&#xA;**Every** fragment must have an empty constructor, so it can be instantiated when restoring its activity&apos;s state. It is strongly recommended that subclasses do not have other constructors with parameters, since these constructors will not be called when the fragment is re-instantiated; instead, arguments can be supplied by the caller with `setArguments(Bundle)` and later retrieved by the Fragment with `getArguments()`.&#xA;&#xA;Note that this is no longer true when you are using `androidx.fragment.app.Fragment`; with the `FragmentFactory` you can supply any arguments you want (as of version androidx version 1.1)."
+        url="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        urls="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        errorLine1="class IndirectFragment(val x: Int) : ValidFragment()"
+        errorLine2="      ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fragments.kt"
+            line="52"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="ValidFragment"
+        severity="Error"
+        message="The default constructor must be public"
+        category="Correctness"
+        priority="6"
+        summary="Fragment not instantiatable"
+        explanation="From the Fragment documentation:&#xA;**Every** fragment must have an empty constructor, so it can be instantiated when restoring its activity&apos;s state. It is strongly recommended that subclasses do not have other constructors with parameters, since these constructors will not be called when the fragment is re-instantiated; instead, arguments can be supplied by the caller with `setArguments(Bundle)` and later retrieved by the Fragment with `getArguments()`.&#xA;&#xA;Note that this is no longer true when you are using `androidx.fragment.app.Fragment`; with the `FragmentFactory` you can supply any arguments you want (as of version androidx version 1.1)."
+        url="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        urls="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        errorLine1="object ObjectFragment : Fragment()"
+        errorLine2="       ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fragments.kt"
+            line="54"
+            column="8"/>
+    </issue>
+
+    <issue
+        id="ValidFragment"
+        severity="Error"
+        message="Fragments should be static such that they can be re-instantiated by the system, and anonymous classes are not static"
+        category="Correctness"
+        priority="6"
+        summary="Fragment not instantiatable"
+        explanation="From the Fragment documentation:&#xA;**Every** fragment must have an empty constructor, so it can be instantiated when restoring its activity&apos;s state. It is strongly recommended that subclasses do not have other constructors with parameters, since these constructors will not be called when the fragment is re-instantiated; instead, arguments can be supplied by the caller with `setArguments(Bundle)` and later retrieved by the Fragment with `getArguments()`.&#xA;&#xA;Note that this is no longer true when you are using `androidx.fragment.app.Fragment`; with the `FragmentFactory` you can supply any arguments you want (as of version androidx version 1.1)."
+        url="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        urls="https://developer.android.com/reference/android/app/Fragment.html#Fragment()"
+        errorLine1="    return object : Fragment() {}"
+        errorLine2="           ~~~~~~">
+        <location
+            file="src/test/pkg/Fragments.kt"
+            line="62"
+            column="12"/>
+    </issue>
+
+</issues>

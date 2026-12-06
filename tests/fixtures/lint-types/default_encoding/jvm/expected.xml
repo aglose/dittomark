@@ -1,0 +1,388 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="DefaultEncoding"
+        severity="Error"
+        message="This string will be interpreted with the default system encoding instead of a specific charset which is usually a mistake; replace with `encodeToByteArray()`?"
+        category="Correctness"
+        priority="5"
+        summary="Using Default Character Encoding"
+        explanation="Some APIs will implicitly use the default system character encoding instead of UTF-8 when converting to or from bytes, such as when creating a default `FileReader`.&#xA;&#xA;This is *usually* not correct; you only want to do this if you need to read files created by other programs where they have deliberately written in the same encoding. The default encoding varies from platform to platform and can vary from locale to locale, so this makes it difficult to interpret files containing non-ASCII characters.&#xA;&#xA;We recommend using UTF-8 everywhere.&#xA;&#xA;Note that on Android, the default file encoding is always UTF-8 (see https://developer.android.com/reference/java/nio/charset/Charset#defaultCharset() for more), so this lint check deliberately does not flag any problems in Android code, since it is always safe to rely on the default character encoding there."
+        errorLine1="    (s as java.lang.String).getBytes()"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Encoding.kt"
+            line="34"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="DefaultEncoding"
+        severity="Error"
+        message="This string will be interpreted with the default system encoding instead of a specific charset which is usually a mistake; replace with `encodeToByteArray()`?"
+        category="Correctness"
+        priority="5"
+        summary="Using Default Character Encoding"
+        explanation="Some APIs will implicitly use the default system character encoding instead of UTF-8 when converting to or from bytes, such as when creating a default `FileReader`.&#xA;&#xA;This is *usually* not correct; you only want to do this if you need to read files created by other programs where they have deliberately written in the same encoding. The default encoding varies from platform to platform and can vary from locale to locale, so this makes it difficult to interpret files containing non-ASCII characters.&#xA;&#xA;We recommend using UTF-8 everywhere.&#xA;&#xA;Note that on Android, the default file encoding is always UTF-8 (see https://developer.android.com/reference/java/nio/charset/Charset#defaultCharset() for more), so this lint check deliberately does not flag any problems in Android code, since it is always safe to rely on the default character encoding there."
+        errorLine1="    (&quot;hello&quot; as java.lang.String).getBytes()"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Encoding.kt"
+            line="35"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="DefaultEncoding"
+        severity="Error"
+        message="This string will be interpreted with the default system encoding instead of a specific charset which is usually a mistake; replace with `encodeToByteArray()`?"
+        category="Correctness"
+        priority="5"
+        summary="Using Default Character Encoding"
+        explanation="Some APIs will implicitly use the default system character encoding instead of UTF-8 when converting to or from bytes, such as when creating a default `FileReader`.&#xA;&#xA;This is *usually* not correct; you only want to do this if you need to read files created by other programs where they have deliberately written in the same encoding. The default encoding varies from platform to platform and can vary from locale to locale, so this makes it difficult to interpret files containing non-ASCII characters.&#xA;&#xA;We recommend using UTF-8 everywhere.&#xA;&#xA;Note that on Android, the default file encoding is always UTF-8 (see https://developer.android.com/reference/java/nio/charset/Charset#defaultCharset() for more), so this lint check deliberately does not flag any problems in Android code, since it is always safe to rely on the default character encoding there."
+        errorLine1="    (&quot;h\u00e9llo&quot; as java.lang.String).getBytes()"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Encoding.kt"
+            line="36"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="DefaultEncoding"
+        severity="Error"
+        message="This string will be interpreted with the default system encoding instead of a specific charset which is usually a mistake; add charset argument, `String(..., UTF_8)`?"
+        category="Correctness"
+        priority="5"
+        summary="Using Default Character Encoding"
+        explanation="Some APIs will implicitly use the default system character encoding instead of UTF-8 when converting to or from bytes, such as when creating a default `FileReader`.&#xA;&#xA;This is *usually* not correct; you only want to do this if you need to read files created by other programs where they have deliberately written in the same encoding. The default encoding varies from platform to platform and can vary from locale to locale, so this makes it difficult to interpret files containing non-ASCII characters.&#xA;&#xA;We recommend using UTF-8 everywhere.&#xA;&#xA;Note that on Android, the default file encoding is always UTF-8 (see https://developer.android.com/reference/java/nio/charset/Charset#defaultCharset() for more), so this lint check deliberately does not flag any problems in Android code, since it is always safe to rely on the default character encoding there."
+        errorLine1="    java.lang.String(bytes)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Encoding.kt"
+            line="41"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="DefaultEncoding"
+        severity="Error"
+        message="This string will be interpreted with the default system encoding instead of a specific charset which is usually a mistake; add charset argument, `String(..., UTF_8)`?"
+        category="Correctness"
+        priority="5"
+        summary="Using Default Character Encoding"
+        explanation="Some APIs will implicitly use the default system character encoding instead of UTF-8 when converting to or from bytes, such as when creating a default `FileReader`.&#xA;&#xA;This is *usually* not correct; you only want to do this if you need to read files created by other programs where they have deliberately written in the same encoding. The default encoding varies from platform to platform and can vary from locale to locale, so this makes it difficult to interpret files containing non-ASCII characters.&#xA;&#xA;We recommend using UTF-8 everywhere.&#xA;&#xA;Note that on Android, the default file encoding is always UTF-8 (see https://developer.android.com/reference/java/nio/charset/Charset#defaultCharset() for more), so this lint check deliberately does not flag any problems in Android code, since it is always safe to rely on the default character encoding there."
+        errorLine1="    java.lang.String(bytes, 0, 5)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Encoding.kt"
+            line="42"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="DefaultEncoding"
+        severity="Error"
+        message="This file will be read with the default system encoding instead of a specific charset which is usually a mistake; replace with `file.reader()` (uses UTF-8)?"
+        category="Correctness"
+        priority="5"
+        summary="Using Default Character Encoding"
+        explanation="Some APIs will implicitly use the default system character encoding instead of UTF-8 when converting to or from bytes, such as when creating a default `FileReader`.&#xA;&#xA;This is *usually* not correct; you only want to do this if you need to read files created by other programs where they have deliberately written in the same encoding. The default encoding varies from platform to platform and can vary from locale to locale, so this makes it difficult to interpret files containing non-ASCII characters.&#xA;&#xA;We recommend using UTF-8 everywhere.&#xA;&#xA;Note that on Android, the default file encoding is always UTF-8 (see https://developer.android.com/reference/java/nio/charset/Charset#defaultCharset() for more), so this lint check deliberately does not flag any problems in Android code, since it is always safe to rely on the default character encoding there."
+        errorLine1="    FileReader(file)"
+        errorLine2="    ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Encoding.kt"
+            line="48"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="DefaultEncoding"
+        severity="Error"
+        message="This file will be read with the default system encoding instead of a specific charset which is usually a mistake; add `Charsets.UTF_8`?"
+        category="Correctness"
+        priority="5"
+        summary="Using Default Character Encoding"
+        explanation="Some APIs will implicitly use the default system character encoding instead of UTF-8 when converting to or from bytes, such as when creating a default `FileReader`.&#xA;&#xA;This is *usually* not correct; you only want to do this if you need to read files created by other programs where they have deliberately written in the same encoding. The default encoding varies from platform to platform and can vary from locale to locale, so this makes it difficult to interpret files containing non-ASCII characters.&#xA;&#xA;We recommend using UTF-8 everywhere.&#xA;&#xA;Note that on Android, the default file encoding is always UTF-8 (see https://developer.android.com/reference/java/nio/charset/Charset#defaultCharset() for more), so this lint check deliberately does not flag any problems in Android code, since it is always safe to rely on the default character encoding there."
+        errorLine1="    FileReader(&quot;path.txt&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Encoding.kt"
+            line="49"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="DefaultEncoding"
+        severity="Error"
+        message="This file will be written with the default system encoding instead of a specific charset which is usually a mistake; replace with `file.writer()` (uses UTF-8)?"
+        category="Correctness"
+        priority="5"
+        summary="Using Default Character Encoding"
+        explanation="Some APIs will implicitly use the default system character encoding instead of UTF-8 when converting to or from bytes, such as when creating a default `FileReader`.&#xA;&#xA;This is *usually* not correct; you only want to do this if you need to read files created by other programs where they have deliberately written in the same encoding. The default encoding varies from platform to platform and can vary from locale to locale, so this makes it difficult to interpret files containing non-ASCII characters.&#xA;&#xA;We recommend using UTF-8 everywhere.&#xA;&#xA;Note that on Android, the default file encoding is always UTF-8 (see https://developer.android.com/reference/java/nio/charset/Charset#defaultCharset() for more), so this lint check deliberately does not flag any problems in Android code, since it is always safe to rely on the default character encoding there."
+        errorLine1="    FileWriter(file)"
+        errorLine2="    ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Encoding.kt"
+            line="52"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="DefaultEncoding"
+        severity="Error"
+        message="This file will be written with the default system encoding instead of a specific charset which is usually a mistake; replace with `writer()` (uses UTF-8)?"
+        category="Correctness"
+        priority="5"
+        summary="Using Default Character Encoding"
+        explanation="Some APIs will implicitly use the default system character encoding instead of UTF-8 when converting to or from bytes, such as when creating a default `FileReader`.&#xA;&#xA;This is *usually* not correct; you only want to do this if you need to read files created by other programs where they have deliberately written in the same encoding. The default encoding varies from platform to platform and can vary from locale to locale, so this makes it difficult to interpret files containing non-ASCII characters.&#xA;&#xA;We recommend using UTF-8 everywhere.&#xA;&#xA;Note that on Android, the default file encoding is always UTF-8 (see https://developer.android.com/reference/java/nio/charset/Charset#defaultCharset() for more), so this lint check deliberately does not flag any problems in Android code, since it is always safe to rely on the default character encoding there."
+        errorLine1="    FileWriter(file, true)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Encoding.kt"
+            line="53"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="DefaultEncoding"
+        severity="Error"
+        message="This file will be written with the default system encoding instead of a specific charset which is usually a mistake; add `Charsets.UTF_8`?"
+        category="Correctness"
+        priority="5"
+        summary="Using Default Character Encoding"
+        explanation="Some APIs will implicitly use the default system character encoding instead of UTF-8 when converting to or from bytes, such as when creating a default `FileReader`.&#xA;&#xA;This is *usually* not correct; you only want to do this if you need to read files created by other programs where they have deliberately written in the same encoding. The default encoding varies from platform to platform and can vary from locale to locale, so this makes it difficult to interpret files containing non-ASCII characters.&#xA;&#xA;We recommend using UTF-8 everywhere.&#xA;&#xA;Note that on Android, the default file encoding is always UTF-8 (see https://developer.android.com/reference/java/nio/charset/Charset#defaultCharset() for more), so this lint check deliberately does not flag any problems in Android code, since it is always safe to rely on the default character encoding there."
+        errorLine1="    FileWriter(&quot;path.txt&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Encoding.kt"
+            line="54"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="DefaultEncoding"
+        severity="Error"
+        message="This file will be read with the default system encoding instead of a specific charset which is usually a mistake; replace with `file.bufferedReader()` (uses UTF-8)?"
+        category="Correctness"
+        priority="5"
+        summary="Using Default Character Encoding"
+        explanation="Some APIs will implicitly use the default system character encoding instead of UTF-8 when converting to or from bytes, such as when creating a default `FileReader`.&#xA;&#xA;This is *usually* not correct; you only want to do this if you need to read files created by other programs where they have deliberately written in the same encoding. The default encoding varies from platform to platform and can vary from locale to locale, so this makes it difficult to interpret files containing non-ASCII characters.&#xA;&#xA;We recommend using UTF-8 everywhere.&#xA;&#xA;Note that on Android, the default file encoding is always UTF-8 (see https://developer.android.com/reference/java/nio/charset/Charset#defaultCharset() for more), so this lint check deliberately does not flag any problems in Android code, since it is always safe to rely on the default character encoding there."
+        errorLine1="    BufferedReader(FileReader(file))"
+        errorLine2="                   ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Encoding.kt"
+            line="57"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="DefaultEncoding"
+        severity="Error"
+        message="This file will be written with the default system encoding instead of a specific charset which is usually a mistake; replace with `file.bufferedWriter()` (uses UTF-8)?"
+        category="Correctness"
+        priority="5"
+        summary="Using Default Character Encoding"
+        explanation="Some APIs will implicitly use the default system character encoding instead of UTF-8 when converting to or from bytes, such as when creating a default `FileReader`.&#xA;&#xA;This is *usually* not correct; you only want to do this if you need to read files created by other programs where they have deliberately written in the same encoding. The default encoding varies from platform to platform and can vary from locale to locale, so this makes it difficult to interpret files containing non-ASCII characters.&#xA;&#xA;We recommend using UTF-8 everywhere.&#xA;&#xA;Note that on Android, the default file encoding is always UTF-8 (see https://developer.android.com/reference/java/nio/charset/Charset#defaultCharset() for more), so this lint check deliberately does not flag any problems in Android code, since it is always safe to rely on the default character encoding there."
+        errorLine1="    BufferedWriter(FileWriter(file))"
+        errorLine2="                   ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Encoding.kt"
+            line="58"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="DefaultEncoding"
+        severity="Error"
+        message="This `InputStreamReader` will use the default system encoding instead of a specific charset which is usually a mistake; replace with `input.reader()` (uses UTF-8)?"
+        category="Correctness"
+        priority="5"
+        summary="Using Default Character Encoding"
+        explanation="Some APIs will implicitly use the default system character encoding instead of UTF-8 when converting to or from bytes, such as when creating a default `FileReader`.&#xA;&#xA;This is *usually* not correct; you only want to do this if you need to read files created by other programs where they have deliberately written in the same encoding. The default encoding varies from platform to platform and can vary from locale to locale, so this makes it difficult to interpret files containing non-ASCII characters.&#xA;&#xA;We recommend using UTF-8 everywhere.&#xA;&#xA;Note that on Android, the default file encoding is always UTF-8 (see https://developer.android.com/reference/java/nio/charset/Charset#defaultCharset() for more), so this lint check deliberately does not flag any problems in Android code, since it is always safe to rely on the default character encoding there."
+        errorLine1="    InputStreamReader(input)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Encoding.kt"
+            line="61"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="DefaultEncoding"
+        severity="Error"
+        message="This `InputStreamReader` will use the default system encoding instead of a specific charset which is usually a mistake; replace with `input.bufferedReader()` (uses UTF-8)?"
+        category="Correctness"
+        priority="5"
+        summary="Using Default Character Encoding"
+        explanation="Some APIs will implicitly use the default system character encoding instead of UTF-8 when converting to or from bytes, such as when creating a default `FileReader`.&#xA;&#xA;This is *usually* not correct; you only want to do this if you need to read files created by other programs where they have deliberately written in the same encoding. The default encoding varies from platform to platform and can vary from locale to locale, so this makes it difficult to interpret files containing non-ASCII characters.&#xA;&#xA;We recommend using UTF-8 everywhere.&#xA;&#xA;Note that on Android, the default file encoding is always UTF-8 (see https://developer.android.com/reference/java/nio/charset/Charset#defaultCharset() for more), so this lint check deliberately does not flag any problems in Android code, since it is always safe to rely on the default character encoding there."
+        errorLine1="    BufferedReader(InputStreamReader(input))"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Encoding.kt"
+            line="62"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="DefaultEncoding"
+        severity="Error"
+        message="This `OutputStreamWriter` will use the default system encoding instead of a specific charset which is usually a mistake; replace with `output.writer()` (uses UTF-8)?"
+        category="Correctness"
+        priority="5"
+        summary="Using Default Character Encoding"
+        explanation="Some APIs will implicitly use the default system character encoding instead of UTF-8 when converting to or from bytes, such as when creating a default `FileReader`.&#xA;&#xA;This is *usually* not correct; you only want to do this if you need to read files created by other programs where they have deliberately written in the same encoding. The default encoding varies from platform to platform and can vary from locale to locale, so this makes it difficult to interpret files containing non-ASCII characters.&#xA;&#xA;We recommend using UTF-8 everywhere.&#xA;&#xA;Note that on Android, the default file encoding is always UTF-8 (see https://developer.android.com/reference/java/nio/charset/Charset#defaultCharset() for more), so this lint check deliberately does not flag any problems in Android code, since it is always safe to rely on the default character encoding there."
+        errorLine1="    OutputStreamWriter(output)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Encoding.kt"
+            line="65"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="DefaultEncoding"
+        severity="Error"
+        message="This `OutputStreamWriter` will use the default system encoding instead of a specific charset which is usually a mistake; replace with `output.bufferedWriter()` (uses UTF-8)?"
+        category="Correctness"
+        priority="5"
+        summary="Using Default Character Encoding"
+        explanation="Some APIs will implicitly use the default system character encoding instead of UTF-8 when converting to or from bytes, such as when creating a default `FileReader`.&#xA;&#xA;This is *usually* not correct; you only want to do this if you need to read files created by other programs where they have deliberately written in the same encoding. The default encoding varies from platform to platform and can vary from locale to locale, so this makes it difficult to interpret files containing non-ASCII characters.&#xA;&#xA;We recommend using UTF-8 everywhere.&#xA;&#xA;Note that on Android, the default file encoding is always UTF-8 (see https://developer.android.com/reference/java/nio/charset/Charset#defaultCharset() for more), so this lint check deliberately does not flag any problems in Android code, since it is always safe to rely on the default character encoding there."
+        errorLine1="    BufferedWriter(OutputStreamWriter(output))"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Encoding.kt"
+            line="66"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="DefaultEncoding"
+        severity="Error"
+        message="This `PrintWriter` will use the default system encoding instead of a specific charset which is usually a mistake; add charset argument, `PrintWriter(..., UTF_8)`?"
+        category="Correctness"
+        priority="5"
+        summary="Using Default Character Encoding"
+        explanation="Some APIs will implicitly use the default system character encoding instead of UTF-8 when converting to or from bytes, such as when creating a default `FileReader`.&#xA;&#xA;This is *usually* not correct; you only want to do this if you need to read files created by other programs where they have deliberately written in the same encoding. The default encoding varies from platform to platform and can vary from locale to locale, so this makes it difficult to interpret files containing non-ASCII characters.&#xA;&#xA;We recommend using UTF-8 everywhere.&#xA;&#xA;Note that on Android, the default file encoding is always UTF-8 (see https://developer.android.com/reference/java/nio/charset/Charset#defaultCharset() for more), so this lint check deliberately does not flag any problems in Android code, since it is always safe to rely on the default character encoding there."
+        errorLine1="    PrintWriter(file)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Encoding.kt"
+            line="70"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="DefaultEncoding"
+        severity="Error"
+        message="This `PrintWriter` will use the default system encoding instead of a specific charset which is usually a mistake; add charset argument, `PrintWriter(..., UTF_8)`?"
+        category="Correctness"
+        priority="5"
+        summary="Using Default Character Encoding"
+        explanation="Some APIs will implicitly use the default system character encoding instead of UTF-8 when converting to or from bytes, such as when creating a default `FileReader`.&#xA;&#xA;This is *usually* not correct; you only want to do this if you need to read files created by other programs where they have deliberately written in the same encoding. The default encoding varies from platform to platform and can vary from locale to locale, so this makes it difficult to interpret files containing non-ASCII characters.&#xA;&#xA;We recommend using UTF-8 everywhere.&#xA;&#xA;Note that on Android, the default file encoding is always UTF-8 (see https://developer.android.com/reference/java/nio/charset/Charset#defaultCharset() for more), so this lint check deliberately does not flag any problems in Android code, since it is always safe to rely on the default character encoding there."
+        errorLine1="    PrintWriter(&quot;path.txt&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Encoding.kt"
+            line="71"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="DefaultEncoding"
+        severity="Error"
+        message="This `PrintWriter` will use the default system encoding instead of a specific charset which is usually a mistake; add charset argument, `PrintWriter(..., UTF_8)`?"
+        category="Correctness"
+        priority="5"
+        summary="Using Default Character Encoding"
+        explanation="Some APIs will implicitly use the default system character encoding instead of UTF-8 when converting to or from bytes, such as when creating a default `FileReader`.&#xA;&#xA;This is *usually* not correct; you only want to do this if you need to read files created by other programs where they have deliberately written in the same encoding. The default encoding varies from platform to platform and can vary from locale to locale, so this makes it difficult to interpret files containing non-ASCII characters.&#xA;&#xA;We recommend using UTF-8 everywhere.&#xA;&#xA;Note that on Android, the default file encoding is always UTF-8 (see https://developer.android.com/reference/java/nio/charset/Charset#defaultCharset() for more), so this lint check deliberately does not flag any problems in Android code, since it is always safe to rely on the default character encoding there."
+        errorLine1="    PrintWriter(output)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Encoding.kt"
+            line="72"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="DefaultEncoding"
+        severity="Error"
+        message="This `Scanner` will use the default system encoding instead of a specific charset which is usually a mistake; add charset argument, `Scanner(..., UTF_8)`?"
+        category="Correctness"
+        priority="5"
+        summary="Using Default Character Encoding"
+        explanation="Some APIs will implicitly use the default system character encoding instead of UTF-8 when converting to or from bytes, such as when creating a default `FileReader`.&#xA;&#xA;This is *usually* not correct; you only want to do this if you need to read files created by other programs where they have deliberately written in the same encoding. The default encoding varies from platform to platform and can vary from locale to locale, so this makes it difficult to interpret files containing non-ASCII characters.&#xA;&#xA;We recommend using UTF-8 everywhere.&#xA;&#xA;Note that on Android, the default file encoding is always UTF-8 (see https://developer.android.com/reference/java/nio/charset/Charset#defaultCharset() for more), so this lint check deliberately does not flag any problems in Android code, since it is always safe to rely on the default character encoding there."
+        errorLine1="    Scanner(file)"
+        errorLine2="    ~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Encoding.kt"
+            line="78"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="DefaultEncoding"
+        severity="Error"
+        message="This `Scanner` will use the default system encoding instead of a specific charset which is usually a mistake; add charset argument, `Scanner(..., UTF_8)`?"
+        category="Correctness"
+        priority="5"
+        summary="Using Default Character Encoding"
+        explanation="Some APIs will implicitly use the default system character encoding instead of UTF-8 when converting to or from bytes, such as when creating a default `FileReader`.&#xA;&#xA;This is *usually* not correct; you only want to do this if you need to read files created by other programs where they have deliberately written in the same encoding. The default encoding varies from platform to platform and can vary from locale to locale, so this makes it difficult to interpret files containing non-ASCII characters.&#xA;&#xA;We recommend using UTF-8 everywhere.&#xA;&#xA;Note that on Android, the default file encoding is always UTF-8 (see https://developer.android.com/reference/java/nio/charset/Charset#defaultCharset() for more), so this lint check deliberately does not flag any problems in Android code, since it is always safe to rely on the default character encoding there."
+        errorLine1="    Scanner(input)"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Encoding.kt"
+            line="79"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="DefaultEncoding"
+        severity="Error"
+        message="This `Scanner` will use the default system encoding instead of a specific charset which is usually a mistake; add charset argument, `Scanner(..., UTF_8)`?"
+        category="Correctness"
+        priority="5"
+        summary="Using Default Character Encoding"
+        explanation="Some APIs will implicitly use the default system character encoding instead of UTF-8 when converting to or from bytes, such as when creating a default `FileReader`.&#xA;&#xA;This is *usually* not correct; you only want to do this if you need to read files created by other programs where they have deliberately written in the same encoding. The default encoding varies from platform to platform and can vary from locale to locale, so this makes it difficult to interpret files containing non-ASCII characters.&#xA;&#xA;We recommend using UTF-8 everywhere.&#xA;&#xA;Note that on Android, the default file encoding is always UTF-8 (see https://developer.android.com/reference/java/nio/charset/Charset#defaultCharset() for more), so this lint check deliberately does not flag any problems in Android code, since it is always safe to rely on the default character encoding there."
+        errorLine1="    Scanner(channel)"
+        errorLine2="    ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Encoding.kt"
+            line="80"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="DefaultEncoding"
+        severity="Error"
+        message="This `Scanner` will use the default system encoding instead of a specific charset which is usually a mistake; add charset argument, `Scanner(..., UTF_8)`?"
+        category="Correctness"
+        priority="5"
+        summary="Using Default Character Encoding"
+        explanation="Some APIs will implicitly use the default system character encoding instead of UTF-8 when converting to or from bytes, such as when creating a default `FileReader`.&#xA;&#xA;This is *usually* not correct; you only want to do this if you need to read files created by other programs where they have deliberately written in the same encoding. The default encoding varies from platform to platform and can vary from locale to locale, so this makes it difficult to interpret files containing non-ASCII characters.&#xA;&#xA;We recommend using UTF-8 everywhere.&#xA;&#xA;Note that on Android, the default file encoding is always UTF-8 (see https://developer.android.com/reference/java/nio/charset/Charset#defaultCharset() for more), so this lint check deliberately does not flag any problems in Android code, since it is always safe to rely on the default character encoding there."
+        errorLine1="    Scanner(path)"
+        errorLine2="    ~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Encoding.kt"
+            line="81"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="DefaultEncoding"
+        severity="Error"
+        message="This string will be decoded with the default system encoding instead of a specific charset which is usually a mistake; add `Charsets.UTF_8`?"
+        category="Correctness"
+        priority="5"
+        summary="Using Default Character Encoding"
+        explanation="Some APIs will implicitly use the default system character encoding instead of UTF-8 when converting to or from bytes, such as when creating a default `FileReader`.&#xA;&#xA;This is *usually* not correct; you only want to do this if you need to read files created by other programs where they have deliberately written in the same encoding. The default encoding varies from platform to platform and can vary from locale to locale, so this makes it difficult to interpret files containing non-ASCII characters.&#xA;&#xA;We recommend using UTF-8 everywhere.&#xA;&#xA;Note that on Android, the default file encoding is always UTF-8 (see https://developer.android.com/reference/java/nio/charset/Charset#defaultCharset() for more), so this lint check deliberately does not flag any problems in Android code, since it is always safe to rely on the default character encoding there."
+        errorLine1="    baos.toString()"
+        errorLine2="    ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/kotlin/test/pkg/Encoding.kt"
+            line="87"
+            column="5"/>
+    </issue>
+
+</issues>

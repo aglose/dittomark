@@ -1,0 +1,576 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This reference is unused: value"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="        value"
+        errorLine2="        ~~~~~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="33"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This reference is unused: 1 + 2"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="        1 + 2"
+        errorLine2="        ~~~~~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="39"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This reference is unused: init literal"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="        &quot;init literal&quot;"
+        errorLine2="         ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="40"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This reference is unused: 42"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="    42"
+        errorLine2="    ~~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="57"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This reference is unused: hello"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="    &quot;hello&quot;"
+        errorLine2="     ~~~~~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="58"
+            column="6"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This reference is unused: true"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="    true"
+        errorLine2="    ~~~~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="59"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This reference is unused: &apos;a&apos;"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="    &apos;a&apos;"
+        errorLine2="    ~~~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="60"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This reference is unused: null"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="    null"
+        errorLine2="    ~~~~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="61"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This reference is unused: 3.14"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="    3.14"
+        errorLine2="    ~~~~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="62"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This reference is unused: s"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="    s"
+        errorLine2="    ~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="69"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This reference is unused: n"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="    n"
+        errorLine2="    ~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="70"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This call result is unused: trim"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="    s.trim()"
+        errorLine2="    ~~~~~~~~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="75"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This reference is unused: length"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="    s.length"
+        errorLine2="      ~~~~~~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="77"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This call result is unused: toString"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="    s.toString()"
+        errorLine2="    ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="78"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This call result is unused: hashCode"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="    s.hashCode()"
+        errorLine2="    ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="79"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This call result is unused: equals"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="    s.equals(&quot;a&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="80"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This call result is unused: hashCode"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="    n.hashCode()"
+        errorLine2="    ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="85"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This call result is unused: valueOf"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="    Integer.valueOf(1)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="86"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This call result is unused: parseInt"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="    Integer.parseInt(&quot;123&quot;)"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="87"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This reference is unused: host"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="    uri.host"
+        errorLine2="        ~~~~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="93"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This call result is unused: toASCIIString"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="    uri.toASCIIString()"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="94"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This reference is unused: host"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="    url.host"
+        errorLine2="        ~~~~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="95"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This call result is unused: toString"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="    box.toString()"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="99"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This call result is unused: hashCode"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="    box.hashCode()"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="100"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This call result is unused: equals"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="    box.equals(box)"
+        errorLine2="    ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="101"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This call result is unused: pureCalc"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="    box.pureCalc()"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="103"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This reference is unused: value"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="    box.value"
+        errorLine2="        ~~~~~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="106"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This reference is unused: field"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="    box.field"
+        errorLine2="        ~~~~~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="107"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This reference is unused: 1 + 2"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="    1 + 2"
+        errorLine2="    ~~~~~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="112"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This reference is unused: n == 1"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="    n == 1"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="113"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This reference is unused: b &amp;&amp; true"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="    b &amp;&amp; true"
+        errorLine2="    ~~~~~~~~~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="114"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This reference is unused: sideEffect() + 1"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="    sideEffect() + 1"
+        errorLine2="    ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="121"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This reference is unused: 1 + 2"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="        1 + 2"
+        errorLine2="        ~~~~~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="125"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This reference is unused: 1"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="        1"
+        errorLine2="        ~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="128"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="NoOp"
+        severity="Warning"
+        message="This call result is unused: trim"
+        category="Correctness"
+        priority="5"
+        summary="NoOp Code"
+        explanation="This check looks for code which looks like it&apos;s a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field."
+        errorLine1="        s.trim()"
+        errorLine2="        ~~~~~~~~">
+        <location
+            file="src/test/pkg/NoOpCases.kt"
+            line="141"
+            column="9"/>
+    </issue>
+
+</issues>
