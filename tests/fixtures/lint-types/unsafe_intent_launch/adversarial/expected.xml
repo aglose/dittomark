@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;adversarial&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="adversarial"/>
+    </issue>
+
+    <issue
+        id="UnsafeIntentLaunch"
+        severity="Warning"
+        message="This intent could be coming from an untrusted source. It is later launched by an unprotected component test.pkg.AdversarialActivity. You could either make the component test.pkg.AdversarialActivity protected; or sanitize this intent using androidx.core.content.IntentSanitizer."
+        category="Security"
+        priority="6"
+        summary="Launched Unsafe Intent"
+        explanation="Intent that potentially could come from an untrusted source should not be launched from an unprotected component without first being sanitized. See this support FAQ for details: https://support.google.com/faqs/answer/9267555"
+        errorLine1="    override fun onNewIntent(intent: Intent) {"
+        errorLine2="                             ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="12"
+            column="30"/>
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="16"
+            column="9"
+            message="The unsafe intent is launched here."/>
+    </issue>
+
+    <issue
+        id="UnsafeIntentLaunch"
+        severity="Warning"
+        message="This intent could be coming from an untrusted source. It is later launched by an unprotected component test.pkg.AdversarialActivity. You could either make the component test.pkg.AdversarialActivity protected; or sanitize this intent using androidx.core.content.IntentSanitizer."
+        category="Security"
+        priority="6"
+        summary="Launched Unsafe Intent"
+        explanation="Intent that potentially could come from an untrusted source should not be launched from an unprotected component without first being sanitized. See this support FAQ for details: https://support.google.com/faqs/answer/9267555"
+        errorLine1="        startActivity(intent.putExtra(&quot;k&quot;, 1))"
+        errorLine2="                      ~~~~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="25"
+            column="23"/>
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="25"
+            column="9"
+            message="The unsafe intent is launched here."/>
+    </issue>
+
+    <issue
+        id="UnsafeIntentLaunch"
+        severity="Warning"
+        message="This intent could be coming from an untrusted source. It is later launched by an unprotected component test.pkg.AdversarialActivity. You could either make the component test.pkg.AdversarialActivity protected; or sanitize this intent using androidx.core.content.IntentSanitizer."
+        category="Security"
+        priority="6"
+        summary="Launched Unsafe Intent"
+        explanation="Intent that potentially could come from an untrusted source should not be launched from an unprotected component without first being sanitized. See this support FAQ for details: https://support.google.com/faqs/answer/9267555"
+        errorLine1="        depth1(getIntent())"
+        errorLine2="               ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="28"
+            column="16"/>
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="41"
+            column="37"
+            message="The unsafe intent is launched here."/>
+    </issue>
+
+    <issue
+        id="UnsafeIntentLaunch"
+        severity="Warning"
+        message="This intent could be coming from an untrusted source. It is later launched by an unprotected component test.pkg.AdversarialActivity. You could either make the component test.pkg.AdversarialActivity protected; or sanitize this intent using androidx.core.content.IntentSanitizer."
+        category="Security"
+        priority="6"
+        summary="Launched Unsafe Intent"
+        explanation="Intent that potentially could come from an untrusted source should not be launched from an unprotected component without first being sanitized. See this support FAQ for details: https://support.google.com/faqs/answer/9267555"
+        errorLine1="        tooDeep1(getIntent())"
+        errorLine2="                 ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="31"
+            column="18"/>
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="46"
+            column="39"
+            message="The unsafe intent is launched here."/>
+    </issue>
+
+    <issue
+        id="UnsafeIntentLaunch"
+        severity="Warning"
+        message="This intent could be coming from an untrusted source. It is later launched by an unprotected component test.pkg.AdversarialActivity. You could either make the component test.pkg.AdversarialActivity protected; or sanitize this intent using androidx.core.content.IntentSanitizer."
+        category="Security"
+        priority="6"
+        summary="Launched Unsafe Intent"
+        explanation="Intent that potentially could come from an untrusted source should not be launched from an unprotected component without first being sanitized. See this support FAQ for details: https://support.google.com/faqs/answer/9267555"
+        errorLine1="    override fun onActivityReenter(resultCode: Int, data: Intent) {"
+        errorLine2="                                                    ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="35"
+            column="53"/>
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="36"
+            column="9"
+            message="The unsafe intent is launched here."/>
+    </issue>
+
+    <issue
+        id="UnsafeIntentLaunch"
+        severity="Warning"
+        message="This intent could be coming from an untrusted source. It is later launched by an unprotected component test.pkg.AdversarialService. You could either make the component test.pkg.AdversarialService protected; or sanitize this intent using androidx.core.content.IntentSanitizer."
+        category="Security"
+        priority="6"
+        summary="Launched Unsafe Intent"
+        explanation="Intent that potentially could come from an untrusted source should not be launched from an unprotected component without first being sanitized. See this support FAQ for details: https://support.google.com/faqs/answer/9267555"
+        errorLine1="    override fun onUnbind(intent: Intent): Boolean {"
+        errorLine2="                          ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="58"
+            column="27"/>
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="59"
+            column="9"
+            message="The unsafe intent is launched here."/>
+    </issue>
+
+    <issue
+        id="UnsafeIntentLaunch"
+        severity="Warning"
+        message="This intent could be coming from an untrusted source. It is later launched by an unprotected component test.pkg.AdversarialService. You could either make the component test.pkg.AdversarialService protected; or sanitize this intent using androidx.core.content.IntentSanitizer."
+        category="Security"
+        priority="6"
+        summary="Launched Unsafe Intent"
+        explanation="Intent that potentially could come from an untrusted source should not be launched from an unprotected component without first being sanitized. See this support FAQ for details: https://support.google.com/faqs/answer/9267555"
+        errorLine1="    override fun onRebind(intent: Intent) {"
+        errorLine2="                          ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="63"
+            column="27"/>
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="64"
+            column="9"
+            message="The unsafe intent is launched here."/>
+    </issue>
+
+    <issue
+        id="UnsafeIntentLaunch"
+        severity="Warning"
+        message="This intent could be coming from an untrusted source. It is later launched by an unprotected component test.pkg.AdversarialService. You could either make the component test.pkg.AdversarialService protected; or sanitize this intent using androidx.core.content.IntentSanitizer."
+        category="Security"
+        priority="6"
+        summary="Launched Unsafe Intent"
+        explanation="Intent that potentially could come from an untrusted source should not be launched from an unprotected component without first being sanitized. See this support FAQ for details: https://support.google.com/faqs/answer/9267555"
+        errorLine1="    override fun onTaskRemoved(rootIntent: Intent) {"
+        errorLine2="                               ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="67"
+            column="32"/>
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="68"
+            column="9"
+            message="The unsafe intent is launched here."/>
+    </issue>
+
+    <issue
+        id="UnsafeIntentLaunch"
+        severity="Warning"
+        message="This intent could be coming from an untrusted source. It is later launched by an unprotected component test.pkg.AdversarialService. You could either make the component test.pkg.AdversarialService protected; or sanitize this intent using androidx.core.content.IntentSanitizer."
+        category="Security"
+        priority="6"
+        summary="Launched Unsafe Intent"
+        explanation="Intent that potentially could come from an untrusted source should not be launched from an unprotected component without first being sanitized. See this support FAQ for details: https://support.google.com/faqs/answer/9267555"
+        errorLine1="    override fun onStart(intent: Intent?, startId: Int) {"
+        errorLine2="                         ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="71"
+            column="26"/>
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="73"
+            column="13"
+            message="The unsafe intent is launched here."/>
+    </issue>
+
+    <issue
+        id="UnsafeIntentLaunch"
+        severity="Warning"
+        message="This intent could be coming from an untrusted source. It is later launched by an unprotected component test.pkg.AdversarialReceiver. You could either make the component test.pkg.AdversarialReceiver protected; or sanitize this intent using androidx.core.content.IntentSanitizer."
+        category="Security"
+        priority="6"
+        summary="Launched Unsafe Intent"
+        explanation="Intent that potentially could come from an untrusted source should not be launched from an unprotected component without first being sanitized. See this support FAQ for details: https://support.google.com/faqs/answer/9267555"
+        errorLine1="    override fun onReceive(context: Context, intent: Intent) {"
+        errorLine2="                                             ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="79"
+            column="46"/>
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="80"
+            column="9"
+            message="The unsafe intent is launched here."/>
+    </issue>
+
+</issues>

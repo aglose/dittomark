@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;edge_cases&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="edge_cases"/>
+    </issue>
+
+    <issue
+        id="UnsafeIntentLaunch"
+        severity="Warning"
+        message="This intent could be coming from an untrusted source. It is later launched by an unprotected component test.pkg.ScopeActivity. You could either make the component test.pkg.ScopeActivity protected; or sanitize this intent using androidx.core.content.IntentSanitizer."
+        category="Security"
+        priority="6"
+        summary="Launched Unsafe Intent"
+        explanation="Intent that potentially could come from an untrusted source should not be launched from an unprotected component without first being sanitized. See this support FAQ for details: https://support.google.com/faqs/answer/9267555"
+        errorLine1="    override fun onNewIntent(intent: Intent) {"
+        errorLine2="                             ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Scope.kt"
+            line="7"
+            column="30"/>
+        <location
+            file="src/test/pkg/Scope.kt"
+            line="8"
+            column="24"
+            message="The unsafe intent is launched here."/>
+    </issue>
+
+    <issue
+        id="UnsafeIntentLaunch"
+        severity="Warning"
+        message="This intent could be coming from an untrusted source. It is later launched by an unprotected component test.pkg.ScopeActivity. You could either make the component test.pkg.ScopeActivity protected; or sanitize this intent using androidx.core.content.IntentSanitizer."
+        category="Security"
+        priority="6"
+        summary="Launched Unsafe Intent"
+        explanation="Intent that potentially could come from an untrusted source should not be launched from an unprotected component without first being sanitized. See this support FAQ for details: https://support.google.com/faqs/answer/9267555"
+        errorLine1="    override fun onActivityReenter(resultCode: Int, data: Intent) {"
+        errorLine2="                                                    ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Scope.kt"
+            line="11"
+            column="53"/>
+        <location
+            file="src/test/pkg/Scope.kt"
+            line="12"
+            column="21"
+            message="The unsafe intent is launched here."/>
+    </issue>
+
+    <issue
+        id="UnsafeIntentLaunch"
+        severity="Warning"
+        message="This intent could be coming from an untrusted source. It is later launched by an unprotected component test.pkg.ScopeActivity. You could either make the component test.pkg.ScopeActivity protected; or sanitize this intent using androidx.core.content.IntentSanitizer."
+        category="Security"
+        priority="6"
+        summary="Launched Unsafe Intent"
+        explanation="Intent that potentially could come from an untrusted source should not be launched from an unprotected component without first being sanitized. See this support FAQ for details: https://support.google.com/faqs/answer/9267555"
+        errorLine1="        with(getIntent()) {"
+        errorLine2="             ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Scope.kt"
+            line="16"
+            column="14"/>
+        <location
+            file="src/test/pkg/Scope.kt"
+            line="17"
+            column="13"
+            message="The unsafe intent is launched here."/>
+    </issue>
+
+    <issue
+        id="UnsafeIntentLaunch"
+        severity="Warning"
+        message="This intent could be coming from an untrusted source. It is later launched by an unprotected component test.pkg.ScopeActivity. You could either make the component test.pkg.ScopeActivity protected; or sanitize this intent using androidx.core.content.IntentSanitizer."
+        category="Security"
+        priority="6"
+        summary="Launched Unsafe Intent"
+        explanation="Intent that potentially could come from an untrusted source should not be launched from an unprotected component without first being sanitized. See this support FAQ for details: https://support.google.com/faqs/answer/9267555"
+        errorLine1="        getIntent().run {"
+        errorLine2="        ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Scope.kt"
+            line="19"
+            column="9"/>
+        <location
+            file="src/test/pkg/Scope.kt"
+            line="20"
+            column="13"
+            message="The unsafe intent is launched here."/>
+    </issue>
+
+    <issue
+        id="UnsafeIntentLaunch"
+        severity="Warning"
+        message="This intent could be coming from an untrusted source. It is later launched by an unprotected component test.pkg.ScopeActivity. You could either make the component test.pkg.ScopeActivity protected; or sanitize this intent using androidx.core.content.IntentSanitizer."
+        category="Security"
+        priority="6"
+        summary="Launched Unsafe Intent"
+        explanation="Intent that potentially could come from an untrusted source should not be launched from an unprotected component without first being sanitized. See this support FAQ for details: https://support.google.com/faqs/answer/9267555"
+        errorLine1="        startActivity(this.intent)"
+        errorLine2="                      ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Scope.kt"
+            line="22"
+            column="23"/>
+        <location
+            file="src/test/pkg/Scope.kt"
+            line="22"
+            column="9"
+            message="The unsafe intent is launched here."/>
+    </issue>
+
+    <issue
+        id="UnsafeIntentLaunch"
+        severity="Warning"
+        message="This intent could be coming from an untrusted source. It is later launched by an unprotected component test.pkg.ScopeActivity. You could either make the component test.pkg.ScopeActivity protected; or sanitize this intent using androidx.core.content.IntentSanitizer."
+        category="Security"
+        priority="6"
+        summary="Launched Unsafe Intent"
+        explanation="Intent that potentially could come from an untrusted source should not be launched from an unprotected component without first being sanitized. See this support FAQ for details: https://support.google.com/faqs/answer/9267555"
+        errorLine1="        val local = getIntent()"
+        errorLine2="                    ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Scope.kt"
+            line="23"
+            column="21"/>
+        <location
+            file="src/test/pkg/Scope.kt"
+            line="25"
+            column="9"
+            message="The unsafe intent is launched here."/>
+    </issue>
+
+</issues>

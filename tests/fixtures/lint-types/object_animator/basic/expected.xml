@@ -1,0 +1,332 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="ObjectAnimatorBinding"
+        severity="Error"
+        message="Could not find property setter method `setMissingProp` on `test.pkg.TargetView`"
+        category="Correctness"
+        priority="4"
+        summary="Incorrect ObjectAnimator Property"
+        explanation="This check cross references properties referenced by String from `ObjectAnimator` and `PropertyValuesHolder` method calls and ensures that the corresponding setter methods exist and have the right signatures."
+        errorLine1="    ObjectAnimator.ofFloat(v, &quot;missingProp&quot;, 0f, 1f)"
+        errorLine2="                              ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Test.kt"
+            line="70"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="ObjectAnimatorBinding"
+        severity="Error"
+        message="Could not find property setter method `setMissingProp` on `test.pkg.TargetView`"
+        category="Correctness"
+        priority="4"
+        summary="Incorrect ObjectAnimator Property"
+        explanation="This check cross references properties referenced by String from `ObjectAnimator` and `PropertyValuesHolder` method calls and ensures that the corresponding setter methods exist and have the right signatures."
+        errorLine1="    ObjectAnimator.ofFloat(v, CONST_PROP, 0f, 1f)"
+        errorLine2="                              ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Test.kt"
+            line="71"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="ObjectAnimatorBinding"
+        severity="Error"
+        message="The setter for this property does not match the expected signature (`public void setWrongType(float arg`)"
+        category="Correctness"
+        priority="4"
+        summary="Incorrect ObjectAnimator Property"
+        explanation="This check cross references properties referenced by String from `ObjectAnimator` and `PropertyValuesHolder` method calls and ensures that the corresponding setter methods exist and have the right signatures."
+        errorLine1="    ObjectAnimator.ofFloat(v, &quot;wrongType&quot;, 0f, 1f)"
+        errorLine2="                              ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Test.kt"
+            line="72"
+            column="31"/>
+        <location
+            file="src/test/pkg/Test.kt"
+            line="20"
+            column="9"
+            message="Property setter here"/>
+    </issue>
+
+    <issue
+        id="ObjectAnimatorBinding"
+        severity="Error"
+        message="The setter for this property does not match the expected signature (`public void setNullableFloat(float arg`)"
+        category="Correctness"
+        priority="4"
+        summary="Incorrect ObjectAnimator Property"
+        explanation="This check cross references properties referenced by String from `ObjectAnimator` and `PropertyValuesHolder` method calls and ensures that the corresponding setter methods exist and have the right signatures."
+        errorLine1="    ObjectAnimator.ofFloat(v, &quot;nullableFloat&quot;, 0f, 1f)"
+        errorLine2="                              ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Test.kt"
+            line="73"
+            column="31"/>
+        <location
+            file="src/test/pkg/Test.kt"
+            line="21"
+            column="9"
+            message="Property setter here"/>
+    </issue>
+
+    <issue
+        id="ObjectAnimatorBinding"
+        severity="Error"
+        message="The setter for this property (test.pkg.TargetView.setStaticProp) should not be static"
+        category="Correctness"
+        priority="4"
+        summary="Incorrect ObjectAnimator Property"
+        explanation="This check cross references properties referenced by String from `ObjectAnimator` and `PropertyValuesHolder` method calls and ensures that the corresponding setter methods exist and have the right signatures."
+        errorLine1="    ObjectAnimator.ofFloat(v, &quot;staticProp&quot;, 0f, 1f)"
+        errorLine2="                              ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Test.kt"
+            line="74"
+            column="31"/>
+        <location
+            file="src/test/pkg/Test.kt"
+            line="48"
+            column="13"
+            message="Property setter here"/>
+    </issue>
+
+    <issue
+        id="ObjectAnimatorBinding"
+        severity="Error"
+        message="The setter for this property does not match the expected signature (`public void setKotlinWrongType(float arg`)"
+        category="Correctness"
+        priority="4"
+        summary="Incorrect ObjectAnimator Property"
+        explanation="This check cross references properties referenced by String from `ObjectAnimator` and `PropertyValuesHolder` method calls and ensures that the corresponding setter methods exist and have the right signatures."
+        errorLine1="    ObjectAnimator.ofFloat(v, &quot;kotlinWrongType&quot;, 0f, 1f)"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Test.kt"
+            line="81"
+            column="31"/>
+        <location
+            file="src/test/pkg/Test.kt"
+            line="34"
+            column="9"
+            message="Property setter here"/>
+    </issue>
+
+    <issue
+        id="ObjectAnimatorBinding"
+        severity="Error"
+        message="Could not find property setter method `setPvhMissing` on `test.pkg.TargetView`"
+        category="Correctness"
+        priority="4"
+        summary="Incorrect ObjectAnimator Property"
+        explanation="This check cross references properties referenced by String from `ObjectAnimator` and `PropertyValuesHolder` method calls and ensures that the corresponding setter methods exist and have the right signatures."
+        errorLine1="        PropertyValuesHolder.ofFloat(&quot;pvhMissing&quot;, 0f, 1f),"
+        errorLine2="                                     ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Test.kt"
+            line="97"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="ObjectAnimatorBinding"
+        severity="Error"
+        message="Could not find property setter method `setPvhLocalMissing` on `test.pkg.TargetView`"
+        category="Correctness"
+        priority="4"
+        summary="Incorrect ObjectAnimator Property"
+        explanation="This check cross references properties referenced by String from `ObjectAnimator` and `PropertyValuesHolder` method calls and ensures that the corresponding setter methods exist and have the right signatures."
+        errorLine1="    val h = PropertyValuesHolder.ofFloat(&quot;pvhLocalMissing&quot;, 0f, 1f)"
+        errorLine2="                                         ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Test.kt"
+            line="105"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="AnimatorKeep"
+        severity="Warning"
+        message="This method is accessed from an ObjectAnimator so it should be annotated with `@Keep` to ensure that it is not discarded or renamed in release builds"
+        category="Performance"
+        priority="4"
+        summary="Missing @Keep for Animated Properties"
+        explanation="When you use property animators, properties can be accessed via reflection. Those methods should be annotated with @Keep to ensure that during release builds, the methods are not potentially treated as unused and removed, or treated as internal only and get renamed to something shorter.&#xA;&#xA;This check will also flag other potential reflection problems it encounters, such as a missing property, wrong argument types, etc."
+        errorLine1="    fun setMissingKeep(value: Float) {}"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Test.kt"
+            line="19"
+            column="9"/>
+        <location
+            file="src/test/pkg/Test.kt"
+            line="75"
+            column="31"
+            message="The method referenced here (setMissingKeep) has not been annotated with `@Keep` which means it could be discarded or renamed in release builds"/>
+    </issue>
+
+    <issue
+        id="AnimatorKeep"
+        severity="Warning"
+        message="This method is accessed from an ObjectAnimator so it should be annotated with `@Keep` to ensure that it is not discarded or renamed in release builds"
+        category="Performance"
+        priority="4"
+        summary="Missing @Keep for Animated Properties"
+        explanation="When you use property animators, properties can be accessed via reflection. Those methods should be annotated with @Keep to ensure that during release builds, the methods are not potentially treated as unused and removed, or treated as internal only and get renamed to something shorter.&#xA;&#xA;This check will also flag other potential reflection problems it encounters, such as a missing property, wrong argument types, etc."
+        errorLine1="    fun setWrongType(value: Int) {}"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Test.kt"
+            line="20"
+            column="9"/>
+        <location
+            file="src/test/pkg/Test.kt"
+            line="86"
+            column="32"
+            message="The method referenced here (setWrongType) has not been annotated with `@Keep` which means it could be discarded or renamed in release builds"/>
+    </issue>
+
+    <issue
+        id="AnimatorKeep"
+        severity="Warning"
+        message="This method is accessed from an ObjectAnimator so it should be annotated with `@Keep` to ensure that it is not discarded or renamed in release builds"
+        category="Performance"
+        priority="4"
+        summary="Missing @Keep for Animated Properties"
+        explanation="When you use property animators, properties can be accessed via reflection. Those methods should be annotated with @Keep to ensure that during release builds, the methods are not potentially treated as unused and removed, or treated as internal only and get renamed to something shorter.&#xA;&#xA;This check will also flag other potential reflection problems it encounters, such as a missing property, wrong argument types, etc."
+        errorLine1="    var kotlinUnkept: Float = 0f"
+        errorLine2="        ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Test.kt"
+            line="26"
+            column="9"/>
+        <location
+            file="src/test/pkg/Test.kt"
+            line="78"
+            column="31"
+            message="The method referenced here (setKotlinUnkept) has not been annotated with `@Keep` which means it could be discarded or renamed in release builds"/>
+    </issue>
+
+    <issue
+        id="AnimatorKeep"
+        severity="Warning"
+        message="This method is accessed from an ObjectAnimator so it should be annotated with `@Keep` to ensure that it is not discarded or renamed in release builds"
+        category="Performance"
+        priority="4"
+        summary="Missing @Keep for Animated Properties"
+        explanation="When you use property animators, properties can be accessed via reflection. Those methods should be annotated with @Keep to ensure that during release builds, the methods are not potentially treated as unused and removed, or treated as internal only and get renamed to something shorter.&#xA;&#xA;This check will also flag other potential reflection problems it encounters, such as a missing property, wrong argument types, etc."
+        errorLine1="    var kotlinKept: Float = 0f"
+        errorLine2="        ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Test.kt"
+            line="29"
+            column="9"/>
+        <location
+            file="src/test/pkg/Test.kt"
+            line="79"
+            column="31"
+            message="The method referenced here (setKotlinKept) has not been annotated with `@Keep` which means it could be discarded or renamed in release builds"/>
+    </issue>
+
+    <issue
+        id="AnimatorKeep"
+        severity="Warning"
+        message="This method is accessed from an ObjectAnimator so it should be annotated with `@Keep` to ensure that it is not discarded or renamed in release builds"
+        category="Performance"
+        priority="4"
+        summary="Missing @Keep for Animated Properties"
+        explanation="When you use property animators, properties can be accessed via reflection. Those methods should be annotated with @Keep to ensure that during release builds, the methods are not potentially treated as unused and removed, or treated as internal only and get renamed to something shorter.&#xA;&#xA;This check will also flag other potential reflection problems it encounters, such as a missing property, wrong argument types, etc."
+        errorLine1="    fun setPoint(p: PointF) {}"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Test.kt"
+            line="36"
+            column="9"/>
+        <location
+            file="src/test/pkg/Test.kt"
+            line="84"
+            column="32"
+            message="The method referenced here (setPoint) has not been annotated with `@Keep` which means it could be discarded or renamed in release builds"/>
+    </issue>
+
+    <issue
+        id="AnimatorKeep"
+        severity="Warning"
+        message="This method is accessed from an ObjectAnimator so it should be annotated with `@Keep` to ensure that it is not discarded or renamed in release builds"
+        category="Performance"
+        priority="4"
+        summary="Missing @Keep for Animated Properties"
+        explanation="When you use property animators, properties can be accessed via reflection. Those methods should be annotated with @Keep to ensure that during release builds, the methods are not potentially treated as unused and removed, or treated as internal only and get renamed to something shorter.&#xA;&#xA;This check will also flag other potential reflection problems it encounters, such as a missing property, wrong argument types, etc."
+        errorLine1="    fun setMulti(arr: FloatArray) {}"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Test.kt"
+            line="37"
+            column="9"/>
+        <location
+            file="src/test/pkg/Test.kt"
+            line="88"
+            column="32"
+            message="The method referenced here (setMulti) has not been annotated with `@Keep` which means it could be discarded or renamed in release builds"/>
+    </issue>
+
+    <issue
+        id="AnimatorKeep"
+        severity="Warning"
+        message="This method is accessed from an ObjectAnimator so it should be annotated with `@Keep` to ensure that it is not discarded or renamed in release builds"
+        category="Performance"
+        priority="4"
+        summary="Missing @Keep for Animated Properties"
+        explanation="When you use property animators, properties can be accessed via reflection. Those methods should be annotated with @Keep to ensure that during release builds, the methods are not potentially treated as unused and removed, or treated as internal only and get renamed to something shorter.&#xA;&#xA;This check will also flag other potential reflection problems it encounters, such as a missing property, wrong argument types, etc."
+        errorLine1="    fun setMultiInt(arr: IntArray) {}"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Test.kt"
+            line="38"
+            column="9"/>
+        <location
+            file="src/test/pkg/Test.kt"
+            line="89"
+            column="32"
+            message="The method referenced here (setMultiInt) has not been annotated with `@Keep` which means it could be discarded or renamed in release builds"/>
+    </issue>
+
+    <issue
+        id="AnimatorKeep"
+        severity="Warning"
+        message="This method is accessed from an ObjectAnimator so it should be annotated with `@Keep` to ensure that it is not discarded or renamed in release builds"
+        category="Performance"
+        priority="4"
+        summary="Missing @Keep for Animated Properties"
+        explanation="When you use property animators, properties can be accessed via reflection. Those methods should be annotated with @Keep to ensure that during release builds, the methods are not potentially treated as unused and removed, or treated as internal only and get renamed to something shorter.&#xA;&#xA;This check will also flag other potential reflection problems it encounters, such as a missing property, wrong argument types, etc."
+        errorLine1="    fun setBaseProp(value: Float) {}"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Test.kt"
+            line="58"
+            column="9"/>
+        <location
+            file="src/test/pkg/Test.kt"
+            line="109"
+            column="33"
+            message="The method referenced here (setBaseProp) has not been annotated with `@Keep` which means it could be discarded or renamed in release builds"/>
+    </issue>
+
+</issues>

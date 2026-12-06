@@ -293,7 +293,18 @@ For each wave `N` (Waves 0–7):
   - `git diff --check`: clean; zero edits to forbidden shared files (`mod.rs`, `inventory.rs`, `PLAN.md`, `compose_runtime.rs`, `Cargo.toml`, `src/sem/*`)
 
 ### Wave 1 — w1-security-46
-- Status: pending
+- Status: ready for `@verifier-2` review (branch `swarm/w1-security-46`, worktree `wt-w1-security-46`)
+- Checks ported (**5**, `#46` + `#45` — removed from `src/rules/inventory.rs` `NOT_PORTED`, registered in `src/rules/lint/mod.rs`):
+  - `AccessibilityScrollActions` (`src/rules/lint/accessibility_scroll.rs`, `Warning`, `default_active: true`)
+  - `AnimatorKeep` & `ObjectAnimatorBinding` (`src/rules/lint/object_animator.rs`, `Warning` / `Error`, `default_active: true`, Kotlin semantic + `MotionLayout`/`MotionScene` XML cross-check)
+  - `SyntheticAccessor` (`src/rules/lint/synthetic_accessor.rs`, `Warning`, `default_active: false`, aliases `SyntheticAccessorCall` / `PrivateMemberAccessBetweenOuterAndInnerClass`)
+  - `UnsafeIntentLaunch` (`src/rules/lint/unsafe_intent_launch.rs`, `Warning`, `default_active: true`, Kotlin semantic + `AndroidManifest.xml` / runtime receiver cross-check)
+- Oracle fixtures (**11** fixtures verified against real `lint 8.9.0` + `kotlin-stdlib-2.1.0.jar` via `tools/lint/oracle.sh`, **93** oracle findings, **91** decided, **2** intentional conservative misses, **0** over-reports):
+  - `accessibility_scroll/`: `basic` (8), `edge_cases` (4) — 12/12 decided (incl. Kotlin scope functions `apply`/`also`/`let`/`run`/`with`, KDoc span, local/anonymous views, `ScrollView` subclasses, escapes, `@SuppressLint`)
+  - `object_animator/`: `basic` (16), `cross_file` (2, `missed.txt = 1` — skips lint's bogus caller-file offset for cross-file `AnimatorKeep`), `motion_scene` (1) — 18/19 decided
+  - `synthetic_accessor/`: `basic` (11), `edge_cases` (14), `lint_xml` (3) — 28/28 decided (incl. opt-in unit test, `Companion` skip, `sealed` skip, custom getters/setters, `@file:JvmName` facade, `lint.xml`)
+  - `unsafe_intent_launch/`: `basic` (18), `edge_cases` (6), `adversarial` (10, `missed.txt = 1` — conservatively untracks `local = Intent()` reassignment) — 33/34 decided (incl. scope functions `apply`/`also`/`let`/`run`/`with`, `Intent.parseUri`, protected broadcasts, manifest/runtime receivers, call-depth cap)
+- Verification: `RUSTFLAGS="-D warnings"` clean; `git diff --check` clean; `cargo test --lib --locked` (201 passed, 0 failed); `cargo test --test fixtures --locked` (6 passed, 0 failed); `cargo test --test lint_types` (107 run, 843 decided, 10 missed, 0 over-reports, cold/recording/warm cache clean).
 
 ### Wave 1 — w1-cleanup-flow
 - Status: pending
