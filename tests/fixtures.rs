@@ -449,7 +449,7 @@ fn lint_baselines_without_lines_match_as_the_report_does() {
     std::fs::write(root.join("app/lint-baseline.xml"), baseline(&app)).unwrap();
 
     let parity = |root: &Path, reports: &[PathBuf]| {
-        let mut cfg = Config::new(root.canonicalize().unwrap());
+        let mut cfg = Config::new(dittomark::paths::canonical(&root).unwrap());
         cfg.only = vec!["HardcodedText".to_string()];
         cfg.detekt_enabled = false;
         cfg.exclude = vec!["**/expected.xml".into(), "**/lint-baseline.xml".into()];

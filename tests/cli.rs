@@ -273,7 +273,7 @@ fn fix_in_parallel_reports_in_path_order() {
             std::fs::write(&file, "package p\n\nfun f(a: Int) {\n    val x = 1\n}\n").unwrap();
         } else {
             std::fs::write(&file, "package p\n\nfun f(a :Int): Unit {\n    val x = 1;  \n}\n").unwrap();
-            expected.push(file.canonicalize().unwrap());
+            expected.push(dittomark::paths::canonical(&file).unwrap());
         }
     }
     expected.sort();
