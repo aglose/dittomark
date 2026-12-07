@@ -851,8 +851,12 @@ fn origin_name(o: Origin) -> &'static str {
 struct RuleInfo {
     meta: &'static crate::rules::RuleMeta,
     implemented: bool,
-    /// Whether it needs names and types (the second pass); `None` for a rule not implemented.
+    /// Whether it needs names and types (the second pass), or reads the `--classpath` libraries
+    /// outside it (`classpath_only`); `None` for a rule not implemented.
     typed: Option<bool>,
+    /// It needs types only as it reads the `--classpath` libraries outside the second pass
+    /// (`LintCheck::reads_classpath`): `--no-types` turns it off when a classpath is given.
+    classpath_only: bool,
 }
 
 /// Every rule dittomark knows of: its own (implemented or not), then those a crate added
@@ -886,7 +890,21 @@ fn rule_infos(a: &Args) -> Result<Vec<RuleInfo>, String> {
         c.configure(&defaults.rule_config(metas[at]).with_issues(c.issues(), &all_on[at..at + n]));
         at += n;
     }
-    let typed = registry.typed();
+    let mut typed = registry.typed();
+    // A check reading the `--classpath` libraries outside the second pass is off with --no-types
+    // too (when there is a classpath to read).
+    let mut classpath_only = vec![false; metas.len()];
+    let mut at = registry.kt.len();
+    for c in &registry.checks {
+        let n = c.issues().len();
+        if c.reads_classpath() {
+            for i in at..at + n {
+                classpath_only[i] = !typed[i];
+                typed[i] = true;
+            }
+        }
+        at += n;
+    }
     for &m in &metas {
         if !known.iter().any(|(k, _)| k.id == m.id && k.set == m.set) {
             known.push((m, true));
@@ -896,8 +914,8 @@ fn rule_infos(a: &Args) -> Result<Vec<RuleInfo>, String> {
     Ok(known
         .into_iter()
         .map(|(meta, implemented)| {
-            let typed = if implemented { metas.iter().position(|m| same(m, meta)).map(|i| typed[i]) } else { None };
-            RuleInfo { meta, implemented, typed }
+            let at = if implemented { metas.iter().position(|m| same(m, meta)) } else { None };
+            RuleInfo { meta, implemented, typed: at.map(|i| typed[i]), classpath_only: at.is_some_and(|i| classpath_only[i]) }
         })
         .collect())
 }
@@ -1004,6 +1022,7 @@ fn cmd_explain(a: &Args) -> Result<i32, String> {
         out.push_str(&format!(
             "  needs types:       {}\n",
             match r.typed {
+                Some(true) if r.classpath_only => "yes, those of --classpath (off with --no-types when --classpath is given)",
                 Some(true) => "yes (off with --no-types; reads the libraries of .dittomark/model or --classpath)",
                 Some(false) => "no",
                 None => "-",

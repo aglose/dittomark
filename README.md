@@ -302,8 +302,9 @@ types is decided under its configuration (`ForbiddenMethodCall` does with method
 has by default; `ForbiddenSuperclass` only with parent classes to forbid), in `[[detekt.sets]]` runs
 too. A lint check with a part that needs types (or that reads the `--classpath` libraries) is off
 whole, so nothing reports from half its evidence; the baseline entries of those rules are held, not
-reported gone, and `baseline` refuses to rewrite a baseline that holds some. `dittomark explain
-RULE` says whether a rule needs types under its default configuration.
+reported gone, and `baseline` refuses to rewrite a baseline that holds some (in a `[[detekt.sets]]`
+run's files, as that run decides). `dittomark explain RULE` says whether a rule needs types under
+its default configuration (a check reading the `--classpath` libraries among them).
 The file holds paths into this machine's Gradle cache and SDK: it is not committed, and CI caches it
 together with them. `--java-home DIR` picks Gradle's JDK, and arguments after `--` go to Gradle.
 The format is described in [src/model/mod.rs](src/model/mod.rs). `--classpath FILE` or

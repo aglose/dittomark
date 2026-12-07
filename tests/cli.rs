@@ -559,6 +559,8 @@ fn rules_json_lists_every_rule() {
     assert!(find(TYPED_RULE).contains("\"requires_types\":true"));
     assert!(find("LongMethod").contains("\"origin\":\"detekt\",\"set\":\"complexity\",\"implemented\":true,\"default_active\":true"));
     assert!(find("LongMethod").contains("\"requires_types\":false"));
+    // It reads the --classpath libraries outside the second pass: --no-types turns it off.
+    assert!(find("AppCompatResource").contains("\"requires_types\":true"));
     assert!(find("NewApi").contains("\"origin\":\"lint\""));
 
     let unported = run(&["rules", "--unported", "--json"]);
@@ -577,6 +579,8 @@ fn explain_describes_one_rule() {
 
     let o = run(&["explain", TYPED_RULE]);
     assert!(stdout(&o).contains("needs types:       yes"));
+    let o = run(&["explain", "AppCompatResource"]);
+    assert!(stdout(&o).contains("needs types:       yes, those of --classpath (off with --no-types when --classpath is given)"), "{}", stdout(&o));
 
     let o = run(&["explain", "LongMethod", "--json"]);
     assert_eq!(code(&o), 0);
