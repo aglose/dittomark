@@ -12,25 +12,10 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-const USAGE: &str = "\
-dittomark: detekt's and Android lint's rules as one fast check.
-
-Usage:
-  dittomark check [ROOT] [options]      Check the project; exit 1 if there are findings the baseline doesn't hold
-  dittomark fix [ROOT] [options]        Format Kotlin files with ktlint's standard fixers (--dry-run to check only)
-  dittomark baseline [ROOT] [options]   Write the baseline from the current findings, or with
-                                     --import GLOB, from the baselines of detekt, lint and ktlint
-  dittomark rules [--unported]          List every rule, and whether it is implemented (or only those
-                                     that are not, with the reason)
-  dittomark parity [ROOT] [options]     Compare with detekt's / lint's own reports
-  dittomark model [ROOT]                Ask Gradle for the compile classpaths the type rules read
-                                     (`dittomark model --help`)
-  dittomark dump FILE [--leaves|--psi]  Print a Kotlin file's syntax tree (or ktlint's leaves, or
-                                     the compiler's tree as ktlint walks it)
-  dittomark parse-check PATH...         Parse Kotlin files and report syntax errors
-  dittomark test-rules PACK...          Run the examples in custom rule packs
-
-Options:
+// The option lists, each once: the full usage and each command's `--help` are put together from them.
+macro_rules! run_options {
+    () => {
+        "\
   --config FILE          dittomark.toml (default: ROOT/dittomark.toml, if there is one)
   --detekt-config FILE   A detekt configuration file to read rules' settings from; several,
                          separated by `,` or `;`, are merged in order (later files win)
@@ -39,14 +24,6 @@ Options:
   --ktlint               Run ktlint's rules too, as each file's .editorconfig says
   --include GLOB         Check only files matching (may repeat)
   --exclude GLOB         Skip files matching (may repeat)
-  --baseline FILE        The baseline file (default: from dittomark.toml)
-  --no-baseline          Report every finding
-  --strict               Also fail if the baseline holds findings that are gone
-  --import GLOB          baseline: take the entries of existing detekt-baseline.xml, lint-baseline.xml
-                         and ktlint-baseline.xml files (told apart by content; GLOB is a path or a glob
-                         over the root, `**/*baseline.xml`, may repeat) into the baseline, each matched
-                         as its tool matches; the entries of rules that do not run are kept, and those
-                         that match nothing listed. --output FILE writes that report to a file
   --only RULE[,RULE]     Run only these rules
   --only-set SET         Run only the rules of one rule set (e.g. Compose, style)
   --min-sdk N            minSdkVersion, for the lint checks that need it (default: the manifest's)
@@ -54,17 +31,57 @@ Options:
   --lint-config FILE     A lint.xml to read issues' severities and ignored paths from
   --rules PACK           A custom rule pack (YAML) to run as well (may repeat)
   --plugin LIB           A rule plugin (shared library) to run as well (may repeat)
-  --import-lint FILE     Also take findings from a real lint XML report (may repeat)
-  --import-detekt FILE   Also take findings from a real detekt checkstyle report (may repeat)
-  --format FORMAT        text (default), github, json, sarif
-  --output FILE          Write the report there instead of to standard output
   --threads N            Worker threads (default: one per core)
   --classpath FILE       A file listing the libraries the code compiles against, for the rules that need types
                          (default: from the model `dittomark model` wrote)
+  --no-types             Turn off every rule that needs types, and never read the libraries: a fast,
+                         syntax-only run (dittomark.toml: [types] enabled = false)
+  --require-model        Fail (exit 2) if .dittomark/model is missing, unreadable or out of date, instead
+                         of running with library types unknown ([types] require-model = true)
   --no-cache             Read those libraries afresh, and keep nothing of them for the next run
   --stats                Print timings and counts to standard error
   --quiet                Print nothing but the report
-Parity options:
+"
+    };
+}
+
+macro_rules! baseline_options {
+    () => {
+        "\
+  --baseline FILE        The baseline file (default: from dittomark.toml)
+  --no-baseline          Report every finding
+"
+    };
+}
+
+macro_rules! report_options {
+    () => {
+        "\
+  --strict               Also fail if the baseline holds findings that are gone
+  --import-lint FILE     Also take findings from a real lint XML report (may repeat)
+  --import-detekt FILE   Also take findings from a real detekt checkstyle report (may repeat)
+  --format FORMAT        text (default; github when GITHUB_ACTIONS is set), github, json, sarif
+  --output FILE          Write the report there instead of to standard output
+  --exit-zero            Exit 0 even when there are findings (errors still exit 2)
+"
+    };
+}
+
+macro_rules! import_options {
+    () => {
+        "\
+  --import GLOB          Take the entries of existing detekt-baseline.xml, lint-baseline.xml
+                         and ktlint-baseline.xml files (told apart by content; GLOB is a path or a glob
+                         over the root, `**/*baseline.xml`, may repeat) into the baseline, each matched
+                         as its tool matches; the entries of rules that do not run are kept, and those
+                         that match nothing listed. --output FILE writes that report to a file
+"
+    };
+}
+
+macro_rules! parity_options {
+    () => {
+        "\
   --detekt-report FILE   detekt's checkstyle (XML) report
   --lint-report FILE     A lint XML report or lint baseline (may repeat, one per module)
   --ktlint-report FILE   ktlint's checkstyle (XML) report (ktlint --reporter=checkstyle)
@@ -76,7 +93,185 @@ Parity options:
                          --rules packs, --plugin libraries and a rule crate's `cli::run_with`; lint
                          issues with --lint-report, the others with --detekt-report (with --only,
                          those of them it names)
-";
+"
+    };
+}
+
+macro_rules! exit_status {
+    () => {
+        "\
+Exit status:
+  0  Clean: no new failing finding (or --exit-zero)
+  1  Findings: a new error-severity finding the baseline doesn't hold (warnings are reported but,
+     as in lint, do not fail the run); `fix --dry-run` would change files; `--strict` with
+     baseline entries no longer found; `parity` differences; `test-rules` / `parse-check` failures
+  2  Usage, configuration, model (--require-model) or I/O error
+"
+    };
+}
+
+const USAGE: &str = concat!(
+    "\
+dittomark: detekt's and Android lint's rules as one fast check.
+
+Usage:
+  dittomark check [ROOT] [options]      Check the project; exit 1 if there are findings the baseline doesn't hold
+  dittomark fix [ROOT] [options]        Format Kotlin files with ktlint's standard fixers (--dry-run to check only)
+  dittomark baseline [ROOT] [options]   Write the baseline from the current findings, or with
+                                     --import GLOB, from the baselines of detekt, lint and ktlint
+  dittomark rules [--unported] [--json] List every rule, and whether it is implemented (or only those
+                                     that are not, with the reason); --json for a machine-readable list
+  dittomark explain RULE [--json]       What one rule is: origin, rule set, default, whether it needs types
+  dittomark parity [ROOT] [options]     Compare with detekt's / lint's own reports
+  dittomark model [ROOT]                Ask Gradle for the compile classpaths the type rules read
+                                     (`dittomark model --help`)
+  dittomark dump FILE [--leaves|--psi]  Print a Kotlin file's syntax tree (or ktlint's leaves, or
+                                     the compiler's tree as ktlint walks it)
+  dittomark parse-check PATH...         Parse Kotlin files and report syntax errors
+  dittomark test-rules PACK...          Run the examples in custom rule packs
+  dittomark version                     Print the version (also --version, -V)
+  dittomark help [COMMAND]              This text, or one command's (also: dittomark COMMAND --help)
+
+Options:
+",
+    run_options!(),
+    baseline_options!(),
+    report_options!(),
+    "Baseline options:\n",
+    import_options!(),
+    "Parity options:\n",
+    parity_options!(),
+    "\n",
+    exit_status!(),
+);
+
+/// `dittomark COMMAND --help`: one command's usage and the options it takes.
+fn command_help(cmd: &str) -> Option<&'static str> {
+    Some(match cmd {
+        "check" => concat!(
+            "\
+Usage: dittomark check [ROOT] [options]
+
+Check the project at ROOT (default: the current directory) with detekt's, Android lint's and
+(with --ktlint) ktlint's rules, and report the findings the baseline doesn't hold.
+
+Options:
+",
+            run_options!(),
+            baseline_options!(),
+            report_options!(),
+            "\n",
+            exit_status!(),
+        ),
+        "baseline" => concat!(
+            "\
+Usage: dittomark baseline [ROOT] [options]
+
+Write the baseline (--baseline FILE, or `baseline` in dittomark.toml) from the current findings,
+keeping the entries of rules that do not run. With --import, build it from the baselines of
+detekt, lint and ktlint instead. Exits 0 once written, 2 on an error.
+
+Options:
+",
+            run_options!(),
+            baseline_options!(),
+            import_options!(),
+        ),
+        "fix" => "\
+Usage: dittomark fix [ROOT] [PATH...] [options]
+
+Format the Kotlin files under ROOT (or the files and directories given) with ktlint's standard
+fixers, as each file's .editorconfig says.
+
+Options:
+  --dry-run              Change nothing; list the files that would change (exit 1 if any)
+  --only RULE[,RULE]     Apply only these fixers
+  --threads N            Worker threads (default: one per core)
+  --exit-zero            With --dry-run, exit 0 even if files would change
+  --stats                Print timings and counts to standard error
+  --quiet                Print nothing
+
+Exit status: 0 done (or nothing to change); 1 --dry-run found files to change; 2 usage or I/O error
+",
+        "rules" => "\
+Usage: dittomark rules [--unported] [--json] [--rules PACK] [--plugin LIB]
+
+List every rule dittomark knows of: its origin (detekt, lint, ktlint, custom), rule set, whether
+it is implemented and whether it is on by default.
+
+Options:
+  --unported             Only the rules that are not run natively, with the reason
+  --json                 A JSON array, one object per rule: id, origin, set, implemented,
+                         default_active, severity, requires_types (null if not implemented),
+                         aliases, default_excludes (with --unported: id, origin, set, reason)
+  --rules PACK           Include the rules of a custom rule pack (may repeat)
+  --plugin LIB           Include the rules of a rule plugin (may repeat)
+",
+        "explain" => "\
+Usage: dittomark explain RULE [--json] [--rules PACK] [--plugin LIB]
+
+Describe a rule (by id, or by a name @Suppress accepts for it): its origin, rule set, whether it
+is implemented and on by default, its default severity, whether it needs types (rules that do are
+off with --no-types), and the paths it skips by default. Exits 2 if no rule has that name.
+
+Options:
+  --json                 A JSON array of the matching rules, as `rules --json` prints them
+  --rules PACK           Look among the rules of a custom rule pack too (may repeat)
+  --plugin LIB           Look among the rules of a rule plugin too (may repeat)
+",
+        "parity" => concat!(
+            "\
+Usage: dittomark parity [ROOT] [options]
+
+Run the rules of the tools whose reports are given and compare the findings with those reports,
+rule by rule. Exits 1 if any finding differs.
+
+Parity options:
+",
+            parity_options!(),
+            "  --output FILE          Write the table there instead of to standard output\n",
+            "Options:\n",
+            run_options!(),
+        ),
+        "dump" => "\
+Usage: dittomark dump FILE [--leaves|--psi]
+
+Print a Kotlin file's syntax tree.
+
+Options:
+  --leaves               Print ktlint's leaves (white space and comments included) instead
+  --psi                  Print the compiler's tree as ktlint walks it (every element and leaf)
+",
+        "parse-check" => "\
+Usage: dittomark parse-check PATH...
+
+Parse the Kotlin files given (and those under the directories given) and report syntax errors,
+with timings. Exits 1 if any file has a syntax error.
+",
+        "test-rules" => "\
+Usage: dittomark test-rules PACK... [--rules PACK]
+
+Run the examples (`matching` / `not-matching`) of custom rule packs. Exits 1 if any fails.
+",
+        "version" => "\
+Usage: dittomark version (or dittomark --version, dittomark -V)
+
+Print dittomark's version, the commit it was built from and the target it was built for.
+",
+        "help" => "\
+Usage: dittomark help [COMMAND]
+
+Print the usage of dittomark, or of one command.
+",
+        _ => return None,
+    })
+}
+
+/// What `dittomark --version` prints: `dittomark <version> (<commit> <target>)`. The commit is
+/// `unknown` in a build from a source tarball.
+pub fn version_line() -> String {
+    format!("dittomark {} ({} {})", env!("CARGO_PKG_VERSION"), env!("DITTOMARK_GIT_SHA"), env!("DITTOMARK_BUILD_TARGET"))
+}
 
 struct Args {
     root: PathBuf,
@@ -122,6 +317,14 @@ struct Args {
     psi: bool,
     /// `fix --dry-run`: report files that would change without modifying them (exit 1 if any).
     dry_run: bool,
+    /// `--exit-zero`: findings do not fail the run (exit 1 becomes 0; errors still exit 2).
+    exit_zero: bool,
+    /// `--no-types`: the rules that need types are off, and the libraries are never read.
+    no_types: bool,
+    /// `--require-model`: a missing or out-of-date `.dittomark/model` is an error.
+    require_model: bool,
+    /// `rules --json`, `explain --json`: print JSON.
+    json: bool,
     rest: Vec<String>,
 }
 
@@ -166,6 +369,10 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         leaves: false,
         psi: false,
         dry_run: false,
+        exit_zero: false,
+        no_types: false,
+        require_model: false,
+        json: false,
         rest: Vec::new(),
     };
     let mut i = 0;
@@ -218,6 +425,10 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--dry-run" => a.dry_run = true,
             "--examples" => a.examples = true,
             "--custom" => a.custom = true,
+            "--exit-zero" => a.exit_zero = true,
+            "--no-types" => a.no_types = true,
+            "--require-model" => a.require_model = true,
+            "--json" => a.json = true,
             _ if arg.starts_with("--") => return Err(format!("unknown option `{arg}`")),
             _ => {
                 if !root_set {
@@ -306,6 +517,21 @@ fn build_config(a: &Args) -> Result<Config, String> {
     if a.threads > 0 {
         cfg.threads = a.threads;
     }
+    // The command line's word on types over the configuration file's.
+    if a.no_types && a.require_model {
+        return Err("--no-types and --require-model contradict each other: without types the model is not read".into());
+    }
+    if a.no_types {
+        // Over `[types] require-model = true` too: a quick local run of a strict project.
+        cfg.types_enabled = false;
+        cfg.require_model = false;
+    }
+    if a.require_model {
+        cfg.require_model = true;
+    }
+    if cfg.require_model && !cfg.types_enabled {
+        return Err("require-model with types turned off ([types] enabled = false): without types the model is not read".into());
+    }
     cfg.rule_packs.extend(a.rule_packs.iter().cloned());
     cfg.plugins.extend(a.plugins.iter().cloned());
     for p in &cfg.plugins {
@@ -370,6 +596,9 @@ fn print_stats(run: &Run, engine: &Engine, setup: std::time::Duration, total: st
         engine.states.iter().filter(|st| st.active).count(),
         run.findings.len(),
     );
+    if !engine.cfg.types_enabled {
+        eprintln!("dittomark: type rules: off (--no-types or [types] enabled = false): no second pass, no libraries read");
+    }
     if s.syntax_errors > 0 {
         eprintln!("dittomark: {} syntax errors in {} files (they are checked as far as they parse)", s.syntax_errors, s.files_with_syntax_errors);
     }
@@ -436,8 +665,12 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     }
     if engine.needs_types() {
         crate::model::apply_read(&mut engine.cfg, model);
-    } else if engine.needs_model() {
+    } else if engine.needs_model() || engine.cfg.require_model {
         crate::model::apply_model_only(&mut engine.cfg, model);
+    }
+    if engine.cfg.require_model && engine.cfg.model.is_none() {
+        // A model that is absent, unreadable or older than the build files is never attached.
+        return Err(format!("--require-model: {}", crate::model::problem(&engine.cfg.root)));
     }
     let t1 = Instant::now();
     let mut run = engine.run();
@@ -461,8 +694,18 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
         }
     }
     let active = |o: Origin, id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.origin == o && m.id == id && st.active);
+    // The rules `--no-types` turned off: their baseline entries are neither matched nor gone.
+    let typed_off: std::collections::HashSet<&str> = if engine.cfg.types_enabled {
+        Default::default()
+    } else {
+        engine.metas.iter().zip(engine.registry.typed()).filter(|(_, t)| *t).map(|(m, _)| m.id).collect()
+    };
     if write_baseline {
         let path = baseline_path.ok_or("no baseline file: pass --baseline FILE or set `baseline` in dittomark.toml")?;
+        if !typed_off.is_empty() && path.exists() && Baseline::load(&path)?.holds_any(&|rule| typed_off.contains(rule)) {
+            // Writing it from this run would drop them.
+            return Err(format!("{}: holds findings of rules that need types, which are off (--no-types or [types] enabled = false); write the baseline with types on", path.display()));
+        }
         if !a.import.is_empty() {
             let report = crate::baseline_import::import(&run, &root, &a.import, &path, &active)?;
             emit(a, &report.text)?;
@@ -478,7 +721,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     let (fresh, stale): (Vec<usize>, usize) = match &baseline_path {
         Some(p) if p.exists() => {
             let b = Baseline::load(p)?;
-            let (fresh, stale) = b.diff(&run);
+            let (fresh, stale) = b.diff_judging(&run, &|rule| !typed_off.contains(rule));
             b.diff_pending(&run, &root, &active, fresh, stale)
         }
         _ => ((0..run.findings.len()).collect(), 0),
@@ -509,11 +752,29 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     Ok(0)
 }
 
-fn cmd_rules(a: &Args) -> Result<i32, String> {
+fn origin_name(o: Origin) -> &'static str {
+    match o {
+        Origin::Detekt => "detekt",
+        Origin::Lint => "lint",
+        Origin::Custom => "custom",
+        Origin::Ktlint => "ktlint",
+    }
+}
+
+/// One rule as `rules` and `explain` describe it.
+struct RuleInfo {
+    meta: &'static crate::rules::RuleMeta,
+    implemented: bool,
+    /// Whether it needs names and types (the second pass); `None` for a rule not implemented.
+    typed: Option<bool>,
+}
+
+/// Every rule dittomark knows of: its own (implemented or not), then those a crate added
+/// (`cli::run_with`), and those of the `--rules` packs and `--plugin` libraries.
+fn rule_infos(a: &Args) -> Result<Vec<RuleInfo>, String> {
     let mut known = crate::rules::detekt::known();
     known.extend(crate::rules::lint::known());
     known.extend(crate::rules::ktlint::known());
-    // Rules a crate added (`cli::run_with`) and rules of loaded packs.
     let mut registry = crate::rules::Registry::all();
     for p in &a.rule_packs {
         let pack = crate::custom::load(p)?;
@@ -523,17 +784,183 @@ fn cmd_rules(a: &Args) -> Result<i32, String> {
     for p in &a.plugins {
         registry.checks.push(Box::new(crate::plugin::load(p)?));
     }
-    for m in registry.metas() {
+    let metas = registry.metas();
+    let typed = registry.typed();
+    for &m in &metas {
         if !known.iter().any(|(k, _)| k.id == m.id && k.set == m.set) {
             known.push((m, true));
         }
     }
-    let origin = |o: Origin| match o {
-        Origin::Detekt => "detekt",
-        Origin::Lint => "lint",
-        Origin::Custom => "custom",
-        Origin::Ktlint => "ktlint",
+    let same = |x: &crate::rules::RuleMeta, y: &crate::rules::RuleMeta| std::ptr::eq(x, y) || (x.id == y.id && x.set == y.set && x.origin == y.origin);
+    Ok(known
+        .into_iter()
+        .map(|(meta, implemented)| {
+            let typed = if implemented { metas.iter().position(|m| same(m, meta)).map(|i| typed[i]) } else { None };
+            RuleInfo { meta, implemented, typed }
+        })
+        .collect())
+}
+
+/// Print to standard output; a reader that stopped reading (`dittomark rules | head`) is no error.
+fn print_out(text: &str) {
+    let _ = std::io::stdout().lock().write_all(text.as_bytes());
+}
+
+fn json_str(s: &str, out: &mut String) {
+    out.push('"');
+    report::json_escape(s, out);
+    out.push('"');
+}
+
+fn json_str_list(v: &[&str], out: &mut String) {
+    out.push('[');
+    for (i, s) in v.iter().enumerate() {
+        if i > 0 {
+            out.push(',');
+        }
+        json_str(s, out);
+    }
+    out.push(']');
+}
+
+/// A rule as one JSON object (`rules --json`, `explain --json`).
+fn rule_json(r: &RuleInfo, out: &mut String) {
+    let m = r.meta;
+    out.push_str("{\"id\":");
+    json_str(m.id, out);
+    out.push_str(",\"origin\":");
+    json_str(origin_name(m.origin), out);
+    out.push_str(",\"set\":");
+    json_str(m.set, out);
+    out.push_str(&format!(",\"implemented\":{},\"default_active\":{},\"severity\":", r.implemented, m.default_active));
+    json_str(report::sev(m.severity), out);
+    out.push_str(",\"requires_types\":");
+    out.push_str(match r.typed {
+        Some(true) => "true",
+        Some(false) => "false",
+        None => "null",
+    });
+    out.push_str(",\"aliases\":");
+    json_str_list(m.aliases, out);
+    out.push_str(",\"default_excludes\":");
+    json_str_list(m.default_excludes, out);
+    out.push('}');
+}
+
+fn json_array<T>(items: &[T], one: impl Fn(&T, &mut String)) -> String {
+    let mut out = String::from("[");
+    for (i, it) in items.iter().enumerate() {
+        if i > 0 {
+            out.push(',');
+        }
+        out.push('\n');
+        one(it, &mut out);
+    }
+    out.push_str("\n]\n");
+    out
+}
+
+fn cmd_explain(a: &Args) -> Result<i32, String> {
+    let rest: Vec<&String> = a.rest.iter().collect();
+    let [name] = rest.as_slice() else {
+        return Err("explain needs one rule id: dittomark explain RULE".into());
     };
+    let infos = rule_infos(a)?;
+    let found: Vec<&RuleInfo> = infos.iter().filter(|r| r.meta.id == name.as_str() || r.meta.aliases.contains(&name.as_str())).collect();
+    // Rules that are known but not ported: their reason, from the inventory.
+    let unported: Vec<(Origin, &str, &str)> = crate::rules::inventory::NOT_PORTED
+        .iter()
+        .filter(|(_, _, id, _, _)| *id == name.as_str())
+        .map(|(o, set, _, _, reason)| (*o, *set, *reason))
+        .chain(crate::rules::lint::unported().into_iter().filter(|(id, _)| *id == name.as_str()).map(|(_, reason)| (Origin::Lint, "", reason)))
+        .collect();
+    if found.is_empty() && unported.is_empty() {
+        let lower = name.to_ascii_lowercase();
+        let mut near: Vec<&str> = infos.iter().map(|r| r.meta.id).filter(|id| id.to_ascii_lowercase().contains(&lower)).collect();
+        near.sort_unstable();
+        near.dedup();
+        near.truncate(8);
+        let hint = if near.is_empty() { "see `dittomark rules`".to_string() } else { format!("did you mean {}?", near.join(", ")) };
+        return Err(format!("no rule `{name}`: {hint}"));
+    }
+    if a.json {
+        let mut out = json_array(&found, |r, out| rule_json(r, out));
+        if found.is_empty() {
+            out = json_array(&unported, |(o, set, reason), out| unported_json(*o, set, name, reason, out));
+        }
+        print_out(&out);
+        return Ok(0);
+    }
+    let mut out = String::new();
+    for r in &found {
+        let m = r.meta;
+        out.push_str(&format!("{}\n", m.id));
+        out.push_str(&format!("  origin:            {}\n", origin_name(m.origin)));
+        out.push_str(&format!("  rule set:          {}\n", m.set));
+        out.push_str(&format!("  implemented:       {}\n", if r.implemented { "yes" } else { "no" }));
+        out.push_str(&format!("  on by default:     {}\n", if m.default_active { "yes" } else { "no" }));
+        out.push_str(&format!("  default severity:  {}\n", report::sev(m.severity)));
+        out.push_str(&format!(
+            "  needs types:       {}\n",
+            match r.typed {
+                Some(true) => "yes (off with --no-types; reads the libraries of .dittomark/model or --classpath)",
+                Some(false) => "no",
+                None => "-",
+            }
+        ));
+        if !m.aliases.is_empty() {
+            out.push_str(&format!("  also suppressed by: {}\n", m.aliases.join(", ")));
+        }
+        if !m.default_excludes.is_empty() {
+            out.push_str(&format!("  skips by default:  {}\n", m.default_excludes.join(", ")));
+        }
+    }
+    if found.is_empty() {
+        for (o, set, reason) in &unported {
+            out.push_str(&format!("{name}\n  origin:            {}\n", origin_name(*o)));
+            if !set.is_empty() {
+                out.push_str(&format!("  rule set:          {set}\n"));
+            }
+            out.push_str(&format!("  implemented:       no ({reason})\n"));
+        }
+    }
+    print_out(&out);
+    Ok(0)
+}
+
+fn unported_json(o: Origin, set: &str, id: &str, reason: &str, out: &mut String) {
+    out.push_str("{\"id\":");
+    json_str(id, out);
+    out.push_str(",\"origin\":");
+    json_str(origin_name(o), out);
+    out.push_str(",\"set\":");
+    json_str(set, out);
+    out.push_str(",\"reason\":");
+    if reason.is_empty() {
+        out.push_str("null");
+    } else {
+        json_str(reason, out);
+    }
+    out.push('}');
+}
+
+fn cmd_rules(a: &Args) -> Result<i32, String> {
+    let infos = rule_infos(a)?;
+    let known: Vec<(&'static crate::rules::RuleMeta, bool)> = infos.iter().map(|r| (r.meta, r.implemented)).collect();
+    let origin = origin_name;
+    if a.json {
+        let out = if a.unported {
+            let mut items: Vec<(Origin, &str, &str, &str)> = known.iter().filter(|(_, imp)| !imp).map(|(m, _)| (m.origin, m.set, m.id, "")).collect();
+            let reasons = crate::rules::lint::unported();
+            items.extend(reasons.iter().map(|(id, reason)| (Origin::Lint, "", *id, *reason)));
+            items.extend(crate::rules::inventory::NOT_PORTED.iter().map(|(o, set, id, _, reason)| (*o, *set, *id, *reason)));
+            json_array(&items, |(o, set, id, reason), out| unported_json(*o, set, id, reason, out))
+        } else {
+            json_array(&infos, rule_json)
+        };
+        print_out(&out);
+        return Ok(0);
+    }
     let mut out = String::new();
     if a.unported {
         // Every known rule dittomark does not run natively, with the reason where the port gives one.
@@ -555,7 +982,7 @@ fn cmd_rules(a: &Args) -> Result<i32, String> {
             out.push_str(&format!("{:<8} {:<16} {:<44} {}\n", origin(*o), set, id, reason));
         }
         out.push_str(&format!("{n} rules not run natively (import the original tool's report for them: [import] in dittomark.toml)\n"));
-        print!("{out}");
+        print_out(&out);
         return Ok(0);
     }
     let implemented = known.iter().filter(|(_, i)| *i).count();
@@ -570,7 +997,7 @@ fn cmd_rules(a: &Args) -> Result<i32, String> {
         ));
     }
     out.push_str(&format!("{} rules known, {} implemented\n", known.len(), implemented));
-    print!("{out}");
+    print_out(&out);
     Ok(0)
 }
 
@@ -885,27 +1312,88 @@ fn cmd_fix(a: &Args) -> Result<i32, String> {
     let ec_root = if root.is_dir() { root.clone() } else { root.parent().unwrap_or(&root).to_path_buf() };
     let ec = crate::editorconfig::EditorConfigs::default();
 
+    // Each file on its own: the threads take them in turn, and each result goes in the file's slot,
+    // so what is printed is in path order whatever thread did what.
+    let threads = if a.threads > 0 { a.threads } else { std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4) };
+    let threads = threads.min(files.len().max(1));
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    // Per file: `None` if unchanged (or not UTF-8), else the edits made, or the error writing it.
+    let mut results: Vec<Option<Result<usize, String>>> = (0..files.len()).map(|_| None).collect();
+    std::thread::scope(|scope| {
+        let mut handles = Vec::new();
+        for _ in 0..threads {
+            let (files, next, ec, ec_root) = (&files, &next, &ec, &ec_root);
+            let handle = std::thread::Builder::new()
+                .stack_size(32 << 20)
+                .spawn_scoped(scope, move || {
+                    let mut done = Vec::new();
+                    loop {
+                        let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                        let Some(path) = files.get(i) else { break };
+                        let src = match std::fs::read(path) {
+                            Ok(b) => b,
+                            Err(e) => {
+                                done.push((i, Some(Err(format!("{}: {e}", path.display())))));
+                                continue;
+                            }
+                        };
+                        // A file that is not UTF-8 is not Kotlin ktlint could read: left alone.
+                        let Ok(src) = String::from_utf8(src) else { continue };
+                        let props = ec.props_for(path);
+                        let rel = path.strip_prefix(ec_root).unwrap_or(path).to_string_lossy();
+                        let res = crate::rules::ktlint::fix::fix_source(&rel, &src, &props, &a.only);
+                        if !res.changed {
+                            continue;
+                        }
+                        let r = if a.dry_run {
+                            Ok(res.edits_applied)
+                        } else {
+                            std::fs::write(path, res.output.as_bytes()).map(|_| res.edits_applied).map_err(|e| format!("{}: {e}", path.display()))
+                        };
+                        done.push((i, Some(r)));
+                    }
+                    done
+                })
+                .expect("spawn fix worker");
+            handles.push(handle);
+        }
+        for h in handles {
+            for (i, r) in h.join().expect("fix worker panicked") {
+                results[i] = r;
+            }
+        }
+    });
+
     let mut changed = 0usize;
     let mut total_edits = 0usize;
-    for path in &files {
-        let Ok(src) = std::fs::read_to_string(path) else { continue };
-        let props = ec.props_for(path);
-        let rel = path.strip_prefix(&ec_root).unwrap_or(path).to_string_lossy();
-        let res = crate::rules::ktlint::fix::fix_source(&rel, &src, &props, &a.only);
-        if res.changed {
-            changed += 1;
-            total_edits += res.edits_applied;
-            if a.dry_run {
+    let mut errors = Vec::new();
+    let mut out = String::new();
+    for (path, r) in files.iter().zip(results) {
+        match r {
+            None => {}
+            Some(Err(e)) => errors.push(e),
+            Some(Ok(edits)) => {
+                changed += 1;
+                total_edits += edits;
                 if !a.quiet {
-                    println!("would fix: {}", path.display());
-                }
-            } else {
-                std::fs::write(path, res.output.as_bytes()).map_err(|e| format!("{}: {e}", path.display()))?;
-                if !a.quiet {
-                    println!("fixed: {} ({} edits)", path.display(), res.edits_applied);
+                    if a.dry_run {
+                        out.push_str(&format!("would fix: {}\n", path.display()));
+                    } else {
+                        out.push_str(&format!("fixed: {} ({} edits)\n", path.display(), edits));
+                    }
                 }
             }
         }
+    }
+    std::io::stdout().lock().write_all(out.as_bytes()).map_err(|e| e.to_string())?;
+    if !errors.is_empty() {
+        // An I/O error fails the run (exit 2), after the files that could be fixed were.
+        let n = errors.len();
+        let last = errors.pop().unwrap_or_default();
+        for e in &errors {
+            eprintln!("dittomark: {e}");
+        }
+        return Err(if n == 1 { last } else { format!("{last} ({n} files could not be read or written)") });
     }
     if a.stats && !a.quiet {
         eprintln!(
@@ -938,10 +1426,45 @@ pub fn run(argv: Vec<String>) -> i32 {
             }
         };
     }
+    match cmd.as_str() {
+        "--version" | "-V" => {
+            println!("{}", version_line());
+            return 0;
+        }
+        "help" | "--help" | "-h" => {
+            return match args.get(1).map(String::as_str).filter(|c| !matches!(*c, "--help" | "-h")) {
+                None => {
+                    print!("{USAGE}");
+                    0
+                }
+                Some("model") => crate::model::gradle::command(&["--help".to_string()]).unwrap_or(0),
+                Some(c) => match command_help(c) {
+                    Some(text) => {
+                        print!("{text}");
+                        0
+                    }
+                    None => {
+                        eprintln!("dittomark: unknown command `{c}`; try `dittomark help`");
+                        2
+                    }
+                },
+            };
+        }
+        _ => {}
+    }
+    let Some(help) = command_help(&cmd) else {
+        eprintln!("dittomark: unknown command `{cmd}`; try `dittomark help`");
+        return 2;
+    };
+    // `COMMAND --help` anywhere among the arguments (Gradle's go after `--` only for `model`).
+    if args[1..].iter().any(|a| a == "--help" || a == "-h") {
+        print!("{help}");
+        return 0;
+    }
     let parsed = match parse_args(&args[1..]) {
         Ok(a) => a,
         Err(e) => {
-            eprintln!("dittomark: {e}");
+            eprintln!("dittomark: {e}; see `dittomark {cmd} --help`");
             return 2;
         }
     };
@@ -950,17 +1473,20 @@ pub fn run(argv: Vec<String>) -> i32 {
         "fix" => cmd_fix(&parsed),
         "baseline" => cmd_check(&parsed, true),
         "rules" => cmd_rules(&parsed),
+        "explain" => cmd_explain(&parsed),
+        "version" => {
+            println!("{}", version_line());
+            Ok(0)
+        }
         "parity" => cmd_parity(&parsed),
         "dump" => cmd_dump(&parsed),
         "parse-check" => cmd_parse_check(&parsed),
         "test-rules" => cmd_test_rules(&parsed),
-        "help" | "--help" | "-h" => {
-            print!("{USAGE}");
-            Ok(0)
-        }
         other => Err(format!("unknown command `{other}`; try `dittomark help`")),
     };
     match result {
+        // `--exit-zero`: findings are reported, and the run still passes.
+        Ok(1) if parsed.exit_zero => 0,
         Ok(code) => code,
         Err(e) => {
             eprintln!("dittomark: {e}");
