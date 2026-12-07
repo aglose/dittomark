@@ -784,12 +784,9 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
         run.findings.retain(|f| t.contains(&files[f.file as usize].rel));
     }
     let active = |o: Origin, id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.origin == o && m.id == id && st.active);
-    // The rules `--no-types` turned off: their baseline entries are neither matched nor gone.
-    let typed_off: std::collections::HashSet<&str> = if engine.cfg.types_enabled {
-        Default::default()
-    } else {
-        engine.metas.iter().zip(engine.registry.typed()).filter(|(_, t)| *t).map(|(m, _)| m.id).collect()
-    };
+    // The rules `--no-types` turned off (the engine's answer, after configuration): their
+    // baseline entries are neither matched nor gone.
+    let typed_off = engine.types_off_ids();
     if write_baseline {
         let path = baseline_path.ok_or("no baseline file: pass --baseline FILE or set `baseline` in dittomark.toml")?;
         if !typed_off.is_empty() && path.exists() && Baseline::load(&path)?.holds_any(&|rule| typed_off.contains(rule)) {
@@ -873,6 +870,21 @@ fn rule_infos(a: &Args) -> Result<Vec<RuleInfo>, String> {
         registry.checks.push(Box::new(crate::plugin::load(p)?));
     }
     let metas = registry.metas();
+    // Whether a rule has a part in the second pass can depend on its options (ForbiddenMethodCall
+    // has one only with methods to forbid): answered under the default configuration, as a run
+    // (and `--no-types`, which turns such rules off) answers it under its own.
+    let defaults = Config::new(PathBuf::from("."));
+    let all_on = vec![true; metas.len()];
+    let mut at = 0;
+    for r in registry.kt.iter_mut() {
+        r.configure(&defaults.rule_config(metas[at]));
+        at += 1;
+    }
+    for c in registry.checks.iter_mut() {
+        let n = c.issues().len();
+        c.configure(&defaults.rule_config(metas[at]).with_issues(c.issues(), &all_on[at..at + n]));
+        at += n;
+    }
     let typed = registry.typed();
     for &m in &metas {
         if !known.iter().any(|(k, _)| k.id == m.id && k.set == m.set) {

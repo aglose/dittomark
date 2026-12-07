@@ -279,6 +279,9 @@ pub struct Engine {
     /// A targeted run whose findings in the targeted files do not depend on the other files
     /// (`files_independent`): only the targeted files are checked.
     narrow: bool,
+    /// Per rule: whether `--no-types` / `[types] enabled = false` turned it off (here or in a
+    /// `[[detekt.sets]]` run). Its baseline entries are held: neither matched nor gone.
+    types_off: Vec<bool>,
     /// Whether a lint check is on (then the build scripts' places matter to every file).
     lint_on: bool,
 }
@@ -294,6 +297,12 @@ const SKIP_DIRS: &[&str] = &["build", "node_modules", "Pods", "DerivedData"];
 
 impl Engine {
     pub fn new(mut cfg: Config) -> Engine {
+        // `--no-types` reads no library: not in the second pass (which does not run), nor while a
+        // rule is configured (lint's API database), nor in a project check (`reads_classpath`).
+        let classpath_dropped = !cfg.types_enabled && !cfg.classpath.is_empty();
+        if !cfg.types_enabled {
+            cfg.classpath.clear();
+        }
         cfg.read_manifest_sdk();
         crate::lintopts::scan(&mut cfg);
         if cfg.detekt_enabled {
@@ -310,6 +319,8 @@ impl Engine {
         // configuration), built here once to find what is wrong with it; `run` builds them again
         // when the libraries are known. The main run's detekt rules skip the files the sets take.
         let (mut set_errors, mut set_warnings, mut sets_need_types, mut sets_take_kotlin) = (Vec::new(), Vec::new(), false, false);
+        // The rules `--no-types` turned off in a set's run, by origin and id.
+        let mut sets_types_off: Vec<(Origin, &'static str)> = Vec::new();
         if cfg.detekt_enabled && !cfg.detekt_sets.is_empty() {
             for i in 0..cfg.detekt_sets.len() {
                 let sub = Engine::new(cfg.detekt_set_config(i));
@@ -317,6 +328,7 @@ impl Engine {
                 set_errors.extend(sub.config_errors.iter().map(|e| format!("{which}: {e}")));
                 set_warnings.extend(sub.cfg.warnings.iter().map(|w| format!("{which}: {w}")));
                 sets_need_types |= sub.needs_types();
+                sets_types_off.extend(sub.metas.iter().zip(&sub.types_off).filter(|(_, &off)| off).map(|(m, _)| (m.origin, m.id)));
                 let sub_files = sub.discover().files;
                 if sub_files.iter().any(|f| f.kind == FileKind::Kotlin) {
                     sets_take_kotlin = true;
@@ -387,15 +399,39 @@ impl Engine {
             }
             next += n;
         }
-        // `--no-types`: every rule with a part in the second pass (after configuration, so
-        // syntactic-mode rules like alpha.5 `UnusedParameter` stay on) is off, whole (a lint
-        // check's issues with it), so none reports from half its evidence and baseline entries
-        // are held, not reported as gone.
+        // `--no-types`: every rule on with a part in the second pass is off, whole (a lint
+        // check's issues with it), so none reports from half its evidence, and its baseline
+        // entries are held, not reported as gone (`types_off`). Whether a rule has such a part is
+        // asked after configuration: `ForbiddenMethodCall` has one only with methods to forbid,
+        // and alpha.5's syntactic `UnusedParameter` none. A check reading the libraries outside
+        // the second pass is off likewise when there were libraries to read.
+        let mut types_off = vec![false; metas.len()];
         if !cfg.types_enabled {
             for (i, typed) in registry.typed().into_iter().enumerate() {
-                if typed {
+                types_off[i] = typed && states[i].active;
+            }
+            if classpath_dropped {
+                for (ci, c) in registry.checks.iter().enumerate() {
+                    if c.reads_classpath() {
+                        let base = issue_base[ci] as usize;
+                        for i in base..base + c.issues().len() {
+                            types_off[i] |= states[i].active;
+                        }
+                    }
+                }
+            }
+            for (i, &off) in types_off.iter().enumerate() {
+                if off {
                     states[i].active = false;
                     enabled[i] = false;
+                }
+            }
+            // A set's findings are the run's too: the baseline holds the entries of the rules
+            // `--no-types` turned off there alike (the main run's own rule of that id, if it
+            // has no second pass under the main configuration, still runs).
+            for (i, m) in metas.iter().enumerate() {
+                if sets_types_off.iter().any(|&(o, id)| o == m.origin && id == m.id) {
+                    types_off[i] = true;
                 }
             }
             for (ci, c) in registry.checks.iter().enumerate() {
@@ -582,6 +618,7 @@ impl Engine {
             editorconfigs: crate::editorconfig::EditorConfigs::default(),
             gradle,
             sets_need_types,
+            types_off,
             narrow: false,
             lint_on,
         };
@@ -606,6 +643,13 @@ impl Engine {
     /// decides each finding by its own file.
     pub fn files_independent(&self) -> bool {
         !self.needs_types() && self.project_checks.is_empty() && self.cfg.plugins.is_empty() && !crate::rules::registry_extended()
+    }
+
+    /// The ids of the rules `--no-types` / `[types] enabled = false` turned off (`types_off`):
+    /// those that would have run with types on, and have a part in the second pass once
+    /// configured (or read the libraries). A baseline holds their entries rather than judge them.
+    pub fn types_off_ids(&self) -> std::collections::HashSet<&'static str> {
+        self.metas.iter().zip(&self.types_off).filter(|(_, &off)| off).map(|(m, _)| m.id).collect()
     }
 
     /// Whether this run checks only the targeted files (`files_independent`), rather than every
@@ -2899,6 +2943,40 @@ mod tests {
         let r_lint = Engine::new(lint_no_cp).run();
         assert_eq!(r_lint.stats.sem_files, 0);
 
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn no_types_turns_off_what_needs_types_once_configured_and_drops_the_classpath() {
+        let root = std::env::temp_dir().join(format!("dittomark-no-types-configured-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(&root).unwrap();
+        let engine = |only: &[&str], types: bool, classpath: bool| {
+            let mut cfg = Config::new(root.clone());
+            cfg.only = only.iter().map(|s| s.to_string()).collect();
+            cfg.types_enabled = types;
+            if classpath {
+                cfg.classpath.push(root.join("lib.jar"));
+            }
+            Engine::new(cfg)
+        };
+        let on = |e: &Engine, id: &str| e.metas.iter().zip(&e.states).any(|(m, st)| m.id == id && st.active);
+        // ForbiddenMethodCall has a second pass with its default methods; ForbiddenSuperclass, with
+        // no parent class to forbid by default, has none and runs (and reports nothing).
+        let e = engine(&["ForbiddenMethodCall", "ForbiddenSuperclass", "EmptyFunctionBlock"], false, false);
+        assert!(!on(&e, "ForbiddenMethodCall") && on(&e, "ForbiddenSuperclass") && on(&e, "EmptyFunctionBlock"));
+        assert_eq!(e.types_off_ids(), ["ForbiddenMethodCall"].into_iter().collect());
+        assert!(!e.needs_types() && e.files_independent());
+        // With types on nothing is off for them, and the second pass is needed.
+        let e = engine(&["ForbiddenMethodCall", "ForbiddenSuperclass"], true, false);
+        assert!(on(&e, "ForbiddenMethodCall") && e.types_off_ids().is_empty() && e.needs_types());
+        // A check that reads the classpath outside the second pass is off only when there was one
+        // to read; the classpath is dropped either way.
+        let e = engine(&["AppCompatResource"], false, true);
+        assert!(!on(&e, "AppCompatResource") && e.types_off_ids().contains("AppCompatResource"));
+        assert!(e.cfg.classpath.is_empty());
+        let e = engine(&["AppCompatResource"], false, false);
+        assert!(on(&e, "AppCompatResource") && e.types_off_ids().is_empty());
         let _ = std::fs::remove_dir_all(&root);
     }
 

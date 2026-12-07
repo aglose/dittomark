@@ -252,6 +252,12 @@ pub trait LintCheck: Send + Sync {
     fn wants_model(&self) -> bool {
         false
     }
+    /// Whether a part of this check outside the second pass (`finish`, say) reads library classes
+    /// from the run's classpath (`Project::classpath`). `--no-types` reads no library: with a
+    /// classpath given, such a check is off whole then, as a check of the second pass is.
+    fn reads_classpath(&self) -> bool {
+        false
+    }
     fn finish(&self, _p: &Project, _out: &mut ProjectSink) {}
 
     /// The Kotlin hooks of the check as `crate::api` runs them, for a plugin to run them with
