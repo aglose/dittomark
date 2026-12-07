@@ -5,6 +5,7 @@ pub use crate::kotlin::leaves::{self, next_leaf, next_leaf_of_tok, owner, owner_
 use crate::kotlin::{KtFile, K, T};
 
 /// The rule's meta, from the generated inventory.
+#[doc(hidden)] // internal (the built-in ktlint rules), not semver-stable
 #[macro_export]
 macro_rules! ktlint_meta {
     ($id:expr) => {{

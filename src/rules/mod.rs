@@ -12,13 +12,22 @@ use crate::project::{Project, ProjectSink};
 use crate::xml::{Attr, XmlFile};
 
 pub mod android;
-pub mod detekt;
-pub mod detekt_versions;
-pub mod inventory;
-pub mod ktlint;
-pub mod lint;
 pub mod prelude;
 pub mod psi;
+
+// The built-in rules themselves: public for dittomark's own tests and tools, not for rule crates.
+#[doc(hidden)] // internal, not semver-stable
+#[allow(rustdoc::all)] // hidden: their docs (upstream URLs, regexes) are for readers of the source
+pub mod detekt;
+#[doc(hidden)] // internal, not semver-stable
+pub mod detekt_versions;
+#[doc(hidden)] // internal, not semver-stable
+pub mod inventory;
+#[doc(hidden)] // internal, not semver-stable
+pub mod ktlint;
+#[doc(hidden)] // internal, not semver-stable
+#[allow(rustdoc::all)] // hidden: their docs (upstream URLs, regexes) are for readers of the source
+pub mod lint;
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum Origin {
