@@ -114,15 +114,21 @@ cargo build --release
 Every command takes `--help` (`dittomark check --help`, or `dittomark help check`).
 
 Configuration lives in `dittomark.toml` at the project root. `dittomark init` writes a first one
-from what the repository already has, with a comment on each choice: its detekt YAML
-(`config/detekt/detekt.yml`, `detekt.yml`, `tools/detekt/*.yml`, ...) and the detekt release and
-`buildUponDefaultConfig` its build names; a `lint.xml` that would not otherwise be read (one in a
-module's directory, or one a module script names as `lintConfig`, is read without a key);
-`[ktlint] enabled = true` when there is an `.editorconfig`; and `minSdk` from the build scripts, the
-manifests or the version catalog (the highest, when modules differ). It lists the detekt, lint and
+from what the repository already has, with a comment on each choice: the detekt YAML a build script
+passes to detekt (else one where it is usually kept: `config/detekt/detekt.yml`, `detekt.yml`,
+`tools/detekt/*.yml`, ...), the detekt release its build names, and `buildUponDefaultConfig` as the
+build sets it (`false`, detekt's default, when it does not); `[detekt] include = ["**/src/**"]` when
+a module applies detekt's Gradle plugin, which checks source sets and not build scripts; a
+`lint.xml` that would not otherwise be read (one in the directory of a module with a
+`build.gradle.kts`, or one such a script names as `lintConfig`, is read without a key; those of a
+Groovy `build.gradle` build are not); `[ktlint] enabled = true` when the build runs ktlint on every
+module (a ktlint, kotlinter or spotless ktlint plugin, or `ktlint_*` properties in `.editorconfig`;
+the modules are listed when only some do); `minSdk` from the build scripts, the manifests or the
+version catalog, when they agree; and an existing dittomark baseline. It lists the detekt, lint and
 ktlint baselines it found with the `dittomark baseline --import ...` command that takes them over,
 loads the file it wrote to prove it valid, and exits 2 without touching an existing
-`dittomark.toml` unless given `--force`. A full one looks like this:
+`dittomark.toml` unless given `--force` (which keeps the baseline the old file named). A full one
+looks like this:
 
 ```toml
 # Scope by directory (not by file extension) so lint also sees drawables, resource folders, and Gradle scripts.

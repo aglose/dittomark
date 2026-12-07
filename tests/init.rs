@@ -46,6 +46,7 @@ fn s(p: &Path) -> &str {
 fn full_repo(tag: &str) -> PathBuf {
     let root = temp_dir(tag);
     write(&root, "settings.gradle.kts", "include(\":app\", \":core\")\n");
+    write(&root, if cfg!(windows) { "gradlew.bat" } else { "gradlew" }, "#!/bin/sh\n");
     write(&root, "build.gradle.kts", "plugins { alias(libs.plugins.detekt) }\n\ndetekt {\n    buildUponDefaultConfig = true // as detekt recommends\n}\n");
     write(&root, "app/build.gradle.kts", "android {\n    defaultConfig {\n        minSdk = libs.versions.minSdk.get().toInt()\n        // minSdk = 19\n    }\n}\n");
     write(&root, "core/build.gradle.kts", "android { defaultConfig { minSdk = 26 } }\n");
@@ -83,12 +84,18 @@ fn init_detects_what_the_repository_has_and_writes_a_file_that_loads() {
         "#   24  app/build.gradle.kts\n",
         "#   26  core/build.gradle.kts\n",
         "#   21  core/src/main/AndroidManifest.xml\n",
-        "min-sdk = 26\n",
-        "[ktlint]\n# Found .editorconfig",
+        // None is written for every module; the lowest is suggested.
+        "# min-sdk = 21\n",
+        // detekt's Gradle plugin checks source sets, not build scripts.
+        "# build.gradle.kts applies detekt's Gradle plugin",
+        "include = [\"**/src/**\"]\n",
+        // ktlint_* properties say ktlint runs.
+        "[ktlint]\n# The build runs ktlint (.editorconfig sets ktlint_* properties)",
         "enabled = true\n",
     ] {
         assert!(toml.contains(line), "{line:?} not in\n{toml}");
     }
+    assert!(!toml.contains("\nmin-sdk ="), "{toml}");
     // Comments are not read: `// minSdk = 19`.
     assert!(!toml.contains("19"), "{toml}");
 
@@ -97,7 +104,8 @@ fn init_detects_what_the_repository_has_and_writes_a_file_that_loads() {
     assert!(cfg.detekt_text.contains("MagicNumber"));
     assert_eq!(cfg.detekt_version, DetektVersion::Alpha5);
     assert!(cfg.detekt_defaults);
-    assert_eq!((cfg.min_sdk, cfg.min_sdk_known), (26, true));
+    assert!(!cfg.min_sdk_known);
+    assert_eq!(cfg.detekt_include, ["**/src/**"]);
     assert!(cfg.ktlint_enabled);
     assert_eq!(cfg.lint_issues.len(), 1);
     assert_eq!(cfg.baseline, Some(root.join("dittomark-baseline.txt")));
@@ -145,7 +153,7 @@ fn init_in_a_bare_repository_writes_the_defaults_commented() {
     let o = run(&["init", s(&root)]);
     assert_eq!(code(&o), 0, "{}", text(&o.stderr));
     let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
-    for line in ["# config = \"config/detekt/detekt.yml\"", "# build-upon-default-config = false", "# No lint.xml found.", "min-sdk = 23\n", "# No .editorconfig found", "# enabled = true", "# require-model = true"] {
+    for line in ["# config = \"config/detekt/detekt.yml\"", "# build-upon-default-config = false", "# No lint.xml found.", "min-sdk = 23\n", "# Nothing in the build runs ktlint", "# enabled = true", "# require-model = true"] {
         assert!(toml.contains(line), "{line:?} not in\n{toml}");
     }
     assert!(!toml.contains("config-version"), "{toml}");
@@ -154,6 +162,9 @@ fn init_in_a_bare_repository_writes_the_defaults_commented() {
     assert_eq!((cfg.min_sdk, cfg.min_sdk_known), (23, true));
     let out = text(&o.stdout);
     assert!(!out.contains("--import"), "{out}");
+    // No Gradle wrapper: `dittomark model` would fail, so it is not offered as a next step.
+    assert!(!out.contains("  dittomark model"), "{out}");
+    assert!(out.contains("runs the Gradle wrapper, and\n  # there is no gradlew"), "{out}");
     let _ = std::fs::remove_dir_all(&root);
 
     // Not a directory: an error, and nothing written.
@@ -175,9 +186,201 @@ fn a_detekt_version_dittomark_does_not_follow_is_noted_not_written() {
     assert!(toml.contains("config = \"detekt.yml\"\n"), "{toml}");
     assert!(toml.contains("# The build uses detekt 1.23.7 (build.gradle)"), "{toml}");
     assert!(!toml.contains("config-version ="), "{toml}");
-    // The root's lint.xml is read without a key.
-    assert!(toml.contains("# Found lint.xml, which, at the root, is read for every module"), "{toml}");
-    assert!(!toml.contains("\nconfig = \"lint.xml\""), "{toml}");
-    Config::load(root.clone(), &root.join("dittomark.toml")).unwrap();
+    // No script sets buildUponDefaultConfig: detekt's default, false, not dittomark's.
+    assert!(toml.contains("No build script sets buildUponDefaultConfig") && toml.contains("\nbuild-upon-default-config = false\n"), "{toml}");
+    // The root's script is Groovy, which dittomark does not read for lint: the root's lint.xml is named.
+    assert!(toml.contains("# Found lint.xml, which dittomark would not read without a key:\n# the modules whose scripts are Groovy (build.gradle) do not read it"), "{toml}");
+    assert!(toml.contains("\nconfig = \"lint.xml\"\n"), "{toml}");
+    let cfg = Config::load(root.clone(), &root.join("dittomark.toml")).unwrap();
+    assert!(!cfg.detekt_defaults);
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+/// A layout with a hardcoded text, which lint's HardcodedText reports unless a lint.xml ignores it.
+fn hardcoded_text_app(root: &Path, script: &str, script_text: &str) {
+    write(root, "settings.gradle", "include ':app'\n");
+    write(root, script, script_text);
+    write(
+        root,
+        "app/src/main/res/layout/a.xml",
+        "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<LinearLayout xmlns:android=\"http://schemas.android.com/apk/res/android\" android:layout_width=\"match_parent\" android:layout_height=\"match_parent\">\n    <TextView android:layout_width=\"wrap_content\" android:layout_height=\"wrap_content\" android:text=\"Hello\" />\n</LinearLayout>\n",
+    );
+}
+
+const IGNORE_HARDCODED_TEXT: &str = "<lint>\n    <issue id=\"HardcodedText\" severity=\"ignore\" />\n</lint>\n";
+
+#[test]
+fn a_lint_xml_of_a_groovy_build_is_named_since_its_scripts_are_not_read() {
+    let groovy = "plugins { id 'com.android.application' }\nandroid { namespace 'a.b' }\n";
+    let named = "plugins { id 'com.android.application' }\nandroid {\n    namespace 'a.b'\n    lintOptions { lintConfig file('../tools/lint/lint.xml') }\n}\n";
+    for (tag, script, script_text, xml) in [
+        ("groovy-module", "app/build.gradle", groovy, "app/lint.xml"),
+        ("groovy-root", "app/build.gradle", groovy, "lint.xml"),
+        ("groovy-named", "app/build.gradle", named, "tools/lint/lint.xml"),
+    ] {
+        let root = temp_dir(tag);
+        hardcoded_text_app(&root, script, script_text);
+        write(&root, xml, IGNORE_HARDCODED_TEXT);
+        let o = run(&["init", s(&root), "--quiet"]);
+        assert_eq!(code(&o), 0, "{tag}: {}", text(&o.stderr));
+        let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+        assert!(toml.contains(&format!("\nconfig = \"{xml}\"\n")), "{tag}:\n{toml}");
+        assert!(toml.contains("Groovy") && toml.contains("which dittomark would not read without a key"), "{tag}:\n{toml}");
+        // What lint ignores is not reported.
+        let o = run(&["check", s(&root), "--no-baseline"]);
+        assert_eq!(code(&o), 0, "{tag}: {}\n{}", text(&o.stdout), text(&o.stderr));
+        let _ = std::fs::remove_dir_all(&root);
+    }
+    // The same in a Kotlin script build: read without a key.
+    let root = temp_dir("kts-module");
+    hardcoded_text_app(&root, "app/build.gradle.kts", "plugins { id(\"com.android.application\") }\nandroid { namespace = \"a.b\" }\n");
+    write(&root, "app/lint.xml", IGNORE_HARDCODED_TEXT);
+    let o = run(&["init", s(&root), "--quiet"]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    assert!(toml.contains("# Found app/lint.xml, which, in a module's directory, is read for that module: no key needed."), "{toml}");
+    assert!(!toml.contains("\nconfig = \"app/lint.xml\""), "{toml}");
+    let o = run(&["check", s(&root), "--no-baseline"]);
+    assert_eq!(code(&o), 0, "{}\n{}", text(&o.stdout), text(&o.stderr));
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn a_detekt_configuration_without_build_upon_default_config_runs_only_its_rules() {
+    let root = temp_dir("build-upon");
+    write(&root, "settings.gradle.kts", "include(\":app\")\n");
+    write(&root, "build.gradle.kts", "plugins { id(\"io.gitlab.arturbosch.detekt\") version \"1.23.7\" }\n");
+    write(&root, "config/detekt/detekt.yml", "style:\n  MagicNumber:\n    active: true\n");
+    // A package that does not match its directory: InvalidPackageDeclaration, which is on by
+    // default in detekt, but not in this configuration without buildUponDefaultConfig.
+    write(&root, "app/src/main/kotlin/A.kt", "package somewhere.else\n\nclass A\n");
+    let o = run(&["init", s(&root), "--quiet"]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    assert!(toml.contains("\nbuild-upon-default-config = false\n"), "{toml}");
+    let o = run(&["check", s(&root), "--no-baseline"]);
+    assert_eq!(code(&o), 0, "{}\n{}", text(&o.stdout), text(&o.stderr));
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn the_detekt_configuration_a_script_names_is_used() {
+    let root = temp_dir("named-detekt");
+    write(&root, "settings.gradle", "include ':app'\n");
+    write(&root, "build.gradle", "plugins { id 'io.gitlab.arturbosch.detekt' version '1.23.7' }\n\ndetekt {\n    config.setFrom(files(\"$rootDir/quality/detekt-config.yml\"))\n    baseline = file(\"$rootDir/quality/detekt-baseline.xml\")\n}\n");
+    write(&root, "quality/detekt-config.yml", "style:\n  MagicNumber:\n    active: false\n");
+    write(&root, "quality/detekt-baseline.xml", "<?xml version=\"1.0\" ?>\n<SmellBaseline>\n  <ManuallySuppressedIssues/>\n  <CurrentIssues/>\n</SmellBaseline>\n");
+    write(&root, "app/src/main/kotlin/A.kt", "fun f() = 42 * 7\n");
+    let o = run(&["init", s(&root)]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    assert!(toml.contains("# build.gradle passes quality/detekt-config.yml to detekt"), "{toml}");
+    assert!(toml.contains("\nconfig = \"quality/detekt-config.yml\"\n"), "{toml}");
+    let cfg = Config::load(root.clone(), &root.join("dittomark.toml")).unwrap();
+    assert!(cfg.detekt_text.contains("MagicNumber"));
+    let o = run(&["check", s(&root), "--no-baseline"]);
+    assert_eq!(code(&o), 0, "{}\n{}", text(&o.stdout), text(&o.stderr));
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn ktlint_is_on_only_where_the_build_runs_it() {
+    let source = "import a.*\n\nclass A\n";
+    // An .editorconfig alone (for the IDE) does not turn it on.
+    let root = temp_dir("ktlint-editorconfig");
+    write(&root, "settings.gradle.kts", "include(\":app\")\n");
+    write(&root, "app/build.gradle.kts", "plugins { id(\"io.gitlab.arturbosch.detekt\") }\n");
+    write(&root, ".editorconfig", "root = true\n\n[*]\nindent_size = 4\n");
+    write(&root, "app/src/main/kotlin/A.kt", source);
+    assert_eq!(code(&run(&["init", s(&root), "--quiet"])), 0);
+    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    assert!(toml.contains("# Found .editorconfig, but nothing in the build runs ktlint") && toml.contains("\n# enabled = true\n"), "{toml}");
+    assert!(!Config::load(root.clone(), &root.join("dittomark.toml")).unwrap().ktlint_enabled);
+    let o = run(&["check", s(&root), "--no-baseline"]);
+    assert!(!text(&o.stdout).contains("standard:"), "{}", text(&o.stdout));
+    let _ = std::fs::remove_dir_all(&root);
+
+    // Applied in some modules only (the root's `apply false` does not count): listed, not on.
+    let root = temp_dir("ktlint-some");
+    write(&root, "settings.gradle.kts", "include(\":app\", \":shared\")\n");
+    write(&root, "gradle/libs.versions.toml", "[plugins]\nktlint = { id = \"org.jlleitschuh.gradle.ktlint\", version = \"12.1.0\" }\n");
+    write(&root, "build.gradle.kts", "plugins {\n    alias(libs.plugins.ktlint) apply false\n}\n");
+    write(&root, "shared/build.gradle.kts", "plugins {\n    alias(libs.plugins.ktlint)\n}\n");
+    write(&root, "app/build.gradle.kts", "plugins { id(\"com.android.application\") }\n");
+    assert_eq!(code(&run(&["init", s(&root), "--quiet"])), 0);
+    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    assert!(toml.contains("# Only some modules run ktlint (their build scripts apply a ktlint, kotlinter or spotless ktlint plugin): shared."), "{toml}");
+    assert!(!Config::load(root.clone(), &root.join("dittomark.toml")).unwrap().ktlint_enabled);
+
+    // Applied to every module from the root: on.
+    write(&root, "build.gradle.kts", "plugins {\n    alias(libs.plugins.ktlint) apply false\n}\n\nallprojects {\n    apply(plugin = \"org.jlleitschuh.gradle.ktlint\")\n}\n");
+    assert_eq!(code(&run(&["init", s(&root), "--quiet", "--force"])), 0);
+    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    assert!(toml.contains("# The build runs ktlint (build.gradle.kts applies it to every module)") && toml.contains("\nenabled = true\n"), "{toml}");
+    assert!(Config::load(root.clone(), &root.join("dittomark.toml")).unwrap().ktlint_enabled);
+
+    // Only named in the catalog (a convention plugin may apply it): off, and said.
+    write(&root, "build.gradle.kts", "");
+    write(&root, "shared/build.gradle.kts", "");
+    assert_eq!(code(&run(&["init", s(&root), "--quiet", "--force"])), 0);
+    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    assert!(toml.contains("# gradle/libs.versions.toml has a ktlint plugin, but no module's build script here applies it"), "{toml}");
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn modules_of_different_min_sdks_get_no_global_one() {
+    let root = temp_dir("min-sdks");
+    write(&root, "settings.gradle.kts", "include(\":app\", \":wear\")\n");
+    write(&root, "app/build.gradle.kts", "android { defaultConfig { minSdk = rootProject.extra[\"appMinSdk\"] as Int } }\n");
+    write(&root, "app/src/main/AndroidManifest.xml", "<manifest><uses-sdk android:minSdkVersion=\"21\"/></manifest>\n");
+    write(&root, "wear/build.gradle.kts", "android { defaultConfig { minSdk = 30 } }\n");
+    let o = run(&["init", s(&root)]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    assert!(toml.contains("#   30  wear/build.gradle.kts\n#   21  app/src/main/AndroidManifest.xml\n"), "{toml}");
+    assert!(toml.contains("\n# min-sdk = 21\n") && !toml.contains("\nmin-sdk ="), "{toml}");
+    assert!(!Config::load(root.clone(), &root.join("dittomark.toml")).unwrap().min_sdk_known);
+    assert!(text(&o.stdout).contains("minSdk: the modules differ; none written"), "{}", text(&o.stdout));
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn an_existing_dittomark_baseline_is_kept() {
+    let root = temp_dir("keep-baseline");
+    write(&root, "build.gradle.kts", "");
+    write(&root, "config/dittomark/baseline.txt", "# dittomark baseline v1\n");
+    // Found by its header.
+    assert_eq!(code(&run(&["init", s(&root), "--quiet"])), 0);
+    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    assert!(toml.contains("# Found config/dittomark/baseline.txt, a dittomark baseline.\nbaseline = \"config/dittomark/baseline.txt\"\n"), "{toml}");
+    // The one a replaced dittomark.toml named, wherever it is.
+    write(&root, ".dittomark-baseline/b.txt", "# dittomark baseline v1\n");
+    write(&root, "dittomark.toml", "baseline = \".dittomark-baseline/b.txt\"\n");
+    let o = run(&["init", s(&root), "--force"]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    assert!(toml.contains("\nbaseline = \".dittomark-baseline/b.txt\"\n"), "{toml}");
+    assert!(text(&o.stdout).contains("baseline: .dittomark-baseline/b.txt (kept from the dittomark.toml replaced)"), "{}", text(&o.stdout));
+    let cfg = Config::load(root.clone(), &root.join("dittomark.toml")).unwrap();
+    assert_eq!(cfg.baseline, Some(root.join(".dittomark-baseline/b.txt")));
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn init_takes_only_its_own_options() {
+    let root = temp_dir("options");
+    let o = run_in(&root, &["init", "--root", "../elsewhere"]);
+    assert_eq!(code(&o), 2);
+    assert!(text(&o.stderr).contains("init takes ROOT, --force and --quiet, not `--root` (give the directory as ROOT"), "{}", text(&o.stderr));
+    let o = run_in(&root, &["init", "--config", "x.toml"]);
+    assert_eq!(code(&o), 2);
+    assert!(!root.join("dittomark.toml").exists());
+    // `--force` is init's alone.
+    for cmd in ["check", "baseline", "fix"] {
+        let o = run_in(&root, &[cmd, "--force"]);
+        assert_eq!(code(&o), 2, "{cmd}");
+        assert!(text(&o.stderr).contains(&format!("`--force` is an option of `init`, not of `{cmd}`")), "{}", text(&o.stderr));
+    }
     let _ = std::fs::remove_dir_all(&root);
 }

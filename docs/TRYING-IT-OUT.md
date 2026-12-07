@@ -66,8 +66,8 @@ Do not start until all of these hold on dittomark's `main`:
       Until then, build it: `cargo install --git https://github.com/aglose/dittomark` (or
       `cargo build --release` in a clone of dittomark).
 - [ ] `dittomark init` at the repository root writes a first `dittomark.toml` from what the
-      repository has (its detekt YAML and detekt version, a `lint.xml` lint would not otherwise
-      read, `.editorconfig`, `minSdk`), with a comment on each choice, and prints the command that
+      repository has (its detekt YAML and detekt version, a `lint.xml` dittomark would not
+      otherwise read, whether ktlint runs, `minSdk`), with a comment on each choice, and prints the command that
       takes over its baselines (step 5). Record what it found, then check each choice against the
       build, as below; what it cannot see (a convention plugin's settings, several detekt runs)
       is yours to add.
