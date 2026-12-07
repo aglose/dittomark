@@ -120,3 +120,34 @@ fn ktlint_fix_skips_syntax_errors_and_disabled() {
     assert_eq!(res.output, valid);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn ktlint_fix_respects_only_and_formatter_tags() {
+    let props = dittomark::editorconfig::Props::default();
+    let src = "package p\n\nfun f(a :Int): Unit {\n    val x = 1;\n}\n";
+    // Running only `no-semi` removes `;` but leaves `:Int` and `: Unit` intact.
+    let res = fix_source("Only.kt", src, &props, &["no-semi".to_string()]);
+    assert!(res.changed);
+    assert_eq!(res.output, "package p\n\nfun f(a :Int): Unit {\n    val x = 1\n}\n");
+
+    // Formatter tags (`ij_formatter_tags_enabled = true`) preserve protected sections verbatim.
+    let dir = std::env::temp_dir().join(format!("dittomark-fix-tags-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(
+        dir.join(".editorconfig"),
+        "root = true\n\n[*.kt]\nij_formatter_tags_enabled = true\n",
+    )
+    .unwrap();
+    let fpath = dir.join("Tags.kt");
+    let tagged = "package p\n\n// @formatter:off\nfun keep(a :Int): Unit {\n    val x = 1;\n}\n// @formatter:on\n\nfun fixMe(a :Int): Unit {\n    val y = 2;\n}\n";
+    let ec = EditorConfigs::default();
+    let tprops = ec.props_for(&fpath);
+    let res = fix_source("Tags.kt", tagged, &tprops, &[]);
+    assert!(res.changed);
+    assert_eq!(
+        res.output,
+        "package p\n\n// @formatter:off\nfun keep(a :Int): Unit {\n    val x = 1;\n}\n// @formatter:on\n\nfun fixMe(a: Int) {\n    val y = 2\n}\n"
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}

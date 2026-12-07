@@ -1,0 +1,5 @@
+root = true
+
+[*.kt]
+ktlint_experimental = enabled
+ktlint_standard_function-signature = disabled

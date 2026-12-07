@@ -1,0 +1,6 @@
+root = true
+
+[*.kt]
+insert_final_newline = false
+ij_kotlin_line_break_after_multiline_when_entry = false
+ktlint_standard_blank-line-before-declaration = disabled

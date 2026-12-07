@@ -224,6 +224,114 @@ pub fn fix_source(path: &str, src: &str, props: &Props, only: &[String]) -> FixR
         if rule_active(props, only, "standard:parameter-list-spacing") {
             fix_parameter_list_spacing(&f, &supp, &mut edits);
         }
+        if rule_active(props, only, "standard:function-return-type-spacing") {
+            super::fix_spacing::fix_function_return_type_spacing(&f, props, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:function-type-modifier-spacing") {
+            super::fix_spacing::fix_function_type_modifier_spacing(&f, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:function-type-reference-spacing") {
+            super::fix_spacing::fix_function_type_reference_spacing(&f, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:modifier-list-spacing") {
+            super::fix_spacing::fix_modifier_list_spacing(&f, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:no-blank-lines-in-chained-method-calls") {
+            super::fix_blank_lines::fix_no_blank_lines_in_chained_method_calls(&f, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:blank-line-before-declaration") {
+            super::fix_blank_lines::fix_blank_line_before_declaration(&f, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:blank-line-between-when-conditions") {
+            super::fix_blank_lines::fix_blank_line_between_when_conditions(&f, props, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:spacing-between-declarations-with-annotations") {
+            super::fix_blank_lines::fix_spacing_between_declarations_with_annotations(&f, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:spacing-between-declarations-with-comments") {
+            super::fix_blank_lines::fix_spacing_between_declarations_with_comments(&f, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:block-comment-initial-star-alignment") {
+            super::fix_comments::fix_block_comment_initial_star_alignment(&f, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:comment-wrapping") {
+            super::fix_comments::fix_comment_wrapping(&f, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:kdoc-wrapping") {
+            super::fix_comments::fix_kdoc_wrapping(&f, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:function-expression-body") {
+            super::fix_bracing::fix_function_expression_body(&f, props, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:if-else-bracing") {
+            super::fix_bracing::fix_if_else_bracing(&f, props, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:multiline-if-else") {
+            super::fix_bracing::fix_multiline_if_else(&f, props, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:multiline-loop") {
+            super::fix_bracing::fix_multiline_loop(&f, props, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:when-entry-bracing") {
+            super::fix_bracing::fix_when_entry_bracing(&f, props, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:if-else-wrapping") {
+            super::fix_bracing::fix_if_else_wrapping(&f, props, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:chain-wrapping") {
+            super::fix_wrapping::fix_chain_wrapping(&f, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:enum-wrapping") {
+            super::fix_wrapping::fix_enum_wrapping(&f, props, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:statement-wrapping") {
+            super::fix_wrapping::fix_statement_wrapping(&f, props, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:annotation") {
+            super::fix_wrapping::fix_annotation(&f, props, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:string-template-indent") {
+            super::fix_wrapping::fix_string_template_indent(&f, props, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:property-wrapping") {
+            super::fix_wrapping::fix_property_wrapping(&f, props, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:parameter-wrapping") {
+            super::fix_wrapping::fix_parameter_wrapping(&f, props, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:context-receiver-wrapping") {
+            super::fix_wrapping::fix_context_receiver_wrapping(&f, props, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:context-receiver-list-wrapping") {
+            super::fix_wrapping::fix_context_receiver_list_wrapping(&f, props, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:binary-expression-wrapping") {
+            super::fix_wrapping::fix_binary_expression_wrapping(&f, props, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:multiline-expression-wrapping") {
+            super::fix_wrapping::fix_multiline_expression_wrapping(&f, props, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:expression-operand-wrapping") {
+            super::fix_signatures::fix_expression_operand_wrapping(&f, props, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:argument-list-wrapping") {
+            super::fix_signatures::fix_argument_list_wrapping(&f, props, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:parameter-list-wrapping") {
+            super::fix_signatures::fix_parameter_list_wrapping(&f, props, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:chain-method-continuation") {
+            super::fix_signatures::fix_chain_method_continuation(&f, props, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:function-signature") {
+            super::fix_signatures::fix_function_signature(&f, props, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:class-signature") {
+            super::fix_signatures::fix_class_signature(&f, props, &supp, &mut edits);
+        }
+        if rule_active(props, only, "standard:function-literal") {
+            super::fix_signatures::fix_function_literal(&f, props, &supp, &mut edits);
+        }
         if rule_active(props, only, "standard:no-multi-spaces") {
             fix_no_multi_spaces(&f, &supp, &mut edits);
         }
@@ -261,7 +369,7 @@ fn in_string_or_comment(f: &KtFile, offset: usize) -> bool {
     false
 }
 
-fn has_comment_between(f: &KtFile, a: u32, b: u32) -> bool {
+pub(super) fn has_comment_between(f: &KtFile, a: u32, b: u32) -> bool {
     f.lexed.comments.iter().any(|c| c.start >= a && c.end <= b)
 }
 
@@ -290,6 +398,34 @@ fn ensure_single_space_between(f: &KtFile, a: u32, b: u32, edits: &mut Vec<Edit>
             edits.push(Edit { start: a as usize, end: b as usize, replacement: " ".to_string() });
         }
     }
+}
+
+/// Mirror ktlint's `upsertWhitespaceBeforeMe`: replace any whitespace leaf immediately ending at
+/// `offset` with `replacement`, or insert `replacement` at `offset` if none precedes it.
+pub(super) fn upsert_ws_before(f: &KtFile, offset: u32, replacement: String, edits: &mut Vec<Edit>) {
+    use super::util::{prev_leaf, Leaf};
+    if let Some(leaf) = super::line_util::leaf_at(f, offset) {
+        if let Some(Leaf::Ws(s, e)) = prev_leaf(f, leaf) {
+            if e == offset {
+                edits.push(Edit { start: s as usize, end: e as usize, replacement });
+                return;
+            }
+        }
+    }
+    edits.push(Edit { start: offset as usize, end: offset as usize, replacement });
+}
+
+/// Mirror ktlint's `upsertWhitespaceAfterMe`: replace any whitespace leaf immediately starting at
+/// `offset` with `replacement`, or insert `replacement` at `offset` if none follows it.
+pub(super) fn upsert_ws_after(f: &KtFile, offset: u32, replacement: String, edits: &mut Vec<Edit>) {
+    use super::util::Leaf;
+    if let Some(Leaf::Ws(s, e)) = super::line_util::leaf_at(f, offset) {
+        if s == offset {
+            edits.push(Edit { start: s as usize, end: e as usize, replacement });
+            return;
+        }
+    }
+    edits.push(Edit { start: offset as usize, end: offset as usize, replacement });
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -679,12 +815,11 @@ fn fix_colon_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
             continue;
         }
         // Class/object supertype `:` has a space before; type annotation `:` has no space before.
-        let is_supertype_colon = (0..f.tree.len()).any(|n| {
-            f.tree.k(n) == K::SuperTypeList && f.span(n).0 >= tok.end && {
-                let p = f.tree.parent_of(n).unwrap_or(0);
-                f.span(p).0 <= tok.start && tok.end <= f.span(n).0
-            }
-        });
+        let is_supertype_colon = {
+            let o = super::util::owner(f, i as u32);
+            matches!(f.tree.k(o), K::Class | K::ObjectDeclaration)
+                && f.tree.child(o, K::SuperTypeList).is_some_and(|stl| tok.end <= f.span(stl).0)
+        };
         if is_supertype_colon {
             ensure_single_space_between(f, prev.end, tok.start, edits);
         } else {
@@ -1077,6 +1212,7 @@ fn fix_trailing_comma_in_list(
     f: &KtFile,
     list_kind: K,
     item_kind: K,
+    allow: bool,
     rule_id: &str,
     supp: &Suppressions,
     edits: &mut Vec<Edit>,
@@ -1096,13 +1232,22 @@ fn fix_trailing_comma_in_list(
         };
         let last_end = f.span(last_item).1;
         let rpar_start = f.tok(te - 1).start;
-        // Must have a newline between the last item and `)` (multiline list).
-        if !f.src[last_end as usize..rpar_start as usize].contains(&b'\n') {
+        let trailing_comma = (tree.tok_end[last_item as usize]..te - 1).find(|&t| f.tok(t).kind == T::Comma);
+        let multiline = f.src[last_end as usize..rpar_start as usize].contains(&b'\n');
+        if !allow || !multiline {
+            if let Some(ct) = trailing_comma {
+                let ct_tok = f.tok(ct);
+                if !supp.suppressed(ct_tok.start, rule_id) {
+                    edits.push(Edit {
+                        start: ct_tok.start as usize,
+                        end: ct_tok.end as usize,
+                        replacement: String::new(),
+                    });
+                }
+            }
             continue;
         }
-        // Check if there is already a trailing comma between `last_item` and `)`.
-        let has_comma = (tree.tok_end[last_item as usize]..te - 1).any(|t| f.tok(t).kind == T::Comma);
-        if has_comma || supp.suppressed(last_end, rule_id) {
+        if trailing_comma.is_some() || supp.suppressed(last_end, rule_id) {
             continue;
         }
         edits.push(Edit {
@@ -1115,13 +1260,12 @@ fn fix_trailing_comma_in_list(
 
 fn fix_trailing_comma_decl(f: &KtFile, props: &Props, supp: &Suppressions, edits: &mut Vec<Edit>) {
     let ec = EcView { props };
-    if !ec.bool("ij_kotlin_allow_trailing_comma", true) {
-        return;
-    }
+    let allow = ec.bool("ij_kotlin_allow_trailing_comma", true);
     fix_trailing_comma_in_list(
         f,
         K::ValueParameterList,
         K::ValueParameter,
+        allow,
         "standard:trailing-comma-on-declaration-site",
         supp,
         edits,
@@ -1130,13 +1274,12 @@ fn fix_trailing_comma_decl(f: &KtFile, props: &Props, supp: &Suppressions, edits
 
 fn fix_trailing_comma_call(f: &KtFile, props: &Props, supp: &Suppressions, edits: &mut Vec<Edit>) {
     let ec = EcView { props };
-    if !ec.bool("ij_kotlin_allow_trailing_comma_on_call_site", true) {
-        return;
-    }
+    let allow = ec.bool("ij_kotlin_allow_trailing_comma_on_call_site", true);
     fix_trailing_comma_in_list(
         f,
         K::ValueArgumentList,
         K::ValueArgument,
+        allow,
         "standard:trailing-comma-on-call-site",
         supp,
         edits,
