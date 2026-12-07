@@ -243,14 +243,19 @@ Usage: dittomark init [ROOT] [--force]
 Write ROOT/dittomark.toml (default: the current directory) for a repository that already has
 detekt, lint or ktlint set up, with a comment on each choice:
 
-  [detekt] config          its detekt YAML (config/detekt/detekt.yml, detekt.yml, tools/detekt/*.yml, ...)
+  baseline                 an existing dittomark baseline (the one a replaced dittomark.toml named)
+  [detekt] config          the detekt YAML a build script passes to detekt, else one where it is usually
+                           kept (config/detekt/detekt.yml, detekt.yml, tools/detekt/*.yml, ...)
   [detekt] config-version  the detekt release its version catalog or plugin names, if dittomark knows it
-  [detekt] build-upon-default-config   as its build sets buildUponDefaultConfig
-  [lint] config            a lint.xml outside the module directories (tools/lint/lint.xml), which no
-                           build script names as lintConfig; one in a module's directory is read anyway
-  [lint] min-sdk           minSdk from the build scripts, manifests or version catalog (the highest,
-                           when modules differ)
-  [ktlint] enabled         true when there is an .editorconfig
+  [detekt] build-upon-default-config   as its build sets buildUponDefaultConfig; false (detekt's
+                           default) when a configuration is found and no script sets it
+  [detekt] include         \"**/src/**\" when a module script applies detekt's Gradle plugin
+  [lint] config            a lint.xml dittomark would not read without it: outside the module
+                           directories (tools/lint/lint.xml), or of a build.gradle (Groovy) build;
+                           one by a build.gradle.kts, or named by one as lintConfig, is read anyway
+  [lint] min-sdk           minSdk from the build scripts, manifests or version catalog, when they agree
+  [ktlint] enabled         true when the build runs ktlint on every module (a ktlint, kotlinter or
+                           spotless ktlint plugin, ktlint_* properties in .editorconfig)
 
 Existing detekt, lint and ktlint baselines are listed with the `dittomark baseline --import ...`
 command that takes them over. The file is loaded once written, so it is known to be valid.
@@ -1543,6 +1548,21 @@ fn cmd_fix(a: &Args) -> Result<i32, String> {
     Ok(if a.dry_run && changed > 0 { 1 } else { 0 })
 }
 
+/// Options the shared parser reads that `cmd` would ignore: `init` takes ROOT, `--force` and
+/// `--quiet` only (`--root` too would be ignored, and the file written elsewhere), and `--force`
+/// is init's alone.
+fn only_options_of(cmd: &str, args: &[String]) -> Result<(), String> {
+    if cmd == "init" {
+        if let Some(bad) = args.iter().find(|a| a.starts_with("--") && !matches!(a.as_str(), "--force" | "--quiet")) {
+            let hint = if bad == "--root" { " (give the directory as ROOT: `dittomark init DIR`)" } else { "" };
+            return Err(format!("init takes ROOT, --force and --quiet, not `{bad}`{hint}"));
+        }
+    } else if args.iter().any(|a| a == "--force") {
+        return Err(format!("`--force` is an option of `init`, not of `{cmd}`"));
+    }
+    Ok(())
+}
+
 fn cmd_init(a: &Args) -> Result<i32, String> {
     if a.rest.len() > 1 {
         return Err("init takes one ROOT directory at most".into());
@@ -1610,7 +1630,7 @@ pub fn run(argv: Vec<String>) -> i32 {
         print!("{help}");
         return 0;
     }
-    let parsed = match parse_args(&args[1..]) {
+    let parsed = match only_options_of(&cmd, &args[1..]).and_then(|()| parse_args(&args[1..])) {
         Ok(a) => a,
         Err(e) => {
             eprintln!("dittomark: {e}; see `dittomark {cmd} --help`");
