@@ -222,8 +222,8 @@ fn is_baseline(f: &XmlFile, path: &Path) -> bool {
 
 /// The directory holding `path`, relative to the root; empty if it is the root or outside it.
 fn own_dir(path: &Path, root: &Path) -> String {
-    let Some(dir) = path.canonicalize().ok().and_then(|p| p.parent().map(Path::to_path_buf)) else { return String::new() };
-    let root = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
+    let Some(dir) = crate::paths::canonical(path).ok().and_then(|p| p.parent().map(Path::to_path_buf)) else { return String::new() };
+    let root = crate::paths::canonical(root).unwrap_or_else(|_| root.to_path_buf());
     dir.strip_prefix(&root).map(|r| r.to_string_lossy().replace('\\', "/")).unwrap_or_default()
 }
 
@@ -440,7 +440,7 @@ mod tests {
         let root = std::env::temp_dir().join(format!("dittomark-oracle-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(root.join("app")).unwrap();
-        root.canonicalize().unwrap()
+        crate::paths::canonical(&root).unwrap()
     }
 
     #[test]

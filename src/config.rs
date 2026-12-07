@@ -373,7 +373,7 @@ impl Config {
             self.warnings.push(format!("classpath file {} not found: library types are unknown", path.display()));
             return;
         };
-        for p in text.split(|c| c == '\n' || c == ':').map(str::trim).filter(|p| !p.is_empty()) {
+        for p in crate::paths::classpath_entries(&text) {
             self.classpath.push(PathBuf::from(p));
         }
     }

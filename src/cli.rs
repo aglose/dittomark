@@ -461,7 +461,7 @@ fn default_cache_dir() -> Option<PathBuf> {
 }
 
 fn build_config(a: &Args) -> Result<Config, String> {
-    let root = a.root.canonicalize().map_err(|e| format!("{}: {e}", a.root.display()))?;
+    let root = crate::paths::canonical(&a.root).map_err(|e| format!("{}: {e}", a.root.display()))?;
     let toml = a.config.clone().or_else(|| {
         let p = root.join("dittomark.toml");
         p.exists().then_some(p)
@@ -1309,10 +1309,10 @@ fn cmd_fix(a: &Args) -> Result<i32, String> {
     };
     let mut files = Vec::new();
     for t in &targets {
-        let canon = t.canonicalize().map_err(|e| format!("{}: {e}", t.display()))?;
+        let canon = crate::paths::canonical(t).map_err(|e| format!("{}: {e}", t.display()))?;
         collect_kt_files(&canon, &mut files);
     }
-    let root = a.root.canonicalize().unwrap_or_else(|_| a.root.clone());
+    let root = crate::paths::canonical(&a.root).unwrap_or_else(|_| a.root.clone());
     let ec_root = if root.is_dir() { root.clone() } else { root.parent().unwrap_or(&root).to_path_buf() };
     let ec = crate::editorconfig::EditorConfigs::default();
 

@@ -292,7 +292,7 @@ fn type_fixtures_never_over_report() {
     let _ = std::fs::remove_dir_all(&kept);
     let cp_text = std::fs::read_to_string(&cp).unwrap_or_default();
     if required {
-        let entries: Vec<&str> = cp_text.split(|c| c == '\n' || c == ':').map(str::trim).filter(|p| !p.is_empty()).collect();
+        let entries: Vec<&str> = dittomark::paths::classpath_entries(&cp_text);
         let gone: Vec<&&str> = entries.iter().filter(|e| !Path::new(e).is_file()).collect();
         assert!(entries.len() >= 3 && gone.is_empty(), "types fixtures: the classpath list {} must name existing archives (kotlin-stdlib, java.base.jmod, kotlinx-coroutines), missing: {gone:?}", cp.to_string_lossy());
     }
