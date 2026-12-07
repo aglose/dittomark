@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="7" column="17" severity="error" message="Use separate `null` assertion and type cast like (&apos;(x1 ?: error(&quot;null assertion message&quot;)) as String&apos;) instead of &apos;x1 as String&apos;." source="detekt.CastNullableToNonNullableType" />
+	<error line="12" column="17" severity="error" message="Use separate `null` assertion and type cast like (&apos;(x2 ?: error(&quot;null assertion message&quot;)) as NNStr&apos;) instead of &apos;x2 as NNStr&apos;." source="detekt.CastNullableToNonNullableType" />
+	<error line="13" column="16" severity="error" message="Use separate `null` assertion and type cast like (&apos;(n ?: error(&quot;null assertion message&quot;)) as CrossNN&apos;) instead of &apos;n as CrossNN&apos;." source="detekt.CastNullableToNonNullableType" />
+	<error line="14" column="30" severity="error" message="Use separate `null` assertion and type cast like (&apos;(crossNullable() ?: error(&quot;null assertion message&quot;)) as Int&apos;) instead of &apos;crossNullable() as Int&apos;." source="detekt.CastNullableToNonNullableType" />
+	<error line="16" column="27" severity="error" message="Use separate `null` assertion and type cast like (&apos;((a?.length) ?: error(&quot;null assertion message&quot;)) as Int&apos;) instead of &apos;(a?.length) as Int&apos;." source="detekt.CastNullableToNonNullableType" />
+	<error line="17" column="26" severity="error" message="Use separate `null` assertion and type cast like (&apos;(x3?.length ?: error(&quot;null assertion message&quot;)) as Int&apos;) instead of &apos;x3?.length as Int&apos;." source="detekt.CastNullableToNonNullableType" />
+	<error line="24" column="45" severity="error" message="Use separate `null` assertion and type cast like (&apos;(x ?: error(&quot;null assertion message&quot;)) as T&apos;) instead of &apos;x as T&apos;." source="detekt.CastNullableToNonNullableType" />
+	<error line="25" column="70" severity="error" message="Use separate `null` assertion and type cast like (&apos;(x ?: error(&quot;null assertion message&quot;)) as T&apos;) instead of &apos;x as T&apos;." source="detekt.CastNullableToNonNullableType" />
+	<error line="29" column="24" severity="error" message="Use separate `null` assertion and type cast like (&apos;(j?.length ?: error(&quot;null assertion message&quot;)) as Int&apos;) instead of &apos;j?.length as Int&apos;." source="detekt.CastNullableToNonNullableType" />
+	<error line="34" column="16" severity="error" message="Use separate `null` assertion and type cast like (&apos;(j ?: error(&quot;null assertion message&quot;)) as String&apos;) instead of &apos;j as String&apos;." source="detekt.CastNullableToNonNullableType" />
+</file>
+</checkstyle>

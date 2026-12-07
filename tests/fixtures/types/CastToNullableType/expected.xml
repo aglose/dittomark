@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="10" column="17" severity="error" message="Use the safe cast (&apos;as? String&apos;) instead of &apos;as String?&apos;." source="detekt.CastToNullableType" />
+	<error line="11" column="17" severity="error" message="Use the safe cast (&apos;as? String&apos;) instead of &apos;as (String)?&apos;." source="detekt.CastToNullableType" />
+	<error line="12" column="17" severity="error" message="Use the safe cast (&apos;as? (Int) -&gt; Unit&apos;) instead of &apos;as ((Int) -&gt; Unit)?&apos;." source="detekt.CastToNullableType" />
+	<error line="21" column="18" severity="error" message="Use the safe cast (&apos;as? NNStr&apos;) instead of &apos;as NNStr?&apos;." source="detekt.CastToNullableType" />
+	<error line="22" column="18" severity="error" message="Use the safe cast (&apos;as? Sub&apos;) instead of &apos;as Sub?&apos;." source="detekt.CastToNullableType" />
+	<error line="24" column="18" severity="error" message="Use the safe cast (&apos;as? CrossSub&apos;) instead of &apos;as CrossSub?&apos;." source="detekt.CastToNullableType" />
+	<error line="36" column="41" severity="error" message="Use the safe cast (&apos;as? String&apos;) instead of &apos;as String?&apos;." source="detekt.CastToNullableType" />
+	<error line="37" column="43" severity="error" message="Use the safe cast (&apos;as? Int&apos;) instead of &apos;as Int?&apos;." source="detekt.CastToNullableType" />
+</file>
+</checkstyle>

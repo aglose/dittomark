@@ -623,7 +623,30 @@ For each wave `N` (Waves 0–7):
 - Remaining 21 rules have no fixer: `indent` and `condition-wrapping` (autocorrect exists in ktlint but is not yet byte-exact; deliberately not shipped), plus rules that are report-only in ktlint 1.8.0 (naming: `backing-property-naming`, `class-naming`, `enum-entry-name-case`, `function-naming`, `package-name`, `property-naming`, `filename`; `max-line-length`, `discouraged-comment-location`, `kdoc`, `mixed-condition-operators`, `no-consecutive-comments`, `no-empty-file`, `no-wildcard-imports`, `type-argument-comment`, `type-parameter-comment`, `value-argument-comment`, `value-parameter-comment`, among others).
 
 ### Wave 6 — w6-detekt-bugs-41
-- Status: pending
+- Status: ready for verification on branch `swarm/w6-detekt-bugs-41` (not pushed).
+- Ported all 9 feasible `#41` `potential-bugs` rules (`default_active: false`, `Severity::Error`), wired in `src/rules/detekt/mod.rs` and removed from `src/rules/inventory.rs` (`UnsafeCast` and `Deprecation` kept in `NOT_PORTED`):
+  1. `src/rules/detekt/cast_nullable_to_non_nullable_type.rs`: `CastNullableToNonNullableType` (`ignorePlatformTypes: true` default; `SafeQualified` vs `UNNECESSARY_SAFE_CALL`, non-null-bounded type parameters, typealiases, smart casts; `options_never_over_report` tests `ignorePlatformTypes: false`).
+  2. `src/rules/detekt/cast_to_nullable_type.rs`: `CastToNullableType` (syntactic `KtNullableType` guard, subtype check including type-parameter upper bounds and smart casts).
+  3. `src/rules/detekt/else_case_instead_of_exhaustive_when.rs`: `ElseCaseInsteadOfExhaustiveWhen` (`ignoredSubjectTypes: []` default; enum, non-expect sealed class/interface, and boolean subjects including nullable, `when (val x = ...)`, and typealiases; `options_never_over_report` tests `ignoredSubjectTypes`).
+  4. `src/rules/detekt/exit_outside_main.rs`: `ExitOutsideMain` (`kotlin.system.exitProcess`, `java.lang.System.exit`, `java.lang.Runtime.exit/halt` outside nearest-enclosing `main`, matching `MethodSignatureKt.isMainFunction` + `@JvmStatic`/`@kotlin.jvm.JvmStatic` in objects; unit test `nine_potential_bugs_rules_are_registered_and_opt_in`).
+  5. `src/rules/detekt/ignored_java_default_method.rs`: `IgnoredJavaDefaultMethod` (delegated interfaces with Java-declared ancestors, excluding class/supertype overrides & abstract re-declarations, conservative silence on `@EnhancedNullability`-prone JDK collection/iterator/stream/optional parameter methods verified by `enhanced_jdk_interfaces_do_not_over_report`).
+  6. `src/rules/detekt/null_check_on_mutable_property.rs`: `NullCheckOnMutableProperty` (source-order pre-order walk collecting `var`, primary-ctor `var`, and custom-getter `val` properties with `FqName`, flagging non-check refs inside `if (... != null)` trees).
+  7. `src/rules/detekt/nullable_to_string_call.rs`: `NullableToStringCall` (`kotlin.toString` on nullable receivers incl. `with(s) { toString() }`, excluding platform types and safe calls; nullable string template entries excluding `UNNECESSARY_SAFE_CALL`).
+  8. `src/rules/detekt/property_used_before_declaration.rs`: `PropertyUsedBeforeDeclaration` (named class/object member-order scan incl. transitive private-method calls from `init` and property initializers, skipping local classes/anonymous objects).
+  9. `src/rules/detekt/unnecessary_not_null_check.rs`: `UnnecessaryNotNullCheck` (`kotlin.requireNotNull` / `kotlin.checkNotNull` when first arg is non-null, excluding Java platform types).
+- Oracle fixtures (`tests/fixtures/types/<RuleId>/`, generated via `tools/types/oracle.sh` with `detekt-cli-2.0.0-alpha.7-all.jar`, 0 missed / 0 extra across all 9):
+  - `CastNullableToNonNullableType`: 9/0/0 (`config-platform.yml`: 10/0/0)
+  - `CastToNullableType`: 8/0/0
+  - `ElseCaseInsteadOfExhaustiveWhen`: 11/0/0 (`config-ignored.yml`: 5/0/0)
+  - `ExitOutsideMain`: 9/0/0
+  - `IgnoredJavaDefaultMethod`: 12/0/0
+  - `NullCheckOnMutableProperty`: 9/0/0
+  - `NullableToStringCall`: 8/0/0
+  - `PropertyUsedBeforeDeclaration`: 6/0/0
+  - `UnnecessaryNotNullCheck`: 8/0/0
+- Verification (`CARGO_BUILD_JOBS=1`, `RUSTFLAGS="-D warnings"`, `RUST_MIN_STACK=16777216`, `DITTOMARK_REQUIRE_CLASSPATH=1`, both classpaths):
+  - `cargo test --locked --no-fail-fast`: lib 220/0 (1 ignored), baseline_import 8, detekt_sets 4, fixtures 6 (`ktlint`: 216/0, `detekt`: 527/0, `lint`: 1057/0, `types`: 4217 findings decided, 388 left to real tool), ktlint_fix 4, lint_options 1, lint_types 2 (191 run, 1709 decided, 37 left to real tool), model_lint 11, parser 1, plugin 2, ported_rules 4.
+  - `cargo check --release --all-targets --locked`: 0 warnings; `git diff --check`: clean.
 
 ### Wave 6 — w6-detekt-stdlib-42-44
 - Status: pending

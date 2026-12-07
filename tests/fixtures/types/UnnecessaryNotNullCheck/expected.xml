@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="4" column="5" severity="error" message="Using `requireNotNull` on non-null `nonNull` is unnecessary" source="detekt.UnnecessaryNotNullCheck" />
+	<error line="5" column="5" severity="error" message="Using `checkNotNull` on non-null `nonNull` is unnecessary" source="detekt.UnnecessaryNotNullCheck" />
+	<error line="6" column="5" severity="error" message="Using `checkNotNull` on non-null `nonNull` is unnecessary" source="detekt.UnnecessaryNotNullCheck" />
+	<error line="7" column="5" severity="error" message="Using `requireNotNull` on non-null `nonNull` is unnecessary" source="detekt.UnnecessaryNotNullCheck" />
+	<error line="8" column="12" severity="error" message="Using `requireNotNull` on non-null `nonNull` is unnecessary" source="detekt.UnnecessaryNotNullCheck" />
+	<error line="10" column="5" severity="error" message="Using `checkNotNull` on non-null `nullable` is unnecessary" source="detekt.UnnecessaryNotNullCheck" />
+	<error line="12" column="9" severity="error" message="Using `requireNotNull` on non-null `nullable` is unnecessary" source="detekt.UnnecessaryNotNullCheck" />
+	<error line="17" column="5" severity="error" message="Using `checkNotNull` on non-null `casted` is unnecessary" source="detekt.UnnecessaryNotNullCheck" />
+</file>
+</checkstyle>
