@@ -280,6 +280,12 @@ pub struct Engine {
     /// A targeted run whose findings in the targeted files do not depend on the other files
     /// (`files_independent`): only the targeted files are checked.
     narrow: bool,
+    /// Per rule: whether `--no-types` / `[types] enabled = false` turned it off in this run. Its
+    /// baseline entries are held: neither matched nor gone (`types_off_for`).
+    types_off: Vec<bool>,
+    /// Per `[[detekt.sets]]` run: the ids of its detekt rules `--no-types` turned off there. Only
+    /// in that set's files are their baseline entries held.
+    sets_types_off: Vec<Vec<&'static str>>,
     /// Whether a lint check is on (then the build scripts' places matter to every file).
     lint_on: bool,
 }
@@ -295,6 +301,14 @@ const SKIP_DIRS: &[&str] = &["build", "node_modules", "Pods", "DerivedData"];
 
 impl Engine {
     pub fn new(mut cfg: Config) -> Engine {
+        // `--no-types` reads no library: not in the second pass (which does not run), nor in a
+        // project check outside it (`reads_classpath`: off then, when a classpath was given).
+        // (lint's API database, which the checks it configures with the classpath point at, is
+        // read only in the second pass: it is never opened.)
+        let classpath_dropped = !cfg.types_enabled && !cfg.classpath.is_empty();
+        if !cfg.types_enabled {
+            cfg.classpath.clear();
+        }
         cfg.read_manifest_sdk();
         crate::lintopts::scan(&mut cfg);
         if cfg.detekt_enabled {
@@ -311,6 +325,8 @@ impl Engine {
         // configuration), built here once to find what is wrong with it; `run` builds them again
         // when the libraries are known. The main run's detekt rules skip the files the sets take.
         let (mut set_errors, mut set_warnings, mut sets_need_types, mut sets_take_kotlin) = (Vec::new(), Vec::new(), false, false);
+        // The detekt rules `--no-types` turned off in each set's run.
+        let mut sets_types_off: Vec<Vec<&'static str>> = Vec::new();
         if cfg.detekt_enabled && !cfg.detekt_sets.is_empty() {
             for i in 0..cfg.detekt_sets.len() {
                 let sub = Engine::new(cfg.detekt_set_config(i));
@@ -318,6 +334,7 @@ impl Engine {
                 set_errors.extend(sub.config_errors.iter().map(|e| format!("{which}: {e}")));
                 set_warnings.extend(sub.cfg.warnings.iter().map(|w| format!("{which}: {w}")));
                 sets_need_types |= sub.needs_types();
+                sets_types_off.push(sub.metas.iter().zip(&sub.types_off).filter(|(m, &off)| off && m.origin == Origin::Detekt).map(|(m, _)| m.id).collect());
                 let sub_files = sub.discover().files;
                 if sub_files.iter().any(|f| f.kind == FileKind::Kotlin) {
                     sets_take_kotlin = true;
@@ -388,13 +405,29 @@ impl Engine {
             }
             next += n;
         }
-        // `--no-types`: every rule with a part in the second pass (after configuration, so
-        // syntactic-mode rules like alpha.5 `UnusedParameter` stay on) is off, whole (a lint
-        // check's issues with it), so none reports from half its evidence and baseline entries
-        // are held, not reported as gone.
+        // `--no-types`: every rule on with a part in the second pass is off, whole (a lint
+        // check's issues with it), so none reports from half its evidence, and its baseline
+        // entries are held, not reported as gone (`types_off`). Whether a rule has such a part is
+        // asked after configuration: `ForbiddenMethodCall` has one only with methods to forbid,
+        // and alpha.5's syntactic `UnusedParameter` none. A check reading the libraries outside
+        // the second pass is off likewise when there were libraries to read.
+        let mut types_off = vec![false; metas.len()];
         if !cfg.types_enabled {
             for (i, typed) in registry.typed().into_iter().enumerate() {
-                if typed {
+                types_off[i] = typed && states[i].active;
+            }
+            if classpath_dropped {
+                for (ci, c) in registry.checks.iter().enumerate() {
+                    if c.reads_classpath() {
+                        let base = issue_base[ci] as usize;
+                        for i in base..base + c.issues().len() {
+                            types_off[i] |= states[i].active;
+                        }
+                    }
+                }
+            }
+            for (i, &off) in types_off.iter().enumerate() {
+                if off {
                     states[i].active = false;
                     enabled[i] = false;
                 }
@@ -597,6 +630,8 @@ impl Engine {
             editorconfigs: crate::editorconfig::EditorConfigs::default(),
             gradle,
             sets_need_types,
+            types_off,
+            sets_types_off,
             narrow: false,
             lint_on,
         };
@@ -621,6 +656,27 @@ impl Engine {
     /// decides each finding by its own file.
     pub fn files_independent(&self) -> bool {
         !self.needs_types() && self.project_checks.is_empty() && self.cfg.plugins.is_empty() && !crate::rules::registry_extended()
+    }
+
+    /// Whether `--no-types` / `[types] enabled = false` turned some rule off, in this run or in a
+    /// `[[detekt.sets]]` run.
+    pub fn any_types_off(&self) -> bool {
+        self.types_off.iter().any(|&off| off) || self.sets_types_off.iter().any(|s| !s.is_empty())
+    }
+
+    /// Whether `--no-types` / `[types] enabled = false` turned off the rule `rule` where it would
+    /// have checked the file `rel`: one that would have run with types on, and has a part in the
+    /// second pass once configured (or reads the libraries). A baseline holds such entries rather
+    /// than judge them. In a file a `[[detekt.sets]]` run takes, a detekt rule is that set's run's
+    /// (the main run's detekt rules skip the file), so the set's answer is the one that counts;
+    /// elsewhere the main run's, though a set turned the rule off in its own files.
+    pub fn types_off_for(&self, rel: &str, rule: &str) -> bool {
+        let set = self.cfg.detekt_sets.iter().position(|s| s.include.iter().any(|g| glob_match(g.as_bytes(), rel.as_bytes())));
+        let set = set.filter(|_| self.cfg.detekt_enabled).and_then(|i| self.sets_types_off.get(i));
+        if set.is_some_and(|ids| ids.contains(&rule)) {
+            return true;
+        }
+        self.metas.iter().zip(&self.types_off).any(|(m, &off)| off && m.id == rule && !(set.is_some() && m.origin == Origin::Detekt))
     }
 
     /// Whether this run checks only the targeted files (`files_independent`), rather than every
@@ -2926,6 +2982,40 @@ mod tests {
         let r_lint = Engine::new(lint_no_cp).run();
         assert_eq!(r_lint.stats.sem_files, 0);
 
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn no_types_turns_off_what_needs_types_once_configured_and_drops_the_classpath() {
+        let root = std::env::temp_dir().join(format!("dittomark-no-types-configured-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(&root).unwrap();
+        let engine = |only: &[&str], types: bool, classpath: bool| {
+            let mut cfg = Config::new(root.clone());
+            cfg.only = only.iter().map(|s| s.to_string()).collect();
+            cfg.types_enabled = types;
+            if classpath {
+                cfg.classpath.push(root.join("lib.jar"));
+            }
+            Engine::new(cfg)
+        };
+        let on = |e: &Engine, id: &str| e.metas.iter().zip(&e.states).any(|(m, st)| m.id == id && st.active);
+        // ForbiddenMethodCall has a second pass with its default methods; ForbiddenSuperclass, with
+        // no parent class to forbid by default, has none and runs (and reports nothing).
+        let e = engine(&["ForbiddenMethodCall", "ForbiddenSuperclass", "EmptyFunctionBlock"], false, false);
+        assert!(!on(&e, "ForbiddenMethodCall") && on(&e, "ForbiddenSuperclass") && on(&e, "EmptyFunctionBlock"));
+        assert!(e.types_off_for("A.kt", "ForbiddenMethodCall") && !e.types_off_for("A.kt", "ForbiddenSuperclass") && e.any_types_off());
+        assert!(!e.needs_types() && e.files_independent());
+        // With types on nothing is off for them, and the second pass is needed.
+        let e = engine(&["ForbiddenMethodCall", "ForbiddenSuperclass"], true, false);
+        assert!(on(&e, "ForbiddenMethodCall") && !e.any_types_off() && e.needs_types());
+        // A check that reads the classpath outside the second pass is off only when there was one
+        // to read; the classpath is dropped either way.
+        let e = engine(&["AppCompatResource"], false, true);
+        assert!(!on(&e, "AppCompatResource") && e.types_off_for("res/menu/m.xml", "AppCompatResource"));
+        assert!(e.cfg.classpath.is_empty());
+        let e = engine(&["AppCompatResource"], false, false);
+        assert!(on(&e, "AppCompatResource") && !e.any_types_off());
         let _ = std::fs::remove_dir_all(&root);
     }
 

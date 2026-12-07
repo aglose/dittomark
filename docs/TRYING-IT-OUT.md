@@ -59,9 +59,19 @@ Do not start until all of these hold on dittomark's `main`:
 
 ## 3. Install and configure dittomark
 
-- [ ] Get the binary: `gh release download vX.Y.Z --repo aglose/dittomark --pattern 'dittomark-<target>.tar.gz'`
-      (or build it: `cargo build --release` in a clone of dittomark).
-- [ ] Write `dittomark.toml` at the repository root from what its build already says:
+- [ ] Get the binary, once a release is published (none is yet; the first will be `v0.1.0`):
+      `brew tap aglose/tap && brew trust aglose/tap && brew install --cask dittomark` (macOS),
+      `scripts/install.sh` (Linux and macOS, see the README's Install), or
+      `gh release download vX.Y.Z --repo aglose/dittomark --pattern 'dittomark-<target>.tar.gz'`.
+      Until then, build it: `cargo install --git https://github.com/aglose/dittomark` (or
+      `cargo build --release` in a clone of dittomark).
+- [ ] `dittomark init` at the repository root writes a first `dittomark.toml` from what the
+      repository has (its detekt YAML and detekt version, a `lint.xml` dittomark would not
+      otherwise read, whether ktlint runs, `minSdk`), with a comment on each choice, and prints the command that
+      takes over its baselines (step 5). Record what it found, then check each choice against the
+      build, as below; what it cannot see (a convention plugin's settings, several detekt runs)
+      is yours to add.
+- [ ] Review `dittomark.toml` against what its build already says:
   - `include` / `exclude`: the source sets its detekt task checks (its `detekt { source = … }`),
     plus `**/res/**/*.xml` and `**/AndroidManifest.xml` for lint.
   - `[detekt] config`: its detekt YAML, unchanged; `build-upon-default-config` as its build sets it;
@@ -105,7 +115,10 @@ Do not start until all of these hold on dittomark's `main`:
 
 ## 5. Move the baseline
 
-- [ ] `dittomark baseline . --baseline dittomark-baseline.txt` records today's findings.
+- [ ] `dittomark baseline . --baseline dittomark-baseline.txt` records today's findings. If the
+      repository has detekt, lint or ktlint baselines, take them over instead with the
+      `dittomark baseline --import …` command `dittomark init` printed (README, "Taking over
+      existing baselines"), and record its report: entries matched, kept, and matched nothing.
 - [ ] The counts agree with the repository's own detekt and lint baselines for the rules dittomark
       runs (a mismatch means step 4 is not done).
 - [ ] `dittomark check .` exits 0 on the default branch.
@@ -129,7 +142,7 @@ Do not start until all of these hold on dittomark's `main`:
         runs-on: ubuntu-latest
         timeout-minutes: 5
         steps:
-          - uses: actions/checkout@v4
+          - uses: actions/checkout@v7
           - uses: aglose/dittomark@vX.Y.Z
             id: dittomark
             with:
@@ -144,6 +157,10 @@ Do not start until all of these hold on dittomark's `main`:
       commit, a cache restore after that): copy the `dittomark` job of HomeSafe's
       `.github/workflows/ci.yml`. Keep the job out of the required checks while it shadows.
 
+- [ ] With `.dittomark/model` in the job (step 8's typed rules): its paths are portable
+      (`$GRADLE_USER_HOME`, `$ANDROID_HOME`, `$JAVA_HOME`, `$ROOT`), so the model can be cached keyed on the
+      build files' hash and restored on any runner; record whether a restored model was used
+      (`--stats`, no "out of date" warning) or `--require-model` passes.
 - [ ] For a week or ~20 pull requests, compare each pull request's dittomark annotations with its
       detekt and lint results. Any finding one reports and the other doesn't is a step-4 bug.
 

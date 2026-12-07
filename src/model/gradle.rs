@@ -126,6 +126,7 @@ fn generate(a: &Args) -> Result<i32, String> {
     }
     model.key = key;
     model.jdk = java_home.as_deref().and_then(java_base);
+    model.jdk_release = model.jdk.as_deref().and_then(super::portable::jdk_release);
     if model.jdk.is_none() {
         let at = java_home.map(|p| p.display().to_string()).unwrap_or_default();
         model.failed.push(("java.base".into(), format!("no jmods/java.base.jmod or rt.jar in the JDK {at}")));
@@ -137,7 +138,7 @@ fn generate(a: &Args) -> Result<i32, String> {
     }
 
     let target = root.join(MODEL_FILE);
-    write_model(&target, &model)?;
+    write_model(&target, &model, &root)?;
 
     let complete = model.failed.is_empty();
     if !a.quiet {
@@ -181,7 +182,7 @@ fn shorten(s: &str, max: usize) -> String {
 }
 
 /// `s` as one word of a POSIX shell.
-fn quote(s: &str) -> String {
+pub(crate) fn quote(s: &str) -> String {
     if !s.is_empty() && s.bytes().all(|b| b.is_ascii_alphanumeric() || b"-_./=:,+@".contains(&b)) {
         s.to_string()
     } else {
@@ -381,7 +382,9 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
     (model, java_home)
 }
 
-fn write_model(target: &Path, model: &Model) -> Result<(), String> {
+/// Write `model` to `target`, its paths portable: under this environment's homes, or `root`.
+fn write_model(target: &Path, model: &Model, root: &Path) -> Result<(), String> {
+    let homes = super::portable::Homes::from_env().with_root(root);
     let dir = target.parent().expect("the model file is in a directory");
     let fail = |p: &Path, e: std::io::Error| format!("{}: {e}", p.display());
     std::fs::create_dir_all(dir).map_err(|e| fail(dir, e))?;
@@ -391,7 +394,7 @@ fn write_model(target: &Path, model: &Model) -> Result<(), String> {
     }
     // Written beside it and renamed: a `check` meanwhile reads the old model or the new one.
     let partial = dir.join(format!("model.{}.tmp", std::process::id()));
-    std::fs::write(&partial, model.write()).map_err(|e| fail(&partial, e))?;
+    std::fs::write(&partial, model.write_with(&homes)).map_err(|e| fail(&partial, e))?;
     std::fs::rename(&partial, target).map_err(|e| fail(target, e))
 }
 

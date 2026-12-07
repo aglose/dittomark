@@ -202,9 +202,10 @@ impl Baseline {
         (fresh.into_iter().filter(|&i| !covered[i]).collect(), stale + gone)
     }
 
-    /// Whether the baseline holds an entry (its own, not an imported tool's) of a rule `rule` picks.
-    pub fn holds_any(&self, rule: &dyn Fn(&str) -> bool) -> bool {
-        self.entries.iter().any(|((_, r), v)| !v.is_empty() && rule(r))
+    /// Whether the baseline holds an entry (its own, not an imported tool's) that `pick(file, rule)`
+    /// picks.
+    pub fn holds_any(&self, pick: &dyn Fn(&str, &str) -> bool) -> bool {
+        self.entries.iter().any(|((f, r), v)| !v.is_empty() && pick(f, r))
     }
 
     /// Split a run's findings into those the baseline already holds and those it doesn't. Returns

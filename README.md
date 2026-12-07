@@ -2,6 +2,61 @@
 
 detekt's rules, Android lint's checks and compose-rules as one fast check, with one baseline.
 
+## Quickstart
+
+> No release is published yet: the first will be `v0.1.0`. Until it is, the installs below that
+> download a release (Homebrew, `install.sh`, `cargo binstall`, the GitHub Action) have nothing to
+> fetch; `cargo install --git https://github.com/aglose/dittomark` builds it from source.
+
+**Install** (details and other platforms: [Install](#install)):
+
+```bash
+brew tap aglose/tap && brew trust aglose/tap && brew install --cask dittomark       # macOS
+curl -fsSL https://raw.githubusercontent.com/aglose/dittomark/main/scripts/install.sh | sh   # Linux (and macOS)
+cargo binstall --git https://github.com/aglose/dittomark dittomark                  # the release binary, with cargo
+```
+
+**Set it up** in an existing Kotlin/Android repository, at its root:
+
+```bash
+dittomark init                                 # writes dittomark.toml from the repository's detekt YAML,
+                                               # lint.xml, .editorconfig and minSdk (never overwrites one)
+dittomark baseline --import '**/*baseline.xml' # takes over detekt's, lint's and ktlint's baselines
+                                               # (init prints the exact command for the ones it found)
+dittomark model                                # optional: the libraries, for the rules that need types
+```
+
+**Check:**
+
+```bash
+dittomark check                                # the whole project: exit 1 on a new error, 2 on a failure
+dittomark check --changed-since origin/main    # only the files this branch changed
+```
+
+**Before each commit**, with [pre-commit](https://pre-commit.com) (see [Pre-commit](#pre-commit)):
+
+```yaml
+repos:
+  - repo: https://github.com/aglose/dittomark
+    rev: v0.1.0
+    hooks:
+      - id: dittomark-check
+```
+
+**On pull requests**, with the [GitHub Action](#github-action) (annotations on the diff, caching):
+
+```yaml
+      - uses: actions/checkout@v4
+      - uses: aglose/dittomark@v0.1.0
+```
+
+The rest of this README: [Install](#install), [Use](#use) (`dittomark.toml`, targeted runs, exit
+status, JSON), [Library types](#library-types), [Taking over existing
+baselines](#taking-over-existing-baselines), [GitHub Action](#github-action),
+[Tests](#tests) and [Docs](#docs).
+
+## What it is
+
 dittomark is a single Rust crate with no dependencies: its own Kotlin lexer and parser (a flat tree
 shaped like the Kotlin compiler's PSI), its own XML parser, and every rule running in one pass over
 each file on every core. There is no daemon, no source cache and no build step: a whole Android project
@@ -45,6 +100,7 @@ load plugins). On Windows, unzip `dittomark-x86_64-pc-windows-msvc.zip` from the
 
 ```bash
 cargo build --release
+./target/release/dittomark init PROJECT_DIR                  # a starter dittomark.toml (--force replaces one)
 ./target/release/dittomark check PROJECT_DIR                 # findings not in the baseline; exit 1 if any
 ./target/release/dittomark baseline PROJECT_DIR --baseline dittomark-baseline.txt
 ./target/release/dittomark rules                             # every rule, and whether it is implemented
@@ -57,7 +113,22 @@ cargo build --release
 
 Every command takes `--help` (`dittomark check --help`, or `dittomark help check`).
 
-Configuration lives in `dittomark.toml` at the project root:
+Configuration lives in `dittomark.toml` at the project root. `dittomark init` writes a first one
+from what the repository already has, with a comment on each choice: the detekt YAML a build script
+passes to detekt (else one where it is usually kept: `config/detekt/detekt.yml`, `detekt.yml`,
+`tools/detekt/*.yml`, ...), the detekt release its build names, and `buildUponDefaultConfig` as the
+build sets it (`false`, detekt's default, when it does not); `[detekt] include = ["**/src/**"]` when
+a module applies detekt's Gradle plugin, which checks source sets and not build scripts; a
+`lint.xml` that would not otherwise be read (one in the directory of a module with a
+`build.gradle.kts`, or one such a script names as `lintConfig`, is read without a key; those of a
+Groovy `build.gradle` build are not); `[ktlint] enabled = true` when the build runs ktlint on every
+module (a ktlint, kotlinter or spotless ktlint plugin, or `ktlint_*` properties in `.editorconfig`;
+the modules are listed when only some do); `minSdk` from the build scripts, the manifests or the
+version catalog, when they agree; and an existing dittomark baseline. It lists the detekt, lint and
+ktlint baselines it found with the `dittomark baseline --import ...` command that takes them over,
+loads the file it wrote to prove it valid, and exits 2 without touching an existing
+`dittomark.toml` unless given `--force` (which keeps the baseline the old file named). A full one
+looks like this:
 
 ```toml
 # Scope by directory (not by file extension) so lint also sees drawables, resource folders, and Gradle scripts.
@@ -297,12 +368,40 @@ A few rules need to know what the project's libraries declare. Gradle says which
 Two switches make that choice explicit: `--require-model` (`[types] require-model = true`) exits 2
 when the model is missing, unreadable or out of date, for a CI gate that wants the type rules whole;
 `--no-types` (`[types] enabled = false`) turns every rule that needs types off and never reads the
-libraries, for a fast syntax-only gate (`--stats` then says `type rules: off`). A lint check with a
-part that needs types is off whole, so nothing reports from half its evidence; the baseline entries
-of those rules are held, not reported gone, and `baseline` refuses to rewrite a baseline that holds
-some. `dittomark explain RULE` says whether a rule needs types.
-The file holds paths into this machine's Gradle cache and SDK: it is not committed, and CI caches it
-together with them. `--java-home DIR` picks Gradle's JDK, and arguments after `--` go to Gradle.
+libraries, for a fast syntax-only gate (`--stats` then says `type rules: off`). Whether a rule needs
+types is decided under its configuration (`ForbiddenMethodCall` does with methods to forbid, as it
+has by default; `ForbiddenSuperclass` only with parent classes to forbid), in `[[detekt.sets]]` runs
+too. A lint check with a part that needs types (or that reads the `--classpath` libraries) is off
+whole, so nothing reports from half its evidence; the baseline entries of those rules are held, not
+reported gone, and `baseline` refuses to rewrite a baseline that holds some (in a `[[detekt.sets]]`
+run's files, as that run decides). `dittomark explain RULE` says whether a rule needs types under
+its default configuration (a check reading the `--classpath` libraries among them).
+The file holds paths into the Gradle cache, the SDK, the JDK and the project; it is not committed.
+They are written portably: a path under the Gradle user home, the Android SDK, `JAVA_HOME` or the
+project's root starts with `$GRADLE_USER_HOME`, `$ANDROID_HOME`, `$JAVA_HOME` or `$ROOT` (the first
+of these it is under), and is read under the reading machine's own directory, so CI can cache the
+model (keyed on the build files) and restore it on a runner whose home, SDK, JDK or checkout is
+elsewhere, or a laptop can use one CI made:
+
+| Placeholder | Read from | When unset |
+|---|---|---|
+| `$GRADLE_USER_HOME` | `GRADLE_USER_HOME` | `~/.gradle` |
+| `$ANDROID_HOME` | `ANDROID_HOME`, else `ANDROID_SDK_ROOT` | Android Studio's SDK: `~/Library/Android/sdk`, `~/Android/Sdk`, `%LOCALAPPDATA%\Android\Sdk` |
+| `$JAVA_HOME` | `JAVA_HOME` | the writer's; else `check` warns that the variable is not set |
+| `$ROOT` | the project's root (`files("libs/x.jar")`) | - |
+
+A relative variable (`GRADLE_USER_HOME=.gradle`) is taken from the directory `model` or `check` runs
+in. The model also records the writer's directories: a file that is not under the reader's
+directory is looked for under the writer's, so a model still reads on the machine that made it when
+a hook or an IDE runs `check` without the shell's variables. It records the JDK's release too: a
+`$JAVA_HOME` that now points at a JDK of another feature release (`jenv`, `sdkman`, a CI matrix) is
+not used while Gradle's JDK is still there, and when it is the only one `check` says the two differ
+and leaves `java.base` out. Windows paths match whatever their case and separators. Whether a model
+is out of date depends only on the build files (their names relative to the root, and their
+contents), never on where they or the caches are, so a moved model is not judged stale. The
+libraries themselves must be on the reading machine (`check` warns of those that are not, and
+treats their types as unknown). Models written before this (format version 1, absolute paths) still
+read. `--java-home DIR` picks Gradle's JDK, and arguments after `--` go to Gradle.
 The format is described in [src/model/mod.rs](src/model/mod.rs). `--classpath FILE` or
 `[types] classpath` name the libraries by hand instead.
 
@@ -350,7 +449,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: aglose/dittomark@vX.Y.Z
         with:
           version: vX.Y.Z          # or latest
@@ -382,7 +481,7 @@ path in `args`: annotation paths are corrected for the first only).
 | `findings-count` | How many new findings (not in the baseline) the run reported: counted in the SARIF report when the action wrote one, else read from dittomark's summary on standard error, else counted in the report on standard output. Empty when it cannot be told (`args` empty or not a check, `--output` with `--quiet`, exit 2). |
 | `sarif-file` | The SARIF report's absolute path, when `sarif-file` is set. |
 
-Two caches, both with `actions/cache@v4`: the binary, keyed `dittomark-bin-TARGET-VERSION` (a
+Two caches, both with `actions/cache@v6`: the binary, keyed `dittomark-bin-TARGET-VERSION` (a
 cache hit skips the download, and with a pinned version, every API call); and with `cache: true`,
 `DITTOMARK_CACHE_DIR`, the libraries' type index (see `[types]`), keyed
 `dittomark-libs-TARGET-VERSION-HASH`, where HASH is of `**/*.gradle*`, `**/libs.versions.toml` and
@@ -397,7 +496,7 @@ Code Scanning, with the findings kept in the repository's Security tab instead o
       contents: read
       security-events: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: aglose/dittomark@vX.Y.Z
         id: dittomark
         with:

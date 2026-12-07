@@ -67,7 +67,7 @@ fn version_prints_version_commit_and_target() {
 
 #[test]
 fn every_command_has_its_own_help() {
-    for cmd in ["check", "fix", "baseline", "rules", "explain", "parity", "dump", "parse-check", "test-rules", "version"] {
+    for cmd in ["init", "check", "fix", "baseline", "rules", "explain", "parity", "dump", "parse-check", "test-rules", "version"] {
         for flag in ["--help", "-h"] {
             let o = run(&[cmd, flag]);
             assert_eq!(code(&o), 0, "{cmd} {flag}: {}", stderr(&o));
@@ -188,22 +188,261 @@ fn no_types_turns_typed_rules_off_and_skips_the_second_pass() {
 }
 
 #[test]
+fn no_types_holds_the_baseline_entries_of_rules_typed_by_their_configuration() {
+    // ForbiddenSuperclass has a second pass only with parent classes to forbid, which only the
+    // `[[detekt.sets]]` run's configuration gives it: --no-types turns it off there, and the
+    // baseline holds its entries rather than report them gone.
+    let dir = temp_dir("no-types-sets");
+    std::fs::create_dir_all(dir.join("src/main/kotlin")).unwrap();
+    std::fs::create_dir_all(dir.join("src/test/kotlin")).unwrap();
+    std::fs::write(dir.join("dittomark.toml"), "[lint]\nenabled = false\n\n[[detekt.sets]]\ninclude = [\"src/test/**\"]\nconfig = \"tests.yml\"\n").unwrap();
+    std::fs::write(dir.join("tests.yml"), "style:\n  ForbiddenSuperclass:\n    active: true\n    parentClasses:\n      - value: 'p.Base'\n").unwrap();
+    std::fs::write(dir.join("src/main/kotlin/A.kt"), "package p\n\nclass A\n").unwrap();
+    std::fs::write(dir.join("src/test/kotlin/T.kt"), "package p\n\nopen class Base\n\nclass T : Base()\n").unwrap();
+    let baseline = dir.join("baseline.xml");
+    let only = ["--only", "ForbiddenSuperclass"];
+    let typed = run(&[&["check", s(&dir), "--no-baseline"][..], &only].concat());
+    assert_eq!(code(&typed), 1, "{}", stderr(&typed));
+    assert!(stdout(&typed).contains("[ForbiddenSuperclass]"), "{}", stdout(&typed));
+    assert_eq!(code(&run(&[&["baseline", s(&dir), "--baseline", s(&baseline), "--quiet"][..], &only].concat())), 0);
+    let strict = run(&[&["check", s(&dir), "--baseline", s(&baseline), "--strict", "--no-types", "--stats"][..], &only].concat());
+    assert_eq!(code(&strict), 0, "{}", stderr(&strict));
+    assert!(!stderr(&strict).contains("no longer found"), "{}", stderr(&strict));
+    assert!(!stderr(&strict).contains("files again"), "{}", stderr(&strict));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn no_types_holds_a_set_typed_rules_entries_only_in_that_sets_files() {
+    // LongParameterList has a second pass only with `ignoreAnnotatedParameter`, which only the
+    // `[[detekt.sets]]` run's configuration gives it: --no-types turns it off in the set's files
+    // alone. The main run still runs it on its own files, so a stale entry there is gone, as with
+    // types, while one in the set's files is held; and `baseline` refuses only a baseline holding
+    // entries the set's run would drop.
+    let dir = temp_dir("no-types-set-scope");
+    std::fs::create_dir_all(dir.join("src/main/kotlin")).unwrap();
+    std::fs::create_dir_all(dir.join("src/test/kotlin")).unwrap();
+    std::fs::write(dir.join("dittomark.toml"), "[lint]\nenabled = false\n\n[[detekt.sets]]\ninclude = [\"src/test/**\"]\nconfig = \"tests.yml\"\n").unwrap();
+    std::fs::write(dir.join("tests.yml"), "complexity:\n  LongParameterList:\n    active: true\n    ignoreAnnotatedParameter: ['Foo']\n").unwrap();
+    let long = "fun f(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int) {}\n";
+    let short = "fun f(a: Int) {}\n";
+    let (main, set) = (dir.join("src/main/kotlin/A.kt"), dir.join("src/test/kotlin/T.kt"));
+    let only = ["--only", "LongParameterList"];
+    let baseline = |b: &Path, more: &[&str]| run(&[&["baseline", s(&dir), "--baseline", s(b), "--quiet"][..], &only, more].concat());
+    let strict = |b: &Path, more: &[&str]| run(&[&["check", s(&dir), "--baseline", s(b), "--strict"][..], &only, more].concat());
+    // An entry in a main-run file only: --no-types rewrites that baseline, as it would with no set.
+    std::fs::write(&main, long).unwrap();
+    std::fs::write(&set, "class T\n").unwrap();
+    let b1 = dir.join("main-only.xml");
+    assert_eq!(code(&baseline(&b1, &[])), 0);
+    let o = baseline(&b1, &["--no-types"]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    // An entry in each: once both are gone, the main file's is reported gone, the set's held.
+    std::fs::write(&set, long).unwrap();
+    let b2 = dir.join("both.xml");
+    assert_eq!(code(&baseline(&b2, &[])), 0);
+    std::fs::write(&main, short).unwrap();
+    std::fs::write(&set, short).unwrap();
+    let typed = strict(&b2, &[]);
+    assert_eq!(code(&typed), 1, "{}", stderr(&typed));
+    assert!(stderr(&typed).contains("2 baseline entries no longer found"), "{}", stderr(&typed));
+    let fast = strict(&b2, &["--no-types"]);
+    assert_eq!(code(&fast), 1, "{}", stderr(&fast));
+    assert!(stderr(&fast).contains("1 baseline entries no longer found"), "{}", stderr(&fast));
+    let o = baseline(&b2, &["--no-types"]);
+    assert_eq!(code(&o), 2, "{}", stderr(&o));
+    assert!(stderr(&o).contains("write the baseline with types on"), "{}", stderr(&o));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// `dittomark check FIXTURE ARGS…` with the fixture's own detekt configuration (`config.yml`),
+/// if it has one, and `DITTOMARK_CACHE_DIR` set to `cache`.
+fn check_fixture(fixture: &Path, args: &[&str], cache: &str) -> Output {
+    let mut c = Command::new(BIN);
+    c.arg("check").arg(fixture).args(args).env_remove("GITHUB_ACTIONS").env("DITTOMARK_CACHE_DIR", cache);
+    let yml = fixture.join("config.yml");
+    if yml.is_file() {
+        c.arg("--detekt-config").arg(yml);
+    }
+    c.output().expect("run dittomark")
+}
+
+/// The fixtures (each a directory with the real tool's `expected*.xml`) under `tests/fixtures/<kind>`.
+fn fixture_cases(kind: &str) -> Vec<PathBuf> {
+    fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
+        let Ok(rd) = std::fs::read_dir(dir) else { return };
+        let mut entries: Vec<PathBuf> = rd.flatten().map(|e| e.path()).collect();
+        entries.sort();
+        if entries.iter().any(|p| p.is_file() && p.file_name().is_some_and(|n| n.to_string_lossy().starts_with("expected"))) {
+            out.push(dir.to_path_buf());
+            return;
+        }
+        for p in entries.iter().filter(|p| p.is_dir()) {
+            walk(p, out);
+        }
+    }
+    let mut out = Vec::new();
+    walk(&Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures").join(kind), &mut out);
+    out
+}
+
+#[test]
+fn no_types_with_every_rule_runs_no_second_pass_and_reads_no_library() {
+    // Every rule on, among them those with a second pass only once configured (ForbiddenMethodCall
+    // with its default methods, ForbiddenSuperclass, ForbiddenAnnotation, …): --no-types runs no
+    // second pass and reads no library, though a classpath is given.
+    let dir = temp_dir("no-types-libraries");
+    let jar = dir.join("lib.jar");
+    std::fs::write(&jar, "not an archive").unwrap();
+    let list = dir.join("classpath.txt");
+    std::fs::write(&list, format!("{}\n", jar.display())).unwrap();
+    let mut cases = vec![typed_fixture()];
+    let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+    for case in ["types/ForbiddenMethodCall", "types/ForbiddenSuperclass", "detekt/EmptyFunctionBlock"] {
+        cases.push(base.join(case));
+    }
+    cases.extend(fixture_cases("lint-types/sdk_int").into_iter().take(1));
+    cases.extend(fixture_cases("lint/gradle").into_iter().take(1));
+    for (i, fixture) in cases.iter().enumerate() {
+        assert!(fixture.is_dir(), "{}", fixture.display());
+        let cache = dir.join(format!("cache-{i}"));
+        std::fs::create_dir_all(&cache).unwrap();
+        let o = check_fixture(fixture, &["--all-rules", "--ktlint", "--no-baseline", "--stats", "--no-types", "--classpath", s(&list)], s(&cache));
+        let (case, err) = (fixture.display(), stderr(&o));
+        assert!(code(&o) < 2, "{case}: {err}");
+        assert!(err.contains("type rules: off"), "{case}: {err}");
+        assert!(!err.contains("files again"), "{case}: the second pass ran: {err}");
+        assert!(!err.contains("libraries:"), "{case}: libraries were read: {err}");
+        assert_eq!(std::fs::read_dir(&cache).unwrap().count(), 0, "{case}: libraries were read and kept");
+    }
+    // AppCompatResource reads the classpath outside the second pass, to learn whether AppCompat is
+    // a dependency (lint's command-line layout): with a classpath given, --no-types turns it off
+    // rather than have it read the libraries (or, with none read, report as if AppCompat were
+    // absent). With types on it reads them, finds no AppCompat in the stub, and reports.
+    let menus = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/lint-types/app_compat_resource/no_appcompat");
+    let only = ["--only", "AppCompatResource", "--no-baseline", "--stats", "--classpath", s(&list)];
+    let cache = dir.join("cache-menus");
+    let typed = check_fixture(&menus, &only, s(&cache));
+    assert_eq!(code(&typed), 1, "{}", stderr(&typed));
+    assert!(stdout(&typed).contains("[AppCompatResource]"), "{}", stdout(&typed));
+    let fast = check_fixture(&menus, &[&only[..], &["--no-types"]].concat(), s(&cache));
+    assert_eq!(code(&fast), 0, "{}", stderr(&fast));
+    assert_eq!(stdout(&fast), "", "{}", stderr(&fast));
+    assert!(stderr(&fast).contains("0 rules on"), "{}", stderr(&fast));
+    // With types on, the same run reads the library (and keeps what it read).
+    let cache = dir.join("cache-typed");
+    std::fs::create_dir_all(&cache).unwrap();
+    let typed = check_fixture(&cases[0], &["--all-rules", "--no-baseline", "--stats", "--classpath", s(&list)], s(&cache));
+    assert!(stderr(&typed).contains("files again"), "{}", stderr(&typed));
+    assert_ne!(std::fs::read_dir(&cache).unwrap().count(), 0);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
 fn no_types_never_adds_findings() {
-    // Every rule (detekt's all, lint's, ktlint's) over a typed fixture: what --no-types reports
-    // is a subset of what the full run reports.
-    let fixture = typed_fixture();
+    // Every rule (detekt's all, lint's, ktlint's) over every fixture of detekt, of lint and of
+    // the types: what --no-types reports is a subset of what the run with types reports, and a
+    // rule it runs reports all it does with types: a rule with a part in the second pass is off
+    // whole, never reporting from its first part alone.
+    //
+    // The second pass has its libraries in a type fixture's run of its own rules, when CI's lists
+    // of them are at hand (`tools/ci/test.sh`). (Not with every rule on: reading that much of the
+    // libraries, unoptimized, takes minutes.)
+    let classpath = |var: &str| std::env::var_os(var).map(PathBuf::from).filter(|p| p.is_file());
+    // What is read from the libraries is kept for the next fixture's run.
+    let cache = temp_dir("no-types-sweep");
+    let detekt_cp = classpath("DITTOMARK_TEST_CLASSPATH");
+    let lint_cp = classpath("DITTOMARK_TEST_LINT_CLASSPATH").map(|p| std::fs::read_to_string(p).unwrap());
+    let lint_modules = dittomark::rules::lint::modules();
+    let every_rule = || vec!["--all-rules".to_string(), "--ktlint".to_string()];
+    // Each fixture, with the flags of each pair of runs (with types and without) over it.
+    let mut cases: Vec<(PathBuf, Vec<Vec<String>>)> = Vec::new();
+    for kind in ["types", "lint-types", "lint", "detekt"] {
+        let found = fixture_cases(kind);
+        assert!(!found.is_empty(), "no fixture under tests/fixtures/{kind}");
+        for f in found {
+            let mut runs = vec![every_rule()];
+            let name = |p: &Path| p.file_name().unwrap().to_string_lossy().into_owned();
+            match kind {
+                // tests/fixtures/types/<Rule>: that rule, with kotlin-stdlib, kotlinx-coroutines
+                // and java.base.
+                "types" => {
+                    if let Some(cp) = &detekt_cp {
+                        runs.push(vec!["--only".into(), name(&f), "--classpath".into(), s(cp).into()]);
+                    }
+                }
+                // tests/fixtures/lint-types/<module>/<case>: the module's issues, with android.jar,
+                // kotlin-stdlib and the libraries `requires.txt` names (as `tests/lint_types.rs`).
+                "lint-types" => {
+                    let module = name(f.parent().unwrap());
+                    let issues = lint_modules.iter().find(|(m, _, _)| *m == module).map(|(_, issues, _)| issues.iter().map(|i| i.id).collect::<Vec<_>>().join(","));
+                    if let (Some(all), Some(issues)) = (&lint_cp, issues) {
+                        let requires = std::fs::read_to_string(f.join("requires.txt")).unwrap_or_default();
+                        let wanted = |n: &str| n == "android.jar" || n.starts_with("kotlin-stdlib") || requires.lines().map(str::trim).any(|r| !r.is_empty() && n.starts_with(r));
+                        let libs: Vec<&str> = all.lines().map(str::trim).filter(|l| Path::new(l).file_name().is_some_and(|n| wanted(&n.to_string_lossy()))).collect();
+                        let list = cache.join(format!("classpath-{}.txt", cases.len()));
+                        std::fs::write(&list, libs.join("\n")).unwrap();
+                        runs.push(vec!["--only".into(), issues, "--classpath".into(), s(&list).into()]);
+                    }
+                }
+                _ => {}
+            }
+            cases.push((f, runs));
+        }
+    }
     let lines = |o: &Output| -> Vec<String> {
         let mut v: Vec<String> = stdout(o).lines().map(str::to_string).collect();
         v.sort();
         v
     };
-    let all = run(&["check", s(&fixture), "--all-rules", "--ktlint", "--no-baseline", "--quiet"]);
-    let fast = run(&["check", s(&fixture), "--all-rules", "--ktlint", "--no-baseline", "--quiet", "--no-types"]);
-    let (all, fast) = (lines(&all), lines(&fast));
-    assert!(fast.len() < all.len());
-    for l in &fast {
-        assert!(all.binary_search(l).is_ok(), "--no-types reported what the full run does not: {l}");
-    }
+    let work: Vec<(&Path, &[String])> = cases.iter().flat_map(|(fixture, runs)| runs.iter().map(move |r| (fixture.as_path(), r.as_slice()))).collect();
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let threads = std::thread::available_parallelism().map_or(4, |n| n.get()).min(16);
+    let results: Vec<(usize, usize, Vec<String>)> = std::thread::scope(|scope| {
+        let handles: Vec<_> = (0..threads)
+            .map(|_| {
+                scope.spawn(|| {
+                    let (mut all_n, mut fast_n, mut failures) = (0, 0, Vec::new());
+                    while let Some(&(fixture, run)) = work.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)) {
+                        let mut flags = vec!["--no-baseline", "--quiet", "--threads", "1"];
+                        flags.extend(run.iter().map(String::as_str));
+                        let at = format!("{} {}", fixture.display(), run.iter().take(2).cloned().collect::<Vec<_>>().join(" "));
+                        let all = check_fixture(fixture, &flags, s(&cache));
+                        flags.push("--no-types");
+                        let fast = check_fixture(fixture, &flags, s(&cache));
+                        match (code(&all), code(&fast)) {
+                            // A configuration the run refuses, refused alike without types.
+                            (2, 2) => continue,
+                            (2, _) | (_, 2) => {
+                                failures.push(format!("{at}: with types: {}; without: {}", stderr(&all), stderr(&fast)));
+                                continue;
+                            }
+                            _ => {}
+                        }
+                        let (all, fast) = (lines(&all), lines(&fast));
+                        all_n += all.len();
+                        fast_n += fast.len();
+                        for l in fast.iter().filter(|l| all.binary_search(l).is_err()) {
+                            failures.push(format!("{}: --no-types reported what the run with types does not: {l}", at));
+                        }
+                        let rule = |l: &String| l.rsplit_once(" [").map(|(_, r)| r.to_string());
+                        let on: std::collections::HashSet<String> = fast.iter().filter_map(rule).collect();
+                        for l in all.iter().filter(|l| rule(l).is_some_and(|r| on.contains(&r)) && fast.binary_search(l).is_err()) {
+                            failures.push(format!("{}: --no-types missed a finding of a rule it ran: {l}", at));
+                        }
+                    }
+                    (all_n, fast_n, failures)
+                })
+            })
+            .collect();
+        handles.into_iter().map(|h| h.join().unwrap()).collect()
+    });
+    let _ = std::fs::remove_dir_all(&cache);
+    let (all_n, fast_n) = results.iter().fold((0, 0), |(a, f), r| (a + r.0, f + r.1));
+    let failures: Vec<&str> = results.iter().flat_map(|r| r.2.iter().map(String::as_str)).collect();
+    eprintln!("--no-types over {} fixtures ({} pairs of runs): {fast_n} findings of the {all_n} with types", cases.len(), work.len());
+    assert!(failures.is_empty(), "{} failures:\n{}", failures.len(), failures.join("\n"));
+    assert!(fast_n < all_n);
 }
 
 #[test]
@@ -320,6 +559,8 @@ fn rules_json_lists_every_rule() {
     assert!(find(TYPED_RULE).contains("\"requires_types\":true"));
     assert!(find("LongMethod").contains("\"origin\":\"detekt\",\"set\":\"complexity\",\"implemented\":true,\"default_active\":true"));
     assert!(find("LongMethod").contains("\"requires_types\":false"));
+    // It reads the --classpath libraries outside the second pass: --no-types turns it off.
+    assert!(find("AppCompatResource").contains("\"requires_types\":true"));
     assert!(find("NewApi").contains("\"origin\":\"lint\""));
 
     let unported = run(&["rules", "--unported", "--json"]);
@@ -338,6 +579,8 @@ fn explain_describes_one_rule() {
 
     let o = run(&["explain", TYPED_RULE]);
     assert!(stdout(&o).contains("needs types:       yes"));
+    let o = run(&["explain", "AppCompatResource"]);
+    assert!(stdout(&o).contains("needs types:       yes, those of --classpath (off with --no-types when --classpath is given)"), "{}", stdout(&o));
 
     let o = run(&["explain", "LongMethod", "--json"]);
     assert_eq!(code(&o), 0);

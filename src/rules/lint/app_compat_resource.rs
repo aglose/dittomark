@@ -106,6 +106,11 @@ impl LintCheck for Check {
         true
     }
 
+    /// lint's command-line layout: whether AppCompat is a dependency comes from the classpath.
+    fn reads_classpath(&self) -> bool {
+        true
+    }
+
     fn finish(&self, p: &Project, out: &mut ProjectSink) {
         if !out.is_enabled(&APP_COMPAT_RESOURCE) {
             return;

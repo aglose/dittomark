@@ -1,23 +1,38 @@
 //! A detekt `Rule`, as dittomark runs it.
 //!
-//! ```ignore
+//! ```
 //! use dittomark::api::detekt::*;
 //!
-//! static INFO: RuleInfo = RuleInfo::new("team", "NoPrintln", "Use the logger, not println.");
+//! static INFO: RuleInfo = RuleInfo::new("team", "NoRunBlocking", "Don't block a thread with runBlocking.");
 //!
 //! #[derive(Default)]
-//! struct NoPrintln;
+//! struct NoRunBlocking;
 //!
-//! impl Rule for NoPrintln {
+//! impl Rule for NoRunBlocking {
 //!     fn info(&self) -> &'static RuleInfo { &INFO }
 //!     fn visit_call_expression(&self, cx: &mut RuleContext, call: u32) {
-//!         if cx.resolves_to(call, "kotlin.io.println") == Some(true) {
-//!             cx.report(Finding::new(Entity::from(call), "Use the logger, not println."));
+//!         if cx.resolves_to(call, "kotlinx.coroutines.runBlocking") == Some(true) {
+//!             cx.report(Finding::new(Entity::from(call), "Don't block a thread with runBlocking."));
 //!         }
 //!     }
 //! }
 //!
-//! // registry.kt.push(rule(NoPrintln));
+//! // A rule crate's `main` adds it to every run with `cli::run_with(args, |registry| …)`.
+//! dittomark::rules::extend_registry(|registry| registry.kt.push(rule(NoRunBlocking)));
+//!
+//! // A project to run it on: a scratch one, whose stand-in for kotlinx-coroutines takes the
+//! // place of the library a real project's classpath (`dittomark model`) has.
+//! let dir = std::env::temp_dir().join(format!("dittomark-doc-detekt-{}", std::process::id()));
+//! std::fs::create_dir_all(dir.join("src/kotlinx/coroutines")).unwrap();
+//! std::fs::write(dir.join("src/kotlinx/coroutines/Builders.kt"), "package kotlinx.coroutines\n\nfun <T> runBlocking(block: () -> T): T = block()\n").unwrap();
+//! std::fs::write(dir.join("src/App.kt"), "import kotlinx.coroutines.runBlocking\n\nfun main() {\n    runBlocking { 1 }\n}\n").unwrap();
+//!
+//! let mut cfg = dittomark::config::Config::new(dir.clone());
+//! cfg.only = vec!["NoRunBlocking".into()];
+//! let run = dittomark::engine::Engine::new(cfg).run();
+//! let found: Vec<String> = run.findings.iter().map(|f| format!("{}:{}:{} {}", run.files[f.file as usize].rel, f.line, f.col, f.msg)).collect();
+//! assert_eq!(found, ["src/App.kt:4:5 Don't block a thread with runBlocking."]);
+//! # std::fs::remove_dir_all(&dir).unwrap();
 //! ```
 //!
 //! The rule's id is its `RuleInfo` id, its rule set the `RuleInfo` rule set: options are read from
@@ -30,13 +45,15 @@
 //! rule's `Debt`, and `.kts` scripts (the visits run on `.kt` files only).
 
 use super::{Portable, Resolver, SemResolver, Types};
-use crate::config::RuleConfig;
-use crate::rules::psi;
 use crate::rules::{KtRule, Origin, RuleMeta, Sink};
 use crate::sem::Sem;
 
 pub use super::{Method, MethodKind};
+/// A rule's options, as `configure` reads them (`cfg.int`, `cfg.bool`, `cfg.str`, `cfg.list`).
+pub use crate::config::RuleConfig;
 pub use crate::kotlin::{KtFile, K};
+/// The tree helpers every rule uses (`psi::members`, `psi::value_params`, `psi::is_override`, …).
+pub use crate::rules::psi;
 pub use crate::rules::Severity;
 
 /// A rule's identity: what detekt 1.x's `Issue(id, severity, description, debt)` and the rule
