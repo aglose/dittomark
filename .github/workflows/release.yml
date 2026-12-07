@@ -182,11 +182,13 @@ jobs:
   # Each Linux archive in fresh containers of the distributions users' CI runs on, natively on
   # the runner of its architecture: `dittomark --version` and the real `check` of
   # tests/fixtures/detekt-sets (tools/release/check-containers.sh, which runs check-installed.sh
-  # in each container, with no network).
+  # in each container, with no network). Only once every `build` leg passed: `draft` needs them
+  # all anyway, and a failed Linux leg uploaded no archive, so its containers leg would only fail
+  # again at the download and point away from the cause; `release-checks` still fails on `build`.
   containers:
     name: containers (${{ matrix.target }})
     needs: build
-    if: ${{ !cancelled() && needs.build.result != 'skipped' }}
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     strategy:
       fail-fast: false
       matrix:
