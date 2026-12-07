@@ -614,4 +614,15 @@ impl Registry {
     pub fn metas(&self) -> Vec<&'static RuleMeta> {
         self.kt.iter().map(|r| r.meta()).chain(self.checks.iter().flat_map(|c| c.issues().iter().copied())).collect()
     }
+
+    /// Parallel to `metas`: whether each rule needs names and types (has a part in the second
+    /// pass). A lint check's issues share its answer, as they share its code.
+    pub fn typed(&self) -> Vec<bool> {
+        let kt = self.kt.iter().map(|r| !r.sem_kinds().is_empty() || r.wants_sem_file());
+        let checks = self.checks.iter().flat_map(|c| {
+            let typed = !c.sem_kinds().is_empty() || c.wants_sem_file();
+            std::iter::repeat_n(typed, c.issues().len())
+        });
+        kt.chain(checks).collect()
+    }
 }

@@ -198,9 +198,21 @@ impl Baseline {
         (fresh.into_iter().filter(|&i| !covered[i]).collect(), stale + gone)
     }
 
+    /// Whether the baseline holds an entry (its own, not an imported tool's) of a rule `rule` picks.
+    pub fn holds_any(&self, rule: &dyn Fn(&str) -> bool) -> bool {
+        self.entries.iter().any(|((_, r), v)| !v.is_empty() && rule(r))
+    }
+
     /// Split a run's findings into those the baseline already holds and those it doesn't. Returns
     /// (indices of new findings, number of baseline entries that matched nothing).
     pub fn diff(&self, run: &Run) -> (Vec<usize>, usize) {
+        self.diff_judging(run, &|_| true)
+    }
+
+    /// `diff`, counting as gone only the unmatched entries of rules `judged` says ran: the entries
+    /// of a rule that was off (`--no-types` turns the rules that need types off) are held, not
+    /// reported gone.
+    pub fn diff_judging(&self, run: &Run, judged: &dyn Fn(&str) -> bool) -> (Vec<usize>, usize) {
         let prints = fingerprints(run);
         let mut left: HashMap<(&str, &str), Vec<u32>> = HashMap::with_capacity(self.entries.len());
         for ((file, rule), v) in &self.entries {
@@ -217,7 +229,9 @@ impl Baseline {
                 fresh.push(i);
             }
         }
-        (fresh, self.count - matched)
+        // Entries of rules not judged: neither matched nor gone.
+        let unjudged: usize = left.iter().filter(|((_, rule), _)| !judged(rule)).map(|(_, v)| v.len()).sum();
+        (fresh, self.count - matched - unjudged)
     }
 }
 
