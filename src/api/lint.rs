@@ -47,12 +47,15 @@
 
 use super::{Portable, Resolver, SemResolver, Types};
 use crate::rules::lint::types::Typed;
-use crate::rules::psi;
 use crate::rules::{LintCheck, Origin, RuleMeta, Sink};
 
 pub use super::{Method, MethodKind};
 pub use crate::kotlin::{KtFile, K};
 pub use crate::rules::{Severity, XmlKind, ALL, ALL_RESOURCES, ALL_XML};
+/// The tree helpers every rule uses (`psi::members`, `psi::value_params`, `psi::is_override`, …).
+pub use crate::rules::psi;
+/// lint's `SdkConstants.ANDROID_URI` / `TOOLS_URI`, for `XmlFile::attr_ns_uri`.
+pub use crate::xml::{ANDROID_URI, TOOLS_URI};
 pub use crate::xml::{Attr, XmlFile};
 
 /// lint's `Category`: the name a report shows, and what `@SuppressLint` and `lint.xml` know the

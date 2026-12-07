@@ -91,7 +91,7 @@ impl Detector for SemanticColorDetector {
 
     fn visit_attribute(&self, cx: &mut XmlContext, element: u32, attribute: &Attr) {
         let f = cx.file();
-        if f.attr_ns_uri(element, attribute) == Some(dittomark::xml::TOOLS_URI) {
+        if f.attr_ns_uri(element, attribute) == Some(TOOLS_URI) {
             return;
         }
         let value = f.value(attribute);
