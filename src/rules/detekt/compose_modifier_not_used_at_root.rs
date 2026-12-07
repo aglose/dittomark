@@ -127,3 +127,64 @@ impl KtRule for Rule {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::config::Config;
+    use crate::engine::Engine;
+
+    fn run(src: &str) -> Vec<(u32, u32)> {
+        let dir = std::env::temp_dir().join(format!("dm-compose-root-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("Test.kt"), src).unwrap();
+        let mut cfg = Config::new(dir.clone());
+        cfg.lint_enabled = false;
+        cfg.only = vec!["ModifierNotUsedAtRoot".into()];
+        cfg.detekt = crate::yaml::parse("Compose:\n  active: true\n");
+        let run = Engine::new(cfg).run();
+        let _ = std::fs::remove_dir_all(&dir);
+        run.findings.into_iter().map(|f| (f.line, f.col)).collect()
+    }
+
+    #[test]
+    fn modifier_then_at_root_and_partial_shadowing() {
+        let ok = run(
+            r#"@Composable
+fun AtRootWithThen(modifier: Modifier = Modifier) {
+    Row(modifier = Modifier.then(modifier)) {
+        Text("ok")
+    }
+}
+
+@Composable
+fun LambdaParamShadowsModifier(modifier: Modifier = Modifier) {
+    Column(modifier = modifier) {
+        Scaffold { modifier ->
+            val innerAlias = modifier.padding(4.dp)
+            Text("inner", modifier = innerAlias)
+        }
+    }
+}
+"#,
+        );
+        assert!(ok.is_empty(), "expected no findings, got {ok:?}");
+
+        let bad = run(
+            r#"@Composable
+fun NestedWithThenAndPartialShadow(modifier: Modifier = Modifier) {
+    val alias = modifier.padding(2.dp)
+    Column {
+        Scaffold { modifier ->
+            Row(modifier = modifier, otherModifier = Modifier.then(alias)) {
+                Text("inner")
+            }
+        }
+    }
+}
+"#,
+        );
+        assert_eq!(bad.len(), 1, "expected 1 finding on outer unshadowed alias arg, got {bad:?}");
+        assert_eq!(bad[0], (6, 38));
+    }
+}
