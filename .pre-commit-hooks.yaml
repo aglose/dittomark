@@ -1,0 +1,29 @@
+# pre-commit hooks (https://pre-commit.com). They run the `dittomark` on PATH (Homebrew, or
+# scripts/install.sh): `language: system`, as dittomark is one binary with nothing to install
+# around it. See "Pre-commit" in README.md.
+
+# Check the files being committed: reports only their findings that the baseline doesn't hold.
+# pre-commit passes the staged files (with unstaged changes stashed away, so what is checked is
+# what is committed). Where a rule on looks across files (the rules that need types, lint's
+# project checks) the whole project is analysed, so the findings are exactly a full run's in those
+# files; otherwise only those files are read. One invocation: the project is not analysed again
+# per batch of file names.
+- id: dittomark-check
+  name: dittomark check
+  description: detekt's, Android lint's and ktlint's rules on the files being committed
+  entry: dittomark check
+  language: system
+  files: \.(kts?|xml|gradle|toml|properties|pro)$
+  require_serial: true
+  pass_filenames: true
+
+# Format the Kotlin files being committed with ktlint's standard fixers. A file it changes fails
+# the hook (pre-commit's rule for hooks that modify files): look, `git add` and commit again.
+- id: dittomark-fix
+  name: dittomark fix
+  description: ktlint's standard fixers on the Kotlin files being committed
+  entry: dittomark fix
+  language: system
+  types: [kotlin]
+  require_serial: true
+  pass_filenames: true
