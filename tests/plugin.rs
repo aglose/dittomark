@@ -5,8 +5,8 @@ use dittomark::config::Config;
 use dittomark::engine::Engine;
 use std::path::{Path, PathBuf};
 
-/// A directory's shared library named for the example: `libexample_plugin.so`, `.dylib`, or the
-/// same with Cargo's hash after the name.
+/// A directory's shared library named for the example: `libexample_plugin.so`, `.dylib`,
+/// `example_plugin.dll` (Windows has no `lib` prefix), or the same with Cargo's hash after the name.
 fn plugin_in(dir: &Path) -> Option<PathBuf> {
     let mut found: Vec<PathBuf> = std::fs::read_dir(dir)
         .ok()?
@@ -14,7 +14,7 @@ fn plugin_in(dir: &Path) -> Option<PathBuf> {
         .map(|e| e.path())
         .filter(|p| {
             let name = p.file_name().unwrap_or_default().to_string_lossy().into_owned();
-            name.starts_with("libexample_plugin") && (name.ends_with(".so") || name.ends_with(".dylib"))
+            (name.starts_with("libexample_plugin") && (name.ends_with(".so") || name.ends_with(".dylib"))) || (name.starts_with("example_plugin") && name.ends_with(".dll"))
         })
         .collect();
     // The name without a hash sorts first.
