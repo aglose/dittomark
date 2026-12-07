@@ -192,10 +192,11 @@ fn targeted_runs_report_exactly_the_full_runs_findings_in_those_files() {
         // Typed rules and lint's project checks on: the whole project is analysed.
         ("everything", vec!["--all-rules", "--ktlint"]),
         ("no types", vec!["--all-rules", "--ktlint", "--no-types"]),
-        // detekt's and ktlint's per-file rules only: the targeted files alone are checked.
-        // (Not with --all-rules: some of its rules, ForbiddenMethodCall with its default list among
-        // them, have a second pass even with --no-types.)
+        // detekt's and ktlint's per-file rules only: the targeted files alone are checked. With
+        // --all-rules too: --no-types turns off every rule with a second pass once configured
+        // (ForbiddenMethodCall with its default list among them).
         ("per-file", vec!["--ktlint", "--no-types", "--config", &no_lint]),
+        ("all per-file", vec!["--all-rules", "--ktlint", "--no-types", "--config", &no_lint]),
         // lint's per-file checks, in Gradle builds of several modules: likewise.
         ("lint per-file", vec!["--no-types", "--only", "HardcodedText,IgnoreWithoutReason,LogConditional,SdCardPath"]),
     ];
@@ -208,7 +209,7 @@ fn targeted_runs_report_exactly_the_full_runs_findings_in_those_files() {
             total[i] += n;
             match *name {
                 "everything" => assert!(!narrowed, "{}: typed rules on, yet only the targeted files were checked", fixture.display()),
-                "per-file" | "lint per-file" => assert!(narrowed, "{}: {name}: no rule looks across files, yet the whole project was analysed", fixture.display()),
+                "per-file" | "all per-file" | "lint per-file" => assert!(narrowed, "{}: {name}: no rule looks across files, yet the whole project was analysed", fixture.display()),
                 _ => {}
             }
         }
