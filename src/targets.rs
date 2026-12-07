@@ -8,6 +8,12 @@
 //! resolver and lint's project checks, needs all of it) and reports only the targeted files'
 //! findings: exactly the findings the full run makes in those files. Only when no rule of the run
 //! looks beyond the file it reports in (`Engine::files_independent`) are the other files skipped.
+//!
+//! In between, the other files are read for what the targeted files' findings may depend on:
+//! their declarations (the resolver's world) and lint's project checks' facts; no other rule runs
+//! on them. When no lint project check runs in the second pass, which would gather facts there
+//! from every file, the second pass runs on the targeted files alone
+//! (`Engine::second_pass_narrows`).
 
 use std::path::{Path, PathBuf};
 use std::process::Command;

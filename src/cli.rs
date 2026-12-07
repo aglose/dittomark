@@ -175,8 +175,9 @@ Check the project at ROOT (default: the current directory) with detekt's, Androi
 With PATHs, --changed-since, --staged or --files-from, report only the findings in those files.
 The project is still analysed whole wherever a rule on looks across files (the rules that need
 types, lint's project checks), so the findings are exactly the full run's in those files; when no
-such rule is on, only those files are read. Baseline entries of other files are neither matched
-nor counted as gone (--strict does not fail on them).
+such rule is on, only those files are read. With no lint project check among the rules that need
+types, the other files are read for their declarations only. Baseline entries of other files are
+neither matched nor counted as gone (--strict does not fail on them).
 
 Options:
 ",
@@ -758,6 +759,8 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
             let n = run.files.iter().filter(|f| t.contains(&f.rel)).count();
             if engine.narrows() {
                 eprintln!("dittomark: targeted: {n} files checked, and only they (no rule on looks across files)");
+            } else if engine.narrows_second_pass() {
+                eprintln!("dittomark: targeted: {n} files checked, the second pass on them alone (of the other {} files, only their declarations and project facts read)", run.files.len() - n);
             } else {
                 eprintln!("dittomark: targeted: findings of {n} of the {} files reported (the whole project analysed: rules on look across files)", run.files.len());
             }

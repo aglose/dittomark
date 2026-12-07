@@ -3,7 +3,9 @@
 //! judging of the files a targeted run does not report on.
 //!
 //! The acceptance bar: a targeted run reports exactly the full run's findings in the targeted
-//! files, whether it analyses the whole project or (no rule on looking across files) only them.
+//! files, whether it analyses the whole project, runs the second pass on the targeted files alone
+//! (no rule of it looking at other files beyond their declarations), or (no rule on looking
+//! across files) checks only them.
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -100,8 +102,9 @@ fn under(file: &str, target: &str) -> bool {
 
 /// Run a fixture whole and targeted (by paths and by `--files-from -`), and check the targeted
 /// runs report exactly the full run's findings in the targeted files. Returns how many findings
-/// the targeted runs reported, and whether the run checked only the targeted files.
-fn compare(fixture: &Path, flags: &[&str]) -> (usize, bool) {
+/// the targeted runs reported, whether the run checked only the targeted files, and whether its
+/// second pass ran on them alone.
+fn compare(fixture: &Path, flags: &[&str]) -> (usize, bool, bool) {
     let mut full_args = vec!["check", fixture.to_str().unwrap(), "--no-baseline", "--format", "json", "--quiet"];
     full_args.extend(flags);
     let full = run_in(fixture, &full_args);
@@ -119,7 +122,7 @@ fn compare(fixture: &Path, flags: &[&str]) -> (usize, bool) {
     if let Some(dir) = files.iter().find_map(|f| f.split_once('/').map(|(d, _)| d.to_string())) {
         sets.push(vec![dir]);
     }
-    let (mut reported, mut narrowed) = (0, false);
+    let (mut reported, mut narrowed, mut second) = (0, false, false);
     for targets in &sets {
         let want: Vec<&String> = full.iter().filter(|(f, _)| targets.iter().any(|t| under(f, t))).map(|(_, l)| l).collect();
         let mut args = vec!["check", "--root", ".", "--no-baseline", "--format", "json", "--stats"];
@@ -131,6 +134,7 @@ fn compare(fixture: &Path, flags: &[&str]) -> (usize, bool) {
         let got: Vec<String> = findings(&stdout(&o)).into_iter().map(|(_, l)| l).collect();
         assert_eq!(got.iter().collect::<Vec<_>>(), want, "{}: {flags:?}: targeted {targets:?} differs from the full run's findings in them", fixture.display());
         narrowed |= stderr(&o).contains("checked, and only they");
+        second |= stderr(&o).contains("the second pass on them alone");
         reported += got.len();
         // The same files, listed on standard input (directories are not files: only the files).
         let listed: Vec<&String> = targets.iter().filter(|t| fixture.join(t).is_file()).collect();
@@ -144,7 +148,7 @@ fn compare(fixture: &Path, flags: &[&str]) -> (usize, bool) {
             assert_eq!(got.iter().collect::<Vec<_>>(), want, "{}: {flags:?}: --files-from {targets:?}", fixture.display());
         }
     }
-    (reported, narrowed)
+    (reported, narrowed, second)
 }
 
 /// The fixtures compared: typed rules, lint's Gradle and resource checks (project checks among
@@ -192,6 +196,9 @@ fn targeted_runs_report_exactly_the_full_runs_findings_in_those_files() {
         // Typed rules and lint's project checks on: the whole project is analysed.
         ("everything", vec!["--all-rules", "--ktlint"]),
         ("no types", vec!["--all-rules", "--ktlint", "--no-types"]),
+        // Typed rules on, lint off: every file's declarations read, the second pass on the
+        // targeted files alone.
+        ("typed, no lint", vec!["--all-rules", "--ktlint", "--config", &no_lint]),
         // detekt's and ktlint's per-file rules only: the targeted files alone are checked.
         // (Not with --all-rules: some of its rules, ForbiddenMethodCall with its default list among
         // them, have a second pass even with --no-types.)
@@ -200,19 +207,27 @@ fn targeted_runs_report_exactly_the_full_runs_findings_in_those_files() {
         ("lint per-file", vec!["--no-types", "--only", "HardcodedText,IgnoreWithoutReason,LogConditional,SdCardPath"]),
     ];
     let mut total = vec![0usize; variants.len()];
+    let mut second_narrowed = 0;
     let mut all = fixtures();
     all.push(two_modules());
     for fixture in &all {
         for (i, (name, flags)) in variants.iter().enumerate() {
-            let (n, narrowed) = compare(fixture, flags);
+            let (n, narrowed, second) = compare(fixture, flags);
             total[i] += n;
             match *name {
                 "everything" => assert!(!narrowed, "{}: typed rules on, yet only the targeted files were checked", fixture.display()),
+                "typed, no lint" => {
+                    assert!(!narrowed, "{}: typed rules on, yet only the targeted files were checked", fixture.display());
+                    second_narrowed += usize::from(second);
+                }
                 "per-file" | "lint per-file" => assert!(narrowed, "{}: {name}: no rule looks across files, yet the whole project was analysed", fixture.display()),
                 _ => {}
             }
         }
     }
+    // All but a project with a rule pack's or a plugin's rules (which may look anywhere).
+    eprintln!("typed, no lint: the second pass on the targeted files alone in {second_narrowed} of {} projects", all.len());
+    assert!(second_narrowed + 1 >= all.len(), "typed, no lint: the second pass ran on every file in {} projects", all.len() - second_narrowed);
     for (i, (name, _)) in variants.iter().enumerate() {
         eprintln!("{name}: {} findings of targeted runs compared, over {} projects", total[i], all.len());
         assert!(total[i] > 20, "{name}: the targeted runs reported only {} findings: the comparison proves little", total[i]);
