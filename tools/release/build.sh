@@ -5,7 +5,7 @@
 #
 # Writes dist/dittomark-TARGET.tar.gz (the bare `dittomark` at its root), or for Windows
 # dist/dittomark-TARGET.zip (`dittomark.exe` at its root). The asset names are a contract:
-# action.yml, scripts/install.sh, Cargo.toml's binstall metadata and the Homebrew formula
+# action.yml, scripts/install.sh, Cargo.toml's binstall metadata and the Homebrew cask
 # download them by these names.
 #
 # --pgo: profile-guided optimization. An instrumented build is run over tests/fixtures (detekt,

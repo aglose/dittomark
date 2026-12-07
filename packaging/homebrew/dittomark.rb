@@ -1,43 +1,28 @@
-# Homebrew formula for the aglose/homebrew-tap tap: brew install aglose/tap/dittomark
-# .github/workflows/release.yml (job `tap`) fills in the version and each archive's checksum from
-# the release's checksums.txt (tools/release/homebrew-formula.sh) and pushes the result to the tap
-# as Formula/dittomark.rb; this copy is the template. Each SHA256_<target> placeholder becomes the
+# Homebrew cask for the aglose/homebrew-tap tap: brew tap aglose/tap, brew trust aglose/tap (Homebrew 7
+# loads casks only from trusted taps), then brew install --cask dittomark.
+# .github/workflows/release.yml (job `tap`) fills in the version and the two macOS archives' checksums
+# from the release's checksums.txt (tools/release/homebrew-cask.sh) and pushes the result to the
+# tap as Casks/dittomark.rb; this copy is the template. Each SHA256_<target> placeholder becomes the
 # checksum of dittomark-<target>.tar.gz.
-# It installs the prebuilt release binary: one self-contained file, no build dependencies.
-class Dittomark < Formula
+# A cask rather than a formula: Homebrew installs a bottle-less formula only with up-to-date Command
+# Line Tools, even one that only copies a prebuilt binary. Linux: scripts/install.sh.
+cask "dittomark" do
+  arch arm: "aarch64", intel: "x86_64"
+
+  version "@VERSION@"
+  sha256 arm:   "@SHA256_aarch64-apple-darwin@",
+         intel: "@SHA256_x86_64-apple-darwin@"
+
+  url "https://github.com/aglose/dittomark/releases/download/v#{version}/dittomark-#{arch}-apple-darwin.tar.gz"
+  name "dittomark"
   desc "Detekt, Android lint and ktlint rules for Kotlin in one fast binary"
   homepage "https://github.com/aglose/dittomark"
-  version "@VERSION@"
-  license "Apache-2.0"
 
-  on_macos do
-    on_arm do
-      url "https://github.com/aglose/dittomark/releases/download/v@VERSION@/dittomark-aarch64-apple-darwin.tar.gz"
-      sha256 "@SHA256_aarch64-apple-darwin@"
-    end
-    on_intel do
-      url "https://github.com/aglose/dittomark/releases/download/v@VERSION@/dittomark-x86_64-apple-darwin.tar.gz"
-      sha256 "@SHA256_x86_64-apple-darwin@"
-    end
-  end
+  binary "dittomark"
 
-  # The glibc builds (glibc 2.28 or newer), which can load rule plugins.
-  on_linux do
-    on_arm do
-      url "https://github.com/aglose/dittomark/releases/download/v@VERSION@/dittomark-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "@SHA256_aarch64-unknown-linux-gnu@"
-    end
-    on_intel do
-      url "https://github.com/aglose/dittomark/releases/download/v@VERSION@/dittomark-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "@SHA256_x86_64-unknown-linux-gnu@"
-    end
-  end
-
-  def install
-    bin.install "dittomark"
-  end
-
-  test do
-    system bin/"dittomark", "--version"
+  # The binary is not notarized (only ad-hoc signed by the linker): while it carries the download's
+  # quarantine flag, macOS kills it at launch (SIGKILL, exit 137, no output at all).
+  postflight_steps do
+    run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "."], chdir: ".", writable_paths: ["."]
   end
 end

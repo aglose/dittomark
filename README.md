@@ -31,7 +31,8 @@ Prebuilt binaries are attached to each [release](https://github.com/aglose/ditto
 curl -fsSL https://raw.githubusercontent.com/aglose/dittomark/main/scripts/install.sh | sh
 # a version, or another directory: DITTOMARK_VERSION=1.2.3 DITTOMARK_INSTALL_DIR=/usr/local/bin
 
-brew install aglose/tap/dittomark      # Homebrew, macOS or Linux
+# Homebrew (macOS): Homebrew 7 loads casks only from trusted taps
+brew tap aglose/tap && brew trust aglose/tap && brew install --cask dittomark
 cargo binstall --git https://github.com/aglose/dittomark dittomark   # the release binary (not on crates.io)
 cargo install --git https://github.com/aglose/dittomark   # from source (Rust 1.88 or newer)
 ```

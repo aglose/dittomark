@@ -17,9 +17,9 @@
 3. Open the draft on the Releases page and read the generated notes. Edit them if needed, then
    **Publish release**.
 
-4. Publishing runs the `tap` job. It fills in `packaging/homebrew/dittomark.rb` from the
+4. Publishing runs the `tap` job. It fills in the macOS cask `packaging/homebrew/dittomark.rb` from the
    release's `checksums.txt` and pushes it to
-   [aglose/homebrew-tap](https://github.com/aglose/homebrew-tap) as `Formula/dittomark.rb`. It
+   [aglose/homebrew-tap](https://github.com/aglose/homebrew-tap) as `Casks/dittomark.rb`. It
    pushes with the `TAP_DEPLOY_KEY` secret, which is already set on this repository: the private
    half of a deploy key with write access to the tap only. Without the secret the job skips,
    saying so.
@@ -34,12 +34,13 @@ gh attestation verify dittomark-aarch64-apple-darwin.tar.gz --repo aglose/dittom
 
 # The installer, the tap and binstall each get the new version:
 curl -fsSL https://raw.githubusercontent.com/aglose/dittomark/main/scripts/install.sh | DITTOMARK_VERSION=$v sh
-brew update && brew install aglose/tap/dittomark && dittomark --version
+brew tap aglose/tap && brew trust aglose/tap   # once
+brew update && brew install --cask dittomark && dittomark --version   # macOS; Linux: install.sh
 cargo binstall --git https://github.com/aglose/dittomark dittomark
 ```
 
 Archive names are a contract, used by `action.yml`, `scripts/install.sh`, Cargo.toml's
-`[package.metadata.binstall]` and the formula: `dittomark-<target>.tar.gz` holds the bare
+`[package.metadata.binstall]` and the cask: `dittomark-<target>.tar.gz` holds the bare
 `dittomark` at its root, and `dittomark-x86_64-pc-windows-msvc.zip` holds `dittomark.exe`.
 
 ## Something went wrong
@@ -49,4 +50,4 @@ Archive names are a contract, used by `action.yml`, `scripts/install.sh`, Cargo.
 - The draft is wrong: delete it with its tag (`gh release delete v1.2.3 --cleanup-tag`), then tag
   and push again.
 - The tap was not updated (no secret, or the push failed): re-run the `tap` job of the publish
-  run. It commits only when `Formula/dittomark.rb` changes.
+  run. It commits only when `Casks/dittomark.rb` changes.

@@ -5,8 +5,8 @@
 #   with the archives, checksums.txt (sha256sum format) and a build provenance attestation
 #   (actions/attest-build-provenance, which `gh attestation verify` checks).
 # - Publishing the draft (by hand, after reading its notes) runs `tap`: it fills in
-#   packaging/homebrew/dittomark.rb (tools/release/homebrew-formula.sh) from the release's
-#   checksums.txt and pushes it to the aglose/homebrew-tap tap as Formula/dittomark.rb, with the
+#   the macOS cask packaging/homebrew/dittomark.rb (tools/release/homebrew-cask.sh) from the
+#   release's checksums.txt and pushes it to the aglose/homebrew-tap tap as Casks/dittomark.rb, with the
 #   TAP_DEPLOY_KEY secret, the private half of a deploy key with write access to that repository
 #   only. Skipped without one.
 # - Pull requests build and check every leg (no PGO, no release) when they change what a release
@@ -17,7 +17,7 @@
 # - A new push to a pull request cancels its older run; tag and release runs always finish.
 #
 # Assets: a contract. action.yml, scripts/install.sh, Cargo.toml's binstall metadata and the
-# Homebrew formula download them by these names:
+# Homebrew cask download them by these names:
 #   dittomark-<target>.tar.gz              the bare `dittomark` at the archive's root
 #   dittomark-x86_64-pc-windows-msvc.zip   `dittomark.exe` at the archive's root
 #   checksums.txt                          `sha256sum` of every archive
@@ -217,8 +217,8 @@ jobs:
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --verify-tag --title "dittomark ${GITHUB_REF_NAME#v}" \
             --generate-notes dist/dittomark-*.tar.gz dist/dittomark-*.zip dist/checksums.txt
 
-  # Publishing the draft: Formula/dittomark.rb in the aglose/homebrew-tap tap, so
-  # `brew install aglose/tap/dittomark` gets this version.
+  # Publishing the draft: Casks/dittomark.rb in the aglose/homebrew-tap tap, so
+  # `brew install --cask aglose/tap/dittomark` gets this version (macOS; Linux uses install.sh).
   tap:
     if: github.event_name == 'release'
     runs-on: ubuntu-latest
@@ -234,19 +234,19 @@ jobs:
           if [ -z "$TAP_DEPLOY_KEY" ]; then echo "no TAP_DEPLOY_KEY secret: the tap is not updated"; exit 0; fi
           V="${TAG#v}"
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p checksums.txt
-          tools/release/homebrew-formula.sh "$V" checksums.txt > dittomark.rb
+          tools/release/homebrew-cask.sh "$V" checksums.txt > dittomark.rb
           mkdir -p ~/.ssh
           printf '%s\n' "$TAP_DEPLOY_KEY" > ~/.ssh/tap && chmod 600 ~/.ssh/tap
           export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/tap -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
           git clone git@github.com:aglose/homebrew-tap.git tap
-          mkdir -p tap/Formula
-          cp dittomark.rb tap/Formula/dittomark.rb
+          mkdir -p tap/Casks
+          cp dittomark.rb tap/Casks/dittomark.rb
           cd tap
           # A new, empty tap has no branch yet: start `main`.
           git rev-parse -q --verify HEAD >/dev/null || git checkout -q -b main
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Formula/dittomark.rb
+          git add Casks/dittomark.rb
           git diff --cached --quiet && { echo "the tap already has $V"; exit 0; }
           git commit -m "dittomark $V"
           git push origin HEAD
