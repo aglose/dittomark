@@ -1,0 +1,97 @@
+# Exercises action.yml on every kind of runner it supports, against the small project in
+# .github/action-test. It downloads a real release, so it only passes once one exists with the
+# assets release.yml builds: run it by hand (Actions -> action-test -> Run workflow) after a release,
+# or before tagging one with `version` set to an earlier release.
+name: action-test
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The dittomark release to test the action with (a tag, or latest)
+        default: latest
+
+permissions:
+  contents: read
+
+jobs:
+  action:
+    name: action (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      # The fixture has two MagicNumber errors, so the check fails (exit 1): the step is allowed to,
+      # and the next one checks that it did and what it reported.
+      - name: Check, with annotations
+        id: annotate
+        uses: ./
+        continue-on-error: true
+        with:
+          version: ${{ inputs.version }}
+          working-directory: .github/action-test
+
+      - name: Check the outputs
+        env:
+          OUTCOME: ${{ steps.annotate.outcome }}
+          BINARY: ${{ steps.annotate.outputs.binary-path }}
+          VERSION: ${{ steps.annotate.outputs.version }}
+          COUNT: ${{ steps.annotate.outputs.findings-count }}
+        run: |
+          set -euo pipefail
+          echo "outcome=$OUTCOME binary=$BINARY version=$VERSION count=$COUNT"
+          [ "$OUTCOME" = failure ] || { echo "expected the check to fail"; exit 1; }
+          [ "$COUNT" = 2 ] || { echo "expected 2 findings"; exit 1; }
+          case "$VERSION" in v*) ;; *) echo "version is not a tag"; exit 1 ;; esac
+          [ -f "$BINARY" ] || { echo "no binary at $BINARY"; exit 1; }
+          [ -n "${DITTOMARK_CACHE_DIR:-}" ] || { echo "DITTOMARK_CACHE_DIR is not set"; exit 1; }
+          # On PATH for later steps, and runnable directly.
+          command -v dittomark
+          "$BINARY" rules > /dev/null
+
+      - name: Check, as SARIF
+        id: sarif
+        uses: ./
+        continue-on-error: true
+        with:
+          version: ${{ steps.annotate.outputs.version }}
+          working-directory: .github/action-test
+          sarif-file: reports/dittomark.sarif
+
+      - name: Check the SARIF report
+        env:
+          OUTCOME: ${{ steps.sarif.outcome }}
+          COUNT: ${{ steps.sarif.outputs.findings-count }}
+          SARIF: ${{ steps.sarif.outputs.sarif-file }}
+        run: |
+          set -euo pipefail
+          cat reports/dittomark.sarif
+          [ "$OUTCOME" = failure ] || { echo "expected the check to fail"; exit 1; }
+          [ "$COUNT" = 2 ] || { echo "expected 2 findings"; exit 1; }
+          [ -f "$SARIF" ] || { echo "no SARIF at $SARIF"; exit 1; }
+          # Paths are relative to the repository root, not to working-directory.
+          [ "$(grep -c '"uri":".github/action-test/app/src/main/kotlin/demo/Sample.kt"' reports/dittomark.sarif)" = 2 ]
+
+      - name: Install only
+        id: install
+        uses: ./
+        with:
+          version: ${{ steps.annotate.outputs.version }}
+          args: ''
+
+      - name: Check the install
+        env:
+          BINARY: ${{ steps.install.outputs.binary-path }}
+          COUNT: ${{ steps.install.outputs.findings-count }}
+        run: |
+          set -euo pipefail
+          [ -f "$BINARY" ]
+          [ -z "$COUNT" ]

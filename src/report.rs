@@ -24,7 +24,7 @@ impl Format {
     }
 }
 
-fn sev(s: Severity) -> &'static str {
+pub(crate) fn sev(s: Severity) -> &'static str {
     match s {
         Severity::Error => "error",
         Severity::Warning => "warning",
@@ -32,7 +32,7 @@ fn sev(s: Severity) -> &'static str {
     }
 }
 
-fn json_escape(s: &str, out: &mut String) {
+pub(crate) fn json_escape(s: &str, out: &mut String) {
     for c in s.chars() {
         match c {
             '"' => out.push_str("\\\""),

@@ -728,8 +728,16 @@ impl<'a> Sem<'a> {
                             let d = psi::deparenthesize(f, i);
                             match f.tree.k(d) {
                                 K::NameRef => {
+                                    // (Not through `type_of`: its guard against a cycle, `val a = b`
+                                    // and `val b = a`, is kept here by hand.)
+                                    if self.cycle(d) {
+                                        return Ty::Unknown;
+                                    }
+                                    self.busy.push(d);
                                     let v = self.resolve_value(d, f.text(d));
-                                    self.val_type(&v)
+                                    let t = self.val_type(&v);
+                                    self.busy.pop();
+                                    t
                                 }
                                 K::This if f.tree.child(d, K::LabelQualifier).is_none() => self.this_type(d),
                                 _ => self.type_of(i),

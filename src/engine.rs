@@ -341,6 +341,16 @@ impl Engine {
             st.within = inc.clone();
             st.excludes.extend(ex.iter().cloned());
         }
+        // `--no-types`: every rule with a part in the second pass is off, whole (a lint check's
+        // issues with it), so none of them reports from half its evidence and their baseline
+        // entries are held, not reported as gone.
+        if !cfg.types_enabled {
+            for (st, typed) in states.iter_mut().zip(registry.typed()) {
+                if typed {
+                    st.active = false;
+                }
+            }
+        }
         let enabled: Vec<bool> = states.iter().map(|s| s.active).collect();
         let mut config_errors = set_errors;
         let kt_count = registry.kt.len();

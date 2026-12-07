@@ -41,6 +41,13 @@ strip = true
 [profile.dev]
 debug = false
 
+# build.rs (it stamps `--version`) runs once and is thrown away: nothing to strip from it.
+[profile.dev.build-override]
+strip = false
+
+[profile.release.build-override]
+strip = false
+
 [[example]]
 name = "example_plugin"
 crate-type = ["cdylib"]

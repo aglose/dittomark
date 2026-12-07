@@ -122,12 +122,8 @@ Do not start until all of these hold on dittomark's `main`:
 
 ## 7. Run it in CI next to the existing jobs (shadow mode)
 
-- [ ] The dittomark repository is private, so the job needs read access to its releases:
-  - create a fine-grained personal access token with read access to `aglose/dittomark`'s contents
-    and store it in the repository as the secret `DITTOMARK_TOKEN`;
-  - to use the action itself (`uses: aglose/dittomark@vX.Y.Z`), allow it in `aglose/dittomark` →
-    Settings → Actions → General → Access: "Accessible from repositories owned by the user".
-- [ ] Add the job, not required at first. Either from a release, with the action:
+- [ ] Add the job, not required at first. Either from a release, with the action (the
+      repository is public, so the job's own `GITHUB_TOKEN` reads its releases; no secret needed):
 
       dittomark:
         runs-on: ubuntu-latest
@@ -135,9 +131,14 @@ Do not start until all of these hold on dittomark's `main`:
         steps:
           - uses: actions/checkout@v4
           - uses: aglose/dittomark@vX.Y.Z
+            id: dittomark
             with:
               version: vX.Y.Z
-              token: ${{ secrets.DITTOMARK_TOKEN }}
+              # working-directory: android   # if the project is not at the repository root
+
+      The action caches the binary and the libraries' type index between runs (see the README's
+      "GitHub Action" section for its inputs, outputs and the SARIF / Code Scanning set-up).
+      Record `steps.dittomark.outputs.findings-count` next to the step's duration for step 6.
 
       or built from a pinned commit and cached under it (no release needed; one cold build per
       commit, a cache restore after that): copy the `dittomark` job of HomeSafe's

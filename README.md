@@ -48,7 +48,14 @@ cargo build --release
 ./target/release/dittomark check PROJECT_DIR                 # findings not in the baseline; exit 1 if any
 ./target/release/dittomark baseline PROJECT_DIR --baseline dittomark-baseline.txt
 ./target/release/dittomark rules                             # every rule, and whether it is implemented
+./target/release/dittomark rules --json                      # the same as JSON (origin, set, default, needs types)
+./target/release/dittomark explain NewApi                    # one rule: origin, rule set, default, needs types
+./target/release/dittomark check PROJECT_DIR --no-types      # syntax only: no type rules, no libraries read
+./target/release/dittomark fix PROJECT_DIR --dry-run         # files ktlint's fixers would change; exit 1 if any
+./target/release/dittomark --version                         # dittomark 0.1.0 (<commit> <target>)
 ```
+
+Every command takes `--help` (`dittomark check --help`, or `dittomark help check`).
 
 Configuration lives in `dittomark.toml` at the project root:
 
@@ -74,6 +81,8 @@ lint = ["build/reports/lint-results-debug.xml"]
 [types]                               # experimental: the detekt rules that need resolved types
 # classpath = ["build/classpath.txt"] # the jars the code compiles against, by hand (default: the model, see below)
 # cache = false                       # or a directory; see below
+# enabled = false                     # turn the rules that need types off (as --no-types does)
+# require-model = true                # fail when .dittomark/model is missing or out of date (--require-model)
 ```
 
 With a classpath (the model's, or one named by hand; see Library types below), what a run reads
@@ -83,6 +92,42 @@ file is used only for the same archives, unchanged, and the same build of dittom
 findings are the same with it and without. `DITTOMARK_CACHE_DIR` or `[types] cache` name another
 directory (on CI, one that is cached between jobs); `--no-cache` or `cache = false` keep nothing.
 Nothing of the sources is kept.
+
+### Exit status
+
+| Code | Meaning |
+|---|---|
+| `0` | Clean: no new failing finding, or `--exit-zero` was given |
+| `1` | Findings: a new error-severity finding the baseline doesn't hold (warnings and informational findings are reported but, as in lint, do not fail the run); `fix --dry-run` would change files; `--strict` with baseline entries no longer found; `parity` differences; `test-rules` / `parse-check` failures |
+| `2` | Usage, configuration, model (`--require-model`) or I/O error, with `--exit-zero` too |
+
+`--exit-zero` reports the findings and exits 0: for a shadow-mode CI rollout, or an agent that only
+wants the report.
+
+### JSON output
+
+`check --format json` prints one array, one object per new finding, in file order:
+
+```json
+[
+{"rule":"EmptyFunctionBlock","origin":"detekt","file":"app/src/main/kotlin/A.kt","line":3,"col":10,"severity":"error","message":"This empty block of code can be removed."}
+]
+```
+
+| Field | |
+|---|---|
+| `rule` | The rule's id (detekt's rule name, lint's issue id, ktlint's rule id) |
+| `origin` | `detekt`, `lint`, `ktlint` or `custom` |
+| `file` | The path, relative to the project root, with `/` |
+| `line`, `col` | 1-based; `0` for a finding about a whole file or folder |
+| `severity` | `error`, `warning` or `note` |
+| `message` | The original tool's message |
+
+Fields may be added; none is renamed or removed without a note here. `rules --json` and
+`explain RULE --json` describe rules the same way: `id`, `origin`, `set`, `implemented`,
+`default_active`, `severity`, `requires_types` (`null` for a rule not implemented), `aliases` (other
+names `@Suppress` accepts) and `default_excludes` (the paths it skips by default). The rules'
+options are not listed yet.
 
 ### A separate detekt configuration for some files
 
@@ -131,7 +176,8 @@ A set is a detekt run of its own, as the real tool's second run is:
   nor the reverse. Rules that read one file at a time are unaffected.
 - A run with no `[[detekt.sets]]` is exactly as before, and as fast.
 
-On GitHub Actions, findings are reported as annotations on the pull request's diff.
+On GitHub Actions, findings are reported as annotations on the pull request's diff (see
+[GitHub Action](#github-action) below).
 
 ### lint's options
 
@@ -192,6 +238,13 @@ A few rules need to know what the project's libraries declare. Gradle says which
 
 `check` then reads that file, without Gradle or a JVM. Run `model` again when the build files change
 (`check` warns, and until then treats library types as unknown, which only means fewer findings).
+Two switches make that choice explicit: `--require-model` (`[types] require-model = true`) exits 2
+when the model is missing, unreadable or out of date, for a CI gate that wants the type rules whole;
+`--no-types` (`[types] enabled = false`) turns every rule that needs types off and never reads the
+libraries, for a fast syntax-only gate (`--stats` then says `type rules: off`). A lint check with a
+part that needs types is off whole, so nothing reports from half its evidence; the baseline entries
+of those rules are held, not reported gone, and `baseline` refuses to rewrite a baseline that holds
+some. `dittomark explain RULE` says whether a rule needs types.
 The file holds paths into this machine's Gradle cache and SDK: it is not committed, and CI caches it
 together with them. `--java-home DIR` picks Gradle's JDK, and arguments after `--` go to Gradle.
 The format is described in [src/model/mod.rs](src/model/mod.rs). `--classpath FILE` or
@@ -232,6 +285,81 @@ findings of those rules, each tool's way, as soon as the rules run. `dittomark b
 `--output FILE`) counts the entries read, matched, kept and matched nothing, and lists the last, with
 what dittomark reports in a file of that name: they are code that was fixed since, or something
 dittomark misses. Importing again adds to the baseline file; delete it to start afresh.
+
+## GitHub Action
+
+```yaml
+jobs:
+  dittomark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aglose/dittomark@vX.Y.Z
+        with:
+          version: vX.Y.Z          # or latest
+```
+
+The action downloads the release's binary for the runner (Linux x64 and arm64, glibc or musl,
+macOS arm64 and x64, Windows x64; Windows on Arm runs the x64 build), checks it against the
+release's `checksums.txt`, puts it on `PATH` and runs `dittomark check` in `working-directory`. The
+step fails when the check does (exit 1: a new error; 2: dittomark could not run). Findings are
+annotations on the pull request's diff, named relative to the repository root even when
+`working-directory` is a subdirectory of it (give the project root as `working-directory`, not as a
+path in `args`: annotation paths are corrected for the first only).
+
+| Input | Default | |
+|---|---|---|
+| `version` | `latest` | A release tag (`v0.1.0`; `0.1.0` is read as that), or `latest`, resolved through the API on every run. Pin one: a new release can change the findings. |
+| `args` | `check` | `dittomark`'s arguments, split as the shell splits them. Empty: only install it. |
+| `working-directory` | `.` | The project root, relative to the workspace. |
+| `token` | `github.token` | The token releases are read with. The default reads this public repository; pass another for a fork's private releases or a separate rate limit. |
+| `repository` | `aglose/dittomark` | Where releases are downloaded from. |
+| `cache` | `true` | Keep the library type index (`DITTOMARK_CACHE_DIR`) between runs with `actions/cache`. |
+| `cache-key-prefix` | `dittomark` | The start of every cache key the action saves. |
+| `sarif-file` | | Write the findings as SARIF to this file (relative to the workspace) instead of annotations: adds `--format sarif --output FILE`. |
+
+| Output | |
+|---|---|
+| `binary-path` | The binary's absolute path, for later steps (it is on `PATH` too). |
+| `version` | The release that ran (what `latest` resolved to). |
+| `findings-count` | How many new findings (not in the baseline) the run reported: counted in the SARIF report when the action wrote one, else read from dittomark's summary on standard error, else counted in the report on standard output. Empty when it cannot be told (`args` empty or not a check, `--output` with `--quiet`, exit 2). |
+| `sarif-file` | The SARIF report's absolute path, when `sarif-file` is set. |
+
+Two caches, both with `actions/cache@v4`: the binary, keyed `dittomark-bin-TARGET-VERSION` (a
+cache hit skips the download, and with a pinned version, every API call); and with `cache: true`,
+`DITTOMARK_CACHE_DIR`, the libraries' type index (see `[types]`), keyed
+`dittomark-libs-TARGET-VERSION-HASH`, where HASH is of `**/*.gradle*`, `**/libs.versions.toml` and
+`.dittomark/model` under `working-directory`; a key with another HASH of the same release is
+restored when there is no exact one. `DITTOMARK_CACHE_DIR` stays set for the rest of the job, and
+takes precedence over `[types] cache` in `dittomark.toml`.
+
+Code Scanning, with the findings kept in the repository's Security tab instead of annotations:
+
+```yaml
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aglose/dittomark@vX.Y.Z
+        id: dittomark
+        with:
+          version: vX.Y.Z
+          sarif-file: dittomark.sarif
+        continue-on-error: true    # upload the report even when the check fails
+      - uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: dittomark.sarif
+          category: dittomark
+      - if: steps.dittomark.outcome == 'failure'
+        run: exit 1
+```
+
+A later step can run the binary again (`dittomark fix --dry-run`, `dittomark baseline`), or read
+`steps.dittomark.outputs.findings-count`; a step after a failed check needs `if: always()` (or the
+check `continue-on-error: true`). `.github/workflows/action-test.yml` exercises the action on each
+kind of runner (run it by hand once a release exists).
 
 ## Tests
 

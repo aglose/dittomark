@@ -581,6 +581,16 @@ pub fn apply_model_only(cfg: &mut Config, ahead: Option<std::thread::JoinHandle<
     }
 }
 
+/// Why the project has no usable model (`--require-model`): what `read` warns of when it reads
+/// none.
+pub fn problem(root: &Path) -> String {
+    let (_, model, warnings) = read(root);
+    match (model, warnings.into_iter().next()) {
+        (None, Some(w)) => w,
+        _ => format!("no {MODEL_FILE}: run `dittomark model` (on the Gradle build) to make it"),
+    }
+}
+
 /// The model's classpath, the parsed model if fresh, and the warnings about it.
 pub type Read = (Option<Vec<PathBuf>>, Option<Arc<Model>>, Vec<String>);
 
