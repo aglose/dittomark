@@ -28,7 +28,14 @@ cargo build --release
 ./target/release/dittomark check PROJECT_DIR                 # findings not in the baseline; exit 1 if any
 ./target/release/dittomark baseline PROJECT_DIR --baseline dittomark-baseline.txt
 ./target/release/dittomark rules                             # every rule, and whether it is implemented
+./target/release/dittomark rules --json                      # the same as JSON (origin, set, default, needs types)
+./target/release/dittomark explain NewApi                    # one rule: origin, rule set, default, needs types
+./target/release/dittomark check PROJECT_DIR --no-types      # syntax only: no type rules, no libraries read
+./target/release/dittomark fix PROJECT_DIR --dry-run         # files ktlint's fixers would change; exit 1 if any
+./target/release/dittomark --version                         # dittomark 0.1.0 (<commit> <target>)
 ```
+
+Every command takes `--help` (`dittomark check --help`, or `dittomark help check`).
 
 Configuration lives in `dittomark.toml` at the project root:
 
@@ -54,6 +61,8 @@ lint = ["build/reports/lint-results-debug.xml"]
 [types]                               # experimental: the detekt rules that need resolved types
 # classpath = ["build/classpath.txt"] # the jars the code compiles against, by hand (default: the model, see below)
 # cache = false                       # or a directory; see below
+# enabled = false                     # turn the rules that need types off (as --no-types does)
+# require-model = true                # fail when .dittomark/model is missing or out of date (--require-model)
 ```
 
 With a classpath (the model's, or one named by hand; see Library types below), what a run reads
@@ -63,6 +72,42 @@ file is used only for the same archives, unchanged, and the same build of dittom
 findings are the same with it and without. `DITTOMARK_CACHE_DIR` or `[types] cache` name another
 directory (on CI, one that is cached between jobs); `--no-cache` or `cache = false` keep nothing.
 Nothing of the sources is kept.
+
+### Exit status
+
+| Code | Meaning |
+|---|---|
+| `0` | Clean: no new failing finding, or `--exit-zero` was given |
+| `1` | Findings: a new error-severity finding the baseline doesn't hold (warnings and informational findings are reported but, as in lint, do not fail the run); `fix --dry-run` would change files; `--strict` with baseline entries no longer found; `parity` differences; `test-rules` / `parse-check` failures |
+| `2` | Usage, configuration, model (`--require-model`) or I/O error, with `--exit-zero` too |
+
+`--exit-zero` reports the findings and exits 0: for a shadow-mode CI rollout, or an agent that only
+wants the report.
+
+### JSON output
+
+`check --format json` prints one array, one object per new finding, in file order:
+
+```json
+[
+{"rule":"EmptyFunctionBlock","origin":"detekt","file":"app/src/main/kotlin/A.kt","line":3,"col":10,"severity":"error","message":"This empty block of code can be removed."}
+]
+```
+
+| Field | |
+|---|---|
+| `rule` | The rule's id (detekt's rule name, lint's issue id, ktlint's rule id) |
+| `origin` | `detekt`, `lint`, `ktlint` or `custom` |
+| `file` | The path, relative to the project root, with `/` |
+| `line`, `col` | 1-based; `0` for a finding about a whole file or folder |
+| `severity` | `error`, `warning` or `note` |
+| `message` | The original tool's message |
+
+Fields may be added; none is renamed or removed without a note here. `rules --json` and
+`explain RULE --json` describe rules the same way: `id`, `origin`, `set`, `implemented`,
+`default_active`, `severity`, `requires_types` (`null` for a rule not implemented), `aliases` (other
+names `@Suppress` accepts) and `default_excludes` (the paths it skips by default). The rules'
+options are not listed yet.
 
 ### A separate detekt configuration for some files
 
@@ -172,6 +217,13 @@ A few rules need to know what the project's libraries declare. Gradle says which
 
 `check` then reads that file, without Gradle or a JVM. Run `model` again when the build files change
 (`check` warns, and until then treats library types as unknown, which only means fewer findings).
+Two switches make that choice explicit: `--require-model` (`[types] require-model = true`) exits 2
+when the model is missing, unreadable or out of date, for a CI gate that wants the type rules whole;
+`--no-types` (`[types] enabled = false`) turns every rule that needs types off and never reads the
+libraries, for a fast syntax-only gate (`--stats` then says `type rules: off`). A lint check with a
+part that needs types is off whole, so nothing reports from half its evidence; the baseline entries
+of those rules are held, not reported gone, and `baseline` refuses to rewrite a baseline that holds
+some. `dittomark explain RULE` says whether a rule needs types.
 The file holds paths into this machine's Gradle cache and SDK: it is not committed, and CI caches it
 together with them. `--java-home DIR` picks Gradle's JDK, and arguments after `--` go to Gradle.
 The format is described in [src/model/mod.rs](src/model/mod.rs). `--classpath FILE` or
