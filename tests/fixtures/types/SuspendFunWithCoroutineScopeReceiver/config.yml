@@ -1,0 +1,4 @@
+coroutines:
+  SuspendFunWithCoroutineScopeReceiver:
+    active: true
+    aliases: ['SuspendFunctionOnCoroutineScope']

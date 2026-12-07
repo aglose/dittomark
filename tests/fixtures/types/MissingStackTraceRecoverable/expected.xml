@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="2" column="7" severity="error" message="The exception `BadFieldException` declares instance fields which prevent the coroutine stack trace recovery from copying it. Implement `kotlin.coroutines.debug.StackTraceRecoverable` and override `copyForStackTraceRecovery()`." source="detekt.MissingStackTraceRecoverable" />
+</file>
+<file name="Case02.kt">
+	<error line="2" column="7" severity="error" message="The exception `BadBodyFieldException` declares instance fields which prevent the coroutine stack trace recovery from copying it. Implement `kotlin.coroutines.debug.StackTraceRecoverable` and override `copyForStackTraceRecovery()`." source="detekt.MissingStackTraceRecoverable" />
+</file>
+<file name="Case03.kt">
+	<error line="2" column="7" severity="error" message="The exception `BadDelegatedException` declares instance fields which prevent the coroutine stack trace recovery from copying it. Implement `kotlin.coroutines.debug.StackTraceRecoverable` and override `copyForStackTraceRecovery()`." source="detekt.MissingStackTraceRecoverable" />
+</file>
+<file name="Case04.kt">
+	<error line="2" column="7" severity="error" message="The exception `BadNoCtorException` has no public constructor taking no arguments, only a message, only a cause, or a message and a cause, which prevents the coroutine stack trace recovery from copying it. Add such a constructor or implement `kotlin.coroutines.debug.StackTraceRecoverable`." source="detekt.MissingStackTraceRecoverable" />
+</file>
+<file name="Case05.kt">
+	<error line="2" column="7" severity="error" message="The exception `PrivateCtorException` has no public constructor taking no arguments, only a message, only a cause, or a message and a cause, which prevents the coroutine stack trace recovery from copying it. Add such a constructor or implement `kotlin.coroutines.debug.StackTraceRecoverable`." source="detekt.MissingStackTraceRecoverable" />
+</file>
+<file name="Case06.kt">
+	<error line="2" column="15" severity="error" message="The exception `PrivateClassException` has no public constructor taking no arguments, only a message, only a cause, or a message and a cause, which prevents the coroutine stack trace recovery from copying it. Add such a constructor or implement `kotlin.coroutines.debug.StackTraceRecoverable`." source="detekt.MissingStackTraceRecoverable" />
+</file>
+<file name="Case07.kt">
+	<error line="2" column="27" severity="error" message="The exception `InnerException` has no public constructor taking no arguments, only a message, only a cause, or a message and a cause, which prevents the coroutine stack trace recovery from copying it. Add such a constructor or implement `kotlin.coroutines.debug.StackTraceRecoverable`." source="detekt.MissingStackTraceRecoverable" />
+</file>
+<file name="Case14.kt">
+	<error line="3" column="7" severity="error" message="The exception `GoodRecoverableException` declares instance fields which prevent the coroutine stack trace recovery from copying it. Implement `kotlin.coroutines.debug.StackTraceRecoverable` and override `copyForStackTraceRecovery()`." source="detekt.MissingStackTraceRecoverable" />
+</file>
+<file name="Case16.kt">
+	<error line="2" column="12" severity="error" message="The exception `BaseWithField` declares instance fields which prevent the coroutine stack trace recovery from copying it. Implement `kotlin.coroutines.debug.StackTraceRecoverable` and override `copyForStackTraceRecovery()`." source="detekt.MissingStackTraceRecoverable" />
+	<error line="3" column="7" severity="error" message="The exception `SubException` declares instance fields which prevent the coroutine stack trace recovery from copying it. Implement `kotlin.coroutines.debug.StackTraceRecoverable` and override `copyForStackTraceRecovery()`." source="detekt.MissingStackTraceRecoverable" />
+</file>
+</checkstyle>

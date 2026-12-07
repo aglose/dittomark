@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="3" column="13" severity="error" message="Down-casting from type List to MutableList is risky. Use `toMutableList()` instead." source="detekt.DontDowncastCollectionTypes" />
+	<error line="4" column="13" severity="error" message="Down-casting from type Set to MutableSet is risky. Use `toMutableSet()` instead." source="detekt.DontDowncastCollectionTypes" />
+	<error line="5" column="13" severity="error" message="Down-casting from type Map to MutableMap is risky. Use `toMutableMap()` instead." source="detekt.DontDowncastCollectionTypes" />
+</file>
+<file name="Case02.kt">
+	<error line="3" column="9" severity="error" message="Down-casting from type List to MutableList is risky. Use `toMutableList()` instead." source="detekt.DontDowncastCollectionTypes" />
+	<error line="4" column="9" severity="error" message="Down-casting from type List to ArrayList is risky." source="detekt.DontDowncastCollectionTypes" />
+	<error line="5" column="9" severity="error" message="Down-casting from type Set to HashSet is risky." source="detekt.DontDowncastCollectionTypes" />
+	<error line="6" column="9" severity="error" message="Down-casting from type Set to LinkedHashSet is risky." source="detekt.DontDowncastCollectionTypes" />
+	<error line="7" column="9" severity="error" message="Down-casting from type Map to HashMap is risky." source="detekt.DontDowncastCollectionTypes" />
+	<error line="8" column="9" severity="error" message="Down-casting from type Map to LinkedHashMap is risky." source="detekt.DontDowncastCollectionTypes" />
+</file>
+<file name="Case05.kt">
+	<error line="2" column="27" severity="error" message="Down-casting from type List to MutableList is risky. Use `toMutableList()` instead." source="detekt.DontDowncastCollectionTypes" />
+</file>
+</checkstyle>

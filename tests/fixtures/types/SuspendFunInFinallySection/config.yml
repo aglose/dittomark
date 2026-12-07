@@ -1,0 +1,3 @@
+coroutines:
+  SuspendFunInFinallySection:
+    active: true

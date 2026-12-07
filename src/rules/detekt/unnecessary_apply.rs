@@ -120,7 +120,7 @@ fn lambda_returns_unit(cx: &mut Sem, lambda: u32) -> Option<bool> {
 }
 
 /// Whether the value of `e` (a statement of a block, or a branch) is used as an expression.
-fn used_as_expression(cx: &mut Sem, e: u32, depth: u32) -> Option<bool> {
+pub(crate) fn used_as_expression(cx: &mut Sem, e: u32, depth: u32) -> Option<bool> {
     let f = cx.f;
     if depth > 8 {
         return None;

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="3" column="36" severity="error" message="Suspend functions should not be called from a &apos;finally&apos; section without using &apos;NonCancellable&apos; context as they won&apos;t execute if parent coroutine scope is cancelled." source="detekt.SuspendFunInFinallySection" />
+</file>
+<file name="Case02.kt">
+	<error line="4" column="36" severity="error" message="Suspend functions should not be called from a &apos;finally&apos; section without using &apos;NonCancellable&apos; context as they won&apos;t execute if parent coroutine scope is cancelled." source="detekt.SuspendFunInFinallySection" />
+	<error line="4" column="71" severity="error" message="Suspend functions should not be called from a &apos;finally&apos; section without using &apos;NonCancellable&apos; context as they won&apos;t execute if parent coroutine scope is cancelled." source="detekt.SuspendFunInFinallySection" />
+</file>
+<file name="Case04.kt">
+	<error line="4" column="36" severity="error" message="Suspend functions should not be called from a &apos;finally&apos; section without using &apos;NonCancellable&apos; context as they won&apos;t execute if parent coroutine scope is cancelled." source="detekt.SuspendFunInFinallySection" />
+	<error line="4" column="88" severity="error" message="Suspend functions should not be called from a &apos;finally&apos; section without using &apos;NonCancellable&apos; context as they won&apos;t execute if parent coroutine scope is cancelled." source="detekt.SuspendFunInFinallySection" />
+</file>
+<file name="Case06.kt">
+	<error line="4" column="49" severity="error" message="Suspend functions should not be called from a &apos;finally&apos; section without using &apos;NonCancellable&apos; context as they won&apos;t execute if parent coroutine scope is cancelled." source="detekt.SuspendFunInFinallySection" />
+</file>
+</checkstyle>

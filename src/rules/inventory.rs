@@ -6,23 +6,8 @@ use crate::rules::Origin;
 
 /// (origin, rule set or category, id, on by default, why dittomark does not run it).
 pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
-    (Origin::Detekt, "coroutines", "CoroutineLaunchedInTestWithoutRunTest", false, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "coroutines", "MissingStackTraceRecoverable", false, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "coroutines", "SuspendFunInFinallySection", false, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "coroutines", "SuspendFunSwallowedCancellation", false, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "coroutines", "SuspendFunWithCoroutineScopeReceiver", false, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "performance", "UnnecessarySubjectlessWhen", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "potential-bugs", "Deprecation", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "potential-bugs", "UnsafeCast", true, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "standard-library", "CouldBeSequence", false, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "standard-library", "DontDowncastCollectionTypes", false, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "standard-library", "NestedScopeFunctions", false, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "standard-library", "ReplaceSafeCallChainWithRun", false, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "standard-library", "UnnecessaryAny", false, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "standard-library", "UnnecessaryLet", false, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "standard-library", "UnnecessaryReversed", false, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "standard-library", "UseIfEmptyOrIfBlank", false, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "standard-library", "UseSumOfInsteadOfFlatMapSize", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "style", "AvoidDollarLiteralInterpolation", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "style", "CanBeNonNullable", false, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Detekt, "style", "CollapseAnnotationUseSiteTargets", false, "needs type resolution (detekt runs it only with a classpath)"),

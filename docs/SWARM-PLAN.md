@@ -649,7 +649,13 @@ For each wave `N` (Waves 0–7):
   - `cargo check --release --all-targets --locked`: 0 warnings; `git diff --check`: clean.
 
 ### Wave 6 — w6-detekt-stdlib-42-44
-- Status: pending
+- Status: done on branch `swarm/w6-detekt-stdlib-42-44` (based on `4773dca8`), not pushed; awaiting verifier/coordinator review.
+- Ported **15** detekt type rules (**100%** of `#42` `standard-library` and **100%** of `#44` `coroutines`/`performance`; `rules --unported` `121 -> 106`):
+  - `#42` (`standard-library`, 9): `CouldBeSequence` (`allowedOperations` option), `DontDowncastCollectionTypes`, `NestedScopeFunctions` (`allowedDepth` + `functions` `FunctionMatcher` options), `ReplaceSafeCallChainWithRun`, `UnnecessaryAny`, `UnnecessaryLet`, `UnnecessaryReversed`, `UseIfEmptyOrIfBlank`, `UseSumOfInsteadOfFlatMapSize`.
+  - `#44` (`coroutines` + `performance`, 6): `CoroutineLaunchedInTestWithoutRunTest`, `MissingStackTraceRecoverable`, `SuspendFunInFinallySection`, `SuspendFunSwallowedCancellation`, `SuspendFunWithCoroutineScopeReceiver` (with `SuspendFunctionOnCoroutineScope` alias), `UnnecessarySubjectlessWhen`.
+- Shared helpers added cleanly: `Sem::class_fq_of_ref` in `src/sem/mod.rs` (classifier FQ ignoring `*`/variance projections on typealiases like `ArrayList<*>`) and `pub(crate) fn used_as_expression` in `src/rules/detekt/unnecessary_apply.rs` (reused by `UnnecessaryLet`). Registered in `src/rules/detekt/mod.rs` and removed from `NOT_PORTED` in `src/rules/inventory.rs`.
+- Fixtures: 15 new real `detekt-cli-2.0.0-alpha.7` oracle fixtures under `tests/fixtures/types/` (90 findings across default configs + 3 across `CouldBeSequence/expected-ops3.xml` and `NestedScopeFunctions/expected-depth2.xml`: **90/90** + **3/3** decided, 0 missed, 0 extra, cold/warm library cache clean).
+- Verification (`RUSTFLAGS="-D warnings"`, `DITTOMARK_REQUIRE_CLASSPATH=1`, stdlib/coroutines/lint classpaths): `--lib` 218 passed/1 ignored (including `could_be_sequence::tests::options_never_over_report`, `nested_scope_functions::tests::options_never_over_report`, `inventory`), `baseline_import` 8, `detekt_sets` 4, `fixtures` 6 (`type_fixtures_never_over_report`: 4225 decided, 390 left to real tool), `ktlint_fix` 4, `lint_options` 1, `lint_types` 2, `model_lint` 11, `parser` 1, `plugin` 2, `ported_rules` 4, `--doc` 0/0/3 ignored; `cargo check --release --all-targets --locked` clean (0 warnings); `git diff --check main` clean.
 
 ### Wave 6 — w6-detekt-style-43
 - Status: pending
