@@ -129,7 +129,7 @@ Do not start until all of these hold on dittomark's `main`:
         runs-on: ubuntu-latest
         timeout-minutes: 5
         steps:
-          - uses: actions/checkout@v4
+          - uses: actions/checkout@v7
           - uses: aglose/dittomark@vX.Y.Z
             id: dittomark
             with:

@@ -69,7 +69,7 @@ jobs:
     outputs:
       release: ${{ steps.diff.outputs.release }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: diff
@@ -116,7 +116,7 @@ jobs:
       # checkout below leaves it out; with this off it reads the tree and writes only the sparse set.
       - if: runner.os == 'Windows'
         run: git config --global core.protectNTFS false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # Windows can't hold a path with `|` (detekt's InvalidPackageDeclaration fixture has one):
           # leave that one file out of the checkout everywhere, so every leg checks out the same tree.
@@ -141,7 +141,7 @@ jobs:
       # The crate has no dependencies, so this keeps little more than the build scripts' outputs:
       # the crate itself is rebuilt each time (fat LTO). Keyed per target, and per commit so a
       # re-run of the same commit reuses its own.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
@@ -164,7 +164,7 @@ jobs:
             export DITTOMARK_RUN_PREFIX="arch -x86_64"
           fi
           tools/release/check-installed.sh ${{ matrix.target }} "$archive"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dittomark-${{ matrix.target }}
           path: dist/dittomark-${{ matrix.target }}.*
@@ -198,7 +198,7 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: dist
           pattern: dittomark-*
@@ -215,7 +215,7 @@ jobs:
           sha256sum dittomark-*.tar.gz dittomark-*.zip > checksums.txt
           cat checksums.txt
       - name: Build provenance
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: |
             dist/dittomark-*.tar.gz
@@ -235,7 +235,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Update the Homebrew tap
         env:
           TAP_DEPLOY_KEY: ${{ secrets.TAP_DEPLOY_KEY }}

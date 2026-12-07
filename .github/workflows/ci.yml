@@ -13,10 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # The JDK the type fixtures were recorded with: its java.base.jmod is one of the three
       # libraries they read. setup-java sets JAVA_HOME, which tools/ci/classpath.sh reads.
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           # Temurin 21.0.6+7. setup-java lists that build as 21.0.6+7.0.LTS and does not match
@@ -25,7 +25,7 @@ jobs:
       # The jars (kotlin-stdlib, kotlinx-coroutines, and lint-types annotation jars) are fetched
       # and checksummed by tools/ci/classpath.sh and tools/ci/lint-classpath.sh.
       - name: Library jars for the type fixtures
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: target/ci-libs
           key: ci-libs-${{ hashFiles('tools/ci/classpath.sha256', 'tools/ci/lint-classpath.sha256') }}
@@ -61,7 +61,7 @@ jobs:
       # Git for Windows refuses a tree holding a path Windows can't (`a|b/`) before the sparse
       # checkout below leaves it out; with this off it reads the tree and writes only the sparse set.
       - run: git config --global core.protectNTFS false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # Windows can't hold a path with `|` (detekt's InvalidPackageDeclaration fixture has one):
           # leave that one file out; tests/fixtures.rs skips its fixture on Windows.
@@ -69,12 +69,12 @@ jobs:
             /*
             !/tests/fixtures/detekt/InvalidPackageDeclaration/src/adv/a|b/
           sparse-checkout-cone-mode: false
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21.0.6'
       - name: Library jars for the type fixtures
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: target/ci-libs
           key: ci-libs-windows-${{ hashFiles('tools/ci/classpath.sha256', 'tools/ci/lint-classpath.sha256') }}
@@ -89,7 +89,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Toolchain of Cargo.toml's rust-version
         run: |
           msrv=$(sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml)
