@@ -428,3 +428,105 @@ fn check_and_fix_help_show_the_target_options() {
     let o = run_in(&manifest_dir(), &["help"]);
     assert!(stdout(&o).contains("--changed-since REF"), "{}", stdout(&o));
 }
+
+/// Random subsets of a real project's files, targeted, against its full run: for a project too
+/// large (or too private) to be a fixture. Outside CI:
+///
+/// ```text
+/// DITTOMARK_EQUIV_ROOT=/path/to/project cargo test --release --test targeted -- --ignored
+/// ```
+///
+/// `DITTOMARK_EQUIV_SUBSETS` (default 50) subsets of 1–5 files each, chosen by fixed seeds (half
+/// among the files with findings), in each of four configurations: the project's own, with lint
+/// off (the second pass on the targeted files alone), with --no-types, and with --all-rules
+/// --ktlint. Run it on a copy: it writes nothing there, but reads the libraries' cache as usual.
+#[test]
+#[ignore]
+fn random_subsets_of_a_project_report_exactly_the_full_runs_findings() {
+    let Ok(root) = std::env::var("DITTOMARK_EQUIV_ROOT") else {
+        eprintln!("DITTOMARK_EQUIV_ROOT is not set: nothing to compare");
+        return;
+    };
+    let root = dittomark::paths::canonical(Path::new(&root)).expect("DITTOMARK_EQUIV_ROOT");
+    let subsets: u64 = std::env::var("DITTOMARK_EQUIV_SUBSETS").ok().and_then(|v| v.parse().ok()).unwrap_or(50);
+    // The project's configuration with lint off (its paths are the root's, wherever it is).
+    let own = std::fs::read_to_string(root.join("dittomark.toml")).unwrap_or_default();
+    let no_lint_text = if own.lines().any(|l| l.trim() == "[lint]") {
+        own.lines().map(|l| if l.trim() == "[lint]" { "[lint]\nenabled = false".to_string() } else { l.to_string() }).collect::<Vec<_>>().join("\n") + "\n"
+    } else {
+        format!("{own}\n[lint]\nenabled = false\n")
+    };
+    let tmp = temp_dir("equiv");
+    let no_lint = tmp.join("dittomark.toml");
+    write(&no_lint, &no_lint_text);
+    let no_lint = no_lint.to_str().unwrap().to_string();
+    let cache = tmp.join("cache");
+    let configs: Vec<(&str, Vec<&str>)> = vec![
+        ("own", vec![]),
+        ("no lint", vec!["--config", &no_lint]),
+        ("no types", vec!["--no-types"]),
+        ("all rules", vec!["--all-rules", "--ktlint"]),
+    ];
+    // Every file a rule could report on: Kotlin, Gradle scripts, XML, outside build output.
+    fn walk(dir: &Path, root: &Path, out: &mut Vec<String>) {
+        let Ok(rd) = std::fs::read_dir(dir) else { return };
+        for e in rd.flatten() {
+            let p = e.path();
+            let name = e.file_name().to_string_lossy().into_owned();
+            if name.starts_with('.') || name == "build" {
+                continue;
+            }
+            if p.is_dir() {
+                walk(&p, root, out);
+            } else if name.ends_with(".kt") || name.ends_with(".kts") || name.ends_with(".xml") {
+                out.push(p.strip_prefix(root).unwrap().to_string_lossy().replace('\\', "/"));
+            }
+        }
+    }
+    let mut files = Vec::new();
+    walk(&root, &root, &mut files);
+    files.sort();
+    assert!(!files.is_empty(), "{}: no source files", root.display());
+    let run = |args: &[&str]| -> Output {
+        let o = Command::new(BIN).args(args).current_dir(&root).env_remove("GITHUB_ACTIONS").env("DITTOMARK_CACHE_DIR", &cache).output().expect("run dittomark");
+        assert!(code(&o) < 2, "{args:?}: {}", stderr(&o));
+        o
+    };
+    let mut compared = 0;
+    for (name, flags) in &configs {
+        let mut full_args = vec!["check", "--no-baseline", "--format", "json", "--quiet"];
+        full_args.extend(flags);
+        let full = findings(&stdout(&run(&full_args)));
+        let mut with_findings: Vec<&String> = full.iter().map(|(f, _)| f).collect();
+        with_findings.dedup();
+        let (mut same, mut second) = (0, 0);
+        for seed in 0..subsets {
+            // xorshift64*, from the seed: the same subsets every run.
+            let mut x = seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ 0xD1B5_4A32_D192_ED03;
+            let mut next = |n: usize| -> usize {
+                x ^= x >> 12;
+                x ^= x << 25;
+                x ^= x >> 27;
+                (x.wrapping_mul(0x2545_F491_4F6C_DD1D) >> 33) as usize % n
+            };
+            let k = 1 + next(5);
+            let mut targets: Vec<String> = (0..k)
+                .map(|i| if i % 2 == (seed % 2) as usize && !with_findings.is_empty() { with_findings[next(with_findings.len())].clone() } else { files[next(files.len())].clone() })
+                .collect();
+            targets.sort();
+            targets.dedup();
+            let want: Vec<&String> = full.iter().filter(|(f, _)| targets.contains(f)).map(|(_, l)| l).collect();
+            let mut args = vec!["check", "--root", ".", "--no-baseline", "--format", "json", "--stats"];
+            args.extend(flags);
+            args.extend(targets.iter().map(String::as_str));
+            let o = run(&args);
+            let got: Vec<String> = findings(&stdout(&o)).into_iter().map(|(_, l)| l).collect();
+            assert_eq!(got.iter().collect::<Vec<_>>(), want, "{name}: seed {seed}: targeted {targets:?} differs from the full run's findings in them");
+            same += got.len();
+            second += usize::from(stderr(&o).contains("the second pass on them alone"));
+        }
+        eprintln!("{name}: {subsets} subsets, {same} findings the same as the full run's ({} in all); the second pass on the targeted files alone in {second}", full.len());
+        compared += same;
+    }
+    assert!(compared > 0, "{}: no finding in any subset: the comparison proves nothing", root.display());
+}
