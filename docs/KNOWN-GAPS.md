@@ -119,9 +119,7 @@ them); the fixture test allows misses there and nothing else.
   whole XML visit when one detector throws (modelled only in app_links).
 - `ns_uri` returns the `xmlns` value undecoded (lint decodes entities).
 - The root manifest's `<uses-sdk>` is read under the literal `android:` prefix, not by namespace.
-- The module model lacks manifestPlaceholders, resValue and external dependencies (rules that
-  need the latter, like LogNotTimber, gate on it privately); no version-catalog API;
-  `in_test_sources` is wrong in the command-line layout.
+- The module model carries `placeholder`, `res-value`, and `build-config-field` records from `.dittomark/model` (`#120`), while full AGP variant manifest merging, non-manifest external-dependency inspection, version-catalog API, and `in_test_sources` in command-line layout remain partial.
 - `XmlFile::stem()` cuts at the first dot.
 - `@SuppressLint` without its import suppresses in dittomark and not in lint 9.6.
 - The Gradle-path main target SDK has no command-line lint oracle (lint's CLI refuses Gradle
@@ -212,4 +210,5 @@ Measured against `./gradlew lintDebug` (AGP 9.6.0-alpha02); fixtures in `tests/f
 - `checkOnly` was checked with severity lists only; with a `lint.xml` severity it is untested.
 - A finding a check reports with its own severity (`Incident.overrideSeverity`) and no option
   naming the issue keeps it; whether lint lets `lint.xml` override it was not measured.
-- `<option>` elements of `lint.xml` are still not read.
+- `<option>` elements under `<issue>` in `lint.xml` are parsed and resolved across the `lint.xml` / `lintConfig` inheritance chain (`#120`, `src/lintopts.rs` and `src/config.rs`); individual lint checks read options via `LintOptions`/`Effective::option` on demand.
+- **Wave 5–6 deferrals (`#120`, `#121`, `#123`–`#125`):** `InvalidPackage` (`.jar`-only `JAVA_LIBRARY_SCOPE`), `TrulyRandom` (`.class`-only `CLASS_FILE_SCOPE`), `Aligned16KB` (absent from lint 8.9.0), and Layer-7 detekt diagnostics (`UnsafeCast`, `Deprecation`) remain in `src/rules/inventory.rs` `NOT_PORTED` so dittomark never over-reports. All 42 newly ported `#41`–`#44` detekt type rules matched `detekt 2.0.0-alpha.7` with `0` extra and `0` missed findings across their 42 new fixtures and config-variant tests.
