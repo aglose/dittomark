@@ -449,7 +449,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: aglose/dittomark@vX.Y.Z
         with:
           version: vX.Y.Z          # or latest
@@ -481,7 +481,7 @@ path in `args`: annotation paths are corrected for the first only).
 | `findings-count` | How many new findings (not in the baseline) the run reported: counted in the SARIF report when the action wrote one, else read from dittomark's summary on standard error, else counted in the report on standard output. Empty when it cannot be told (`args` empty or not a check, `--output` with `--quiet`, exit 2). |
 | `sarif-file` | The SARIF report's absolute path, when `sarif-file` is set. |
 
-Two caches, both with `actions/cache@v4`: the binary, keyed `dittomark-bin-TARGET-VERSION` (a
+Two caches, both with `actions/cache@v6`: the binary, keyed `dittomark-bin-TARGET-VERSION` (a
 cache hit skips the download, and with a pinned version, every API call); and with `cache: true`,
 `DITTOMARK_CACHE_DIR`, the libraries' type index (see `[types]`), keyed
 `dittomark-libs-TARGET-VERSION-HASH`, where HASH is of `**/*.gradle*`, `**/libs.versions.toml` and
@@ -496,7 +496,7 @@ Code Scanning, with the findings kept in the repository's Security tab instead o
       contents: read
       security-events: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: aglose/dittomark@vX.Y.Z
         id: dittomark
         with:

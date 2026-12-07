@@ -12,6 +12,10 @@
 #
 # DITTOMARK_RUN_PREFIX: a command to run the binary with (`arch -x86_64` for an Intel Mac binary
 # on Apple Silicon).
+# DITTOMARK_SKIP_ELF_CHECK=1: skip check-linux.sh (tools/release/check-containers.sh, whose clean
+# images have no readelf; the build leg already ran it).
+#
+# Plain POSIX sh and the tools of a minimal image (busybox on Alpine), so it runs inside one.
 set -eu
 [ $# -eq 2 ] || { echo "usage: $0 TARGET ARCHIVE" >&2; exit 2; }
 target=$1
@@ -41,7 +45,11 @@ chmod -R a-w "$work/install"
 bin=$work/install/$exe
 
 case $target in
-  *-linux-*) GLIBC_FLOOR=${GLIBC_FLOOR:-2.28} "$root/tools/release/check-linux.sh" "$target" "$bin" ;;
+  *-linux-*)
+    if [ "${DITTOMARK_SKIP_ELF_CHECK:-}" = 1 ]; then say "ELF checks skipped (DITTOMARK_SKIP_ELF_CHECK)"
+    else GLIBC_FLOOR=${GLIBC_FLOOR:-2.28} "$root/tools/release/check-linux.sh" "$target" "$bin"
+    fi
+    ;;
 esac
 
 # The native form of a path, for a Windows binary run from Git Bash.

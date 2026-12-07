@@ -11,8 +11,10 @@
 2. Wait for the `Release` run of the tag. Each target is built in its own leg (the gnu and Apple
    Silicon ones with PGO) and checked as an installed copy runs: unpacked into a read-only folder,
    `dittomark --version`, then a `check` of a fixture. The Linux gnu legs also fail if the binary
-   needs a glibc newer than 2.28. Once every leg passes, `draft` makes a **draft** release with
-   the seven archives, `checksums.txt` and a build provenance attestation.
+   needs a glibc newer than 2.28. Then `containers` runs each Linux archive in clean
+   containers (gnu: `ubuntu:22.04`, `debian:12`; musl: `alpine:latest`, `ubuntu:22.04`) with
+   `tools/release/check-containers.sh`. Once all of that passes, `draft` makes a **draft** release
+   with the seven archives, `checksums.txt` and a build provenance attestation.
 
 3. Open the draft on the Releases page and read the generated notes. Edit them if needed, then
    **Publish release**.
@@ -22,7 +24,10 @@
    [aglose/homebrew-tap](https://github.com/aglose/homebrew-tap) as `Casks/dittomark.rb`. It
    pushes with the `TAP_DEPLOY_KEY` secret, which is already set on this repository: the private
    half of a deploy key with write access to the tap only. Without the secret the job skips,
-   saying so.
+   saying so. Alongside it, `verify-install` installs the release with `scripts/install.sh`, with
+   no token, in fresh `ubuntu:22.04`, `debian:12` and `alpine:latest` containers and on macOS,
+   and checks that `dittomark --version` prints the new version
+   (`tools/release/verify-install.sh v1.2.3 [IMAGE...]` runs the same check locally).
 
 ## Verifying a release
 

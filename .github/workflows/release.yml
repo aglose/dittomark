@@ -1,14 +1,17 @@
 # Builds the release binaries for every target in parallel legs, checks each as an installed copy
 # would run, and makes a draft release; publishing the draft updates the Homebrew tap.
 # docs/RELEASING.md is the how-to.
-# - A pushed tag vX.Y.Z runs `build` (one leg per target) and then `draft`: a DRAFT GitHub release
-#   with the archives, checksums.txt (sha256sum format) and a build provenance attestation
+# - A pushed tag vX.Y.Z runs `build` (one leg per target), `containers` (each Linux archive in
+#   clean distribution containers) and then `draft`: a DRAFT GitHub release with the archives,
+#   checksums.txt (sha256sum format) and a build provenance attestation
 #   (actions/attest-build-provenance, which `gh attestation verify` checks).
 # - Publishing the draft (by hand, after reading its notes) runs `tap`: it fills in
 #   the macOS cask packaging/homebrew/dittomark.rb (tools/release/homebrew-cask.sh) from the
 #   release's checksums.txt and pushes it to the aglose/homebrew-tap tap as Casks/dittomark.rb, with the
 #   TAP_DEPLOY_KEY secret, the private half of a deploy key with write access to that repository
-#   only. Skipped without one.
+#   only. Skipped without one. Alongside it `verify-install` installs the published release with
+#   scripts/install.sh in fresh ubuntu:22.04, debian:12 and alpine:latest containers and on macOS
+#   (tools/release/verify-install.sh), with no token, and checks `dittomark --version`.
 # - Pull requests build and check every leg (no PGO, no release) when they change what a release
 #   is built from or ships (`changes` decides): this file, tools/release/, Cargo.toml/Cargo.lock,
 #   build.rs, src/plugin.rs (the platform loaders), packaging/, scripts/install.sh.
@@ -36,6 +39,11 @@
 #   when the runner has it.
 # - The check unpacks the archive into a read-only folder and runs `dittomark --version` and a
 #   real `check` of tests/fixtures/detekt-sets from it, as an installed copy runs.
+# - `containers` then runs that same check (tools/release/check-containers.sh) inside clean
+#   containers of the distributions users' CI runs on: the gnu archives in ubuntu:22.04 and
+#   debian:12, the musl ones in alpine:latest and ubuntu:22.04; on the runner of the target's
+#   architecture, so natively. A job of its own, not a step of the leg: the gnu legs run inside a
+#   manylinux job container, which has no docker CLI.
 # - PGO (build.sh --pgo: instrumented build, run over tests/fixtures, llvm-profdata merge,
 #   rebuild) only on tag builds, and only for the gnu and aarch64 macOS targets: it roughly
 #   doubles a leg's build (two fat-LTO builds plus the corpus run: 2m11s plain against ~5.5 min
@@ -69,7 +77,7 @@ jobs:
     outputs:
       release: ${{ steps.diff.outputs.release }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: diff
@@ -116,7 +124,7 @@ jobs:
       # checkout below leaves it out; with this off it reads the tree and writes only the sparse set.
       - if: runner.os == 'Windows'
         run: git config --global core.protectNTFS false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # Windows can't hold a path with `|` (detekt's InvalidPackageDeclaration fixture has one):
           # leave that one file out of the checkout everywhere, so every leg checks out the same tree.
@@ -141,7 +149,7 @@ jobs:
       # The crate has no dependencies, so this keeps little more than the build scripts' outputs:
       # the crate itself is rebuilt each time (fat LTO). Keyed per target, and per commit so a
       # re-run of the same commit reuses its own.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
@@ -164,33 +172,67 @@ jobs:
             export DITTOMARK_RUN_PREFIX="arch -x86_64"
           fi
           tools/release/check-installed.sh ${{ matrix.target }} "$archive"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dittomark-${{ matrix.target }}
           path: dist/dittomark-${{ matrix.target }}.*
           if-no-files-found: error
           retention-days: 7
 
+  # Each Linux archive in fresh containers of the distributions users' CI runs on, natively on
+  # the runner of its architecture: `dittomark --version` and the real `check` of
+  # tests/fixtures/detekt-sets (tools/release/check-containers.sh, which runs check-installed.sh
+  # in each container, with no network). Only once every `build` leg passed: `draft` needs them
+  # all anyway, and a failed Linux leg uploaded no archive, so its containers leg would only fail
+  # again at the download and point away from the cause; `release-checks` still fails on `build`.
+  containers:
+    name: containers (${{ matrix.target }})
+    needs: build
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu }
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-musl }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      # Only what the check reads: the scripts and the fixture.
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            tools/release
+            tests/fixtures/detekt-sets
+      - uses: actions/download-artifact@v8
+        with:
+          name: dittomark-${{ matrix.target }}
+          path: dist
+      - name: Run in clean containers
+        run: tools/release/check-containers.sh ${{ matrix.target }} dist/dittomark-${{ matrix.target }}.tar.gz
+
   # For a required check: passes when `changes` passed and every leg it chose passed (skipped
   # counts as passed).
   release-checks:
-    needs: [changes, build]
+    needs: [changes, build, containers]
     if: ${{ !cancelled() && github.event_name != 'release' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Every release check that ran passed
         env:
-          RESULTS: ${{ needs.changes.result }} ${{ needs.build.result }}
+          RESULTS: ${{ needs.changes.result }} ${{ needs.build.result }} ${{ needs.containers.result }}
         run: |
-          echo "changes, build: $RESULTS"
+          echo "changes, build, containers: $RESULTS"
           test "${{ needs.changes.result }}" = success
           for r in $RESULTS; do case "$r" in success|skipped) ;; *) exit 1 ;; esac; done
 
   # Once every leg passed: the draft release, its checksums and the provenance attestation.
   draft:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    needs: [build, containers]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -198,7 +240,7 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: dist
           pattern: dittomark-*
@@ -215,7 +257,7 @@ jobs:
           sha256sum dittomark-*.tar.gz dittomark-*.zip > checksums.txt
           cat checksums.txt
       - name: Build provenance
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: |
             dist/dittomark-*.tar.gz
@@ -235,7 +277,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Update the Homebrew tap
         env:
           TAP_DEPLOY_KEY: ${{ secrets.TAP_DEPLOY_KEY }}
@@ -261,3 +303,33 @@ jobs:
           git diff --cached --quiet && { echo "the tap already has $V"; exit 0; }
           git commit -m "dittomark $V"
           git push origin HEAD
+
+  # Publishing the draft: the release as a user installs it, with scripts/install.sh (of the
+  # release's own commit) and no token, in fresh containers with no Rust (curl and
+  # ca-certificates installed first) and natively on macOS. `dittomark --version` must print the
+  # tag's version.
+  verify-install:
+    if: github.event_name == 'release'
+    name: verify-install (${{ matrix.image || matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, image: 'ubuntu:22.04' }
+          - { os: ubuntu-latest, image: 'debian:12' }
+          - { os: ubuntu-latest, image: 'alpine:latest' }
+          - { os: macos-latest, image: '' }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            scripts
+            tools/release
+      - name: Install with scripts/install.sh and check the version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          # Empty on macOS: the install runs on the runner itself.
+          IMAGE: ${{ matrix.image }}
+        run: tools/release/verify-install.sh "$TAG" ${IMAGE:+"$IMAGE"}

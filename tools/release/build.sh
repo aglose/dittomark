@@ -63,26 +63,19 @@ pgo_build() {
   inst=target/pgo-instrumented/$target/release/$exe
 
   say "PGO 2/3: running over tests/fixtures"
-  # Exit 1 (findings) is what these runs are for. A run that aborts (a panic: the release profile
-  # has panic = "abort") writes no profile, so that fixture set is run again a case at a time, and
-  # only the crashing cases are lost.
+  # One run per fixture set. Exit 1 (findings) is what these runs are for. A run that aborts (a
+  # crash: the release profile has panic = "abort") writes no profile, so that set's profile is
+  # lost and a warning names it; the build goes on with the rest.
   LLVM_PROFILE_FILE="$prof_n/dittomark-%p-%m.profraw"
   export LLVM_PROFILE_FILE
-  check() {
-    rc=0
-    "$inst" check "$1" --all-rules --ktlint --no-baseline --quiet >/dev/null 2>&1 || rc=$?
-    [ "$rc" -le 2 ]
-  }
   for dir in tests/fixtures/*/; do
     dir=${dir%/}
     say "  check $dir"
-    check "$dir" && continue
-    say "  $dir: the run aborted (exit $rc); again, one case at a time"
-    lost=0
-    for case_dir in "$dir"/*/; do
-      check "${case_dir%/}" || lost=$((lost + 1))
-    done
-    [ "$lost" -eq 0 ] || say "  $dir: $lost cases aborted"
+    rc=0
+    "$inst" check "$dir" --all-rules --ktlint --no-baseline --quiet >/dev/null 2>&1 || rc=$?
+    [ "$rc" -le 2 ] && continue
+    say "warning: the instrumented run over $dir aborted (exit $rc): no profile from it"
+    [ -z "${GITHUB_ACTIONS:-}" ] || echo "::warning title=PGO corpus crash ($target)::dittomark check $dir --all-rules --ktlint aborted (exit $rc)"
   done
   "$inst" fix tests/fixtures/ktlint-fix --dry-run --quiet >/dev/null 2>&1 || true
   "$inst" rules >/dev/null 2>&1 || true

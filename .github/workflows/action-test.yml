@@ -27,7 +27,7 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # The fixture has two MagicNumber errors, so the check fails (exit 1): the step is allowed to,
       # and the next one checks that it did and what it reported.
