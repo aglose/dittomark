@@ -939,18 +939,10 @@ fn check_field_ref_opt_in(cx: &mut Typed, checker: &mut OptInChecker, name_ref: 
     // so regular Kotlin properties accessed through their getter do NOT trigger; only `@JvmField` /
     // private backing fields and library Java fields do.
     let mut markers = Vec::new();
-    if let Some(id) = sig.decl {
-        let flags = cx.sem.w.decl(id).flags;
-        let is_jvm_field = flags & flag::PRIVATE != 0
-            || cx.written_annotations(id).iter().any(|a| &**a == "JvmField" || &**a == "kotlin.jvm.JvmField");
-        if !is_jvm_field {
-            return;
-        }
-        for a in decl_resolved_anns(cx, id) {
-            if let Some(m) = checker.marker_info(cx, &a.fq) {
-                push_unique_marker(&mut markers, m);
-            }
-        }
+    if sig.decl.is_some() {
+        // lint 9.6 (K2 UAST) reports no reference to a project Kotlin property, `@JvmField` or
+        // private backing field included (lint 8.9 reported those two).
+        return;
     } else if sig.member {
         let Some(class) = cx.sem.w.cp.class(&sig.owner) else { return };
         let Some(idx) = class.members.iter().position(|m| m.kind == cp::CallableKind::JavaField && m.name == sig.name) else {

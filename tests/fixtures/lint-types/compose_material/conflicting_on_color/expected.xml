@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<issues format="6" by="lint 8.9.0 [13114758] ">
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
 
     <issue
         id="LintError"
@@ -75,6 +75,54 @@
             file="src/Main.kt"
             line="21"
             column="21"/>
+    </issue>
+
+    <issue
+        id="ConflictingOnColor"
+        severity="Error"
+        message="Conflicting &apos;on&apos; color for a given background"
+        category="Correctness"
+        priority="3"
+        summary="Background colors with the same value should have the same &apos;on&apos; color"
+        explanation="In the Material color system background colors have a corresponding &apos;on&apos; color which is used for the content color inside a component. For example, a button colored `primary` will have `onPrimary` text. Because of this, it is important that there is only one possible `onColor` for a given color value, otherwise there is no way to know which &apos;on&apos; color should be used inside a component. To fix this either use the same &apos;on&apos; color for identical background colors, or use a different background color for each &apos;on&apos; color."
+        errorLine1="        onPrimary = Color.White,"
+        errorLine2="                    ~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="31"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="ConflictingOnColor"
+        severity="Error"
+        message="Conflicting &apos;on&apos; color for a given background"
+        category="Correctness"
+        priority="3"
+        summary="Background colors with the same value should have the same &apos;on&apos; color"
+        explanation="In the Material color system background colors have a corresponding &apos;on&apos; color which is used for the content color inside a component. For example, a button colored `primary` will have `onPrimary` text. Because of this, it is important that there is only one possible `onColor` for a given color value, otherwise there is no way to know which &apos;on&apos; color should be used inside a component. To fix this either use the same &apos;on&apos; color for identical background colors, or use a different background color for each &apos;on&apos; color."
+        errorLine1="        onBackground = Color.Black,"
+        errorLine2="                       ~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="33"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="ConflictingOnColor"
+        severity="Error"
+        message="Conflicting &apos;on&apos; color for a given background"
+        category="Correctness"
+        priority="3"
+        summary="Background colors with the same value should have the same &apos;on&apos; color"
+        explanation="In the Material color system background colors have a corresponding &apos;on&apos; color which is used for the content color inside a component. For example, a button colored `primary` will have `onPrimary` text. Because of this, it is important that there is only one possible `onColor` for a given color value, otherwise there is no way to know which &apos;on&apos; color should be used inside a component. To fix this either use the same &apos;on&apos; color for identical background colors, or use a different background color for each &apos;on&apos; color."
+        errorLine1="        onError = Color.White,"
+        errorLine2="                  ~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="35"
+            column="19"/>
     </issue>
 
     <issue

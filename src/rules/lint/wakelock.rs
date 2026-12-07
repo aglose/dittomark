@@ -22,7 +22,7 @@ use crate::rules::prelude::*;
 use crate::sem::infer::{Qual, Val};
 use crate::sem::stub::{DeclId, DeclKind};
 use crate::sem::ty;
-use crate::sem::{Local, Sig};
+use crate::sem::{Local, Sig, SigKind};
 
 pub const IMPLEMENTED: bool = true;
 
@@ -173,6 +173,23 @@ fn eval_int_const(cx: &mut Typed, expr: u32, depth: u8) -> Option<i32> {
             let (recv, sel) = qualified_parts(f, e)?;
             if f.tree.k(sel) == K::Call && callee_name(f, sel).map(unquote) == Some(b"inv") && !has_any_args(f, sel) {
                 return eval_int_const(cx, recv, depth + 1).map(|v| !v);
+            }
+            // The infix functions written as calls: `A.or(B)`.
+            if f.tree.k(sel) == K::Call && f.tree.child(sel, K::LambdaArgument).is_none() {
+                let op = callee_name(f, sel).map(unquote);
+                let args: Vec<u32> = value_args(f, sel).collect();
+                if let (Some(op @ (b"or" | b"and" | b"xor" | b"shl" | b"shr" | b"ushr")), [arg]) = (op, args.as_slice()) {
+                    let lv = eval_int_const(cx, recv, depth + 1)?;
+                    let rv = eval_int_const(cx, arg_expression(f, *arg)?, depth + 1)?;
+                    return Some(match op {
+                        b"or" => lv | rv,
+                        b"and" => lv & rv,
+                        b"xor" => lv ^ rv,
+                        b"shl" => lv.wrapping_shl(rv as u32),
+                        b"shr" => lv.wrapping_shr(rv as u32),
+                        _ => ((lv as u32).wrapping_shr(rv as u32)) as i32,
+                    });
+                }
             }
             if f.tree.k(sel) != K::NameRef {
                 return None;
@@ -343,6 +360,119 @@ fn project_body_may_be_safe(cx: &Typed, id: DeclId) -> bool {
     } else {
         true
     }
+}
+
+/// Whether a project function carries `@Throws`, which lint's graph turns into labelled exception
+/// edges (`→ java.io.IOException exit`).
+fn project_decl_has_throws(cx: &Typed, id: DeclId) -> bool {
+    let fsd = &cx.sem.w.files[id.0 as usize];
+    let node = fsd.decls[id.1 as usize].node;
+    let check = |f: &KtFile| node < f.tree.len() as u32 && f.has_annotation(node, &[b"Throws"]);
+    if fsd.file == cx.sem.fs.file {
+        check(cx.f)
+    } else if !fsd.src.is_empty() {
+        let mut ws = KtWorkspace::default();
+        ws.parse(&fsd.src);
+        let f = KtFile::new("", &fsd.src, &ws.lexed, &ws.tree);
+        check(&f)
+    } else {
+        true
+    }
+}
+
+/// Whether lint's description of an exception edge out of `call` is known to carry no label: the
+/// callees are project functions without `@Throws`, or Kotlin standard-library functions. A Java
+/// method's `throws` list labels the edge with the exception types, which dittomark does not read.
+fn exception_edge_unlabelled(cx: &mut Typed, call: u32) -> bool {
+    let Ok(callees) = cx.callees(call) else { return false };
+    !callees.is_empty()
+        && callees.iter().all(|c| {
+            c.sig.kind != SigKind::Ctor
+                && match c.sig.decl {
+                    Some(id) => !project_decl_has_throws(cx, id),
+                    None => &*c.sig.owner == "kotlin" || c.sig.owner.starts_with("kotlin."),
+                }
+        })
+}
+
+/// A branch condition lint's path description shows nothing for: a name, a constant, `this`, or a
+/// property read on one (`lock.isHeld`).
+fn is_plain_condition(f: &KtFile, e: u32) -> bool {
+    let e = dataflow::skip_parens_down(f, e);
+    match f.tree.k(e) {
+        K::NameRef | K::BoolConst | K::IntConst | K::CharConst | K::StringTemplate | K::Null | K::This => true,
+        K::DotQualified => f.tree.children(e).all(|c| matches!(f.tree.k(c), K::NameRef | K::This)),
+        _ => false,
+    }
+}
+
+/// Whether dittomark's control-flow graph is known to describe this exit path as lint's does. lint's
+/// `ControlFlowGraph` visits an `if` before its condition, shows binary operators (`==`), constructor
+/// calls (`<init>()`), the thrown or declared exception types, desugars `?:` and `?.`, and walks into
+/// lambdas and loops in ways this port does not model; a path through any of them is left to lint
+/// rather than reported with another message.
+fn flow_is_modelled(cx: &mut Typed, body: u32, cfg: &Cfg, path: &[CfgEdge]) -> bool {
+    let f = cx.f;
+    for n in f.tree.descendants(body) {
+        match f.tree.k(n) {
+            K::For | K::While | K::DoWhile | K::Throw | K::Lambda | K::SafeQualified | K::ObjectLiteral => return false,
+            K::Binary if f.op_kind(n) == T::Elvis => return false,
+            _ => {}
+        }
+    }
+    for edge in path {
+        for node in [edge.from, edge.to] {
+            let Some(ast) = cfg.nodes[node].ast else { continue };
+            match f.tree.k(ast) {
+                K::Call => {
+                    if cx.callees(ast).map_or(true, |cs| cs.iter().any(|c| c.sig.kind == SigKind::Ctor)) {
+                        return false;
+                    }
+                }
+                K::If => {
+                    if !f.tree.child(ast, K::Condition).and_then(|c| f.tree.first_child(c)).is_some_and(|c| is_plain_condition(f, c)) {
+                        return false;
+                    }
+                }
+                K::When => {
+                    for c in f.tree.children(ast) {
+                        match f.tree.k(c) {
+                            K::WhenEntry => {
+                                for cond in f.tree.children(c) {
+                                    match f.tree.k(cond) {
+                                        K::WhenConditionExpr => {
+                                            if !f.tree.first_child(cond).is_some_and(|e| is_plain_condition(f, e)) {
+                                                return false;
+                                            }
+                                        }
+                                        K::WhenConditionInRange | K::WhenConditionIsPattern | K::WhenGuard => return false,
+                                        _ => {}
+                                    }
+                                }
+                            }
+                            k if is_expression(k) => {
+                                if !is_plain_condition(f, c) {
+                                    return false;
+                                }
+                            }
+                            K::Property => return false,
+                            _ => {}
+                        }
+                    }
+                }
+                K::Binary => return false,
+                _ => {}
+            }
+        }
+        if edge.is_exc {
+            if let Some(ast) = cfg.nodes[edge.from].ast.filter(|&a| f.tree.k(a) == K::Call) {
+                if !exception_edge_unlabelled(cx, ast) {
+                    return false;
+                }
+            }
+        }
+    }
+    true
 }
 
 /// `WakelockDetector$checkFlow$graph$1.canThrow`: `acquire`, `release`, `isHeld` never throw;
@@ -1018,6 +1148,9 @@ fn check_flow(cx: &mut Typed, method: u32, acquire_call: u32, out: &mut Sink) {
         return;
     }
 
+    if !flow_is_modelled(cx, body, &cfg, st.exit_paths.first().map_or(&[][..], Vec::as_slice)) {
+        return;
+    }
     let seen_exception = (result & SEEN_EXCEPTION) != 0;
     let path_str = st.exit_paths.first().map(|p| describe_path(&cfg, p)).unwrap_or_default();
 

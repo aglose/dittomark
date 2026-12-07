@@ -36,6 +36,46 @@ tools, run off the pull request path) still catches.
   Gradle's.
 - **LintImpl checks** (`lint_detector.rs`): a bad URL written twice in one detector is reported
   where it is first written, which assumes lint visits the class in that order.
+- **Swarm Waves 1–4 fixtures made with lint 8.9** (the w7 audit). Every `expected.xml` those
+  waves added was written by lint 8.9.0 (K1 UAST), not lint 9.6. Re-run with lint 9.6, 67 of 87
+  matched; the fixtures that differed and could run under lint 9.6's command line were
+  re-recorded with it and the checks fixed (DiffUtilEquals, NullSafeMutableLiveData,
+  WrongStartDestinationType, UnsafeOptInUsageError, WrongThreadInterprocedural) or their new
+  misses recorded below. Not re-checked against 9.6, so still measured against 8.9 only:
+  - **AppCompatMethod** (`appcompat_method/*`): lint 9.6's (and 9.4's) command line reports
+    nothing on these fixtures, with appcompat's classes on the classpath; lint 8.9 reported 16.
+    Whether Gradle-run lint 9.6 still reports them is unmeasured.
+  - **NioDesugaring** (`api/nio_desugaring`), **LintDocExample / LintImplDollarEscapes /
+    LintImplPsiEquals / LintImplUseUast** (`lint_detector/basic`) and **KotlincFE10 /
+    UastImplementation** (`lint_impl/basic`): the fixtures hold a `build.gradle.kts`, which lint
+    9.6's command line refuses ("is a Gradle project"); they need a `./gradlew lint` run.
+
+## Misses recorded by the w7 audit
+
+- **Wakelock flow messages.** lint's `ControlFlowGraph` visits an `if` before its condition,
+  names binary operators (`→ == →`), constructor calls (`<init>()`), thrown and declared
+  exception types (`→ java.lang.InterruptedException exit`), desugars `?:`/`?.`, and walks into
+  lambdas and loops in its own order. dittomark reports the "`release()` call is not always
+  reached" finding only where the method has none of those (no loop, `throw`, lambda, `?.`, `?:`
+  or object literal; plain branch conditions; exception edges only out of project functions
+  without `@Throws` or Kotlin standard-library calls); elsewhere it leaves the finding to lint
+  (`wakelock/adversarial_flow`: 13 missed). A project function with `@Throws` but an empty body
+  lint also treats as throwing.
+- **EnqueueWork** in a lambda whose value is unused (`val g = { wm.beginWith(w) }`,
+  `xs.map { wm.beginWith(w) }`): lint reports, dittomark does not (`work_manager/adversarial`).
+- **WrongThreadInterprocedural** where two thread-annotated entry points reach the same call
+  site: lint's breadth-first search reports one of them, picked by hash-map order (lint 8.9 and
+  9.6 pick differently); dittomark reports neither (`wrong_thread_interprocedural/basic` and
+  `merged_paths`: 1 missed each).
+- **Instantiatable** on a `sealed` Activity subclass (protected constructor): lint 9.6 reports
+  "The default constructor must be public", dittomark does not (`missing_class/basic`).
+- **UseSupportActionBar** after a smart cast or `as` cast to `AppCompatActivity`, and inside an
+  anonymous or local `AppCompatActivity` subclass (`androidx_appcompat/use_support_action_bar`:
+  5 missed, new in lint 9.6).
+- **ConflictingOnColor**: three `on*` colours of a `Colors(…)` call that lint 9.6 (not 8.9)
+  reports (`compose_material/conflicting_on_color`: 3 missed).
+- **FragmentLiveDataObserve** with the receiver lint 9.6 names `null.onViewCreated`
+  (`androidx_activity_fragment/unsafe_observer`: 1 missed).
 
 ## Findings lost coming from an earlier alpha
 

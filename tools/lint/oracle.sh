@@ -32,13 +32,31 @@ shift 2
 sdk=${COMPILE_SDK:-35}
 libraries="$ANDROID_HOME/platforms/android-$sdk/android.jar:$KOTLIN_STDLIB"
 [ -f "$ANDROID_HOME/platforms/android-$sdk/android.jar" ] || { echo "no platforms/android-$sdk in $ANDROID_HOME" >&2; exit 1; }
+rulejars=""
 if [ $# -ge 1 ]; then
     if [ "$1" != "-" ]; then
-        more=$(grep -v '^[[:space:]]*$' "$1" | tr '\n' ':' | sed 's/:$//')
-        [ -z "$more" ] || libraries="$libraries:$more"
+        # lint 9.6's command line reads neither the classes nor the lint checks of an .aar on
+        # --libraries (lint 8.9's did): pass an AAR's classes.jar there and its lint.jar on
+        # --lint-rule-jars instead.
+        aars=$(mktemp -d)
+        trap 'rm -rf "$aars"' EXIT
+        for lib in $(grep -v '^[[:space:]]*$' "$1"); do
+            case $lib in
+                *.aar)
+                    x="$aars/$(basename "$lib" .aar)"
+                    mkdir -p "$x"
+                    (cd "$x" && unzip -oq "$lib" classes.jar lint.jar 2>/dev/null || true)
+                    [ -f "$x/classes.jar" ] && libraries="$libraries:$x/classes.jar"
+                    [ -f "$x/lint.jar" ] && rulejars="$rulejars:$x/lint.jar"
+                    ;;
+                *) libraries="$libraries:$lib" ;;
+            esac
+        done
+        rulejars=${rulejars#:}
     fi
     shift
 fi
+[ -z "$rulejars" ] || set -- --lint-rule-jars "$rulejars" "$@"
 export JAVA_HOME
 cd "$dir"
 rm -f expected.xml

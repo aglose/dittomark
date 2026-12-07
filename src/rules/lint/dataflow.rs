@@ -542,6 +542,7 @@ fn visit_node(cx: &mut Typed, n: u32, root: u32, h: &mut impl DataFlowHandler, s
         K::When => after_when(cx, n, st),
         K::Try => after_try(cx, n, st),
         K::Return => after_return(cx, n, h, st),
+        K::Fun | K::PropertyAccessor => after_expression_body(cx, n, h, st),
         K::Lambda => after_lambda(cx, n, h, st),
         K::ValueParameter => {
             // Parameter default value (`fun f(x: T = make())`): UAST `visitMethod` treats tracked
@@ -862,6 +863,19 @@ fn after_return(cx: &mut Typed, ret: u32, h: &mut impl DataFlowHandler, st: &mut
         }
     }
     h.returns(cx, ret);
+}
+
+/// An expression body (`fun f() = make()`, `get() = make()`): UAST wraps it in an implicit
+/// `UReturnExpression` whatever the function's type, so a tracked body value is returned.
+fn after_expression_body(cx: &mut Typed, fun: u32, h: &mut impl DataFlowHandler, st: &mut FlowState) {
+    if psi::body_block(cx.f, fun).is_some() {
+        return;
+    }
+    let Some(body) = psi::body_expression(cx.f, fun) else { return };
+    let body = skip_parens_down(cx.f, body);
+    if st.is_tracked_expr(cx, body) {
+        h.returns(cx, body);
+    }
 }
 
 fn after_lambda(cx: &mut Typed, lam: u32, h: &mut impl DataFlowHandler, st: &mut FlowState) {

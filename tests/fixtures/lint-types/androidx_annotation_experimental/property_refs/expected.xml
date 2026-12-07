@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;property_refs&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="property_refs"/>
+    </issue>
+
+    <issue
+        id="WrongRequiresOptIn"
+        severity="Error"
+        message="Experimental annotation should use kotlin.RequiresOptIn"
+        category="Correctness"
+        priority="4"
+        summary="Experimental annotations defined in Kotlin must use kotlin.RequiresOptIn"
+        explanation="Experimental features defined in Kotlin source code must be annotated with the Kotlin&#xA;`@RequiresOptIn` annotation. Using `androidx.annotation.RequiresOptIn` will prevent the&#xA;Kotlin compiler from enforcing its opt-in policies."
+        errorLine1="annotation class ErrorMarker"
+        errorLine2="                 ~~~~~~~~~~~">
+        <location
+            file="src/Main.kt"
+            line="7"
+            column="18"/>
+    </issue>
+
+</issues>
