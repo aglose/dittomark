@@ -620,8 +620,11 @@ impl Engine {
     /// world, which the first pass still builds from every file), and on nothing else. That holds
     /// when no lint check that is also a project check runs in the second pass (its facts there,
     /// from every file, would decide what it reports), and every rule is dittomark's own or a
-    /// rule pack's. The resolver keeps no answer that depends on which file asked first
-    /// (`sem::Sem::close`), so a file's answers are the same whichever files are checked with it.
+    /// rule pack's. The resolver keeps no answer that depends on which file asked first: none a
+    /// cycle decided, none a depth limit cut short (`sem::Sem::close`), and its depth limits count
+    /// from the innermost piece of work it may keep, so reaching one does not depend on what was
+    /// kept before (`sem::Cache::depth`). A file's answers are the same whichever files are
+    /// checked with it.
     pub fn second_pass_narrows(&self) -> bool {
         self.cfg.plugins.is_empty() && !crate::rules::registry_extended() && !self.lint_sem_active.iter().any(|&ci| self.registry.checks[ci as usize].wants_project())
     }

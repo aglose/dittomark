@@ -283,6 +283,44 @@ fn paths_find_the_root_and_single_directory_is_the_root() {
     assert_eq!(code(&o), 2);
 }
 
+/// A file whose answer needs supertypes worked out 30 classes deep, checked with and without a
+/// file that works out the outer 10 first: the second pass on it alone finds what the full run
+/// finds. The resolver's depth limits counted from the outermost question, so where the outer
+/// classes were worked out already (the full run, `A.kt` checked first) the limit was not
+/// reached, and on the file alone it was.
+#[test]
+fn second_pass_alone_finds_what_deep_supertypes_give() {
+    let required = ["CI", "DITTOMARK_REQUIRE_CLASSPATH"].iter().any(|v| std::env::var(v).is_ok_and(|v| !matches!(v.trim(), "" | "0" | "false")));
+    let Some(cp) = std::env::var_os("DITTOMARK_TEST_CLASSPATH") else {
+        assert!(!required, "deep supertypes: DITTOMARK_TEST_CLASSPATH is not set, and the libraries are required here (CI or DITTOMARK_REQUIRE_CLASSPATH is set)");
+        eprintln!("deep supertypes: skipped (DITTOMARK_TEST_CLASSPATH is not set)");
+        return;
+    };
+    let cp = cp.to_str().unwrap().to_string();
+    let root = temp_dir("deep-supertypes");
+    let mut body = String::new();
+    for i in (0..33).rev() {
+        body = if body.is_empty() { format!("open class L{i} : Base()") } else { format!("open class L{i} : Base() {{ {body} }}") };
+    }
+    write(&root.join("src/p/Deep.kt"), &format!("package p\n\nopen class Base {{ fun foo(): String = \"\" }}\n\n{body}\n"));
+    let chain = |n: usize| (0..=n).map(|i| format!("L{i}")).collect::<Vec<_>>().join(".");
+    write(&root.join("src/p/A.kt"), &format!("package p\n\nfun a(x: p.{}): String = x.foo()!!\n", chain(10)));
+    write(&root.join("src/p/B.kt"), &format!("package p\n\nfun b(x: p.{}): String = x.foo()!!\n", chain(30)));
+    write(&root.join("dittomark.toml"), "[lint]\nenabled = false\n");
+    let args = ["check", "--root", ".", "--no-baseline", "--format", "json", "--stats", "--only", "UnnecessaryNotNullOperator", "--classpath", &cp];
+    let in_b = |o: &Output| -> Vec<String> { findings(&stdout(o)).into_iter().filter(|(f, _)| f == "src/p/B.kt").map(|(_, l)| l).collect() };
+    let full = run_in(&root, &[&args[..], &["--threads", "1"]].concat());
+    assert!(code(&full) < 2, "{}", stderr(&full));
+    let want = in_b(&full);
+    assert_eq!(want.len(), 1, "the full run finds B.kt's unnecessary `!!`: {}", stdout(&full));
+    for targets in [&["src/p/B.kt"][..], &["src/p/B.kt", "src/p/A.kt"]] {
+        let o = run_in(&root, &[&args[..], targets].concat());
+        assert!(code(&o) < 2, "{targets:?}: {}", stderr(&o));
+        assert!(stderr(&o).contains("the second pass on them alone"), "{targets:?}: {}", stderr(&o));
+        assert_eq!(in_b(&o), want, "{targets:?}: {}", stderr(&o));
+    }
+}
+
 fn git(dir: &Path, args: &[&str]) {
     let o = Command::new("git")
         .args(["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", "-c", "core.autocrlf=false"])
