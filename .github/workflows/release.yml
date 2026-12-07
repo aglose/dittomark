@@ -113,6 +113,13 @@ jobs:
       PGO: ${{ matrix.pgo && startsWith(github.ref, 'refs/tags/v') && '--pgo' || '' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Windows can't hold a path with `|` (detekt's InvalidPackageDeclaration fixture has one):
+          # leave that one file out of the checkout everywhere, so every leg checks out the same tree.
+          sparse-checkout: |
+            /*
+            !/tests/fixtures/detekt/InvalidPackageDeclaration/src/adv/a|b/
+          sparse-checkout-cone-mode: false
       # manylinux has no Rust: rustup's installer, as on a developer's machine.
       - name: Rust (manylinux container)
         if: matrix.container

@@ -59,6 +59,13 @@ jobs:
       # The fixtures' expected columns and offsets are of LF files: no CRLF conversion on checkout.
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
+        with:
+          # Windows can't hold a path with `|` (detekt's InvalidPackageDeclaration fixture has one):
+          # leave that one file out; tests/fixtures.rs skips its fixture on Windows.
+          sparse-checkout: |
+            /*
+            !/tests/fixtures/detekt/InvalidPackageDeclaration/src/adv/a|b/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

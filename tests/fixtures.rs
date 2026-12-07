@@ -204,6 +204,11 @@ fn detekt_fixtures_match_detekt() {
         if !known.contains(&rule.as_str()) {
             continue;
         }
+        // A path with `|` (`src/adv/a|b/Pipe.kt`) can't exist on Windows, so CI leaves it out of
+        // the checkout there; the fixture's expected.xml still names it.
+        if cfg!(windows) && name == "InvalidPackageDeclaration" {
+            continue;
+        }
         ran += 1;
         if let Some(diff) = check(&dir, vec![rule], true, None) {
             failures.push(format!("{name}\n{diff}"));

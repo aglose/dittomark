@@ -59,7 +59,7 @@ say "version: $version"
 
 rc=0
 # shellcheck disable=SC2086
-${DITTOMARK_RUN_PREFIX:-} "$bin" check "$(native "$root/tests/fixtures/detekt-sets")" --no-baseline > "$work/report.txt" 2>&1 || rc=$?
+${DITTOMARK_RUN_PREFIX:-} "$bin" check "$(native "$root/tests/fixtures/detekt-sets")" --no-baseline --format text > "$work/report.txt" 2>&1 || rc=$?
 [ "$rc" -eq 1 ] || { cat "$work/report.txt" >&2; die "check exited $rc, not 1 (findings)"; }
 grep -q 'Ext.kt:4:53: .*\[UnusedParameter\]' "$work/report.txt" || { cat "$work/report.txt" >&2; die "check did not report the known UnusedParameter finding"; }
 say "check: $(tail -n 1 "$work/report.txt")"
