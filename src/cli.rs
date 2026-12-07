@@ -336,6 +336,11 @@ Print the usage of dittomark, or of one command.
 
 /// What `dittomark --version` prints: `dittomark <version> (<commit> <target>)`. The commit is
 /// `unknown` in a build from a source tarball.
+///
+/// ```
+/// let line = dittomark::cli::version_line();
+/// assert!(line.starts_with("dittomark ") && line.ends_with(')'), "{line}");
+/// ```
 pub fn version_line() -> String {
     format!("dittomark {} ({} {})", env!("CARGO_PKG_VERSION"), env!("DITTOMARK_GIT_SHA"), env!("DITTOMARK_BUILD_TARGET"))
 }
@@ -1547,7 +1552,13 @@ fn cmd_init(a: &Args) -> Result<i32, String> {
 }
 
 /// Run the `dittomark` command with these arguments (the program name first, as `std::env::args`
-/// gives them), and return its exit code.
+/// gives them), and return its exit code: 0 clean, 1 findings, 2 an error (see `dittomark help`).
+///
+/// ```
+/// let args = |a: &[&str]| a.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+/// assert_eq!(dittomark::cli::run(args(&["dittomark", "--version"])), 0);
+/// assert_eq!(dittomark::cli::run(args(&["dittomark", "no-such-command"])), 2);
+/// ```
 pub fn run(argv: Vec<String>) -> i32 {
     let args: Vec<String> = argv.into_iter().skip(1).collect();
     let Some(cmd) = args.first().cloned() else {
@@ -1639,6 +1650,33 @@ pub fn run(argv: Vec<String>) -> i32 {
 /// (`registry.kt.push(Box::new(MyRule::default()))`, `registry.checks.push(…)`). Your rules then
 /// run in the same pass as dittomark's own, with the same configuration, suppression, baseline and
 /// reports. See docs/CUSTOM-RULES.md.
+///
+/// ```
+/// use dittomark::api::detekt::{rule, Finding, Entity, Rule, RuleContext, RuleInfo};
+///
+/// static INFO: RuleInfo = RuleInfo::new("team", "NoRunBlocking", "Don't block a thread with runBlocking.");
+///
+/// struct NoRunBlocking;
+///
+/// impl Rule for NoRunBlocking {
+///     fn info(&self) -> &'static RuleInfo { &INFO }
+///     fn visit_call_expression(&self, cx: &mut RuleContext, call: u32) {
+///         if cx.resolves_to(call, "kotlinx.coroutines.runBlocking") == Some(true) {
+///             cx.report(Finding::new(Entity::from(call), "Don't block a thread with runBlocking."));
+///         }
+///     }
+/// }
+///
+/// fn register(registry: &mut dittomark::rules::Registry) {
+///     registry.kt.push(rule(NoRunBlocking));
+/// }
+///
+/// // The crate's binary is then
+/// //     fn main() { std::process::exit(dittomark::cli::run_with(std::env::args().collect(), register)) }
+/// // and its rule is one of dittomark's: here, `dittomark explain NoRunBlocking` knows it.
+/// let argv = ["dittomark", "explain", "NoRunBlocking"].map(String::from).to_vec();
+/// assert_eq!(dittomark::cli::run_with(argv, register), 0);
+/// ```
 pub fn run_with(argv: Vec<String>, extend: impl Fn(&mut crate::rules::Registry) + Send + Sync + 'static) -> i32 {
     crate::rules::extend_registry(extend);
     run(argv)

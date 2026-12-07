@@ -13,7 +13,7 @@
 //! queries the plugin asks the host (`QueryFn`), naming a node by its byte range.
 //!
 //! Writing one: a crate with `crate-type = ["cdylib"]`, depending on `dittomark`, whose rules are
-//! ordinary `KtRule`s, and one line: `dittomark::export_plugin!(|registry| { registry.kt.push(…) });`.
+//! ordinary `KtRule`s, and one line: `dittomark::export_plugin!("my-rules", "1.0.0", |registry| { registry.kt.push(…) });`.
 //! Loading one: `plugins = ["path/to/libmy_rules.dylib"]` (`.so` on Linux, `my_rules.dll` on
 //! Windows) in `dittomark.toml`, or `--plugin PATH`.
 
@@ -803,10 +803,32 @@ impl Exported {
 
 /// Export this crate's rules as a dittomark plugin. In a `cdylib` crate:
 ///
-/// ```ignore
+/// ```
+/// use dittomark::api::detekt::{rule, Rule, RuleInfo};
+///
+/// static INFO: RuleInfo = RuleInfo::new("my-rules", "MyRule", "What MyRule finds.");
+///
+/// #[derive(Default)]
+/// struct MyRule;
+///
+/// impl Rule for MyRule {
+///     fn info(&self) -> &'static RuleInfo { &INFO }
+/// }
+///
 /// dittomark::export_plugin!("my-rules", "1.0.0", |registry| {
-///     registry.kt.push(Box::new(MyRule::default()));
+///     registry.kt.push(rule(MyRule));
 /// });
+///
+/// # fn main() {
+/// // What a dittomark that loads the library (`--plugin`, `plugins = […]`) is given.
+/// let plugin = unsafe { &*dittomark_plugin_v1() };
+/// assert_eq!(plugin.abi, dittomark::plugin::ABI);
+/// assert_eq!(unsafe { std::ffi::CStr::from_ptr(plugin.name) }.to_str(), Ok("my-rules"));
+/// assert_eq!(unsafe { std::ffi::CStr::from_ptr(plugin.version) }.to_str(), Ok("1.0.0"));
+/// assert_eq!(plugin.rule_count, 1);
+/// let first = unsafe { &*plugin.rules };
+/// assert_eq!(unsafe { std::ffi::CStr::from_ptr(first.id) }.to_str(), Ok("MyRule"));
+/// # }
 /// ```
 #[macro_export]
 macro_rules! export_plugin {
