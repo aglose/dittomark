@@ -92,6 +92,14 @@ macro_rules! import_options {
     };
 }
 
+macro_rules! init_options {
+    () => {
+        "  --force                Replace an existing dittomark.toml (without it, init exits 2 and changes nothing)
+  --quiet                Print nothing
+"
+    };
+}
+
 macro_rules! parity_options {
     () => {
         "  --detekt-report FILE   detekt's checkstyle (XML) report
@@ -127,6 +135,9 @@ const USAGE: &str = concat!(
 dittomark: detekt's and Android lint's rules as one fast check.
 
 Usage:
+  dittomark init [ROOT] [--force]       Write a starter dittomark.toml from the repository's detekt
+                                     configuration, lint.xml, .editorconfig and minSdk, and print the
+                                     command that takes over its detekt, lint and ktlint baselines
   dittomark check [ROOT|PATH...] [options]
                                      Check the project (or report on only the files given, changed
                                      or staged); exit 1 if there are findings the baseline doesn't hold
@@ -156,6 +167,8 @@ Options:
     target_options!(),
     "Baseline options:\n",
     import_options!(),
+    "Init options:\n",
+    init_options!(),
     "Parity options:\n",
     parity_options!(),
     "\n",
@@ -223,6 +236,35 @@ Targeted runs:
             "
 Exit status: 0 done (or nothing to change); 1 --dry-run found files to change; 2 usage or I/O error
 ",
+        ),
+        "init" => concat!(
+            "\
+Usage: dittomark init [ROOT] [--force]
+
+Write ROOT/dittomark.toml (default: the current directory) for a repository that already has
+detekt, lint or ktlint set up, with a comment on each choice:
+
+  baseline                 an existing dittomark baseline (the one a replaced dittomark.toml named)
+  [detekt] config          the detekt YAML a build script passes to detekt, else one where it is usually
+                           kept (config/detekt/detekt.yml, detekt.yml, tools/detekt/*.yml, ...)
+  [detekt] config-version  the detekt release its version catalog or plugin names, if dittomark knows it
+  [detekt] build-upon-default-config   as its build sets buildUponDefaultConfig; false (detekt's
+                           default) when a configuration is found and no script sets it
+  [detekt] include         \"**/src/**\" when a module script applies detekt's Gradle plugin
+  [lint] config            a lint.xml dittomark would not read without it: outside the module
+                           directories (tools/lint/lint.xml), or of a build.gradle (Groovy) build;
+                           one by a build.gradle.kts, or named by one as lintConfig, is read anyway
+  [lint] min-sdk           minSdk from the build scripts, manifests or version catalog, when they agree
+  [ktlint] enabled         true when the build runs ktlint on every module (a ktlint, kotlinter or
+                           spotless ktlint plugin, ktlint_* properties in .editorconfig)
+
+Existing detekt, lint and ktlint baselines are listed with the `dittomark baseline --import ...`
+command that takes them over. The file is loaded once written, so it is known to be valid.
+Exits 0 once written, 2 if dittomark.toml exists (without --force) or on an error.
+
+Options:
+",
+            init_options!(),
         ),
         "rules" => "\
 Usage: dittomark rules [--unported] [--json] [--rules PACK] [--plugin LIB]
@@ -300,6 +342,11 @@ Print the usage of dittomark, or of one command.
 
 /// What `dittomark --version` prints: `dittomark <version> (<commit> <target>)`. The commit is
 /// `unknown` in a build from a source tarball.
+///
+/// ```
+/// let line = dittomark::cli::version_line();
+/// assert!(line.starts_with("dittomark ") && line.ends_with(')'), "{line}");
+/// ```
 pub fn version_line() -> String {
     format!("dittomark {} ({} {})", env!("CARGO_PKG_VERSION"), env!("DITTOMARK_GIT_SHA"), env!("DITTOMARK_BUILD_TARGET"))
 }
@@ -358,6 +405,8 @@ struct Args {
     require_model: bool,
     /// `rules --json`, `explain --json`: print JSON.
     json: bool,
+    /// `init --force`: replace an existing `dittomark.toml`.
+    force: bool,
     /// `--root DIR`: the root of a targeted `check` / `fix`, every path given then a target.
     explicit_root: Option<PathBuf>,
     /// `--changed-since`, `--staged`, `--files-from`.
@@ -411,6 +460,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         no_types: false,
         require_model: false,
         json: false,
+        force: false,
         explicit_root: None,
         sources: Default::default(),
         rest: Vec::new(),
@@ -470,6 +520,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--no-types" => a.no_types = true,
             "--require-model" => a.require_model = true,
             "--json" => a.json = true,
+            "--force" => a.force = true,
             "--root" => a.explicit_root = Some(PathBuf::from(value()?)),
             "--changed-since" => a.sources.changed_since = Some(value()?),
             "--staged" => a.sources.staged = true,
@@ -1500,8 +1551,37 @@ fn cmd_fix(a: &Args) -> Result<i32, String> {
     Ok(if a.dry_run && changed > 0 { 1 } else { 0 })
 }
 
+/// Options the shared parser reads that `cmd` would ignore: `init` takes ROOT, `--force` and
+/// `--quiet` only (`--root` too would be ignored, and the file written elsewhere), and `--force`
+/// is init's alone.
+fn only_options_of(cmd: &str, args: &[String]) -> Result<(), String> {
+    if cmd == "init" {
+        if let Some(bad) = args.iter().find(|a| a.starts_with("--") && !matches!(a.as_str(), "--force" | "--quiet")) {
+            let hint = if bad == "--root" { " (give the directory as ROOT: `dittomark init DIR`)" } else { "" };
+            return Err(format!("init takes ROOT, --force and --quiet, not `{bad}`{hint}"));
+        }
+    } else if args.iter().any(|a| a == "--force") {
+        return Err(format!("`--force` is an option of `init`, not of `{cmd}`"));
+    }
+    Ok(())
+}
+
+fn cmd_init(a: &Args) -> Result<i32, String> {
+    if a.rest.len() > 1 {
+        return Err("init takes one ROOT directory at most".into());
+    }
+    let shown = a.rest.first().map(String::as_str).filter(|r| *r != ".");
+    crate::init::command(&a.root, shown, a.force, a.quiet)
+}
+
 /// Run the `dittomark` command with these arguments (the program name first, as `std::env::args`
-/// gives them), and return its exit code.
+/// gives them), and return its exit code: 0 clean, 1 findings, 2 an error (see `dittomark help`).
+///
+/// ```
+/// let args = |a: &[&str]| a.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+/// assert_eq!(dittomark::cli::run(args(&["dittomark", "--version"])), 0);
+/// assert_eq!(dittomark::cli::run(args(&["dittomark", "no-such-command"])), 2);
+/// ```
 pub fn run(argv: Vec<String>) -> i32 {
     let args: Vec<String> = argv.into_iter().skip(1).collect();
     let Some(cmd) = args.first().cloned() else {
@@ -1553,7 +1633,7 @@ pub fn run(argv: Vec<String>) -> i32 {
         print!("{help}");
         return 0;
     }
-    let parsed = match parse_args(&args[1..]) {
+    let parsed = match only_options_of(&cmd, &args[1..]).and_then(|()| parse_args(&args[1..])) {
         Ok(a) => a,
         Err(e) => {
             eprintln!("dittomark: {e}; see `dittomark {cmd} --help`");
@@ -1562,6 +1642,7 @@ pub fn run(argv: Vec<String>) -> i32 {
     };
     let result = match cmd.as_str() {
         "check" => cmd_check(&parsed, false),
+        "init" => cmd_init(&parsed),
         "fix" => cmd_fix(&parsed),
         "baseline" => cmd_check(&parsed, true),
         "rules" => cmd_rules(&parsed),
@@ -1592,6 +1673,33 @@ pub fn run(argv: Vec<String>) -> i32 {
 /// (`registry.kt.push(Box::new(MyRule::default()))`, `registry.checks.push(…)`). Your rules then
 /// run in the same pass as dittomark's own, with the same configuration, suppression, baseline and
 /// reports. See docs/CUSTOM-RULES.md.
+///
+/// ```
+/// use dittomark::api::detekt::{rule, Finding, Entity, Rule, RuleContext, RuleInfo};
+///
+/// static INFO: RuleInfo = RuleInfo::new("team", "NoRunBlocking", "Don't block a thread with runBlocking.");
+///
+/// struct NoRunBlocking;
+///
+/// impl Rule for NoRunBlocking {
+///     fn info(&self) -> &'static RuleInfo { &INFO }
+///     fn visit_call_expression(&self, cx: &mut RuleContext, call: u32) {
+///         if cx.resolves_to(call, "kotlinx.coroutines.runBlocking") == Some(true) {
+///             cx.report(Finding::new(Entity::from(call), "Don't block a thread with runBlocking."));
+///         }
+///     }
+/// }
+///
+/// fn register(registry: &mut dittomark::rules::Registry) {
+///     registry.kt.push(rule(NoRunBlocking));
+/// }
+///
+/// // The crate's binary is then
+/// //     fn main() { std::process::exit(dittomark::cli::run_with(std::env::args().collect(), register)) }
+/// // and its rule is one of dittomark's: here, `dittomark explain NoRunBlocking` knows it.
+/// let argv = ["dittomark", "explain", "NoRunBlocking"].map(String::from).to_vec();
+/// assert_eq!(dittomark::cli::run_with(argv, register), 0);
+/// ```
 pub fn run_with(argv: Vec<String>, extend: impl Fn(&mut crate::rules::Registry) + Send + Sync + 'static) -> i32 {
     crate::rules::extend_registry(extend);
     run(argv)
