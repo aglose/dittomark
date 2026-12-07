@@ -8,7 +8,7 @@
 //! fields separated by single tabs; empty lines and lines starting with `#` are skipped.
 //!
 //! ```text
-//! dittomark-model  1                          the first line: the format's version
+//! dittomark-model  2                          the first line: the format's version
 //! key           <32 hex digits>               the build files' hash when the model was made
 //! jdk           <path>                        the JDK's java.base (a .jmod, or rt.jar)
 //! artifact      <group:name:version>  <path>  one library file; numbered 0, 1, 2… in order
@@ -36,9 +36,22 @@
 //! name them. A reader skips a record kind it does not know, so more can be said about a module
 //! later (`resValue`, lint options, compiler plugins) without a new format version; the version
 //! changes only when what an existing record means does.
+//!
+//! # Portable paths (format version 2)
+//!
+//! The `<path>` of `jdk`, `artifact`, `lib-manifest` and `boot` starts with `$GRADLE_USER_HOME`,
+//! `$ANDROID_HOME` or `$JAVA_HOME` when it is under that directory where the model was written,
+//! and is read under the directory of the machine that reads it (see [`portable`]): a model made
+//! on one CI runner, or on a laptop, is good on another whose home, SDK or JDK is elsewhere.
+//! Version 1 models, all of whose paths are absolute, still read; version 2 is what is written.
+//!
+//! The staleness key ([`key::staleness_key`]) is a hash of the build files' names (relative to the
+//! root) and contents only, never of a path on the machine, so the same checkout has the same key
+//! everywhere: a model is out of date because the build changed, not because it moved.
 
 pub mod gradle;
 pub mod key;
+pub mod portable;
 
 use crate::config::Config;
 use std::cmp::Ordering;
@@ -50,7 +63,10 @@ use std::sync::Arc;
 pub const MODEL_FILE: &str = ".dittomark/model";
 
 const HEADER: &str = "dittomark-model";
-const VERSION: &str = "1";
+/// The version written: 2, whose paths may start with a placeholder (`portable`).
+const VERSION: &str = "2";
+/// The versions read: 1 (absolute paths only) and 2.
+const READS: [&str; 2] = ["1", "2"];
 
 #[derive(Debug, Default, PartialEq)]
 pub struct Model {
@@ -292,14 +308,20 @@ impl Model {
         Some(apps)
     }
 
+    /// Read a model file, its placeholders expanded from this process's environment.
     pub fn parse(text: &str) -> Result<Model, String> {
+        Model::parse_with(text, &portable::Homes::from_env())
+    }
+
+    /// Read a model file, its placeholders expanded to the directories of `homes`.
+    pub fn parse_with(text: &str, homes: &portable::Homes) -> Result<Model, String> {
         let mut lines = text.lines().enumerate().filter(|(_, l)| !l.is_empty() && !l.starts_with('#'));
         let first = lines.next().map(|(_, l)| l.split('\t').collect::<Vec<_>>()).unwrap_or_default();
         if first.first() != Some(&HEADER) {
             return Err("not a dittomark model".into());
         }
-        if first.get(1) != Some(&VERSION) {
-            return Err(format!("format version {} (this dittomark reads {VERSION})", first.get(1).unwrap_or(&"?")));
+        if !first.get(1).is_some_and(|v| READS.contains(v)) {
+            return Err(format!("format version {} (this dittomark reads {})", first.get(1).unwrap_or(&"?"), READS.join(" and ")));
         }
         let mut m = Model::default();
         for (n, line) in lines {
@@ -308,9 +330,9 @@ impl Model {
             let field = |i: usize| f.get(i).copied().ok_or_else(bad);
             match f[0] {
                 "key" => m.key = field(1)?.to_string(),
-                "jdk" => m.jdk = Some(PathBuf::from(field(1)?)),
-                "artifact" => m.artifacts.push(Artifact { coordinates: field(1)?.to_string(), path: PathBuf::from(field(2)?) }),
-                "lib-manifest" => m.lib_manifests.push(Artifact { coordinates: field(1)?.to_string(), path: PathBuf::from(field(2)?) }),
+                "jdk" => m.jdk = Some(homes.expand(field(1)?)),
+                "artifact" => m.artifacts.push(Artifact { coordinates: field(1)?.to_string(), path: homes.expand(field(2)?) }),
+                "lib-manifest" => m.lib_manifests.push(Artifact { coordinates: field(1)?.to_string(), path: homes.expand(field(2)?) }),
                 "module" => m.modules.push(Module { path: field(1)?.to_string(), dir: field(2)?.to_string(), ..Module::default() }),
                 "kind" => {
                     let k = field(1)?.to_string();
@@ -326,7 +348,7 @@ impl Model {
                     md.target_sdk = target_sdk;
                 }
                 "boot" => {
-                    let p = PathBuf::from(field(1)?);
+                    let p = homes.expand(field(1)?);
                     m.modules.last_mut().ok_or_else(bad)?.boot.push(p);
                 }
                 "project-deps" => {
@@ -371,19 +393,28 @@ impl Model {
         Ok(m)
     }
 
+    /// The model file's text, its paths under this process's Gradle user home, Android SDK and
+    /// JDK written with placeholders.
     pub fn write(&self) -> String {
+        self.write_with(&portable::Homes::from_env())
+    }
+
+    /// The model file's text, its paths under the directories of `homes` written with
+    /// placeholders (`portable::Homes::none()`: every path as it is).
+    pub fn write_with(&self, homes: &portable::Homes) -> String {
+        let path = |p: &Path| homes.portable(p);
         let mut out = format!(
             "{HEADER}\t{VERSION}\n# Written by `dittomark model`; do not edit. The format is described in dittomark's src/model/mod.rs.\n"
         );
         out.push_str(&format!("key\t{}\n", self.key));
         if let Some(j) = &self.jdk {
-            out.push_str(&format!("jdk\t{}\n", j.display()));
+            out.push_str(&format!("jdk\t{}\n", path(j)));
         }
         for a in &self.artifacts {
-            out.push_str(&format!("artifact\t{}\t{}\n", a.coordinates, a.path.display()));
+            out.push_str(&format!("artifact\t{}\t{}\n", a.coordinates, path(&a.path)));
         }
         for a in &self.lib_manifests {
-            out.push_str(&format!("lib-manifest\t{}\t{}\n", a.coordinates, a.path.display()));
+            out.push_str(&format!("lib-manifest\t{}\t{}\n", a.coordinates, path(&a.path)));
         }
         for m in &self.modules {
             out.push_str(&format!("module\t{}\t{}\n", m.path, m.dir));
@@ -396,7 +427,7 @@ impl Model {
                 out.push_str(&format!("sdk\t{min}\t{target}\n"));
             }
             for b in &m.boot {
-                out.push_str(&format!("boot\t{}\n", b.display()));
+                out.push_str(&format!("boot\t{}\n", path(b)));
             }
             if !m.project_deps.is_empty() {
                 out.push_str(&format!("project-deps\t{}\n", m.project_deps.join(" ")));
@@ -612,7 +643,8 @@ fn read(root: &Path) -> Read {
             return (None, None, warnings);
         }
     };
-    let model = match Model::parse(&text) {
+    let homes = portable::Homes::from_env();
+    let model = match Model::parse_with(&text, &homes) {
         Ok(m) => m,
         Err(e) => {
             warnings.push(format!("{MODEL_FILE}: {e}: {unknown}"));
@@ -632,6 +664,11 @@ fn read(root: &Path) -> Read {
     if gone > 0 {
         notes.push(format!("{gone} of its {all} libraries are no longer on disk"));
     }
+    let unknown_homes = unknown_placeholders(&text, &homes);
+    if !unknown_homes.is_empty() {
+        let names: Vec<String> = unknown_homes.iter().map(|n| format!("${n}")).collect();
+        notes.push(format!("its paths start with {}, which {} not set here", names.join(" and "), if names.len() == 1 { "is" } else { "are" }));
+    }
     if !model.failed.is_empty() {
         notes.push(format!("Gradle could not resolve {} things when it was made", model.failed.len()));
     }
@@ -639,6 +676,24 @@ fn read(root: &Path) -> Read {
         warnings.push(format!("{MODEL_FILE} is incomplete ({}): some library types are unknown; run `dittomark model`", notes.join("; ")));
     }
     (Some(classpath), Some(Arc::new(model)), warnings)
+}
+
+/// The placeholders the model's paths name that `homes` has no directory for, each once.
+fn unknown_placeholders(text: &str, homes: &portable::Homes) -> Vec<&'static str> {
+    let mut out: Vec<&'static str> = Vec::new();
+    for line in text.lines() {
+        let path_field = match line.split('\t').next() {
+            Some("jdk" | "boot") => 1,
+            Some("artifact" | "lib-manifest") => 2,
+            _ => continue,
+        };
+        if let Some(name) = line.split('\t').nth(path_field).and_then(|f| homes.unknown(f)) {
+            if !out.contains(&name) {
+                out.push(name);
+            }
+        }
+    }
+    out
 }
 
 fn is_gradle_build(root: &Path) -> bool {
@@ -706,10 +761,62 @@ mod tests {
     #[test]
     fn written_models_read_back() {
         let m = sample();
-        let text = m.write();
+        let none = portable::Homes::none();
+        let text = m.write_with(&none);
+        assert!(text.starts_with("dittomark-model\t2\n"));
         assert!(text.contains("classpath\tdebugCompileClasspath\t0-3\n"));
         assert!(text.contains("classpath\treleaseCompileClasspath\t2 0\n"));
-        assert_eq!(Model::parse(&text).unwrap(), m);
+        assert_eq!(Model::parse_with(&text, &none).unwrap(), m);
+    }
+
+    #[test]
+    fn paths_are_written_with_placeholders_and_read_under_the_readers_homes() {
+        let env = |vars: &'static [(&'static str, &'static str)]| move |n: &str| vars.iter().find(|(k, _)| *k == n).map(|(_, v)| v.to_string());
+        let ci = portable::Homes::from_lookup(env(&[("GRADLE_USER_HOME", "/c"), ("ANDROID_HOME", "/sdk"), ("JAVA_HOME", "/jdk")]), false);
+        let m = sample();
+        let text = m.write_with(&ci);
+        for line in [
+            "jdk\t$JAVA_HOME/jmods/java.base.jmod\n",
+            "artifact\tg:lib:1.2.0\t$GRADLE_USER_HOME/lib-1.2.0.jar\n",
+            "artifact\ta:other:2.0\t$GRADLE_USER_HOME/with space/other-2.0.jar\n",
+            // Not under any of them: as it is.
+            "artifact\tfile:local.jar\t/p/libs/local.jar\n",
+            "lib-manifest\tandroidx.core:core:1.13.0\t$GRADLE_USER_HOME/core/AndroidManifest.xml\n",
+            "boot\t$ANDROID_HOME/platforms/android-34/android.jar\n",
+        ] {
+            assert!(text.contains(line), "{line:?} in\n{text}");
+        }
+        // The same machine reads back what it wrote.
+        assert_eq!(Model::parse_with(&text, &ci).unwrap(), m);
+        // Another, Windows, reads it under its own directories.
+        let win = portable::Homes::from_lookup(env(&[("USERPROFILE", r"C:\Users\x"), ("ANDROID_HOME", "C:/Android/Sdk"), ("JAVA_HOME", r"C:\jdk")]), true);
+        let there = Model::parse_with(&text, &win).unwrap();
+        assert_eq!(there.jdk, Some(PathBuf::from(r"C:\jdk\jmods\java.base.jmod")));
+        assert_eq!(there.artifacts[0].path, PathBuf::from(r"C:\Users\x\.gradle\lib-1.2.0.jar"));
+        assert_eq!(there.artifacts[3].path, PathBuf::from("/p/libs/local.jar"));
+        assert_eq!(there.lib_manifests[0].path, PathBuf::from(r"C:\Users\x\.gradle\core\AndroidManifest.xml"));
+        assert_eq!(there.modules[0].boot, [PathBuf::from("C:/Android/Sdk/platforms/android-34/android.jar")]);
+        // One without JAVA_HOME keeps that placeholder, and says so.
+        let bare = portable::Homes::from_lookup(env(&[("HOME", "/home/y")]), false);
+        let here = Model::parse_with(&text, &bare).unwrap();
+        assert_eq!(here.jdk, Some(PathBuf::from("$JAVA_HOME/jmods/java.base.jmod")));
+        assert_eq!(here.artifacts[0].path, PathBuf::from("/home/y/.gradle/lib-1.2.0.jar"));
+        assert_eq!(unknown_placeholders(&text, &bare), ["JAVA_HOME"]);
+        assert!(unknown_placeholders(&text, &ci).is_empty());
+    }
+
+    #[test]
+    fn version_1_models_of_absolute_paths_still_read() {
+        let v1 = "dittomark-model\t1\nkey\tabc\njdk\t/jdk/jmods/java.base.jmod\nartifact\tg:a:1\t/home/me/.gradle/caches/a.jar\nmodule\t:app\tapp\nboot\t/sdk/platforms/android-35/android.jar\nclasspath\tdebugCompileClasspath\t0\n";
+        let homes = portable::Homes::from_lookup(|n| (n == "HOME").then(|| "/home/me".to_string()), false);
+        let m = Model::parse_with(v1, &homes).unwrap();
+        assert_eq!(m.jdk, Some(PathBuf::from("/jdk/jmods/java.base.jmod")));
+        assert_eq!(m.artifacts[0].path, PathBuf::from("/home/me/.gradle/caches/a.jar"));
+        assert_eq!(m.modules[0].boot, [PathBuf::from("/sdk/platforms/android-35/android.jar")]);
+        // Written again, it is version 2, with the placeholder.
+        let again = m.write_with(&homes);
+        assert!(again.starts_with("dittomark-model\t2\n") && again.contains("\t$GRADLE_USER_HOME/caches/a.jar\n"), "{again}");
+        assert_eq!(Model::parse_with(&again, &homes).unwrap(), m);
     }
 
     #[test]
@@ -723,7 +830,8 @@ mod tests {
     fn bad_models_are_errors() {
         assert!(Model::parse("").is_err());
         assert!(Model::parse("something else\n").is_err());
-        assert!(Model::parse("dittomark-model\t2\nkey\tabc\n").is_err());
+        assert!(Model::parse("dittomark-model\t3\nkey\tabc\n").is_err());
+        assert!(Model::parse("dittomark-model\t2\nkey\tabc\n").is_ok());
         assert!(Model::parse("dittomark-model\t1\n").is_err());
         // A classpath naming an artifact that is not there, and one with no module.
         assert!(Model::parse("dittomark-model\t1\nkey\ta\nmodule\t:a\ta\nclasspath\tc\t0\n").is_err());
