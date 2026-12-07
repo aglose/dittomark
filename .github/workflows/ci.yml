@@ -40,4 +40,7 @@ jobs:
       # Build with warnings as errors, then every test binary: the library's unit tests, every
       # file in tests/, and the type + lint-type fixtures.
       - name: Build and test everything
+        env:
+          # Fresh CI runner has no incremental cache; skipping incremental metadata speeds up clean builds.
+          CARGO_INCREMENTAL: 0
         run: tools/ci/test.sh
