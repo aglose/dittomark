@@ -122,6 +122,36 @@ fn check(root: &Path, only: Vec<String>, detekt: bool, min_sdk: Option<u32>) -> 
     }
 }
 
+/// Fixtures that once crashed `check --all-rules` with every rule on, the libraries unread, as
+/// the command line runs them without a model: CoroutineLaunchedInTestWithoutRunTest indexed the
+/// project's files by a file id (out of bounds on the lint fixtures), and the nullness flow typed a
+/// function calling itself, its stated type unknown without the libraries, until the stack
+/// overflowed (`Own16Nullness.kt`'s `h6`), and the resolver followed `const val SELF = SELF`
+/// around for ever (`non_constant_resource_id/scopes`). Run in the debug build of the tests,
+/// where frames are largest. Only that it finishes is checked: each fixture's own test checks the findings.
+#[test]
+fn all_rules_without_libraries_do_not_crash() {
+    let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+    for dir in [
+        "lint/gradle_options",
+        "lint/ignore_without_reason",
+        "lint/sdk_suppress",
+        "lint/non_constant_resource_id/scopes",
+        "types/UnnecessaryNotNullOperator",
+        "types/UnnecessarySafeCall",
+        "types/UnreachableCode",
+        "types/UnsafeCallOnNullableType",
+    ] {
+        let root = base.join(dir);
+        assert!(root.is_dir(), "{dir} is gone");
+        let mut cfg = Config::new(root);
+        cfg.detekt_all_rules = true;
+        cfg.exclude.push("expected.xml".into());
+        let run = Engine::new(cfg).run();
+        assert!(run.stats.sem_files > 0, "{dir}: no file was resolved, so the type rules did not run");
+    }
+}
+
 /// Custom rule packs: `tests/fixtures/custom/<name>/` holds `rules.yml`, sources, and the report
 /// of the tool the pack reproduces (detekt with the original plugin), `expected.xml`.
 #[test]

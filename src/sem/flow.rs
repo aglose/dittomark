@@ -1077,7 +1077,7 @@ impl<'a> Sem<'a> {
                 _ if c.sig.kind == SigKind::Ctor => Nn::NotNull,
                 // No declared type: its body's, when it is in this file.
                 _ if !stated => match self.node_of_sig(&c.sig).and_then(|n| psi::body_expression(f, n)) {
-                    Some(b) => self.ftype(b).nn,
+                    Some(b) => self.body_nn(b),
                     None => Nn::Unknown,
                 },
                 _ if platform => Nn::Platform,
@@ -1090,7 +1090,7 @@ impl<'a> Sem<'a> {
                 Ty::Class { null: Null::Platform, .. } => Nn::Platform,
                 // No declared type: its body's, when it is in this file.
                 Ty::Unknown => match self.node_of_sig(&c.sig).and_then(|n| psi::body_expression(f, n)) {
-                    Some(b) => self.ftype(b).nn,
+                    Some(b) => self.body_nn(b),
                     None => Nn::Unknown,
                 },
                 Ty::Param { .. } => {
@@ -1115,6 +1115,21 @@ impl<'a> Sem<'a> {
             }
         }
         out.unwrap_or(Nn::Unknown)
+    }
+
+    /// Whether the body expression `b` of a function called here can be `null`. A function that
+    /// calls itself from its own body (`fun f(n: Int): Int? = if (n > 0) f(n - 1) else null`,
+    /// its stated type unknown without the libraries) would be typed forever: there it is
+    /// unknown, and nothing worked out meanwhile is kept.
+    fn body_nn(&mut self, b: u32) -> Nn {
+        if self.bodies.contains(&b) {
+            self.vague += 1;
+            return Nn::Unknown;
+        }
+        self.bodies.push(b);
+        let nn = self.ftype(b).nn;
+        self.bodies.pop();
+        nn
     }
 
     /// Whether what the lambda a call is given ends with can be `null`: the result of `let`,

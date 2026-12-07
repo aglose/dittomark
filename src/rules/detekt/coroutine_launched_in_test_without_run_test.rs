@@ -88,8 +88,6 @@ fn is_launching_coroutine(cx: &mut Sem, fun: u32) -> bool {
 
 fn child_named_functions_in_file(cx: &mut Sem, fun: u32) -> Vec<(DeclId, u32)> {
     let f = cx.f;
-    let file_id = cx.fs.file;
-    let fsd = &cx.w.files[file_id as usize];
     let mut out = Vec::new();
     for d in f.tree.descendants(fun) {
         if !matches!(f.tree.k(d), K::Call | K::DotQualified) {
@@ -100,11 +98,10 @@ fn child_named_functions_in_file(cx: &mut Sem, fun: u32) -> Vec<(DeclId, u32)> {
             continue;
         }
         let Some(id) = cands[0].sig.decl else { continue };
-        if id.0 == file_id {
-            let node = fsd.decls[id.1 as usize].node;
-            if node < f.tree.len() && f.tree.k(node) == K::Fun && f.name(node).is_some() {
-                out.push((id, node));
-            }
+        // `id.0` indexes `w.files`, not file ids: only `node_of_sig` maps it to this file.
+        let Some(node) = cx.node_of_sig(&cands[0].sig) else { continue };
+        if node < f.tree.len() && f.tree.k(node) == K::Fun && f.name(node).is_some() {
+            out.push((id, node));
         }
     }
     out
