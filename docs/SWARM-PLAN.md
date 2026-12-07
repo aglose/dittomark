@@ -4,12 +4,11 @@
 >
 > **Current unported count (`dittomark rules --unported`):** **200** rules (`53` detekt [`44` type + `9` compose-rules placeholders], `147` Android lint, `0` ktlint check mode)
 >
-> **Live status (2026-12-06, `main` @ `c0611baf`):** Waves 0–4 merged (#99–#112). Wave 7's two
-> worker items merged early (#113 `#26` custom-rule API, #114 Wave 1–4 adversarial audit). **Waves 5
-> and 6 not started**; Wave 7's coordinator sign-off waits for them. `dittomark rules --unported`:
-> **130** (`53` detekt [`44` type + `9` compose-rules placeholders], `77` lint, `0` ktlint).
-> **Oracle change:** use lint **9.6** (32.6.0-alpha02), not 8.9.0, for every new lint fixture
-> (see Section 3, gate 2).
+> **Live status (2026-12-06, `main` @ `25361694`):** **Waves 0–7 complete (`#99`–`#125`).**
+> All feasible in-repo priorities are merged: Waves 0–4 (`#99`–`#112`, `#116`), Wave 5 (`#117` ktlint autofixers `44 -> 80/101`, `#119` `#40` speedup `-29%` full-corpus / `0.0ms` pass-2 parse, `#120` Priority 2 audit + `#21` `<option>` + `#16` model fields + `GetLocales`/`VulnerableCordovaVersion`), plugin `OnceLock`/`RwLock` race fix (`#122`), Wave 6 (`#121` `#41`, `#123` `#42`/`#44`, `#124`+`#125` `#43` — all `42/42` feasible detekt type rules), and Wave 7 (`#113` `#26` custom API, `#114` lint 9.6 audit).
+> **`dittomark rules --unported`:** **77** (`11` detekt [`2` Layer-7 diagnostics + `9` compose-rules placeholders], `66` Android lint, `0` ktlint check mode).
+> **`dittomark rules` (ported):** **953** (`574` lint, `277` detekt, `102` ktlint).
+> **Oracle note:** new lint fixtures must use lint **9.6** (`tools/lint/oracle.sh` is AAR-aware; see Section 3 gate 2 & Wave 7 sign-off).
 >
 > **Goal:** Execute every remaining in-repo priority in one coordinated multi-wave swarm with zero over-reports, zero compiler warnings (`RUSTFLAGS="-D warnings"`), zero new crate dependencies, and real-tool oracle parity on every PR.
 
@@ -777,5 +776,24 @@ For each wave `N` (Waves 0–7):
   the fixtures still measured only against lint 8.9.
 
 ### Wave 7 — coordinator sign-off
-- Status: blocked on Waves 5 and 6 (not started). Unported on `main` @ `c0611baf`: 130 (detekt 53 = 44 type + 9 compose, lint 77, ktlint 0). The final `dittomark rules --unported` count, benchmark numbers, `docs/PLAN.md` / `docs/KNOWN-GAPS.md` rollup and checklist-issue closures wait for them. #113 and #114 were tested together on top of `main` before merging (full `cargo test --locked --no-fail-fast` with both classpaths: 0 failures).
-- Follow-up from the audit: run new lint oracles with lint 9.6 (`tools/lint/oracle.sh`, now AAR-aware). Fixtures with a `build.gradle.kts` (NioDesugaring, lint-implementation checks) and AppCompatMethod are still measured only against lint 8.9 (see `docs/KNOWN-GAPS.md`).
+- **Status: DONE (`main` @ `25361694`, final docs rollup on `swarm/docs-final-signoff`).**
+- **Complete Swarm PR Ledger (Waves 0–7):**
+  - Wave 0–2: `#98` (`SWARM-PLAN`), `#99` (`dataflow.rs` + AndroidX/Compose AAR CI classpath + detekt oracle jar), `#100` (`#49` platform 4 checks), `#101` (`#45`/`#46` security/a11y 5 checks), `#102` (`#45`/`#46` cleanup/wakelock 6 checks), `#103` (`#45` misc 5 checks), `#104` (`#45` calls 4 checks), `#105` (Waves 0–2 docs rollup).
+  - Wave 3: `#106` (`#48` Fragment 6 checks), `#107` (`#48`/`#49` Work/UIAutomator/PendingBindings 9 checks), `#108` (`#47`/`#48` Lifecycle/Nav/Experimental 9 checks), `#109` (Wave 3 docs rollup).
+  - Wave 4: `#110` (`#47` Compose activity/lifecycle/material/animation 5 checks), `#111` (`#47` Compose UI/Foundation 8 checks), `#112` (`#50` Wear/NioDesugaring/LintImpl 9 checks), `#116` (`#50` Gradle/manifest/model 9 checks), `#118` (Wave 4 docs rollup).
+  - Wave 5: `#117` (`#23` ktlint 1.8.0 autofixers `44 -> 80/101`, 25 byte-exact fixtures), `#119` (`#40` shared sem memo + `UnusedImport` + pass-1 syntax tree reuse: `-29%` full-corpus runtime `57.1s -> 40.6s`, `0.0ms` pass-2 parse, byte-identical across 825 rules / 272,156 findings), `#120` (Priority 2 `javap`+oracle defensive audit on `IconMissingDensityFolder`/`VectorPath`/`TrustAllX509TrustManager`/`MissingTranslation`; `#21` `lint.xml` `<option>`; `#16` backward-compatible `placeholder`/`res-value`/`build-config-field` model records; `#19`/`GetLocales` & `VulnerableCordovaVersion`).
+  - Stability fix: `#122` (`src/plugin.rs` `OnceLock<Exported>` + `RwLock<Registry>` and `tests/plugin.rs` `PLUGIN_LOCK` serialization).
+  - Wave 6 (`#41`–`#44` — all `42/42` feasible detekt type rules): `#121` (`#41` potential-bugs 9 rules; `0 missed / 0 extra`), `#123` (`#42` standard-library 9 + `#44` coroutines/perf 6 = 15 rules; `0 missed / 0 extra`), `#124` (`#43` style Part A 9 rules; `0 missed / 0 extra`), `#125` (`#43` style Part B 9 rules; `0 missed / 0 extra`).
+  - Wave 7 worker items (landed ahead of Waves 5–6): `#113` (`#26` `dittomark::api::{lint,detekt}`, plugin ext, `dittomark parity --custom`), `#114` (adversarial audit of Waves 1–4 against lint 9.6), `#115` (Wave 4/7 intermediate rollup).
+- **Final Counts on Clean `main` (`25361694`):**
+  - `./target/release/dittomark rules`: **953** natively implemented rules (`574` lint, `277` detekt, `102` ktlint).
+  - `./target/release/dittomark rules --unported`: **77** remaining rules (`11` detekt [`UnsafeCast` + `Deprecation` Layer-7 compiler diagnostics + `9` compose-rules placeholders], `66` Android lint [`11` claimed `compose_runtime.rs` checks + `1` `UElementAsPsi` + `9` lint-9.6-only checks + `45` hard-blocked Java/Groovy/IDE/network/Play-SDK/API-36 checks], `0` ktlint check mode).
+  - **Completed checklist issues ready to close:** `#42` (24/24), `#43` (27/27), `#44` (19/19), `#26` (already closed in `#113`).
+- **CI Verification on Clean `main` (`25361694`, GitHub Actions run `47755769636`, `tools/ci/test.sh` with `RUSTFLAGS="-D warnings"` and `DITTOMARK_REQUIRE_CLASSPATH=1`):**
+  - `--lib`: 238 passed, 0 failed, 1 ignored (`1.11s`)
+  - `--bin dittomark`: 0 tests
+  - `baseline_import`: 8 passed; `detekt_sets`: 4 passed; `fixtures`: 6 passed (`ktlint: 216 run, 0 differ`; `detekt: 527 run, 0 differ`; `lint: 1062 run, 0 differ`; `types: 4475 findings decided, 388 left to the real tool`); `ktlint_fix`: 4 passed (`25 run, 0 differ`); `lint_options`: 3 passed (`33 run, 0 differ`); `lint_types`: 2 passed (`193 run, 1716 findings decided, 37 left to the real tool`); `model_lint`: 12 passed; `parser`: 1 passed; `plugin`: 2 passed; `ported_rules`: 4 passed; `doc-tests`: 0 passed, 0 failed, 3 ignored.
+  - Zero compiler warnings; zero over-reports; zero new crate dependencies.
+- **External Follow-Up Handoff:**
+  - External large Android project Priority 2 (`./gradlew lint` triage on the 4 Priority 2 checks) and Priority 6 (`[import] lint` config for its in-house lint jar) require access to that external repository.
+  - If an offline/CI `lint 9.6` oracle jar with `ServiceLoader` metadata is later wired into `tools/ci/lint-classpath.sh`, the remaining 9 lint-9.6-only checks and `build.gradle.kts` lint-9.6 re-checks can follow up using `tools/lint/oracle.sh`.

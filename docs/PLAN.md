@@ -14,23 +14,30 @@ Measured on this branch, release build, 12 cores:
 | Element X | 4,462 Kotlin, 2,538 XML, 281 Gradle | 501k | 0.38 to 0.51 s | 1.2 s | 262 MB |
 | Large app (from #27) | about 12k Kotlin | | about 2 s | | |
 
-What is missing (`dittomark rules --unported`, 121 entries after #80–#116 and #64; it was 377 when
-this plan was written):
+What is missing (`dittomark rules --unported`, 77 entries after #80–#125 and #64; it was 377 when
+this plan was written; 953 rules are ported: 574 lint, 277 detekt, 102 ktlint):
 
-- **ktlint**: nothing in check mode. All 101 standard rules are implemented; fix mode (#23) steps
-  1–3 (37 standard fixers + `dittomark fix` CLI) are merged (#68, #71, #75), and step 4 (7 more,
-  44 total) is merged too (#77).
-- **detekt**: 44 rules that need type resolution (one of them, UnsafeCast, on by default), and
-  the 9 compose-rules placeholders, which detekt runs only in full analysis mode. 58 type rules
-  are ported (counting the ten merged in #72).
-- **lint**: 68 issues (down from 99 after Wave 4 PRs #110–#112 and #116 ported 31 `#47`/`#50`
-  Compose, Wear, Gradle/manifest/model, and lint-implementation checks; 123 before Wave 3's
-  #106–#108):
-  about 26 need resolved types, calls or annotations
-  (the bridge to the resolver exists since round 3, with
-  CheckResult, UseCheckPermission, Range, WrongConstant, RestrictedApi, VisibleForTests,
-  SetTextI18n, UnspecifiedRegisterReceiverFlag, UnusedAttribute, InlinedApi, NewApi, ResourceType,
-  ResourceAsColor, WrongThread, OpenForTesting, ReturnThis, `RequiresWindowSdk`,
+- **ktlint**: nothing in check mode (102 rules ported). In fix mode (#23), steps 1–6 (80 of 101
+  standard fixers + `dittomark fix` CLI, 25 byte-exact fixtures) are merged (#68, #71, #75, #77,
+  #117); `indent` and `condition-wrapping` (plus report-only checks) remain without autofixers.
+- **detekt**: 11 entries unported — only the 2 Layer-7 compiler diagnostics (`UnsafeCast`, on by
+  default, and `Deprecation`) and the 9 compose-rules placeholders (which detekt runs only in full
+  analysis mode). 100 of 102 detekt type rules are ported (58 through #72 plus all 42 feasible
+  `#41`–`#44` type rules across #121, #123, #124, #125).
+- **lint**: 66 issues (down from 68 after Wave 5 PR #120 ported `GetLocales` and
+  `VulnerableCordovaVersion`, and from 99/123 across Waves 3–4; 574 ported):
+  only the 9 lint-9.6-only checks + `UElementAsPsi` + 11 claimed `compose_runtime.rs` checks +
+  45 hard-blocked checks remain (`CompileTimeConstant`, `GuardedBy`, `Immutable`,
+  `MemberExtensionConflict`, `MissingExplicitUriGrant`, `ReflectionAnnotation`, `ThreadConstraint`,
+  `StaticInitializerThreadConstraint`, `Aligned16KB`, `InvalidPackage` `.jar`-only, `TrulyRandom`
+  `.class`-only, `ContextCastToActivity`, `BadPeriodicWorkRequestEnqueue`, `KtxExtensionAvailable`,
+  `CoreLibDesugaringV1`, `GlobalOptionInConsumerRules`, `SimilarGradleDependency`,
+  `NotificationTrampoline`, `FindViewByIdCast`, `InstantAppCall`, `WrongSdkInt`, Java-only,
+  Groovy-only, IDE-only, and Play SDK Index / Maven network checks). All feasible lint-8.9-verifiable
+  type checks from
+  `CheckResult`, `UseCheckPermission`, `Range`, `WrongConstant`, `RestrictedApi`, `VisibleForTests`,
+  `SetTextI18n`, `UnspecifiedRegisterReceiverFlag`, `UnusedAttribute`, `InlinedApi`, `NewApi`, `ResourceType`,
+  `ResourceAsColor`, `WrongThread`, `OpenForTesting`, `ReturnThis`, `RequiresWindowSdk`,
   `SynchronizeOnValueBasedClass` (#78), the `#49` platform batch (#81),
   `AppCompatCustomView` + `Model::depends_on` (#82), `MissingPermission` (#84, Gradle manifest
   half via `.dittomark/model` library manifests in #86), `StaticFieldLeak` (#85),
@@ -59,15 +66,13 @@ this plan was written):
   `DetachAndAttachSameFragment` + `InvalidFragmentVersionForActivityResult` (#106),
   `BadConfigurationProvider` + `IdleBatteryChargingConstraints` + `RemoveWorkManagerInitializer` +
   `SpecifyForegroundServiceType` + `SpecifyJobSchedulerIdRange` + `UseRxSetProgress2` +
-  `EnqueueWork` + `PendingBindings` + `DontUseAccessibilityNodeInfoGetText` (#107), and
+  `EnqueueWork` + `PendingBindings` + `DontUseAccessibilityNodeInfoGetText` (#107),
   `UseSupportActionBar` + `UnsafeLifecycleWhenUsage` + `NullSafeMutableLiveData` +
   `UnsafeOptInUsageError` + `UnsafeOptInUsageWarning` + `WrongStartDestinationType` +
-  `WrongNavigateRouteType` + `MissingSerializableAnnotation` + `MissingKeepAnnotation` (#108)
-  ported on it, with
-  `tests/lint_types.rs` and `tests/model_lint.rs` running in GitHub Actions CI), about 10 need
-  bytecode or other binary files (images and file headers are read since round 4), about 15 need
-  data from outside the project (the Play SDK index, Maven), about 8 need remaining merged
-  manifest / variant pieces, and 4 run only on Java sources.
+  `WrongNavigateRouteType` + `MissingSerializableAnnotation` + `MissingKeepAnnotation` (#108),
+  Wave 4 (#110–#112, #116), and `GetLocales` + `VulnerableCordovaVersion` (#120)
+  are now ported on `Typed`/`Model`, with `tests/lint_types.rs` (193 run, 1,716 decided) and
+  `tests/model_lint.rs` (12 tests) running in GitHub Actions CI.
 - **Java sources** are not parsed, and are out of scope for now (decided 2026-12-05): no rule of
   detekt, lint or ktlint reads a project's `.java` files. Java in libraries (class files) is read
   as before. The AGP project model is partial.
@@ -86,7 +91,11 @@ the order below.
 2. **Ported checks that miss on that project:** IconMissingDensityFolder (132), VectorPath (42),
    TrustAllX509TrustManager (28), MissingTranslation (13). A baseline can hold stale entries, so
    start with one real lint run on the project to tell real misses from stale entries, then fix
-   the misses. That run settles the open decision on a real lint report (under "Rounds").
+   the misses. That run settles the open decision on a real lint report (under "Rounds"). **In-repo
+   defensive audit done (#120):** verified all four detectors against lint 8.9.0 bytecode and
+   adversarial fixtures (fixing `VectorPath` `XmlKind::Raw` / UTF-16 surrogate overflow,
+   `TrustAllX509TrustManager` blank `;` / enum / `typealias` chains, and `MissingTranslation`
+   3-letter language codes).
 3. **Three checks shown as unported:** UnclosedTrace, PictureInPictureIssue and
    AppBundleLocaleChanges. **Done (#80, #86, #90).** `AppBundleLocaleChanges` and
    `PictureInPictureIssue` (including external AAR manifests via `.dittomark/model`) merged in
@@ -114,19 +123,16 @@ the order below.
    Later: rule packs, or a port with #26's API (merged in #113; worked examples in
    [CUSTOM-RULES.md](CUSTOM-RULES.md) §5, verified with `dittomark parity --custom`).
 7. **Parity on that project for the androidx and Compose checks ported natively** (#47, #48).
-   5 of 24 in #48 (`AppCompatCustomView`, `AppCompatResource`, `CredentialDependency`,
-   `PublicKeyCredential`, `UnclosedTrace`) are now ported; #47 Compose is 2 of 29
-   (`StateFlowValueCalledInComposition` and `FlowOperatorInvokedInComposition`, #91, on
-   `rules/lint/composable.rs`'s port of lint's `isInvokedWithinComposable`, with the Compose
-   runtime on CI's lint classpath). The remaining AndroidX checks and the rest of #47 wait for
-   their ports; until then the import covers them.
-   **#47's remaining Compose runtime type checks claimed (2026-12-06) by the session that ported
-   MissingPermission, StaticFieldLeak and #91**: the ones `compose_runtime.rs` still lists in
-   `UNPORTED` (CoroutineCreationDuringComposition, UnrememberedState,
-   MutableCollectionMutableState, AutoboxingStateValueProperty, RememberInComposition,
-   FrequentlyChangingValue, OpaqueUnitKey, ProduceStateDoesNotAssignValue, the three `retain`
-   checks). The rest of #47 (foundation, UI, material, animation, navigation) and #48 are not
-   claimed by it.
+   22 of 24 in #48 (`#82`, `#86`, `#88`, `#90`, and Wave 3 `#106`–`#108` across Fragment, Work,
+   Lifecycle, AppCompat, and Annotation Experimental) and 17 of 29 in #47 (`#91`, Navigation `#108`,
+   and unclaimed Compose UI / Foundation / Activity / Material / Animation checks `#110`–`#111`) are
+   now ported on `Typed`, `composable::in_composition`, and Compose/AndroidX CI AARs.
+   **#47's remaining 11 Compose runtime type checks claimed (2026-12-06) by the session that ported
+   MissingPermission, StaticFieldLeak and #91** remain untouched in `compose_runtime.rs`
+   (`CoroutineCreationDuringComposition`, `UnrememberedState`, `MutableCollectionMutableState`,
+   `AutoboxingStateValueProperty`, `RememberInComposition`, `FrequentlyChangingValue`,
+   `OpaqueUnitKey`, `ProduceStateDoesNotAssignValue`, and the three `retain` checks); `ContextCastToActivity`
+   was measured silent with `activity-compose 1.13.0`, and `[import]` covers anything unported.
 
 Everything else comes after: the rest of the port checklists (#41 to #50), layer 7, wave 2's
 speed work and fix mode (#26 is done: #113).
@@ -245,11 +251,27 @@ the real tools before it is merged.
       oracle: it fixed over-reports in `dataflow.rs` (expression bodies), Wakelock, DiffUtilEquals,
       and `sem/flow.rs` (NullSafeMutableLiveData), re-recorded 9 fixtures with lint 9.6, and made
       `tools/lint/oracle.sh` AAR-aware. **New lint fixtures must use lint 9.6.**
-  - next up (see `docs/SWARM-PLAN.md`, live status at the top): Wave 5 (engine speed work,
-    `#21`/`#16`/`#19` polish, `#23` ktlint fixers), Wave 6 (`#41`–`#44` detekt type rules), then
-    Wave 7's coordinator sign-off (final `tools/ci/test.sh` verification, adversarial check over
-    Wave 5–6 rules, final counts, benchmarks, issue closures), plus external Priority 2 on the
-    large project.
+    - Wave 5 swarm completion (`#117`, `#119`, `#120`): ktlint 1.8.0 autofixers expanded from
+      44 to 80/101 standard rules across 6 new modules with 25 byte-exact fixtures (`#117`, `#23`);
+      `#40` engine pass-2 & semantic memoization speedup (`#119`, reducing 5,017-file pass-2
+      wall time `57.1s -> 40.6s` `-29%` and type-pass parsing `168.2ms -> 0.0ms` with
+      byte-identical 825-rule findings); Priority 2 `javap` + `lint 8.9.0` defensive audit
+      (`IconMissingDensityFolder`, `VectorPath`, `TrustAllX509TrustManager`, `MissingTranslation`),
+      `#21` `lint.xml` `<option name="..." value="..."/>` parsing & inheritance resolution,
+      `#16` `.dittomark/model` `placeholder`/`res-value`/`build-config-field` records, and
+      `GetLocales` + `VulnerableCordovaVersion` (`#120`, `#19`).
+    - Stability & Wave 6 swarm completion (`#122`, `#121`, `#123`–`#125`): `Exported` `OnceLock` ->
+      `RwLock<Registry>` plugin race fix + `tests/plugin.rs` serialization (`#122`); all 42
+      feasible detekt type rules across `#41` potential-bugs (`9`, `#121`), `#42` standard-library
+      (`9`, `#123`), `#44` coroutines & performance (`6`, `#123`), and `#43` style (`18`: `#124` +
+      `#125`) — bringing detekt type coverage to `100/102` (`0` extra / `0` missed across all 42
+      new `detekt 2.0.0-alpha.7` oracle fixtures) and total unported rules down to `77` (`953` ported).
+  - **Done for in-repo waves (see `docs/SWARM-PLAN.md`, `### Wave 7 — coordinator sign-off`):**
+    CI run `47755769636` (`tools/ci/test.sh` on `25361694`, `RUSTFLAGS="-D warnings"`,
+    `DITTOMARK_REQUIRE_CLASSPATH=1`) passed every test binary with zero warnings and zero
+    over-reports. Only the external-project Priority 2 (`./gradlew lint` triage) & Priority 6
+    (`[import] lint` setup) runs, the 11 claimed `compose_runtime.rs` checks, and the hard-blocked
+    checks remain outside this repo.
 - **Later:** the merged manifest and variants (#16), the rest of the lint type checks, fix mode
   for detekt and lint. Not planned: Java sources (#15).
 
@@ -304,18 +326,20 @@ Each closes an issue on its own.
   run of its own (an `Engine` over its files), merged into the main run; fixtures in
   `tests/fixtures/detekt-sets/` were made with the real detekt, one run per set.
 - **#21** `[lint]` keys for the Gradle DSL options, a severity-aware gate (informational never
-  fails, `warnings-as-errors`), lint.xml `<option>`s, per-module lint.xml.
+  fails, `warnings-as-errors`), `lint.xml` `<option>`s (`#120`), and per-module `lint.xml` are done;
+  convention-plugin options via the Gradle model dump remain.
 - **#25** `dittomark baseline --import`: detekt, lint and ktlint baselines, each matched with its
   tool's own semantics; unmatched entries of unported rules kept in a pending section.
 - **#19, first half** file sizes and header bytes (image dimensions and format, ELF magic, key
-  markers), read lazily in `finish`. Images: done in round 4. `src/image/` answers as `ImageIO`
+  markers), read lazily in `finish`. Images: done in round 4 (`ConvertToWebp` in `#79`,
+  `ActivityIconColor` in `#112`, `VulnerableCordovaVersion` in `#120`; `InvalidPackage` `.jar`-only,
+  `TrulyRandom` `.class`-only, and `Aligned16KB` kept in `NOT_PORTED`). `src/image/` answers as `ImageIO`
   does (format by content, the size a reader states, `getRGB` pixels of PNG and GIF, JPEG as
   opaque, lint's WebP header) or says unknown; checked pixel for pixel against JDK 21 on 847
   files. `Project::read_files` reads each file once, on every core. Ported: IconExtension,
   IconDipSize, IconDuplicates, IconDuplicatesConfig, IconColors, IconLauncherShape,
-  IconExpectedSize, WebpUnsupported, TilePreviewImageFormat. Left: ConvertToWebp (the first of
-  equal largest files in a `HashMap` keyed by absolute paths), ActivityIconColor (resolved
-  calls). Not started: ELF and other binary formats.
+  IconExpectedSize, WebpUnsupported, TilePreviewImageFormat, ConvertToWebp, ActivityIconColor,
+  and VulnerableCordovaVersion.
 - The 9 compose-rules placeholders.
 - **#35 — Done (#92):** MissingClass, and the other checks that ask whether a Java file may
   declare a class (`Project::java_may_declare`), depended on `include`: `Engine` sent `.java`
@@ -764,17 +788,17 @@ priority order #17 and #18 give:
 
 **The port checklists (#41 to #50).** #17 and #18 are split by rule set into ten issues, one
 checkbox per rule; their checkboxes have not been ticked as rules merged. Where they stand after
-#80–#116 and #64: a rule counts as ported when `dittomark rules` lists it as
+#80–#125 and #64: a rule counts as ported when `dittomark rules` lists it as
 implemented, and as left when `dittomark rules --unported` lists it, under the inventory or a
 detector's `UNPORTED` (every rule of the ten is in exactly one of the two). What the rest need is
 a lead from triage, to confirm against each tool's sources when the rule is ported.
 
 | Issue | Rules | Ported | Left | What the rest need |
 |---|---|---|---|---|
-| #41 detekt potential-bugs | 23 | 12 | 11 | flow typing: CastNullableToNonNullableType, NullCheckOnMutableProperty, NullableToStringCall, UnnecessaryNotNullCheck; `when` exhaustiveness: ElseCaseInsteadOfExhaustiveWhen; the compiler's diagnostics (layer 7): UnsafeCast, Deprecation; Java default methods of library types: IgnoredJavaDefaultMethod; today's resolver should do: CastToNullableType, ExitOutsideMain, PropertyUsedBeforeDeclaration |
-| #42 detekt standard-library | 24 | 15 | 9 | resolved calls on collections and scope functions: CouldBeSequence, DontDowncastCollectionTypes, NestedScopeFunctions, UnnecessaryAny, UnnecessaryLet, UnnecessaryReversed, UseIfEmptyOrIfBlank, UseSumOfInsteadOfFlatMapSize; nullability: ReplaceSafeCallChainWithRun |
-| #43 detekt style | 27 | 9 | 18 | references only: UseDataClass, UnnecessaryInnerClass, UnnecessaryFullyQualifiedName; resolved calls: ForbiddenAnnotation, ForbiddenMethodCall, ForbiddenNamedParam, ForbiddenOptIn, ForbiddenSuperclass, RedundantExplicitType, UnnecessaryCompanionObjectAccess, MaxChainedCallsOnSameLine; flow and "is the value used": CanBeNonNullable, NullableBooleanCheck, UnnecessaryChainedSafeCall, OptionalUnit, DoubleNegativeExpression; not yet read: AvoidDollarLiteralInterpolation, CollapseAnnotationUseSiteTargets |
-| #44 detekt coroutines, exceptions, naming, complexity, performance | 19 | 13 | 6 | `suspend` calls and coroutine library types: CoroutineLaunchedInTestWithoutRunTest, MissingStackTraceRecoverable, SuspendFunInFinallySection, SuspendFunSwallowedCancellation, SuspendFunWithCoroutineScopeReceiver; UnnecessarySubjectlessWhen |
+| #41 detekt potential-bugs | 23 | 21 | 2 | All feasible rules ported (#72, #121). Remaining 2: compiler diagnostics (layer 7): `UnsafeCast` (default on) and `Deprecation` |
+| #42 detekt standard-library | 24 | 24 | 0 | **Complete (24/24 ported, 0 remaining in `rules --unported` via #123).** |
+| #43 detekt style | 27 | 27 | 0 | **Complete (27/27 ported, 0 remaining in `rules --unported` via #124 and #125).** |
+| #44 detekt coroutines, exceptions, naming, complexity, performance | 19 | 19 | 0 | **Complete (19/19 ported, 0 remaining in `rules --unported` via #123).** |
 | #45 lint Correctness | 50 | 43 | 7 | All `lint 8.9.0`-supported `#45` checks now ported: MissingPermission (#84, #86), MissingSuperCall/EmptySuperCall (#90), PrivateApiDetector (#92), DeprecatedSinceApi..RequiresFeature (#93), DefaultEncoding..ValidFragment (#95), InnerclassSeparator (#100), ObjectAnimatorBinding (#101), ApplySharedPref/CommitPrefEdits/CommitTransaction (#102), Registered/Slices/ViewBindingType/WebViewApiAvailability/WrongThreadInterprocedural (#103), and HalfFloat/AppCompatMethod/DiffUtilEquals/OnClick (#104). Remaining 7 (`GuardedBy`, `Immutable`, `MemberExtensionConflict`, `MissingExplicitUriGrant`, `ReflectionAnnotation`, `StaticInitializerThreadConstraint`, `ThreadConstraint`) live only in `lint 9.6` (`lint-checks:32.6.0-alpha02`) and are absent from `lint 8.9.0` |
 | #46 lint Security, Performance, Accessibility | 19 | 17 | 2 | StaticFieldLeak (#85), JavascriptInterface/ExportedPreferenceActivity (#87), ClickableViewAccessibility (#88), Intent..Notification (#94), AccessibilityScrollActions/AnimatorKeep/SyntheticAccessor/UnsafeIntentLaunch (#101), and Recycle/Wakelock/WakelockTimeout (#102). Remaining 2: `NotificationTrampoline` (Java-receiver-only under lint 8.9.0 `PsiBinaryFile`) and `CompileTimeConstant` (lint 9.6 only, absent from `lint 8.9.0`) |
 | #47 lint Compose and Navigation | 29 | 17 | 12 | StateFlowValueCalledInComposition and FlowOperatorInvokedInComposition (#91), WrongNavigateRouteType and WrongStartDestinationType (#108), LaunchDuringComposition/LifecycleCurrentStateInComposition/ViewModelConstructorInComposable/ConflictingOnColor/ConstantContentStateKeyInItemsCall (#110), and ModifierFactory*/UnnecessaryComposedModifier/MultipleAwaitPointerEventScopes/SuspiciousModifierThen/ConfigurationScreenWidthHeight/UnusedBoxWithConstraintsScope/TextFieldBufferInternalAppend (#111). Remaining 12: 11 Compose runtime type checks claimed (`compose_runtime.rs`) + `ContextCastToActivity` (measured silent with activity-compose 1.13.0) |
@@ -859,21 +883,21 @@ the resolver, since nothing in them depends on it.
 | #13 type resolution | Track T, layers 1 and 3 to 7; per-file source cache deferred (speed rule 4) |
 | #14 library and SDK types | Track T layer 2; classpath from track M |
 | #15 Java | Track J; out of scope for now |
-| #16 AGP model | Track M; the merged manifest is priority 4 |
-| #17 detekt type rules | Track T rule ports, in #17's order |
-| #18 lint resolved checks | Track T rule ports, plus the upgrade of existing partial ports |
-| #19 binary and bytecode | Track W (headers, sizes); track T layer 2 (bytecode) |
+| #16 AGP model | Track M; library AAR manifests in `#86`; `placeholder`/`res-value`/`build-config-field` in `#120` |
+| #17 detekt type rules | Track T rule ports, 100/102 ported (`#121`, `#123`–`#125`); 2 Layer-7 diagnostics remain |
+| #18 lint resolved checks | Track T rule ports (`#78`–`#120`), plus upgrade of partial ports |
+| #19 binary and bytecode | Track W (headers, sizes, Cordova `#120`); track T layer 2 (bytecode) |
 | #20 source-decidable lint | Track W |
-| #21 lint DSL options, severity gate | Track W; options can later come from the model |
-| #22 ktlint | Track K steps 1 to 5 |
-| #23 autofix | Track K step 6 |
+| #21 lint DSL options, severity gate | Track W (`<option>` done in `#120`); convention-plugin model dump remains |
+| #22 ktlint | Track K steps 1 to 5 (check mode complete) |
+| #23 autofix | Track K step 6 (`80/101` standard ktlint fixers done `#68`–`#117`) |
 | #24 per-file-set detekt config | Track W; done (round 3) |
 | #25 baseline import | Track W |
-| #26 Detector and Rule shaped API | Track T, last item; done (#113) |
-| #33 alpha.5 rule behaviour | Track W |
-| #35 MissingClass and `include` | Track W |
-| #41 to #44 detekt type rules by rule set | Track T, "The port checklists" (parts of #17) |
-| #45 to #50 lint type checks by category | Track T, "The port checklists" (parts of #18) |
+| #26 Detector and Rule shaped API | Track T, last item; done (`#113`, closed) |
+| #33 alpha.5 rule behaviour | Track W; done (`#92`) |
+| #35 MissingClass and `include` | Track W; done (`#92`) |
+| #41 to #44 detekt type rules by rule set | `#42`, `#43`, `#44` closed (100%); `#41` 21/23 ported (`#121`) |
+| #45 to #50 lint type checks by category | Track T, "The port checklists" (all `lint 8.9.0`-verifiable non-claimed checks done `#81`–`#116`) |
 | #6, #8 | Closed along the way by track J step 1 and track T layer 3 |
 | #34 calls in lambdas with receivers | Closed: the resolver gives scope functions' lambdas their receivers |
 | #36 to #40 ktlint rule groups | Closed with #22 (track K) |
