@@ -58,6 +58,9 @@ jobs:
     steps:
       # The fixtures' expected columns and offsets are of LF files: no CRLF conversion on checkout.
       - run: git config --global core.autocrlf false
+      # Git for Windows refuses a tree holding a path Windows can't (`a|b/`) before the sparse
+      # checkout below leaves it out; with this off it reads the tree and writes only the sparse set.
+      - run: git config --global core.protectNTFS false
       - uses: actions/checkout@v4
         with:
           # Windows can't hold a path with `|` (detekt's InvalidPackageDeclaration fixture has one):

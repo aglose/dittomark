@@ -112,6 +112,10 @@ jobs:
       # PGO only for a release, never for a pull request.
       PGO: ${{ matrix.pgo && startsWith(github.ref, 'refs/tags/v') && '--pgo' || '' }}
     steps:
+      # Git for Windows refuses a tree holding a path Windows can't (`a|b/`) before the sparse
+      # checkout below leaves it out; with this off it reads the tree and writes only the sparse set.
+      - if: runner.os == 'Windows'
+        run: git config --global core.protectNTFS false
       - uses: actions/checkout@v4
         with:
           # Windows can't hold a path with `|` (detekt's InvalidPackageDeclaration fixture has one):
