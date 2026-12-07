@@ -577,7 +577,15 @@ For each wave `N` (Waves 0–7):
   - `git diff --check`: clean; zero edits outside owned files
 
 ### Wave 5 — w5-engine-speed
-- Status: pending
+- Status: ready for verification (rebased on `c0611baf`; PR #113/#114 changes incl. `(NullF::NotNull, NullF::IsNull) => NullF::NotNull` in `src/sem/flow.rs` preserved)
+- Changes:
+  - `src/sem/{mod,infer,flow}.rs`: shared per-file call-resolution / type-reference memo across rules and flow typing; library member tables are kept per class and type arguments substituted per call (no re-walk of the supertype linearization); extension-receiver scope list and a receiver-only cursor skip local declarations; local-classifier scan bails out when a file has no local declarations.
+  - `src/rules/detekt/unused_import.rs`: `UnusedImport` marks only the imported names (`FxMap` name → index, `Vec<bool>`) instead of building sets of every identifier/KDoc word; KDoc comments with neither `[` nor `@` are skipped.
+  - `src/engine.rs`: pass-1 syntax trees (`ParsedKt`) are retained only for files a semantic rule/check will read, so pass 2 does not re-parse; syntactic-only runs retain nothing (`sem_parse_us == 0`, `sem_files == 0`); trees are dropped after pass 2. New test `sem_pass_reuses_pass_one_syntax_trees`.
+- Benchmark (`--release`, `--threads 1`, 5017 Kotlin files / 187901 lines from `tests/fixtures/{detekt,types,ported}`, library cache warm, median of 7 alternating runs, clean `origin/main` `c0611baf` vs branch):
+  - Syntactic-only (`--only MagicNumber,WildcardImport,MaxLineLength,NestedBlockDepth,LongMethod`): main 161.1 ms, branch 164.6 ms (+2.2%, within the 5% budget; ranges 156.8–165.0 vs 158.3–172.9 ms)
+  - Pass 2 active (`--only UnusedImport,UnsafeCallOnNullableType,ImplicitDefaultLocale,IgnoredReturnValue,VarCouldBeVal --classpath target/classpath.txt`): main 647.2 ms, branch 599.0 ms (−7.4%); summed `sem_parse_us` 67.0 ms → 0.0 ms. Report byte-identical to main (`cmp`).
+- Verification (`RUSTFLAGS="-D warnings"`, `RUST_MIN_STACK=16777216`, `DITTOMARK_REQUIRE_CLASSPATH=1`, jars + lint classpath): `cargo test --locked --no-fail-fast` all green (lib 215 passed / 1 ignored; `fixtures` 6, `lint_types` 2, `ported_rules`, `plugin`, etc. all ok); `cargo check --release --all-targets --locked`: 0 warnings; `git diff --check`: clean.
 
 ### Wave 5 — w5-priority2-track-mw
 - Status: pending
