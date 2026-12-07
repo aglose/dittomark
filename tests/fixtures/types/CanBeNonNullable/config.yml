@@ -1,0 +1,3 @@
+style:
+  CanBeNonNullable:
+    active: true

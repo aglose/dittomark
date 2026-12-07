@@ -1,0 +1,3 @@
+style:
+  AvoidDollarLiteralInterpolation:
+    active: true

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="8" column="5" severity="error" message="The nullable variable &apos;privVar&apos; can be made non-nullable." source="detekt.CanBeNonNullable" />
+	<error line="10" column="5" severity="error" message="The nullable variable &apos;privVarReassignedNonNull&apos; can be made non-nullable." source="detekt.CanBeNonNullable" />
+	<error line="11" column="5" severity="error" message="The nullable variable &apos;pubVal&apos; can be made non-nullable." source="detekt.CanBeNonNullable" />
+	<error line="12" column="5" severity="error" message="The nullable variable &apos;aliasVal&apos; can be made non-nullable." source="detekt.CanBeNonNullable" />
+	<error line="13" column="5" severity="error" message="The nullable variable &apos;pubVarPrivateSet&apos; can be made non-nullable." source="detekt.CanBeNonNullable" />
+	<error line="17" column="5" severity="error" message="The nullable variable &apos;getterVal&apos; can be made non-nullable." source="detekt.CanBeNonNullable" />
+	<error line="21" column="5" severity="error" message="The nullable variable &apos;blockGetterVal&apos; can be made non-nullable." source="detekt.CanBeNonNullable" />
+	<error line="48" column="5" severity="error" message="The nullable variable &apos;localVal&apos; can be made non-nullable." source="detekt.CanBeNonNullable" />
+	<error line="49" column="5" severity="error" message="The nullable variable &apos;localVar&apos; can be made non-nullable." source="detekt.CanBeNonNullable" />
+	<error line="52" column="5" severity="error" message="The nullable variable &apos;localVarNoInit&apos; can be made non-nullable." source="detekt.CanBeNonNullable" />
+	<error line="55" column="5" severity="error" message="The nullable variable &apos;localUnnecessarySafeCall&apos; can be made non-nullable." source="detekt.CanBeNonNullable" />
+	<error line="60" column="18" severity="error" message="The nullable parameter &apos;a&apos; can be made non-nullable." source="detekt.CanBeNonNullable" />
+	<error line="60" column="30" severity="error" message="The nullable parameter &apos;b&apos; can be made non-nullable." source="detekt.CanBeNonNullable" />
+	<error line="60" column="42" severity="error" message="The nullable parameter &apos;c&apos; can be made non-nullable." source="detekt.CanBeNonNullable" />
+	<error line="60" column="54" severity="error" message="The nullable parameter &apos;d&apos; can be made non-nullable." source="detekt.CanBeNonNullable" />
+	<error line="69" column="17" severity="error" message="The nullable parameter &apos;a&apos; can be made non-nullable." source="detekt.CanBeNonNullable" />
+	<error line="107" column="15" severity="error" message="The nullable parameter &apos;d&apos; can be made non-nullable." source="detekt.CanBeNonNullable" />
+	<error line="130" column="16" severity="error" message="The nullable parameter &apos;a&apos; can be made non-nullable." source="detekt.CanBeNonNullable" />
+</file>
+</checkstyle>

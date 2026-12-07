@@ -1,0 +1,4 @@
+style:
+  MaxChainedCallsOnSameLine:
+    active: true
+    maxChainedCalls: 2

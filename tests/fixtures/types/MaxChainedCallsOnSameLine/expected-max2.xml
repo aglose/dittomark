@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="21" column="15" severity="error" message="6 chained calls on a single line; more than 2 calls should be wrapped to a new line." source="detekt.MaxChainedCallsOnSameLine" />
+	<error line="23" column="16" severity="error" message="7 chained calls on a single line; more than 2 calls should be wrapped to a new line." source="detekt.MaxChainedCallsOnSameLine" />
+	<error line="25" column="20" severity="error" message="4 chained calls on a single line; more than 2 calls should be wrapped to a new line." source="detekt.MaxChainedCallsOnSameLine" />
+	<error line="25" column="20" severity="error" message="7 chained calls on a single line; more than 2 calls should be wrapped to a new line." source="detekt.MaxChainedCallsOnSameLine" />
+	<error line="28" column="17" severity="error" message="5 chained calls on a single line; more than 2 calls should be wrapped to a new line." source="detekt.MaxChainedCallsOnSameLine" />
+	<error line="29" column="17" severity="error" message="6 chained calls on a single line; more than 2 calls should be wrapped to a new line." source="detekt.MaxChainedCallsOnSameLine" />
+	<error line="30" column="16" severity="error" message="5 chained calls on a single line; more than 2 calls should be wrapped to a new line." source="detekt.MaxChainedCallsOnSameLine" />
+	<error line="31" column="16" severity="error" message="6 chained calls on a single line; more than 2 calls should be wrapped to a new line." source="detekt.MaxChainedCallsOnSameLine" />
+	<error line="32" column="17" severity="error" message="6 chained calls on a single line; more than 2 calls should be wrapped to a new line." source="detekt.MaxChainedCallsOnSameLine" />
+	<error line="35" column="19" severity="error" message="5 chained calls on a single line; more than 2 calls should be wrapped to a new line." source="detekt.MaxChainedCallsOnSameLine" />
+	<error line="35" column="19" severity="error" message="3 chained calls on a single line; more than 2 calls should be wrapped to a new line." source="detekt.MaxChainedCallsOnSameLine" />
+	<error line="39" column="20" severity="error" message="6 chained calls on a single line; more than 2 calls should be wrapped to a new line." source="detekt.MaxChainedCallsOnSameLine" />
+	<error line="43" column="21" severity="error" message="7 chained calls on a single line; more than 2 calls should be wrapped to a new line." source="detekt.MaxChainedCallsOnSameLine" />
+	<error line="46" column="21" severity="error" message="3 chained calls on a single line; more than 2 calls should be wrapped to a new line." source="detekt.MaxChainedCallsOnSameLine" />
+</file>
+</checkstyle>

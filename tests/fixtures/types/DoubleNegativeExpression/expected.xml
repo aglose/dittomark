@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="11" column="14" severity="error" message="Expression with two or more calls of operator `not` could be simplified." source="detekt.DoubleNegativeExpression" />
+	<error line="12" column="14" severity="error" message="Expression with two or more calls of operator `not` could be simplified." source="detekt.DoubleNegativeExpression" />
+	<error line="13" column="14" severity="error" message="Expression with two or more calls of operator `not` could be simplified." source="detekt.DoubleNegativeExpression" />
+	<error line="14" column="14" severity="error" message="Expression with two or more calls of operator `not` could be simplified." source="detekt.DoubleNegativeExpression" />
+	<error line="15" column="14" severity="error" message="Expression with two or more calls of operator `not` could be simplified." source="detekt.DoubleNegativeExpression" />
+	<error line="16" column="14" severity="error" message="Expression with two or more calls of operator `not` could be simplified." source="detekt.DoubleNegativeExpression" />
+	<error line="17" column="14" severity="error" message="Expression with two or more calls of operator `not` could be simplified." source="detekt.DoubleNegativeExpression" />
+	<error line="18" column="14" severity="error" message="Expression with two or more calls of operator `not` could be simplified." source="detekt.DoubleNegativeExpression" />
+	<error line="19" column="14" severity="error" message="Expression with two or more calls of operator `not` could be simplified." source="detekt.DoubleNegativeExpression" />
+</file>
+</checkstyle>
