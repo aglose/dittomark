@@ -410,7 +410,7 @@ impl LintCheck for Plugin {
 
 /// The plugin's half, built once from its registration function.
 pub struct Exported {
-    registry: Registry,
+    registry: std::sync::RwLock<Registry>,
     infos: Vec<RuleInfoV1>,
     /// The index of each check's first issue among the rules.
     check_base: Vec<usize>,
@@ -474,7 +474,7 @@ pub fn __build(
         check_typed,
         check_xml,
     };
-    let mut e = Exported { registry, infos, check_base, origins, api, ext };
+    let mut e = Exported { registry: std::sync::RwLock::new(registry), infos, check_base, origins, api, ext };
     e.api.rules = e.infos.as_ptr();
     e.ext.origins = e.origins.as_ptr();
     e
@@ -562,22 +562,23 @@ impl Exported {
 
     /// `PluginV1::configure`: give each rule its options from the YAML.
     #[doc(hidden)]
-    pub fn __configure(&mut self, yaml: &str) {
+    pub fn __configure(&self, yaml: &str) {
         let doc = crate::yaml::parse(yaml);
-        for r in self.registry.kt.iter_mut() {
+        let mut registry = self.registry.write().unwrap_or_else(|e| e.into_inner());
+        for r in registry.kt.iter_mut() {
             let m = r.meta();
             let node = doc.get(m.set).and_then(|s| s.get(m.id));
             let cfg = crate::config::RuleConfig::for_node(node);
             r.configure(&cfg);
         }
-        for c in self.registry.checks.iter_mut() {
+        for c in registry.checks.iter_mut() {
             c.configure(&crate::config::RuleConfig::empty());
         }
     }
 
     /// Set the sink up for check `ci`; whether any of its issues is on.
-    fn enter(&self, ci: usize, enabled: &[u8], sink: &mut Sink) -> bool {
-        let c = &self.registry.checks[ci];
+    fn enter(&self, reg: &Registry, ci: usize, enabled: &[u8], sink: &mut Sink) -> bool {
+        let c = &reg.checks[ci];
         let base = self.check_base[ci];
         sink.issues = c.issues();
         sink.base = base as u16;
@@ -602,6 +603,7 @@ impl Exported {
     /// type queries).
     #[doc(hidden)]
     pub fn __check(&self, path: &str, src: &[u8], script: bool, enabled: &[u8], report: ReportFn, ctx: *mut c_void) {
+        let reg = self.registry.read().unwrap_or_else(|e| e.into_inner());
         WORKSPACE.with(|ws| {
             let mut ws = ws.borrow_mut();
             if script {
@@ -612,7 +614,7 @@ impl Exported {
             let mut f = KtFile::new(path, src, &ws.lexed, &ws.tree);
             f.script = script;
             let mut sink = Self::sink(enabled);
-            for (i, r) in self.registry.kt.iter().enumerate() {
+            for (i, r) in reg.kt.iter().enumerate() {
                 if enabled.get(i).copied().unwrap_or(0) == 0 || r.portable().is_some() {
                     continue;
                 }
@@ -627,8 +629,8 @@ impl Exported {
                     }
                 }
             }
-            for (ci, c) in self.registry.checks.iter().enumerate() {
-                if !self.enter(ci, enabled, &mut sink) {
+            for (ci, c) in reg.checks.iter().enumerate() {
+                if !self.enter(&reg, ci, enabled, &mut sink) {
                     continue;
                 }
                 if c.wants_kt_file() {
@@ -651,6 +653,7 @@ impl Exported {
     #[doc(hidden)]
     #[allow(clippy::too_many_arguments)]
     pub fn __check_typed(&self, path: &str, src: &[u8], enabled: &[u8], report: ReportFn, ctx: *mut c_void, query: QueryFn, qctx: *mut c_void) {
+        let reg = self.registry.read().unwrap_or_else(|e| e.into_inner());
         WORKSPACE.with(|ws| {
             let mut ws = ws.borrow_mut();
             ws.parse(src);
@@ -665,16 +668,16 @@ impl Exported {
                     }
                 }
             };
-            for (i, rule) in self.registry.kt.iter().enumerate() {
+            for (i, rule) in reg.kt.iter().enumerate() {
                 let Some(p) = rule.portable() else { continue };
                 if enabled.get(i).copied().unwrap_or(0) != 0 {
                     sink.rule = i as u16;
                     run(p, &mut r, &mut sink);
                 }
             }
-            for (ci, c) in self.registry.checks.iter().enumerate() {
+            for (ci, c) in reg.checks.iter().enumerate() {
                 let Some(p) = c.portable() else { continue };
-                if self.enter(ci, enabled, &mut sink) {
+                if self.enter(&reg, ci, enabled, &mut sink) {
                     run(p, &mut r, &mut sink);
                 }
             }
@@ -688,14 +691,15 @@ impl Exported {
     #[doc(hidden)]
     pub fn __check_xml(&self, path: &str, src: &[u8], kind: u32, enabled: &[u8], report: ReportFn, ctx: *mut c_void) {
         let Some(kind) = ALL_XML.iter().copied().find(|&k| k as u32 == kind) else { return };
+        let reg = self.registry.read().unwrap_or_else(|e| e.into_inner());
         XML.with(|doc| {
             let mut doc = doc.borrow_mut();
             doc.parse(src);
             let xf = XmlFile { path, src, doc: &*doc, kind };
             let malformed = doc.errors > 0;
             let mut sink = Self::sink(enabled);
-            for (ci, c) in self.registry.checks.iter().enumerate() {
-                if !c.xml_kinds().contains(&kind) || !self.enter(ci, enabled, &mut sink) {
+            for (ci, c) in reg.checks.iter().enumerate() {
+                if !c.xml_kinds().contains(&kind) || !self.enter(&reg, ci, enabled, &mut sink) {
                     continue;
                 }
                 if c.wants_xml_file() && (!malformed || c.reads_raw_text()) {
@@ -739,22 +743,12 @@ impl Exported {
 #[macro_export]
 macro_rules! export_plugin {
     ($name:expr, $version:expr, $register:expr) => {
-        static __DITTOMARK_PLUGIN: std::sync::OnceLock<std::sync::Mutex<&'static mut $crate::plugin::Exported>> = std::sync::OnceLock::new();
-        static __DITTOMARK_READ: std::sync::OnceLock<&'static $crate::plugin::Exported> = std::sync::OnceLock::new();
-
-        fn __dittomark_lock() -> &'static std::sync::Mutex<&'static mut $crate::plugin::Exported> {
-            __DITTOMARK_PLUGIN.get_or_init(|| {
-                let register: fn(&mut $crate::rules::Registry) = $register;
-                std::sync::Mutex::new(Box::leak(Box::new($crate::plugin::__build($name, $version, register, __dittomark_configure, __dittomark_check, __dittomark_check_typed, __dittomark_check_xml))))
-            })
-        }
+        static __DITTOMARK_PLUGIN: std::sync::OnceLock<$crate::plugin::Exported> = std::sync::OnceLock::new();
 
         fn __dittomark_get() -> &'static $crate::plugin::Exported {
-            __DITTOMARK_READ.get_or_init(|| {
-                let guard = __dittomark_lock().lock().unwrap();
-                // SAFETY: after configuration the plugin is only read; the mutable reference
-                // lives on in the mutex, which nothing locks again once this is set.
-                unsafe { &*(&**guard as *const $crate::plugin::Exported) }
+            __DITTOMARK_PLUGIN.get_or_init(|| {
+                let register: fn(&mut $crate::rules::Registry) = $register;
+                $crate::plugin::__build($name, $version, register, __dittomark_configure, __dittomark_check, __dittomark_check_typed, __dittomark_check_xml)
             })
         }
 
@@ -762,7 +756,7 @@ macro_rules! export_plugin {
             // SAFETY: the host passes `len` readable bytes.
             let text = unsafe { std::slice::from_raw_parts(yaml, len) };
             let text = std::str::from_utf8(text).unwrap_or("");
-            __dittomark_lock().lock().unwrap().__configure(text);
+            __dittomark_get().__configure(text);
         }
 
         extern "C" fn __dittomark_check(path: *const u8, path_len: usize, src: *const u8, src_len: usize, script: u8, enabled: *const u8, report: $crate::plugin::ReportFn, ctx: *mut std::ffi::c_void) {

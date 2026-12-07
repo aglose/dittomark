@@ -42,8 +42,11 @@ fn plugin_path() -> Option<PathBuf> {
     plugin_dirs().iter().find_map(|d| plugin_in(d))
 }
 
+static PLUGIN_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 #[test]
 fn a_plugin_runs_in_the_same_pass() {
+    let _guard = PLUGIN_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let Some(plugin) = plugin_path() else {
         // `cargo test` builds the example. Where the libraries are required (CI), a plugin that
         // is not there is a failure rather than a skip.
@@ -78,6 +81,7 @@ fn a_plugin_runs_in_the_same_pass() {
 /// lint's issues as lint's.
 #[test]
 fn api_rules_run_in_a_plugin_with_types_and_xml() {
+    let _guard = PLUGIN_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let Some(plugin) = plugin_path() else {
         let required = ["CI", "DITTOMARK_REQUIRE_CLASSPATH"].iter().any(|v| std::env::var(v).is_ok_and(|v| !matches!(v.trim(), "" | "0" | "false")));
         assert!(!required, "the example plugin was not found, and CI or DITTOMARK_REQUIRE_CLASSPATH is set");
