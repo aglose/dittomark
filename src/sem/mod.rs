@@ -265,6 +265,8 @@ pub struct Sem<'a> {
     pub(crate) flow_types: FxMap<u32, flow::FlowTy>,
     pub(crate) lams: FxMap<u32, Rc<infer::LamSig>>,
     pub(crate) busy: Vec<u32>,
+    /// The bodies of functions whose result `flow::call_null` is typing, innermost last.
+    pub(crate) bodies: Vec<u32>,
     /// The lowest index into `busy` whose unfinished answer was taken as unknown (a cycle):
     /// what is worked out while that entry is open is not kept, as it may be known once it is.
     pub(crate) cut: usize,
@@ -344,7 +346,7 @@ pub(crate) fn name_str(b: &[u8]) -> &str {
 
 impl<'a> Sem<'a> {
     pub fn new(f: &'a KtFile<'a>, w: &'a World, fs: &'a FileStub, c: &'a mut Cache) -> Sem<'a> {
-        Sem { f, w, fs, c, types: FxMap::default(), type_refs: FxMap::default(), vals: FxMap::default(), quals: FxMap::default(), getters: FxMap::default(), call_kinds: FxMap::default(), flow_types: FxMap::default(), lams: FxMap::default(), busy: Vec::new(), cut: usize::MAX, scopes: FxMap::default(), recvs: FxMap::default(), node_decl: None, inner_exts: None, trace: trace_line(f.path), envs: FxMap::default(), lres: FxMap::default(), casts: None, locals: None, cands: FxMap::default(), fitting: FxMap::default(), flows: Vec::new(), flow_idx: FxMap::default(), flow_depth: 0, vague: 0, last_owner: None, name_idx: FxMap::default(), parsed_clean: None }
+        Sem { f, w, fs, c, types: FxMap::default(), type_refs: FxMap::default(), vals: FxMap::default(), quals: FxMap::default(), getters: FxMap::default(), call_kinds: FxMap::default(), flow_types: FxMap::default(), lams: FxMap::default(), busy: Vec::new(), bodies: Vec::new(), cut: usize::MAX, scopes: FxMap::default(), recvs: FxMap::default(), node_decl: None, inner_exts: None, trace: trace_line(f.path), envs: FxMap::default(), lres: FxMap::default(), casts: None, locals: None, cands: FxMap::default(), fitting: FxMap::default(), flows: Vec::new(), flow_idx: FxMap::default(), flow_depth: 0, vague: 0, last_owner: None, name_idx: FxMap::default(), parsed_clean: None }
     }
 
     pub fn why(&mut self, w: Why) -> Why {
