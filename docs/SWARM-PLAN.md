@@ -557,7 +557,7 @@ For each wave `N` (Waves 0–7):
 - Status: pending
 
 ### Wave 7 — w7-adversarial-audit
-- Status: ready for review (branch `swarm/w7-adversarial-audit`, commit: see the branch head)
+- Status: ready for review (branch `swarm/w7-adversarial-audit`, audit commit `1491c363`)
 - Oracle: lint 9.6 (32.6.0-alpha02) command line, kotlin-stdlib 2.4.21; AARs passed as their
   `classes.jar` + `lint.jar` (`--lint-rule-jars`), which `tools/lint/oracle.sh` now does itself
   (lint 9.6's command line reads neither from an `.aar` on `--libraries`).
