@@ -14,7 +14,7 @@ Measured on this branch, release build, 12 cores:
 | Element X | 4,462 Kotlin, 2,538 XML, 281 Gradle | 501k | 0.38 to 0.51 s | 1.2 s | 262 MB |
 | Large app (from #27) | about 12k Kotlin | | about 2 s | | |
 
-What is missing (`dittomark rules --unported`, 152 entries after #80–#108 and #64; it was 377 when
+What is missing (`dittomark rules --unported`, 130 entries after #80–#114 and #64; it was 377 when
 this plan was written):
 
 - **ktlint**: nothing in check mode. All 101 standard rules are implemented; fix mode (#23) steps
@@ -23,8 +23,8 @@ this plan was written):
 - **detekt**: 44 rules that need type resolution (one of them, UnsafeCast, on by default), and
   the 9 compose-rules placeholders, which detekt runs only in full analysis mode. 58 type rules
   are ported (counting the ten merged in #72).
-- **lint**: 99 issues (down from 123 after Wave 3 PRs #106–#108 ported 24 `#47`/`#48`/`#49`
-  AndroidX & UIAutomator checks on `Typed` + `DataFlowAnalyzer` + AndroidX AAR `lint.jar`s):
+- **lint**: 77 issues (down from 99 after Wave 4 PRs #110–#112 ported 22 `#47` Compose and `#50`
+  Wear/lint-implementation checks; 123 before Wave 3's #106–#108):
   about 35 need resolved types, calls or annotations
   (the bridge to the resolver exists since round 3, with
   CheckResult, UseCheckPermission, Range, WrongConstant, RestrictedApi, VisibleForTests,
@@ -110,7 +110,8 @@ the order below.
 6. **Custom lint jars.** Now: `[import]` of a real lint report, so the findings of the project's
    own checks are merged like those of other unported checks. This works today (`[import] lint`,
    documented in [CUSTOM-RULES.md](CUSTOM-RULES.md)); what is left is setting it up on the project.
-   Later: rule packs, or #26's worked examples.
+   Later: rule packs, or a port with #26's API (merged in #113; worked examples in
+   [CUSTOM-RULES.md](CUSTOM-RULES.md) §5, verified with `dittomark parity --custom`).
 7. **Parity on that project for the androidx and Compose checks ported natively** (#47, #48).
    5 of 24 in #48 (`AppCompatCustomView`, `AppCompatResource`, `CredentialDependency`,
    `PublicKeyCredential`, `UnclosedTrace`) are now ported; #47 Compose is 2 of 29
@@ -127,7 +128,7 @@ the order below.
    claimed by it.
 
 Everything else comes after: the rest of the port checklists (#41 to #50), layer 7, wave 2's
-speed work, fix mode, and #26.
+speed work and fix mode (#26 is done: #113).
 
 ## Rounds
 
@@ -230,12 +231,23 @@ the real tools before it is merged.
       `UseSupportActionBar`, `UnsafeLifecycleWhenUsage`, `NullSafeMutableLiveData`,
       `UnsafeOptInUsageError`, `UnsafeOptInUsageWarning`, `WrongStartDestinationType`,
       `WrongNavigateRouteType`, `MissingSerializableAnnotation`, `MissingKeepAnnotation` (`#108`);
-  - next up: Wave 4 (unclaimed `#47` Compose + `#50` Wear/build/lint-impl; keeping `#47` Compose
-    runtime claims untouched), Wave 5 (engine speed work, `#21`/`#16`/`#19` polish, `#23` ktlint
-    fixers), Wave 6 (`#41`–`#44` detekt type rules), and Wave 7 (`#26` custom rules API +
-    adversarial audit), plus external Priority 2 on the large project.
-- **Later:** the merged manifest and variants (#16), the rest of the lint type checks, a
-  `Detector`-shaped API (#26), fix mode for detekt and lint. Not planned: Java sources (#15).
+    - Wave 4 swarm completion (#110–#112, 22 checks): 5 Compose activity/lifecycle/material/
+      animation checks (`#110`); 8 unclaimed Compose UI and Foundation checks (`#111`);
+      `WearRecents`, `ActivityIconColor`, `KotlincFE10`, `UastImplementation`,
+      `LintImplDollarEscapes`, `LintImplUseUast`, `LintImplPsiEquals`, `LintDocExample`,
+      `NioDesugaring` (`#112`);
+    - Wave 7 worker items, merged ahead of Waves 5–6: `#26` `Detector`/`Rule`-shaped API,
+      `dittomark parity --custom` and 3 worked examples (`#113`); adversarial audit of the
+      Wave 1–4 checks against lint 9.6 (`#114`). The audit found that Waves 1–4 used lint 8.9 as
+      oracle: it fixed over-reports in `dataflow.rs` (expression bodies), Wakelock, DiffUtilEquals,
+      and `sem/flow.rs` (NullSafeMutableLiveData), re-recorded 9 fixtures with lint 9.6, and made
+      `tools/lint/oracle.sh` AAR-aware. **New lint fixtures must use lint 9.6.**
+  - next up (see `docs/SWARM-PLAN.md`, live status at the top): Wave 5 (engine speed work,
+    `#21`/`#16`/`#19` polish, `#23` ktlint fixers), Wave 6 (`#41`–`#44` detekt type rules), then
+    Wave 7's coordinator sign-off (an adversarial pass over the Wave 5–6 rules, final counts,
+    benchmarks, issue closures), plus external Priority 2 on the large project.
+- **Later:** the merged manifest and variants (#16), the rest of the lint type checks, fix mode
+  for detekt and lint. Not planned: Java sources (#15).
 
 Open decisions: a per-file result cache (speed rule 4 says caches hold only immutable inputs;
 decide after the shared-resolution work shows what is still needed). A real lint report with
@@ -742,7 +754,7 @@ priority order #17 and #18 give:
 - **#19 second half:** the bytecode checks over library `classes.jar` use the class reader from
   layer 2. Checks that need the project's own compiled classes are decided from source where
   possible and documented as deep tier otherwise.
-- **#26:** a `Detector`-shaped and a `Rule`-shaped API over the same hooks, with `Sem` for "does
+- **#26 (done, #113):** a `Detector`-shaped and a `Rule`-shaped API over the same hooks, with `Sem` for "does
   this call resolve to X" and "is this a subtype of Y", parity for custom ids through the import,
   and three worked examples. The syntactic half can ship before the resolver.
 
@@ -853,7 +865,7 @@ the resolver, since nothing in them depends on it.
 | #23 autofix | Track K step 6 |
 | #24 per-file-set detekt config | Track W; done (round 3) |
 | #25 baseline import | Track W |
-| #26 Detector and Rule shaped API | Track T, last item |
+| #26 Detector and Rule shaped API | Track T, last item; done (#113) |
 | #33 alpha.5 rule behaviour | Track W |
 | #35 MissingClass and `include` | Track W |
 | #41 to #44 detekt type rules by rule set | Track T, "The port checklists" (parts of #17) |
