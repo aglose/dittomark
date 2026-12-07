@@ -129,10 +129,11 @@ fn a_set_replaces_the_main_configuration_unless_it_inherits() {
 fn load_error(name: &str, files: &[(&str, &str)]) -> String {
     let dir = project(name, files);
     match Config::load(dir.clone(), &dir.join("dittomark.toml")) {
-        Err(e) => e.replace(dir.to_str().unwrap(), "<dir>"),
+        // (`/`-separated, so the messages read the same on Windows.)
+        Err(e) => e.replace(dir.to_str().unwrap(), "<dir>").replace('\\', "/"),
         Ok(cfg) => {
             let engine = Engine::new(cfg);
-            engine.config_errors.join("\n").replace(dir.to_str().unwrap(), "<dir>")
+            engine.config_errors.join("\n").replace(dir.to_str().unwrap(), "<dir>").replace('\\', "/")
         }
     }
 }

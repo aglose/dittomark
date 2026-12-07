@@ -1745,7 +1745,7 @@ fn check_convert_to_webp(p: &Project, out: &mut ProjectSink, sizes: &Sizes, min_
         &[only] => only,
         many => {
             let cap = java_hashmap_cap(sizes.file.len());
-            let root = std::fs::canonicalize(&p.root).unwrap_or_else(|_| p.root.clone());
+            let root = crate::paths::canonical(&p.root).unwrap_or_else(|_| p.root.clone());
             *many
                 .iter()
                 .min_by(|&&a, &&b| {

@@ -60,7 +60,7 @@ macro_rules! report_options {
   --strict               Also fail if the baseline holds findings that are gone
   --import-lint FILE     Also take findings from a real lint XML report (may repeat)
   --import-detekt FILE   Also take findings from a real detekt checkstyle report (may repeat)
-  --format FORMAT        text (default; github when GITHUB_ACTIONS is set), github, json, sarif
+  --format FORMAT        text (default; github when GITHUB_ACTIONS is set and no --format is given), github, json, sarif
   --output FILE          Write the report there instead of to standard output
   --exit-zero            Exit 0 even when there are findings (errors still exit 2)
 "
@@ -295,6 +295,8 @@ struct Args {
     import_lint: Vec<PathBuf>,
     import_detekt: Vec<PathBuf>,
     format: Format,
+    /// `--format` was given: then GITHUB_ACTIONS does not switch text to github annotations.
+    format_given: bool,
     output: Option<PathBuf>,
     threads: usize,
     classpath: Vec<PathBuf>,
@@ -351,6 +353,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         import_lint: Vec::new(),
         import_detekt: Vec::new(),
         format: Format::Text,
+        format_given: false,
         output: None,
         threads: 0,
         classpath: Vec::new(),
@@ -406,6 +409,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--format" => {
                 let v = value()?;
                 a.format = Format::parse(&v).ok_or_else(|| format!("unknown format `{v}`"))?;
+                a.format_given = true;
             }
             "--output" => a.output = Some(PathBuf::from(value()?)),
             "--threads" => a.threads = value()?.parse().map_err(|_| "--threads needs a number".to_string())?,
@@ -457,7 +461,7 @@ fn default_cache_dir() -> Option<PathBuf> {
 }
 
 fn build_config(a: &Args) -> Result<Config, String> {
-    let root = a.root.canonicalize().map_err(|e| format!("{}: {e}", a.root.display()))?;
+    let root = crate::paths::canonical(&a.root).map_err(|e| format!("{}: {e}", a.root.display()))?;
     let toml = a.config.clone().or_else(|| {
         let p = root.join("dittomark.toml");
         p.exists().then_some(p)
@@ -726,7 +730,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
         }
         _ => ((0..run.findings.len()).collect(), 0),
     };
-    let format = if a.format == Format::Text && a.output.is_none() && std::env::var_os("GITHUB_ACTIONS").is_some() {
+    let format = if !a.format_given && a.output.is_none() && std::env::var_os("GITHUB_ACTIONS").is_some() {
         Format::Github
     } else {
         a.format
@@ -1305,10 +1309,10 @@ fn cmd_fix(a: &Args) -> Result<i32, String> {
     };
     let mut files = Vec::new();
     for t in &targets {
-        let canon = t.canonicalize().map_err(|e| format!("{}: {e}", t.display()))?;
+        let canon = crate::paths::canonical(t).map_err(|e| format!("{}: {e}", t.display()))?;
         collect_kt_files(&canon, &mut files);
     }
-    let root = a.root.canonicalize().unwrap_or_else(|_| a.root.clone());
+    let root = crate::paths::canonical(&a.root).unwrap_or_else(|_| a.root.clone());
     let ec_root = if root.is_dir() { root.clone() } else { root.parent().unwrap_or(&root).to_path_buf() };
     let ec = crate::editorconfig::EditorConfigs::default();
 

@@ -21,6 +21,26 @@ their reports, so every finding meets one baseline and one gate.
 > fidelity is measured, and [docs/TRYING-IT-OUT.md](docs/TRYING-IT-OUT.md) for running it on another
 > repository.
 
+## Install
+
+Prebuilt binaries are attached to each [release](https://github.com/aglose/dittomark/releases), with
+`checksums.txt` and a build provenance attestation (`gh attestation verify FILE --repo aglose/dittomark`):
+
+```bash
+# macOS or Linux, x86_64 or arm64: checks the SHA-256, installs to ~/.local/bin
+curl -fsSL https://raw.githubusercontent.com/aglose/dittomark/main/scripts/install.sh | sh
+# a version, or another directory: DITTOMARK_VERSION=1.2.3 DITTOMARK_INSTALL_DIR=/usr/local/bin
+
+# Homebrew (macOS): Homebrew 7 loads casks only from trusted taps
+brew tap aglose/tap && brew trust aglose/tap && brew install --cask dittomark
+cargo binstall --git https://github.com/aglose/dittomark dittomark   # the release binary (not on crates.io)
+cargo install --git https://github.com/aglose/dittomark   # from source (Rust 1.88 or newer)
+```
+
+On Linux the installer picks the glibc build (glibc 2.28 or newer; it can load rule plugins) or,
+on Alpine and older systems, the static musl build (`DITTOMARK_LIBC=musl` to choose it; it cannot
+load plugins). On Windows, unzip `dittomark-x86_64-pc-windows-msvc.zip` from the release.
+
 ## Use
 
 ```bash

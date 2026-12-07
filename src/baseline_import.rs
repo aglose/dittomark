@@ -138,7 +138,7 @@ fn unescape(s: &str) -> String {
 /// holds a Gradle build script, else its own. Relative to the root, `/`-separated, `""` for the root.
 pub fn module_scope(file: &Path, root: &Path) -> String {
     let rel_of = |d: &Path| d.strip_prefix(root).ok().map(|r| r.to_string_lossy().replace('\\', "/"));
-    let abs = file.canonicalize().unwrap_or_else(|_| file.to_path_buf());
+    let abs = crate::paths::canonical(file).unwrap_or_else(|_| file.to_path_buf());
     let Some(own) = abs.parent() else { return String::new() };
     let mut dir = Some(own);
     while let Some(d) = dir {
