@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="28" column="5" severity="error" message="When expression with boolean subject should not contain an `else` case." source="detekt.ElseCaseInsteadOfExhaustiveWhen" />
+	<error line="29" column="5" severity="error" message="When expression with boolean subject should not contain an `else` case." source="detekt.ElseCaseInsteadOfExhaustiveWhen" />
+	<error line="30" column="5" severity="error" message="When expression with sealed class subject should not contain an `else` case." source="detekt.ElseCaseInsteadOfExhaustiveWhen" />
+	<error line="31" column="5" severity="error" message="When expression with sealed class subject should not contain an `else` case." source="detekt.ElseCaseInsteadOfExhaustiveWhen" />
+	<error line="33" column="5" severity="error" message="When expression with enum class subject should not contain an `else` case." source="detekt.ElseCaseInsteadOfExhaustiveWhen" />
+</file>
+</checkstyle>

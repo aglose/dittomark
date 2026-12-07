@@ -1,0 +1,4 @@
+potential-bugs:
+  ElseCaseInsteadOfExhaustiveWhen:
+    active: true
+    ignoredSubjectTypes: []

@@ -1,0 +1,3 @@
+potential-bugs:
+  NullableToStringCall:
+    active: true

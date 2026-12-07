@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Cases.kt">
+	<error line="9" column="40" severity="error" message="This call &apos;toString()&apos; may return the string &quot;null&quot;." source="detekt.NullableToStringCall" />
+	<error line="13" column="5" severity="error" message="This call &apos;s.toString()&apos; may return the string &quot;null&quot;." source="detekt.NullableToStringCall" />
+	<error line="14" column="5" severity="error" message="This call &apos;custom.toString()&apos; may return the string &quot;null&quot;." source="detekt.NullableToStringCall" />
+	<error line="17" column="6" severity="error" message="This call &apos;$s&apos; may return the string &quot;null&quot;." source="detekt.NullableToStringCall" />
+	<error line="18" column="6" severity="error" message="This call &apos;${s}&apos; may return the string &quot;null&quot;." source="detekt.NullableToStringCall" />
+	<error line="20" column="6" severity="error" message="This call &apos;${s?.length}&apos; may return the string &quot;null&quot;." source="detekt.NullableToStringCall" />
+	<error line="21" column="6" severity="error" message="This call &apos;${s?.toString()}&apos; may return the string &quot;null&quot;." source="detekt.NullableToStringCall" />
+	<error line="25" column="15" severity="error" message="This call &apos;toString()&apos; may return the string &quot;null&quot;." source="detekt.NullableToStringCall" />
+</file>
+</checkstyle>

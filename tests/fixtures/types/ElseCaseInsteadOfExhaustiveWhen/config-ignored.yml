@@ -1,0 +1,6 @@
+potential-bugs:
+  ElseCaseInsteadOfExhaustiveWhen:
+    active: true
+    ignoredSubjectTypes:
+      - 'elsewhen.Color'
+      - 'elsewhen.CrossSealed'
