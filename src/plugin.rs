@@ -18,15 +18,22 @@
 //! Windows) in `dittomark.toml`, or `--plugin PATH`.
 
 use crate::api::{Method, MethodKind, Resolver, SemResolver};
+use crate::editorconfig::Props;
+use crate::engine::{FileKind, SourceFile};
+use crate::kotlin::token::{Comment, Tok};
 use crate::kotlin::{KtFile, KtWorkspace, K};
+use crate::project::{Project, ProjectSink};
 use crate::rules::lint::types::Typed;
-use crate::rules::{LintCheck, Origin, Registry, RuleMeta, Severity, Sink, XmlKind, ALL_XML};
+use crate::rules::{Fact, LintCheck, Origin, Registry, RuleMeta, Severity, Sink, XmlKind, ALL_XML};
 use crate::xml::{XmlDoc, XmlFile};
 use std::ffi::{c_char, c_void, CStr, CString};
 use std::path::Path;
+use std::sync::Arc;
 
 /// The interface version. A plugin exporting another version is refused, not guessed at.
 pub const ABI: u32 = 1;
+/// The pre-parsed tree layout version for zero-double-parse v2 plugin entry points.
+pub const TREE_ABI: u32 = 1;
 
 /// What a plugin exports, under the symbol `dittomark_plugin_v1`.
 #[repr(C)]
@@ -47,6 +54,24 @@ pub struct PluginV1 {
 /// 1-based line and column when `line` is not 0), and the message (UTF-8, not NUL-terminated).
 pub type ReportFn = extern "C" fn(ctx: *mut c_void, rule: u32, offset: u32, line: u32, col: u32, msg: *const u8, msg_len: usize);
 
+/// One fact recorded during pass 1 / pass 2 / XML for project-level checks.
+pub type FactFn = extern "C" fn(
+    ctx: *mut c_void,
+    owner: u16,
+    tag: u16,
+    off: u32,
+    a: *const u8,
+    a_len: usize,
+    b: *const u8,
+    b_len: usize,
+    c: *const u8,
+    c_len: usize,
+    n: u64,
+);
+
+/// One project-level finding reported by [`PluginExtV1::finish_project`].
+pub type ReportProjectFn = extern "C" fn(ctx: *mut c_void, rule: u32, file: u32, line: u32, col: u32, msg: *const u8, msg_len: usize);
+
 #[repr(C)]
 pub struct RuleInfoV1 {
     pub id: *const c_char,
@@ -55,6 +80,144 @@ pub struct RuleInfoV1 {
     pub severity: u8,
     pub default_active: u8,
 }
+
+/// Pre-lexed and pre-parsed Kotlin syntax tree passed across `dittomark_plugin_v1_ext` (`TREE_ABI == 1`).
+#[repr(C)]
+pub struct ParsedKtV1 {
+    pub toks: *const Tok,
+    pub toks_len: usize,
+    pub comments: *const Comment,
+    pub comments_len: usize,
+    pub line_starts: *const u32,
+    pub line_starts_len: usize,
+    pub kind: *const K,
+    pub tok_start: *const u32,
+    pub tok_end: *const u32,
+    pub end: *const u32,
+    pub parent: *const u32,
+    pub nodes_len: usize,
+}
+
+impl ParsedKtV1 {
+    fn from_kt(f: &KtFile) -> Self {
+        Self {
+            toks: f.lexed.toks.as_ptr(),
+            toks_len: f.lexed.toks.len(),
+            comments: f.lexed.comments.as_ptr(),
+            comments_len: f.lexed.comments.len(),
+            line_starts: f.lexed.line_starts.as_ptr(),
+            line_starts_len: f.lexed.line_starts.len(),
+            kind: f.tree.kind.as_ptr(),
+            tok_start: f.tree.tok_start.as_ptr(),
+            tok_end: f.tree.tok_end.as_ptr(),
+            end: f.tree.end.as_ptr(),
+            parent: f.tree.parent.as_ptr(),
+            nodes_len: f.tree.kind.len(),
+        }
+    }
+}
+
+/// One `.editorconfig` key/value pair passed into `check_kt_parsed`.
+#[repr(C)]
+pub struct PluginKvV1 {
+    pub k: *const u8,
+    pub k_len: usize,
+    pub v: *const u8,
+    pub v_len: usize,
+}
+
+/// A borrowed UTF-8 / byte slice passed across the plugin ABI.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct PluginStrV1 {
+    pub p: *const u8,
+    pub len: usize,
+}
+
+impl PluginStrV1 {
+    fn from_bytes(b: &[u8]) -> Self {
+        Self { p: b.as_ptr(), len: b.len() }
+    }
+    unsafe fn as_bytes<'a>(self) -> &'a [u8] {
+        if self.len == 0 || self.p.is_null() { &[] } else { unsafe { std::slice::from_raw_parts(self.p, self.len) } }
+    }
+}
+
+#[repr(C)]
+pub struct PluginFileV1 {
+    pub rel: PluginStrV1,
+    pub kind: u8,
+}
+
+#[repr(C)]
+pub struct PluginFactV1 {
+    pub owner: u16,
+    pub tag: u16,
+    pub file: u32,
+    pub off: u32,
+    pub line: u32,
+    pub col: u32,
+    pub a: PluginStrV1,
+    pub b: PluginStrV1,
+    pub c: PluginStrV1,
+    pub ignore: PluginStrV1,
+    pub n: u64,
+}
+
+pub type CheckKtParsedFn = extern "C" fn(
+    path: *const u8,
+    path_len: usize,
+    src: *const u8,
+    src_len: usize,
+    script: u8,
+    parsed: *const ParsedKtV1,
+    kv: *const PluginKvV1,
+    kv_len: usize,
+    enabled: *const u8,
+    report: ReportFn,
+    ctx: *mut c_void,
+    fact: FactFn,
+    fact_ctx: *mut c_void,
+);
+
+pub type CheckTypedParsedFn = extern "C" fn(
+    path: *const u8,
+    path_len: usize,
+    src: *const u8,
+    src_len: usize,
+    parsed: *const ParsedKtV1,
+    enabled: *const u8,
+    report: ReportFn,
+    ctx: *mut c_void,
+    query: QueryFn,
+    qctx: *mut c_void,
+    fact: FactFn,
+    fact_ctx: *mut c_void,
+);
+
+pub type CheckXmlV2Fn = extern "C" fn(
+    path: *const u8,
+    path_len: usize,
+    src: *const u8,
+    src_len: usize,
+    kind: u32,
+    enabled: *const u8,
+    report: ReportFn,
+    ctx: *mut c_void,
+    fact: FactFn,
+    fact_ctx: *mut c_void,
+);
+
+pub type FinishProjectFn = extern "C" fn(
+    files: *const PluginFileV1,
+    files_len: usize,
+    min_sdk: u32,
+    facts: *const PluginFactV1,
+    facts_len: usize,
+    enabled: *const u8,
+    report: ReportProjectFn,
+    ctx: *mut c_void,
+);
 
 /// The extension of version 1, under the symbol `dittomark_plugin_v1_ext`: optional. A plugin
 /// without it is run as before; a host without it never looks for it.
@@ -66,7 +229,8 @@ pub struct PluginExtV1 {
     /// The same as `PluginV1::rule_count`.
     pub rule_count: u32,
     /// One byte per rule: 0 a custom rule (configured as a detekt plugin's), 1 a lint issue
-    /// (configured, suppressed and baselined as lint's).
+    /// (configured, suppressed and baselined as lint's), 2 a ktlint rule (configured and
+    /// suppressed as ktlint's).
     pub origins: *const u8,
     /// Whether `PluginV1::check` runs any rule. 0: the host need not call it.
     pub syntactic: u8,
@@ -80,6 +244,18 @@ pub struct PluginExtV1 {
     /// Check one XML file of the kind `kind` (`XmlKind as u32`); `src` is UTF-8. The rest as
     /// `PluginV1::check`.
     pub check_xml: extern "C" fn(path: *const u8, path_len: usize, src: *const u8, src_len: usize, kind: u32, enabled: *const u8, report: ReportFn, ctx: *mut c_void),
+    /// Pre-parsed tree ABI version (`TREE_ABI`).
+    pub tree_abi: u32,
+    /// Whether `finish_project` should run once after all files are checked (`1` yes, `0` no).
+    pub wants_project: u8,
+    /// Check one Kotlin file using pre-parsed tokens/tree + `.editorconfig` properties + fact callback.
+    pub check_kt_parsed: CheckKtParsedFn,
+    /// Check one Kotlin file in pass 2 using pre-parsed tokens/tree + fact callback.
+    pub check_typed_parsed: CheckTypedParsedFn,
+    /// Check one XML file with fact callback.
+    pub check_xml_v2: CheckXmlV2Fn,
+    /// Run project-level `after_check_project` hooks with all recorded facts.
+    pub finish_project: FinishProjectFn,
 }
 
 /// A type query from a plugin: `op` (`Q_*`) about the node of the checked file at bytes
@@ -211,7 +387,7 @@ fn cstr(p: *const c_char) -> String {
 }
 
 /// The fields of `PluginExtV1` a plugin must have for this host to read it.
-const EXT_MIN_SIZE: usize = std::mem::size_of::<PluginExtV1>();
+const EXT_MIN_SIZE: usize = std::mem::offset_of!(PluginExtV1, tree_abi);
 
 /// Load a plugin. The library stays loaded for the life of the process.
 pub fn load(path: &Path) -> Result<Plugin, String> {
@@ -256,7 +432,11 @@ pub fn load(path: &Path) -> Result<Plugin, String> {
                     let set = cstr(r.set);
                     &*Box::leak(Box::new(RuleMeta {
                         id: Box::leak(cstr(r.id).into_boxed_str()),
-                        origin: if origins.get(i) == Some(&1) { Origin::Lint } else { Origin::Custom },
+                        origin: match origins.get(i) {
+                            Some(&1) => Origin::Lint,
+                            Some(&2) => Origin::Ktlint,
+                            _ => Origin::Custom,
+                        },
                         set: if set.is_empty() { set_default } else { Box::leak(set.into_boxed_str()) },
                         default_active: r.default_active != 0,
                         severity: match r.severity {
@@ -277,6 +457,13 @@ pub fn load(path: &Path) -> Result<Plugin, String> {
 
 struct Collected {
     found: Vec<(u32, u32, u32, u32, String)>,
+    facts: Vec<(u16, u16, u32, Vec<u8>, Vec<u8>, Vec<u8>, u64)>,
+}
+
+impl Collected {
+    fn new() -> Self {
+        Self { found: Vec::new(), facts: Vec::new() }
+    }
 }
 
 extern "C" fn collect(ctx: *mut c_void, rule: u32, offset: u32, line: u32, col: u32, msg: *const u8, len: usize) {
@@ -287,7 +474,37 @@ extern "C" fn collect(ctx: *mut c_void, rule: u32, offset: u32, line: u32, col: 
     c.found.push((rule, offset, line, col, String::from_utf8_lossy(text).into_owned()));
 }
 
+extern "C" fn collect_fact(
+    ctx: *mut c_void,
+    owner: u16,
+    tag: u16,
+    off: u32,
+    a: *const u8,
+    a_len: usize,
+    b: *const u8,
+    b_len: usize,
+    c_ptr: *const u8,
+    c_len: usize,
+    n: u64,
+) {
+    let col = unsafe { &mut *(ctx as *mut Collected) };
+    let slice = |p: *const u8, l: usize| -> Vec<u8> {
+        if l == 0 || p.is_null() { Vec::new() } else { unsafe { std::slice::from_raw_parts(p, l) }.to_vec() }
+    };
+    col.facts.push((owner, tag, off, slice(a, a_len), slice(b, b_len), slice(c_ptr, c_len), n));
+}
+
+extern "C" fn collect_project(ctx: *mut c_void, rule: u32, file: u32, line: u32, col: u32, msg: *const u8, len: usize) {
+    let out = unsafe { &mut *(ctx as *mut Vec<(u32, u32, u32, u32, String)>) };
+    let text = if len == 0 || msg.is_null() { &[] } else { unsafe { std::slice::from_raw_parts(msg, len) } };
+    out.push((rule, file, line, col, String::from_utf8_lossy(text).into_owned()));
+}
+
 impl Plugin {
+    fn has_v2(&self) -> bool {
+        self.ext.is_some_and(|e| e.size as usize >= std::mem::size_of::<PluginExtV1>() && e.tree_abi == TREE_ABI)
+    }
+
     /// Hand the configuration to the plugin (detekt-style YAML text).
     pub fn configure(&self, yaml: &str) {
         (self.api.configure)(yaml.as_ptr(), yaml.len());
@@ -303,12 +520,18 @@ impl Plugin {
         for (rule, off, line, col, msg) in c.found {
             let Some(&meta) = self.metas.get(rule as usize) else { continue };
             let off = off.min(len as u32);
-            let node = node_at(off);
+            let node = if meta.origin == Origin::Ktlint { u32::MAX } else { node_at(off) };
             if line == 0 {
                 out.report(meta, node, off, msg);
             } else {
                 out.report_line_col(meta, node, line, col, msg);
             }
+        }
+        for (owner, tag, off, a, b, c_bytes, n) in c.facts {
+            let off = off.min(len as u32);
+            let node = node_at(off);
+            let packed = ((owner & 0xFF) << 8) | (tag & 0xFF);
+            out.fact(packed, node, off, &a, &b, &c_bytes, n);
         }
     }
 }
@@ -406,6 +629,42 @@ extern "C" fn host_query(qctx: *mut c_void, op: u32, start: u32, end: u32, arg: 
     }
 }
 
+fn encode_file_kind(k: FileKind) -> u8 {
+    match k {
+        FileKind::Kotlin => 0,
+        FileKind::Script => 1,
+        FileKind::Gradle => 2,
+        FileKind::Asset => 4,
+        FileKind::Dir => 5,
+        FileKind::Java => 6,
+        FileKind::Text => 7,
+        FileKind::Blob => 8,
+        FileKind::Xml(x) => 16 + ALL_XML.iter().position(|&k| k == x).unwrap_or(0) as u8,
+    }
+}
+
+fn decode_file_kind(v: u8) -> FileKind {
+    match v {
+        0 => FileKind::Kotlin,
+        1 => FileKind::Script,
+        2 => FileKind::Gradle,
+        4 => FileKind::Asset,
+        5 => FileKind::Dir,
+        6 => FileKind::Java,
+        7 => FileKind::Text,
+        8 => FileKind::Blob,
+        v if v >= 16 => FileKind::Xml(ALL_XML.get((v - 16) as usize).copied().unwrap_or(XmlKind::Other)),
+        _ => FileKind::Text,
+    }
+}
+
+impl Plugin {
+    fn enabled_kt(&self, script: bool, out: &Sink) -> Option<Vec<u8>> {
+        let enabled: Vec<u8> = self.metas.iter().map(|m| (!(script && m.origin == Origin::Lint) && out.is_enabled(m)) as u8).collect();
+        enabled.iter().any(|&e| e != 0).then_some(enabled)
+    }
+}
+
 impl LintCheck for Plugin {
     fn issues(&self) -> &'static [&'static RuleMeta] {
         self.metas
@@ -416,9 +675,43 @@ impl LintCheck for Plugin {
     }
 
     fn kt_file(&self, f: &KtFile, out: &mut Sink) {
-        let Some(enabled) = self.enabled(out) else { return };
-        let mut c = Collected { found: Vec::new() };
-        (self.api.check)(f.path.as_ptr(), f.path.len(), f.src.as_ptr(), f.src.len(), f.script as u8, enabled.as_ptr(), collect, &mut c as *mut Collected as *mut c_void);
+        let Some(enabled) = self.enabled_kt(f.script, out) else { return };
+        let mut c = Collected::new();
+        if self.has_v2() {
+            let ext = self.ext.unwrap();
+            let parsed = ParsedKtV1::from_kt(f);
+            let props_owned = out.ktlint.clone();
+            let kv: Vec<PluginKvV1> = props_owned
+                .as_deref()
+                .map(|p| {
+                    p.iter()
+                        .map(|(k, v)| PluginKvV1 {
+                            k: k.as_ptr(),
+                            k_len: k.len(),
+                            v: v.as_ptr(),
+                            v_len: v.len(),
+                        })
+                        .collect()
+                })
+                .unwrap_or_default();
+            (ext.check_kt_parsed)(
+                f.path.as_ptr(),
+                f.path.len(),
+                f.src.as_ptr(),
+                f.src.len(),
+                f.script as u8,
+                &parsed,
+                kv.as_ptr(),
+                kv.len(),
+                enabled.as_ptr(),
+                collect,
+                &mut c as *mut Collected as *mut c_void,
+                collect_fact,
+                &mut c as *mut Collected as *mut c_void,
+            );
+        } else {
+            (self.api.check)(f.path.as_ptr(), f.path.len(), f.src.as_ptr(), f.src.len(), f.script as u8, enabled.as_ptr(), collect, &mut c as *mut Collected as *mut c_void);
+        }
         self.report(c, f.src.len(), |off| node_at(f, off), out);
     }
 
@@ -436,18 +729,36 @@ impl LintCheck for Plugin {
         let f = cx.f;
         let mut r = SemResolver { sem: &mut *cx.sem };
         let mut q = HostQuery { f, r: &mut r };
-        let mut c = Collected { found: Vec::new() };
-        (ext.check_typed)(
-            f.path.as_ptr(),
-            f.path.len(),
-            f.src.as_ptr(),
-            f.src.len(),
-            enabled.as_ptr(),
-            collect,
-            &mut c as *mut Collected as *mut c_void,
-            host_query,
-            &mut q as *mut HostQuery as *mut c_void,
-        );
+        let mut c = Collected::new();
+        if self.has_v2() {
+            let parsed = ParsedKtV1::from_kt(f);
+            (ext.check_typed_parsed)(
+                f.path.as_ptr(),
+                f.path.len(),
+                f.src.as_ptr(),
+                f.src.len(),
+                &parsed,
+                enabled.as_ptr(),
+                collect,
+                &mut c as *mut Collected as *mut c_void,
+                host_query,
+                &mut q as *mut HostQuery as *mut c_void,
+                collect_fact,
+                &mut c as *mut Collected as *mut c_void,
+            );
+        } else {
+            (ext.check_typed)(
+                f.path.as_ptr(),
+                f.path.len(),
+                f.src.as_ptr(),
+                f.src.len(),
+                enabled.as_ptr(),
+                collect,
+                &mut c as *mut Collected as *mut c_void,
+                host_query,
+                &mut q as *mut HostQuery as *mut c_void,
+            );
+        }
         self.report(c, f.src.len(), |off| node_at(f, off), out);
     }
 
@@ -467,9 +778,81 @@ impl LintCheck for Plugin {
     fn xml_file(&self, f: &XmlFile, out: &mut Sink) {
         let Some(ext) = self.ext else { return };
         let Some(enabled) = self.enabled(out) else { return };
-        let mut c = Collected { found: Vec::new() };
-        (ext.check_xml)(f.path.as_ptr(), f.path.len(), f.src.as_ptr(), f.src.len(), f.kind as u32, enabled.as_ptr(), collect, &mut c as *mut Collected as *mut c_void);
+        let mut c = Collected::new();
+        if self.has_v2() {
+            (ext.check_xml_v2)(
+                f.path.as_ptr(),
+                f.path.len(),
+                f.src.as_ptr(),
+                f.src.len(),
+                f.kind as u32,
+                enabled.as_ptr(),
+                collect,
+                &mut c as *mut Collected as *mut c_void,
+                collect_fact,
+                &mut c as *mut Collected as *mut c_void,
+            );
+        } else {
+            (ext.check_xml)(f.path.as_ptr(), f.path.len(), f.src.as_ptr(), f.src.len(), f.kind as u32, enabled.as_ptr(), collect, &mut c as *mut Collected as *mut c_void);
+        }
         self.report(c, f.src.len(), |off| element_at(f, off), out);
+    }
+
+    fn wants_project(&self) -> bool {
+        self.has_v2() && self.ext.is_some_and(|e| e.wants_project != 0)
+    }
+
+    fn finish(&self, p: &Project, out: &mut ProjectSink) {
+        if !self.has_v2() {
+            return;
+        }
+        let Some(ext) = self.ext else { return };
+        let enabled: Vec<u8> = self.metas.iter().map(|m| out.is_enabled(m) as u8).collect();
+        if !enabled.iter().any(|&e| e != 0) {
+            return;
+        }
+        let files: Vec<PluginFileV1> = p
+            .files
+            .iter()
+            .map(|sf| PluginFileV1 {
+                rel: PluginStrV1::from_bytes(sf.rel.as_bytes()),
+                kind: encode_file_kind(sf.kind),
+            })
+            .collect();
+        let facts: Vec<PluginFactV1> = p
+            .all_own()
+            .iter()
+            .map(|f| PluginFactV1 {
+                owner: f.tag >> 8,
+                tag: f.tag & 0xFF,
+                file: f.file,
+                off: f.off,
+                line: f.line,
+                col: f.col,
+                a: PluginStrV1::from_bytes(p.s(f.a)),
+                b: PluginStrV1::from_bytes(p.s(f.b)),
+                c: PluginStrV1::from_bytes(p.s(f.c)),
+                ignore: PluginStrV1::from_bytes(p.s(f.ignore)),
+                n: f.n,
+            })
+            .collect();
+        let mut found: Vec<(u32, u32, u32, u32, String)> = Vec::new();
+        (ext.finish_project)(
+            files.as_ptr(),
+            files.len(),
+            p.min_sdk,
+            facts.as_ptr(),
+            facts.len(),
+            enabled.as_ptr(),
+            collect_project,
+            &mut found as *mut _ as *mut c_void,
+        );
+        for (rule, file, line, col, msg) in found {
+            let Some(&meta) = self.metas.get(rule as usize) else { continue };
+            if (file as usize) < p.files.len() {
+                out.report_at(meta, file, line, col, msg);
+            }
+        }
     }
 }
 
@@ -506,6 +889,10 @@ pub fn __build(
     check: extern "C" fn(*const u8, usize, *const u8, usize, u8, *const u8, ReportFn, *mut c_void),
     check_typed: CheckTypedFn,
     check_xml: CheckXmlFn,
+    check_kt_parsed: CheckKtParsedFn,
+    check_typed_parsed: CheckTypedParsedFn,
+    check_xml_v2: CheckXmlV2Fn,
+    finish_project: FinishProjectFn,
 ) -> Exported {
     let mut registry = Registry { kt: Vec::new(), checks: Vec::new() };
     register(&mut registry);
@@ -527,9 +914,17 @@ pub fn __build(
         metas.extend(c.issues().iter().copied());
     }
     let infos: Vec<RuleInfoV1> = metas.iter().map(|m| info(m)).collect();
-    let origins: Vec<u8> = metas.iter().map(|m| (m.origin == Origin::Lint) as u8).collect();
+    let origins: Vec<u8> = metas
+        .iter()
+        .map(|m| match m.origin {
+            Origin::Lint => 1,
+            Origin::Ktlint => 2,
+            _ => 0,
+        })
+        .collect();
     let syntactic = registry.kt.iter().any(|r| r.portable().is_none()) || registry.checks.iter().any(|c| !c.kinds().is_empty() || c.wants_kt_file());
     let typed = registry.kt.iter().any(|r| r.portable().is_some()) || registry.checks.iter().any(|c| c.portable().is_some());
+    let wants_project = registry.checks.iter().any(|c| c.wants_project());
     let xml_kinds = registry.checks.iter().flat_map(|c| c.xml_kinds().iter()).fold(0u32, |m, &k| m | 1u32 << k as u32);
     let api = PluginV1 { abi: ABI, name: leak(name), version: leak(version), rule_count: infos.len() as u32, rules: std::ptr::null(), configure, check };
     let ext = PluginExtV1 {
@@ -541,6 +936,12 @@ pub fn __build(
         xml_kinds,
         check_typed,
         check_xml,
+        tree_abi: TREE_ABI,
+        wants_project: wants_project as u8,
+        check_kt_parsed,
+        check_typed_parsed,
+        check_xml_v2,
+        finish_project,
     };
     let mut e = Exported { registry: std::sync::RwLock::new(registry), infos, check_base, origins, api, ext };
     e.api.rules = e.infos.as_ptr();
@@ -667,6 +1068,153 @@ impl Exported {
         }
     }
 
+    fn send_facts(sink: &mut Sink, fact_fn: FactFn, fact_ctx: *mut c_void) {
+        let bytes = &sink.facts.bytes;
+        for f in sink.facts.facts.drain(..) {
+            let a = &bytes[f.a.start as usize..(f.a.start + f.a.len) as usize];
+            let b = &bytes[f.b.start as usize..(f.b.start + f.b.len) as usize];
+            let c = &bytes[f.c.start as usize..(f.c.start + f.c.len) as usize];
+            fact_fn(fact_ctx, f.owner, f.tag, f.off, a.as_ptr(), a.len(), b.as_ptr(), b.len(), c.as_ptr(), c.len(), f.n);
+        }
+        sink.facts.bytes.clear();
+    }
+
+    /// SAFETY: `parsed` pointers and lengths come from the host's live `KtFile` for the duration of this call.
+    unsafe fn hydrate(ws: &mut KtWorkspace, parsed: &ParsedKtV1, script: bool) {
+        ws.lexed.toks.clear();
+        if parsed.toks_len > 0 && !parsed.toks.is_null() {
+            ws.lexed.toks.extend_from_slice(unsafe { std::slice::from_raw_parts(parsed.toks, parsed.toks_len) });
+        }
+        ws.lexed.comments.clear();
+        if parsed.comments_len > 0 && !parsed.comments.is_null() {
+            ws.lexed.comments.extend_from_slice(unsafe { std::slice::from_raw_parts(parsed.comments, parsed.comments_len) });
+        }
+        ws.lexed.line_starts.clear();
+        if parsed.line_starts_len > 0 && !parsed.line_starts.is_null() {
+            ws.lexed.line_starts.extend_from_slice(unsafe { std::slice::from_raw_parts(parsed.line_starts, parsed.line_starts_len) });
+        }
+        ws.tree.kind.clear();
+        ws.tree.tok_start.clear();
+        ws.tree.tok_end.clear();
+        ws.tree.end.clear();
+        ws.tree.parent.clear();
+        if parsed.nodes_len > 0 {
+            if !parsed.kind.is_null() {
+                ws.tree.kind.extend_from_slice(unsafe { std::slice::from_raw_parts(parsed.kind, parsed.nodes_len) });
+            }
+            if !parsed.tok_start.is_null() {
+                ws.tree.tok_start.extend_from_slice(unsafe { std::slice::from_raw_parts(parsed.tok_start, parsed.nodes_len) });
+            }
+            if !parsed.tok_end.is_null() {
+                ws.tree.tok_end.extend_from_slice(unsafe { std::slice::from_raw_parts(parsed.tok_end, parsed.nodes_len) });
+            }
+            if !parsed.end.is_null() {
+                ws.tree.end.extend_from_slice(unsafe { std::slice::from_raw_parts(parsed.end, parsed.nodes_len) });
+            }
+            if !parsed.parent.is_null() {
+                ws.tree.parent.extend_from_slice(unsafe { std::slice::from_raw_parts(parsed.parent, parsed.nodes_len) });
+            }
+        }
+        ws.syntax_errors = 0;
+        ws.script = script;
+    }
+
+    fn run_kt_file(&self, reg: &Registry, f: &KtFile, enabled: &[u8], sink: &mut Sink) {
+        for (i, r) in reg.kt.iter().enumerate() {
+            if enabled.get(i).copied().unwrap_or(0) == 0 || r.portable().is_some() {
+                continue;
+            }
+            sink.rule = i as u16;
+            r.file(f, sink);
+            let kinds: &[K] = r.kinds();
+            if !kinds.is_empty() {
+                for n in 0..f.tree.len() {
+                    if kinds.contains(&f.tree.k(n)) {
+                        r.node(f, n, sink);
+                    }
+                }
+            }
+        }
+        for (ci, c) in reg.checks.iter().enumerate() {
+            if f.script && c.issues().iter().all(|m| m.origin == Origin::Lint) {
+                continue;
+            }
+            if !self.enter(reg, ci, enabled, sink) {
+                continue;
+            }
+            if c.wants_kt_file() {
+                c.kt_file(f, sink);
+            }
+            let kinds = c.kinds();
+            if !kinds.is_empty() {
+                for n in 0..f.tree.len() {
+                    if kinds.contains(&f.tree.k(n)) {
+                        c.node(f, n, sink);
+                    }
+                }
+            }
+        }
+    }
+
+    fn run_typed(&self, reg: &Registry, f: &KtFile, enabled: &[u8], query: QueryFn, qctx: *mut c_void, sink: &mut Sink) {
+        let mut r = PluginResolver { f, query, qctx };
+        let run = |p: &dyn crate::api::Portable, r: &mut PluginResolver, sink: &mut Sink| {
+            let kinds = p.portable_kinds();
+            for n in 0..f.tree.len() {
+                if kinds.contains(&f.tree.k(n)) {
+                    p.run(f, n, r, sink);
+                }
+            }
+        };
+        for (i, rule) in reg.kt.iter().enumerate() {
+            let Some(p) = rule.portable() else { continue };
+            if enabled.get(i).copied().unwrap_or(0) != 0 {
+                sink.rule = i as u16;
+                run(p, &mut r, sink);
+            }
+        }
+        for (ci, c) in reg.checks.iter().enumerate() {
+            let Some(p) = c.portable() else { continue };
+            if self.enter(reg, ci, enabled, sink) {
+                run(p, &mut r, sink);
+            }
+        }
+    }
+
+    fn run_xml(&self, reg: &Registry, xf: &XmlFile, kind: XmlKind, enabled: &[u8], sink: &mut Sink) {
+        let malformed = xf.doc.errors > 0;
+        for (ci, c) in reg.checks.iter().enumerate() {
+            if !c.xml_kinds().contains(&kind) || !self.enter(reg, ci, enabled, sink) {
+                continue;
+            }
+            if c.wants_xml_file() && (!malformed || c.reads_raw_text()) {
+                c.xml_file(xf, sink);
+            }
+            if malformed {
+                continue;
+            }
+            let (elements, attributes) = (c.elements(), c.attributes());
+            if elements.is_empty() && attributes.is_empty() {
+                continue;
+            }
+            for el in xf.elems() {
+                let tag = xf.name(el);
+                let local = tag.iter().position(|&b| b == b':').map_or(tag, |i| &tag[i + 1..]);
+                if elements.iter().any(|&n| n == "*" || n.as_bytes() == local) {
+                    c.element(xf, el, sink);
+                }
+                if !attributes.is_empty() {
+                    for a in xf.attrs(el) {
+                        let name = xf.local(a);
+                        if attributes.iter().any(|&n| n == "*" || n.as_bytes() == name) {
+                            c.attribute(xf, el, a, sink);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     /// `PluginV1::check`: parse the file and run the plugin's rules over it (those that need no
     /// type queries).
     #[doc(hidden)]
@@ -682,38 +1230,56 @@ impl Exported {
             let mut f = KtFile::new(path, src, &ws.lexed, &ws.tree);
             f.script = script;
             let mut sink = Self::sink(enabled);
-            for (i, r) in reg.kt.iter().enumerate() {
-                if enabled.get(i).copied().unwrap_or(0) == 0 || r.portable().is_some() {
-                    continue;
-                }
-                sink.rule = i as u16;
-                r.file(&f, &mut sink);
-                let kinds: &[K] = r.kinds();
-                if !kinds.is_empty() {
-                    for n in 0..f.tree.len() {
-                        if kinds.contains(&f.tree.k(n)) {
-                            r.node(&f, n, &mut sink);
-                        }
-                    }
-                }
-            }
-            for (ci, c) in reg.checks.iter().enumerate() {
-                if !self.enter(&reg, ci, enabled, &mut sink) {
-                    continue;
-                }
-                if c.wants_kt_file() {
-                    c.kt_file(&f, &mut sink);
-                }
-                let kinds = c.kinds();
-                if !kinds.is_empty() {
-                    for n in 0..f.tree.len() {
-                        if kinds.contains(&f.tree.k(n)) {
-                            c.node(&f, n, &mut sink);
-                        }
-                    }
-                }
-            }
+            self.run_kt_file(&reg, &f, enabled, &mut sink);
             Self::send(&mut sink, report, ctx);
+        });
+    }
+
+    /// `PluginExtV1::check_kt_parsed`: hydrate the pre-parsed tree, run syntactic/ktlint checks,
+    /// and emit both findings and recorded facts.
+    #[doc(hidden)]
+    #[allow(clippy::too_many_arguments)]
+    pub fn __check_kt_parsed(
+        &self,
+        path: &str,
+        src: &[u8],
+        script: bool,
+        parsed: &ParsedKtV1,
+        kv: &[PluginKvV1],
+        enabled: &[u8],
+        report: ReportFn,
+        ctx: *mut c_void,
+        fact_fn: FactFn,
+        fact_ctx: *mut c_void,
+    ) {
+        let reg = self.registry.read().unwrap_or_else(|e| e.into_inner());
+        let mut props = Props::default();
+        for pair in kv {
+            let k = if pair.k_len == 0 || pair.k.is_null() {
+                ""
+            } else {
+                std::str::from_utf8(unsafe { std::slice::from_raw_parts(pair.k, pair.k_len) }).unwrap_or("")
+            };
+            let v = if pair.v_len == 0 || pair.v.is_null() {
+                ""
+            } else {
+                std::str::from_utf8(unsafe { std::slice::from_raw_parts(pair.v, pair.v_len) }).unwrap_or("")
+            };
+            if !k.is_empty() {
+                props.set(k, v);
+            }
+        }
+        WORKSPACE.with(|ws| {
+            let mut ws = ws.borrow_mut();
+            // SAFETY: host keeps `parsed` buffers alive for the duration of this synchronous call.
+            unsafe { Self::hydrate(&mut ws, parsed, script) };
+            let mut f = KtFile::new(path, src, &ws.lexed, &ws.tree);
+            f.script = script;
+            let mut sink = Self::sink(enabled);
+            sink.ktlint = Some(Arc::new(props));
+            self.run_kt_file(&reg, &f, enabled, &mut sink);
+            Self::send(&mut sink, report, ctx);
+            Self::send_facts(&mut sink, fact_fn, fact_ctx);
         });
     }
 
@@ -726,30 +1292,39 @@ impl Exported {
             let mut ws = ws.borrow_mut();
             ws.parse(src);
             let f = KtFile::new(path, src, &ws.lexed, &ws.tree);
-            let mut r = PluginResolver { f: &f, query, qctx };
             let mut sink = Self::sink(enabled);
-            let run = |p: &dyn crate::api::Portable, r: &mut PluginResolver, sink: &mut Sink| {
-                let kinds = p.portable_kinds();
-                for n in 0..f.tree.len() {
-                    if kinds.contains(&f.tree.k(n)) {
-                        p.run(&f, n, r, sink);
-                    }
-                }
-            };
-            for (i, rule) in reg.kt.iter().enumerate() {
-                let Some(p) = rule.portable() else { continue };
-                if enabled.get(i).copied().unwrap_or(0) != 0 {
-                    sink.rule = i as u16;
-                    run(p, &mut r, &mut sink);
-                }
-            }
-            for (ci, c) in reg.checks.iter().enumerate() {
-                let Some(p) = c.portable() else { continue };
-                if self.enter(&reg, ci, enabled, &mut sink) {
-                    run(p, &mut r, &mut sink);
-                }
-            }
+            self.run_typed(&reg, &f, enabled, query, qctx, &mut sink);
             Self::send(&mut sink, report, ctx);
+        });
+    }
+
+    /// `PluginExtV1::check_typed_parsed`: hydrate the pre-parsed tree, run portable typed checks,
+    /// and emit both findings and recorded facts.
+    #[doc(hidden)]
+    #[allow(clippy::too_many_arguments)]
+    pub fn __check_typed_parsed(
+        &self,
+        path: &str,
+        src: &[u8],
+        parsed: &ParsedKtV1,
+        enabled: &[u8],
+        report: ReportFn,
+        ctx: *mut c_void,
+        query: QueryFn,
+        qctx: *mut c_void,
+        fact_fn: FactFn,
+        fact_ctx: *mut c_void,
+    ) {
+        let reg = self.registry.read().unwrap_or_else(|e| e.into_inner());
+        WORKSPACE.with(|ws| {
+            let mut ws = ws.borrow_mut();
+            // SAFETY: host keeps `parsed` buffers alive for the duration of this synchronous call.
+            unsafe { Self::hydrate(&mut ws, parsed, false) };
+            let f = KtFile::new(path, src, &ws.lexed, &ws.tree);
+            let mut sink = Self::sink(enabled);
+            self.run_typed(&reg, &f, enabled, query, qctx, &mut sink);
+            Self::send(&mut sink, report, ctx);
+            Self::send_facts(&mut sink, fact_fn, fact_ctx);
         });
     }
 
@@ -764,40 +1339,89 @@ impl Exported {
             let mut doc = doc.borrow_mut();
             doc.parse(src);
             let xf = XmlFile { path, src, doc: &*doc, kind };
-            let malformed = doc.errors > 0;
             let mut sink = Self::sink(enabled);
-            for (ci, c) in reg.checks.iter().enumerate() {
-                if !c.xml_kinds().contains(&kind) || !self.enter(&reg, ci, enabled, &mut sink) {
-                    continue;
-                }
-                if c.wants_xml_file() && (!malformed || c.reads_raw_text()) {
-                    c.xml_file(&xf, &mut sink);
-                }
-                if malformed {
-                    continue;
-                }
-                let (elements, attributes) = (c.elements(), c.attributes());
-                if elements.is_empty() && attributes.is_empty() {
-                    continue;
-                }
-                for el in xf.elems() {
-                    let tag = xf.name(el);
-                    let local = tag.iter().position(|&b| b == b':').map_or(tag, |i| &tag[i + 1..]);
-                    if elements.iter().any(|&n| n == "*" || n.as_bytes() == local) {
-                        c.element(&xf, el, &mut sink);
-                    }
-                    if !attributes.is_empty() {
-                        for a in xf.attrs(el) {
-                            let name = xf.local(a);
-                            if attributes.iter().any(|&n| n == "*" || n.as_bytes() == name) {
-                                c.attribute(&xf, el, a, &mut sink);
-                            }
-                        }
-                    }
-                }
-            }
+            self.run_xml(&reg, &xf, kind, enabled, &mut sink);
             Self::send(&mut sink, report, ctx);
         });
+    }
+
+    /// `PluginExtV1::check_xml_v2`: run XML hooks and emit recorded facts.
+    #[doc(hidden)]
+    #[allow(clippy::too_many_arguments)]
+    pub fn __check_xml_v2(&self, path: &str, src: &[u8], kind: u32, enabled: &[u8], report: ReportFn, ctx: *mut c_void, fact_fn: FactFn, fact_ctx: *mut c_void) {
+        let Some(kind) = ALL_XML.iter().copied().find(|&k| k as u32 == kind) else { return };
+        let reg = self.registry.read().unwrap_or_else(|e| e.into_inner());
+        XML.with(|doc| {
+            let mut doc = doc.borrow_mut();
+            doc.parse(src);
+            let xf = XmlFile { path, src, doc: &*doc, kind };
+            let mut sink = Self::sink(enabled);
+            self.run_xml(&reg, &xf, kind, enabled, &mut sink);
+            Self::send(&mut sink, report, ctx);
+            Self::send_facts(&mut sink, fact_fn, fact_ctx);
+        });
+    }
+
+    /// `PluginExtV1::finish_project`: run project-level `after_check_project` hooks over recorded facts.
+    #[doc(hidden)]
+    #[allow(clippy::too_many_arguments)]
+    pub fn __finish_project(&self, raw_files: &[PluginFileV1], min_sdk: u32, raw_facts: &[PluginFactV1], enabled: &[u8], report: ReportProjectFn, ctx: *mut c_void) {
+        let reg = self.registry.read().unwrap_or_else(|e| e.into_inner());
+        let files: Vec<SourceFile> = raw_files
+            .iter()
+            .map(|pf| SourceFile {
+                rel: String::from_utf8_lossy(unsafe { pf.rel.as_bytes() }).into_owned(),
+                kind: decode_file_kind(pf.kind),
+            })
+            .collect();
+        let mut fact_buf = crate::rules::FactBuf::default();
+        for pf in raw_facts {
+            let a = fact_buf.put(unsafe { pf.a.as_bytes() });
+            let b = fact_buf.put(unsafe { pf.b.as_bytes() });
+            let c = fact_buf.put(unsafe { pf.c.as_bytes() });
+            let ignore = fact_buf.put(unsafe { pf.ignore.as_bytes() });
+            fact_buf.facts.push(Fact {
+                owner: pf.owner,
+                tag: pf.tag,
+                file: pf.file,
+                off: pf.off,
+                node: u32::MAX,
+                line: pf.line,
+                col: pf.col,
+                anchor: 0,
+                a,
+                b,
+                c,
+                ignore,
+                n: pf.n,
+            });
+        }
+        let mut project = Project::build(&files, &[], false, min_sdk, vec![fact_buf]);
+        let enabled_bools: Vec<bool> = enabled.iter().map(|&e| e != 0).collect();
+        let excluded = |_r: u16, _f: u32| false;
+        for (ci, c) in reg.checks.iter().enumerate() {
+            if !c.wants_project() {
+                continue;
+            }
+            let base = self.check_base[ci];
+            let any_on = (base..base + c.issues().len()).any(|i| enabled.get(i).copied().unwrap_or(0) != 0);
+            if !any_on {
+                continue;
+            }
+            project.owner = ci as u16;
+            let mut sink = ProjectSink {
+                issues: c.issues(),
+                base: base as u16,
+                bytes: project.bytes(),
+                findings: Vec::new(),
+                enabled: &enabled_bools,
+                excluded: &excluded,
+            };
+            c.finish(&project, &mut sink);
+            for f in sink.findings {
+                report(ctx, f.rule as u32, f.file, f.line, f.col, f.msg.as_ptr(), f.msg.len());
+            }
+        }
     }
 }
 
@@ -816,13 +1440,25 @@ macro_rules! export_plugin {
         fn __dittomark_get() -> &'static $crate::plugin::Exported {
             __DITTOMARK_PLUGIN.get_or_init(|| {
                 let register: fn(&mut $crate::rules::Registry) = $register;
-                $crate::plugin::__build($name, $version, register, __dittomark_configure, __dittomark_check, __dittomark_check_typed, __dittomark_check_xml)
+                $crate::plugin::__build(
+                    $name,
+                    $version,
+                    register,
+                    __dittomark_configure,
+                    __dittomark_check,
+                    __dittomark_check_typed,
+                    __dittomark_check_xml,
+                    __dittomark_check_kt_parsed,
+                    __dittomark_check_typed_parsed,
+                    __dittomark_check_xml_v2,
+                    __dittomark_finish_project,
+                )
             })
         }
 
         extern "C" fn __dittomark_configure(yaml: *const u8, len: usize) {
             // SAFETY: the host passes `len` readable bytes.
-            let text = unsafe { std::slice::from_raw_parts(yaml, len) };
+            let text = if len == 0 || yaml.is_null() { &[] } else { unsafe { std::slice::from_raw_parts(yaml, len) } };
             let text = std::str::from_utf8(text).unwrap_or("");
             __dittomark_get().__configure(text);
         }
@@ -832,12 +1468,41 @@ macro_rules! export_plugin {
             // SAFETY: the host passes valid pointers and lengths for the duration of the call.
             let (path, src, enabled) = unsafe {
                 (
-                    std::str::from_utf8(std::slice::from_raw_parts(path, path_len)).unwrap_or(""),
-                    std::slice::from_raw_parts(src, src_len),
-                    std::slice::from_raw_parts(enabled, e.rule_count()),
+                    std::str::from_utf8(if path_len == 0 || path.is_null() { &[] } else { std::slice::from_raw_parts(path, path_len) }).unwrap_or(""),
+                    if src_len == 0 || src.is_null() { &[] } else { std::slice::from_raw_parts(src, src_len) },
+                    if e.rule_count() == 0 || enabled.is_null() { &[] } else { std::slice::from_raw_parts(enabled, e.rule_count()) },
                 )
             };
             e.__check(path, src, script != 0, enabled, report, ctx);
+        }
+
+        extern "C" fn __dittomark_check_kt_parsed(
+            path: *const u8,
+            path_len: usize,
+            src: *const u8,
+            src_len: usize,
+            script: u8,
+            parsed: *const $crate::plugin::ParsedKtV1,
+            kv: *const $crate::plugin::PluginKvV1,
+            kv_len: usize,
+            enabled: *const u8,
+            report: $crate::plugin::ReportFn,
+            ctx: *mut std::ffi::c_void,
+            fact_fn: $crate::plugin::FactFn,
+            fact_ctx: *mut std::ffi::c_void,
+        ) {
+            let e = __dittomark_get();
+            // SAFETY: the host passes valid pointers and lengths for the duration of the call.
+            let (path, src, parsed, kv, enabled) = unsafe {
+                (
+                    std::str::from_utf8(if path_len == 0 || path.is_null() { &[] } else { std::slice::from_raw_parts(path, path_len) }).unwrap_or(""),
+                    if src_len == 0 || src.is_null() { &[] } else { std::slice::from_raw_parts(src, src_len) },
+                    &*parsed,
+                    if kv_len == 0 || kv.is_null() { &[] } else { std::slice::from_raw_parts(kv, kv_len) },
+                    if e.rule_count() == 0 || enabled.is_null() { &[] } else { std::slice::from_raw_parts(enabled, e.rule_count()) },
+                )
+            };
+            e.__check_kt_parsed(path, src, script != 0, parsed, kv, enabled, report, ctx, fact_fn, fact_ctx);
         }
 
         extern "C" fn __dittomark_check_typed(
@@ -855,12 +1520,39 @@ macro_rules! export_plugin {
             // SAFETY: the host passes valid pointers and lengths for the duration of the call.
             let (path, src, enabled) = unsafe {
                 (
-                    std::str::from_utf8(std::slice::from_raw_parts(path, path_len)).unwrap_or(""),
-                    std::slice::from_raw_parts(src, src_len),
-                    std::slice::from_raw_parts(enabled, e.rule_count()),
+                    std::str::from_utf8(if path_len == 0 || path.is_null() { &[] } else { std::slice::from_raw_parts(path, path_len) }).unwrap_or(""),
+                    if src_len == 0 || src.is_null() { &[] } else { std::slice::from_raw_parts(src, src_len) },
+                    if e.rule_count() == 0 || enabled.is_null() { &[] } else { std::slice::from_raw_parts(enabled, e.rule_count()) },
                 )
             };
             e.__check_typed(path, src, enabled, report, ctx, query, qctx);
+        }
+
+        extern "C" fn __dittomark_check_typed_parsed(
+            path: *const u8,
+            path_len: usize,
+            src: *const u8,
+            src_len: usize,
+            parsed: *const $crate::plugin::ParsedKtV1,
+            enabled: *const u8,
+            report: $crate::plugin::ReportFn,
+            ctx: *mut std::ffi::c_void,
+            query: $crate::plugin::QueryFn,
+            qctx: *mut std::ffi::c_void,
+            fact_fn: $crate::plugin::FactFn,
+            fact_ctx: *mut std::ffi::c_void,
+        ) {
+            let e = __dittomark_get();
+            // SAFETY: the host passes valid pointers and lengths for the duration of the call.
+            let (path, src, parsed, enabled) = unsafe {
+                (
+                    std::str::from_utf8(if path_len == 0 || path.is_null() { &[] } else { std::slice::from_raw_parts(path, path_len) }).unwrap_or(""),
+                    if src_len == 0 || src.is_null() { &[] } else { std::slice::from_raw_parts(src, src_len) },
+                    &*parsed,
+                    if e.rule_count() == 0 || enabled.is_null() { &[] } else { std::slice::from_raw_parts(enabled, e.rule_count()) },
+                )
+            };
+            e.__check_typed_parsed(path, src, parsed, enabled, report, ctx, query, qctx, fact_fn, fact_ctx);
         }
 
         extern "C" fn __dittomark_check_xml(path: *const u8, path_len: usize, src: *const u8, src_len: usize, kind: u32, enabled: *const u8, report: $crate::plugin::ReportFn, ctx: *mut std::ffi::c_void) {
@@ -868,12 +1560,58 @@ macro_rules! export_plugin {
             // SAFETY: the host passes valid pointers and lengths for the duration of the call.
             let (path, src, enabled) = unsafe {
                 (
-                    std::str::from_utf8(std::slice::from_raw_parts(path, path_len)).unwrap_or(""),
-                    std::slice::from_raw_parts(src, src_len),
-                    std::slice::from_raw_parts(enabled, e.rule_count()),
+                    std::str::from_utf8(if path_len == 0 || path.is_null() { &[] } else { std::slice::from_raw_parts(path, path_len) }).unwrap_or(""),
+                    if src_len == 0 || src.is_null() { &[] } else { std::slice::from_raw_parts(src, src_len) },
+                    if e.rule_count() == 0 || enabled.is_null() { &[] } else { std::slice::from_raw_parts(enabled, e.rule_count()) },
                 )
             };
             e.__check_xml(path, src, kind, enabled, report, ctx);
+        }
+
+        extern "C" fn __dittomark_check_xml_v2(
+            path: *const u8,
+            path_len: usize,
+            src: *const u8,
+            src_len: usize,
+            kind: u32,
+            enabled: *const u8,
+            report: $crate::plugin::ReportFn,
+            ctx: *mut std::ffi::c_void,
+            fact_fn: $crate::plugin::FactFn,
+            fact_ctx: *mut std::ffi::c_void,
+        ) {
+            let e = __dittomark_get();
+            // SAFETY: the host passes valid pointers and lengths for the duration of the call.
+            let (path, src, enabled) = unsafe {
+                (
+                    std::str::from_utf8(if path_len == 0 || path.is_null() { &[] } else { std::slice::from_raw_parts(path, path_len) }).unwrap_or(""),
+                    if src_len == 0 || src.is_null() { &[] } else { std::slice::from_raw_parts(src, src_len) },
+                    if e.rule_count() == 0 || enabled.is_null() { &[] } else { std::slice::from_raw_parts(enabled, e.rule_count()) },
+                )
+            };
+            e.__check_xml_v2(path, src, kind, enabled, report, ctx, fact_fn, fact_ctx);
+        }
+
+        extern "C" fn __dittomark_finish_project(
+            files: *const $crate::plugin::PluginFileV1,
+            files_len: usize,
+            min_sdk: u32,
+            facts: *const $crate::plugin::PluginFactV1,
+            facts_len: usize,
+            enabled: *const u8,
+            report: $crate::plugin::ReportProjectFn,
+            ctx: *mut std::ffi::c_void,
+        ) {
+            let e = __dittomark_get();
+            // SAFETY: the host passes valid pointers and lengths for the duration of the call.
+            let (files, facts, enabled) = unsafe {
+                (
+                    if files_len == 0 || files.is_null() { &[] } else { std::slice::from_raw_parts(files, files_len) },
+                    if facts_len == 0 || facts.is_null() { &[] } else { std::slice::from_raw_parts(facts, facts_len) },
+                    if e.rule_count() == 0 || enabled.is_null() { &[] } else { std::slice::from_raw_parts(enabled, e.rule_count()) },
+                )
+            };
+            e.__finish_project(files, min_sdk, facts, enabled, report, ctx);
         }
 
         #[no_mangle]

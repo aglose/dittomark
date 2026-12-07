@@ -51,6 +51,10 @@ impl Props {
             None => self.map.push((key.to_string(), value.to_string())),
         }
     }
+
+    pub fn iter(&self) -> impl Iterator<Item = (&str, &str)> {
+        self.map.iter().map(|(k, v)| (k.as_str(), v.as_str()))
+    }
 }
 
 impl EcFile {

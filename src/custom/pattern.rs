@@ -319,6 +319,9 @@ impl Matcher<'_, '_, '_> {
     fn node(&self, pn: u32, tn: u32, b: &mut Bindings) -> bool {
         let (p, f) = (self.p, self.f);
         if let Some((name, many)) = hole(p.text(pn)) {
+            if !hole_accepts(p.tree.k(pn), f.tree.k(tn)) {
+                return false;
+            }
             // A hole that is a whole node; a `$$$` here (not among siblings) takes the one node.
             let _ = many;
             return self.bind(b, name, tn, tn);
@@ -498,5 +501,31 @@ mod tests {
     fn rejects() {
         assert!(Pattern::new("$X").is_err());
         assert!(Pattern::new("fun (").is_err());
+    }
+
+    #[test]
+    fn declaration_name_holes_skip_modifiers_and_type_params() {
+        let code = "\
+@Composable
+public suspend fun <T> myFun(a: Int) {}
+@Deprecated(\"x\")
+private class MyClass<T>
+@JvmField
+val myVal = 42
+";
+        assert_eq!(bound("fun $F($$$)", code, "F"), vec!["myFun"]);
+        assert_eq!(bound("class $C", code, "C"), vec!["MyClass"]);
+        assert_eq!(bound("val $V = $_", code, "V"), vec!["myVal"]);
+    }
+}
+
+fn hole_accepts(pk: K, tk: K) -> bool {
+    match pk {
+        K::Name => tk == K::Name,
+        K::TypeReference | K::UserType => {
+            matches!(tk, K::TypeReference | K::UserType | K::NullableType | K::FunctionType)
+        }
+        K::NameRef => !matches!(tk, K::ModifierList | K::TypeParameterList | K::Name),
+        _ => true,
     }
 }

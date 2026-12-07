@@ -99,6 +99,7 @@ pub struct Config {
     /// The detekt configuration's text, as read (plugins parse it with their own dittomark).
     pub detekt_text: String,
     pub import_lint: Vec<PathBuf>,
+    pub import_ktlint: Vec<PathBuf>,
     /// Things in the configuration dittomark read but cannot honour, to be shown to the user.
     pub warnings: Vec<String>,
     /// lint's minSdkVersion: from the configuration or `--min-sdk`, else the project's
@@ -171,6 +172,7 @@ impl Config {
             plugins: Vec::new(),
             detekt_text: String::new(),
             import_lint: Vec::new(),
+            import_ktlint: Vec::new(),
             warnings: Vec::new(),
             min_sdk: 1,
             min_sdk_known: false,
@@ -304,6 +306,7 @@ impl Config {
                 ("lint", k) if cfg.set_lint_option(k, value) => {}
                 ("import", "detekt") => cfg.import_detekt = toml_list(value).iter().map(|p| cfg.root.join(p)).collect(),
                 ("import", "lint") => cfg.import_lint = toml_list(value).iter().map(|p| cfg.root.join(p)).collect(),
+                ("import", "ktlint") => cfg.import_ktlint = toml_list(value).iter().map(|p| cfg.root.join(p)).collect(),
                 ("lint", "config") => {
                     let p = cfg.root.join(toml_str(value));
                     cfg.load_lint_xml(&p)?;
@@ -634,9 +637,11 @@ impl Config {
                 }
             }
             Origin::Ktlint => {
-                // Every rule may run; the file's `.editorconfig` decides, file by file, which do
-                // (`crate::rules::ktlint::enabled`), experimental ones included.
-                st.active = self.ktlint_enabled;
+                // Built-in standard/internal ktlint rules run only when ktlint is enabled; custom
+                // ktlint plugin rules are active unless turned off via `--only` or `.editorconfig`.
+                if self.only.is_empty() {
+                    st.active = self.ktlint_enabled || !matches!(meta.set, "standard" | "internal");
+                }
             }
             Origin::Lint => {
                 if !self.lint_enabled {

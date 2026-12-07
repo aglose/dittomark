@@ -93,6 +93,7 @@ fn normalise(path: &str, root: &Path, base: &str) -> String {
     } else {
         format!("{base}/{path}")
     };
+    let abs = rel.starts_with('/');
     let mut parts: Vec<&str> = Vec::new();
     for p in rel.split('/') {
         match p {
@@ -103,7 +104,11 @@ fn normalise(path: &str, root: &Path, base: &str) -> String {
             p => parts.push(p),
         }
     }
-    parts.join("/")
+    if abs {
+        format!("/{}", parts.join("/"))
+    } else {
+        parts.join("/")
+    }
 }
 
 /// detekt's checkstyle report: `<file name=…><error line column source="detekt.Rule"/></file>`.
@@ -136,10 +141,14 @@ pub fn read_detekt(path: &Path, root: &Path) -> Result<Vec<Expected>, String> {
     Ok(out)
 }
 
-/// ktlint's checkstyle report (`--reporter=checkstyle`): `<file name=…><error line column message
-/// source="standard:no-semi"/></file>`. The rule is the source as written: ktlint's ids hold a `:`.
+/// ktlint's checkstyle XML (`--reporter=checkstyle`) or SARIF JSON (`--reporter=sarif`).
 pub fn read_ktlint(path: &Path, root: &Path) -> Result<Vec<Expected>, String> {
     let src = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let body = src.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(&src);
+    if body.trim_ascii_start().starts_with(b"{") {
+        let s = std::str::from_utf8(body).map_err(|e| format!("{}: {e}", path.display()))?;
+        return parse_ktlint_sarif(s, root).map_err(|e| format!("{}: {e}", path.display()));
+    }
     let mut doc = XmlDoc::default();
     doc.parse(&src);
     let f = XmlFile { path: "", src: &src, doc: &doc, kind: crate::rules::XmlKind::Other };
@@ -161,6 +170,293 @@ pub fn read_ktlint(path: &Path, root: &Path) -> Result<Vec<Expected>, String> {
         }
     }
     Ok(out)
+}
+
+fn parse_ktlint_sarif(src: &str, root: &Path) -> Result<Vec<Expected>, String> {
+    let doc = JsonParser::new(src).parse()?;
+    let runs = doc.get("runs").and_then(Json::as_array).unwrap_or(&[]);
+    let mut out = Vec::new();
+    for run in runs {
+        let results = run.get("results").and_then(Json::as_array).unwrap_or(&[]);
+        for res in results {
+            let rule = res.get("ruleId").and_then(Json::as_str).unwrap_or("").to_string();
+            let msg = res
+                .get("message")
+                .and_then(|m| m.get("text").or_else(|| m.get("markdown")))
+                .and_then(Json::as_str)
+                .unwrap_or("")
+                .to_string();
+            let severity = match res.get("level").and_then(Json::as_str) {
+                Some("warning") => "warning",
+                Some("note") => "info",
+                _ => "error",
+            }
+            .to_string();
+            let loc = res.get("locations").and_then(Json::as_array).and_then(|l| l.first());
+            let phys = loc.and_then(|l| l.get("physicalLocation"));
+            let raw_uri = phys.and_then(|p| p.get("artifactLocation")).and_then(|a| a.get("uri")).and_then(Json::as_str).unwrap_or("");
+            let decoded = sarif_uri_path(raw_uri);
+            let file = if decoded.is_empty() { String::new() } else { normalise(&decoded, root, "") };
+            let region = phys.and_then(|p| p.get("region"));
+            let line = region.and_then(|r| r.get("startLine")).and_then(Json::as_u32).unwrap_or(1);
+            let col = region.and_then(|r| r.get("startColumn")).and_then(Json::as_u32).unwrap_or(1);
+            out.push(Expected { rule, file, line, col, msg, severity, text: None });
+        }
+    }
+    Ok(out)
+}
+
+fn sarif_uri_path(uri: &str) -> String {
+    let stripped = if let Some(rest) = uri.strip_prefix("file://") {
+        // file:///abs/path -> /abs/path; file://localhost/abs/path -> /abs/path
+        rest.strip_prefix("localhost").unwrap_or(rest)
+    } else if let Some(rest) = uri.strip_prefix("file:") {
+        rest
+    } else {
+        uri
+    };
+    percent_decode(stripped)
+}
+
+fn percent_decode(s: &str) -> String {
+    if !s.contains('%') {
+        return s.to_string();
+    }
+    let bytes = s.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%' && i + 2 < bytes.len() {
+            if let Ok(hex) = std::str::from_utf8(&bytes[i + 1..i + 3]) {
+                if let Ok(v) = u8::from_str_radix(hex, 16) {
+                    out.push(v);
+                    i += 3;
+                    continue;
+                }
+            }
+        }
+        out.push(bytes[i]);
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+#[allow(dead_code)]
+#[derive(Debug)]
+enum Json {
+    Null,
+    Bool(bool),
+    Num(i64),
+    Str(String),
+    Arr(Vec<Json>),
+    Obj(Vec<(String, Json)>),
+}
+
+impl Json {
+    fn get(&self, key: &str) -> Option<&Json> {
+        match self {
+            Json::Obj(entries) => entries.iter().rev().find(|(k, _)| k == key).map(|(_, v)| v),
+            _ => None,
+        }
+    }
+    fn as_str(&self) -> Option<&str> {
+        match self {
+            Json::Str(s) => Some(s),
+            _ => None,
+        }
+    }
+    fn as_u32(&self) -> Option<u32> {
+        match self {
+            Json::Num(n) => u32::try_from(*n).ok(),
+            _ => None,
+        }
+    }
+    fn as_array(&self) -> Option<&[Json]> {
+        match self {
+            Json::Arr(v) => Some(v),
+            _ => None,
+        }
+    }
+}
+
+struct JsonParser<'a> {
+    b: &'a [u8],
+    i: usize,
+}
+
+impl<'a> JsonParser<'a> {
+    fn new(s: &'a str) -> Self {
+        Self { b: s.as_bytes(), i: 0 }
+    }
+    fn parse(mut self) -> Result<Json, String> {
+        self.ws();
+        let v = self.value()?;
+        self.ws();
+        if self.i < self.b.len() {
+            return Err(format!("trailing JSON content at byte {}", self.i));
+        }
+        Ok(v)
+    }
+    fn ws(&mut self) {
+        while self.i < self.b.len() && matches!(self.b[self.i], b' ' | b'\t' | b'\n' | b'\r') {
+            self.i += 1;
+        }
+    }
+    fn peek(&self) -> Option<u8> {
+        self.b.get(self.i).copied()
+    }
+    fn next(&mut self) -> Result<u8, String> {
+        let c = self.peek().ok_or_else(|| format!("unexpected end of JSON at byte {}", self.i))?;
+        self.i += 1;
+        Ok(c)
+    }
+    fn expect(&mut self, ch: u8) -> Result<(), String> {
+        let got = self.next()?;
+        if got != ch {
+            return Err(format!("expected `{}` at byte {}", ch as char, self.i - 1));
+        }
+        Ok(())
+    }
+    fn value(&mut self) -> Result<Json, String> {
+        self.ws();
+        match self.peek() {
+            Some(b'{') => self.object(),
+            Some(b'[') => self.array(),
+            Some(b'"') => Ok(Json::Str(self.string()?)),
+            Some(b't') if self.b[self.i..].starts_with(b"true") => {
+                self.i += 4;
+                Ok(Json::Bool(true))
+            }
+            Some(b'f') if self.b[self.i..].starts_with(b"false") => {
+                self.i += 5;
+                Ok(Json::Bool(false))
+            }
+            Some(b'n') if self.b[self.i..].starts_with(b"null") => {
+                self.i += 4;
+                Ok(Json::Null)
+            }
+            Some(c) if c == b'-' || c.is_ascii_digit() => self.number(),
+            _ => Err(format!("unexpected token in JSON at byte {}", self.i)),
+        }
+    }
+    fn object(&mut self) -> Result<Json, String> {
+        self.expect(b'{')?;
+        self.ws();
+        let mut entries = Vec::new();
+        if self.peek() == Some(b'}') {
+            self.i += 1;
+            return Ok(Json::Obj(entries));
+        }
+        loop {
+            self.ws();
+            let key = self.string()?;
+            self.ws();
+            self.expect(b':')?;
+            let val = self.value()?;
+            entries.push((key, val));
+            self.ws();
+            match self.next()? {
+                b',' => {}
+                b'}' => return Ok(Json::Obj(entries)),
+                c => return Err(format!("expected `,` or `}}` in JSON object, got `{}` at byte {}", c as char, self.i - 1)),
+            }
+        }
+    }
+    fn array(&mut self) -> Result<Json, String> {
+        self.expect(b'[')?;
+        self.ws();
+        let mut items = Vec::new();
+        if self.peek() == Some(b']') {
+            self.i += 1;
+            return Ok(Json::Arr(items));
+        }
+        loop {
+            items.push(self.value()?);
+            self.ws();
+            match self.next()? {
+                b',' => {}
+                b']' => return Ok(Json::Arr(items)),
+                c => return Err(format!("expected `,` or `]` in JSON array, got `{}` at byte {}", c as char, self.i - 1)),
+            }
+        }
+    }
+    fn string(&mut self) -> Result<String, String> {
+        self.expect(b'"')?;
+        let mut out = String::new();
+        while self.i < self.b.len() {
+            let start = self.i;
+            while self.i < self.b.len() && self.b[self.i] != b'"' && self.b[self.i] != b'\\' {
+                self.i += 1;
+            }
+            let chunk = std::str::from_utf8(&self.b[start..self.i]).map_err(|e| e.to_string())?;
+            out.push_str(chunk);
+            match self.next()? {
+                b'"' => return Ok(out),
+                b'\\' => match self.next()? {
+                    b'"' => out.push('"'),
+                    b'\\' => out.push('\\'),
+                    b'/' => out.push('/'),
+                    b'b' => out.push('\x08'),
+                    b'f' => out.push('\x0c'),
+                    b'n' => out.push('\n'),
+                    b'r' => out.push('\r'),
+                    b't' => out.push('\t'),
+                    b'u' => {
+                        let u = self.hex4()?;
+                        if (0xD800..=0xDBFF).contains(&u) && self.b[self.i..].starts_with(b"\\u") {
+                            self.i += 2;
+                            let low = self.hex4()?;
+                            let cp = 0x10000 + (((u as u32 - 0xD800) << 10) | (low as u32 - 0xDC00));
+                            if let Some(ch) = char::from_u32(cp) {
+                                out.push(ch);
+                            }
+                        } else if let Some(ch) = char::from_u32(u as u32) {
+                            out.push(ch);
+                        }
+                    }
+                    other => out.push(other as char),
+                },
+                _ => unreachable!(),
+            }
+        }
+        Err("unterminated JSON string".into())
+    }
+    fn hex4(&mut self) -> Result<u16, String> {
+        if self.i + 4 > self.b.len() {
+            return Err("incomplete \\uXXXX escape in JSON".into());
+        }
+        let s = std::str::from_utf8(&self.b[self.i..self.i + 4]).map_err(|e| e.to_string())?;
+        self.i += 4;
+        u16::from_str_radix(s, 16).map_err(|e| e.to_string())
+    }
+    fn number(&mut self) -> Result<Json, String> {
+        let start = self.i;
+        if self.peek() == Some(b'-') {
+            self.i += 1;
+        }
+        while self.i < self.b.len() && self.b[self.i].is_ascii_digit() {
+            self.i += 1;
+        }
+        let int_end = self.i;
+        if self.peek() == Some(b'.') {
+            self.i += 1;
+            while self.i < self.b.len() && self.b[self.i].is_ascii_digit() {
+                self.i += 1;
+            }
+        }
+        if matches!(self.peek(), Some(b'e' | b'E')) {
+            self.i += 1;
+            if matches!(self.peek(), Some(b'+' | b'-')) {
+                self.i += 1;
+            }
+            while self.i < self.b.len() && self.b[self.i].is_ascii_digit() {
+                self.i += 1;
+            }
+        }
+        let s = std::str::from_utf8(&self.b[start..int_end]).map_err(|e| e.to_string())?;
+        let n = s.parse::<i64>().unwrap_or(0);
+        Ok(Json::Num(n))
+    }
 }
 
 /// A lint XML report or baseline: `<issue id=…><location file line column/></issue>`. Relative paths
@@ -482,5 +778,47 @@ mod tests {
         let e = &read_lint(&root.join("app/lint-baseline.xml"), &root, None).unwrap()[1];
         assert_eq!((e.line, e.col), (4, 3));
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn normalise_preserves_leading_slash_for_outside_root_paths() {
+        assert_eq!(normalise("/other/repo/Foo.kt", Path::new("/proj"), ""), "/other/repo/Foo.kt");
+        assert_eq!(normalise("/proj/src/Foo.kt", Path::new("/proj"), ""), "src/Foo.kt");
+        assert_eq!(normalise("/other/a/../b/Foo.kt", Path::new("/proj"), ""), "/other/b/Foo.kt");
+    }
+
+    #[test]
+    fn read_ktlint_parses_checkstyle_xml_and_sarif_json() {
+        let root = project("ktlint-reports");
+        let xml_path = root.join("ktlint.xml");
+        std::fs::write(
+            &xml_path,
+            "<checkstyle version=\"8.0\"><file name=\"src/A.kt\"><error line=\"2\" column=\"5\" severity=\"error\" message=\"Unnecessary semicolon\" source=\"standard:no-semi\" /></file></checkstyle>",
+        )
+        .unwrap();
+        let xml = read_ktlint(&xml_path, &root).unwrap();
+        assert_eq!(xml.len(), 1);
+        assert_eq!(xml[0].rule, "standard:no-semi");
+        assert_eq!(xml[0].file, "src/A.kt");
+        assert_eq!((xml[0].line, xml[0].col), (2, 5));
+
+        let sarif_path = root.join("ktlint.sarif");
+        let uri = format!("file://{}/app/src/main/kotlin/B%20File.kt", root.display());
+        let sarif = format!(
+            "\u{feff}{{\n  \"version\": \"2.1.0\",\n  \"runs\": [{{\n    \"results\": [\n      {{\n        \"ruleId\": \"custom:no-todo\",\n        \"level\": \"warning\",\n        \"message\": {{ \"text\": \"Avoid \\\"TODO\\\" \\u0021\" }},\n        \"locations\": [{{\n          \"physicalLocation\": {{\n            \"artifactLocation\": {{ \"uri\": \"{uri}\" }},\n            \"region\": {{ \"startLine\": 7, \"startColumn\": 3 }}\n          }}\n        }}]\n      }},\n      {{\n        \"ruleId\": \"standard:final-newline\",\n        \"message\": {{ \"text\": \"Missing newline\" }},\n        \"locations\": [{{\n          \"physicalLocation\": {{\n            \"artifactLocation\": {{ \"uri\": \"file:///outside/Other.kt\" }}\n          }}\n        }}]\n      }}\n    ]\n  }}]\n}}"
+        );
+        std::fs::write(&sarif_path, sarif).unwrap();
+        let parsed = read_ktlint(&sarif_path, &root).unwrap();
+        let _ = std::fs::remove_dir_all(&root);
+        assert_eq!(parsed.len(), 2);
+        assert_eq!(parsed[0].rule, "custom:no-todo");
+        assert_eq!(parsed[0].file, "app/src/main/kotlin/B File.kt");
+        assert_eq!(parsed[0].severity, "warning");
+        assert_eq!(parsed[0].msg, "Avoid \"TODO\" !");
+        assert_eq!((parsed[0].line, parsed[0].col), (7, 3));
+        assert_eq!(parsed[1].rule, "standard:final-newline");
+        assert_eq!(parsed[1].file, "/outside/Other.kt");
+        assert_eq!(parsed[1].severity, "error");
+        assert_eq!((parsed[1].line, parsed[1].col), (1, 1));
     }
 }

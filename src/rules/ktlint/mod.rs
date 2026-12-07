@@ -272,14 +272,29 @@ fn execution(props: &Props, key: &str) -> Option<bool> {
 /// Whether ktlint runs a rule on a file with these properties (`RuleExecutionRuleFilter`, then
 /// `RunAfterRuleFilter` for the rules that run only after another one is loaded and enabled).
 pub fn enabled(props: &Props, id: &str) -> bool {
+    enabled_with_default(props, id, true)
+}
+
+/// Like [`enabled`], falling back to `default_active` for non-built-in (custom plugin) rules
+/// when `.editorconfig` does not explicitly enable or disable the rule or its rule set.
+pub fn enabled_with_default(props: &Props, id: &str, default_active: bool) -> bool {
     if execution(props, "ktlint") == Some(false) {
         return false;
     }
-    let Some(i) = index(id) else { return false };
-    if !enabled_alone(props, i) {
-        return false;
+    if let Some(i) = index(id) {
+        if !enabled_alone(props, i) {
+            return false;
+        }
+        return inventory::INFO[i].needs.iter().all(|n| index(n).is_some_and(|j| enabled_alone(props, j)));
     }
-    inventory::INFO[i].needs.iter().all(|n| index(n).is_some_and(|j| enabled_alone(props, j)))
+    let (set, name) = id.split_once(':').unwrap_or(("custom", id));
+    if let Some(on) = execution(props, &format!("ktlint_{set}_{name}")) {
+        return on;
+    }
+    match execution(props, &format!("ktlint_{set}")) {
+        Some(on) => on,
+        None => default_active,
+    }
 }
 
 fn enabled_alone(props: &Props, i: usize) -> bool {
@@ -312,7 +327,7 @@ fn enabled_alone(props: &Props, i: usize) -> bool {
 pub fn apply_execution(props: &Props, rules: &[u16], metas: &[&'static RuleMeta], on: &mut [bool]) {
     for &r in rules {
         let r = r as usize;
-        if on[r] && !enabled(props, metas[r].id) {
+        if on[r] && !enabled_with_default(props, metas[r].id, metas[r].default_active) {
             on[r] = false;
         }
     }
@@ -331,7 +346,7 @@ impl Execution {
         let i = match self.known.iter().position(|(p, _)| std::sync::Arc::ptr_eq(p, props)) {
             Some(i) => i,
             None => {
-                let runs = rules.iter().map(|&r| enabled(props, metas[r as usize].id)).collect();
+                let runs = rules.iter().map(|&r| enabled_with_default(props, metas[r as usize].id, metas[r as usize].default_active)).collect();
                 self.known.push((props.clone(), runs));
                 self.known.len() - 1
             }
