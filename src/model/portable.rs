@@ -70,7 +70,8 @@ impl Homes {
     /// `cwd`), with its canonical spelling added when it exists and differs.
     fn absolute(mut self, cwd: Option<&Path>) -> Homes {
         self.homes.retain_mut(|(_, dir, _)| {
-            if Path::new(dir.as_str()).is_absolute() || is_windows_path(dir) {
+            // Absolute in either platform's spelling (on Windows `/jdk` is not `is_absolute`).
+            if dir.starts_with(['/', '\\']) || Path::new(dir.as_str()).is_absolute() || is_windows_path(dir) {
                 return true;
             }
             match cwd {
