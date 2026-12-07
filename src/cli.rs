@@ -92,6 +92,14 @@ macro_rules! import_options {
     };
 }
 
+macro_rules! init_options {
+    () => {
+        "  --force                Replace an existing dittomark.toml (without it, init exits 2 and changes nothing)
+  --quiet                Print nothing
+"
+    };
+}
+
 macro_rules! parity_options {
     () => {
         "  --detekt-report FILE   detekt's checkstyle (XML) report
@@ -127,6 +135,9 @@ const USAGE: &str = concat!(
 dittomark: detekt's and Android lint's rules as one fast check.
 
 Usage:
+  dittomark init [ROOT] [--force]       Write a starter dittomark.toml from the repository's detekt
+                                     configuration, lint.xml, .editorconfig and minSdk, and print the
+                                     command that takes over its detekt, lint and ktlint baselines
   dittomark check [ROOT|PATH...] [options]
                                      Check the project (or report on only the files given, changed
                                      or staged); exit 1 if there are findings the baseline doesn't hold
@@ -156,6 +167,8 @@ Options:
     target_options!(),
     "Baseline options:\n",
     import_options!(),
+    "Init options:\n",
+    init_options!(),
     "Parity options:\n",
     parity_options!(),
     "\n",
@@ -222,6 +235,30 @@ Targeted runs:
             "
 Exit status: 0 done (or nothing to change); 1 --dry-run found files to change; 2 usage or I/O error
 ",
+        ),
+        "init" => concat!(
+            "\
+Usage: dittomark init [ROOT] [--force]
+
+Write ROOT/dittomark.toml (default: the current directory) for a repository that already has
+detekt, lint or ktlint set up, with a comment on each choice:
+
+  [detekt] config          its detekt YAML (config/detekt/detekt.yml, detekt.yml, tools/detekt/*.yml, ...)
+  [detekt] config-version  the detekt release its version catalog or plugin names, if dittomark knows it
+  [detekt] build-upon-default-config   as its build sets buildUponDefaultConfig
+  [lint] config            a lint.xml outside the module directories (tools/lint/lint.xml), which no
+                           build script names as lintConfig; one in a module's directory is read anyway
+  [lint] min-sdk           minSdk from the build scripts, manifests or version catalog (the highest,
+                           when modules differ)
+  [ktlint] enabled         true when there is an .editorconfig
+
+Existing detekt, lint and ktlint baselines are listed with the `dittomark baseline --import ...`
+command that takes them over. The file is loaded once written, so it is known to be valid.
+Exits 0 once written, 2 if dittomark.toml exists (without --force) or on an error.
+
+Options:
+",
+            init_options!(),
         ),
         "rules" => "\
 Usage: dittomark rules [--unported] [--json] [--rules PACK] [--plugin LIB]
@@ -357,6 +394,8 @@ struct Args {
     require_model: bool,
     /// `rules --json`, `explain --json`: print JSON.
     json: bool,
+    /// `init --force`: replace an existing `dittomark.toml`.
+    force: bool,
     /// `--root DIR`: the root of a targeted `check` / `fix`, every path given then a target.
     explicit_root: Option<PathBuf>,
     /// `--changed-since`, `--staged`, `--files-from`.
@@ -410,6 +449,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         no_types: false,
         require_model: false,
         json: false,
+        force: false,
         explicit_root: None,
         sources: Default::default(),
         rest: Vec::new(),
@@ -469,6 +509,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--no-types" => a.no_types = true,
             "--require-model" => a.require_model = true,
             "--json" => a.json = true,
+            "--force" => a.force = true,
             "--root" => a.explicit_root = Some(PathBuf::from(value()?)),
             "--changed-since" => a.sources.changed_since = Some(value()?),
             "--staged" => a.sources.staged = true,
@@ -1497,6 +1538,14 @@ fn cmd_fix(a: &Args) -> Result<i32, String> {
     Ok(if a.dry_run && changed > 0 { 1 } else { 0 })
 }
 
+fn cmd_init(a: &Args) -> Result<i32, String> {
+    if a.rest.len() > 1 {
+        return Err("init takes one ROOT directory at most".into());
+    }
+    let shown = a.rest.first().map(String::as_str).filter(|r| *r != ".");
+    crate::init::command(&a.root, shown, a.force, a.quiet)
+}
+
 /// Run the `dittomark` command with these arguments (the program name first, as `std::env::args`
 /// gives them), and return its exit code.
 pub fn run(argv: Vec<String>) -> i32 {
@@ -1559,6 +1608,7 @@ pub fn run(argv: Vec<String>) -> i32 {
     };
     let result = match cmd.as_str() {
         "check" => cmd_check(&parsed, false),
+        "init" => cmd_init(&parsed),
         "fix" => cmd_fix(&parsed),
         "baseline" => cmd_check(&parsed, true),
         "rules" => cmd_rules(&parsed),

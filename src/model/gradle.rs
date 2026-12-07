@@ -181,7 +181,7 @@ fn shorten(s: &str, max: usize) -> String {
 }
 
 /// `s` as one word of a POSIX shell.
-fn quote(s: &str) -> String {
+pub(crate) fn quote(s: &str) -> String {
     if !s.is_empty() && s.bytes().all(|b| b.is_ascii_alphanumeric() || b"-_./=:,+@".contains(&b)) {
         s.to_string()
     } else {
