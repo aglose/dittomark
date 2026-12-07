@@ -1,0 +1,7 @@
+root = true
+
+[*.kt]
+max_line_length = 40
+ktlint_standard_function-signature = disabled
+ktlint_standard_parameter-list-wrapping = disabled
+ktlint_standard_argument-list-wrapping = disabled

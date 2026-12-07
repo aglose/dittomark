@@ -21,6 +21,12 @@ use crate::rules::{KtRule, Registry, RuleMeta, Sink};
 
 mod comment_util;
 pub mod fix;
+mod fix_blank_lines;
+mod fix_bracing;
+mod fix_comments;
+mod fix_signatures;
+mod fix_spacing;
+mod fix_wrapping;
 pub(crate) mod imports;
 pub mod inventory;
 mod line_util;
