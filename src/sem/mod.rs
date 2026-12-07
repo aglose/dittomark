@@ -204,8 +204,29 @@ pub struct Cache {
     lib_classes: FxMap<Box<str>, Option<Arc<cp::Class>>>,
     pub stats: SemStats,
     depth: u32,
-    /// Project declarations whose signature is being worked out.
-    sig_busy: Vec<DeclId>,
+    /// The signatures and supertypes being worked out, innermost last (`Sem::open`).
+    open: Vec<Open>,
+    /// The lowest index into `open` whose unfinished answer was used since the innermost piece
+    /// of work began (`Sem::keep_mark`); 0 also for an answer that depends on more than its
+    /// question (one of `memo`, or one a depth limit cut short).
+    taint: Option<usize>,
+    /// Signatures worked out during the current question that could not be kept, so that a
+    /// cycle is not worked out again and again within it. Emptied when `open` is.
+    memo: FxMap<DeclId, Arc<Sig>>,
+}
+
+/// A piece of work whose answer the worker or every worker keeps (`Cache::open`).
+#[derive(PartialEq)]
+enum Open {
+    Sig(DeclId),
+    Lin(Box<str>),
+}
+
+fn min_taint(a: Option<usize>, b: Option<usize>) -> Option<usize> {
+    match (a, b) {
+        (Some(a), Some(b)) => Some(a.min(b)),
+        (a, b) => a.or(b),
+    }
 }
 
 /// An implicit receiver: `this` inside a class, an extension function or a lambda with receiver.
@@ -382,6 +403,59 @@ impl<'a> Sem<'a> {
         } else {
             false
         }
+    }
+
+    // --- what the worker keeps ------------------------------------------------------------
+    //
+    // A signature or a class's supertypes is kept (for every worker, or for the rest of this
+    // worker's files) only when it is the same whoever asks first: when working it out used no
+    // unfinished answer of another signature or class being worked out around it (a cycle), no
+    // depth limit, and nothing worked out under such conditions. Otherwise which file reached a
+    // cycle first would decide the answers every later file gets, and a run of some files could
+    // differ from a run of all of them.
+
+    /// Note that the unfinished answer of `open[i]` was used (0: an answer that depends on more
+    /// than what was asked).
+    fn taint_at(&mut self, i: usize) {
+        self.c.taint = min_taint(self.c.taint, Some(i));
+    }
+
+    /// Begin a piece of work whose answer may be kept; `settled` says whether it may.
+    fn keep_mark(&mut self) -> Option<usize> {
+        self.c.taint.take()
+    }
+
+    /// Whether what was worked out since `keep_mark` may be kept: it used nothing unfinished of
+    /// what is still open.
+    fn settled(&mut self, saved: Option<usize>) -> bool {
+        let t = self.c.taint;
+        self.c.taint = min_taint(saved, t);
+        t.is_none_or(|t| t >= self.c.open.len())
+    }
+
+    /// Begin working out `o`: its index, and what `close` needs.
+    fn open(&mut self, o: Open) -> (usize, Option<usize>) {
+        let at = self.c.open.len();
+        self.c.open.push(o);
+        (at, self.c.taint.take())
+    }
+
+    /// Done working out the innermost open entry (at index `at`): whether its answer may be
+    /// kept. One that came back to itself alone is the answer to it from anywhere: what is
+    /// around it does not depend on how it was worked out, though it is not kept (another entry
+    /// of the cycle, asked first, would see it otherwise).
+    fn close(&mut self, at: usize, saved: Option<usize>) -> bool {
+        self.c.open.pop();
+        let t = self.c.taint;
+        self.c.taint = min_taint(saved, t.filter(|&t| t < at));
+        if self.c.open.is_empty() {
+            self.c.memo.clear();
+        }
+        t.is_none()
+    }
+
+    fn open_at(&self, o: &Open) -> Option<usize> {
+        self.c.open.iter().position(|x| x == o)
     }
 
     pub(crate) fn traced(&self, n: u32) -> bool {
@@ -699,6 +773,7 @@ impl<'a> Sem<'a> {
                     }
                     TypeRes::AliasProj(id) => {
                         if self.c.depth > 16 {
+                            self.taint_at(0);
                             return Ty::Unknown;
                         }
                         let d = self.w.decl(id);
@@ -849,6 +924,7 @@ impl<'a> Sem<'a> {
             return TypeRes::Param;
         }
         if self.c.depth > 24 {
+            self.taint_at(0);
             return TypeRes::Unknown;
         }
         self.c.depth += 1;
@@ -935,7 +1011,12 @@ impl<'a> Sem<'a> {
             return l.clone();
         }
         // While this one is being worked out, a cycle through it sees it as incomplete.
-        self.c.lins.insert(fq.into(), Rc::new(Lin { items: vec![cls(fq)], complete: false, any_missing: false }));
+        let key = Open::Lin(fq.into());
+        if let Some(i) = self.open_at(&key) {
+            self.taint_at(i);
+            return Rc::new(Lin { items: vec![cls(fq)], complete: false, any_missing: false });
+        }
+        let (at, saved) = self.open(key);
         let me = self.self_type(fq);
         let mut items: Vec<Ty> = vec![me];
         let mut complete = true;
@@ -980,7 +1061,9 @@ impl<'a> Sem<'a> {
         }
         let any_missing = self.class("kotlin.Any").is_none();
         let l = Rc::new(Lin { items, complete, any_missing });
-        self.c.lins.insert(fq.into(), l.clone());
+        if self.close(at, saved) {
+            self.c.lins.insert(fq.into(), l.clone());
+        }
         l
     }
 
@@ -1009,6 +1092,32 @@ impl<'a> Sem<'a> {
         if let Some(s) = self.w.sig_cell(id).get() {
             return s.clone();
         }
+        if let Some(s) = self.c.memo.get(&id) {
+            let s = s.clone();
+            self.taint_at(0);
+            return s;
+        }
+        // A declaration whose type is that of a call (`fun a() = b()`) asks for other
+        // signatures: one that comes back to this one has no answer.
+        let key = Open::Sig(id);
+        if let Some(i) = self.open_at(&key) {
+            self.taint_at(i);
+            return Arc::new(self.make_sig(id, true));
+        }
+        let (at, saved) = self.open(key);
+        let sig = Arc::new(self.make_sig(id, false));
+        if self.close(at, saved) {
+            return self.w.sig_cell(id).get_or_init(|| sig).clone();
+        }
+        if !self.c.open.is_empty() {
+            self.c.memo.insert(id, sig.clone());
+        }
+        sig
+    }
+
+    /// A project declaration's signature; with `again`, asked for while it is being worked out,
+    /// its type unknown where it is inferred.
+    fn make_sig(&mut self, id: DeclId, again: bool) -> Sig {
         let fsd = &self.w.files[id.0 as usize];
         let d: &Decl = &fsd.decls[id.1 as usize];
         let ctx = self.decl_ctx(id, false);
@@ -1025,24 +1134,10 @@ impl<'a> Sem<'a> {
                 (SigKind::Ctor, me, class_params)
             }
             DeclKind::Prop | _ => {
-                // A declaration whose type is that of a call (`fun a() = b()`) asks for other
-                // signatures: one that comes back to this one has no answer (and is not kept).
-                let again = self.c.sig_busy.contains(&id);
-                let ret = if again {
-                    Ty::Unknown
-                } else {
-                    self.c.sig_busy.push(id);
-                    let t = self.hint_ty(id, &ctx);
-                    self.c.sig_busy.pop();
-                    t
-                };
+                let ret = if again { Ty::Unknown } else { self.hint_ty(id, &ctx) };
                 let kind = if d.kind == DeclKind::Prop { SigKind::Prop } else { SigKind::Fun };
                 let bounds = self.bounds_of(id, &ctx);
-                let sig = Arc::new(Sig { name: d.name.clone(), kind, owner, member, recv, params, ret, tparams: d.type_params.clone(), bounds, flags: d.flags, decl: Some(id) });
-                if again {
-                    return sig;
-                }
-                return self.w.sig_cell(id).get_or_init(|| sig).clone();
+                return Sig { name: d.name.clone(), kind, owner, member, recv, params, ret, tparams: d.type_params.clone(), bounds, flags: d.flags, decl: Some(id) };
             }
         };
         let parent_fq = if d.parent == NONE { None } else { Some(fsd.decls[d.parent as usize].fq.clone()) };
@@ -1053,8 +1148,7 @@ impl<'a> Sem<'a> {
             }
             _ => Vec::new(),
         };
-        let sig = Arc::new(Sig { name: d.name.clone(), kind, owner, member, recv, params, ret, tparams, bounds, flags: d.flags, decl: Some(id) });
-        self.w.sig_cell(id).get_or_init(|| sig).clone()
+        Sig { name: d.name.clone(), kind, owner, member, recv, params, ret, tparams, bounds, flags: d.flags, decl: Some(id) }
     }
 
     /// A project declaration's type parameters' bounds, resolved.
@@ -1270,9 +1364,12 @@ impl<'a> Sem<'a> {
                 }
                 let fsd = &self.w.files[id.0 as usize];
                 let kids: Vec<u32> = fsd.decls[id.1 as usize].children.iter().copied().filter(|&k| &*fsd.decls[k as usize].name == name && matches!(fsd.decls[k as usize].kind, DeclKind::Fun | DeclKind::Prop | DeclKind::Ctor)).collect();
+                let saved = self.keep_mark();
                 let v: Vec<Arc<Sig>> = kids.into_iter().map(|k| self.proj_sig((id.0, k))).collect();
                 let v = if v.is_empty() { self.c.empty.clone() } else { Rc::new(v) };
-                self.c.proj_members.entry(*id).or_default().insert(name.into(), v.clone());
+                if self.settled(saved) {
+                    self.c.proj_members.entry(*id).or_default().insert(name.into(), v.clone());
+                }
                 v
             }
             Cls::Lib(l) => {
@@ -1331,11 +1428,14 @@ impl<'a> Sem<'a> {
         let all = match self.c.members.get(&**fq).and_then(|m| m.get(name)) {
             Some(m) => m.clone(),
             None => {
+                let saved = self.keep_mark();
                 let m = Rc::new(self.members_walk(&cls(fq), name, false));
-                if !self.c.members.contains_key(&**fq) {
-                    self.c.members.insert((&**fq).into(), FxMap::default());
+                if self.settled(saved) {
+                    if !self.c.members.contains_key(&**fq) {
+                        self.c.members.insert((&**fq).into(), FxMap::default());
+                    }
+                    self.c.members.get_mut(&**fq).unwrap().insert(name.into(), m.clone());
                 }
-                self.c.members.get_mut(&**fq).unwrap().insert(name.into(), m.clone());
                 m
             }
         };
@@ -1396,6 +1496,7 @@ impl<'a> Sem<'a> {
                 return s.clone();
             }
         }
+        let saved = self.keep_mark();
         let empty = self.c.empty.clone();
         let mut sc = Scopes { levels: [empty.clone(), empty.clone(), empty.clone(), empty.clone()], classes: Default::default(), exts: empty, unknown_explicit: false, unknown_star: false };
         // An import under another name hides the name it imports.
@@ -1516,7 +1617,7 @@ impl<'a> Sem<'a> {
             sc.exts = Rc::new(exts);
         }
         let sc = Rc::new(sc);
-        if cacheable {
+        if self.settled(saved) && cacheable {
             self.scopes.insert(name.as_bytes().into(), sc.clone());
         }
         sc
