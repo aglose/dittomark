@@ -40,7 +40,8 @@ Every command takes `--help` (`dittomark check --help`, or `dittomark help check
 Configuration lives in `dittomark.toml` at the project root:
 
 ```toml
-include = ["*/src/**/*.kt", "**/res/**/*.xml", "**/AndroidManifest.xml"]
+# Scope by directory (not by file extension) so lint also sees drawables, resource folders, and Gradle scripts.
+include = ["*/src/**"]
 exclude = ["**/build/**"]
 baseline = "dittomark-baseline.txt"
 rules = ["dittomark/rules.yml"]          # custom rule packs

@@ -426,6 +426,10 @@ impl<D: Detector + 'static> LintCheck for DetectorCheck<D> {
         self.kinds
     }
 
+    fn sem_needs_classpath(&self) -> bool {
+        false
+    }
+
     fn sem_node(&self, cx: &mut Typed, n: u32, out: &mut Sink) {
         let f = cx.f;
         let mut r = SemResolver { sem: &mut *cx.sem };

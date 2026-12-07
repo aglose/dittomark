@@ -200,6 +200,12 @@ pub trait LintCheck: Send + Sync {
         false
     }
     fn sem_file(&self, _cx: &mut lint::types::Typed, _out: &mut Sink) {}
+    /// Whether `sem_node` / `sem_file` require external library classes on the classpath
+    /// (Android SDK, AndroidX, Compose, JDK) and can be skipped when `cfg.classpath.is_empty()`.
+    /// Override to `false` only for checks that resolve purely project-local Kotlin declarations.
+    fn sem_needs_classpath(&self) -> bool {
+        true
+    }
 
     // Gradle Kotlin scripts (`*.gradle.kts`), parsed as Kotlin.
     fn gradle_kinds(&self) -> &'static [K] {

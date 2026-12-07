@@ -362,6 +362,10 @@ impl LintCheck for Plugin {
         self.ext.is_some_and(|e| e.typed != 0)
     }
 
+    fn sem_needs_classpath(&self) -> bool {
+        false
+    }
+
     fn sem_file(&self, cx: &mut Typed, out: &mut Sink) {
         let Some(ext) = self.ext else { return };
         let Some(enabled) = self.enabled(out) else { return };

@@ -160,3 +160,35 @@ fn a_set_that_is_wrong_says_so() {
     let e = load_error("table", &[("dittomark.toml", "[[detekt.set]]\n")]);
     assert!(e.contains("unknown table `[[detekt.set]]`"), "{e}");
 }
+
+#[test]
+fn gradle_only_detekt_set_preserves_semantic_lint() {
+    let dir = project(
+        "gradle-keeps-lint-sem",
+        &[
+            ("build.gradle.kts", "plugins { id(\"com.android.application\") }\n"),
+            ("kts.yml", "style:\n  MaxLineLength:\n    active: true\n"),
+            ("dittomark.toml", "[[detekt.sets]]\ninclude = [\"**/build.gradle.kts\"]\nconfig = \"kts.yml\"\n"),
+            ("src/main/kotlin/A.kt", "package a\nclass A\n"),
+        ],
+    );
+    let cfg = Config::load(dir.clone(), &dir.join("dittomark.toml")).unwrap();
+    let engine = Engine::new(cfg);
+    assert!(engine.config_errors.is_empty(), "{:?}", engine.config_errors);
+    assert!(engine.needs_types(), "semantic lint should remain enabled when [[detekt.sets]] only takes *.gradle.kts");
+
+    // When a set takes Kotlin sources, semantic lint stays off to avoid a partial world.
+    let dir_kt = project(
+        "kt-disables-lint-sem",
+        &[
+            ("main.yml", "style:\n  MaxLineLength:\n    active: true\n"),
+            ("dittomark.toml", "[detekt]\nenabled = true\n[[detekt.sets]]\ninclude = [\"src/test/**\"]\nconfig = \"main.yml\"\n"),
+            ("src/main/kotlin/A.kt", "package a\nclass A\n"),
+            ("src/test/kotlin/ATest.kt", "package a\nclass ATest\n"),
+        ],
+    );
+    let mut cfg_kt = Config::load(dir_kt.clone(), &dir_kt.join("dittomark.toml")).unwrap();
+    cfg_kt.only = vec!["SetTextI18n".into()];
+    let engine_kt = Engine::new(cfg_kt);
+    assert!(!engine_kt.needs_types(), "semantic lint should stay off when [[detekt.sets]] takes Kotlin sources");
+}
