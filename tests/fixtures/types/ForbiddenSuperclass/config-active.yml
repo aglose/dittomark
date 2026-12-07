@@ -1,0 +1,9 @@
+style:
+  ForbiddenSuperclass:
+    active: true
+    parentClasses:
+      - value: 'case01.ForbiddenBase'
+        reason: 'Use composition.'
+      - value: 'case01.ForbiddenIface'
+      - value: 'case01.glob.*'
+        reason: 'Package forbidden.'

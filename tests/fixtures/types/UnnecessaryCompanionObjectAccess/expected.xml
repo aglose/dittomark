@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="23" column="5" severity="error" message="Omit the explicit companion object qualifier (for example use `Foo.&lt;member&gt;`." source="detekt.UnnecessaryCompanionObjectAccess" />
+	<error line="24" column="13" severity="error" message="Omit the explicit companion object qualifier (for example use `Foo.&lt;member&gt;`." source="detekt.UnnecessaryCompanionObjectAccess" />
+	<error line="25" column="13" severity="error" message="Omit the explicit companion object qualifier for callable references to companion members." source="detekt.UnnecessaryCompanionObjectAccess" />
+	<error line="26" column="13" severity="error" message="Omit the explicit companion object qualifier for callable references to companion members." source="detekt.UnnecessaryCompanionObjectAccess" />
+	<error line="27" column="13" severity="error" message="Omit the explicit companion object qualifier (for example use `case01.Foo.&lt;member&gt;`." source="detekt.UnnecessaryCompanionObjectAccess" />
+	<error line="28" column="13" severity="error" message="Omit the explicit companion object qualifier (for example use `Bar.&lt;member&gt;`." source="detekt.UnnecessaryCompanionObjectAccess" />
+	<error line="29" column="13" severity="error" message="Omit the explicit companion object qualifier for callable references to companion members." source="detekt.UnnecessaryCompanionObjectAccess" />
+	<error line="30" column="15" severity="error" message="Omit the explicit companion object qualifier (for example use `Foo.&lt;member&gt;`." source="detekt.UnnecessaryCompanionObjectAccess" />
+</file>
+</checkstyle>

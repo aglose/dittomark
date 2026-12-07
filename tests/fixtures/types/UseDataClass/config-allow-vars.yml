@@ -1,0 +1,4 @@
+style:
+  UseDataClass:
+    active: true
+    allowVars: true

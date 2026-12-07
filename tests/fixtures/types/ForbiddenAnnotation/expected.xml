@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="10" column="1" severity="error" message="The annotation `java.lang.SuppressWarnings` has been forbidden: it is a java annotation. Use `Suppress` instead." source="detekt.ForbiddenAnnotation" />
+	<error line="12" column="5" severity="error" message="The annotation `java.lang.Deprecated` has been forbidden: it is a java annotation. Use `kotlin.Deprecated` instead." source="detekt.ForbiddenAnnotation" />
+	<error line="15" column="5" severity="error" message="The annotation `java.lang.SuppressWarnings` has been forbidden: it is a java annotation. Use `Suppress` instead." source="detekt.ForbiddenAnnotation" />
+</file>
+</checkstyle>

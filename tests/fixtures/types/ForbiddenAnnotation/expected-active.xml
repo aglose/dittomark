@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="18" column="5" severity="error" message="The annotation `case01.CustomForbidden` has been forbidden: Use BetterAnn instead." source="detekt.ForbiddenAnnotation" />
+	<error line="21" column="5" severity="error" message="The annotation `case01.NoReasonAnn` has been forbidden in the detekt config." source="detekt.ForbiddenAnnotation" />
+	<error line="24" column="5" severity="error" message="The annotation `case01.StringOnlyAnn` has been forbidden in the detekt config." source="detekt.ForbiddenAnnotation" />
+	<error line="27" column="5" severity="error" message="The annotation `case01.CustomForbidden` has been forbidden: Use BetterAnn instead." source="detekt.ForbiddenAnnotation" />
+	<error line="41" column="34" severity="error" message="The annotation `case01.CustomForbidden` has been forbidden: Use BetterAnn instead." source="detekt.ForbiddenAnnotation" />
+	<error line="44" column="13" severity="error" message="The annotation `case01.CustomForbidden` has been forbidden: Use BetterAnn instead." source="detekt.ForbiddenAnnotation" />
+	<error line="45" column="13" severity="error" message="The annotation `case01.CustomForbidden` has been forbidden: Use BetterAnn instead." source="detekt.ForbiddenAnnotation" />
+	<error line="45" column="20" severity="error" message="The annotation `case01.CustomForbidden` has been forbidden: Use BetterAnn instead." source="detekt.ForbiddenAnnotation" />
+	<error line="46" column="13" severity="error" message="The annotation `case01.CustomForbidden` has been forbidden: Use BetterAnn instead." source="detekt.ForbiddenAnnotation" />
+	<error line="46" column="14" severity="error" message="The annotation `case01.CustomForbidden` has been forbidden: Use BetterAnn instead." source="detekt.ForbiddenAnnotation" />
+	<error line="47" column="13" severity="error" message="The annotation `case01.CustomForbidden` has been forbidden: Use BetterAnn instead." source="detekt.ForbiddenAnnotation" />
+	<error line="48" column="13" severity="error" message="The annotation `case01.CustomForbidden` has been forbidden: Use BetterAnn instead." source="detekt.ForbiddenAnnotation" />
+	<error line="49" column="13" severity="error" message="The annotation `case01.CustomForbidden` has been forbidden: Use BetterAnn instead." source="detekt.ForbiddenAnnotation" />
+	<error line="50" column="12" severity="error" message="The annotation `case01.CustomForbidden` has been forbidden: Use BetterAnn instead." source="detekt.ForbiddenAnnotation" />
+</file>
+</checkstyle>

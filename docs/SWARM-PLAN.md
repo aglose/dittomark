@@ -660,6 +660,34 @@ For each wave `N` (Waves 0–7):
 ### Wave 6 — w6-detekt-style-43
 - Status: pending
 
+#### Part A — w6-style-43a
+- Status: ready for `@verifier-4` review (branch `swarm/w6-style-43a`, worktree `wt-w6-style-43a`).
+- Rules ported (**9**, `#43` style — all `Severity::Error`, `default_active: false`; registered in `src/rules/detekt/mod.rs` and removed from `src/rules/inventory.rs` `NOT_PORTED`; `dittomark rules --unported`: `110` total = `44` detekt [`35` type + `9` compose] + `66` lint + `0` ktlint):
+  1. `ForbiddenAnnotation` (`src/rules/detekt/forbidden_annotation.rs`): checks `AnnotationEntry` type references and non-declaration expression types (skipping `ImportDirective`/`PackageDirective`/`TypeReference`/`LabelQualifier`/`ValueArgumentName`) against `annotations` (`values_with_reason`, defaults to the 6 `java.lang.*` annotations), with `options_never_over_report` unit test.
+  2. `ForbiddenMethodCall` (`src/rules/detekt/forbidden_method_call.rs`): checks `Call` (including overloaded calls when all fitting candidates agree on the same forbidden method, or when `call_args::decidable` holds), `DotQualified` (Java synthetic getters and Kotlin property getters/setters respecting `FnMatcher` params), `Binary`/`Prefix`/`Postfix` operators, and `CallableRef`s against `methods` (`values_with_reason`, defaults to `print`, `println`, `BigDecimal.<init>`, `measureTimeMillis`) including overridden supertypes, with `options_never_over_report` unit test.
+  3. `ForbiddenNamedParam` (`src/rules/detekt/forbidden_named_param.rs`): checks `Call`s with named value arguments via `call_args::resolve` + `match_cands` against `methods` (`values_with_reason`, default `[]`), with `options_never_over_report` unit test.
+  4. `ForbiddenOptIn` (`src/rules/detekt/forbidden_opt_in.rs`): checks `@kotlin.OptIn` `AnnotationEntry` `KClass` literal simple names against `markerClasses` (`values_with_reason`, default `[]`), with `options_never_over_report` unit test.
+  5. `ForbiddenSuperclass` (`src/rules/detekt/forbidden_superclass.rs`): checks non-interface `Class` and `ObjectDeclaration` direct (or implicit `kotlin.Any`) and transitive supertypes against `parentClasses` glob patterns (`values_with_reason`, default `[]`), with `options_never_over_report` unit test.
+  6. `UnnecessaryCompanionObjectAccess` (`src/rules/detekt/unnecessary_companion_object_access.rs`): checks `DotQualified` and `CallableRef` companion accesses (default `Companion` or named companion) while skipping nested class/object references (except constructor calls), matching exact detekt message formatting.
+  7. `UnnecessaryFullyQualifiedName` (`src/rules/detekt/unnecessary_fully_qualified_name.rs`): checks `UserType`, `ClassLiteral`, and `DotQualified` (calls, ctors, Java static fields, object/companion properties, top-level properties) with `ignoredFullyQualifiedNames` glob support and local/receiver/import/package scope collision checks, with `options_never_over_report` unit test.
+  8. `UnnecessaryInnerClass` (`src/rules/detekt/unnecessary_inner_class.rs`): tracks enclosing class usage across `This`, `Call` (including `INNER` owner class constructor calls for `Cls::Proj`/`Cls::Lib`), `NameRef` (`last_owner` / locals), and `OperationRef` in post-order tree walk, staying silent on `unknown`.
+  9. `UseDataClass` (`src/rules/detekt/use_data_class.rs`): checks closed concrete classes with non-private constructors, simple same-file interfaces (no `by` delegation), no logic accessors/delegates (`Soft::Get`/`Soft::Set`), `allowVars` option, and only `hashCode`/`equals`/`toString`/`copy` (matching ctor param & class return types), with `options_never_over_report` unit test.
+- Detekt `2.0.0-alpha.7` oracle fixtures (`tests/fixtures/types/<Rule>/`, **0 missed, 0 extra** across all 9 default and 7 option-variant runs):
+  - `ForbiddenAnnotation`: default `3 both / 0 missed / 0 extra`; `config-active.yml` `14 both / 0 missed / 0 extra`
+  - `ForbiddenMethodCall`: default `12 both / 0 missed / 0 extra`; `config-active.yml` `12 both / 0 missed / 0 extra`
+  - `ForbiddenNamedParam`: default `0 both / 0 missed / 0 extra`; `config-active.yml` `5 both / 0 missed / 0 extra`
+  - `ForbiddenOptIn`: default `0 both / 0 missed / 0 extra`; `config-active.yml` `5 both / 0 missed / 0 extra`
+  - `ForbiddenSuperclass`: default `0 both / 0 missed / 0 extra`; `config-active.yml` `8 both / 0 missed / 0 extra`
+  - `UnnecessaryCompanionObjectAccess`: default `8 both / 0 missed / 0 extra`
+  - `UnnecessaryFullyQualifiedName`: default `18 both / 0 missed / 0 extra`; `config-ignored.yml` `14 both / 0 missed / 0 extra`
+  - `UnnecessaryInnerClass`: default `5 both / 0 missed / 0 extra`
+  - `UseDataClass`: default `9 both / 0 missed / 0 extra`; `config-allow-vars.yml` `6 both / 0 missed / 0 extra`
+- Verification (`CARGO_BUILD_JOBS=1`, `RUSTFLAGS="-D warnings"`, `RUST_MIN_STACK=16777216`, `DITTOMARK_REQUIRE_CLASSPATH=1`):
+  - `cargo test --locked --no-fail-fast`: all green (`lib`: 230 passed, 0 failed, 1 ignored incl. 7 `options_never_over_report` & `inventory_has_no_duplicates_or_ported_rules`; `baseline_import`: 8; `detekt_sets`: 4; `fixtures`: 6; `ktlint_fix`: 4; `lint_options`: 3; `lint_types`: 2; `model_lint`: 12; `parser`: 1; `plugin`: 2; `ported_rules`: 4; doc-tests: 3 ignored)
+  - `cargo test --test fixtures --locked -- --nocapture`: 6 passed (`ktlint`: 216 run / 0 differ; `detekt`: 527 run / 0 differ; `lint`: 1062 run / 0 differ; `types`: 4192 findings decided, 388 left to the real tool, 0 over-reports)
+  - `cargo check --release --all-targets --locked`: clean (0 warnings)
+  - `git diff --check`: clean; zero edits outside owned files
+
 ### Wave 7 — w7-custom-api-26
 - Status: merged in PR #113 (`e04b30f7`).
 - Added `dittomark::api` (`src/api/{mod,lint,detekt}.rs`):

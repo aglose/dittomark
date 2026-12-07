@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="20" column="5" severity="error" message="The method `case01.foo` has been forbidden from using named param: Positional only." source="detekt.ForbiddenNamedParam" />
+	<error line="22" column="5" severity="error" message="The method `case01.foo` has been forbidden from using named param: Positional only." source="detekt.ForbiddenNamedParam" />
+	<error line="24" column="5" severity="error" message="The method `case01.Bar.&lt;init&gt;(kotlin.Int, kotlin.String)` has been forbidden from using named param in the detekt config." source="detekt.ForbiddenNamedParam" />
+	<error line="27" column="9" severity="error" message="The method `case01.Base.over(kotlin.Int)` has been forbidden from using named param: Super forbidden." source="detekt.ForbiddenNamedParam" />
+	<error line="29" column="5" severity="error" message="The method `case01.noReason` has been forbidden from using named param in the detekt config." source="detekt.ForbiddenNamedParam" />
+</file>
+</checkstyle>

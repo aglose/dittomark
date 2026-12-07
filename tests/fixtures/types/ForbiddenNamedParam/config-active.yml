@@ -1,0 +1,10 @@
+style:
+  ForbiddenNamedParam:
+    active: true
+    methods:
+      - value: 'case01.foo'
+        reason: 'Positional only.'
+      - value: 'case01.Bar.<init>(kotlin.Int, kotlin.String)'
+      - value: 'case01.Base.over(kotlin.Int)'
+        reason: 'Super forbidden.'
+      - 'case01.noReason'
