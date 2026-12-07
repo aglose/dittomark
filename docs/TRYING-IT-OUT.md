@@ -158,7 +158,7 @@ Do not start until all of these hold on dittomark's `main`:
       `.github/workflows/ci.yml`. Keep the job out of the required checks while it shadows.
 
 - [ ] With `.dittomark/model` in the job (step 8's typed rules): its paths are portable
-      (`$GRADLE_USER_HOME`, `$ANDROID_HOME`, `$JAVA_HOME`), so the model can be cached keyed on the
+      (`$GRADLE_USER_HOME`, `$ANDROID_HOME`, `$JAVA_HOME`, `$ROOT`), so the model can be cached keyed on the
       build files' hash and restored on any runner; record whether a restored model was used
       (`--stats`, no "out of date" warning) or `--require-model` passes.
 - [ ] For a week or ~20 pull requests, compare each pull request's dittomark annotations with its

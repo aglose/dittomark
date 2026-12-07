@@ -366,24 +366,32 @@ libraries, for a fast syntax-only gate (`--stats` then says `type rules: off`). 
 part that needs types is off whole, so nothing reports from half its evidence; the baseline entries
 of those rules are held, not reported gone, and `baseline` refuses to rewrite a baseline that holds
 some. `dittomark explain RULE` says whether a rule needs types.
-The file holds paths into the Gradle cache, the SDK and the JDK; it is not committed. They are
-written portably: a path under the Gradle user home, the Android SDK or `JAVA_HOME` starts with
-`$GRADLE_USER_HOME`, `$ANDROID_HOME` or `$JAVA_HOME`, and is read under the reading machine's own
-directory, so CI can cache the model (keyed on the build files) and restore it on a runner whose
-home, SDK or JDK is elsewhere, or a laptop can use one CI made:
+The file holds paths into the Gradle cache, the SDK, the JDK and the project; it is not committed.
+They are written portably: a path under the Gradle user home, the Android SDK, `JAVA_HOME` or the
+project's root starts with `$GRADLE_USER_HOME`, `$ANDROID_HOME`, `$JAVA_HOME` or `$ROOT` (the first
+of these it is under), and is read under the reading machine's own directory, so CI can cache the
+model (keyed on the build files) and restore it on a runner whose home, SDK, JDK or checkout is
+elsewhere, or a laptop can use one CI made:
 
 | Placeholder | Read from | When unset |
 |---|---|---|
 | `$GRADLE_USER_HOME` | `GRADLE_USER_HOME` | `~/.gradle` |
 | `$ANDROID_HOME` | `ANDROID_HOME`, else `ANDROID_SDK_ROOT` | Android Studio's SDK: `~/Library/Android/sdk`, `~/Android/Sdk`, `%LOCALAPPDATA%\Android\Sdk` |
-| `$JAVA_HOME` | `JAVA_HOME` | none: `check` warns that the variable is not set |
+| `$JAVA_HOME` | `JAVA_HOME` | the writer's; else `check` warns that the variable is not set |
+| `$ROOT` | the project's root (`files("libs/x.jar")`) | - |
 
-Windows paths match whatever their case and separators. Whether a model is out of date depends only
-on the build files (their names relative to the root, and their contents), never on where they or
-the caches are, so a moved model is not judged stale. The libraries themselves must be on the
-reading machine (`check` warns of those that are not, and treats their types as unknown). Models
-written before this (format version 1, absolute paths) still read. `--java-home DIR` picks Gradle's
-JDK (its paths are portable when it is under `JAVA_HOME`), and arguments after `--` go to Gradle.
+A relative variable (`GRADLE_USER_HOME=.gradle`) is taken from the directory `model` or `check` runs
+in. The model also records the writer's directories: a file that is not under the reader's
+directory is looked for under the writer's, so a model still reads on the machine that made it when
+a hook or an IDE runs `check` without the shell's variables. It records the JDK's release too: a
+`$JAVA_HOME` that now points at a JDK of another feature release (`jenv`, `sdkman`, a CI matrix) is
+not used while Gradle's JDK is still there, and when it is the only one `check` says the two differ
+and leaves `java.base` out. Windows paths match whatever their case and separators. Whether a model
+is out of date depends only on the build files (their names relative to the root, and their
+contents), never on where they or the caches are, so a moved model is not judged stale. The
+libraries themselves must be on the reading machine (`check` warns of those that are not, and
+treats their types as unknown). Models written before this (format version 1, absolute paths) still
+read. `--java-home DIR` picks Gradle's JDK, and arguments after `--` go to Gradle.
 The format is described in [src/model/mod.rs](src/model/mod.rs). `--classpath FILE` or
 `[types] classpath` name the libraries by hand instead.
 

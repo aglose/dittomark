@@ -40,10 +40,21 @@
 //! # Portable paths (format version 2)
 //!
 //! The `<path>` of `jdk`, `artifact`, `lib-manifest` and `boot` starts with `$GRADLE_USER_HOME`,
-//! `$ANDROID_HOME` or `$JAVA_HOME` when it is under that directory where the model was written,
-//! and is read under the directory of the machine that reads it (see [`portable`]): a model made
-//! on one CI runner, or on a laptop, is good on another whose home, SDK or JDK is elsewhere.
-//! Version 1 models, all of whose paths are absolute, still read; version 2 is what is written.
+//! `$ANDROID_HOME`, `$JAVA_HOME` or `$ROOT` (the project's root) when it is under that directory
+//! where the model was written, and is read under the directory of the machine that reads it (see
+//! [`portable`]): a model made on one CI runner, or on a laptop, is good on another whose home,
+//! SDK, JDK or checkout is elsewhere. Two more records, after `key`, say what the writer had:
+//!
+//! ```text
+//! home          <placeholder>  <directory>    the writer's directory for `$<placeholder>`; a
+//!                                             file not under the reader's is looked for there
+//! jdk-release   <JAVA_VERSION>                the release file's JAVA_VERSION of the `jdk`'s JDK
+//! ```
+//!
+//! A `jdk` under the reader's `$JAVA_HOME` of another feature release than `jdk-release` is not
+//! taken while the writer's is on disk; when it is the only one, `check` says the two differ and
+//! leaves `java.base` out. Version 1 models, all of whose paths are absolute, still read; version 2
+//! is what is written.
 //!
 //! The staleness key ([`key::staleness_key`]) is a hash of the build files' names (relative to the
 //! root) and contents only, never of a path on the machine, so the same checkout has the same key
@@ -73,6 +84,8 @@ pub struct Model {
     /// [`key::staleness_key`] of the project when Gradle ran.
     pub key: String,
     pub jdk: Option<PathBuf>,
+    /// The `JAVA_VERSION` of the JDK `jdk` is in, when Gradle ran (`21.0.2`).
+    pub jdk_release: Option<String>,
     pub artifacts: Vec<Artifact>,
     /// External library AAR manifests (`AndroidManifest.xml`), numbered 0, 1, 2… in order.
     pub lib_manifests: Vec<Artifact>,
@@ -313,7 +326,9 @@ impl Model {
         Model::parse_with(text, &portable::Homes::from_env())
     }
 
-    /// Read a model file, its placeholders expanded to the directories of `homes`.
+    /// Read a model file, its placeholders resolved under the directories of `homes`, else under
+    /// the writer's own (its `home` records), as [`portable::Homes::resolve`] says. The `jdk` is
+    /// taken under a directory where it is of the model's `jdk-release`, when one is.
     pub fn parse_with(text: &str, homes: &portable::Homes) -> Result<Model, String> {
         let mut lines = text.lines().enumerate().filter(|(_, l)| !l.is_empty() && !l.starts_with('#'));
         let first = lines.next().map(|(_, l)| l.split('\t').collect::<Vec<_>>()).unwrap_or_default();
@@ -324,15 +339,19 @@ impl Model {
             return Err(format!("format version {} (this dittomark reads {})", first.get(1).unwrap_or(&"?"), READS.join(" and ")));
         }
         let mut m = Model::default();
+        // The writer's directories; the path fields are resolved once all of them are read.
+        let mut writer: Vec<(&str, &str)> = Vec::new();
         for (n, line) in lines {
             let f: Vec<&str> = line.split('\t').collect();
             let bad = || format!("line {}: malformed `{}`", n + 1, f[0]);
             let field = |i: usize| f.get(i).copied().ok_or_else(bad);
             match f[0] {
                 "key" => m.key = field(1)?.to_string(),
-                "jdk" => m.jdk = Some(homes.expand(field(1)?)),
-                "artifact" => m.artifacts.push(Artifact { coordinates: field(1)?.to_string(), path: homes.expand(field(2)?) }),
-                "lib-manifest" => m.lib_manifests.push(Artifact { coordinates: field(1)?.to_string(), path: homes.expand(field(2)?) }),
+                "home" => writer.push((field(1)?, field(2)?)),
+                "jdk" => m.jdk = Some(PathBuf::from(field(1)?)),
+                "jdk-release" => m.jdk_release = Some(field(1)?.to_string()),
+                "artifact" => m.artifacts.push(Artifact { coordinates: field(1)?.to_string(), path: PathBuf::from(field(2)?) }),
+                "lib-manifest" => m.lib_manifests.push(Artifact { coordinates: field(1)?.to_string(), path: PathBuf::from(field(2)?) }),
                 "module" => m.modules.push(Module { path: field(1)?.to_string(), dir: field(2)?.to_string(), ..Module::default() }),
                 "kind" => {
                     let k = field(1)?.to_string();
@@ -348,7 +367,7 @@ impl Model {
                     md.target_sdk = target_sdk;
                 }
                 "boot" => {
-                    let p = homes.expand(field(1)?);
+                    let p = PathBuf::from(field(1)?);
                     m.modules.last_mut().ok_or_else(bad)?.boot.push(p);
                 }
                 "project-deps" => {
@@ -390,7 +409,31 @@ impl Model {
         if m.key.is_empty() {
             return Err("no `key` record".into());
         }
+        let writer = portable::Homes::from_records(writer);
+        let resolve = |p: &mut PathBuf, exists: &dyn Fn(&Path) -> bool| {
+            if let Some(field) = p.to_str().filter(|s| s.starts_with('$')) {
+                *p = homes.resolve(field, &writer, exists);
+            }
+        };
+        let on_disk = |p: &Path| p.is_file();
+        for p in m.artifacts.iter_mut().chain(&mut m.lib_manifests).map(|a| &mut a.path).chain(m.modules.iter_mut().flat_map(|md| &mut md.boot)) {
+            resolve(p, &on_disk);
+        }
+        // A JDK of another release than the model's is not taken while the writer's is there.
+        let want = m.jdk_release.clone();
+        let same_release = |p: &Path| p.is_file() && !jdk_differs(want.as_deref(), p);
+        if let Some(j) = &mut m.jdk {
+            resolve(j, &same_release);
+        }
         Ok(m)
+    }
+
+    /// The model's JDK release and the release of its `jdk` as read here, when the two are of
+    /// different feature releases (`java.base` then is not the one Gradle compiled against).
+    pub fn jdk_mismatch(&self) -> Option<(String, String)> {
+        let want = self.jdk_release.as_deref()?;
+        let have = portable::jdk_release(self.jdk.as_deref()?)?;
+        jdk_differs(Some(want), self.jdk.as_deref()?).then(|| (want.to_string(), have))
     }
 
     /// The model file's text, its paths under this process's Gradle user home, Android SDK and
@@ -407,8 +450,14 @@ impl Model {
             "{HEADER}\t{VERSION}\n# Written by `dittomark model`; do not edit. The format is described in dittomark's src/model/mod.rs.\n"
         );
         out.push_str(&format!("key\t{}\n", self.key));
+        for (name, dir) in homes.records() {
+            out.push_str(&format!("home\t{name}\t{dir}\n"));
+        }
         if let Some(j) = &self.jdk {
             out.push_str(&format!("jdk\t{}\n", path(j)));
+        }
+        if let Some(r) = &self.jdk_release {
+            out.push_str(&format!("jdk-release\t{r}\n"));
         }
         for a in &self.artifacts {
             out.push_str(&format!("artifact\t{}\t{}\n", a.coordinates, path(&a.path)));
@@ -643,7 +692,7 @@ fn read(root: &Path) -> Read {
             return (None, None, warnings);
         }
     };
-    let homes = portable::Homes::from_env();
+    let homes = portable::Homes::from_env().with_root(root);
     let model = match Model::parse_with(&text, &homes) {
         Ok(m) => m,
         Err(e) => {
@@ -656,15 +705,20 @@ fn read(root: &Path) -> Read {
         return (None, None, warnings);
     }
     let mut classpath = model.union_classpath();
+    let mut notes = Vec::new();
+    // Another JDK than Gradle's: its java.base is not the one the sources were compiled against.
+    if let (Some((want, have)), Some(jdk)) = (model.jdk_mismatch(), &model.jdk) {
+        classpath.retain(|p| p != jdk);
+        notes.push(format!("it was made with Java {want}, and its JDK here, {}, is Java {have}, so java.base is left out", jdk.display()));
+    }
     let all = classpath.len();
     // Gradle cleans its caches: a library of the model may since have gone.
     classpath.retain(|p| p.is_file());
     let gone = all - classpath.len();
-    let mut notes = Vec::new();
     if gone > 0 {
         notes.push(format!("{gone} of its {all} libraries are no longer on disk"));
     }
-    let unknown_homes = unknown_placeholders(&text, &homes);
+    let unknown_homes = unknown_placeholders(&model);
     if !unknown_homes.is_empty() {
         let names: Vec<String> = unknown_homes.iter().map(|n| format!("${n}")).collect();
         notes.push(format!("its paths start with {}, which {} not set here", names.join(" and "), if names.len() == 1 { "is" } else { "are" }));
@@ -678,22 +732,26 @@ fn read(root: &Path) -> Read {
     (Some(classpath), Some(Arc::new(model)), warnings)
 }
 
-/// The placeholders the model's paths name that `homes` has no directory for, each once.
-fn unknown_placeholders(text: &str, homes: &portable::Homes) -> Vec<&'static str> {
+/// The placeholders the model's paths, as read, still start with (neither this machine nor the
+/// writer's directory had the file), each once.
+fn unknown_placeholders(model: &Model) -> Vec<&'static str> {
     let mut out: Vec<&'static str> = Vec::new();
-    for line in text.lines() {
-        let path_field = match line.split('\t').next() {
-            Some("jdk" | "boot") => 1,
-            Some("artifact" | "lib-manifest") => 2,
-            _ => continue,
-        };
-        if let Some(name) = line.split('\t').nth(path_field).and_then(|f| homes.unknown(f)) {
-            if !out.contains(&name) {
-                out.push(name);
-            }
+    let paths = model.jdk.iter().chain(model.artifacts.iter().chain(&model.lib_manifests).map(|a| &a.path)).chain(model.modules.iter().flat_map(|m| &m.boot));
+    for name in paths.filter_map(|p| portable::unresolved(p)) {
+        if !out.contains(&name) {
+            out.push(name);
         }
     }
     out
+}
+
+/// Whether the JDK whose `java.base` is at `java_base` is of another feature release than `want`
+/// (a `JAVA_VERSION`). Unknown when either is not known: then it does not differ.
+fn jdk_differs(want: Option<&str>, java_base: &Path) -> bool {
+    match (want, portable::jdk_release(java_base)) {
+        (Some(want), Some(have)) => portable::java_feature(want) != portable::java_feature(&have),
+        _ => false,
+    }
 }
 
 fn is_gradle_build(root: &Path) -> bool {
@@ -709,6 +767,7 @@ mod tests {
         Model {
             key: "00112233445566778899aabbccddeeff".into(),
             jdk: Some("/jdk/jmods/java.base.jmod".into()),
+            jdk_release: Some("21.0.2".into()),
             artifacts: vec![
                 art("g:lib:1.2.0", "/c/lib-1.2.0.jar"),
                 art("g:lib:1.10.0", "/c/lib-1.10.0.jar"),
@@ -772,15 +831,17 @@ mod tests {
     #[test]
     fn paths_are_written_with_placeholders_and_read_under_the_readers_homes() {
         let env = |vars: &'static [(&'static str, &'static str)]| move |n: &str| vars.iter().find(|(k, _)| *k == n).map(|(_, v)| v.to_string());
-        let ci = portable::Homes::from_lookup(env(&[("GRADLE_USER_HOME", "/c"), ("ANDROID_HOME", "/sdk"), ("JAVA_HOME", "/jdk")]), false);
+        let ci = portable::Homes::from_lookup(env(&[("GRADLE_USER_HOME", "/c"), ("ANDROID_HOME", "/sdk"), ("JAVA_HOME", "/jdk")]), false).with_root(Path::new("/p"));
         let m = sample();
         let text = m.write_with(&ci);
         for line in [
-            "jdk\t$JAVA_HOME/jmods/java.base.jmod\n",
+            // What the writer had, after the key.
+            "key\t00112233445566778899aabbccddeeff\nhome\tGRADLE_USER_HOME\t/c\nhome\tANDROID_HOME\t/sdk\nhome\tJAVA_HOME\t/jdk\nhome\tROOT\t/p\n",
+            "jdk\t$JAVA_HOME/jmods/java.base.jmod\njdk-release\t21.0.2\n",
             "artifact\tg:lib:1.2.0\t$GRADLE_USER_HOME/lib-1.2.0.jar\n",
             "artifact\ta:other:2.0\t$GRADLE_USER_HOME/with space/other-2.0.jar\n",
-            // Not under any of them: as it is.
-            "artifact\tfile:local.jar\t/p/libs/local.jar\n",
+            // The project's own file: under its root.
+            "artifact\tfile:local.jar\t$ROOT/libs/local.jar\n",
             "lib-manifest\tandroidx.core:core:1.13.0\t$GRADLE_USER_HOME/core/AndroidManifest.xml\n",
             "boot\t$ANDROID_HOME/platforms/android-34/android.jar\n",
         ] {
@@ -788,21 +849,65 @@ mod tests {
         }
         // The same machine reads back what it wrote.
         assert_eq!(Model::parse_with(&text, &ci).unwrap(), m);
-        // Another, Windows, reads it under its own directories.
-        let win = portable::Homes::from_lookup(env(&[("USERPROFILE", r"C:\Users\x"), ("ANDROID_HOME", "C:/Android/Sdk"), ("JAVA_HOME", r"C:\jdk")]), true);
+        // Another, Windows, reads it under its own directories and checkout.
+        let win = portable::Homes::from_lookup(env(&[("USERPROFILE", r"C:\Users\x"), ("ANDROID_HOME", "C:/Android/Sdk"), ("JAVA_HOME", r"C:\jdk")]), true).with_root(Path::new(r"D:\a\p"));
         let there = Model::parse_with(&text, &win).unwrap();
         assert_eq!(there.jdk, Some(PathBuf::from(r"C:\jdk\jmods\java.base.jmod")));
         assert_eq!(there.artifacts[0].path, PathBuf::from(r"C:\Users\x\.gradle\lib-1.2.0.jar"));
-        assert_eq!(there.artifacts[3].path, PathBuf::from("/p/libs/local.jar"));
+        assert_eq!(there.artifacts[3].path, PathBuf::from(r"D:\a\p\libs\local.jar"));
         assert_eq!(there.lib_manifests[0].path, PathBuf::from(r"C:\Users\x\.gradle\core\AndroidManifest.xml"));
         assert_eq!(there.modules[0].boot, [PathBuf::from("C:/Android/Sdk/platforms/android-34/android.jar")]);
-        // One without JAVA_HOME keeps that placeholder, and says so.
+        // One without JAVA_HOME, where the writer's JDK is not either, keeps that placeholder, and says so.
         let bare = portable::Homes::from_lookup(env(&[("HOME", "/home/y")]), false);
         let here = Model::parse_with(&text, &bare).unwrap();
         assert_eq!(here.jdk, Some(PathBuf::from("$JAVA_HOME/jmods/java.base.jmod")));
         assert_eq!(here.artifacts[0].path, PathBuf::from("/home/y/.gradle/lib-1.2.0.jar"));
-        assert_eq!(unknown_placeholders(&text, &bare), ["JAVA_HOME"]);
-        assert!(unknown_placeholders(&text, &ci).is_empty());
+        assert_eq!(unknown_placeholders(&here), ["JAVA_HOME", "ROOT"]);
+        assert!(unknown_placeholders(&Model::parse_with(&text, &ci).unwrap()).is_empty());
+    }
+
+    #[test]
+    fn a_model_reads_on_the_machine_that_wrote_it_whatever_its_environment() {
+        let dir = std::env::temp_dir().join(format!("dittomark-model-homes-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let file = |rel: &str, text: &str| {
+            let p = dir.join(rel);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(&p, text).unwrap();
+            p
+        };
+        let jdk_a = file("jdk-a/jmods/java.base.jmod", "jmod");
+        file("jdk-a/release", "JAVA_VERSION=\"21.0.2\"\n");
+        let jdk_b = file("jdk-b/jmods/java.base.jmod", "jmod");
+        file("jdk-b/release", "JAVA_VERSION=\"17.0.9\"\n");
+        let jar = file("custom-gradle/caches/a.jar", "jar");
+        let d = |rel: &str| dir.join(rel).to_string_lossy().into_owned();
+        let (gradle, a, b) = (d("custom-gradle"), d("jdk-a"), d("jdk-b"));
+        let writer = portable::Homes::from_lookup(|n| match n {
+            "GRADLE_USER_HOME" => Some(gradle.clone()),
+            "JAVA_HOME" => Some(a.clone()),
+            _ => None,
+        }, cfg!(windows));
+        let m = Model { key: "k".into(), jdk: Some(jdk_a.clone()), jdk_release: portable::jdk_release(&jdk_a), artifacts: vec![Artifact { coordinates: "g:a:1".into(), path: jar.clone() }], ..Model::default() };
+        assert_eq!(m.jdk_release.as_deref(), Some("21.0.2"));
+        let text = m.write_with(&writer);
+        assert!(text.contains("jdk\t$JAVA_HOME/jmods/java.base.jmod\n") && text.contains("\t$GRADLE_USER_HOME/caches/a.jar\n"), "{text}");
+
+        // A hook or IDE started without the shell's variables: the writer's directories.
+        let hook = portable::Homes::from_lookup(|n| (n == "HOME").then(|| d("no-such-home")), cfg!(windows));
+        let read = Model::parse_with(&text, &hook).unwrap();
+        assert_eq!((read.jdk.as_deref(), read.artifacts[0].path.as_path()), (Some(jdk_a.as_path()), jar.as_path()));
+        assert!(unknown_placeholders(&read).is_empty() && read.jdk_mismatch().is_none());
+
+        // JAVA_HOME switched to another release: the writer's JDK, while it is there.
+        let switched = portable::Homes::from_lookup(|n| (n == "JAVA_HOME").then(|| b.clone()), cfg!(windows));
+        assert_eq!(Model::parse_with(&text, &switched).unwrap().jdk, Some(jdk_a.clone()));
+        // When it is gone, the reader's, and the model says they differ.
+        std::fs::remove_dir_all(dir.join("jdk-a")).unwrap();
+        let read = Model::parse_with(&text, &switched).unwrap();
+        assert_eq!(read.jdk, Some(jdk_b.clone()));
+        assert_eq!(read.jdk_mismatch(), Some(("21.0.2".to_string(), "17.0.9".to_string())));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
