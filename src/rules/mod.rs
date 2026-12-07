@@ -155,6 +155,11 @@ pub trait KtRule: Send + Sync {
     // Rules that need names and types resolved run in a second pass, when every file's
     // declarations are known (`crate::sem`). `cx.f` is the file.
     /// The node kinds `sem_node` should be called for.
+    ///
+    /// The second-pass hooks (`sem_kinds`, `sem_node`, `wants_sem_file`, `sem_file`) are how
+    /// dittomark's built-in rules are written, and are not part of the crate's stable surface:
+    /// their context, `Sem`, is the engine's own resolver. A rule crate's rule that needs types
+    /// is written with [`crate::api::detekt`], whose type queries are.
     fn sem_kinds(&self) -> &'static [K] {
         &[]
     }
@@ -200,6 +205,11 @@ pub trait LintCheck: Send + Sync {
     // detekt rules use. A check that asks for neither hook costs a run nothing; one that does
     // makes the run read the libraries. What `cx` cannot say is unknown, and unknown is silent.
     /// The node kinds `sem_node` should be called for, in `.kt` files.
+    ///
+    /// The second-pass hooks (`sem_kinds`, `sem_node`, `wants_sem_file`, `sem_file`) are how
+    /// dittomark's built-in checks are written, and are not part of the crate's stable surface:
+    /// their context, `Typed`, is the engine's own resolver. A rule crate's check that needs types
+    /// is written with [`crate::api::lint`], whose type queries are.
     fn sem_kinds(&self) -> &'static [K] {
         &[]
     }

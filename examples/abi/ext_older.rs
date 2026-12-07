@@ -21,7 +21,8 @@ pub struct ExtOlder {
 unsafe impl Sync for ExtOlder {}
 
 static API: PluginV1 = plugin(ABI);
-static EXT: ExtOlder = ExtOlder { size: size_of::<ExtOlder>() as u32, rule_count: 1, origins: LINT.as_ptr() };
+// `size`: the end of its last field, as `PluginExtV1::SIZE` is of this dittomark's.
+static EXT: ExtOlder = ExtOlder { size: (std::mem::offset_of!(ExtOlder, origins) + size_of::<*const u8>()) as u32, rule_count: 1, origins: LINT.as_ptr() };
 
 #[no_mangle]
 pub extern "C" fn dittomark_plugin_v1() -> *const PluginV1 {

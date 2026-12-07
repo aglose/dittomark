@@ -16,7 +16,11 @@
 //! - [`rules`]: the interfaces the built-in rules implement ([`rules::KtRule`],
 //!   [`rules::LintCheck`], [`rules::Registry`], [`rules::RuleMeta`], [`rules::Sink`]), with
 //!   [`rules::prelude`] (everything a rule file needs, in one import) and [`rules::psi`] (the
-//!   tree helpers they share).
+//!   tree helpers they share). Not their second-pass hooks (`sem_kinds`, `sem_node`,
+//!   `wants_sem_file`, `sem_file`): those take the engine's own resolver, which is internal. A
+//!   rule that needs types is written with [`api`], whose type queries are part of the surface.
+//! - [`java`]: `java.lang.Character`'s classifications, exactly, for rules that must answer as
+//!   the Java original does (also [`rules::prelude`]'s `java`).
 //! - [`kotlin`] and [`xml`]: the syntax trees those rules read ([`kotlin::KtFile`],
 //!   [`xml::XmlFile`]).
 //! - [`plugin`] and [`export_plugin!`]: rules built as a shared library that a `dittomark` loads at
@@ -36,6 +40,7 @@
 
 pub mod api;
 pub mod cli;
+pub mod java;
 pub mod kotlin;
 pub mod plugin;
 pub mod rules;
@@ -67,8 +72,6 @@ pub mod image;
 pub mod import;
 #[doc(hidden)] // internal, not semver-stable
 pub mod init;
-#[doc(hidden)] // internal, not semver-stable (rules reach it through `rules::prelude::java`)
-pub mod java;
 #[doc(hidden)] // internal, not semver-stable
 pub mod lintopts;
 #[doc(hidden)] // internal, not semver-stable

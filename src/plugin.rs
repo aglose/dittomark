@@ -29,15 +29,18 @@
 //!   `dittomark_plugin_v1` with its own number first, so that older hosts refuse it cleanly.
 //! - **`PluginV1` and `RuleInfoV1` never change** within version 1. Anything new goes into the
 //!   extension, or into a new version.
-//! - **The extension grows only at the end.** [`PluginExtV1::size`] is the size of the struct the
-//!   plugin was built with. The host reads a field only if `size` covers it: from an older plugin
+//! - **The extension grows only at the end.** [`PluginExtV1::size`] is where the struct the plugin
+//!   was built with ends: the end of its last field ([`PluginExtV1::SIZE`]), never counting trailing
+//!   padding, so that a field added later never lies inside what an older plugin's `size` covers.
+//!   The host reads a field only if `size` covers it: from an older plugin
 //!   (a smaller struct) the fields it does not have take the defaults that mean "as a plugin
 //!   without the extension" (custom rules, `check` called, no typed or XML hooks); of a newer
 //!   plugin (a larger one) it reads the fields it knows and ignores the rest. Bits of
 //!   [`PluginExtV1::xml_kinds`] for kinds of file the host does not know are ignored too.
 //! - **An extension that cannot be read is no extension.** A null pointer, a `size` too small for
 //!   `size` and `rule_count` (0 included), or a `rule_count` other than [`PluginV1::rule_count`]:
-//!   the plugin runs as one without the extension. A null function pointer turns its hook off.
+//!   the plugin runs as one without the extension. A `None` (null) function pointer turns its hook
+//!   off.
 
 use crate::api::{Method, MethodKind, Resolver, SemResolver};
 use crate::kotlin::{KtFile, KtWorkspace, K};
@@ -88,9 +91,10 @@ pub struct RuleInfoV1 {
 /// without it is run as before; a host without it never looks for it.
 #[repr(C)]
 pub struct PluginExtV1 {
-    /// `size_of::<PluginExtV1>()` as the plugin was built. Fields are only ever added at the end,
-    /// and the host reads a field only from a plugin whose `size` covers it: the module's
-    /// compatibility rules.
+    /// Where the struct ends as the plugin was built: the end of its last field,
+    /// [`PluginExtV1::SIZE`] of the plugin's `dittomark`. Fields are only ever added at the end, and
+    /// the host reads a field only from a plugin whose `size` covers it: the module's compatibility
+    /// rules. Not `size_of`, which counts trailing padding, where a later field may lie.
     pub size: u32,
     /// The same as `PluginV1::rule_count`.
     pub rule_count: u32,
@@ -104,12 +108,30 @@ pub struct PluginExtV1 {
     /// Bit `1 << (XmlKind as u32)` for each kind of XML file `check_xml` reads.
     pub xml_kinds: u32,
     /// Check one Kotlin file in the second pass, with type queries answered through `query`
-    /// (`qctx` passed through unchanged). The rest as `PluginV1::check`.
-    pub check_typed: extern "C" fn(path: *const u8, path_len: usize, src: *const u8, src_len: usize, enabled: *const u8, report: ReportFn, ctx: *mut c_void, query: QueryFn, qctx: *mut c_void),
+    /// (`qctx` passed through unchanged). The rest as `PluginV1::check`. `None` (a null pointer
+    /// in C): the hook is off, whatever `typed` says.
+    pub check_typed: Option<extern "C" fn(path: *const u8, path_len: usize, src: *const u8, src_len: usize, enabled: *const u8, report: ReportFn, ctx: *mut c_void, query: QueryFn, qctx: *mut c_void)>,
     /// Check one XML file of the kind `kind` (`XmlKind as u32`); `src` is UTF-8. The rest as
-    /// `PluginV1::check`.
-    pub check_xml: extern "C" fn(path: *const u8, path_len: usize, src: *const u8, src_len: usize, kind: u32, enabled: *const u8, report: ReportFn, ctx: *mut c_void),
+    /// `PluginV1::check`. `None` (a null pointer in C): the hook is off, whatever `xml_kinds` says.
+    pub check_xml: Option<extern "C" fn(path: *const u8, path_len: usize, src: *const u8, src_len: usize, kind: u32, enabled: *const u8, report: ReportFn, ctx: *mut c_void)>,
 }
+
+impl PluginExtV1 {
+    /// What a plugin built against this `dittomark` puts in [`PluginExtV1::size`]: the end of the
+    /// last field, not `size_of::<PluginExtV1>()`. The two differ once the struct has trailing
+    /// padding, and a field added later may be laid out inside it; a plugin that counted the
+    /// padding would then seem to have that field, and the host would read its padding as the
+    /// field instead of taking the default. A field added to the struct is added here too.
+    pub const SIZE: u32 = (std::mem::offset_of!(PluginExtV1, check_xml) + std::mem::size_of::<Option<CheckXmlFn>>()) as u32;
+}
+
+// The first layout of the extension has no trailing padding, so the plugins built before `SIZE`
+// replaced `size_of` in the contract (they put `size_of::<PluginExtV1>()` in `size`) report what
+// `SIZE` says. A later field may add padding, and this then no longer holds: delete it, and keep
+// `SIZE` the end of the last field.
+const _: () = assert!(PluginExtV1::SIZE as usize == std::mem::size_of::<PluginExtV1>());
+// A null function pointer is `None`: `Option<extern "C" fn>` is a plain pointer in C.
+const _: () = assert!(std::mem::size_of::<Option<CheckXmlFn>>() == std::mem::size_of::<*const c_void>());
 
 /// A type query from a plugin: `op` (`Q_*`) about the node of the checked file at bytes
 /// `start..end` (or about the name `arg`). Each answer comes back through `answer`, with `actx`;
@@ -258,8 +280,11 @@ struct Ext {
 /// Field `$field` (of type `$ty`) of the plugin's extension at `$p`, if the plugin's `$size`
 /// covers it; `None` without reading it if not.
 macro_rules! ext_field {
-    ($p:expr, $size:expr, $field:ident: $ty:ty) => {{
-        let off = std::mem::offset_of!(PluginExtV1, $field);
+    ($p:expr, $size:expr, $field:ident: $ty:ty) => {
+        ext_field!(PluginExtV1, $p, $size, $field: $ty)
+    };
+    ($s:ty, $p:expr, $size:expr, $field:ident: $ty:ty) => {{
+        let off = std::mem::offset_of!($s, $field);
         if off + std::mem::size_of::<$ty>() <= $size {
             Some(($p as *const u8).add(off).cast::<$ty>().read_unaligned())
         } else {
@@ -637,14 +662,14 @@ pub fn __build(
     let xml_kinds = registry.checks.iter().flat_map(|c| c.xml_kinds().iter()).fold(0u32, |m, &k| m | 1u32 << k as u32);
     let api = PluginV1 { abi: ABI, name: leak(name), version: leak(version), rule_count: infos.len() as u32, rules: std::ptr::null(), configure, check };
     let ext = PluginExtV1 {
-        size: std::mem::size_of::<PluginExtV1>() as u32,
+        size: PluginExtV1::SIZE,
         rule_count: infos.len() as u32,
         origins: std::ptr::null(),
         syntactic: syntactic as u8,
         typed: typed as u8,
         xml_kinds,
-        check_typed,
-        check_xml,
+        check_typed: Some(check_typed),
+        check_xml: Some(check_xml),
     };
     let mut e = Exported { registry: std::sync::RwLock::new(registry), infos, check_base, origins, api, ext };
     e.api.rules = e.infos.as_ptr();
@@ -1078,7 +1103,7 @@ mod tests {
     /// typed rules, layouts and manifests; and garbage in the field after it.
     fn full() -> Mirror {
         Mirror {
-            size: size_of::<PluginExtV1>() as u32,
+            size: PluginExtV1::SIZE,
             rule_count: 2,
             origins: LINT_THEN_CUSTOM.as_ptr(),
             syntactic: 0,
@@ -1234,7 +1259,62 @@ mod tests {
             assert_eq!(seen(&load_with(ABI, Some(sized(size))).unwrap()), expected, "size {size}");
         }
         // The last of them is this build's: every field.
-        assert_eq!(size_of::<PluginExtV1>(), offset_of!(PluginExtV1, check_xml) + size_of::<CheckXmlFn>());
+        assert_eq!(PluginExtV1::SIZE as usize, offset_of!(PluginExtV1, check_xml) + size_of::<CheckXmlFn>());
+    }
+
+    /// `size` is the end of the last field, not `size_of`: a field added later inside an older
+    /// build's trailing padding is not covered by that build's `size`, so the host takes its
+    /// default instead of reading the older plugin's padding.
+    #[test]
+    fn a_later_field_in_an_older_builds_trailing_padding_is_not_covered() {
+        // Two hypothetical later builds: 1.1 adds `a`, 1.2 then adds `b`.
+        #[repr(C)]
+        struct V11 {
+            v1: PluginExtV1,
+            a: u8,
+        }
+        #[repr(C)]
+        struct V12 {
+            v1: PluginExtV1,
+            a: u8,
+            b: u16,
+        }
+        // The hazard: `b` lies inside 1.1's trailing padding (on 64- and 32-bit targets alike).
+        assert!(offset_of!(V12, b) + size_of::<u16>() <= size_of::<V11>());
+        // What a 1.1 plugin reports under the contract: the end of `a`.
+        let v11_size = offset_of!(V11, a) + size_of::<u8>();
+        assert!(v11_size <= offset_of!(V12, b));
+        let v1 = PluginExtV1 { size: v11_size as u32, rule_count: 0, origins: std::ptr::null(), syntactic: 1, typed: 0, xml_kinds: 0, check_typed: None, check_xml: None };
+        let v11 = V11 { v1, a: 7 };
+        let p = &v11 as *const V11;
+        // SAFETY: `v11` holds `size_of::<V11>()` bytes, more than any read below.
+        unsafe {
+            assert_eq!(ext_field!(V12, p, v11_size, a: u8), Some(7));
+            assert_eq!(ext_field!(V12, p, v11_size, b: u16), None);
+            // Had it reported `size_of`, `b` would have been read out of its padding.
+            assert!(ext_field!(V12, p, size_of::<V11>(), b: u16).is_some());
+        }
+    }
+
+    /// The public struct says a hook is off as C does, with a null (`None`) function pointer.
+    #[test]
+    fn the_public_struct_can_turn_a_hook_off() {
+        let ext: &'static PluginExtV1 = Box::leak(Box::new(PluginExtV1 {
+            size: PluginExtV1::SIZE,
+            rule_count: 2,
+            origins: LINT_THEN_CUSTOM.as_ptr(),
+            syntactic: 1,
+            typed: 1,
+            xml_kinds: u32::MAX,
+            check_typed: None,
+            check_xml: None,
+        }));
+        let api = api(ABI);
+        let entry = || api as *const PluginV1;
+        let ext_entry = || ext as *const PluginExtV1;
+        // SAFETY: `api` and `ext` live as long as the process; `ext` holds `SIZE` bytes.
+        let p = unsafe { from_entries("hooks-off", &entry, Some(&ext_entry)) }.unwrap();
+        assert_eq!(seen(&p), expect(&[Origin::Lint, Origin::Custom], true, false, &[]));
     }
 
     /// A newer plugin's extension, with a field this host does not know: the ones it knows are

@@ -25,15 +25,16 @@ extern "C" fn later_hook() {
 static API: PluginV1 = plugin(ABI);
 static EXT: ExtNewer = ExtNewer {
     v1: PluginExtV1 {
-        size: size_of::<ExtNewer>() as u32,
+        // The end of its last field, as `PluginExtV1::SIZE` is of this dittomark's.
+        size: (std::mem::offset_of!(ExtNewer, later_hook) + size_of::<extern "C" fn()>()) as u32,
         rule_count: 1,
         origins: LINT.as_ptr(),
         syntactic: 1,
         typed: 0,
         // Only a kind of XML file that this dittomark does not know.
         xml_kinds: 1 << 31,
-        check_typed: never_check_typed,
-        check_xml: never_check_xml,
+        check_typed: Some(never_check_typed),
+        check_xml: Some(never_check_xml),
     },
     later_flags: u64::MAX,
     later_hook,

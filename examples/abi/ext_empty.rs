@@ -18,8 +18,8 @@ static EXT: PluginExtV1 = PluginExtV1 {
     syntactic: 0,
     typed: 1,
     xml_kinds: u32::MAX,
-    check_typed: never_check_typed,
-    check_xml: never_check_xml,
+    check_typed: Some(never_check_typed),
+    check_xml: Some(never_check_xml),
 };
 
 #[no_mangle]

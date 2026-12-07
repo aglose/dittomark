@@ -266,7 +266,13 @@ A rule crate or plugin should use only the documented surface of the `dittomark`
 - `dittomark::api` (`api::detekt`, `api::lint`): the Detector- and Rule-shaped layer, which
   re-exports what its rules need (`KtFile`, `K`, `RuleConfig`, `psi`, `XmlFile`, `TOOLS_URI`, …);
 - `dittomark::rules`: the rule interfaces (`KtRule`, `LintCheck`, `Registry`, `RuleMeta`, `Sink`),
-  `rules::prelude` (everything a rule file needs, in one import) and `rules::psi`;
+  `rules::prelude` (everything a rule file needs, in one import) and `rules::psi`; except the
+  second-pass hooks of `KtRule` and `LintCheck` (`sem_kinds`, `sem_node`, `wants_sem_file`,
+  `sem_file`), whose contexts (`sem::Sem`, `rules::lint::types::Typed`) are the engine's own
+  resolver: a rule crate whose rules need types writes them with `dittomark::api`, whose type
+  queries are part of the surface (and which plugins can run, section 3);
+- `dittomark::java`: `java.lang.Character`'s classifications, exactly (`is_letter`,
+  `is_java_identifier_part`, …), for rules that must answer as the Java original does;
 - `dittomark::kotlin` and `dittomark::xml`: the trees those rules read;
 - `dittomark::plugin` and `dittomark::export_plugin!`: plugins (section 3).
 
@@ -348,8 +354,11 @@ newer and an empty extension).
 2. **Within a version, `PluginV1` and `RuleInfoV1` never change.** Anything new goes into the
    extension, or into a new version.
 3. **The extension (`dittomark_plugin_v1_ext`, `PluginExtV1`) only grows at the end, and says its
-   own size.** `PluginExtV1::size` is `size_of::<PluginExtV1>()` as the plugin was built, and the
-   host reads a field only if `size` covers it all:
+   own size.** `PluginExtV1::size` is where the struct ends as the plugin was built: the end of its
+   last field (`offset_of` plus `size_of` of that field, `PluginExtV1::SIZE`), not
+   `size_of::<PluginExtV1>()`. The two are the same for today's struct, but `size_of` counts
+   trailing padding, and a field added later may be laid out inside it: a plugin that counted the
+   padding would seem to have that field. The host reads a field only if `size` covers it all:
    - *An older plugin* (a smaller struct): the fields it has are read, and each it does not have
      takes the default that means "as a plugin without the extension":
 
@@ -366,8 +375,9 @@ newer and an empty extension).
 4. **An extension that cannot be read is no extension.** A null pointer, a `size` too small to
    hold `size` and `rule_count` (0 included), or a `rule_count` other than
    `PluginV1::rule_count`: the plugin runs exactly as one that does not export the extension
-   (custom rules, `check` called, nothing else). A null function pointer turns its hook off, and a
-   null `origins` makes every rule custom.
+   (custom rules, `check` called, nothing else). A null function pointer (`None` in
+   `PluginExtV1`'s `check_typed` and `check_xml`, which are `Option<extern "C" fn …>`) turns its
+   hook off, and a null `origins` makes every rule custom.
 
 ## 4. Rules you already have as jars
 
