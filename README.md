@@ -73,6 +73,61 @@ findings are the same with it and without. `DITTOMARK_CACHE_DIR` or `[types] cac
 directory (on CI, one that is cached between jobs); `--no-cache` or `cache = false` keep nothing.
 Nothing of the sources is kept.
 
+### Checking some files: paths, changes, pre-commit
+
+```bash
+dittomark check app/src/main/kotlin/Foo.kt lib/Bar.kt   # only these files' findings
+dittomark check --changed-since origin/main             # files changed since a commit, and untracked ones
+dittomark check --staged                                # files staged for the next commit
+git diff --name-only main | dittomark check --files-from -
+dittomark fix --staged                                  # format the staged Kotlin files
+```
+
+- **The root.** With paths, `--changed-since`, `--staged` or `--files-from`, the project root is the
+  nearest directory above the paths (above the current directory, with no path) that has
+  `dittomark.toml`, `settings.gradle(.kts)` or `.git`; `--root DIR` names it instead. One directory
+  alone, without `--root`, is still the root as before (`dittomark check PROJECT_DIR` checks the
+  whole project); to check one directory of a project, give `--root`:
+  `dittomark check --root . app/`.
+- **The files.** `--changed-since REF` takes `git diff --name-only --diff-filter=ACMR REF` (the
+  working tree against REF, staged or not) and the untracked files git does not ignore.
+  `git diff` compares with REF itself: for "what this branch changed", pass the merge base,
+  `--changed-since "$(git merge-base origin/main HEAD)"`. `--staged` takes the index's changes
+  against HEAD (or REF), read from the working tree. Deleted files are never checked; renamed ones
+  under their new name. With paths too, the changed files under those paths. Outside a git
+  repository, or with a REF that is not a commit, the run fails with exit 2. `--files-from FILE`
+  (`-`: standard input) takes one path a line, relative to the current directory; paths that do
+  not exist or are outside the root are skipped. No file to check is a clean run (exit 0) with an
+  empty report.
+- **The findings are exactly the full run's in those files.** Rules that look across files (the
+  rules that need types, whose resolver reads every file's declarations, and lint's project checks)
+  need the whole project, so the whole project is analysed and only the targeted files' findings
+  are reported. When no such rule is on (detekt's and ktlint's per-file rules, lint's per-file
+  checks; `--no-types` and no project check), only the targeted files are read: a few milliseconds
+  instead of the whole project. `--stats` says which it did.
+- **The baseline.** Entries for files the run does not report on are neither matched nor counted
+  as gone, so `--strict` never fails because of them. `dittomark baseline` always takes the whole
+  project.
+
+#### Pre-commit
+
+[pre-commit](https://pre-commit.com) hooks run the `dittomark` on your `PATH` (`language: system`;
+install it with Homebrew or `scripts/install.sh`):
+
+```yaml
+# .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/aglose/dittomark
+    rev: v0.1.0
+    hooks:
+      - id: dittomark-check   # dittomark check on the files being committed
+      - id: dittomark-fix     # dittomark fix on the Kotlin files being committed
+```
+
+pre-commit passes the staged files' names (with unstaged changes stashed, so what is checked is
+what is committed). `dittomark-fix` failing means it changed files: look, `git add` them and commit
+again. Without pre-commit, a plain `.git/hooks/pre-commit` can run `dittomark check --staged`.
+
 ### Exit status
 
 | Code | Meaning |
