@@ -45,6 +45,10 @@ macro_rules! ported {
         fn ported() -> Vec<Box<dyn KtRule>> {
             vec![$(Box::new($m::Rule::new()) as Box<dyn KtRule>),*]
         }
+
+        pub fn by_id(id: &str) -> Option<Box<dyn KtRule>> {
+            ported().into_iter().find(|r| r.meta().id == id)
+        }
     };
 }
 

@@ -567,7 +567,7 @@ impl Config {
                 // compose-rules is a detekt plugin: detekt runs its rules only where the plugin is
                 // loaded, which a project says by configuring it. dittomark runs them only when the
                 // configuration has a `Compose:` section (or `--only` names them).
-                if meta.set == "Compose" && set.is_none() && self.only.is_empty() {
+                if matches!(meta.set, "Compose" | "ktlint") && set.is_none() && self.only.is_empty() && self.only_sets.is_empty() {
                     st.active = false;
                     return st;
                 }
@@ -695,22 +695,27 @@ impl Config {
 
     /// The options of one rule, for the rule itself to read.
     pub fn rule_config<'a>(&'a self, meta: &RuleMeta) -> RuleConfig<'a> {
-        let (node, defaults) = match meta.origin {
+        let (node, set_node, defaults) = match meta.origin {
             Origin::Detekt => {
                 let set = self.rule_place(meta).0;
                 // detekt generates its default configuration from the rules' own defaults, so a
                 // release's default option values hold without `build-upon-default-config` too (the
                 // alpha.5 `DestructuringDeclarationWithTooManyEntries` fixture: 3 with a config
                 // file that sets no maximum).
-                (set.and_then(|set| self.detekt.get(set)).and_then(|s| s.get(meta.id)), self.detekt_version.option_defaults(meta.id))
+                let sn = set.and_then(|set| self.detekt.get(set));
+                (sn.and_then(|s| s.get(meta.id)), sn, self.detekt_version.option_defaults(meta.id))
             }
             // A Rust rule crate's or a plugin's rule reads its options where a detekt plugin's
             // would be (rule packs read none).
-            Origin::Custom => (self.detekt.get(meta.set).and_then(|s| s.get(meta.id)), None),
-            Origin::Lint | Origin::Ktlint => (None, None),
+            Origin::Custom => {
+                let sn = self.detekt.get(meta.set);
+                (sn.and_then(|s| s.get(meta.id)), sn, None)
+            }
+            Origin::Lint | Origin::Ktlint => (None, None, None),
         };
         RuleConfig {
             node,
+            set_node,
             defaults,
             detekt_version: self.detekt_version,
             min_sdk: self.min_sdk,
@@ -932,6 +937,7 @@ pub struct RuleState {
 
 pub struct RuleConfig<'a> {
     node: Option<&'a Yaml>,
+    set_node: Option<&'a Yaml>,
     /// The default options of the configuration's detekt release where they differ from the
     /// ones the rule falls back to (alpha.7's).
     defaults: Option<&'a Yaml>,
@@ -967,6 +973,7 @@ impl<'a> RuleConfig<'a> {
     pub fn empty() -> RuleConfig<'static> {
         RuleConfig {
             node: None,
+            set_node: None,
             defaults: None,
             detekt_version: DetektVersion::Alpha7,
             min_sdk: 1,
@@ -1057,6 +1064,14 @@ impl<'a> RuleConfig<'a> {
 
     pub fn str(&self, key: &str, default: &str) -> String {
         self.get(key).and_then(|v| v.as_str()).unwrap_or(default).to_string()
+    }
+
+    pub fn set_str(&self, key: &str, default: &str) -> String {
+        self.set_node.and_then(|n| n.get(key)).and_then(|v| v.as_str()).unwrap_or(default).to_string()
+    }
+
+    pub fn str_opt(&self, key: &str) -> Option<String> {
+        self.get(key).and_then(|v| v.as_str()).map(|s| s.to_string())
     }
 
     /// A list option: a YAML list or a comma-separated string, else the default.

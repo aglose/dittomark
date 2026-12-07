@@ -45,7 +45,7 @@ impl Props {
         self.map.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str())
     }
 
-    fn set(&mut self, key: &str, value: &str) {
+    pub fn set(&mut self, key: &str, value: &str) {
         match self.map.iter_mut().find(|(k, _)| k == key) {
             Some(e) => e.1 = value.to_string(),
             None => self.map.push((key.to_string(), value.to_string())),

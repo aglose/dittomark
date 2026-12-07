@@ -8,6 +8,7 @@ use crate::rules::{KtRule, Registry, RuleMeta};
 
 pub mod call_args;
 pub mod compose_common;
+pub mod ktlint_wrapper;
 
 macro_rules! rules {
     ($($m:ident),* $(,)?) => {
@@ -19,11 +20,14 @@ macro_rules! rules {
                     r.kt.push(Box::new($m::Rule::default()) as Box<dyn KtRule>);
                 }
             )*
+            ktlint_wrapper::register(r);
         }
 
         /// Every detekt rule dittomark knows of, and whether it is implemented.
         pub fn known() -> Vec<(&'static RuleMeta, bool)> {
-            vec![$((&$m::META, $m::IMPLEMENTED)),*]
+            let mut v = vec![$((&$m::META, $m::IMPLEMENTED)),*];
+            v.extend(ktlint_wrapper::known());
+            v
         }
     };
 }
