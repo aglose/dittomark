@@ -1544,3 +1544,63 @@ pub(super) fn fix_multiline_expression_wrapping(
         });
     }
 }
+
+// ---------------------------------------------------------------------------------------------
+// standard:wrapping
+
+pub(super) fn fix_wrapping(f: &KtFile, props: &Props, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    use super::wrapping::{collect_fixes, WrapFix};
+    let max_line = max_line_length_for(props);
+    let ec = EcView { props };
+    let unit = indent_unit(&ec);
+    let fixes = collect_fixes(f, max_line);
+    if fixes.is_empty() {
+        return;
+    }
+    let mut seen_after = Vec::new();
+    let mut seen_before = Vec::new();
+    let mut seen_off = Vec::new();
+    for fix in fixes {
+        match fix {
+            WrapFix::After(t) => {
+                if supp.suppressed(f.tok(t).start + 1, "standard:wrapping") || seen_after.contains(&t) {
+                    continue;
+                }
+                seen_after.push(t);
+                let line_ind = indent20(f, f.tok(t).start);
+                let repl = if f.tok(t).kind == T::Comma {
+                    line_ind
+                } else {
+                    format!("{line_ind}{unit}")
+                };
+                upsert_ws_after(f, f.tok(t).end, repl, edits);
+            }
+            WrapFix::Before(t) => {
+                if supp.suppressed(f.tok(t).start - 1, "standard:wrapping") || seen_before.contains(&t) {
+                    continue;
+                }
+                seen_before.push(t);
+                upsert_ws_before(f, f.tok(t).start, indent20(f, f.tok(t).start), edits);
+            }
+            WrapFix::BeforeOffset(off) => {
+                if supp.suppressed(off, "standard:wrapping") || seen_off.contains(&off) {
+                    continue;
+                }
+                seen_off.push(off);
+                upsert_ws_before(f, off, indent20(f, off), edits);
+            }
+            WrapFix::RawClose(close, s) => {
+                let off = f.tok(close).start;
+                if supp.suppressed(off, "standard:wrapping") || seen_off.contains(&off) {
+                    continue;
+                }
+                seen_off.push(off);
+                edits.push(Edit {
+                    start: off as usize,
+                    end: off as usize,
+                    replacement: indent20(f, f.span(s).0),
+                });
+            }
+        }
+    }
+}

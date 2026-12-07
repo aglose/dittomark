@@ -77,7 +77,7 @@ pub fn fix_source(path: &str, src: &str, props: &Props, only: &[String]) -> FixR
     let mut total_edits = 0usize;
     let mut passes = 0u32;
 
-    for _ in 0..8 {
+    for _ in 0..16 {
         let bytes = cur.as_bytes();
         let mut ws = KtWorkspace::default();
         if script {
@@ -334,6 +334,12 @@ pub fn fix_source(path: &str, src: &str, props: &Props, only: &[String]) -> FixR
         }
         if rule_active(props, only, "standard:no-multi-spaces") {
             fix_no_multi_spaces(&f, &supp, &mut edits);
+        }
+        if edits.is_empty() && rule_active(props, only, "standard:wrapping") {
+            super::fix_wrapping::fix_wrapping(&f, props, &supp, &mut edits);
+        }
+        if edits.is_empty() && rule_active(props, only, "standard:indent") {
+            super::indent::fix_indent(&f, props, &supp, &mut edits);
         }
 
         match apply_edits(&cur, edits) {
@@ -814,13 +820,15 @@ fn fix_colon_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
         if in_ann_target {
             continue;
         }
-        // Class/object supertype `:` has a space before; type annotation `:` has no space before.
-        let is_supertype_colon = {
+        // Supertype lists, type constraints, type parameter bounds, and constructor delegation have a space before `:`.
+        let spacing_before = {
             let o = super::util::owner(f, i as u32);
-            matches!(f.tree.k(o), K::Class | K::ObjectDeclaration)
-                && f.tree.child(o, K::SuperTypeList).is_some_and(|stl| tok.end <= f.span(stl).0)
+            let pk = f.tree.k(o);
+            let gk = f.tree.parent_of(o).map(|p| f.tree.k(p));
+            matches!(pk, K::Class | K::ObjectDeclaration | K::SecondaryConstructor | K::TypeConstraint)
+                || gk == Some(K::TypeParameterList)
         };
-        if is_supertype_colon {
+        if spacing_before {
             ensure_single_space_between(f, prev.end, tok.start, edits);
         } else {
             ensure_no_space_between(f, prev.end, tok.start, edits);
