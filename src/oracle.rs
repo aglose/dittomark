@@ -80,18 +80,43 @@ pub fn decode_refs(v: &[u8]) -> String {
     out
 }
 
+fn is_windows_abs(p: &str) -> bool {
+    let b = p.as_bytes();
+    b.len() >= 3 && b[0].is_ascii_alphabetic() && b[1] == b':' && b[2] == b'/'
+}
+
+fn strip_root<'a>(path: &'a str, root: &str) -> Option<&'a str> {
+    if root.is_empty() {
+        return None;
+    }
+    let matches_prefix = if path.starts_with(root) {
+        true
+    } else if is_windows_abs(path) && is_windows_abs(root) {
+        path.as_bytes()[0].eq_ignore_ascii_case(&root.as_bytes()[0]) && path[1..].starts_with(&root[1..])
+    } else {
+        false
+    };
+    if !matches_prefix {
+        return None;
+    }
+    let rest = &path[root.len()..];
+    (rest.is_empty() || rest.starts_with('/')).then_some(rest)
+}
+
 /// Normalise a path from a report to one relative to the root: strip the root if it is absolute,
 /// resolve it against `base` if it is relative, and fold away `..`.
 fn normalise(path: &str, root: &Path, base: &str) -> String {
-    let root_str = root.to_string_lossy();
-    let rel = if let Some(r) = path.strip_prefix(root_str.as_ref()) {
+    let path_norm = path.replace('\\', "/");
+    let root_norm = root.to_string_lossy().replace('\\', "/");
+    let root_norm = root_norm.trim_end_matches('/');
+    let rel = if let Some(r) = strip_root(&path_norm, root_norm) {
         r.trim_start_matches('/').to_string()
-    } else if path.starts_with('/') {
-        path.to_string()
+    } else if path_norm.starts_with('/') || is_windows_abs(&path_norm) {
+        path_norm
     } else if base.is_empty() {
-        path.to_string()
+        path_norm
     } else {
-        format!("{base}/{path}")
+        format!("{}/{path_norm}", base.replace('\\', "/"))
     };
     let abs = rel.starts_with('/');
     let mut parts: Vec<&str> = Vec::new();
@@ -215,7 +240,13 @@ fn sarif_uri_path(uri: &str) -> String {
     } else {
         uri
     };
-    percent_decode(stripped)
+    let decoded = percent_decode(stripped);
+    let b = decoded.as_bytes();
+    if b.len() >= 4 && b[0] == b'/' && b[1].is_ascii_alphabetic() && b[2] == b':' && b[3] == b'/' {
+        decoded[1..].to_string()
+    } else {
+        decoded
+    }
 }
 
 fn percent_decode(s: &str) -> String {
@@ -784,7 +815,11 @@ mod tests {
     fn normalise_preserves_leading_slash_for_outside_root_paths() {
         assert_eq!(normalise("/other/repo/Foo.kt", Path::new("/proj"), ""), "/other/repo/Foo.kt");
         assert_eq!(normalise("/proj/src/Foo.kt", Path::new("/proj"), ""), "src/Foo.kt");
+        assert_eq!(normalise("/proj2/Foo.kt", Path::new("/proj"), ""), "/proj2/Foo.kt");
         assert_eq!(normalise("/other/a/../b/Foo.kt", Path::new("/proj"), ""), "/other/b/Foo.kt");
+        assert_eq!(normalise(r"c:\Proj\src\Foo.kt", Path::new(r"C:\Proj"), ""), "src/Foo.kt");
+        assert_eq!(normalise(r"D:\other\Foo.kt", Path::new(r"C:\Proj"), ""), "D:/other/Foo.kt");
+        assert_eq!(sarif_uri_path("file:///C:/Users/me/A%20B.kt"), "C:/Users/me/A B.kt");
     }
 
     #[test]
@@ -803,7 +838,12 @@ mod tests {
         assert_eq!((xml[0].line, xml[0].col), (2, 5));
 
         let sarif_path = root.join("ktlint.sarif");
-        let uri = format!("file://{}/app/src/main/kotlin/B%20File.kt", root.display());
+        let root_s = root.to_string_lossy().replace('\\', "/");
+        let uri = if root_s.starts_with('/') {
+            format!("file://{root_s}/app/src/main/kotlin/B%20File.kt")
+        } else {
+            format!("file:///{root_s}/app/src/main/kotlin/B%20File.kt")
+        };
         let sarif = format!(
             "\u{feff}{{\n  \"version\": \"2.1.0\",\n  \"runs\": [{{\n    \"results\": [\n      {{\n        \"ruleId\": \"custom:no-todo\",\n        \"level\": \"warning\",\n        \"message\": {{ \"text\": \"Avoid \\\"TODO\\\" \\u0021\" }},\n        \"locations\": [{{\n          \"physicalLocation\": {{\n            \"artifactLocation\": {{ \"uri\": \"{uri}\" }},\n            \"region\": {{ \"startLine\": 7, \"startColumn\": 3 }}\n          }}\n        }}]\n      }},\n      {{\n        \"ruleId\": \"standard:final-newline\",\n        \"message\": {{ \"text\": \"Missing newline\" }},\n        \"locations\": [{{\n          \"physicalLocation\": {{\n            \"artifactLocation\": {{ \"uri\": \"file:///outside/Other.kt\" }}\n          }}\n        }}]\n      }}\n    ]\n  }}]\n}}"
         );

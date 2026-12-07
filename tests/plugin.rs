@@ -202,6 +202,7 @@ fn cli_import_ktlint_merges_sarif_and_checkstyle_into_check() {
     let dir = std::env::temp_dir().join(format!("dittomark-import-ktlint-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("src")).unwrap();
+    let dir = dittomark::paths::canonical(&dir).unwrap();
     std::fs::write(dir.join("src/A.kt"), "package p\nval a = 1;\n").unwrap();
     std::fs::write(dir.join("src/B.kt"), "package p\nval b = 2\n").unwrap();
     let xml_path = dir.join("ktlint.xml");
@@ -212,7 +213,8 @@ fn cli_import_ktlint_merges_sarif_and_checkstyle_into_check() {
         "<checkstyle version=\"8.0\"><file name=\"src/A.kt\"><error line=\"2\" column=\"10\" severity=\"error\" message=\"Unnecessary semicolon\" source=\"standard:no-semi\" /></file></checkstyle>",
     )
     .unwrap();
-    let uri = format!("file://{}/src/B.kt", dir.display());
+    let dir_s = dir.to_string_lossy().replace('\\', "/");
+    let uri = if dir_s.starts_with('/') { format!("file://{dir_s}/src/B.kt") } else { format!("file:///{dir_s}/src/B.kt") };
     std::fs::write(
         &sarif_path,
         format!(

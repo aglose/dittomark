@@ -38,7 +38,9 @@ pub fn merge(run: &mut Run, root: &Path, found: Vec<Expected>, origin: Origin, n
     let mut text: Vec<u8> = Vec::new();
     let mut current = String::new();
     for e in found {
-        if e.file.is_empty() || e.file.starts_with('/') {
+        let b = e.file.as_bytes();
+        let is_win_abs = b.len() >= 3 && b[0].is_ascii_alphabetic() && b[1] == b':' && b[2] == b'/';
+        if e.file.is_empty() || e.file.starts_with('/') || is_win_abs {
             // Outside the project (a dependency, a generated file elsewhere): nothing to anchor to.
             continue;
         }
