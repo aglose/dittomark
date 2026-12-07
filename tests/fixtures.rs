@@ -204,6 +204,11 @@ fn detekt_fixtures_match_detekt() {
         if !known.contains(&rule.as_str()) {
             continue;
         }
+        // A path with `|` (`src/adv/a|b/Pipe.kt`) can't exist on Windows, so CI leaves it out of
+        // the checkout there; the fixture's expected.xml still names it.
+        if cfg!(windows) && name == "InvalidPackageDeclaration" {
+            continue;
+        }
         ran += 1;
         if let Some(diff) = check(&dir, vec![rule], true, None) {
             failures.push(format!("{name}\n{diff}"));
@@ -287,7 +292,7 @@ fn type_fixtures_never_over_report() {
     let _ = std::fs::remove_dir_all(&kept);
     let cp_text = std::fs::read_to_string(&cp).unwrap_or_default();
     if required {
-        let entries: Vec<&str> = cp_text.split(|c| c == '\n' || c == ':').map(str::trim).filter(|p| !p.is_empty()).collect();
+        let entries: Vec<&str> = dittomark::paths::classpath_entries(&cp_text);
         let gone: Vec<&&str> = entries.iter().filter(|e| !Path::new(e).is_file()).collect();
         assert!(entries.len() >= 3 && gone.is_empty(), "types fixtures: the classpath list {} must name existing archives (kotlin-stdlib, java.base.jmod, kotlinx-coroutines), missing: {gone:?}", cp.to_string_lossy());
     }
@@ -444,7 +449,7 @@ fn lint_baselines_without_lines_match_as_the_report_does() {
     std::fs::write(root.join("app/lint-baseline.xml"), baseline(&app)).unwrap();
 
     let parity = |root: &Path, reports: &[PathBuf]| {
-        let mut cfg = Config::new(root.canonicalize().unwrap());
+        let mut cfg = Config::new(dittomark::paths::canonical(&root).unwrap());
         cfg.only = vec!["HardcodedText".to_string()];
         cfg.detekt_enabled = false;
         cfg.exclude = vec!["**/expected.xml".into(), "**/lint-baseline.xml".into()];

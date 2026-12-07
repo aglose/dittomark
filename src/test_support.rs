@@ -32,9 +32,9 @@ pub(crate) fn classpath_file(test: &str) -> Option<PathBuf> {
     found
 }
 
-/// The entries of the classpath list file: one per line, or separated by colons.
+/// The entries of the classpath list file (`paths::classpath_entries`).
 pub(crate) fn classpath_entries() -> Vec<PathBuf> {
     let Some(file) = std::env::var_os("DITTOMARK_TEST_CLASSPATH") else { return Vec::new() };
     let text = std::fs::read_to_string(file).unwrap_or_default();
-    text.split(['\n', ':']).map(str::trim).filter(|p| !p.is_empty()).map(PathBuf::from).collect()
+    crate::paths::classpath_entries(&text).into_iter().map(PathBuf::from).collect()
 }

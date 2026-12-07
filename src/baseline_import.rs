@@ -59,6 +59,21 @@ impl Foreign {
         }
     }
 
+    /// Whether the file this entry is about is surely one `pick` picks (a path relative to the
+    /// root). A detekt entry names only the file's name, and a lint entry may match by the end of
+    /// its path: those are never sure.
+    pub fn names_file(&self, root: &Path, pick: &dyn Fn(&str) -> bool) -> bool {
+        match self {
+            Foreign::Detekt { .. } => false,
+            Foreign::Lint { scope, path, .. } => pick(&join(scope, path)),
+            Foreign::Ktlint { scope, path, .. } => {
+                let abs = path.strip_prefix(&format!("{}/", root.to_string_lossy())).unwrap_or(path);
+                let (a, b) = (join(scope, abs), join("", abs));
+                pick(&a) && pick(&b)
+            }
+        }
+    }
+
     fn tool(&self) -> &'static str {
         match self {
             Foreign::Detekt { .. } => "detekt",
@@ -138,7 +153,7 @@ fn unescape(s: &str) -> String {
 /// holds a Gradle build script, else its own. Relative to the root, `/`-separated, `""` for the root.
 pub fn module_scope(file: &Path, root: &Path) -> String {
     let rel_of = |d: &Path| d.strip_prefix(root).ok().map(|r| r.to_string_lossy().replace('\\', "/"));
-    let abs = file.canonicalize().unwrap_or_else(|_| file.to_path_buf());
+    let abs = crate::paths::canonical(file).unwrap_or_else(|_| file.to_path_buf());
     let Some(own) = abs.parent() else { return String::new() };
     let mut dir = Some(own);
     while let Some(d) = dir {

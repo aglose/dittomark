@@ -23,6 +23,7 @@ pub mod kotlin;
 pub mod lintopts;
 pub mod model;
 pub mod oracle;
+pub mod paths;
 pub mod plugin;
 pub mod project;
 pub mod regex;
@@ -30,6 +31,7 @@ pub mod report;
 pub mod rules;
 pub mod sem;
 pub mod signature;
+pub mod targets;
 pub mod xml;
 pub mod yaml;
 #[cfg(test)]

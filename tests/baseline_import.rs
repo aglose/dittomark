@@ -19,7 +19,7 @@ fn project(name: &str) -> PathBuf {
     let root = std::env::temp_dir().join(format!("dittomark-import-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     copy_dir(&from, &root);
-    root.canonicalize().unwrap()
+    dittomark::paths::canonical(&root).unwrap()
 }
 
 fn copy_dir(from: &Path, to: &Path) {
@@ -57,7 +57,7 @@ fn active<'a>(engine: &'a Engine) -> impl Fn(Origin, &str) -> bool + 'a {
 fn fresh(engine: &Engine, run: &Run, path: &Path) -> Vec<String> {
     let b = Baseline::load(path).unwrap();
     let (new, stale) = b.diff(run);
-    let (new, _) = b.diff_pending(run, &engine.cfg.root, &active(engine), new, stale);
+    let (new, _) = b.diff_pending(run, &engine.cfg.root, &active(engine), new, stale, None);
     new.iter()
         .map(|&i| {
             let f = &run.findings[i];

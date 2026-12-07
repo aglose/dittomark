@@ -69,7 +69,7 @@ pub fn command(args: &[String]) -> Result<i32, String> {
 }
 
 fn generate(a: &Args) -> Result<i32, String> {
-    let root = plain(a.root.canonicalize().map_err(|e| format!("{}: {e}", a.root.display()))?);
+    let root = crate::paths::plain(a.root.canonicalize().map_err(|e| format!("{}: {e}", a.root.display()))?);
     let wrapper = root.join(if cfg!(windows) { "gradlew.bat" } else { "gradlew" });
     if !wrapper.is_file() {
         return Err(format!("{}: no Gradle wrapper there; run `dittomark model` on the directory of the Gradle build", wrapper.display()));
@@ -171,14 +171,6 @@ fn generate(a: &Args) -> Result<i32, String> {
         return Ok(1);
     }
     Ok(0)
-}
-
-/// Windows' canonical paths start with `\\?\`, which `cmd` cannot work in.
-fn plain(p: PathBuf) -> PathBuf {
-    match p.to_str().and_then(|s| s.strip_prefix(r"\\?\")).filter(|s| cfg!(windows) && !s.starts_with("UNC")) {
-        Some(s) => PathBuf::from(s),
-        None => p,
-    }
 }
 
 fn shorten(s: &str, max: usize) -> String {

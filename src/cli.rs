@@ -15,8 +15,7 @@ use std::time::Instant;
 // The option lists, each once: the full usage and each command's `--help` are put together from them.
 macro_rules! run_options {
     () => {
-        "\
-  --config FILE          dittomark.toml (default: ROOT/dittomark.toml, if there is one)
+        "  --config FILE          dittomark.toml (default: ROOT/dittomark.toml, if there is one)
   --detekt-config FILE   A detekt configuration file to read rules' settings from; several,
                          separated by `,` or `;`, are merged in order (later files win)
   --all-rules            Turn on every detekt rule, as detekt's --all-rules does
@@ -45,10 +44,26 @@ macro_rules! run_options {
     };
 }
 
+macro_rules! target_options {
+    () => {
+        "  PATH...                Only these files and directories: the others' findings are not reported.
+                         One directory alone (and no --root) is the ROOT, the whole project
+  --root DIR             The project root (default: the nearest directory above the paths, or above
+                         the current directory, with dittomark.toml, settings.gradle(.kts) or .git)
+  --changed-since REF    Only the files changed since the commit REF (git diff --diff-filter=ACMR REF,
+                         the working tree's changes, staged or not) and untracked files git does not
+                         ignore; deleted files are skipped. With PATHs, those of them under the PATHs
+  --staged               Only the files staged in git's index (against HEAD, or REF with
+                         --changed-since); their content is read from the working tree
+  --files-from FILE      Only the files FILE lists, one a line (`-`: standard input); those that do
+                         not exist or are outside the root are skipped
+"
+    };
+}
+
 macro_rules! baseline_options {
     () => {
-        "\
-  --baseline FILE        The baseline file (default: from dittomark.toml)
+        "  --baseline FILE        The baseline file (default: from dittomark.toml)
   --no-baseline          Report every finding
 "
     };
@@ -56,11 +71,10 @@ macro_rules! baseline_options {
 
 macro_rules! report_options {
     () => {
-        "\
-  --strict               Also fail if the baseline holds findings that are gone
+        "  --strict               Also fail if the baseline holds findings that are gone
   --import-lint FILE     Also take findings from a real lint XML report (may repeat)
   --import-detekt FILE   Also take findings from a real detekt checkstyle report (may repeat)
-  --format FORMAT        text (default; github when GITHUB_ACTIONS is set), github, json, sarif
+  --format FORMAT        text (default; github when GITHUB_ACTIONS is set and no --format is given), github, json, sarif
   --output FILE          Write the report there instead of to standard output
   --exit-zero            Exit 0 even when there are findings (errors still exit 2)
 "
@@ -69,8 +83,7 @@ macro_rules! report_options {
 
 macro_rules! import_options {
     () => {
-        "\
-  --import GLOB          Take the entries of existing detekt-baseline.xml, lint-baseline.xml
+        "  --import GLOB          Take the entries of existing detekt-baseline.xml, lint-baseline.xml
                          and ktlint-baseline.xml files (told apart by content; GLOB is a path or a glob
                          over the root, `**/*baseline.xml`, may repeat) into the baseline, each matched
                          as its tool matches; the entries of rules that do not run are kept, and those
@@ -81,8 +94,7 @@ macro_rules! import_options {
 
 macro_rules! parity_options {
     () => {
-        "\
-  --detekt-report FILE   detekt's checkstyle (XML) report
+        "  --detekt-report FILE   detekt's checkstyle (XML) report
   --lint-report FILE     A lint XML report or lint baseline (may repeat, one per module)
   --ktlint-report FILE   ktlint's checkstyle (XML) report (ktlint --reporter=checkstyle)
   --lint-base DIR        The directory every lint report's relative paths start from (default:
@@ -115,8 +127,11 @@ const USAGE: &str = concat!(
 dittomark: detekt's and Android lint's rules as one fast check.
 
 Usage:
-  dittomark check [ROOT] [options]      Check the project; exit 1 if there are findings the baseline doesn't hold
-  dittomark fix [ROOT] [options]        Format Kotlin files with ktlint's standard fixers (--dry-run to check only)
+  dittomark check [ROOT|PATH...] [options]
+                                     Check the project (or report on only the files given, changed
+                                     or staged); exit 1 if there are findings the baseline doesn't hold
+  dittomark fix [ROOT|PATH...] [options]
+                                     Format Kotlin files with ktlint's standard fixers (--dry-run to check only)
   dittomark baseline [ROOT] [options]   Write the baseline from the current findings, or with
                                      --import GLOB, from the baselines of detekt, lint and ktlint
   dittomark rules [--unported] [--json] List every rule, and whether it is implemented (or only those
@@ -137,6 +152,8 @@ Options:
     run_options!(),
     baseline_options!(),
     report_options!(),
+    "Targeted runs (check, fix):\n",
+    target_options!(),
     "Baseline options:\n",
     import_options!(),
     "Parity options:\n",
@@ -150,16 +167,24 @@ fn command_help(cmd: &str) -> Option<&'static str> {
     Some(match cmd {
         "check" => concat!(
             "\
-Usage: dittomark check [ROOT] [options]
+Usage: dittomark check [ROOT|PATH...] [options]
 
 Check the project at ROOT (default: the current directory) with detekt's, Android lint's and
 (with --ktlint) ktlint's rules, and report the findings the baseline doesn't hold.
+
+With PATHs, --changed-since, --staged or --files-from, report only the findings in those files.
+The project is still analysed whole wherever a rule on looks across files (the rules that need
+types, lint's project checks), so the findings are exactly the full run's in those files; when no
+such rule is on, only those files are read. Baseline entries of other files are neither matched
+nor counted as gone (--strict does not fail on them).
 
 Options:
 ",
             run_options!(),
             baseline_options!(),
             report_options!(),
+            "Targeted runs:\n",
+            target_options!(),
             "\n",
             exit_status!(),
         ),
@@ -177,11 +202,12 @@ Options:
             baseline_options!(),
             import_options!(),
         ),
-        "fix" => "\
-Usage: dittomark fix [ROOT] [PATH...] [options]
+        "fix" => concat!(
+            "\
+Usage: dittomark fix [ROOT|PATH...] [options]
 
-Format the Kotlin files under ROOT (or the files and directories given) with ktlint's standard
-fixers, as each file's .editorconfig says.
+Format the Kotlin files under ROOT (or the files and directories given, or those changed, staged
+or listed) with ktlint's standard fixers, as each file's .editorconfig says.
 
 Options:
   --dry-run              Change nothing; list the files that would change (exit 1 if any)
@@ -190,9 +216,13 @@ Options:
   --exit-zero            With --dry-run, exit 0 even if files would change
   --stats                Print timings and counts to standard error
   --quiet                Print nothing
-
+Targeted runs:
+",
+            target_options!(),
+            "
 Exit status: 0 done (or nothing to change); 1 --dry-run found files to change; 2 usage or I/O error
 ",
+        ),
         "rules" => "\
 Usage: dittomark rules [--unported] [--json] [--rules PACK] [--plugin LIB]
 
@@ -295,6 +325,8 @@ struct Args {
     import_lint: Vec<PathBuf>,
     import_detekt: Vec<PathBuf>,
     format: Format,
+    /// `--format` was given: then GITHUB_ACTIONS does not switch text to github annotations.
+    format_given: bool,
     output: Option<PathBuf>,
     threads: usize,
     classpath: Vec<PathBuf>,
@@ -325,6 +357,10 @@ struct Args {
     require_model: bool,
     /// `rules --json`, `explain --json`: print JSON.
     json: bool,
+    /// `--root DIR`: the root of a targeted `check` / `fix`, every path given then a target.
+    explicit_root: Option<PathBuf>,
+    /// `--changed-since`, `--staged`, `--files-from`.
+    sources: crate::targets::Sources,
     rest: Vec<String>,
 }
 
@@ -351,6 +387,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         import_lint: Vec::new(),
         import_detekt: Vec::new(),
         format: Format::Text,
+        format_given: false,
         output: None,
         threads: 0,
         classpath: Vec::new(),
@@ -373,6 +410,8 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         no_types: false,
         require_model: false,
         json: false,
+        explicit_root: None,
+        sources: Default::default(),
         rest: Vec::new(),
     };
     let mut i = 0;
@@ -406,6 +445,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--format" => {
                 let v = value()?;
                 a.format = Format::parse(&v).ok_or_else(|| format!("unknown format `{v}`"))?;
+                a.format_given = true;
             }
             "--output" => a.output = Some(PathBuf::from(value()?)),
             "--threads" => a.threads = value()?.parse().map_err(|_| "--threads needs a number".to_string())?,
@@ -429,6 +469,10 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--no-types" => a.no_types = true,
             "--require-model" => a.require_model = true,
             "--json" => a.json = true,
+            "--root" => a.explicit_root = Some(PathBuf::from(value()?)),
+            "--changed-since" => a.sources.changed_since = Some(value()?),
+            "--staged" => a.sources.staged = true,
+            "--files-from" => a.sources.files_from = Some(value()?),
             _ if arg.starts_with("--") => return Err(format!("unknown option `{arg}`")),
             _ => {
                 if !root_set {
@@ -456,8 +500,8 @@ fn default_cache_dir() -> Option<PathBuf> {
     Some(base.join("dittomark"))
 }
 
-fn build_config(a: &Args) -> Result<Config, String> {
-    let root = a.root.canonicalize().map_err(|e| format!("{}: {e}", a.root.display()))?;
+fn build_config(a: &Args, root: &Path) -> Result<Config, String> {
+    let root = crate::paths::canonical(root).map_err(|e| format!("{}: {e}", root.display()))?;
     let toml = a.config.clone().or_else(|| {
         let p = root.join("dittomark.toml");
         p.exists().then_some(p)
@@ -644,9 +688,42 @@ fn print_stats(run: &Run, engine: &Engine, setup: std::time::Duration, total: st
     }
 }
 
+/// An empty report, in the format asked for, for a targeted run with no file to check.
+fn nothing_to_check(a: &Args) -> Result<i32, String> {
+    let run = Run { files: Vec::new(), findings: Vec::new(), stats: Default::default(), metas: Vec::new(), severities: Vec::new() };
+    emit(a, &report::render(&run, None, report_format(a)))?;
+    if !a.quiet {
+        eprintln!("dittomark: no files to check");
+    }
+    Ok(0)
+}
+
+fn report_format(a: &Args) -> Format {
+    if !a.format_given && a.output.is_none() && std::env::var_os("GITHUB_ACTIONS").is_some() {
+        Format::Github
+    } else {
+        a.format
+    }
+}
+
 fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     let t0 = Instant::now();
-    let mut cfg = build_config(a)?;
+    let scope = if write_baseline {
+        // A baseline is the whole project's: one written from some files would drop the others'.
+        if a.rest.len() > 1 || a.explicit_root.is_some() || a.sources.any() || a.rest.first().is_some_and(|p| !Path::new(p).is_dir()) {
+            return Err("baseline takes the whole project: give at most a ROOT directory, no files, --root, --changed-since, --staged or --files-from".into());
+        }
+        crate::targets::Scope { root: a.root.clone(), targets: None }
+    } else {
+        crate::targets::resolve(a.explicit_root.as_deref(), &a.rest, &a.sources)?
+    };
+    // Targeting the whole root is no targeting.
+    let targets = scope.targets.filter(|t| !t.everything());
+    if targets.as_ref().is_some_and(|t| t.is_empty()) {
+        return nothing_to_check(a);
+    }
+    let mut cfg = build_config(a, &scope.root)?;
+    cfg.targets = targets.clone().map(std::sync::Arc::new);
     cfg.last_run = std::env::var_os("DITTOMARK_SEM_REPEAT").is_none();
     if write_baseline && crate::baseline_import::has_ktlint_baseline(&a.import, &cfg.root) {
         cfg.ktlint_enabled = true;
@@ -677,6 +754,14 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     let t2 = Instant::now();
     if a.stats {
         print_stats(&run, &engine, t1 - t0, t2 - t0);
+        if let Some(t) = &targets {
+            let n = run.files.iter().filter(|f| t.contains(&f.rel)).count();
+            if engine.narrows() {
+                eprintln!("dittomark: targeted: {n} files checked, and only they (no rule on looks across files)");
+            } else {
+                eprintln!("dittomark: targeted: findings of {n} of the {} files reported (the whole project analysed: rules on look across files)", run.files.len());
+            }
+        }
     }
     for w in &engine.cfg.warnings {
         eprintln!("dittomark: warning: {w}");
@@ -692,6 +777,11 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
                 eprintln!("dittomark: {n} findings taken from {}", p.display());
             }
         }
+    }
+    // A targeted run reports the targeted files' findings, and only theirs.
+    if let Some(t) = &targets {
+        let files = &run.files;
+        run.findings.retain(|f| t.contains(&files[f.file as usize].rel));
     }
     let active = |o: Origin, id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.origin == o && m.id == id && st.active);
     // The rules `--no-types` turned off: their baseline entries are neither matched nor gone.
@@ -721,17 +811,15 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     let (fresh, stale): (Vec<usize>, usize) = match &baseline_path {
         Some(p) if p.exists() => {
             let b = Baseline::load(p)?;
-            let (fresh, stale) = b.diff_judging(&run, &|rule| !typed_off.contains(rule));
-            b.diff_pending(&run, &root, &active, fresh, stale)
+            // Entries of rules that did not run, or of files a targeted run does not report on, are
+            // held: neither matched nor gone.
+            let targeted = |file: &str| targets.as_ref().is_none_or(|t| t.contains(file));
+            let (fresh, stale) = b.diff_judging(&run, &|file, rule| !typed_off.contains(rule) && targeted(file));
+            b.diff_pending(&run, &root, &active, fresh, stale, targets.as_ref().map(|_| &targeted as &dyn Fn(&str) -> bool))
         }
         _ => ((0..run.findings.len()).collect(), 0),
     };
-    let format = if a.format == Format::Text && a.output.is_none() && std::env::var_os("GITHUB_ACTIONS").is_some() {
-        Format::Github
-    } else {
-        a.format
-    };
-    emit(a, &report::render(&run, Some(&fresh), format))?;
+    emit(a, &report::render(&run, Some(&fresh), report_format(a)))?;
     // An error fails the run, except one lint was told not to abort on (`abortOnError = false`).
     let errors = crate::lintopts::failing(&run, &engine.cfg, &fresh);
     if !a.quiet {
@@ -1026,7 +1114,7 @@ fn cmd_test_rules(a: &Args) -> Result<i32, String> {
 }
 
 fn cmd_parity(a: &Args) -> Result<i32, String> {
-    let mut cfg = build_config(a)?;
+    let mut cfg = build_config(a, &a.root)?;
     if a.custom {
         // The rules of this run that dittomark does not have built in, by id.
         let builtin: std::collections::HashSet<&str> = crate::rules::Registry::builtin().metas().iter().map(|m| m.id).collect();
@@ -1050,7 +1138,7 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
         if custom.is_empty() {
             return Err("parity --custom: no rules of your own in this run (give --rules, --plugin, or run the dittomark your rule crate builds)".into());
         }
-        cfg = build_config(a)?;
+        cfg = build_config(a, &a.root)?;
         cfg.only = custom;
     }
     // Compare only the rules of the tool whose report is given.
@@ -1298,18 +1386,19 @@ fn collect_kt_files(path: &Path, out: &mut Vec<PathBuf>) {
 
 fn cmd_fix(a: &Args) -> Result<i32, String> {
     let t0 = Instant::now();
-    let targets: Vec<PathBuf> = if a.rest.is_empty() {
-        vec![a.root.clone()]
-    } else {
-        a.rest.iter().map(PathBuf::from).collect()
-    };
+    let scope = crate::targets::resolve(a.explicit_root.as_deref(), &a.rest, &a.sources)?;
     let mut files = Vec::new();
-    for t in &targets {
-        let canon = t.canonicalize().map_err(|e| format!("{}: {e}", t.display()))?;
-        collect_kt_files(&canon, &mut files);
+    match &scope.targets {
+        None => collect_kt_files(&scope.root, &mut files),
+        Some(t) => {
+            for rel in t.dirs().iter().chain(t.files()) {
+                collect_kt_files(&scope.root.join(rel), &mut files);
+            }
+            files.sort();
+            files.dedup();
+        }
     }
-    let root = a.root.canonicalize().unwrap_or_else(|_| a.root.clone());
-    let ec_root = if root.is_dir() { root.clone() } else { root.parent().unwrap_or(&root).to_path_buf() };
+    let ec_root = scope.root;
     let ec = crate::editorconfig::EditorConfigs::default();
 
     // Each file on its own: the threads take them in turn, and each result goes in the file's slot,

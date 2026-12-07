@@ -43,6 +43,10 @@ pub struct Config {
     /// Not a setting: when not empty, only files matching one of these are checked (as well as
     /// `include`). A detekt set's own run uses it to see only its files.
     pub files_within: Vec<String>,
+    /// Not a setting: the files a targeted run (`check FILE…`, `--changed-since`) reports on.
+    /// The engine skips the other files only where that cannot change what it reports in these
+    /// (`Engine::files_independent`); the command line drops the other files' findings.
+    pub targets: Option<std::sync::Arc<crate::targets::Targets>>,
     pub baseline: Option<PathBuf>,
     pub detekt: Yaml,
     /// `[[detekt.sets]]`, in the order written: each takes the files matching its globs (a file
@@ -140,6 +144,7 @@ impl Config {
             include: Vec::new(),
             exclude: Vec::new(),
             files_within: Vec::new(),
+            targets: None,
             baseline: None,
             detekt: Yaml::Null,
             detekt_sets: Vec::new(),
@@ -359,6 +364,7 @@ impl Config {
         c.min_sdk = self.min_sdk;
         c.min_sdk_known = self.min_sdk_known;
         c.target_sdk = self.target_sdk;
+        c.targets = self.targets.clone();
         c
     }
 
@@ -400,7 +406,7 @@ impl Config {
             self.warnings.push(format!("classpath file {} not found: library types are unknown", path.display()));
             return;
         };
-        for p in text.split(|c| c == '\n' || c == ':').map(str::trim).filter(|p| !p.is_empty()) {
+        for p in crate::paths::classpath_entries(&text) {
             self.classpath.push(PathBuf::from(p));
         }
     }

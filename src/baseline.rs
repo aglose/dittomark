@@ -185,7 +185,10 @@ impl Baseline {
     /// `diff`'s answer, further: the pending entries hold the findings they hold (each tool's
     /// way) among the new ones. Pending entries of a rule that runs and holds nothing now count as
     /// no longer found.
-    pub fn diff_pending(&self, run: &Run, root: &Path, active: &dyn Fn(Origin, &str) -> bool, fresh: Vec<usize>, stale: usize) -> (Vec<usize>, usize) {
+    ///
+    /// `targeted`: a targeted run's files (`check FILE…`, `--changed-since`); an entry counts as
+    /// gone only if the file it names is surely one of them (`Foreign::names_file`).
+    pub fn diff_pending(&self, run: &Run, root: &Path, active: &dyn Fn(Origin, &str) -> bool, fresh: Vec<usize>, stale: usize, targeted: Option<&dyn Fn(&str) -> bool>) -> (Vec<usize>, usize) {
         if self.pending.is_empty() {
             return (fresh, stale);
         }
@@ -194,7 +197,8 @@ impl Baseline {
             avail[i] = true;
         }
         let (outcomes, covered) = crate::baseline_import::apply(&self.pending, run, root, active, &avail);
-        let gone = outcomes.iter().filter(|o| !o.inactive && o.hits == 0).count();
+        let judged = |e: &Foreign| targeted.is_none_or(|t| e.names_file(root, t));
+        let gone = outcomes.iter().zip(&self.pending).filter(|(o, e)| !o.inactive && o.hits == 0 && judged(e)).count();
         (fresh.into_iter().filter(|&i| !covered[i]).collect(), stale + gone)
     }
 
@@ -206,13 +210,13 @@ impl Baseline {
     /// Split a run's findings into those the baseline already holds and those it doesn't. Returns
     /// (indices of new findings, number of baseline entries that matched nothing).
     pub fn diff(&self, run: &Run) -> (Vec<usize>, usize) {
-        self.diff_judging(run, &|_| true)
+        self.diff_judging(run, &|_, _| true)
     }
 
-    /// `diff`, counting as gone only the unmatched entries of rules `judged` says ran: the entries
-    /// of a rule that was off (`--no-types` turns the rules that need types off) are held, not
-    /// reported gone.
-    pub fn diff_judging(&self, run: &Run, judged: &dyn Fn(&str) -> bool) -> (Vec<usize>, usize) {
+    /// `diff`, counting as gone only the unmatched entries `judged(file, rule)` says the run
+    /// looked for: the entries of a rule that was off (`--no-types` turns the rules that need
+    /// types off), or of a file a targeted run does not report on, are held, not reported gone.
+    pub fn diff_judging(&self, run: &Run, judged: &dyn Fn(&str, &str) -> bool) -> (Vec<usize>, usize) {
         let prints = fingerprints(run);
         let mut left: HashMap<(&str, &str), Vec<u32>> = HashMap::with_capacity(self.entries.len());
         for ((file, rule), v) in &self.entries {
@@ -230,7 +234,7 @@ impl Baseline {
             }
         }
         // Entries of rules not judged: neither matched nor gone.
-        let unjudged: usize = left.iter().filter(|((_, rule), _)| !judged(rule)).map(|(_, v)| v.len()).sum();
+        let unjudged: usize = left.iter().filter(|((file, rule), _)| !judged(file, rule)).map(|(_, v)| v.len()).sum();
         (fresh, self.count - matched - unjudged)
     }
 }

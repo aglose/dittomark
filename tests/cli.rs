@@ -273,7 +273,7 @@ fn fix_in_parallel_reports_in_path_order() {
             std::fs::write(&file, "package p\n\nfun f(a: Int) {\n    val x = 1\n}\n").unwrap();
         } else {
             std::fs::write(&file, "package p\n\nfun f(a :Int): Unit {\n    val x = 1;  \n}\n").unwrap();
-            expected.push(file.canonicalize().unwrap());
+            expected.push(dittomark::paths::canonical(&file).unwrap());
         }
     }
     expected.sort();
@@ -348,4 +348,22 @@ fn explain_describes_one_rule() {
     assert_eq!(code(&o), 2);
     assert!(stderr(&o).contains("no rule `NoSuchRuleAtAll`"));
     assert_eq!(code(&run(&["explain"])), 2);
+}
+
+/// Under GitHub Actions the default text report becomes annotations, but an explicit `--format`
+/// is kept (the release workflow's installed-copy check reads the text report there).
+#[test]
+fn github_actions_keeps_an_explicit_format() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/detekt-sets");
+    let in_actions = |extra: &[&str]| {
+        let mut args = vec!["check", s(&root), "--no-baseline"];
+        args.extend_from_slice(extra);
+        let o = Command::new(BIN).args(&args).env("GITHUB_ACTIONS", "true").env("DITTOMARK_CACHE_DIR", "").output().expect("run dittomark");
+        assert_eq!(code(&o), 1, "{extra:?}: {}", stderr(&o));
+        stdout(&o)
+    };
+    let text = in_actions(&["--format", "text"]);
+    assert!(text.contains(": error: ") && !text.contains("::error "), "explicit text under Actions:\n{text}");
+    let default = in_actions(&[]);
+    assert!(default.contains("::error file="), "default under Actions:\n{default}");
 }

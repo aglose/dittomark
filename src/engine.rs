@@ -276,6 +276,11 @@ pub struct Engine {
     gradle: Option<GradleView>,
     /// Some `[[detekt.sets]]` has rules of the second pass on, so the libraries are needed.
     sets_need_types: bool,
+    /// A targeted run whose findings in the targeted files do not depend on the other files
+    /// (`files_independent`): only the targeted files are checked.
+    narrow: bool,
+    /// Whether a lint check is on (then the build scripts' places matter to every file).
+    lint_on: bool,
 }
 
 /// What lint's Gradle model knows of the build at the root.
@@ -533,7 +538,7 @@ impl Engine {
         }
         let aux_include = aux_include_globs(&cfg.include);
         let include_mentions_gradle = cfg.include.iter().any(|g| g.contains(".gradle") || g.contains(".kts"));
-        Engine {
+        let mut engine = Engine {
             cfg,
             registry,
             metas,
@@ -577,12 +582,36 @@ impl Engine {
             editorconfigs: crate::editorconfig::EditorConfigs::default(),
             gradle,
             sets_need_types,
-        }
+            narrow: false,
+            lint_on,
+        };
+        engine.narrow = engine.cfg.targets.as_ref().is_some_and(|t| !t.everything()) && engine.files_independent();
+        engine
     }
 
     /// Whether a `[[detekt.sets]]` run takes this file.
     fn in_detekt_set(&self, rel: &str) -> bool {
         self.cfg.detekt_sets.iter().any(|s| s.include.iter().any(|g| glob_match(g.as_bytes(), rel.as_bytes())))
+    }
+
+    /// Whether what this run reports in a file depends on that file alone (and on the
+    /// configuration, the build's layout and the `.editorconfig` files, which a targeted run reads
+    /// all the same): no rule of the second pass is on (its resolver reads every file's
+    /// declarations), no project check is (it reports from every file's facts), and every rule is
+    /// dittomark's own or a rule pack's (a plugin's or a rule crate's could keep state across
+    /// files). Then a targeted run checks only the targeted files, and finds in them exactly what
+    /// the whole run finds there: pass one runs each rule on one file at a time, lint's view of
+    /// the build (`lint_sees`, the modules of `conclude`) comes from the file system and the
+    /// listing of every directory, which a targeted run still walks, and `lintopts::apply`
+    /// decides each finding by its own file.
+    pub fn files_independent(&self) -> bool {
+        !self.needs_types() && self.project_checks.is_empty() && self.cfg.plugins.is_empty() && !crate::rules::registry_extended()
+    }
+
+    /// Whether this run checks only the targeted files (`files_independent`), rather than every
+    /// file with only the targeted files' findings reported.
+    pub fn narrows(&self) -> bool {
+        self.narrow
     }
 
     /// Whether a rule of the second pass is on: only then are the libraries read.
@@ -880,7 +909,12 @@ impl Engine {
                             found.push(Task::Files(std::mem::take(&mut batch)));
                         }
                     }
-                    found.push(Task::Dir(rel));
+                    // A narrowed run need not list a directory with no targeted file, unless a
+                    // lint check is on: then where the build scripts are says which module each
+                    // file is in (`conclude`).
+                    if !self.narrow || self.lint_on || self.cfg.targets.as_ref().is_none_or(|t| t.may_hold(&rel)) {
+                        found.push(Task::Dir(rel));
+                    }
                 }
                 continue;
             }
@@ -893,7 +927,12 @@ impl Engine {
                     FileKind::Asset | FileKind::Text | FileKind::Blob => want_assets && self.wanted_aux(&rel),
                     FileKind::Gradle => self.wanted(&rel) || self.want_gradle_meta(&rel),
                     _ => self.wanted(&rel),
-                };
+                    // A narrowed run reads only the targeted files, except the build scripts while a
+                    // lint check is on: lint takes each module's settings from them, and what they
+                    // report themselves is dropped with every untargeted file's findings.
+                } && (!self.narrow
+                    || (self.lint_on && matches!(kind, FileKind::Gradle))
+                    || self.cfg.targets.as_ref().is_none_or(|t| t.contains(&rel)));
                 if take {
                     batch.push((next_id.fetch_add(1, Ordering::Relaxed), SourceFile { rel, kind }));
                     if batch.len() == BATCH {

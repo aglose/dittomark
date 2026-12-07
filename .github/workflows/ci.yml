@@ -44,3 +44,59 @@ jobs:
           # Fresh CI runner has no incremental cache; skipping incremental metadata speeds up clean builds.
           CARGO_INCREMENTAL: 0
         run: tools/ci/test.sh
+
+  # The same suite on Windows: the kernel32 plugin loader (tests/plugin.rs loads the example
+  # plugin as a .dll), paths, and the type fixtures. tools/ci/test.sh runs under Git Bash, and
+  # rewrites the classpath lists to Windows paths. The lint-type fixtures run only if the
+  # runner's Android SDK has platform 35 (test.sh skips them otherwise).
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # The fixtures' expected columns and offsets are of LF files: no CRLF conversion on checkout.
+      - run: git config --global core.autocrlf false
+      # Git for Windows refuses a tree holding a path Windows can't (`a|b/`) before the sparse
+      # checkout below leaves it out; with this off it reads the tree and writes only the sparse set.
+      - run: git config --global core.protectNTFS false
+      - uses: actions/checkout@v4
+        with:
+          # Windows can't hold a path with `|` (detekt's InvalidPackageDeclaration fixture has one):
+          # leave that one file out; tests/fixtures.rs skips its fixture on Windows.
+          sparse-checkout: |
+            /*
+            !/tests/fixtures/detekt/InvalidPackageDeclaration/src/adv/a|b/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21.0.6'
+      - name: Library jars for the type fixtures
+        uses: actions/cache@v4
+        with:
+          path: target/ci-libs
+          key: ci-libs-windows-${{ hashFiles('tools/ci/classpath.sha256', 'tools/ci/lint-classpath.sha256') }}
+      - name: Build and test everything
+        env:
+          CARGO_INCREMENTAL: 0
+        run: tools/ci/test.sh
+
+  # The oldest toolchain the crate builds with, Cargo.toml's `rust-version`: everything, tests
+  # included, compiles there with warnings as errors.
+  msrv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain of Cargo.toml's rust-version
+        run: |
+          msrv=$(sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml)
+          test -n "$msrv"
+          rustup toolchain install "$msrv" --profile minimal
+          echo "MSRV=$msrv" >> "$GITHUB_ENV"
+      - name: Check every target
+        env:
+          RUSTFLAGS: -D warnings
+        run: cargo +"$MSRV" check --locked --all-targets
