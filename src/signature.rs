@@ -63,11 +63,16 @@ fn is_class_or_object(k: K) -> bool {
 }
 
 /// `nameAsSafeName`: the name, or the compiler's placeholder for a declaration without one
-/// (an anonymous object).
+/// (an anonymous object, or a malformed top-level `companion object`).
 fn class_name(f: &KtFile, n: u32) -> String {
     match f.name(n) {
         Some(name) => String::from_utf8_lossy(name).into_owned(),
-        None if f.tree.k(n) == K::ObjectDeclaration && f.has_modifier(n, crate::kotlin::Soft::Companion) => "Companion".to_string(),
+        None if f.tree.k(n) == K::ObjectDeclaration
+            && f.has_modifier(n, crate::kotlin::Soft::Companion)
+            && f.tree.parent_of(n).is_some_and(|p| f.tree.k(p) == K::ClassBody) =>
+        {
+            "Companion".to_string()
+        }
         None => "<no name provided>".to_string(),
     }
 }
@@ -141,8 +146,13 @@ fn search_signature(f: &KtFile, n: u32) -> String {
 fn file_signature(f: &KtFile, n: u32) -> String {
     let mut pkg = String::new();
     if let Some(d) = f.tree.child(n, K::PackageDirective) {
+        let mut after_pkg = false;
         for t in f.tok_range(d) {
             let tok = f.tok(t);
+            if !after_pkg {
+                after_pkg = tok.kind == T::Package;
+                continue;
+            }
             if tok.kind == T::Ident {
                 if !pkg.is_empty() {
                     pkg.push('.');
@@ -157,7 +167,7 @@ fn file_signature(f: &KtFile, n: u32) -> String {
     format!("{pkg}.{name}")
 }
 
-fn function_signature(f: &KtFile, n: u32) -> String {
+fn function_signature_with_params(f: &KtFile, n: u32, keep_params: bool) -> String {
     let (start, fun_end) = f.span(n);
     let params = f.tree.child(n, K::ValueParameterList);
     let end = match return_type(f, n) {
@@ -166,6 +176,9 @@ fn function_signature(f: &KtFile, n: u32) -> String {
     };
     if end <= start || end > fun_end {
         return lossy(f.text(n));
+    }
+    if keep_params {
+        return lossy(&f.src[start as usize..end as usize]);
     }
     match params {
         None => lossy(&f.src[start as usize..end as usize]),
@@ -179,6 +192,37 @@ fn function_signature(f: &KtFile, n: u32) -> String {
             s
         }
     }
+}
+
+fn function_signature(f: &KtFile, n: u32) -> String {
+    function_signature_with_params(f, n, false)
+}
+
+/// The pre-#8886 / detekt 1.x entity signature of `n` when it differs from `entity_signature`
+/// (currently: a `K::Fun` whose parameter list was kept in the signature).
+pub fn legacy_entity_signature(f: &KtFile, n: u32, leaf: (u32, u32)) -> Option<String> {
+    if leaf.0 != u32::MAX || f.tree.k(n) != K::Fun {
+        return None;
+    }
+    let _params = f.tree.child(n, K::ValueParameterList)?;
+    let own = normalise(&function_signature_with_params(f, n, true));
+    let mut names: Vec<String> = Vec::new();
+    let mut p = f.tree.parent_of(n);
+    while let Some(x) = p {
+        if is_class_or_object(f.tree.k(x)) {
+            names.push(class_name(f, x));
+        }
+        p = f.tree.parent_of(x);
+    }
+    names.reverse();
+    let parents = names.join(".");
+    Some(if parents.is_empty() {
+        own
+    } else if own.is_empty() {
+        parents
+    } else {
+        format!("{parents}${own}")
+    })
 }
 
 fn class_signature(f: &KtFile, n: u32) -> String {
@@ -210,54 +254,68 @@ fn class_signature(f: &KtFile, n: u32) -> String {
 }
 
 /// `typeReference?.typeElement as? KtUserType)?.referencedName`: the last name of a supertype
-/// written as a plain type (not nullable, not a function type).
+/// written as a plain type (not nullable, not a function type), with backticks stripped.
 fn user_type_name(f: &KtFile, entry: u32) -> String {
     let tree = f.tree;
     let Some(user) = tree.child(entry, K::TypeReference).and_then(|t| tree.child(t, K::UserType)) else { return String::new() };
-    tree.child(user, K::NameRef).map(|r| lossy(f.text(r))).unwrap_or_default()
+    tree.child(user, K::NameRef)
+        .map(|r| {
+            let b = f.text(r);
+            let b = if b.len() >= 2 && b[0] == b'`' && b[b.len() - 1] == b'`' { &b[1..b.len() - 1] } else { b };
+            lossy(b)
+        })
+        .unwrap_or_default()
 }
 
-/// The bytes of a doc comment's first section (`KDocSection`): from its first character after `/**`
-/// to its last before the first tag line or `*/`, without the white space around them. A KDoc
-/// section has no leading or trailing white space, so its text starts at the first `*`.
+/// The bytes of a doc comment's first section (`KDocSection`): from `KDocParser`, starting at the
+/// first non-whitespace token after `/**` and running up to the first section-starting tag
+/// (`@constructor`, `@property`) or `*/`, without trailing `WHITE_SPACE` tokens. Inline tags such as
+/// `@param` and `@return` stay inside the default section in PSI.
 pub fn kdoc_default_section(src: &[u8], start: u32, end: u32) -> Option<(u32, u32)> {
+    use crate::kotlin::kdoc::{is_section_tag, tokens, KT};
     if end < start + 5 {
         return None;
     }
-    let (from, to) = (start as usize + 3, end as usize - 2);
-    let is_ws = |b: u8| matches!(b, b' ' | b'\t' | b'\n' | b'\r' | 0x0b | 0x0c);
-    let mut s = (from..to).find(|&i| !is_ws(src[i]))?;
-    let mut e = to;
-    let mut tagged = false;
-    // The first tag: an `@` that starts a line's text (after its asterisk).
-    let mut i = s;
-    while i < to {
-        if src[i] == b'\n' {
-            let mut j = i + 1;
-            while j < to && (is_ws(src[j]) || src[j] == b'*') {
-                j += 1;
-            }
-            if j < to && src[j] == b'@' {
-                // The tag starts at its `@`: the section runs up to it, line breaks included.
-                tagged = true;
-                e = j;
+    tokens(src, start, end, |toks| {
+        if toks.first().map(|t| t.kind) != Some(KT::Start) {
+            return None;
+        }
+        let mut s0 = 1;
+        while s0 < toks.len() && toks[s0].kind == KT::WhiteSpace {
+            s0 += 1;
+        }
+        if s0 >= toks.len() || toks[s0].kind == KT::End {
+            return None;
+        }
+        if toks[s0].kind == KT::TagName && is_section_tag(&src[toks[s0].start as usize + 1..toks[s0].end as usize]) {
+            return None;
+        }
+        let mut e = s0 + 1;
+        while e < toks.len() && toks[e].kind != KT::End {
+            if toks[e].kind == KT::TagName && is_section_tag(&src[toks[e].start as usize + 1..toks[e].end as usize]) {
                 break;
             }
+            e += 1;
         }
-        i += 1;
-    }
-    while !tagged && e > s && is_ws(src[e - 1]) {
-        e -= 1;
-    }
-    if e <= s {
-        s = e;
-    }
-    Some((s as u32, e as u32))
+        while e > s0 && toks[e - 1].kind == KT::WhiteSpace {
+            e -= 1;
+        }
+        (e > s0).then(|| (toks[s0].start, toks[e - 1].end))
+    })
 }
 
 /// The signatures of the findings `wanted` picks that have a node, by finding index. Each file
 /// with such findings is parsed again.
 pub fn of_findings(run: &Run, root: &Path, wanted: &dyn Fn(usize, &Finding) -> bool) -> HashMap<usize, String> {
+    let mut out = HashMap::new();
+    for (i, (sig, _)) in all_of_findings(run, root, wanted) {
+        out.insert(i, sig);
+    }
+    out
+}
+
+/// Primary and optional legacy (pre-#8886 / detekt 1.x) signatures for `wanted` findings.
+pub fn all_of_findings(run: &Run, root: &Path, wanted: &dyn Fn(usize, &Finding) -> bool) -> HashMap<usize, (String, Option<String>)> {
     let mut by_file: HashMap<u32, Vec<usize>> = HashMap::new();
     for (i, f) in run.findings.iter().enumerate() {
         if f.node != u32::MAX && wanted(i, f) {
@@ -292,7 +350,7 @@ pub fn of_findings(run: &Run, root: &Path, wanted: &dyn Fn(usize, &Finding) -> b
                 (n, leaf) = (leaf.1, crate::rules::NO_SIG);
             }
             if (n as usize) < ws.tree.kind.len() {
-                out.insert(i, entity_signature_at(&kf, n, leaf));
+                out.insert(i, (entity_signature_at(&kf, n, leaf), legacy_entity_signature(&kf, n, leaf)));
             }
         }
     }
@@ -314,25 +372,31 @@ mod tests {
     fn a_function_loses_its_parameters_and_keeps_its_return_type() {
         let got = sigs("class A {\n    @Foo fun <T>  T.ext(a: Int,\n  b: Int): List<T>? = null\n    fun plain(x: Int) {}\n}\n", &[K::Fun]);
         assert_eq!(got, ["A$@Foo fun <T> T.ext: List<T>?", "A$fun plain"]);
+        let src = "class A { fun f(a: Int, b: Int): Int = a }\n";
+        let mut ws = KtWorkspace::default();
+        ws.parse(src.as_bytes());
+        let f = KtFile::new("pkg/Some.kt", src.as_bytes(), &ws.lexed, &ws.tree);
+        let fun = (0..ws.tree.len()).find(|&n| f.tree.k(n) == K::Fun).unwrap();
+        assert_eq!(legacy_entity_signature(&f, fun, crate::rules::NO_SIG).as_deref(), Some("A$fun f(a: Int, b: Int): Int"));
     }
 
     #[test]
     fn a_class_is_its_name_type_parameters_and_supertypes() {
-        let got = sigs("abstract class Foo<T : Any, out R>(val x: Int) : Base(), a.b.Iface<T> by d, Other? {\n    class In\n    companion object\n}\n", &[K::Class, K::ObjectDeclaration]);
-        assert_eq!(got, ["Foo<T : Any, out R> : BaseIface", "Foo$In", "Foo$Companion"]);
+        let got = sigs("abstract class Foo<T : Any, out R>(val x: Int) : Base(), a.b.Iface<T> by d, Other?, `Backticked` {\n    class In\n    companion object\n}\ncompanion object\n", &[K::Class, K::ObjectDeclaration]);
+        assert_eq!(got, ["Foo<T : Any, out R> : BaseIfaceBackticked", "Foo$In", "Foo$Companion", "<no name provided>"]);
     }
 
     #[test]
-    fn a_doc_comments_section_starts_at_its_asterisk_and_runs_to_the_first_tag() {
+    fn a_doc_comments_section_runs_to_section_tag_and_keeps_inline_tags() {
         let one = b"/**\n * Does it.\n */";
         let (s, e) = kdoc_default_section(one, 0, one.len() as u32).unwrap();
         assert_eq!(&one[s as usize..e as usize], b"* Does it.");
-        let tagged = b"/**\n * Does it.\n *\n * @param x it\n */";
+        let tagged = b"/**\n * Does it.\n * @param x it\n * @property p prop\n */";
         let (s, e) = kdoc_default_section(tagged, 0, tagged.len() as u32).unwrap();
-        assert_eq!(&tagged[s as usize..e as usize], b"* Does it.\n *\n * ");
+        assert_eq!(&tagged[s as usize..e as usize], b"* Does it.\n * @param x it\n * ");
         let inline = b"/** Does it. */";
         let (s, e) = kdoc_default_section(inline, 0, inline.len() as u32).unwrap();
-        assert_eq!(&inline[s as usize..e as usize], b"Does it.");
+        assert_eq!(&inline[s as usize..e as usize], b" Does it. ");
     }
 
     #[test]

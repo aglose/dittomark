@@ -65,6 +65,26 @@ pub(super) fn lone_semicolon_follows(f: &KtFile, n: u32) -> bool {
     ends_empty || semi.start == f.span(n).1
 }
 
+/// Signature span end for a control-structure node whose empty `Then`/`Else`/`Body` container sits
+/// right before a `;` token (so Kotlin PSI includes whitespace between the header/keyword and `;`).
+pub(super) fn empty_semi_sig(f: &KtFile, n: u32) -> Option<(u32, u32)> {
+    let tree = f.tree;
+    let next = tree.tok_end[n as usize];
+    if (next as usize) >= f.toks().len() || f.tok(next).kind != T::Semi {
+        return None;
+    }
+    let last = tree.end[n as usize] - 1;
+    let ends_empty = matches!(tree.k(last), K::Then | K::Else | K::Body)
+        && tree.tok_end[last as usize] <= tree.tok_start[last as usize]
+        && tree.tok_start[last as usize] == next;
+    let semi_start = f.tok(next).start;
+    if ends_empty && semi_start > f.span(n).1 {
+        Some((psi_start(f, n), semi_start))
+    } else {
+        None
+    }
+}
+
 #[derive(Default)]
 pub struct Rule;
 
@@ -93,6 +113,9 @@ impl KtRule for Rule {
             None => {
                 if lone_semicolon_follows(f, n) {
                     out.node(f, n, "This if block is empty and can be removed.");
+                    if let Some((s, e)) = empty_semi_sig(f, n) {
+                        out.sig_span(s, e);
+                    }
                 }
             }
         }

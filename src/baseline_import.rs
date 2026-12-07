@@ -188,9 +188,20 @@ pub fn read(path: &Path, root: &Path) -> Result<Option<Vec<Foreign>>, String> {
                 }
                 for id in f.children(list).filter(|&c| f.name(c) == b"ID") {
                     let text = String::from_utf8_lossy(&f.text_content(id)).into_owned();
-                    // `rule:File.kt:signature`; the signature may hold colons.
-                    let mut parts = text.splitn(3, ':');
-                    let (rule, file, sig) = (parts.next().unwrap_or(""), parts.next().unwrap_or(""), parts.next().unwrap_or(""));
+                    // detekt 2.x: `rule:File.kt:signature`; detekt 1.x: `rule:File.kt$signature`.
+                    let (rule, rest) = text.split_once(':').unwrap_or((text.as_str(), ""));
+                    let (file, sig) = match rest.find(':') {
+                        Some(colon) if rest.find('$').map_or(true, |dollar| colon < dollar) => {
+                            (&rest[..colon], &rest[colon + 1..])
+                        }
+                        _ => match rest.split_once('$') {
+                            Some((fpart, spart)) if fpart.ends_with(".kt") || fpart.ends_with(".kts") => (fpart, spart),
+                            _ => match rest.split_once(':') {
+                                Some((fpart, spart)) => (fpart, spart),
+                                None => (rest, ""),
+                            },
+                        },
+                    };
                     out.push(Foreign::Detekt { scope: scope.clone(), rule: rule.to_string(), file: file.to_string(), sig: sig.to_string() });
                 }
             }
@@ -375,19 +386,35 @@ pub fn apply(entries: &[Foreign], run: &Run, root: &Path, active: &dyn Fn(Origin
             let m = run.metas[f.rule as usize];
             avail[i] && m.origin == Origin::Detekt && names.contains(&(m.id, run.files[f.file as usize].rel.rsplit('/').next().unwrap_or("")))
         };
-        let sigs = crate::signature::of_findings(run, root, &wanted);
-        for (i, sig) in &sigs {
+        let sigs = crate::signature::all_of_findings(run, root, &wanted);
+        for (i, (sig, legacy)) in &sigs {
             if !avail[*i] || origin(*i) != Origin::Detekt {
                 continue;
             }
             let file = file_of(*i);
             let name = file.rsplit('/').next().unwrap_or("");
-            if let Some(ks) = by_key.get(&(rule_of(*i), name, sig.as_str())) {
+            let rule = rule_of(*i);
+            let mut matched = false;
+            if let Some(ks) = by_key.get(&(rule, name, sig.as_str())) {
                 for &k in ks {
                     let Foreign::Detekt { scope, .. } = &entries[k] else { continue };
                     if within(scope, file) {
                         out[k].hits += 1;
                         covered[*i] = true;
+                        matched = true;
+                    }
+                }
+            }
+            if !matched {
+                if let Some(lsig) = legacy.as_deref() {
+                    if let Some(ks) = by_key.get(&(rule, name, lsig)) {
+                        for &k in ks {
+                            let Foreign::Detekt { scope, .. } = &entries[k] else { continue };
+                            if within(scope, file) {
+                                out[k].hits += 1;
+                                covered[*i] = true;
+                            }
+                        }
                     }
                 }
             }

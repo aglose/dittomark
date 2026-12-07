@@ -585,8 +585,20 @@ fn first_meaningful_element(f: &KtFile, ls: u32, le: u32) -> (u32, (u32, u32)) {
         match (tok, com) {
             (tok, Some(c)) if tok.map_or(true, |t| c.start < t.start) => {
                 // A doc comment has leaves of its own on each of its lines; any other comment
-                // is one leaf, and counts only if it is wholly on the line.
+                // is one leaf, and counts only if it is wholly on the line unless it continues
+                // past the line's end with nothing meaningful before it.
                 if c.kind == CommentKind::KDoc || (c.start >= ls && c.end <= le) {
+                    if let Some(t) = tok {
+                        if c.start >= ls && t.start >= ls && t.end <= le {
+                            let n = innermost(f, ti as u32);
+                            if in_line(f, n, ls, le) {
+                                let element = climb(f, n, ls, le);
+                                if psi_start(f, element) == c.start && !blank_or_quotes(&f.src[psi_start(f, element) as usize..psi_end(f, element) as usize]) {
+                                    return (element, NO_SIG);
+                                }
+                            }
+                        }
+                    }
                     let leaf = if c.start >= ls && c.end <= le {
                         (c.start, c.end)
                     } else if c.start >= ls {
@@ -637,7 +649,8 @@ fn first_meaningful_element(f: &KtFile, ls: u32, le: u32) -> (u32, (u32, u32)) {
     if let Some(c) = comments.get(ci) {
         if c.start <= ls {
             let first = (ls..le).find(|&i| !java_space(f.src[i as usize])).unwrap_or(ls);
-            return (comment_owner(f, c.start, c.end), (first, le));
+            let leaf = if c.kind == CommentKind::Block { (c.start, c.end) } else { (first, le) };
+            return (comment_owner(f, c.start, c.end), leaf);
         }
     }
     (0, NO_SIG)
