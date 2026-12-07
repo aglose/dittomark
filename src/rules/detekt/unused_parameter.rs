@@ -178,25 +178,36 @@ impl KtRule for Rule {
     }
 
     fn wants_sem_file(&self) -> bool {
-        true
+        !self.alpha5
+    }
+
+    fn file(&self, f: &KtFile, out: &mut Sink) {
+        if !self.alpha5 {
+            return;
+        }
+        let cands: Vec<(u32, &[u8])> = candidates(f, true)
+            .into_iter()
+            .filter_map(|p| Some((p, unquote(f.name(p)?))))
+            .filter(|(_, name)| !self.allowed_names.as_ref().is_some_and(|r| r.matches(&String::from_utf8_lossy(name))))
+            .collect();
+        for &(param, name) in &cands {
+            if !is_use_alpha5(f, param, name) {
+                out.name(f, param, format!("Function parameter `{}` is unused.", String::from_utf8_lossy(name)));
+            }
+        }
     }
 
     fn sem_file(&self, cx: &mut Sem, out: &mut Sink) {
+        if self.alpha5 {
+            return;
+        }
         let f = cx.f;
-        let cands: Vec<(u32, &[u8])> = candidates(f, self.alpha5)
+        let cands: Vec<(u32, &[u8])> = candidates(f, false)
             .into_iter()
             .filter_map(|p| Some((p, unquote(f.name(p)?))))
             .filter(|(_, name)| !self.allowed_names.as_ref().is_some_and(|r| r.matches(&String::from_utf8_lossy(name))))
             .collect();
         if cands.is_empty() {
-            return;
-        }
-        if self.alpha5 {
-            for &(param, name) in &cands {
-                if !is_use_alpha5(f, param, name) {
-                    out.name(f, param, format!("Function parameter `{}` is unused.", String::from_utf8_lossy(name)));
-                }
-            }
             return;
         }
         // Every name reference of the file with a candidate's name.
@@ -228,7 +239,11 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let src = r#"
-class Holder(unusedCtor: Int) {
+enum class Mode(unusedEnumCtor: Int) { A(1) }
+
+class Holder @Inject constructor(unusedCtor: Int) {
+    constructor(a: Int, unusedSecondary: Int) : this(a)
+
     fun withMemberRef(tag: String, obj: Any, reallyUnused: Int) {
         val local = obj.toString()
         println(obj)
@@ -245,27 +260,31 @@ class Holder(unusedCtor: Int) {
         let src = src.replace("val local = obj.toString()", "val local = obj.tag\n        println(obj)");
         std::fs::write(dir.join("Test.kt"), src).unwrap();
 
-        let run_ver = |ver: DetektVersion| {
+        let run_ver = |ver: DetektVersion, types_enabled: bool| {
             let mut cfg = Config::new(dir.clone());
             cfg.lint_enabled = false;
             cfg.ktlint_enabled = false;
             cfg.only = vec!["UnusedParameter".into()];
             cfg.detekt_version = ver;
+            cfg.types_enabled = types_enabled;
             let r = Engine::new(cfg).run();
             r.findings.iter().map(|f| (f.line, f.msg.clone())).collect::<Vec<_>>()
         };
 
-        let a5 = run_ver(DetektVersion::Alpha5);
-        assert_eq!(a5, vec![(3, "Function parameter `reallyUnused` is unused.".into())]);
+        // Alpha.5 UnusedParameter is syntactic and runs even with `types_enabled = false`.
+        let a5 = run_ver(DetektVersion::Alpha5, false);
+        assert_eq!(a5, vec![(7, "Function parameter `reallyUnused` is unused.".into())]);
 
-        let a7 = run_ver(DetektVersion::Alpha7);
+        let a7 = run_ver(DetektVersion::Alpha7, true);
         assert_eq!(
             a7,
             vec![
-                (2, "Function parameter `unusedCtor` is unused.".into()),
-                (3, "Function parameter `tag` is unused.".into()),
-                (3, "Function parameter `reallyUnused` is unused.".into()),
-                (10, "Function parameter `tag` is unused.".into()),
+                (2, "Function parameter `unusedEnumCtor` is unused.".into()),
+                (4, "Function parameter `unusedCtor` is unused.".into()),
+                (5, "Function parameter `unusedSecondary` is unused.".into()),
+                (7, "Function parameter `tag` is unused.".into()),
+                (7, "Function parameter `reallyUnused` is unused.".into()),
+                (14, "Function parameter `tag` is unused.".into()),
             ]
         );
 

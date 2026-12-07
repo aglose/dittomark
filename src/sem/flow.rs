@@ -21,10 +21,10 @@
 //!
 //! Which values are stable is the compiler's rule (K2): a local `val`, a parameter, `this`, a
 //! local `var` that no closure writes concurrently, and a member or top-level `val` without a
-//! getter or a delegate, final, declared in the module that reads it. detekt gives the compiler
-//! all the files of a run as one module, so every property of the project is in "the same
-//! module" (a finding of the real detekt needs a smart cast of a property of another Gradle
-//! module); a library's property never is.
+//! getter or a delegate, final, declared in the module that reads it. In a multi-module Gradle
+//! build, non-`const` properties from another module are `Stab::Unstable` (matching Kotlin's
+//! `SMARTCAST_IMPOSSIBLE` across modules); in a flat CLI run (`modules.is_empty()`) every
+//! project file shares one module as detekt's single-module run does; a library's property never is.
 //!
 //! Everything here was settled against the real detekt's reports of the compiler's own
 //! diagnostics, case by case (the fixtures of the rules that read this are those cases).
@@ -3199,6 +3199,9 @@ impl<'a> Sem<'a> {
         }
         if fl & (flag::EXPECT | flag::ACTUAL) != 0 {
             return Stab::Unknown;
+        }
+        if fl & flag::CONST == 0 && fsd.module != NONE && self.fs.module != NONE && fsd.module != self.fs.module {
+            return Stab::Unstable;
         }
         let mut s = Stab::Stable;
         if d.parent != NONE {
