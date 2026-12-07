@@ -44,6 +44,11 @@ jobs:
           # Fresh CI runner has no incremental cache; skipping incremental metadata speeds up clean builds.
           CARGO_INCREMENTAL: 0
         run: tools/ci/test.sh
+      # The crate's documented surface (src/lib.rs lists it) builds without a broken link.
+      - name: API docs
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo doc --locked --no-deps
 
   # The same suite on arm64 Linux, natively, on the runner the aarch64 release legs build on (the
   # type fixtures against the aarch64 Temurin build included). The arm64 runner image has no

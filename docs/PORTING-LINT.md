@@ -390,7 +390,10 @@ the check is silent.
     fn sem_node(&self, cx: &mut Typed, call: u32, out: &mut Sink) { … }
     // and wants_sem_file / sem_file, once per file before its nodes
 
-`cx` is `rules::lint::types::Typed`. `cx.f` is the file, `cx.sem` the resolver itself
+`cx` is `rules::lint::types::Typed`, the engine's own and not part of the crate's stable surface
+(`docs/CUSTOM-RULES.md`, "What a rule crate may depend on"): this is how dittomark's built-in
+checks are written. A check in a rule crate of your own, or a plugin, that needs types asks them
+through `dittomark::api::lint` instead (`docs/CUSTOM-RULES.md`, section 5). `cx.f` is the file, `cx.sem` the resolver itself
 (`call_cands`, `type_of`, `resolve_value`, `lambda_sig`, `type_of_ref`…). Findings are reported
 as in the first pass (`out.report(&ISSUE, node, offset, message)`), and `@Suppress`,
 `@SuppressLint`, `//noinspection`, `lint.xml`, the baseline and test-source scoping apply to

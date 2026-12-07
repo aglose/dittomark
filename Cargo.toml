@@ -51,3 +51,25 @@ strip = false
 [[example]]
 name = "example_plugin"
 crate-type = ["cdylib"]
+
+# Plugins built against other versions of the plugin interface, for tests/plugin.rs: another
+# version, and older, newer and empty extensions (`examples/abi/`, docs/CUSTOM-RULES.md section 3).
+[[example]]
+name = "abi_plugin_mismatch"
+path = "examples/abi/mismatch.rs"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "abi_plugin_ext_older"
+path = "examples/abi/ext_older.rs"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "abi_plugin_ext_newer"
+path = "examples/abi/ext_newer.rs"
+crate-type = ["cdylib"]
+
+[[example]]
+name = "abi_plugin_ext_empty"
+path = "examples/abi/ext_empty.rs"
+crate-type = ["cdylib"]
