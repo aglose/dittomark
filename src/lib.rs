@@ -5,6 +5,7 @@
 //! runs every rule over every file in a single pass per file, on every core; `baseline` and
 //! `report` decide what is new and say so.
 
+pub mod api;
 pub mod baseline;
 pub mod baseline_import;
 pub mod catalog;

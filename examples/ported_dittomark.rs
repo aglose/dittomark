@@ -1,0 +1,17 @@
+//! A `dittomark` with three ported in-house rules (`examples/ported/`), written against the
+//! Detector- and Rule-shaped API (`dittomark::api`). Build and run it as you would `dittomark`:
+//!
+//!     cargo run --release --example ported_dittomark -- check tests/fixtures/ported --only DesignSystemComposable,DesignSystemDialog,NoInitBlockWithInject,SemanticColorToken
+//!
+//! and compare it with the original rules' reports:
+//!
+//!     cargo run --release --example ported_dittomark -- parity tests/fixtures/ported \
+//!         --only DesignSystemComposable,DesignSystemDialog,SemanticColorToken \
+//!         --lint-report tests/fixtures/ported/lint-results.xml --examples
+
+#[path = "ported/mod.rs"]
+mod ported;
+
+fn main() {
+    std::process::exit(dittomark::cli::run_with(std::env::args().collect(), ported::register));
+}

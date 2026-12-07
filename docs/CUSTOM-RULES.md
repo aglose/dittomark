@@ -7,7 +7,10 @@ built-in ones: they run in the same single pass over each file, are suppressed t
 
 Rules you already ship as detekt plugin jars or lint check jars don't have to be ported first:
 they can keep running in detekt and lint, with their reports fed to dittomark
-([section 4](#4-rules-you-already-have-as-jars)).
+([section 4](#4-rules-you-already-have-as-jars)). Porting them is a translation: dittomark has a
+rule API shaped like lint's `Detector` and detekt's `Rule`, with type queries, and `dittomark
+parity --custom` compares a port with the original's report
+([section 5](#5-porting-a-lint-detector-or-a-detekt-rule)).
 
 | | Rule pack (YAML) | Rust rule crate | Plugin (shared library) |
 | --- | --- | --- | --- |
@@ -250,6 +253,10 @@ The API, the tree, its mapping to the Kotlin compiler's PSI, and how to check a 
 original tool are in `docs/PORTING.md` and `docs/PORTING-LINT.md`; 300-odd built-in rules under
 `src/rules/` are worked examples. Updating is a dependency bump (`dittomark = "0.x"`) and a rebuild.
 
+A rule you are porting from a lint `Detector` or a detekt `Rule` is easier to write against the
+layer shaped like them, `dittomark::api` (section 5): the same hooks by the same names, an
+`Issue` / `RuleInfo` for the metadata, and type queries.
+
 ## 3. Plugins
 
 A plugin is a Rust rule crate built as a shared library that dittomark loads at start, as detekt
@@ -276,6 +283,24 @@ against one dittomark keeps working with the next that speaks version 1; a plugi
 is refused rather than guessed at. The cost is one more parse of each Kotlin file the plugin's
 rules run on, a few milliseconds on a large project. Plugins work on macOS and Linux (dittomark's
 Linux release is dynamically linked for this reason).
+
+Version 1 has one optional extension, which `export_plugin!` exports and a dittomark that knows it
+uses (`PluginExtV1` in `src/plugin.rs`; an older plugin without it runs as before):
+
+- **Lint checks' XML hooks**: dittomark hands the plugin each resource file and manifest of the
+  kinds its checks read, and the plugin runs their element, attribute and whole-file hooks.
+- **The rules of `dittomark::api`** (section 5) run in dittomark's second pass, and their type
+  queries ("does this call resolve to…", "is this class a subtype of…", "which annotation is
+  this") are asked of dittomark, which resolves them against the whole project and its
+  classpath, naming the node by its byte range. Nothing but strings crosses the boundary.
+- A lint issue stays a lint issue: configured by `lint.xml`, suppressed by `@SuppressLint`, and
+  matched as lint's in `dittomark baseline --import`.
+
+A plugin's lint checks run their Kotlin syntax hooks (`kinds`, `node`, `kt_file`) as well. What a
+plugin cannot run: a `KtRule`'s or `LintCheck`'s own second-pass hooks (`sem_node`, `sem_file`:
+they need dittomark's resolver in the plugin's memory; write such a rule with `dittomark::api`
+instead), project-wide hooks (`finish`), and Gradle-script hooks. A dittomark older than the
+extension runs only the plugin's syntax rules: the others are listed but never report.
 
 ## 4. Rules you already have as jars
 
@@ -389,3 +414,285 @@ so does a local run that finds an old report under `build/`.
 
 When you later port one of these rules, keep its id (its baseline entries still match where the port
 reports the same lines) and take it out of the JVM run.
+
+## 5. Porting a lint detector or a detekt rule
+
+`dittomark::api` is a layer over the rule interfaces of section 2 shaped like the two you are
+porting from, so that a port is a translation: the same hooks under the same names, the same
+metadata, and the questions custom rules ask of the compiler.
+
+- `dittomark::api::lint`: `Issue`, `Category`, the `Detector` trait, `JavaContext` and
+  `XmlContext`. `detector(d)` makes a check of it: `registry.checks.push(detector(MyDetector))`.
+- `dittomark::api::detekt`: `RuleInfo`, the `Rule` trait (a visitor), `RuleContext`, `Finding`,
+  `Entity`. `rule(r)` makes a rule of it: `registry.kt.push(rule(MyRule::default()))`.
+
+Either goes into a Rust rule crate (section 2) or a plugin (section 3) unchanged, runs in the same
+pass as everything else, and is configured, suppressed and baselined like a built-in rule: a lint
+`Issue` as lint's issues are (`lint.xml`, `[lint] enable/disable`, `@SuppressLint`,
+`tools:ignore`, test sources left out, `dittomark baseline --import` of `lint-baseline.xml`); a
+detekt-shaped rule as a detekt plugin's rule is (options, `active`, `excludes` and `includes`
+under `<rule set>: <id>:` in the detekt-style configuration, `@Suppress("Id")`).
+
+`examples/ported/` holds three real-world-shaped rules ported this way, each file beginning with
+the original Kotlin; `examples/ported_dittomark.rs` builds them into a `dittomark`, the example
+plugin carries them too, and `tests/ported_rules.rs` and `tests/plugin.rs` run them on
+`tests/fixtures/ported`.
+
+### Hooks
+
+| lint | `dittomark::api::lint` |
+| --- | --- |
+| `Issue.create(id, brief, explanation, category, priority, severity, implementation)` | `static X: Issue = Issue::create(id, brief, explanation, Category::CORRECTNESS, priority, Severity::Warning)`; `.disabled_by_default()`. `Fatal`/`Error` is `Severity::Error`, `Informational` is `Severity::Info` |
+| the issues of the `Implementation` | `fn issues(&self) -> &'static [&'static Issue]`, from a `static ISSUES: &[&Issue] = &[&A, &B];` |
+| `getApplicableMethodNames()` + `visitMethodCall(context, node, method)` | `applicable_method_names()` + `visit_method_call(cx, call, method: &Method)`: called when the call resolves, every candidate the same declaration (lint too calls it only for a resolved call) |
+| `getApplicableConstructorTypes()` + `visitConstructor(context, node, constructor)` | `applicable_constructor_types()` (qualified names) + `visit_constructor(cx, call, constructor)` |
+| `getApplicableUastTypes()` + `createUastHandler` with `visitClass`, `visitMethod`, `visitAnnotation`, `visitCallExpression` | `applicable_uast_types() -> &[Uast::Class, …]` + `visit_class(cx, class)`, `visit_method(cx, function)`, `visit_annotation(cx, entry)`, `visit_call_expression(cx, call)` |
+| `appliesTo(folderType)` | `applies_to() -> &[XmlKind::Layout, …]` (resource files by default; add `XmlKind::Manifest` for the manifest) |
+| `getApplicableElements()` + `visitElement(context, element)` | `applicable_elements()` (tag names, or `ALL`) + `visit_element(cx, element)` |
+| `getApplicableAttributes()` + `visitAttribute(context, attribute)` | `applicable_attributes()` (local names, or `ALL`) + `visit_attribute(cx, element, attribute)` |
+| `context.report(ISSUE, node, location, message)` | `cx.report(&ISSUE, location, message)`; the location carries the node whose `@SuppressLint` / `tools:ignore` apply |
+| `context.getLocation(node)` / `getNameLocation` / `getCallLocation(call, includeReceiver, …)` | `cx.location(n)` / `cx.name_location(decl)` / `cx.call_location(call, include_receiver)` |
+| `getLocation(attribute)` / `getValueLocation` / `getLocation(element)` / `getElementLocation` | `cx.location(element, attr)` / `cx.value_location(element, attr)` / `cx.element_location(element)` / `cx.element_name_location(element)` |
+| `method.name`, `method.containingClass?.qualifiedName`, `evaluator.isMemberInClass(method, fq)` | `method.name`, `method.containing_class()`, `method.is_member_in_class(fq)`; a top-level function has `method.package()` (lint names its file facade, `ButtonKt`, which dittomark does not) |
+| `context.isEnabled(ISSUE)` | `cx.is_enabled(&ISSUE)` |
+
+| detekt | `dittomark::api::detekt` |
+| --- | --- |
+| `Issue(javaClass.simpleName, severity, description, debt)` and the provider's `ruleSetId` | `static INFO: RuleInfo = RuleInfo::new("rule-set", "RuleId", "description")`; `.inactive()`, `.severity(…)`, `.excludes(&[…])` |
+| `valueOrDefault` / `by config(default)` | `fn configure(&mut self, cfg: &RuleConfig)`: `cfg.int`, `cfg.bool`, `cfg.str`, `cfg.list` |
+| `visitKtFile`, `visitImportDirective`, `visitClass`, `visitObjectDeclaration`, `visitPrimaryConstructor`, `visitSecondaryConstructor`, `visitClassInitializer`, `visitNamedFunction`, `visitProperty`, `visitAnnotationEntry`, `visitCallExpression`, `visitDotQualifiedExpression` | `visit_kt_file`, `visit_import_directive`, `visit_class`, … `visit_dot_qualified_expression`, each `(cx, node)`. Each is called for every node of its kind: there is no `super.visitX(…)` to call |
+| `report(Finding(Entity.from(e), message))` (`CodeSmell` in 1.x) / `Entity.atName(decl)` | `cx.report(Finding::new(Entity::from(e), message))` / `Entity::at_name(decl)` |
+
+The tree, its node kinds and the helpers to walk it (`cx.file()`, `f.tree.children(n)`,
+`f.name(decl)`, `dittomark::rules::psi`) are those of the built-in rules: `docs/PORTING.md`.
+
+### Type queries
+
+Both contexts ask the resolver of `docs/PORTING-TYPES.md`, which reads the project's sources and
+the libraries on the classpath (`dittomark model`, or `--classpath`). Each answer is `Some(true)`,
+`Some(false)`, or `None` when it cannot be told: a library not on the classpath, overloads the
+resolver does not choose between, a supertype it cannot find. **Report on `Some(true)` only**: a
+port must never report what the original does not.
+
+| Question | Query |
+| --- | --- |
+| What does this call resolve to? (`call.resolve()`) | `cx.resolve(call) -> Option<Method>` |
+| Does it resolve to `pkg.Class.method`, `pkg.function`, or a constructor of `pkg.Class`? | `cx.resolves_to(call, "android.widget.Toast.makeText")` |
+| Is this class `X` or a subtype of it, directly or not? (`evaluator.extendsClass(cls, X, false)`, `inheritsFrom`) | `cx.is_subtype_of(class, "androidx.lifecycle.ViewModel")`; by name, `cx.class_is_subtype_of(fq, X)` |
+| Which annotations does this declaration carry, as qualified names? | `cx.annotations(decl)`; `cx.has_annotation(decl, "javax.inject.Inject")`; one entry's, `cx.annotation_name(entry)` |
+
+The Kotlin hooks of both shapes run in dittomark's second pass, where these are answered; a run
+with such a rule on reads the project's declarations and the classpath as the built-in type rules
+do. What the resolver does not resolve yet is unknown, not a guess: a call written with its
+package in full (`androidx.compose.material3.Text("…")`) is one such case today.
+
+### What is not there
+
+The API leaves out what dittomark cannot do, rather than offer a hook that never fires:
+
+- **Java sources**: dittomark does not parse them (lint's `JavaContext` covers both languages;
+  here it is Kotlin only).
+- **lint**: quick fixes (`LintFix`), lint options (`<option>` in `lint.xml`),
+  `applicableSuperClasses` (use `visit_class` and `cx.is_subtype_of`), reference visits
+  (`getApplicableReferenceNames`), the class-file, Groovy-Gradle and other-file scanners, partial
+  results across modules. An `Issue`'s brief, explanation and priority are kept, not printed.
+- **detekt**: the `BindingContext` / Analysis API as such (the queries above are what there is),
+  `visitElement` over every PSI element, autocorrect, debt. Detekt-shaped rules run on `.kt`
+  files, not on `.kts` scripts.
+- For anything else, the interface of section 2 is there underneath (`KtRule`, `LintCheck`):
+  tokens, comments, project-wide facts, Gradle scripts.
+
+### Worked examples
+
+**A Kotlin call, lint-shaped: "use the design system's component"**
+(`examples/ported/design_system.rs`). The original reports Material's composables and a dialog
+builder:
+
+```kotlin
+override fun getApplicableMethodNames() = listOf("Button", "OutlinedButton", "Text")
+
+override fun visitMethodCall(context: JavaContext, node: UCallExpression, method: PsiMethod) {
+    val facade = method.containingClass?.qualifiedName ?: return
+    if (!facade.startsWith("androidx.compose.material3.")) return
+    val ds = REPLACEMENTS[method.name] ?: return
+    context.report(COMPOSABLE, node, context.getLocation(node),
+        "Use `$ds` from the design system instead of Material's `${method.name}`")
+}
+
+override fun getApplicableConstructorTypes() =
+    listOf("android.app.AlertDialog.Builder", "androidx.appcompat.app.AlertDialog.Builder")
+
+override fun visitConstructor(context: JavaContext, node: UCallExpression, constructor: PsiMethod) {
+    context.report(DIALOG, node, context.getCallLocation(node, includeReceiver = true, includeArguments = true),
+        "Use `DsDialog` instead of `AlertDialog.Builder`")
+}
+```
+
+```rust
+fn applicable_method_names(&self) -> &'static [&'static str] {
+    &["Button", "OutlinedButton", "Text"]
+}
+
+fn visit_method_call(&self, cx: &mut JavaContext, call: u32, method: &Method) {
+    if method.package() != Some("androidx.compose.material3") {
+        return;
+    }
+    let Some((_, ds)) = REPLACEMENTS.iter().find(|(m, _)| *m == method.name) else { return };
+    let at = cx.location(call);
+    cx.report(&COMPOSABLE, at, format!("Use `{ds}` from the design system instead of Material's `{}`", method.name));
+}
+
+fn applicable_constructor_types(&self) -> &'static [&'static str] {
+    &["android.app.AlertDialog.Builder", "androidx.appcompat.app.AlertDialog.Builder"]
+}
+
+fn visit_constructor(&self, cx: &mut JavaContext, call: u32, _constructor: &Method) {
+    let at = cx.call_location(call, true);
+    cx.report(&DIALOG, at, "Use `DsDialog` instead of `AlertDialog.Builder`");
+}
+```
+
+The one change of substance: lint names a top-level function's file facade (`ButtonKt`) as its
+class, dittomark its package. The design system's own `Text`, a member `Button` of another class
+and a call the resolver cannot resolve are not reported, as in lint.
+
+**A class and its annotations, detekt-shaped: "no `init` blocks in classes with an `@Inject`
+constructor"** (`examples/ported/no_init_with_inject.rs`):
+
+```kotlin
+private val injectAnnotations: List<String> by config(listOf("javax.inject.Inject", "jakarta.inject.Inject"))
+
+override fun visitClassInitializer(initializer: KtClassInitializer) {
+    super.visitClassInitializer(initializer)
+    val klass = initializer.containingClassOrObject as? KtClass ?: return
+    val constructors = listOfNotNull(klass.primaryConstructor) + klass.secondaryConstructors
+    val injected = constructors.any { ctor ->
+        ctor.annotationEntries.any { entry ->
+            bindingContext[BindingContext.ANNOTATION, entry]?.fqName?.asString() in injectAnnotations
+        }
+    }
+    if (injected) {
+        report(CodeSmell(issue, Entity.from(initializer),
+            "`${klass.name}` has an `@Inject` constructor: move the work of its `init` block out of construction."))
+    }
+}
+```
+
+```rust
+fn configure(&mut self, cfg: &RuleConfig) {
+    self.inject_annotations = cfg.list("injectAnnotations", DEFAULT_ANNOTATIONS);
+}
+
+fn visit_class_initializer(&self, cx: &mut RuleContext, initializer: u32) {
+    let f = cx.file();
+    let Some(class) = f.tree.ancestor(initializer, &[K::Class, K::ObjectDeclaration]) else { return };
+    if f.tree.k(class) != K::Class {
+        return;
+    }
+    let constructors: Vec<u32> = f.tree.child(class, K::PrimaryConstructor).into_iter()
+        .chain(psi::members(f, class).filter(|&m| f.tree.k(m) == K::SecondaryConstructor)).collect();
+    let injected = constructors.iter().any(|&ctor| self.inject_annotations.iter().any(|a| cx.has_annotation(ctor, a) == Some(true)));
+    if injected {
+        let name = f.name(class).map(|n| String::from_utf8_lossy(n).into_owned()).unwrap_or_default();
+        cx.report(Finding::new(Entity::from(initializer), format!("`{name}` has an `@Inject` constructor: move the work of its `init` block out of construction.")));
+    }
+}
+```
+
+`injectAnnotations` is read from `team-rules: NoInitBlockWithInject:` in the detekt-style
+configuration, as detekt reads it. An `@Inject` of another package, an injected field, a class
+without an injected constructor and an `object` are not reported.
+
+**An XML attribute, lint-shaped: "use semantic theme colour tokens, not raw palette colours"**
+(`examples/ported/semantic_colors.rs`):
+
+```kotlin
+override fun appliesTo(folderType: ResourceFolderType) = folderType in setOf(LAYOUT, DRAWABLE, VALUES, COLOR)
+
+override fun getApplicableAttributes() = COLOR_ATTRIBUTES
+
+override fun visitAttribute(context: XmlContext, attribute: Attr) {
+    if (attribute.namespaceURI == TOOLS_URI) return
+    val palette = paletteName(attribute.value) ?: return
+    context.report(ISSUE, attribute, context.getValueLocation(attribute),
+        "Use a semantic colour token (`?attr/…`) instead of the palette colour `@color/$palette`")
+}
+
+override fun getApplicableElements() = listOf(TAG_ITEM)
+
+override fun visitElement(context: XmlContext, element: Element) {
+    if (context.resourceFolderType != ResourceFolderType.VALUES) return
+    val name = element.getAttribute(ATTR_NAME).substringAfter(':')
+    if (name !in COLOR_ATTRIBUTES) return
+    val palette = paletteName(element.textContent.trim()) ?: return
+    context.report(ISSUE, element, context.getLocation(element), "Use a semantic colour token …")
+}
+```
+
+```rust
+fn applies_to(&self) -> &'static [XmlKind] {
+    &[XmlKind::Layout, XmlKind::Drawable, XmlKind::Values, XmlKind::Color]
+}
+
+fn applicable_attributes(&self) -> &'static [&'static str] {
+    COLOR_ATTRIBUTES
+}
+
+fn visit_attribute(&self, cx: &mut XmlContext, element: u32, attribute: &Attr) {
+    let f = cx.file();
+    if f.attr_ns_uri(element, attribute) == Some(dittomark::xml::TOOLS_URI) {
+        return;
+    }
+    let value = f.value(attribute);
+    let Some(palette) = palette_name(std::str::from_utf8(&value).unwrap_or("")) else { return };
+    let at = cx.value_location(element, attribute);
+    cx.report(&ISSUE, at, message(palette));
+}
+
+fn applicable_elements(&self) -> &'static [&'static str] {
+    &["item"]
+}
+
+fn visit_element(&self, cx: &mut XmlContext, element: u32) {
+    if cx.folder_type() != XmlKind::Values {
+        return;
+    }
+    let f = cx.file();
+    let name = f.attr_str(element, b"name").map(|n| String::from_utf8_lossy(n).into_owned()).unwrap_or_default();
+    if !COLOR_ATTRIBUTES.contains(&name.rsplit(':').next().unwrap_or("")) {
+        return;
+    }
+    let text = String::from_utf8_lossy(&f.text_content(element)).into_owned();
+    let Some(palette) = palette_name(text.trim()) else { return };
+    let at = cx.element_location(element);
+    cx.report(&ISSUE, at, message(palette));
+}
+```
+
+### Checking a port: parity for custom ids
+
+A port is verified the way dittomark's own rules are: run the original once through the real tool,
+keep its report, and compare.
+
+1. Run the original jar on a fixture or on the project, for its ids only (section 4 has the
+   commands): lint's XML report, or detekt's checkstyle report.
+2. Compare, with the `dittomark` your rule crate builds (or `dittomark … --plugin LIB`):
+
+   ```bash
+   cargo run --release --example ported_dittomark -- parity tests/fixtures/ported --custom \
+       --lint-report tests/fixtures/ported/lint-results.xml --examples
+   cargo run --release --example ported_dittomark -- parity tests/fixtures/ported --custom \
+       --detekt-report tests/fixtures/ported/detekt-results.xml --examples
+   ```
+
+   `--custom` compares the rules that are not dittomark's own and are on (those of `--rules`
+   packs, `--plugin` libraries and the crate's `cli::run_with`): lint issues with the lint report,
+   the others with the detekt report; `--only` narrows it further. The table shows, per id, the
+   findings both report, those missed and the extras, with `--examples` for the places that
+   differ; the exit status is 0 when nothing is missed and nothing is extra. Extras must be zero.
+3. Keep the ids: the port's findings then match the original's baseline entries
+   (`dittomark baseline --import lint-baseline.xml`), and the JVM run of section 4 can drop the
+   ported ids.
+
+The two reports in `tests/fixtures/ported` are written by hand from the original code (there is no
+jar of it to run); with a real detector, use the real tool's report.

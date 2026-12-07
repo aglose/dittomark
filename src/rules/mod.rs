@@ -155,6 +155,13 @@ pub trait KtRule: Send + Sync {
         false
     }
     fn sem_file(&self, _cx: &mut crate::sem::Sem, _out: &mut Sink) {}
+
+    /// The rule as `crate::api` runs it, for a plugin to run it with dittomark answering its
+    /// type queries. Only `api::detekt::rule` makes one.
+    #[doc(hidden)]
+    fn portable(&self) -> Option<&dyn crate::api::Portable> {
+        None
+    }
 }
 
 /// A lint detector: one piece of logic reporting one or more issues.
@@ -240,6 +247,13 @@ pub trait LintCheck: Send + Sync {
         false
     }
     fn finish(&self, _p: &Project, _out: &mut ProjectSink) {}
+
+    /// The Kotlin hooks of the check as `crate::api` runs them, for a plugin to run them with
+    /// dittomark answering their type queries. Only `api::lint::detector` makes one.
+    #[doc(hidden)]
+    fn portable(&self) -> Option<&dyn crate::api::Portable> {
+        None
+    }
 }
 
 /// A finding before it has a file: where in the file, and what to say.
@@ -579,13 +593,19 @@ pub struct Registry {
 
 impl Registry {
     pub fn all() -> Registry {
+        let mut r = Registry::builtin();
+        if let Some(extend) = EXTENSION.get() {
+            extend(&mut r);
+        }
+        r
+    }
+
+    /// dittomark's own rules, without those `extend_registry` adds.
+    pub fn builtin() -> Registry {
         let mut r = Registry { kt: Vec::new(), checks: Vec::new() };
         detekt::register(&mut r);
         lint::register(&mut r);
         ktlint::register(&mut r);
-        if let Some(extend) = EXTENSION.get() {
-            extend(&mut r);
-        }
         r
     }
 

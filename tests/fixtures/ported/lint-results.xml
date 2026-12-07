@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- What the original detectors (the Kotlin in examples/ported/design_system.rs and
+     semantic_colors.rs), run by lint, report on this fixture: written by hand from that code,
+     in the shape of lint's XML report, for `dittomark parity` to compare the ports with. -->
+<issues format="6" by="lint 8.7.0">
+
+    <issue
+        id="DesignSystemComposable"
+        severity="Warning"
+        message="Use `DsButton` from the design system instead of Material&apos;s `Button`"
+        category="Correctness"
+        priority="6"
+        summary="Use the design system&apos;s composable"
+        errorLine1="    Button(onClick = {}) { Text(&quot;ok&quot;) }"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/src/main/java/com/example/Screens.kt"
+            line="11"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="DesignSystemComposable"
+        severity="Warning"
+        message="Use `DsOutlinedButton` from the design system instead of Material&apos;s `OutlinedButton`"
+        category="Correctness"
+        priority="6"
+        summary="Use the design system&apos;s composable"
+        errorLine1="    OutlinedButton(onClick = {}) {}"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/src/main/java/com/example/Screens.kt"
+            line="12"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="DesignSystemDialog"
+        severity="Error"
+        message="Use `DsDialog` instead of `AlertDialog.Builder`"
+        category="Correctness"
+        priority="6"
+        summary="Use the design system&apos;s dialog"
+        errorLine1="    AlertDialog.Builder(context).show()"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/src/main/java/com/example/Screens.kt"
+            line="14"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="SemanticColorToken"
+        severity="Warning"
+        message="Use a semantic colour token (`?attr/…`) instead of the palette colour `@color/grey_50`"
+        category="Correctness"
+        priority="5"
+        summary="Use a semantic colour token"
+        errorLine1="    android:background=&quot;@color/grey_50&quot;>"
+        errorLine2="                        ~~~~~~~~~~~~~~">
+        <location
+            file="app/src/main/res/layout/screen.xml"
+            line="7"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="SemanticColorToken"
+        severity="Warning"
+        message="Use a semantic colour token (`?attr/…`) instead of the palette colour `@color/blue_500`"
+        category="Correctness"
+        priority="5"
+        summary="Use a semantic colour token"
+        errorLine1="        android:textColor=&quot;@color/blue_500&quot;"
+        errorLine2="                           ~~~~~~~~~~~~~~~">
+        <location
+            file="app/src/main/res/layout/screen.xml"
+            line="12"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="SemanticColorToken"
+        severity="Warning"
+        message="Use a semantic colour token (`?attr/…`) instead of the palette colour `@color/palette_brand`"
+        category="Correctness"
+        priority="5"
+        summary="Use a semantic colour token"
+        errorLine1="        app:tint=&quot;@color/palette_brand&quot; />"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/src/main/res/layout/screen.xml"
+            line="24"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="SemanticColorToken"
+        severity="Warning"
+        message="Use a semantic colour token (`?attr/…`) instead of the palette colour `@color/blue_700`"
+        category="Correctness"
+        priority="5"
+        summary="Use a semantic colour token"
+        errorLine1="        &lt;item name=&quot;android:textColor&quot;>@color/blue_700&lt;/item>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="app/src/main/res/values/styles.xml"
+            line="4"
+            column="9"/>
+    </issue>
+
+</issues>
