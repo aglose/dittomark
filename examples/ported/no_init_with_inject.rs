@@ -29,8 +29,6 @@
 //! ```
 
 use dittomark::api::detekt::*;
-use dittomark::config::RuleConfig;
-use dittomark::rules::psi;
 
 static INFO: RuleInfo = RuleInfo::new("team-rules", "NoInitBlockWithInject", "Classes created by the DI graph should not do work in `init` blocks.");
 

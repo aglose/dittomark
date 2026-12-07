@@ -45,13 +45,15 @@
 //! rule's `Debt`, and `.kts` scripts (the visits run on `.kt` files only).
 
 use super::{Portable, Resolver, SemResolver, Types};
-use crate::config::RuleConfig;
-use crate::rules::psi;
 use crate::rules::{KtRule, Origin, RuleMeta, Sink};
 use crate::sem::Sem;
 
 pub use super::{Method, MethodKind};
+/// A rule's options, as `configure` reads them (`cfg.int`, `cfg.bool`, `cfg.str`, `cfg.list`).
+pub use crate::config::RuleConfig;
 pub use crate::kotlin::{KtFile, K};
+/// The tree helpers every rule uses (`psi::members`, `psi::value_params`, `psi::is_override`, …).
+pub use crate::rules::psi;
 pub use crate::rules::Severity;
 
 /// A rule's identity: what detekt 1.x's `Issue(id, severity, description, debt)` and the rule
