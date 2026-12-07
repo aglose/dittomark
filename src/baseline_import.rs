@@ -59,6 +59,21 @@ impl Foreign {
         }
     }
 
+    /// Whether the file this entry is about is surely one `pick` picks (a path relative to the
+    /// root). A detekt entry names only the file's name, and a lint entry may match by the end of
+    /// its path: those are never sure.
+    pub fn names_file(&self, root: &Path, pick: &dyn Fn(&str) -> bool) -> bool {
+        match self {
+            Foreign::Detekt { .. } => false,
+            Foreign::Lint { scope, path, .. } => pick(&join(scope, path)),
+            Foreign::Ktlint { scope, path, .. } => {
+                let abs = path.strip_prefix(&format!("{}/", root.to_string_lossy())).unwrap_or(path);
+                let (a, b) = (join(scope, abs), join("", abs));
+                pick(&a) && pick(&b)
+            }
+        }
+    }
+
     fn tool(&self) -> &'static str {
         match self {
             Foreign::Detekt { .. } => "detekt",

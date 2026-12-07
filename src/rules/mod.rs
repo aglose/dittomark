@@ -586,6 +586,11 @@ pub fn extend_registry(extend: impl Fn(&mut Registry) + Send + Sync + 'static) {
     let _ = EXTENSION.set(Box::new(extend));
 }
 
+/// Whether `extend_registry` added rules of a crate's own to every registry.
+pub fn registry_extended() -> bool {
+    EXTENSION.get().is_some()
+}
+
 pub struct Registry {
     pub kt: Vec<Box<dyn KtRule>>,
     pub checks: Vec<Box<dyn LintCheck>>,

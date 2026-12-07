@@ -30,6 +30,7 @@ pub mod report;
 pub mod rules;
 pub mod sem;
 pub mod signature;
+pub mod targets;
 pub mod xml;
 pub mod yaml;
 #[cfg(test)]
