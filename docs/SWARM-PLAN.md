@@ -554,7 +554,19 @@ For each wave `N` (Waves 0–7):
 - Status: pending
 
 ### Wave 7 — w7-custom-api-26
-- Status: pending
+- Status: done on branch `swarm/w7-custom-api-26` (implementation commit `500ab7b0`), not pushed; awaiting coordinator review.
+- Added `dittomark::api` (`src/api/{mod,lint,detekt}.rs`):
+  - `api::lint`: `Issue::create(...)` (+ `disabled_by_default`), `Category`, `Detector` trait (`applicable_method_names`/`visit_method_call`, `applicable_constructor_types`/`visit_constructor`, `applicable_uast_types` + `visit_class`/`visit_method`/`visit_annotation`/`visit_call_expression`, `applies_to`, `applicable_elements`/`visit_element`, `applicable_attributes`/`visit_attribute`), `JavaContext`/`XmlContext` (`report`, `location`, `name_location`, `call_location`, `value_location`, `element_location`, `is_enabled`), adapter `detector(d) -> Box<dyn LintCheck>`. Issues are `Origin::Lint` (lint.xml, `@SuppressLint`, `tools:ignore`, lint baseline import).
+  - `api::detekt`: `RuleInfo::new(set, id, description)` (+ `inactive`/`severity`/`excludes`), `Rule` visitor (12 `visit_*` hooks), `RuleContext`, `Finding`, `Entity::{from, at_name}`, adapter `rule(r) -> Box<dyn KtRule>`.
+  - Type queries on both contexts, three-valued over `Sem`: `resolve`, `resolves_to`, `is_subtype_of`, `class_is_subtype_of`, `annotations`, `has_annotation`, `annotation_name`. Kotlin hooks run in the second pass.
+  - `Typed::callees` body moved to `lint::types::callees_of` (no behaviour change) so the API can use it from `Sem`.
+- Config: `Origin::Custom` rules now read `active`/`excludes`/`includes` and options from the detekt-style config under `<set>: <id>:` (`config.rs`); built-ins unchanged.
+- Plugin ABI v1 kept; optional `dittomark_plugin_v1_ext` (`PluginExtV1`): per-rule origin, XML hooks (`check_xml`), and api rules run in the host's second pass with type queries answered by the host by node byte range (`check_typed`, `QueryFn`). Plugin-side lint checks' Kotlin syntax hooks now run too. Old plugins/hosts unaffected.
+- `dittomark parity --custom`: compares only non-built-in rules that are on (lint issues vs `--lint-report`, others vs `--detekt-report`); `Registry::builtin()` added.
+- Examples: `examples/ported/{design_system,no_init_with_inject,semantic_colors}.rs` (+ `mod.rs`), `examples/ported_dittomark.rs`; also loaded into `examples/example_plugin.rs`. Fixture `tests/fixtures/ported` with hand-written original reports (`lint-results.xml`, `detekt-results.xml`): 9 findings, parity exact, 0 missed, 0 extra (in-process and via plugin).
+- Tests: `tests/ported_rules.rs` (4), `tests/plugin.rs` +1. Docs: `docs/CUSTOM-RULES.md` section 5 (hook tables, type queries, gaps, three side-by-side translations, custom-id parity workflow) and plugin extension in section 3.
+- Verification (`RUSTFLAGS="-D warnings"`, `CARGO_BUILD_JOBS=2`, `RUST_MIN_STACK=16777216`, `DITTOMARK_REQUIRE_CLASSPATH=1`, both classpaths from `tools/ci/*classpath.sh`): `cargo test --locked --no-fail-fast` all pass — lib 214 passed/1 ignored; fixtures ktlint 216/0, detekt 527/0, lint 1057/0, types 4131 decided; lint_types 183 run, 1645 decided; plugin 2; ported_rules 4; others green. `cargo check --release --all-targets --locked` clean; `git diff --check` clean.
+- Gaps (documented): Java sources; lint quick fixes, options, `applicableSuperClasses`, reference/class-file/Groovy/other-file scanners; detekt `visitElement`, autocorrect, `.kts`; package-qualified calls (`androidx.compose.material3.Text(...)`) resolve as unknown; plugins cannot run raw `sem_node`/`finish`/Gradle hooks; example originals' reports are hand-written (no jar exists).
 
 ### Wave 7 — w7-adversarial-audit
 - Status: pending

@@ -72,6 +72,10 @@ Parity options:
                          a baseline's own directory, the root for other reports)
   --all                  List rules dittomark doesn't implement too
   --examples             Show a few of the findings that differ
+  --custom               Compare only rules that are not dittomark's own and are on: those of
+                         --rules packs, --plugin libraries and a rule crate's `cli::run_with`; lint
+                         issues with --lint-report, the others with --detekt-report (with --only,
+                         those of them it names)
 ";
 
 struct Args {
@@ -109,6 +113,8 @@ struct Args {
     lint_base: Option<String>,
     all: bool,
     examples: bool,
+    /// `parity --custom`: compare only the rules that are not dittomark's own.
+    custom: bool,
     unported: bool,
     /// `dump --leaves`: print ktlint's leaves (white space and comments included) instead of the tree.
     leaves: bool,
@@ -155,6 +161,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         lint_base: None,
         all: false,
         examples: false,
+        custom: false,
         unported: false,
         leaves: false,
         psi: false,
@@ -210,6 +217,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--psi" => a.psi = true,
             "--dry-run" => a.dry_run = true,
             "--examples" => a.examples = true,
+            "--custom" => a.custom = true,
             _ if arg.starts_with("--") => return Err(format!("unknown option `{arg}`")),
             _ => {
                 if !root_set {
@@ -592,6 +600,32 @@ fn cmd_test_rules(a: &Args) -> Result<i32, String> {
 
 fn cmd_parity(a: &Args) -> Result<i32, String> {
     let mut cfg = build_config(a)?;
+    if a.custom {
+        // The rules of this run that dittomark does not have built in, by id.
+        let builtin: std::collections::HashSet<&str> = crate::rules::Registry::builtin().metas().iter().map(|m| m.id).collect();
+        let probe = Engine::new(cfg);
+        // Each compared with the report of its kind: lint issues with lint's report, the rest
+        // (detekt-style rules, packs, plugins' rules) with detekt's; those the run has on.
+        let compared = |o: Origin| match o {
+            Origin::Lint => !a.lint_reports.is_empty(),
+            Origin::Custom | Origin::Detekt => a.detekt_report.is_some(),
+            Origin::Ktlint => a.ktlint_report.is_some(),
+        };
+        let custom: Vec<String> = probe
+            .metas
+            .iter()
+            .zip(&probe.states)
+            .filter(|(m, st)| st.active && !builtin.contains(m.id) && compared(m.origin))
+            .map(|(m, _)| m.id.to_string())
+            .filter(|id| a.only.is_empty() || a.only.contains(id))
+            .collect();
+        drop(probe);
+        if custom.is_empty() {
+            return Err("parity --custom: no rules of your own in this run (give --rules, --plugin, or run the dittomark your rule crate builds)".into());
+        }
+        cfg = build_config(a)?;
+        cfg.only = custom;
+    }
     // Compare only the rules of the tool whose report is given.
     if a.detekt_report.is_none() {
         cfg.detekt_enabled = false;

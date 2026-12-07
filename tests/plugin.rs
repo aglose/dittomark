@@ -71,3 +71,42 @@ fn a_plugin_runs_in_the_same_pass() {
     assert_eq!(run(""), vec![(2, 5), (3, 5)]);
     assert_eq!(run("example-plugin:\n  NoGlobalScopeLaunch:\n    allowAsync: true\n"), vec![(2, 5)]);
 }
+
+/// The rules of `examples/ported/` (`dittomark::api`), in the plugin: their type queries are
+/// answered by the dittomark that loads it, and the XML detector reads the resource files it is
+/// handed. They report what the same rules built into a `dittomark` report (`tests/ported_rules.rs`),
+/// lint's issues as lint's.
+#[test]
+fn api_rules_run_in_a_plugin_with_types_and_xml() {
+    let Some(plugin) = plugin_path() else {
+        let required = ["CI", "DITTOMARK_REQUIRE_CLASSPATH"].iter().any(|v| std::env::var(v).is_ok_and(|v| !matches!(v.trim(), "" | "0" | "false")));
+        assert!(!required, "the example plugin was not found, and CI or DITTOMARK_REQUIRE_CLASSPATH is set");
+        eprintln!("api_rules_run_in_a_plugin_with_types_and_xml: skipped (example plugin not built; run `cargo build --release --examples`)");
+        return;
+    };
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/ported");
+    let mut cfg = Config::new(root);
+    cfg.plugins = vec![plugin];
+    cfg.only = ["DesignSystemComposable", "DesignSystemDialog", "NoInitBlockWithInject", "SemanticColorToken"].iter().map(|s| s.to_string()).collect();
+    let run = Engine::new(cfg).run();
+    let mut found: Vec<String> = run
+        .findings
+        .iter()
+        .map(|f| format!("{}:{}:{} {} {:?}", run.files[f.file as usize].rel, f.line, f.col, run.metas[f.rule as usize].id, run.metas[f.rule as usize].origin))
+        .collect();
+    found.sort();
+    assert_eq!(
+        found,
+        [
+            "app/src/main/java/com/example/Injected.kt:15:5 NoInitBlockWithInject Custom",
+            "app/src/main/java/com/example/Injected.kt:6:5 NoInitBlockWithInject Custom",
+            "app/src/main/java/com/example/Screens.kt:11:5 DesignSystemComposable Lint",
+            "app/src/main/java/com/example/Screens.kt:12:5 DesignSystemComposable Lint",
+            "app/src/main/java/com/example/Screens.kt:14:5 DesignSystemDialog Lint",
+            "app/src/main/res/layout/screen.xml:12:28 SemanticColorToken Lint",
+            "app/src/main/res/layout/screen.xml:24:19 SemanticColorToken Lint",
+            "app/src/main/res/layout/screen.xml:7:25 SemanticColorToken Lint",
+            "app/src/main/res/values/styles.xml:4:9 SemanticColorToken Lint",
+        ]
+    );
+}

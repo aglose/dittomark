@@ -561,7 +561,24 @@ impl Config {
             }
             Origin::Custom => {
                 // Packs say whether a rule is on (`active:`); `--only` and the detekt-style
-                // `@Suppress` work as for any rule.
+                // `@Suppress` work as for any rule. A rule of a Rust rule crate or a plugin is
+                // configured as a detekt plugin's rule is, under its set and id in the
+                // detekt-style configuration: `active`, `excludes`, `includes`.
+                let set = self.detekt.get(meta.set);
+                if let Some(r) = set.and_then(|s| s.get(meta.id)) {
+                    if self.only.is_empty() {
+                        if let Some(a) = r.get("active").and_then(|a| a.as_bool()) {
+                            st.active = a;
+                        }
+                    }
+                    if let Some(v) = r.get("excludes") {
+                        st.excludes = v.as_str_list();
+                    }
+                    st.includes = r.get("includes").map(|v| v.as_str_list()).unwrap_or_default();
+                }
+                if self.only.is_empty() && set.and_then(|s| s.get("active")).and_then(|a| a.as_bool()) == Some(false) {
+                    st.active = false;
+                }
             }
             Origin::Ktlint => {
                 // Every rule may run; the file's `.editorconfig` decides, file by file, which do
@@ -634,7 +651,10 @@ impl Config {
                 // file that sets no maximum).
                 (set.and_then(|set| self.detekt.get(set)).and_then(|s| s.get(meta.id)), self.detekt_version.option_defaults(meta.id))
             }
-            Origin::Lint | Origin::Custom | Origin::Ktlint => (None, None),
+            // A Rust rule crate's or a plugin's rule reads its options where a detekt plugin's
+            // would be (rule packs read none).
+            Origin::Custom => (self.detekt.get(meta.set).and_then(|s| s.get(meta.id)), None),
+            Origin::Lint | Origin::Ktlint => (None, None),
         };
         RuleConfig {
             node,

@@ -481,6 +481,43 @@ fn named(fq: &str, names: &[&str]) -> bool {
     names.iter().any(|n| *n == fq || *n == simple)
 }
 
+/// Whether class `sub` is a subclass or subinterface of `sup` (not `sup` itself), as far as its
+/// supertypes are known.
+fn is_strict_subclass(sem: &mut Sem, sub: &str, sup: &str) -> bool {
+    sub != sup && sem.lin(sub).items.iter().any(|t| ty::is_class(t, sup))
+}
+
+/// The declarations a call can mean, without those another of them overrides. More than one:
+/// overloads the resolver does not choose between. `Typed::callees`, for code that has the
+/// resolver but not a `Typed` (`crate::api`).
+pub fn callees_of(sem: &mut Sem, call: u32) -> Result<Vec<Callee>, Why> {
+    let cands = sem.call_cands(call)?;
+    if cands.is_empty() {
+        return Err(Why::Unresolved);
+    }
+    let keys: Vec<Vec<Option<Box<str>>>> = cands.iter().map(|c| param_key(&c.sig, &c.env)).collect();
+    let mut out = Vec::new();
+    'cands: for (i, c) in cands.iter().enumerate() {
+        for (j, d) in cands.iter().enumerate() {
+            if i == j || !c.sig.member || !d.sig.member || c.sig.kind != SigKind::Fun || d.sig.kind != SigKind::Fun || c.sig.owner == d.sig.owner {
+                continue;
+            }
+            // `d` is declared in a subtype of `c`'s class with the same parameters: `c` is what
+            // `d` overrides, and the call means `d`.
+            if !is_strict_subclass(sem, &d.sig.owner, &c.sig.owner) {
+                continue;
+            }
+            match same_params(&keys[i], &keys[j]) {
+                Same::Yes => continue 'cands,
+                Same::Maybe => return Err(Why::Overload),
+                Same::No => {}
+            }
+        }
+        out.push(Callee { sig: c.sig.clone(), env: c.env.clone() });
+    }
+    Ok(out)
+}
+
 impl<'s, 'a> Typed<'s, 'a> {
     pub fn new(sem: &'s mut Sem<'a>, shared: &'a Shared, cfg: &'a Config, cache: &'s mut Cache) -> Typed<'s, 'a> {
         let f = sem.f;
@@ -593,31 +630,7 @@ impl<'s, 'a> Typed<'s, 'a> {
     /// one: overloads the resolver does not choose between; a check reports only what holds
     /// for all of them.
     pub fn callees(&mut self, call: u32) -> Result<Vec<Callee>, Why> {
-        let cands = self.sem.call_cands(call)?;
-        if cands.is_empty() {
-            return Err(Why::Unresolved);
-        }
-        let keys: Vec<Vec<Option<Box<str>>>> = cands.iter().map(|c| param_key(&c.sig, &c.env)).collect();
-        let mut out = Vec::new();
-        'cands: for (i, c) in cands.iter().enumerate() {
-            for (j, d) in cands.iter().enumerate() {
-                if i == j || !c.sig.member || !d.sig.member || c.sig.kind != SigKind::Fun || d.sig.kind != SigKind::Fun || c.sig.owner == d.sig.owner {
-                    continue;
-                }
-                // `d` is declared in a subtype of `c`'s class with the same parameters: `c`
-                // is what `d` overrides, and the call means `d`.
-                if !self.is_subclass(&d.sig.owner, &c.sig.owner) {
-                    continue;
-                }
-                match same_params(&keys[i], &keys[j]) {
-                    Same::Yes => continue 'cands,
-                    Same::Maybe => return Err(Why::Overload),
-                    Same::No => {}
-                }
-            }
-            out.push(Callee { sig: c.sig.clone(), env: c.env.clone() });
-        }
-        Ok(out)
+        callees_of(self.sem, call)
     }
 
     /// The Java getter a qualified read `recv.name` calls (Kotlin's synthetic property), given
@@ -653,7 +666,7 @@ impl<'s, 'a> Typed<'s, 'a> {
     }
 
     fn is_subclass(&mut self, sub: &str, sup: &str) -> bool {
-        sub != sup && self.sem.lin(sub).items.iter().any(|t| ty::is_class(t, sup))
+        is_strict_subclass(self.sem, sub, sup)
     }
 
     // --- annotations ----------------------------------------------------------------------

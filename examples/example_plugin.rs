@@ -9,6 +9,12 @@
 
 use dittomark::rules::prelude::*;
 
+// Three rules written against the Detector- and Rule-shaped API (`dittomark::api`): in a plugin,
+// their type queries are answered by the dittomark that loads it, and the XML detector reads the
+// resource files dittomark hands over.
+#[path = "ported/mod.rs"]
+mod ported;
+
 /// Forbids `GlobalScope.launch { … }` / `GlobalScope.async { … }`. An option, `allowAsync`,
 /// read from the detekt-style configuration under `example-plugin: NoGlobalScopeLaunch:`.
 #[derive(Default)]
@@ -53,4 +59,5 @@ impl KtRule for NoGlobalScopeLaunch {
 
 dittomark::export_plugin!("example-plugin", "1.0.0", |registry| {
     registry.kt.push(Box::new(NoGlobalScopeLaunch::default()));
+    ported::register(registry);
 });
