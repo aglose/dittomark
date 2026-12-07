@@ -19,7 +19,7 @@ fn project(name: &str) -> PathBuf {
     let root = std::env::temp_dir().join(format!("dittomark-import-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     copy_dir(&from, &root);
-    root.canonicalize().unwrap()
+    dittomark::paths::canonical(&root).unwrap()
 }
 
 fn copy_dir(from: &Path, to: &Path) {

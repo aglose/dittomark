@@ -74,7 +74,7 @@ macro_rules! report_options {
         "  --strict               Also fail if the baseline holds findings that are gone
   --import-lint FILE     Also take findings from a real lint XML report (may repeat)
   --import-detekt FILE   Also take findings from a real detekt checkstyle report (may repeat)
-  --format FORMAT        text (default; github when GITHUB_ACTIONS is set), github, json, sarif
+  --format FORMAT        text (default; github when GITHUB_ACTIONS is set and no --format is given), github, json, sarif
   --output FILE          Write the report there instead of to standard output
   --exit-zero            Exit 0 even when there are findings (errors still exit 2)
 "
@@ -325,6 +325,8 @@ struct Args {
     import_lint: Vec<PathBuf>,
     import_detekt: Vec<PathBuf>,
     format: Format,
+    /// `--format` was given: then GITHUB_ACTIONS does not switch text to github annotations.
+    format_given: bool,
     output: Option<PathBuf>,
     threads: usize,
     classpath: Vec<PathBuf>,
@@ -385,6 +387,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         import_lint: Vec::new(),
         import_detekt: Vec::new(),
         format: Format::Text,
+        format_given: false,
         output: None,
         threads: 0,
         classpath: Vec::new(),
@@ -442,6 +445,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--format" => {
                 let v = value()?;
                 a.format = Format::parse(&v).ok_or_else(|| format!("unknown format `{v}`"))?;
+                a.format_given = true;
             }
             "--output" => a.output = Some(PathBuf::from(value()?)),
             "--threads" => a.threads = value()?.parse().map_err(|_| "--threads needs a number".to_string())?,
@@ -497,7 +501,7 @@ fn default_cache_dir() -> Option<PathBuf> {
 }
 
 fn build_config(a: &Args, root: &Path) -> Result<Config, String> {
-    let root = root.canonicalize().map_err(|e| format!("{}: {e}", root.display()))?;
+    let root = crate::paths::canonical(root).map_err(|e| format!("{}: {e}", root.display()))?;
     let toml = a.config.clone().or_else(|| {
         let p = root.join("dittomark.toml");
         p.exists().then_some(p)
@@ -695,7 +699,7 @@ fn nothing_to_check(a: &Args) -> Result<i32, String> {
 }
 
 fn report_format(a: &Args) -> Format {
-    if a.format == Format::Text && a.output.is_none() && std::env::var_os("GITHUB_ACTIONS").is_some() {
+    if !a.format_given && a.output.is_none() && std::env::var_os("GITHUB_ACTIONS").is_some() {
         Format::Github
     } else {
         a.format

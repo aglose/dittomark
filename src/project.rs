@@ -829,7 +829,7 @@ fn join_rel(dir: &str, path: &str) -> String {
     parts.join("/")
 }
 
-fn module_of(modules: &[String], rel: &str) -> u32 {
+pub(crate) fn module_of(modules: &[String], rel: &str) -> u32 {
     let mut dir = rel;
     loop {
         dir = match dir.rfind('/') {

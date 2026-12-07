@@ -8,6 +8,19 @@ use crate::rules::{Origin, RuleMeta, Severity};
 use crate::yaml::{self, Yaml};
 use std::path::{Path, PathBuf};
 
+/// Whether a `LintCheck`'s semantic hooks need external libraries, or detekt's type-resolution
+/// policy (`[detekt] type-resolution`).
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub enum DetektTypeResolution {
+    /// Run all ported detekt type-resolution rules regardless of classpath (default).
+    #[default]
+    Full,
+    /// Run detekt type-resolution rules only when a classpath / `.dittomark/model` is present.
+    Auto,
+    /// Never run detekt type-resolution rules (matches no-classpath `./gradlew detekt`).
+    Off,
+}
+
 /// One `[[detekt.sets]]` table: the files it takes and the detekt configuration they are checked
 /// with, as a separate detekt run would be (see the README, "A separate detekt configuration").
 pub struct DetektSet {
@@ -48,6 +61,9 @@ pub struct Config {
     /// `[detekt] config-version`: the detekt release the configuration is written for. It picks
     /// that release's rule sets (where a rule's settings are read from) and default-active rules.
     pub detekt_version: DetektVersion,
+    /// `[detekt] type-resolution`: whether detekt rules that need type resolution run (`full`,
+    /// `auto`, or `off`).
+    pub detekt_type_resolution: DetektTypeResolution,
     pub lint_enabled: bool,
     /// ktlint's rules: off unless `[ktlint] enabled = true`, `--ktlint` or a ktlint report to
     /// compare with. Which of them run on a file is then up to its `.editorconfig`, as in ktlint.
@@ -136,6 +152,7 @@ impl Config {
             detekt_all_rules: false,
             detekt_enabled: true,
             detekt_version: DetektVersion::default(),
+            detekt_type_resolution: DetektTypeResolution::default(),
             lint_enabled: true,
             ktlint_enabled: false,
             detekt_include: Vec::new(),
@@ -258,6 +275,15 @@ impl Config {
                         format!("{}:{}: unsupported detekt config-version `{v}` (supported: {})", path.display(), n + 1, names.join(", "))
                     })?;
                 }
+                ("detekt", "type-resolution") => {
+                    let v = toml_str(value);
+                    cfg.detekt_type_resolution = match v.as_str() {
+                        "full" | "true" => DetektTypeResolution::Full,
+                        "auto" => DetektTypeResolution::Auto,
+                        "off" | "false" => DetektTypeResolution::Off,
+                        _ => return Err(format!("{}:{}: unsupported detekt type-resolution `{v}` (expected \"full\", \"auto\", or \"off\")", path.display(), n + 1)),
+                    };
+                }
                 ("lint", "enabled") => cfg.lint_enabled = value == "true",
                 ("ktlint", "enabled") => cfg.ktlint_enabled = value == "true",
                 ("detekt", "include") => cfg.detekt_include = toml_list(value),
@@ -320,6 +346,7 @@ impl Config {
         c.detekt_all_rules = self.detekt_all_rules;
         c.detekt_enabled = self.detekt_enabled;
         c.detekt_version = self.detekt_version;
+        c.detekt_type_resolution = self.detekt_type_resolution;
         c.lint_enabled = false;
         c.lint_gradle = false;
         c.ktlint_enabled = false;
@@ -379,7 +406,7 @@ impl Config {
             self.warnings.push(format!("classpath file {} not found: library types are unknown", path.display()));
             return;
         };
-        for p in text.split(|c| c == '\n' || c == ':').map(str::trim).filter(|p| !p.is_empty()) {
+        for p in crate::paths::classpath_entries(&text) {
             self.classpath.push(PathBuf::from(p));
         }
     }
@@ -1275,6 +1302,14 @@ mod tests {
         std::fs::write(&toml, "[detekt]\nconfig-version = \"2.0.0-alpha.6\"\n").unwrap();
         let err = Config::load(dir.clone(), &toml).err().unwrap();
         assert!(err.ends_with(":2: unsupported detekt config-version `2.0.0-alpha.6` (supported: 2.0.0-alpha.5, 2.0.0-alpha.7)"), "{err}");
+        std::fs::write(&toml, "[detekt]\ntype-resolution = \"off\"\n[types]\nenabled = false\n").unwrap();
+        let loaded = Config::load(dir.clone(), &toml).unwrap();
+        assert_eq!(loaded.detekt_type_resolution, DetektTypeResolution::Off);
+        assert!(!loaded.types_enabled);
+        std::fs::write(&toml, "[detekt]\ntype-resolution = \"auto\"\n").unwrap();
+        assert_eq!(Config::load(dir.clone(), &toml).unwrap().detekt_type_resolution, DetektTypeResolution::Auto);
+        std::fs::write(&toml, "[detekt]\ntype-resolution = \"bogus\"\n").unwrap();
+        assert!(Config::load(dir.clone(), &toml).err().unwrap().contains("unsupported detekt type-resolution `bogus`"));
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

@@ -43,7 +43,7 @@ fn temp_dir(tag: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("dittomark-targeted-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    dir.canonicalize().unwrap()
+    dittomark::paths::canonical(&dir).unwrap()
 }
 
 fn write(path: &Path, text: &str) {

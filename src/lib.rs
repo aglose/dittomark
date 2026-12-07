@@ -23,6 +23,7 @@ pub mod kotlin;
 pub mod lintopts;
 pub mod model;
 pub mod oracle;
+pub mod paths;
 pub mod plugin;
 pub mod project;
 pub mod regex;

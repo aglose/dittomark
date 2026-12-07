@@ -8,7 +8,7 @@
 //! once at the end. Memory is what one thread needs for its largest file, times the threads, plus
 //! the findings and the facts.
 
-use crate::config::{Config, RuleState};
+use crate::config::{Config, DetektTypeResolution, RuleState};
 use crate::glob::glob_match;
 use crate::kotlin::{KtFile, KtWorkspace, K};
 use crate::project::{Project, ProjectSink};
@@ -224,6 +224,15 @@ pub struct Engine {
     lint_sem_active: Vec<u16>,
     lint_sem_file: Vec<u16>,
     lint_sem_dispatch: Vec<Vec<u16>>,
+    /// Per lint check: whether its semantic pass can run without an external classpath.
+    lint_sem_no_cp: Vec<bool>,
+    /// Whether any active `lint_sem_active` check can run without an external classpath.
+    any_lint_sem_no_cp: bool,
+    /// Auxiliary-file include globs derived from `cfg.include` (directory prefixes preserved,
+    /// file-extension suffixes stripped) so `Asset`/`Dir`/`Text`/`Blob` lint inputs still run.
+    aux_include: Vec<String>,
+    /// Whether `cfg.include` explicitly names `.gradle` or `.kts` files.
+    include_mentions_gradle: bool,
     /// What those checks share for the run (`rules::lint::types`); nothing is read until asked.
     lint_types: crate::rules::lint::types::Shared,
     /// Per lint check: the index of its first issue among the metas.
@@ -300,7 +309,7 @@ impl Engine {
         // `[[detekt.sets]]`: each set is a run of its own (an `Engine` over its files, under its
         // configuration), built here once to find what is wrong with it; `run` builds them again
         // when the libraries are known. The main run's detekt rules skip the files the sets take.
-        let (mut set_errors, mut set_warnings, mut sets_need_types) = (Vec::new(), Vec::new(), false);
+        let (mut set_errors, mut set_warnings, mut sets_need_types, mut sets_take_kotlin) = (Vec::new(), Vec::new(), false, false);
         if cfg.detekt_enabled && !cfg.detekt_sets.is_empty() {
             for i in 0..cfg.detekt_sets.len() {
                 let sub = Engine::new(cfg.detekt_set_config(i));
@@ -308,7 +317,11 @@ impl Engine {
                 set_errors.extend(sub.config_errors.iter().map(|e| format!("{which}: {e}")));
                 set_warnings.extend(sub.cfg.warnings.iter().map(|w| format!("{which}: {w}")));
                 sets_need_types |= sub.needs_types();
-                let any = sub.discover().files.iter().any(|f| matches!(f.kind, FileKind::Kotlin | FileKind::Script | FileKind::Gradle));
+                let sub_files = sub.discover().files;
+                if sub_files.iter().any(|f| f.kind == FileKind::Kotlin) {
+                    sets_take_kotlin = true;
+                }
+                let any = sub_files.iter().any(|f| matches!(f.kind, FileKind::Kotlin | FileKind::Script | FileKind::Gradle));
                 if !any {
                     set_errors.push(format!(
                         "{which} takes no file: no Kotlin file or script matches {:?} (files an earlier set took, or `include` / `exclude`, leave out are not counted)",
@@ -318,6 +331,9 @@ impl Engine {
             }
             let taken: Vec<String> = cfg.detekt_sets.iter().flat_map(|s| s.include.iter().cloned()).collect();
             cfg.detekt_exclude.extend(taken);
+        }
+        if !cfg.types_enabled {
+            sets_need_types = false;
         }
         cfg.warnings.extend(set_warnings);
         let mut registry = Registry::all();
@@ -346,17 +362,7 @@ impl Engine {
             st.within = inc.clone();
             st.excludes.extend(ex.iter().cloned());
         }
-        // `--no-types`: every rule with a part in the second pass is off, whole (a lint check's
-        // issues with it), so none of them reports from half its evidence and their baseline
-        // entries are held, not reported as gone.
-        if !cfg.types_enabled {
-            for (st, typed) in states.iter_mut().zip(registry.typed()) {
-                if typed {
-                    st.active = false;
-                }
-            }
-        }
-        let enabled: Vec<bool> = states.iter().map(|s| s.active).collect();
+        let mut enabled: Vec<bool> = states.iter().map(|s| s.active).collect();
         let mut config_errors = set_errors;
         let kt_count = registry.kt.len();
         for (i, r) in registry.kt.iter_mut().enumerate() {
@@ -380,6 +386,29 @@ impl Engine {
                 config_errors.extend(rc.take_errors());
             }
             next += n;
+        }
+        // `--no-types`: every rule with a part in the second pass (after configuration, so
+        // syntactic-mode rules like alpha.5 `UnusedParameter` stay on) is off, whole (a lint
+        // check's issues with it), so none reports from half its evidence and baseline entries
+        // are held, not reported as gone.
+        if !cfg.types_enabled {
+            for (i, typed) in registry.typed().into_iter().enumerate() {
+                if typed {
+                    states[i].active = false;
+                    enabled[i] = false;
+                }
+            }
+            for (ci, c) in registry.checks.iter().enumerate() {
+                let base = issue_base[ci] as usize;
+                check_active[ci] = states[base..base + c.issues().len()].iter().any(|s| s.active);
+            }
+        } else if cfg.detekt_type_resolution == DetektTypeResolution::Off {
+            for (i, r) in registry.kt.iter().enumerate() {
+                if states[i].active && metas[i].origin == Origin::Detekt && (!r.sem_kinds().is_empty() || r.wants_sem_file()) {
+                    states[i].active = false;
+                    enabled[i] = false;
+                }
+            }
         }
         let mut dispatch: Vec<Vec<u16>> = (0..256).map(|_| Vec::new()).collect();
         let mut gradle_dispatch: Vec<Vec<u16>> = (0..256).map(|_| Vec::new()).collect();
@@ -423,17 +452,22 @@ impl Engine {
         let (mut xml_file_checks, mut kt_file_checks, mut project_checks) = (Vec::new(), Vec::new(), Vec::new());
         let mut any_gradle = false;
         let (mut lint_sem_active, mut lint_sem_file) = (Vec::new(), Vec::new());
-        // With `[[detekt.sets]]` the main run's world leaves out the files the sets take, as each
-        // detekt run sees only its own. lint sees every file, so its checks that ask the resolver
-        // would ask a world with holes in it: they stay off rather than answer from it.
-        let lint_sem_ok = !(cfg.detekt_enabled && !cfg.detekt_sets.is_empty());
+        // With `[[detekt.sets]]` taking Kotlin sources, the main run's world leaves out those
+        // files, so lint's semantic checks stay off rather than query a world with holes. Sets
+        // over `*.kts` / `build.gradle.kts` do not take Kotlin sources and leave semantic lint on.
+        let lint_sem_ok = cfg.types_enabled && !(cfg.detekt_enabled && sets_take_kotlin);
         let mut lint_sem_dispatch: Vec<Vec<u16>> = (0..256).map(|_| Vec::new()).collect();
+        let mut lint_sem_no_cp = vec![false; registry.checks.len()];
+        let mut any_lint_sem_no_cp = false;
         for (i, c) in registry.checks.iter().enumerate() {
             if !check_active[i] {
                 continue;
             }
             let ci = i as u16;
             if lint_sem_ok && (!c.sem_kinds().is_empty() || c.wants_sem_file()) {
+                let no_cp = !c.sem_needs_classpath();
+                lint_sem_no_cp[i] = no_cp;
+                any_lint_sem_no_cp |= no_cp;
                 lint_sem_active.push(ci);
                 if c.wants_sem_file() {
                     lint_sem_file.push(ci);
@@ -502,6 +536,8 @@ impl Engine {
             });
             rule_scope.push(at as u16);
         }
+        let aux_include = aux_include_globs(&cfg.include);
+        let include_mentions_gradle = cfg.include.iter().any(|g| g.contains(".gradle") || g.contains(".kts"));
         let mut engine = Engine {
             cfg,
             registry,
@@ -516,6 +552,10 @@ impl Engine {
             lint_sem_active,
             lint_sem_file,
             lint_sem_dispatch,
+            lint_sem_no_cp,
+            any_lint_sem_no_cp,
+            aux_include,
+            include_mentions_gradle,
             // In lint's command-line layout no source folder is a test folder.
             lint_types: crate::rules::lint::types::Shared::new(gradle_root),
             issue_base,
@@ -576,7 +616,29 @@ impl Engine {
 
     /// Whether a rule of the second pass is on: only then are the libraries read.
     pub fn needs_types(&self) -> bool {
-        !self.sem_active.is_empty() || !self.lint_sem_active.is_empty() || self.sets_need_types
+        self.cfg.types_enabled && (!self.sem_active.is_empty() || !self.lint_sem_active.is_empty() || self.sets_need_types)
+    }
+
+    /// Whether external library metadata (`classpath` or `.dittomark/model`) is available.
+    fn has_libraries(&self) -> bool {
+        !self.cfg.classpath.is_empty() || self.cfg.model.is_some()
+    }
+
+    /// Which second-pass rule families should actually run given `types_enabled`, `type-resolution`,
+    /// and whether external libraries are present on `cfg.classpath` / `cfg.model`.
+    fn active_sem_passes(&self) -> (bool, bool) {
+        if !self.cfg.types_enabled {
+            return (false, false);
+        }
+        let has_cp = self.has_libraries();
+        let run_detekt = !self.sem_active.is_empty()
+            && match self.cfg.detekt_type_resolution {
+                DetektTypeResolution::Full => true,
+                DetektTypeResolution::Auto => has_cp,
+                DetektTypeResolution::Off => false,
+            };
+        let run_lint = !self.lint_sem_active.is_empty() && (has_cp || self.any_lint_sem_no_cp);
+        (run_detekt, run_lint)
     }
 
     /// Whether any active check reads `.dittomark/model` (`Model::depends_on`, library manifests).
@@ -646,7 +708,7 @@ impl Engine {
             rel.push_str(name);
             if ft.is_dir() {
                 if !(name.starts_with('.') || SKIP_DIRS.contains(&name)) {
-                    if want_assets && is_res_folder(rel) && self.wanted(rel) {
+                    if want_assets && is_res_folder(rel) && self.wanted_aux(rel) {
                         d.files.push(SourceFile { rel: rel.clone(), kind: FileKind::Dir });
                     }
                     self.walk(&e.path(), rel, d, want_assets);
@@ -658,7 +720,8 @@ impl Engine {
                 if let Some(kind) = classify(rel, name) {
                     let take = match kind {
                         FileKind::Java => want_assets && !self.excluded(rel),
-                        FileKind::Asset | FileKind::Text | FileKind::Blob => want_assets && self.wanted(rel),
+                        FileKind::Asset | FileKind::Text | FileKind::Blob => want_assets && self.wanted_aux(rel),
+                        FileKind::Gradle => self.wanted(rel) || self.want_gradle_meta(rel),
                         _ => self.wanted(rel),
                     };
                     if take {
@@ -684,6 +747,19 @@ impl Engine {
             && (self.cfg.files_within.is_empty() || self.cfg.files_within.iter().any(|g| glob_match(g.as_bytes(), b)))
     }
 
+    fn wanted_aux(&self, rel: &str) -> bool {
+        if self.excluded(rel) {
+            return false;
+        }
+        let b = rel.as_bytes();
+        (self.aux_include.is_empty() || self.aux_include.iter().any(|g| glob_match(g.as_bytes(), b)))
+            && (self.cfg.files_within.is_empty() || self.cfg.files_within.iter().any(|g| glob_match(g.as_bytes(), b)))
+    }
+
+    fn want_gradle_meta(&self, rel: &str) -> bool {
+        self.cfg.lint_enabled && self.cfg.files_within.is_empty() && !self.include_mentions_gradle && !self.excluded(rel)
+    }
+
     /// Check the project: list its files and check them, both at once and on every core. A
     /// thread that reads a directory hands its sub-directories and its files to whichever
     /// threads are free, so no file waits for the listing to finish.
@@ -706,11 +782,12 @@ impl Engine {
         let want_assets = !self.project_checks.is_empty();
         let queue = Queue { state: Mutex::new(QueueState { tasks: vec![Task::Dir(String::new())], active: 0 }), ready: Condvar::new() };
         let next_id = AtomicU32::new(0);
+        let retained_bytes = AtomicUsize::new(0);
         let mut parts = Vec::new();
         std::thread::scope(|scope| {
             let mut handles = Vec::new();
             for _ in 0..threads {
-                let (queue, next_id) = (&queue, &next_id);
+                let (queue, next_id, retained_bytes) = (&queue, &next_id, &retained_bytes);
                 let handle = std::thread::Builder::new()
                     .stack_size(32 << 20)
                     .spawn_scoped(scope, move || {
@@ -726,7 +803,7 @@ impl Engine {
                                 }
                                 Task::Files(batch) => {
                                     for (id, file) in batch {
-                                        w.check(id, &file);
+                                        w.check(id, &file, retained_bytes);
                                         seen.push((id, file));
                                     }
                                     queue.finish(&mut found);
@@ -826,7 +903,7 @@ impl Engine {
             rel.push_str(name);
             if ft.is_dir() {
                 if !(name.starts_with('.') || SKIP_DIRS.contains(&name)) {
-                    if want_assets && is_res_folder(&rel) && self.wanted(&rel) {
+                    if want_assets && is_res_folder(&rel) && self.wanted_aux(&rel) {
                         batch.push((next_id.fetch_add(1, Ordering::Relaxed), SourceFile { rel: rel.clone(), kind: FileKind::Dir }));
                         if batch.len() == BATCH {
                             found.push(Task::Files(std::mem::take(&mut batch)));
@@ -847,9 +924,15 @@ impl Engine {
             if let Some(kind) = classify(&rel, name) {
                 let take = match kind {
                     FileKind::Java => want_assets && !self.excluded(&rel),
-                    FileKind::Asset | FileKind::Text | FileKind::Blob => want_assets && self.wanted(&rel),
+                    FileKind::Asset | FileKind::Text | FileKind::Blob => want_assets && self.wanted_aux(&rel),
+                    FileKind::Gradle => self.wanted(&rel) || self.want_gradle_meta(&rel),
                     _ => self.wanted(&rel),
-                } && (!self.narrow || self.cfg.targets.as_ref().is_none_or(|t| t.contains(&rel)));
+                    // A narrowed run reads only the targeted files, except the build scripts while a
+                    // lint check is on: lint takes each module's settings from them, and what they
+                    // report themselves is dropped with every untargeted file's findings.
+                } && (!self.narrow
+                    || (self.lint_on && matches!(kind, FileKind::Gradle))
+                    || self.cfg.targets.as_ref().is_none_or(|t| t.contains(&rel)));
                 if take {
                     batch.push((next_id.fetch_add(1, Ordering::Relaxed), SourceFile { rel, kind }));
                     if batch.len() == BATCH {
@@ -868,6 +951,7 @@ impl Engine {
         let Discovery { files, modules, has_version_catalog } = d;
         let threads = self.threads().min(files.len().max(1));
         let next = AtomicUsize::new(0);
+        let retained_bytes = AtomicUsize::new(0);
         let mut findings = Vec::new();
         let mut stats = Stats::default();
         let mut fact_bufs = Vec::new();
@@ -877,9 +961,10 @@ impl Engine {
         std::thread::scope(|scope| {
             let mut handles = Vec::new();
             for _ in 0..threads {
+                let (next, files, retained_bytes) = (&next, &files, &retained_bytes);
                 let handle = std::thread::Builder::new()
                     .stack_size(32 << 20)
-                    .spawn_scoped(scope, || {
+                    .spawn_scoped(scope, move || {
                         let mut w = Worker::new(self);
                         // Take files in small runs: fewer trips to the shared counter, and
                         // neighbouring files (one directory) stay on one thread.
@@ -890,7 +975,7 @@ impl Engine {
                                 break;
                             }
                             for i in start..(start + CHUNK).min(files.len()) {
-                                w.check(i as u32, &files[i]);
+                                w.check(i as u32, &files[i], retained_bytes);
                             }
                         }
                         (w.findings, w.stats, w.sink.facts, w.stubs, w.hidden, w.parsed)
@@ -920,8 +1005,13 @@ impl Engine {
 
     /// The second pass: the rules that need names and types, over every Kotlin file again, now
     /// that what each file declares is known.
-    fn sem_pass(&self, files: &[SourceFile], stubs: Vec<crate::sem::stub::FileStub>, parsed: &[Option<ParsedKt>], findings: &mut Vec<Finding>, fact_bufs: &mut Vec<FactBuf>, stats: &mut Stats) {
+    fn sem_pass(&self, files: &[SourceFile], modules: &[String], mut stubs: Vec<crate::sem::stub::FileStub>, parsed: &[Option<ParsedKt>], findings: &mut Vec<Finding>, fact_bufs: &mut Vec<FactBuf>, stats: &mut Stats) {
         let t0 = std::time::Instant::now();
+        if !modules.is_empty() {
+            for s in &mut stubs {
+                s.module = crate::project::module_of(modules, &files[s.file as usize].rel);
+            }
+        }
         let cp = crate::classpath::Classpath::open_cached(&self.cfg.classpath, self.cfg.lib_cache.as_deref());
         let t_open = t0.elapsed();
         let world = crate::sem::stub::World::build(stubs, cp, !self.cfg.classpath.is_empty());
@@ -931,10 +1021,12 @@ impl Engine {
             let l = world.cp.stats();
             eprintln!("timing: classpath open {:.1} ms, symbol table and default imports {:.1} ms (libraries so far: {} classes, {} packages, {:.1} ms summed)", t_open.as_secs_f64() * 1e3, (t0.elapsed() - t_open).as_secs_f64() * 1e3, l.classes, l.packages, l.decode_nanos as f64 / 1e6);
         }
-        if !self.lint_sem_active.is_empty() {
+        let (run_detekt_sem, run_lint_sem) = self.active_sem_passes();
+        if !self.lint_sem_active.is_empty() && run_lint_sem {
             // Java files are listed only when a project check wants them.
             self.lint_types.begin(!self.project_checks.is_empty(), files.iter().filter(|f| f.kind == FileKind::Java).map(|f| f.rel.as_str()));
         }
+        let _ = run_detekt_sem;
         let t1 = std::time::Instant::now();
         world.cp.set_serial(true);
         let threads = self.threads().min(files.len().max(1));
@@ -1005,14 +1097,15 @@ impl Engine {
     /// does not have (`lint_sees`).
     #[allow(clippy::too_many_arguments)]
     fn conclude(&self, files: Vec<SourceFile>, modules: Vec<String>, has_version_catalog: bool, mut findings: Vec<Finding>, mut stats: Stats, mut fact_bufs: Vec<FactBuf>, stubs: Vec<crate::sem::stub::FileStub>, hidden: Vec<u32>, parsed: Vec<Option<ParsedKt>>) -> Run {
-        if self.needs_types() {
+        let (run_detekt_sem, run_lint_sem) = self.active_sem_passes();
+        if run_detekt_sem || run_lint_sem {
             // `DITTOMARK_SEM_REPEAT=n`: run the second pass n more times and throw those runs
             // away, so that a sampling profiler has something to look at.
             let repeat: u32 = std::env::var("DITTOMARK_SEM_REPEAT").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
             for _ in 0..repeat {
-                self.sem_pass(&files, stubs.clone(), &parsed, &mut Vec::new(), &mut Vec::new(), &mut Stats::default());
+                self.sem_pass(&files, &modules, stubs.clone(), &parsed, &mut Vec::new(), &mut Vec::new(), &mut Stats::default());
             }
-            self.sem_pass(&files, stubs, &parsed, &mut findings, &mut fact_bufs, &mut stats);
+            self.sem_pass(&files, &modules, stubs, &parsed, &mut findings, &mut fact_bufs, &mut stats);
             drop(parsed);
         }
         let metas = &self.metas;
@@ -1157,6 +1250,56 @@ fn merge_run(main: &mut Run, sub: Run) {
     main.stats.sem_files += sub.stats.sem_files;
 }
 
+/// Derive auxiliary-file (`Asset`, `Dir`, `Text`, `Blob`) include globs from `cfg.include`.
+/// Extension/filename-filtered globs (`*/src/**/*.kt`, `**/res/**/*.xml`, `**/AndroidManifest.xml`)
+/// preserve their directory prefix so non-Kotlin/non-XML lint inputs in those directories are not
+/// starved. Directory globs (`app/**`) keep their directory boundary.
+fn aux_include_globs(include: &[String]) -> Vec<String> {
+    if include.is_empty() {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    for g in include {
+        let (prefix, last) = match g.rsplit_once('/') {
+            Some((p, l)) => (Some(p), l),
+            None => (None, g.as_str()),
+        };
+        if last.contains('.') {
+            match prefix {
+                None | Some("**") | Some("**/**") => {
+                    if !out.iter().any(|s| s == "**") {
+                        out.push("**".to_string());
+                    }
+                }
+                Some(p) => {
+                    let base = p.strip_suffix("/**").unwrap_or(p);
+                    if base.is_empty() || base == "**" {
+                        if !out.iter().any(|s| s == "**") {
+                            out.push("**".to_string());
+                        }
+                    } else {
+                        for cand in [base.to_string(), format!("{base}/**")] {
+                            if !out.contains(&cand) {
+                                out.push(cand);
+                            }
+                        }
+                    }
+                }
+            }
+        } else {
+            if !out.contains(g) {
+                out.push(g.clone());
+            }
+            if let Some(base) = g.strip_suffix("/**") {
+                if !base.is_empty() && !out.iter().any(|s| s == base) {
+                    out.push(base.to_string());
+                }
+            }
+        }
+    }
+    out
+}
+
 #[inline]
 fn file_on(st: &RuleState, rel: &[u8]) -> bool {
     in_scope(&st.excludes, &st.includes, &st.within, rel)
@@ -1265,6 +1408,10 @@ fn classify_res(rel: &str, name: &str) -> Option<FileKind> {
     Some(FileKind::Xml(android::xml_kind_of(android::split_folder(dir).0)))
 }
 
+/// Cap total retained pass-1 source bytes across workers to avoid RSS/allocator spikes on
+/// 10k–20k file repositories; files beyond this budget fall back to re-parsing in pass 2.
+const MAX_RETAINED_SRC_BYTES: usize = 64 * 1024 * 1024;
+
 /// A Kotlin file's lexed tokens and syntax tree retained from pass 1 for pass 2, avoiding
 /// re-lexing and re-parsing in the semantic pass. Dropped as soon as pass 2 finishes.
 struct ParsedKt {
@@ -1328,12 +1475,12 @@ impl<'e> Worker<'e> {
         }
     }
 
-    fn check(&mut self, id: u32, file: &SourceFile) {
+    fn check(&mut self, id: u32, file: &SourceFile, retained_bytes: &AtomicUsize) {
         match self.engine.slow_ms {
-            None => self.check_file(id, file),
+            None => self.check_file(id, file, retained_bytes),
             Some(limit) => {
                 let t = std::time::Instant::now();
-                self.check_file(id, file);
+                self.check_file(id, file, retained_bytes);
                 let ms = t.elapsed().as_millis();
                 if ms >= limit {
                     eprintln!("dittomark: {ms} ms {} ({} bytes)", file.rel, self.buf.len());
@@ -1347,20 +1494,28 @@ impl<'e> Worker<'e> {
     fn sem_check(&mut self, id: u32, file: &SourceFile, world: &crate::sem::stub::World, retained: Option<&ParsedKt>) {
         let e = self.engine;
         let Some(fs) = world.file_stub(id) else { return };
+        let (run_detekt_sem, run_lint_sem) = e.active_sem_passes();
+        let has_cp = e.has_libraries();
         let rel = file.rel.as_bytes();
         for (i, (ex, inc, within)) in e.scopes.iter().enumerate() {
             self.scope_on[i] = in_scope(ex, inc, within, rel);
         }
         let mut any = false;
-        for &r in &e.sem_active {
-            let st = &e.states[r as usize];
-            self.on[r as usize] = st.active && self.scope_on[e.rule_scope[r as usize] as usize];
-            any |= self.on[r as usize];
+        if run_detekt_sem {
+            for &r in &e.sem_active {
+                let st = &e.states[r as usize];
+                self.on[r as usize] = st.active && self.scope_on[e.rule_scope[r as usize] as usize];
+                any |= self.on[r as usize];
+            }
         }
         // The lint checks of this pass: on where one of their issues is, in files lint sees.
         let mut any_lint = false;
-        if !e.lint_sem_active.is_empty() && e.lint_sees(&file.rel, &mut self.projects) {
+        if run_lint_sem && !e.lint_sem_active.is_empty() && e.lint_sees(&file.rel, &mut self.projects) {
             for &ci in &e.lint_sem_active {
+                if !has_cp && !e.lint_sem_no_cp[ci as usize] {
+                    self.check_on[ci as usize] = false;
+                    continue;
+                }
                 let base = e.issue_base[ci as usize] as usize;
                 let check = &e.registry.checks[ci as usize];
                 let project_check = check.wants_project();
@@ -1501,7 +1656,7 @@ impl<'e> Worker<'e> {
         }
     }
 
-    fn check_file(&mut self, id: u32, file: &SourceFile) {
+    fn check_file(&mut self, id: u32, file: &SourceFile, retained_bytes: &AtomicUsize) {
         let e = self.engine;
         let hidden = !e.lint_sees(&file.rel, &mut self.projects);
         if hidden {
@@ -1509,6 +1664,35 @@ impl<'e> Worker<'e> {
         }
         // What lint does not see leaves no facts for its project checks either.
         let collect = !e.project_checks.is_empty() && !hidden;
+        let collect_gradle = !hidden && (collect || e.gradle.is_some());
+        if file.kind == FileKind::Gradle && !e.wanted(&file.rel) {
+            if !collect_gradle {
+                return;
+            }
+            self.path.clear();
+            self.path.push_str(&e.cfg.root.to_string_lossy());
+            self.path.push('/');
+            self.path.push_str(&file.rel);
+            if !read_file(&self.path, &mut self.buf) {
+                return;
+            }
+            normalize_line_ends(&mut self.buf);
+            self.kt.parse_script(&self.buf);
+            let kf = KtFile { path: &file.rel, src: &self.buf, lexed: &self.kt.lexed, tree: &self.kt.tree, root: &e.root_str, script: self.kt.script };
+            let first_fact = self.sink.facts.facts.len();
+            android::collect_gradle(&kf, &mut self.sink);
+            for i in first_fact..self.sink.facts.facts.len() {
+                let off = self.sink.facts.facts[i].off;
+                let (line, col) = self.kt.lexed.line_col(&self.buf, off);
+                let anchor = anchor_hash(&self.buf, &self.kt.lexed.line_starts, line);
+                let f = &mut self.sink.facts.facts[i];
+                f.file = id;
+                f.line = line;
+                f.col = col;
+                f.anchor = anchor;
+            }
+            return;
+        }
         match file.kind {
             FileKind::Dir | FileKind::Text | FileKind::Blob => return,
             FileKind::Asset => {
@@ -1611,15 +1795,20 @@ impl<'e> Worker<'e> {
                     _ => self.stats.gradle_files += 1,
                 }
                 // A file a `[[detekt.sets]]` run checks is not in the main run's world.
+                let (run_detekt_sem, run_lint_sem) = e.active_sem_passes();
                 let mut retain_for_sem = false;
-                if (!e.sem_active.is_empty() || !e.lint_sem_active.is_empty()) && file.kind == FileKind::Kotlin && !e.in_detekt_set(&file.rel) {
+                if (run_detekt_sem || run_lint_sem) && file.kind == FileKind::Kotlin && !e.in_detekt_set(&file.rel) {
                     let t = std::time::Instant::now();
                     let mut stub = crate::sem::stub::extract(&kf, id);
                     stub.src = self.buf.clone();
                     self.stubs.push(stub);
                     self.stats.sem_stub_us += t.elapsed().as_micros() as u64;
-                    retain_for_sem = e.sem_active.iter().any(|&r| self.on[r as usize])
-                        || (!hidden && e.lint_sem_active.iter().any(|&ci| self.check_on[ci as usize]));
+                    let has_cp = e.has_libraries();
+                    let detekt_sem = run_detekt_sem && e.sem_active.iter().any(|&r| self.on[r as usize]);
+                    let lint_sem = run_lint_sem
+                        && !hidden
+                        && e.lint_sem_active.iter().any(|&ci| self.check_on[ci as usize] && (has_cp || e.lint_sem_no_cp[ci as usize]));
+                    retain_for_sem = detekt_sem || lint_sem;
                 }
                 // detekt analyses every Kotlin file, scripts (`*.kts`, Gradle's included) too.
                 for &r in &e.kt_active {
@@ -1640,7 +1829,7 @@ impl<'e> Worker<'e> {
                     if collect {
                         android::collect_kt(&kf, &mut self.sink);
                     }
-                } else if file.kind == FileKind::Gradle && collect {
+                } else if file.kind == FileKind::Gradle && collect_gradle {
                     android::collect_gradle(&kf, &mut self.sink);
                 }
                 let gradle = file.kind == FileKind::Gradle && e.any_gradle;
@@ -1773,7 +1962,7 @@ impl<'e> Worker<'e> {
                         f.ignore = ignore;
                     }
                 }
-                if retain_for_sem {
+                if retain_for_sem && retained_bytes.fetch_add(self.buf.len(), Ordering::Relaxed) < MAX_RETAINED_SRC_BYTES {
                     self.parsed.push((id, ParsedKt { lexed: std::mem::take(&mut self.kt.lexed), tree: std::mem::take(&mut self.kt.tree) }));
                 }
             }
@@ -2615,6 +2804,159 @@ mod tests {
         let r_syn = Engine::new(syn_cfg).run();
         assert_eq!(r_syn.stats.sem_files, 0);
         assert_eq!(r_syn.stats.sem_parse_us, 0);
+
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn cross_module_val_is_not_smart_cast() {
+        let root = std::env::temp_dir().join(format!("dittomark-cross-module-smart-cast-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let write = |rel: &str, body: &str| {
+            let p = root.join(rel);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(p, body).unwrap();
+        };
+        write("mod-a/build.gradle.kts", "plugins { kotlin(\"jvm\") }\n");
+        write(
+            "mod-a/src/main/kotlin/Models.kt",
+            "package a\nclass Peloton(val ride: String?)\nclass Param(val peloton: Peloton?)\n",
+        );
+        write(
+            "mod-a/src/main/kotlin/SameMod.kt",
+            "package a\nfun f(param: Param?) { if (param?.peloton != null && param.peloton?.ride != null) {} }\n",
+        );
+        write(
+            "mod-a/src/test/kotlin/SameModTest.kt",
+            "package a\nfun t(param: Param?) { if (param?.peloton != null && param.peloton?.ride != null) {} }\n",
+        );
+        write("mod-b/build.gradle.kts", "plugins { kotlin(\"jvm\") }\n");
+        write(
+            "mod-b/src/main/kotlin/Fetcher.kt",
+            "package b\nimport a.Param\nfun f(param: Param?) { if (param?.peloton != null && param.peloton?.ride != null) {} }\n",
+        );
+
+        let mut cfg = Config::new(root.clone());
+        cfg.lint_enabled = false;
+        cfg.ktlint_enabled = false;
+        cfg.only = vec!["UnnecessarySafeCall".into()];
+        let run = Engine::new(cfg).run();
+        let files: Vec<&str> = run.findings.iter().map(|f| run.files[f.file as usize].rel.as_str()).collect();
+        assert_eq!(files, vec!["mod-a/src/main/kotlin/SameMod.kt", "mod-a/src/test/kotlin/SameModTest.kt"]);
+
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn detekt_type_resolution_and_no_cp_lint_skip() {
+        let root = std::env::temp_dir().join(format!("dittomark-type-res-modes-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let write = |rel: &str, body: &str| {
+            let p = root.join(rel);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(p, body).unwrap();
+        };
+        write("A.kt", "package a\nclass Box(val x: Int)\nfun f(b: Box) {\n    b?.x\n}\n");
+
+        // Full (default): runs UnnecessarySafeCall even without classpath.
+        let mut full = Config::new(root.clone());
+        full.lint_enabled = false;
+        full.ktlint_enabled = false;
+        full.only = vec!["UnnecessarySafeCall".into()];
+        let r_full = Engine::new(full).run();
+        assert_eq!(r_full.findings.len(), 1);
+        assert_eq!(r_full.stats.sem_files, 1);
+
+        // Off: disables detekt type-resolution rule and skips pass 2.
+        let mut off = Config::new(root.clone());
+        off.lint_enabled = false;
+        off.ktlint_enabled = false;
+        off.only = vec!["UnnecessarySafeCall".into()];
+        off.detekt_type_resolution = DetektTypeResolution::Off;
+        let e_off = Engine::new(off);
+        assert!(!e_off.needs_types());
+        let r_off = e_off.run();
+        assert!(r_off.findings.is_empty());
+        assert_eq!(r_off.stats.sem_files, 0);
+
+        // Auto without classpath: `needs_types` stays true for model loading, but pass 2 skips.
+        let mut auto_cfg = Config::new(root.clone());
+        auto_cfg.lint_enabled = false;
+        auto_cfg.ktlint_enabled = false;
+        auto_cfg.only = vec!["UnnecessarySafeCall".into()];
+        auto_cfg.detekt_type_resolution = DetektTypeResolution::Auto;
+        let e_auto = Engine::new(auto_cfg);
+        assert!(e_auto.needs_types());
+        let r_auto = e_auto.run();
+        assert!(r_auto.findings.is_empty());
+        assert_eq!(r_auto.stats.sem_files, 0);
+
+        // Library-only semantic lint checks without a classpath skip pass 2 completely.
+        let mut lint_no_cp = Config::new(root.clone());
+        lint_no_cp.detekt_enabled = false;
+        lint_no_cp.ktlint_enabled = false;
+        lint_no_cp.only = vec!["SetTextI18n".into()];
+        let r_lint = Engine::new(lint_no_cp).run();
+        assert_eq!(r_lint.stats.sem_files, 0);
+
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn extension_include_preserves_lint_assets_dirs_and_gradle_metadata() {
+        let root = std::env::temp_dir().join(format!("dittomark-ext-include-lint-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let write = |rel: &str, body: &[u8]| {
+            let p = root.join(rel);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(p, body).unwrap();
+        };
+        // Minimal valid 1x1 RGBA PNG.
+        let png: &[u8] = &[
+            0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52,
+            0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4,
+            0x89, 0x00, 0x00, 0x00, 0x0A, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9C, 0x63, 0x00, 0x01, 0x00, 0x00,
+            0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE,
+            0x42, 0x60, 0x82,
+        ];
+        write("settings.gradle.kts", b"include(\":app\")\ninclude(\":other\")\n");
+        write("app/build.gradle.kts", b"plugins { id(\"com.android.application\") }\nandroid { defaultConfig { minSdk = 24 } }\n");
+        write("app/src/main/AndroidManifest.xml", b"<manifest package=\"com.example\"><application/></manifest>\n");
+        write("app/src/main/res/drawable-hdpi/ic_big.png", png);
+        write("other/build.gradle.kts", b"plugins { id(\"com.android.application\") }\nandroid { defaultConfig { minSdk = 24 } }\n");
+        write("other/src/main/AndroidManifest.xml", b"<manifest package=\"com.other\"><application/></manifest>\n");
+        write("other/src/main/res/drawable-hdpi/ic_other.png", png);
+
+        // Extension-based `include` (README pattern) must still run ConvertToWebp & IconMissingDensityFolder.
+        let mut cfg = Config::new(root.clone());
+        cfg.detekt_enabled = false;
+        cfg.ktlint_enabled = false;
+        cfg.include = vec!["*/src/**/*.kt".into(), "**/res/**/*.xml".into(), "**/AndroidManifest.xml".into()];
+        cfg.only = vec!["ConvertToWebp".into(), "IconMissingDensityFolder".into()];
+        let run = Engine::new(cfg).run();
+        let got: Vec<(&str, &str)> = run.findings.iter().map(|f| (run.metas[f.rule as usize].id, run.files[f.file as usize].rel.as_str())).collect();
+        assert!(got.contains(&("ConvertToWebp", "app/src/main/res/drawable-hdpi/ic_big.png")), "got {got:?}");
+        assert!(got.contains(&("IconMissingDensityFolder", "app/src/main/res")), "got {got:?}");
+
+        // Directory-scoped `include = ["app/**"]` excludes `other/`.
+        let mut scoped = Config::new(root.clone());
+        scoped.detekt_enabled = false;
+        scoped.ktlint_enabled = false;
+        scoped.include = vec!["app/**".into()];
+        scoped.only = vec!["ConvertToWebp".into()];
+        let r_scoped = Engine::new(scoped).run();
+        let f_scoped: Vec<&str> = r_scoped.findings.iter().map(|f| r_scoped.files[f.file as usize].rel.as_str()).collect();
+        assert_eq!(f_scoped, vec!["app/src/main/res/drawable-hdpi/ic_big.png"]);
+
+        // Explicit `exclude` on `.png` still filters out the asset.
+        let mut ex = Config::new(root.clone());
+        ex.detekt_enabled = false;
+        ex.ktlint_enabled = false;
+        ex.include = vec!["*/src/**/*.kt".into(), "**/res/**/*.xml".into(), "**/AndroidManifest.xml".into()];
+        ex.exclude = vec!["**/*.png".into()];
+        ex.only = vec!["ConvertToWebp".into()];
+        let r_ex = Engine::new(ex).run();
+        assert!(r_ex.findings.is_empty(), "expected excluded png to be skipped, got {:?}", r_ex.findings);
 
         let _ = std::fs::remove_dir_all(&root);
     }

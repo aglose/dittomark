@@ -270,7 +270,10 @@ dittomark::export_plugin!("my-rules", "1.0.0", |registry| {
 });
 ```
 
-Load it with `plugins = ["libs/libmy_rules.dylib"]` in `dittomark.toml` (or `--plugin PATH`). Its rules
+Load it with `plugins = ["libs/libmy_rules.dylib"]` in `dittomark.toml` (or `--plugin PATH`): a
+`.dylib` on macOS, `libmy_rules.so` on Linux, `my_rules.dll` on Windows, built for the same platform
+as the dittomark that loads it. The static musl Linux builds cannot load plugins; the glibc ones
+can. Its rules
 read their options from the detekt-style configuration under their rule set and id, run in the
 same pass as everything else, and are suppressed, baselined and reported like dittomark's own.
 `examples/example_plugin.rs` is a complete plugin; `tests/plugin.rs` loads it.

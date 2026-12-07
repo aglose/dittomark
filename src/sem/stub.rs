@@ -139,16 +139,24 @@ pub struct Imp {
     pub aliased: bool,
 }
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug)]
 pub struct FileStub {
     /// The engine's number for the file.
     pub file: u32,
+    /// The Gradle module index (`project::module_of`), or `NONE` in a flat run.
+    pub module: u32,
     pub package: Box<str>,
     pub imports: Vec<Imp>,
     pub decls: Vec<Decl>,
     /// The file's text as the first pass parsed it, kept for the second: reading a file again
     /// costs several times what parsing it does.
     pub src: Vec<u8>,
+}
+
+impl Default for FileStub {
+    fn default() -> Self {
+        Self { file: 0, module: NONE, package: Box::default(), imports: Vec::new(), decls: Vec::new(), src: Vec::new() }
+    }
 }
 
 fn text(f: &KtFile, n: u32) -> Box<str> {
@@ -355,7 +363,7 @@ pub fn receiver_and_type(f: &KtFile, d: u32) -> (Option<u32>, Option<u32>) {
 }
 
 pub fn extract(f: &KtFile, file: u32) -> FileStub {
-    let mut s = FileStub { file, package: ident(package_name(f)), imports: Vec::new(), decls: Vec::new(), src: Vec::new() };
+    let mut s = FileStub { file, module: NONE, package: ident(package_name(f)), imports: Vec::new(), decls: Vec::new(), src: Vec::new() };
     for i in imports(f) {
         let path = std::str::from_utf8(i.path).unwrap_or("").replace('`', "");
         // `a . b` with spaces or comments inside is not worth reading exactly: such an import

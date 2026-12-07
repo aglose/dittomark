@@ -89,7 +89,10 @@ fn starts_with<'a>(package: impl Iterator<Item = &'a [u8]>, other: &str) -> bool
 /// `dir` is the file's directory from the project root and `root` the root's absolute path, both
 /// `/`-separated. Without `root` the answer is `NeedsRoot` when `dir` runs out first.
 fn fits<'a>(root: Option<&str>, dir: &str, expected_reversed: impl Iterator<Item = &'a [u8]>) -> Fit {
-    let above = root.map(|r| r.trim_matches('/'));
+    // On Windows the root is `\`-separated, and `\` separates names as `/` does (a Unix name may
+    // hold a `\`).
+    let sep = |c: char| c == '/' || (cfg!(windows) && c == '\\');
+    let above = root.map(|r| r.trim_matches(sep));
     // A root that is not the file system's has names of its own, and a separator after them.
     let separator = !dir.is_empty() && above.map_or(true, |r| !r.is_empty());
     // The normalized path, read backwards.
@@ -98,7 +101,7 @@ fn fits<'a>(root: Option<&str>, dir: &str, expected_reversed: impl Iterator<Item
         .rev()
         .chain(separator.then_some(b'/'))
         .chain(above.unwrap_or("").bytes().rev())
-        .map(|b| if b == b'/' { b'|' } else { b });
+        .map(|b| if sep(b as char) { b'|' } else { b });
     for seg in expected_reversed {
         for &b in seg.iter().rev().chain(std::iter::once(&b'|')) {
             match path.next() {

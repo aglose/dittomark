@@ -215,7 +215,7 @@ pub struct Scope {
 /// exist (deleted) or are outside the root (another project of a monorepo) are left out. With both
 /// paths and another source, the targets are the source's files under those paths.
 pub fn resolve(explicit_root: Option<&Path>, paths: &[String], sources: &Sources) -> Result<Scope, String> {
-    let canon = |p: &Path| p.canonicalize().map_err(|e| format!("{}: {e}", p.display()));
+    let canon = |p: &Path| crate::paths::canonical(p).map_err(|e| format!("{}: {e}", p.display()));
     let given: Vec<PathBuf> = paths.iter().map(|p| canon(Path::new(p))).collect::<Result<_, _>>()?;
     let legacy_root = explicit_root.is_none() && given.len() == 1 && given[0].is_dir();
     let root = match explicit_root {
@@ -255,7 +255,7 @@ pub fn resolve(explicit_root: Option<&Path>, paths: &[String], sources: &Sources
     if let Some(src) = &sources.files_from {
         listed.extend(read_files_from(src)?);
     }
-    let files: Vec<String> = listed.iter().filter_map(|p| p.canonicalize().ok()).filter(|p| p.is_file()).filter_map(|p| rel_to(&root, &p)).collect();
+    let files: Vec<String> = listed.iter().filter_map(|p| crate::paths::canonical(p).ok()).filter(|p| p.is_file()).filter_map(|p| rel_to(&root, &p)).collect();
     let mut targets = Targets::new(files, Vec::new());
     if let Some(within) = &from_paths {
         targets = targets.intersect(within);
@@ -290,7 +290,7 @@ mod tests {
 
     #[test]
     fn common_dir_of_files() {
-        let d = std::env::temp_dir().canonicalize().unwrap().join(format!("dittomark-targets-{}", std::process::id()));
+        let d = crate::paths::canonical(&std::env::temp_dir()).unwrap().join(format!("dittomark-targets-{}", std::process::id()));
         std::fs::create_dir_all(d.join("a/b")).unwrap();
         std::fs::create_dir_all(d.join("a/c")).unwrap();
         std::fs::write(d.join("a/b/X.kt"), "").unwrap();

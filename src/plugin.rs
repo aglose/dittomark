@@ -14,14 +14,15 @@
 //!
 //! Writing one: a crate with `crate-type = ["cdylib"]`, depending on `dittomark`, whose rules are
 //! ordinary `KtRule`s, and one line: `dittomark::export_plugin!(|registry| { registry.kt.push(…) });`.
-//! Loading one: `plugins = ["path/to/libmy_rules.dylib"]` in `dittomark.toml`, or `--plugin PATH`.
+//! Loading one: `plugins = ["path/to/libmy_rules.dylib"]` (`.so` on Linux, `my_rules.dll` on
+//! Windows) in `dittomark.toml`, or `--plugin PATH`.
 
 use crate::api::{Method, MethodKind, Resolver, SemResolver};
 use crate::kotlin::{KtFile, KtWorkspace, K};
 use crate::rules::lint::types::Typed;
 use crate::rules::{LintCheck, Origin, Registry, RuleMeta, Severity, Sink, XmlKind, ALL_XML};
 use crate::xml::{XmlDoc, XmlFile};
-use std::ffi::{c_char, c_int, c_void, CStr, CString};
+use std::ffi::{c_char, c_void, CStr, CString};
 use std::path::Path;
 
 /// The interface version. A plugin exporting another version is refused, not guessed at.
@@ -114,15 +115,82 @@ fn xml_kinds_of(mask: u32) -> Vec<XmlKind> {
 // ---------------------------------------------------------------------------------------------
 // The host side: loading a plugin and running it as one more check.
 
+/// The platform's dynamic loader: `dlopen`/`dlsym` on macOS and Linux, `LoadLibraryW` /
+/// `GetProcAddress` from kernel32 on Windows. A library, once opened, is never closed.
 #[cfg(unix)]
-extern "C" {
-    fn dlopen(filename: *const c_char, flag: c_int) -> *mut c_void;
-    fn dlsym(handle: *mut c_void, symbol: *const c_char) -> *mut c_void;
-    fn dlerror() -> *const c_char;
+mod dl {
+    use std::ffi::{c_char, c_int, c_void, CStr, CString};
+    use std::path::Path;
+
+    extern "C" {
+        fn dlopen(filename: *const c_char, flag: c_int) -> *mut c_void;
+        fn dlsym(handle: *mut c_void, symbol: *const c_char) -> *mut c_void;
+        fn dlerror() -> *const c_char;
+    }
+
+    const RTLD_NOW: c_int = 2;
+
+    /// Open the library at `path`, or say why not (the loader's own message).
+    pub fn open(path: &Path) -> Result<*mut c_void, String> {
+        let c = CString::new(path.as_os_str().to_string_lossy().as_bytes()).map_err(|_| "bad path".to_string())?;
+        // SAFETY: `c` is a valid NUL-terminated string; dlerror's message is read right after the
+        // failing call, on the same thread.
+        unsafe {
+            let handle = dlopen(c.as_ptr(), RTLD_NOW);
+            if handle.is_null() {
+                return Err(super::cstr(dlerror()));
+            }
+            Ok(handle)
+        }
+    }
+
+    /// The address of the exported symbol `name`, or null.
+    pub fn sym(handle: *mut c_void, name: &CStr) -> *mut c_void {
+        // SAFETY: `handle` came from `open` and is never closed; `name` is NUL-terminated.
+        unsafe { dlsym(handle, name.as_ptr()) }
+    }
 }
 
-#[cfg(unix)]
-const RTLD_NOW: c_int = 2;
+#[cfg(windows)]
+mod dl {
+    use std::ffi::{c_char, c_void, CStr};
+    use std::os::windows::ffi::OsStrExt;
+    use std::path::Path;
+
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn LoadLibraryW(name: *const u16) -> *mut c_void;
+        fn GetProcAddress(module: *mut c_void, name: *const c_char) -> *mut c_void;
+        fn GetLastError() -> u32;
+    }
+
+    /// Open the DLL at `path`, or say why not (the system's message for the error code).
+    pub fn open(path: &Path) -> Result<*mut c_void, String> {
+        // LoadLibraryW wants backslashes in a path, and a configuration file may well use `/`.
+        let mut wide: Vec<u16> = path.as_os_str().encode_wide().map(|c| if c == u16::from(b'/') { u16::from(b'\\') } else { c }).collect();
+        if wide.contains(&0) {
+            return Err("bad path".to_string());
+        }
+        wide.push(0);
+        // SAFETY: `wide` is a valid NUL-terminated UTF-16 string; GetLastError is read right after
+        // the failing call, on the same thread.
+        unsafe {
+            let handle = LoadLibraryW(wide.as_ptr());
+            if handle.is_null() {
+                // std formats the code with FormatMessageW, as dlerror's text is the loader's own:
+                // "The specified module could not be found. (os error 126)".
+                return Err(std::io::Error::from_raw_os_error(GetLastError() as i32).to_string());
+            }
+            Ok(handle)
+        }
+    }
+
+    /// The address of the exported symbol `name`, or null.
+    pub fn sym(handle: *mut c_void, name: &CStr) -> *mut c_void {
+        // SAFETY: `handle` came from `open` and is never freed; `name` is NUL-terminated.
+        unsafe { GetProcAddress(handle, name.as_ptr()) }
+    }
+}
 
 /// A loaded plugin, as a check of dittomark's: its rules are its issues.
 pub struct Plugin {
@@ -147,21 +215,17 @@ const EXT_MIN_SIZE: usize = std::mem::size_of::<PluginExtV1>();
 
 /// Load a plugin. The library stays loaded for the life of the process.
 pub fn load(path: &Path) -> Result<Plugin, String> {
-    #[cfg(not(unix))]
+    #[cfg(not(any(unix, windows)))]
     {
-        return Err(format!("{}: plugins are supported on macOS and Linux", path.display()));
+        return Err(format!("{}: plugins are supported on macOS, Linux and Windows", path.display()));
     }
-    #[cfg(unix)]
+    #[cfg(any(unix, windows))]
     {
-        let c = CString::new(path.as_os_str().to_string_lossy().as_bytes()).map_err(|_| format!("{}: bad path", path.display()))?;
-        // SAFETY: dlopen/dlsym are called with valid NUL-terminated strings; the symbol's type is
-        // the one the interface defines, and its version is checked before anything else is read.
+        let handle = dl::open(path).map_err(|e| format!("{}: {}", path.display(), e))?;
+        // SAFETY: the symbol's type is the one the interface defines, and its version is checked
+        // before anything else is read.
         unsafe {
-            let handle = dlopen(c.as_ptr(), RTLD_NOW);
-            if handle.is_null() {
-                return Err(format!("{}: {}", path.display(), cstr(dlerror())));
-            }
-            let sym = dlsym(handle, c"dittomark_plugin_v1".as_ptr());
+            let sym = dl::sym(handle, c"dittomark_plugin_v1");
             if sym.is_null() {
                 return Err(format!("{}: not a dittomark plugin (no `dittomark_plugin_v1`)", path.display()));
             }
@@ -170,7 +234,7 @@ pub fn load(path: &Path) -> Result<Plugin, String> {
             if api.abi != ABI {
                 return Err(format!("{}: plugin interface version {} (this dittomark speaks {})", path.display(), api.abi, ABI));
             }
-            let ext_sym = dlsym(handle, c"dittomark_plugin_v1_ext".as_ptr());
+            let ext_sym = dl::sym(handle, c"dittomark_plugin_v1_ext");
             let ext: Option<&'static PluginExtV1> = if ext_sym.is_null() {
                 None
             } else {
@@ -360,6 +424,10 @@ impl LintCheck for Plugin {
 
     fn wants_sem_file(&self) -> bool {
         self.ext.is_some_and(|e| e.typed != 0)
+    }
+
+    fn sem_needs_classpath(&self) -> bool {
+        false
     }
 
     fn sem_file(&self, cx: &mut Typed, out: &mut Sink) {
