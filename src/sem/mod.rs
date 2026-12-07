@@ -203,16 +203,51 @@ pub struct Cache {
     proj_members: FxMap<DeclId, FxMap<Box<str>, Rc<Vec<Arc<Sig>>>>>,
     lib_classes: FxMap<Box<str>, Option<Arc<cp::Class>>>,
     pub stats: SemStats,
+    /// How deeply classifier lookups and alias expansions are nested since the innermost piece
+    /// of work whose answer may be kept began (`Sem::keep_mark`, `Sem::open`): the depth limits
+    /// count only what that piece of work does itself, so its answer is the same whether what it
+    /// asks for on the way was kept already or is worked out there.
     depth: u32,
     /// The signatures and supertypes being worked out, innermost last (`Sem::open`).
     open: Vec<Open>,
-    /// The lowest index into `open` whose unfinished answer was used since the innermost piece
-    /// of work began (`Sem::keep_mark`); 0 also for an answer that depends on more than its
-    /// question (one of `memo`, or one a depth limit cut short).
-    taint: Option<usize>,
-    /// Signatures worked out during the current question that could not be kept, so that a
-    /// cycle is not worked out again and again within it. Emptied when `open` is.
-    memo: FxMap<DeclId, Arc<Sig>>,
+    /// What was used since the innermost piece of work began.
+    taint: Taint,
+    /// Signatures worked out during the current question that could not be kept (with whether a
+    /// depth limit cut them short), so that a cycle is not worked out again and again within
+    /// it. Emptied when `open` is.
+    memo: FxMap<DeclId, (Arc<Sig>, bool)>,
+}
+
+/// What a piece of work used that may keep its answer from being kept (`Sem::keep_mark`).
+#[derive(Clone, Copy, Default)]
+struct Taint {
+    /// The lowest index into `open` whose unfinished answer was used; 0 also for an answer that
+    /// depends on how the outermost question was worked out (one of `memo`).
+    at: Option<usize>,
+    /// A depth limit cut it short: never kept, nor anything worked out from it, whatever is open.
+    cut: bool,
+}
+
+impl Taint {
+    fn with(self, o: Taint) -> Taint {
+        let at = match (self.at, o.at) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (a, b) => a.or(b),
+        };
+        Taint { at, cut: self.cut || o.cut }
+    }
+
+    /// Whether the answer of a piece of work that used this may be kept, with nothing of it
+    /// still open.
+    fn keeps(self) -> bool {
+        self.at.is_none() && !self.cut
+    }
+}
+
+/// What `Sem::settled` and `Sem::close` restore of the work around.
+struct Mark {
+    taint: Taint,
+    depth: u32,
 }
 
 /// A piece of work whose answer the worker or every worker keeps (`Cache::open`).
@@ -220,13 +255,6 @@ pub struct Cache {
 enum Open {
     Sig(DeclId),
     Lin(Box<str>),
-}
-
-fn min_taint(a: Option<usize>, b: Option<usize>) -> Option<usize> {
-    match (a, b) {
-        (Some(a), Some(b)) => Some(a.min(b)),
-        (a, b) => a.or(b),
-    }
 }
 
 /// An implicit receiver: `this` inside a class, an extension function or a lambda with receiver.
@@ -414,44 +442,54 @@ impl<'a> Sem<'a> {
     // cycle first would decide the answers every later file gets, and a run of some files could
     // differ from a run of all of them.
 
-    /// Note that the unfinished answer of `open[i]` was used (0: an answer that depends on more
-    /// than what was asked).
+    /// Note that the unfinished answer of `open[i]` was used (0: an answer that depends on how
+    /// the outermost question was worked out).
     fn taint_at(&mut self, i: usize) {
-        self.c.taint = min_taint(self.c.taint, Some(i));
+        self.c.taint = self.c.taint.with(Taint { at: Some(i), cut: false });
+    }
+
+    /// Note that a depth limit cut the answer short. The limits count from the innermost piece
+    /// of work that may be kept (`Cache::depth`), so where one is reached does not depend on
+    /// what was kept before; what it cut short is still never kept.
+    fn cut_short(&mut self) {
+        self.c.taint.cut = true;
     }
 
     /// Begin a piece of work whose answer may be kept; `settled` says whether it may.
-    fn keep_mark(&mut self) -> Option<usize> {
-        self.c.taint.take()
+    fn keep_mark(&mut self) -> Mark {
+        Mark { taint: std::mem::take(&mut self.c.taint), depth: std::mem::replace(&mut self.c.depth, 0) }
     }
 
     /// Whether what was worked out since `keep_mark` may be kept: it used nothing unfinished of
-    /// what is still open.
-    fn settled(&mut self, saved: Option<usize>) -> bool {
+    /// what is still open, and no depth limit cut it short.
+    fn settled(&mut self, saved: Mark) -> bool {
         let t = self.c.taint;
-        self.c.taint = min_taint(saved, t);
-        t.is_none_or(|t| t >= self.c.open.len())
+        self.c.taint = saved.taint.with(t);
+        self.c.depth = saved.depth;
+        !t.cut && t.at.is_none_or(|t| t >= self.c.open.len())
     }
 
     /// Begin working out `o`: its index, and what `close` needs.
-    fn open(&mut self, o: Open) -> (usize, Option<usize>) {
+    fn open(&mut self, o: Open) -> (usize, Mark) {
         let at = self.c.open.len();
         self.c.open.push(o);
-        (at, self.c.taint.take())
+        (at, self.keep_mark())
     }
 
-    /// Done working out the innermost open entry (at index `at`): whether its answer may be
-    /// kept. One that came back to itself alone is the answer to it from anywhere: what is
-    /// around it does not depend on how it was worked out, though it is not kept (another entry
-    /// of the cycle, asked first, would see it otherwise).
-    fn close(&mut self, at: usize, saved: Option<usize>) -> bool {
+    /// Done working out the innermost open entry (at index `at`): what its work used (its answer
+    /// may be kept when `Taint::keeps`). One that came back to itself alone is the answer to it
+    /// from anywhere: what is around it does not depend on how it was worked out, though it is
+    /// not kept (another entry of the cycle, asked first, would see it otherwise). One a depth
+    /// limit cut short leaves everything around it unkept too.
+    fn close(&mut self, at: usize, saved: Mark) -> Taint {
         self.c.open.pop();
         let t = self.c.taint;
-        self.c.taint = min_taint(saved, t.filter(|&t| t < at));
+        self.c.taint = saved.taint.with(Taint { at: t.at.filter(|&t| t < at), cut: t.cut });
+        self.c.depth = saved.depth;
         if self.c.open.is_empty() {
             self.c.memo.clear();
         }
-        t.is_none()
+        t
     }
 
     fn open_at(&self, o: &Open) -> Option<usize> {
@@ -773,7 +811,7 @@ impl<'a> Sem<'a> {
                     }
                     TypeRes::AliasProj(id) => {
                         if self.c.depth > 16 {
-                            self.taint_at(0);
+                            self.cut_short();
                             return Ty::Unknown;
                         }
                         let d = self.w.decl(id);
@@ -924,7 +962,7 @@ impl<'a> Sem<'a> {
             return TypeRes::Param;
         }
         if self.c.depth > 24 {
-            self.taint_at(0);
+            self.cut_short();
             return TypeRes::Unknown;
         }
         self.c.depth += 1;
@@ -1016,7 +1054,7 @@ impl<'a> Sem<'a> {
             self.taint_at(i);
             return Rc::new(Lin { items: vec![cls(fq)], complete: false, any_missing: false });
         }
-        let (at, saved) = self.open(key);
+        let (at, mark) = self.open(key);
         let me = self.self_type(fq);
         let mut items: Vec<Ty> = vec![me];
         let mut complete = true;
@@ -1061,7 +1099,7 @@ impl<'a> Sem<'a> {
         }
         let any_missing = self.class("kotlin.Any").is_none();
         let l = Rc::new(Lin { items, complete, any_missing });
-        if self.close(at, saved) {
+        if self.close(at, mark).keeps() {
             self.c.lins.insert(fq.into(), l.clone());
         }
         l
@@ -1092,9 +1130,12 @@ impl<'a> Sem<'a> {
         if let Some(s) = self.w.sig_cell(id).get() {
             return s.clone();
         }
-        if let Some(s) = self.c.memo.get(&id) {
-            let s = s.clone();
+        if let Some((s, cut)) = self.c.memo.get(&id) {
+            let (s, cut) = (s.clone(), *cut);
             self.taint_at(0);
+            if cut {
+                self.cut_short();
+            }
             return s;
         }
         // A declaration whose type is that of a call (`fun a() = b()`) asks for other
@@ -1104,13 +1145,14 @@ impl<'a> Sem<'a> {
             self.taint_at(i);
             return Arc::new(self.make_sig(id, true));
         }
-        let (at, saved) = self.open(key);
+        let (at, mark) = self.open(key);
         let sig = Arc::new(self.make_sig(id, false));
-        if self.close(at, saved) {
+        let t = self.close(at, mark);
+        if t.keeps() {
             return self.w.sig_cell(id).get_or_init(|| sig).clone();
         }
         if !self.c.open.is_empty() {
-            self.c.memo.insert(id, sig.clone());
+            self.c.memo.insert(id, (sig.clone(), t.cut));
         }
         sig
     }
@@ -2027,5 +2069,89 @@ impl<'a> Sem<'a> {
             }
         }
         out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::classpath::Classpath;
+    use crate::kotlin::KtWorkspace;
+
+    /// Runs `ask` on a world of one file with a fresh worker cache; returns what it answered and
+    /// what the worker kept.
+    fn ask<R>(src: &str, ask: impl FnOnce(&mut Sem) -> R) -> (R, Cache) {
+        let mut ws = KtWorkspace::default();
+        ws.parse(src.as_bytes());
+        let f = KtFile::new("Test.kt", src.as_bytes(), &ws.lexed, &ws.tree);
+        let world = World::build(vec![stub::extract(&f, 0)], Classpath::open(&[]), true);
+        let mut cache = Cache::default();
+        let r = ask(&mut Sem::new(&f, &world, &world.files[0], &mut cache));
+        (r, cache)
+    }
+
+    /// `open class L0 : Base() { open class L1 : Base() { … } }`, `depth` classes deep: each
+    /// class's supertype is looked up in the classes around it first, so working out the
+    /// innermost one's supertypes works out every class's around it.
+    fn nested_chain(depth: usize) -> String {
+        let mut body = String::new();
+        for i in (0..depth).rev() {
+            body = if body.is_empty() { format!("open class L{i} : Base()") } else { format!("open class L{i} : Base() {{ {body} }}") };
+        }
+        format!("package p\n\nopen class Base {{ fun foo(): String = \"\" }}\n\n{body}\n")
+    }
+
+    fn nested_fq(level: usize) -> String {
+        let names: Vec<String> = (0..=level).map(|i| format!("L{i}")).collect();
+        format!("p.{}", names.join("."))
+    }
+
+    fn items(l: &Lin) -> Vec<String> {
+        l.items.iter().map(|t| format!("{t:?}")).collect()
+    }
+
+    /// A class's supertypes are the same whether the classes around it were worked out before
+    /// (another file asked for them) or are worked out on the way: the depth limits count from
+    /// the innermost piece of work that may be kept, not from the outermost question. They
+    /// counted from the outermost, and a targeted run of one file lost a finding the full run
+    /// had, where a file checked before it had worked out the outer classes.
+    #[test]
+    fn supertypes_do_not_depend_on_what_was_worked_out_before() {
+        let src = nested_chain(33);
+        let deep = nested_fq(30);
+        let (cold, _) = ask(&src, |sem| sem.lin(&deep));
+        let (warm, _) = ask(&src, |sem| {
+            sem.lin(&nested_fq(10));
+            sem.lin(&deep)
+        });
+        assert!(cold.items.iter().any(|t| ty::is_class(t, "p.Base")), "cold: {:?}", items(&cold));
+        assert_eq!(items(&cold), items(&warm));
+        assert_eq!(cold.complete, warm.complete);
+    }
+
+    /// What a depth limit cut short is kept nowhere: not by the supertype table, nor by a table
+    /// filled around the outermost question (the member table, built with nothing open), which
+    /// kept it when the cut was noted as a use of the outermost open entry.
+    #[test]
+    fn nothing_a_depth_limit_cut_short_is_kept() {
+        let mut src = String::from("package p\n\nopen class Base { fun foo(): String = \"\" }\n\n");
+        for i in 0..20 {
+            src.push_str(&format!("typealias T{i} = T{}\n", i + 1));
+        }
+        src.push_str("typealias T20 = Base\n\nopen class Cut : T0()\nopen class Fine : T19()\n");
+        let ((cut, fine), cache) = ask(&src, |sem| (sem.members(&cls("p.Cut"), "foo"), sem.members(&cls("p.Fine"), "foo")));
+        assert!(cut.0.is_empty() && !cut.1, "21 aliases are past the limit: Base is not found");
+        assert_eq!(fine.0.len(), 1, "2 aliases are within the limit");
+        let member_kept = |fq: &str| cache.members.get(fq).is_some_and(|m| m.contains_key("foo"));
+        assert!(!member_kept("p.Cut"), "a member table a depth limit cut short was kept");
+        assert!(!cache.lins.contains_key("p.Cut"), "supertypes a depth limit cut short were kept");
+        assert!(member_kept("p.Fine") && cache.lins.contains_key("p.Fine"));
+        // Nothing is left marked once the outermost question is answered.
+        let ((), cache) = ask(&src, |sem| {
+            sem.members(&cls("p.Cut"), "foo");
+            assert!(sem.c.open.is_empty() && sem.c.memo.is_empty() && sem.c.depth == 0);
+            sem.members(&cls("p.Fine"), "foo");
+        });
+        assert!(cache.members.get("p.Fine").is_some_and(|m| m.contains_key("foo")), "a cut earlier kept a later answer from being kept");
     }
 }
