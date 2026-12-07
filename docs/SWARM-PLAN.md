@@ -688,6 +688,29 @@ For each wave `N` (Waves 0–7):
   - `cargo check --release --all-targets --locked`: clean (0 warnings)
   - `git diff --check`: clean; zero edits outside owned files
 
+#### Part B — w6-style-43b
+- Status: ready for `@verifier-4` review (`swarm/w6-style-43b`, worktree `/home/antigravity/aglose/wt-w6-style-43b`).
+- Rules ported (**9** `#43` style type rules, registered in `src/rules/detekt/mod.rs`, removed from `src/rules/inventory.rs` `NOT_PORTED`, all `default_active: false`, `Severity::Error` matching `detekt 2.0.0-alpha.7`):
+  - `AvoidDollarLiteralInterpolation` (`src/rules/detekt/avoid_dollar_literal_interpolation.rs`): regular/raw/multi-dollar string templates, `'$'`/`"$"`/`"\$"` and recursive same-file final immutable `val` property resolution.
+  - `CanBeNonNullable` (`src/rules/detekt/can_be_non_nullable.rs`): `PropertyCheckVisitor` (local/private/val/private-set nullable properties never initialized or assigned nullable/platform/unknown) + `ParameterCheckVisitor` (forced `!!`/`requireNotNull`/`checkNotNull`, first-stmt `if (x == null) return`, single-expr null checks, `when` subject/condition checks, `?.`/`.toString()`/`?:` tracking, conservative on `Unknown`).
+  - `CollapseAnnotationUseSiteTargets` (`src/rules/detekt/collapse_annotation_use_site_targets.rs`): properties and primary-ctor `val`/`var` params (skipping delegated properties and `@JvmRecord` classes), resolving annotation `@Target`s (project & library Kotlin annotations) and matching `@property:`/`@field:`/`@get:`/`@param:`/`@setparam:` -> `@all:`.
+  - `DoubleNegativeExpression` (`src/rules/detekt/double_negative_expression.rs`): outermost `Prefix(!)` / `DotQualified` / `SafeQualified` chains counting `!` and `kotlin.Boolean.not()` calls.
+  - `MaxChainedCallsOnSameLine` (`src/rules/detekt/max_chained_calls_on_same_line.rs`, `maxChainedCalls: 5`): counts same-line `DotQualified`/`SafeQualified` (through unary `!`/`!!`), stopping at package/class/companion receivers and newlines (including `getReceiverEndPosition` first-`Call`-callee span).
+  - `NullableBooleanCheck` (`src/rules/detekt/nullable_boolean_check.rs`, `onlyConditionals: true`): `b ?: true` / `b ?: false` on flow-typed nullable `kotlin.Boolean` (`Nn::Nullable`), scoped to `if`/`while`/`do-while`/`when` conditions when `onlyConditionals` is true.
+  - `OptionalUnit` (`src/rules/detekt/optional_unit.rs`): explicit `: Unit` functions (excluding `Nothing` / generic-`T` `=` bodies via `xor`), inferred `= Unit` functions (excluding `override`), and redundant `Unit` statements in blocks (`isUsedAsExpression` + preceding `Unit` `canBeUsedAsValue`).
+  - `RedundantExplicitType` (`src/rules/detekt/redundant_explicit_type.rs`): local properties with explicit non-`typealias` type matching literal (`Boolean`/`Char`/`Int`/`Long`/`Float`/`Double`/`String`, nullability-agnostic matching `KaSession.is*Type`), `NameRef`, or `Call` callee text.
+  - `UnnecessaryChainedSafeCall` (`src/rules/detekt/unnecessary_chained_safe_call.rs`): `(a?.b)!!` (`SafeQualified` base of `!!`) and `kotlin.requireNotNull`/`kotlin.checkNotNull` with direct `SafeQualified` first arg.
+- Oracle fixtures (`tests/fixtures/types/<RuleId>/`, generated with `detekt-cli-2.0.0-alpha.7-all.jar --analysis-mode full`, **113** default + **26** option-variant = **139** findings decided, **0** missed, **0** extra):
+  - `AvoidDollarLiteralInterpolation`: `both 25 missed 0 extra 0`
+  - `CanBeNonNullable`: `both 18 missed 0 extra 0`
+  - `CollapseAnnotationUseSiteTargets`: `both 7 missed 0 extra 0`
+  - `DoubleNegativeExpression`: `both 9 missed 0 extra 0`
+  - `MaxChainedCallsOnSameLine`: `both 8 missed 0 extra 0` (default `5`), plus `config-max2.yml`/`expected-max2.xml` (`maxChainedCalls: 2`: `both 14 missed 0 extra 0` in `max_chained_calls_on_same_line::tests::options_never_over_report`)
+  - `NullableBooleanCheck`: `both 7 missed 0 extra 0` (default `onlyConditionals: true`), plus `config-all.yml`/`expected-all.xml` (`onlyConditionals: false`: `both 12 missed 0 extra 0` in `nullable_boolean_check::tests::options_never_over_report`)
+  - `OptionalUnit`: `both 17 missed 0 extra 0`
+  - `RedundantExplicitType`: `both 14 missed 0 extra 0`
+  - `UnnecessaryChainedSafeCall`: `both 8 missed 0 extra 0`
+
 ### Wave 7 — w7-custom-api-26
 - Status: merged in PR #113 (`e04b30f7`).
 - Added `dittomark::api` (`src/api/{mod,lint,detekt}.rs`):
