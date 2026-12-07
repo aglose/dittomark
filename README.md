@@ -32,7 +32,7 @@ curl -fsSL https://raw.githubusercontent.com/aglose/dittomark/main/scripts/insta
 # a version, or another directory: DITTOMARK_VERSION=1.2.3 DITTOMARK_INSTALL_DIR=/usr/local/bin
 
 brew install aglose/tap/dittomark      # Homebrew, macOS or Linux
-cargo binstall dittomark               # the release binary, through cargo-binstall
+cargo binstall --git https://github.com/aglose/dittomark dittomark   # the release binary (not on crates.io)
 cargo install --git https://github.com/aglose/dittomark   # from source (Rust 1.88 or newer)
 ```
 

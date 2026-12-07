@@ -96,11 +96,14 @@ pgo_build() {
   build "-Cprofile-use=$(native "$prof/merged.profdata")" target || { warn "the profile-use build failed"; return 1; }
 }
 
+start=$(date +%s)
 if [ "$pgo" = --pgo ]; then
   pgo_build || { say "plain release build instead"; build "" target; }
 else
   build "" target
 fi
+# What the build cost, PGO or not, for comparing the two in the release run's logs.
+say "build of $target${pgo:+ ($pgo)}: $(($(date +%s) - start)) s"
 
 bin=target/$target/release/$exe
 [ -f "$bin" ] || { say "no $bin"; exit 1; }
