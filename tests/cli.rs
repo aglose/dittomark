@@ -289,9 +289,8 @@ fn fixture_cases(kind: &str) -> Vec<PathBuf> {
 #[test]
 fn no_types_with_every_rule_runs_no_second_pass_and_reads_no_library() {
     // Every rule on, among them those with a second pass only once configured (ForbiddenMethodCall
-    // with its default methods, ForbiddenSuperclass, ForbiddenAnnotation, …) and lint's checks
-    // that read the classpath: --no-types runs no second pass and opens no library, though a
-    // classpath is given.
+    // with its default methods, ForbiddenSuperclass, ForbiddenAnnotation, …): --no-types runs no
+    // second pass and reads no library, though a classpath is given.
     let dir = temp_dir("no-types-libraries");
     let jar = dir.join("lib.jar");
     std::fs::write(&jar, "not an archive").unwrap();
@@ -316,6 +315,20 @@ fn no_types_with_every_rule_runs_no_second_pass_and_reads_no_library() {
         assert!(!err.contains("libraries:"), "{case}: libraries were read: {err}");
         assert_eq!(std::fs::read_dir(&cache).unwrap().count(), 0, "{case}: libraries were read and kept");
     }
+    // AppCompatResource reads the classpath outside the second pass, to learn whether AppCompat is
+    // a dependency (lint's command-line layout): with a classpath given, --no-types turns it off
+    // rather than have it read the libraries (or, with none read, report as if AppCompat were
+    // absent). With types on it reads them, finds no AppCompat in the stub, and reports.
+    let menus = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/lint-types/app_compat_resource/no_appcompat");
+    let only = ["--only", "AppCompatResource", "--no-baseline", "--stats", "--classpath", s(&list)];
+    let cache = dir.join("cache-menus");
+    let typed = check_fixture(&menus, &only, s(&cache));
+    assert_eq!(code(&typed), 1, "{}", stderr(&typed));
+    assert!(stdout(&typed).contains("[AppCompatResource]"), "{}", stdout(&typed));
+    let fast = check_fixture(&menus, &[&only[..], &["--no-types"]].concat(), s(&cache));
+    assert_eq!(code(&fast), 0, "{}", stderr(&fast));
+    assert_eq!(stdout(&fast), "", "{}", stderr(&fast));
+    assert!(stderr(&fast).contains("0 rules on"), "{}", stderr(&fast));
     // With types on, the same run reads the library (and keeps what it read).
     let cache = dir.join("cache-typed");
     std::fs::create_dir_all(&cache).unwrap();

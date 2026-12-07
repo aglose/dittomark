@@ -300,8 +300,10 @@ const SKIP_DIRS: &[&str] = &["build", "node_modules", "Pods", "DerivedData"];
 
 impl Engine {
     pub fn new(mut cfg: Config) -> Engine {
-        // `--no-types` reads no library: not in the second pass (which does not run), nor while a
-        // rule is configured (lint's API database), nor in a project check (`reads_classpath`).
+        // `--no-types` reads no library: not in the second pass (which does not run), nor in a
+        // project check outside it (`reads_classpath`: off then, when a classpath was given).
+        // (lint's API database, which the checks it configures with the classpath point at, is
+        // read only in the second pass: it is never opened.)
         let classpath_dropped = !cfg.types_enabled && !cfg.classpath.is_empty();
         if !cfg.types_enabled {
             cfg.classpath.clear();
