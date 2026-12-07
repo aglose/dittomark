@@ -91,6 +91,7 @@ checks! {
     bad_hostname_verifier,
     battery,
     bidirectional_text,
+    binary_checks,
     binder_get_calling_in_main_thread,
     bottom_app_bar,
     build_list,

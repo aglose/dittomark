@@ -752,6 +752,37 @@ impl Effective {
         None
     }
 
+    /// The value of option `name` of issue `id` (`Configuration.getOption`): the nearest
+    /// `lint.xml` of the chain that sets it wins, and within one file an option of the issue's own
+    /// `<issue id>` is looked for before one of `<issue id="all">`. The value is as written
+    /// (entities replaced, not trimmed). `None` when no file sets it: the check then uses its
+    /// default.
+    pub fn option(&self, id: &str, name: &str) -> Option<&str> {
+        for x in &self.xml {
+            for want in [id, "all"] {
+                if let Some(v) = x.issues.iter().rev().filter(|i| i.id == want).find_map(|i| i.option(name)) {
+                    return Some(v);
+                }
+            }
+        }
+        None
+    }
+
+    /// `option` read as a boolean (`true` / `false`, as lint's `BooleanOption` does); `None` when
+    /// unset or not a boolean.
+    pub fn option_bool(&self, id: &str, name: &str) -> Option<bool> {
+        match self.option(id, name)? {
+            "true" => Some(true),
+            "false" => Some(false),
+            _ => None,
+        }
+    }
+
+    /// `option` read as an integer; `None` when unset or not a number.
+    pub fn option_int(&self, id: &str, name: &str) -> Option<i64> {
+        self.option(id, name)?.trim().parse().ok()
+    }
+
     pub fn resolve(&self, meta: &RuleMeta, own: Option<Severity>) -> Resolved {
         let o = &self.opts;
         let id = meta.id;
@@ -917,6 +948,13 @@ impl<'a> Resolver<'a> {
         self.effs.push(Effective { opts, xml, baselines, dir: dir.clone() });
         self.by_dir.insert(dir, self.effs.len() - 1);
         self.effs.len() - 1
+    }
+
+    /// The value of option `name` of issue `id` for the file `rel` (root-relative): see
+    /// `Effective::option`.
+    pub fn option(&mut self, rel: &str, id: &str, name: &str) -> Option<String> {
+        let i = self.effective(rel);
+        self.effs[i].option(id, name).map(str::to_string)
     }
 
     /// Whether the run fails for an error in this file.
@@ -1119,7 +1157,7 @@ android {
     }
 
     fn eff(o: LintOptions, xml: &str, sev: Option<Option<Severity>>) -> Effective {
-        let issues = if xml.is_empty() { Vec::new() } else { vec![LintIssue { id: xml.to_string(), severity: sev, ignore_paths: Vec::new(), ignore_regexps: Vec::new() }] };
+        let issues = if xml.is_empty() { Vec::new() } else { vec![LintIssue { id: xml.to_string(), severity: sev, ignore_paths: Vec::new(), ignore_regexps: Vec::new(), options: Vec::new() }] };
         Effective { opts: o, xml: vec![XmlConfig { dir: String::new(), issues: Arc::new(issues), global: false }], baselines: Vec::new(), dir: String::new() }
     }
 
@@ -1181,5 +1219,129 @@ android {
         assert!(source_set("src/commonTest/kotlin/a.kt") == SourceSet::Test);
         assert!(source_set("src/testFixtures/java/a.kt") == SourceSet::Fixtures);
         assert!(source_set("build.gradle.kts") == SourceSet::Main);
+    }
+
+    // ---- `<option name="..." value="..."/>` of lint.xml ----
+
+    fn xml_file(tag: &str, text: &str) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!("dittomark-lintopts-{}-{tag}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let p = dir.join("lint.xml");
+        std::fs::write(&p, text).unwrap();
+        p
+    }
+
+    fn eff_xml(files: &[&str]) -> Effective {
+        let xml = files
+            .iter()
+            .enumerate()
+            .map(|(i, text)| {
+                let p = xml_file(&format!("chain{i}-{}", text.len()), text);
+                let (issues, _) = crate::config::parse_lint_xml(&p).unwrap();
+                XmlConfig { dir: String::new(), issues: Arc::new(issues), global: false }
+            })
+            .collect();
+        Effective { opts: LintOptions::default(), xml, baselines: Vec::new(), dir: String::new() }
+    }
+
+    #[test]
+    fn lint_xml_options_are_stored_per_issue() {
+        let p = xml_file(
+            "per-issue",
+            r#"<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <issue id="A">
+        <option name="one" value="1" />
+        <ignore path="x/**" />
+        <option name="two" value="2" />
+        <option name="one" value="uno" />
+    </issue>
+    <issue id="B,C" severity="error">
+        <option name="shared" value="s" />
+    </issue>
+    <issue id="D" />
+</lint>"#,
+        );
+        let (issues, warnings) = crate::config::parse_lint_xml(&p).unwrap();
+        assert!(warnings.is_empty(), "{warnings:?}");
+        let by = |id: &str| issues.iter().find(|i| i.id == id).unwrap();
+        // Several options, and an option set twice has the later value; ignores stay as they were.
+        assert_eq!(by("A").options.len(), 3);
+        assert_eq!((by("A").option("one"), by("A").option("two"), by("A").option("three")), (Some("uno"), Some("2"), None));
+        assert_eq!(by("A").ignore_paths, vec!["x/**".to_string()]);
+        // An element naming several issues sets the option for each.
+        assert_eq!((by("B").option("shared"), by("C").option("shared")), (Some("s"), Some("s")));
+        assert!(by("D").options.is_empty());
+    }
+
+    #[test]
+    fn lint_xml_options_unescape_and_keep_the_value_as_written() {
+        let p = xml_file(
+            "escapes",
+            r#"<lint><issue id="A">
+    <option name="regex" value="a&lt;b&amp;&quot;c&quot;&#33;&#x21;" />
+    <option name="spaces" value="  x  y " />
+    <option name="list" value="a, b,c" />
+</issue></lint>"#,
+        );
+        let (issues, warnings) = crate::config::parse_lint_xml(&p).unwrap();
+        assert!(warnings.is_empty(), "{warnings:?}");
+        assert_eq!(issues[0].option("regex"), Some("a<b&\"c\"!!"));
+        assert_eq!(issues[0].option("spaces"), Some("  x  y "));
+        assert_eq!(issues[0].option("list"), Some("a, b,c"));
+    }
+
+    #[test]
+    fn lint_xml_options_need_a_name_and_a_value() {
+        let p = xml_file(
+            "incomplete",
+            r#"<lint><issue id="A">
+    <option name="only-name" />
+    <option value="only-value" />
+    <option name="" value="v" />
+    <option name="n" value="" />
+    <option name="ok" value="yes" />
+</issue></lint>"#,
+        );
+        let (issues, warnings) = crate::config::parse_lint_xml(&p).unwrap();
+        assert_eq!(issues[0].options, vec![("ok".to_string(), "yes".to_string())]);
+        assert_eq!(warnings.len(), 4, "{warnings:?}");
+        assert!(warnings[0].contains("Must specify both name and value in <option> under A"), "{warnings:?}");
+    }
+
+    #[test]
+    fn options_come_from_the_nearest_lint_xml_then_the_issue_all() {
+        let near = r#"<lint>
+    <issue id="all"><option name="n" value="near-all" /><option name="only-near" value="1" /></issue>
+    <issue id="X"><option name="n" value="near-x" /></issue>
+</lint>"#;
+        let far = r#"<lint>
+    <issue id="X"><option name="n" value="far-x" /><option name="far" value="f" /></issue>
+    <issue id="Y"><option name="n" value="far-y" /></issue>
+    <issue id="all"><option name="n" value="far-all" /><option name="all-far" value="af" /></issue>
+</lint>"#;
+        let e = eff_xml(&[near, far]);
+        // The nearest file that sets the option wins; in it the issue's own entry beats `all`.
+        assert_eq!(e.option("X", "n"), Some("near-x"));
+        // `all` of the nearest file beats the specific entry of a farther one.
+        assert_eq!(e.option("Y", "n"), Some("near-all"));
+        assert_eq!(e.option("Z", "n"), Some("near-all"));
+        // An option the nearest file lacks comes from the next.
+        assert_eq!(e.option("X", "far"), Some("f"));
+        assert_eq!(e.option("Y", "all-far"), Some("af"));
+        assert_eq!(e.option("X", "only-near"), Some("1"));
+        assert_eq!(e.option("X", "nothing"), None);
+        // Without any lint.xml nothing is set.
+        assert_eq!(eff_xml(&[]).option("X", "n"), None);
+    }
+
+    #[test]
+    fn typed_options() {
+        let e = eff_xml(&[r#"<lint><issue id="X">
+    <option name="b" value="true" /><option name="f" value="false" /><option name="bad" value="yes" />
+    <option name="i" value=" 42 " /><option name="neg" value="-3" /><option name="nan" value="4x" />
+</issue></lint>"#]);
+        assert_eq!((e.option_bool("X", "b"), e.option_bool("X", "f"), e.option_bool("X", "bad"), e.option_bool("X", "none")), (Some(true), Some(false), None, None));
+        assert_eq!((e.option_int("X", "i"), e.option_int("X", "neg"), e.option_int("X", "nan"), e.option_int("X", "none")), (Some(42), Some(-3), None, None));
     }
 }

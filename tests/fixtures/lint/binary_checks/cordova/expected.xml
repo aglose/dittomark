@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.9.0 [13114758] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;cordova&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="cordova"/>
+    </issue>
+
+    <issue
+        id="VulnerableCordovaVersion"
+        severity="Warning"
+        message="You are using a vulnerable version of Cordova: 3.6.4"
+        category="Security"
+        priority="9"
+        summary="Vulnerable Cordova Version"
+        explanation="The version of Cordova used in the app is vulnerable to security issues. Please update to the latest Apache Cordova version."
+        url="https://cordova.apache.org/announcements/2015/11/20/security.html"
+        urls="https://cordova.apache.org/announcements/2015/11/20/security.html">
+        <location
+            file="assets/cordova.js"/>
+    </issue>
+
+</issues>

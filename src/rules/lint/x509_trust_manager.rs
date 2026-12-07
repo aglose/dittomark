@@ -89,6 +89,10 @@ const F_DIRECT: u64 = 1;
 const F_INTERFACE: u64 = 2;
 /// Declared in a function, or an object literal: not reachable by name.
 const F_LOCAL: u64 = 4;
+/// An enum entry with a body: its supertype is the enum, whose offset is in the flags' upper half.
+const F_ENTRY: u64 = 8;
+/// A `typealias`: not a class, but a name for the supertype it stands for.
+const F_ALIAS: u64 = 16;
 
 #[derive(Default)]
 pub struct Check;
@@ -111,13 +115,22 @@ impl LintCheck for Check {
     }
 
     fn kinds(&self) -> &'static [K] {
-        &[K::Class, K::ObjectDeclaration]
+        &[K::Class, K::ObjectDeclaration, K::EnumEntry, K::TypeAlias]
     }
 
     fn node(&self, f: &KtFile, n: u32, out: &mut Sink) {
+        let kind = f.tree.k(n);
+        if kind == K::TypeAlias {
+            return type_alias(f, n, out);
+        }
+        // An enum entry with a body is a class of its own, a subclass of the enum.
+        let entry = kind == K::EnumEntry;
+        if entry && f.tree.child(n, K::ClassBody).is_none() {
+            return;
+        }
         let list = f.tree.child(n, K::SuperTypeList);
         let off = class_offset(f, n);
-        let interface = f.tree.k(n) == K::Class && is_interface(f, n);
+        let interface = kind == K::Class && is_interface(f, n);
         let literal = f.tree.parent_of(n).map(|p| f.tree.k(p)) == Some(K::ObjectLiteral);
 
         // The methods lint would find empty, and which members the class overrides itself.
@@ -138,7 +151,7 @@ impl LintCheck for Check {
                 continue;
             }
             let complex = match body {
-                Some(b) => statements(f, b).any(|s| f.tree.k(s) != K::Return || f.tree.children(s).any(|x| is_expression(f.tree.k(x)))),
+                Some(b) => statements(f, b).any(|s| !is_blank(f, s) && (f.tree.k(s) != K::Return || f.tree.children(s).any(|x| is_expression(f.tree.k(x))))),
                 None => expression.is_some(),
             };
             if !complex {
@@ -146,11 +159,17 @@ impl LintCheck for Check {
                 any = true;
             }
         }
-        if list.is_none() && !any {
+        if list.is_none() && !any && !entry {
             return;
         }
 
         let mut flags = if interface { F_INTERFACE } else { 0 };
+        if entry {
+            // Its supertype is the enum it is in: found by the enum's offset, kept above the flags.
+            if let Some(owner) = f.tree.parent_of(n).and_then(|b| f.tree.parent_of(b)).filter(|&c| f.tree.k(c) == K::Class) {
+                flags |= F_ENTRY | (class_offset(f, owner) as u64) << 32;
+            }
+        }
         for e in supertype_entries(f, n) {
             if names(f, e, TRUST_MANAGER) || names(f, e, EXTENDED) {
                 flags |= F_DIRECT;
@@ -171,7 +190,7 @@ impl LintCheck for Check {
         }
 
         // The name relative to the package, and whether it can be named at all.
-        let mut local = literal;
+        let mut local = literal || entry;
         let mut outer: Vec<&[u8]> = Vec::new();
         let mut p = f.tree.parent_of(n);
         while let Some(a) = p {
@@ -258,6 +277,14 @@ impl LintCheck for Check {
                 parents[ci].push(target);
             }
         }
+        // An enum entry's body is a subclass of its enum.
+        for (ci, c) in classes.iter().enumerate() {
+            if c.n & F_ENTRY != 0 {
+                if let Some(&owner) = by_key.get(&key(c.file, c.n >> 32)) {
+                    parents[ci].push(owner);
+                }
+            }
+        }
 
         // Which classes are trust managers.
         let mut state = vec![0u8; classes.len()]; // 0 unknown, 1 in progress, 2 yes, 3 no
@@ -282,6 +309,9 @@ impl LintCheck for Check {
                 continue;
             }
             let c = &classes[i];
+            if c.n & F_ALIAS != 0 {
+                continue;
+            }
             out.report(&CUSTOM_X509_TRUST_MANAGER, c, CUSTOM_MESSAGE);
             if c.n & F_INTERFACE != 0 {
                 continue;
@@ -361,10 +391,39 @@ fn written_name<'a>(f: &KtFile<'a>, ty: u32) -> Option<(&'a [u8], &'a [u8])> {
     Some((&f.src[s as usize..e as usize], f.text(first)))
 }
 
+/// A `typealias`: a name for a type, which a class may then have as a supertype. Noted as a class
+/// that is no class (`F_ALIAS`): a trust manager when it names `X509TrustManager` itself, else
+/// one when the type it names is.
+fn type_alias(f: &KtFile, n: u32, out: &mut Sink) {
+    let Some(name) = f.name_node(n) else { return };
+    let off = f.span(name).0;
+    let Some(ty) = f.tree.child(n, K::TypeReference).and_then(|t| f.tree.child(t, K::UserType)) else { return };
+    let mut flags = F_ALIAS;
+    if names_type(f, ty, TRUST_MANAGER) || names_type(f, ty, EXTENDED) {
+        flags |= F_DIRECT;
+    } else if let Some((written, first)) = written_name(f, ty) {
+        let import = imported(f, first).unwrap_or(b"");
+        out.fact(SUPER, n, off, written, import, b"", off as u64);
+    }
+    out.fact(CLASS, n, off, f.text(name), package_name(f), b"", flags);
+}
+
+/// A `;` the parser keeps as an error node (`{ ;; }`): lint's body has no statement there.
+fn is_blank(f: &KtFile, s: u32) -> bool {
+    f.tree.k(s) == K::Error && f.text(s).iter().all(|b| *b == b';' || b.is_ascii_whitespace())
+}
+
 /// Whether a supertype entry names the class `fq`: by a simple name the imports resolve to it, or
 /// spelled out in full.
 fn names(f: &KtFile, entry: u32, fq: &str) -> bool {
-    let Some(ty) = entry_type(f, entry) else { return false };
+    match entry_type(f, entry) {
+        Some(ty) => names_type(f, ty, fq),
+        None => false,
+    }
+}
+
+/// Whether a user type names the class `fq`.
+fn names_type(f: &KtFile, ty: u32, fq: &str) -> bool {
     match f.tree.child(ty, K::UserType) {
         None => f.tree.child(ty, K::NameRef).is_some_and(|n| refers_to(f, f.text(n), fq)),
         Some(_) => {

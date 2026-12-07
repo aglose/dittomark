@@ -1,0 +1,1 @@
+var CORDOVA_JS_BUILD_LABEL = '3.0.0';

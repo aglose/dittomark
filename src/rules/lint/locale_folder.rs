@@ -6,7 +6,7 @@
 //! - InvalidResourceFolder: Invalid Resource Folder
 //! - UseAlpha2: Using 3-letter Codes
 //! - WrongRegion: Suspicious Language/Region Combination
-//! - GetLocales: Locale crash (not ported, see `UNPORTED`)
+//! - GetLocales: Locale crash (Kotlin calls to `AssetManager.getLocales()` / `.locales`; library bytecode calls are not scanned)
 //!
 //! The detector is a `ResourceFolderScanner`: it looks at the *name* of every resource folder,
 //! once, and reports at the folder (`Location.create(context.file)`, a location with no line).
@@ -27,10 +27,15 @@
 //!   other `res` folder is.
 //! - letters and digits are taken to be ASCII where sdk-common asks `Character.isLetter` or
 //!   `isDigit`; `aapt` accepts nothing else in a folder name.
+//! - `GetLocales` checks Kotlin `AssetManager.getLocales()` / `.locales` calls (`minSdk < 21`)
+//!   with 3-letter language folders; calls inside compiled library jars (`checkClass`) or implicit
+//!   `this.locales` property reads are not reported.
 
+use super::types::Typed;
 use crate::engine::FileKind;
 use crate::rules::prelude::*;
 use std::borrow::Cow;
+use std::collections::HashMap;
 
 pub const IMPLEMENTED: bool = true;
 
@@ -74,20 +79,82 @@ pub static WRONG_REGION: RuleMeta = RuleMeta {
     aliases: &[],
 };
 
-pub static ISSUES: &[&RuleMeta] = &[&LOCALE_FOLDER, &INVALID_RESOURCE_FOLDER, &USE_ALPHA2, &WRONG_REGION];
+pub static GET_LOCALES: RuleMeta = RuleMeta {
+    id: "GetLocales",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static ISSUES: &[&RuleMeta] = &[&LOCALE_FOLDER, &INVALID_RESOURCE_FOLDER, &USE_ALPHA2, &WRONG_REGION, &GET_LOCALES];
 
 /// Issues of this detector that dittomark does not report, with the reason for each.
-pub static UNPORTED: &[(&str, &str)] = &[(
-    "GetLocales",
-    "needs the call `getLocales()` resolved to `android.content.res.AssetManager` (and its subclasses), and the bytecode of the libraries for calls made there",
-)];
+pub static UNPORTED: &[(&str, &str)] = &[];
+
+/// A call to `AssetManager.getLocales()` (or read of `.locales`).
+const GET_LOCALES_CALL: u16 = 1;
+const ASSET_MANAGER_FQ: &str = "android.content.res.AssetManager";
 
 #[derive(Default)]
 pub struct Check;
 
+fn is_asset_manager_get_locales(cx: &mut Typed, callee: &super::types::Callee) -> bool {
+    &*callee.sig.name == "getLocales"
+        && callee.sig.params.is_empty()
+        && (&*callee.sig.owner == ASSET_MANAGER_FQ || cx.is_subclass_of(&callee.sig.owner, ASSET_MANAGER_FQ))
+}
+
+fn call_location_offset(f: &KtFile, node: u32) -> u32 {
+    let tree = f.tree;
+    let mut at = node;
+    while let Some(p) = tree.parent_of(at) {
+        if matches!(tree.k(p), K::DotQualified | K::SafeQualified) && tree.last_child(p) == Some(at) {
+            at = p;
+        } else {
+            break;
+        }
+    }
+    f.span(at).0
+}
+
 impl LintCheck for Check {
     fn issues(&self) -> &'static [&'static RuleMeta] {
         ISSUES
+    }
+
+    fn sem_kinds(&self) -> &'static [K] {
+        &[K::Call, K::NameRef]
+    }
+
+    fn sem_node(&self, cx: &mut Typed, node: u32, out: &mut Sink) {
+        if cx.is_test_source() {
+            return;
+        }
+        let f = cx.f;
+        let tree = f.tree;
+        let matched = match tree.k(node) {
+            K::Call => {
+                let Some(name_node) = tree.first_child(node).filter(|&c| tree.k(c) == K::NameRef) else { return };
+                if f.text_str(name_node).trim_matches('`') != "getLocales" {
+                    return;
+                }
+                cx.for_all_callees(node, |cx, callee| Some(is_asset_manager_get_locales(cx, callee))) == Some(true)
+            }
+            K::NameRef => {
+                if f.text_str(node).trim_matches('`') != "locales" {
+                    return;
+                }
+                let Some(callee) = cx.getter(node) else { return };
+                is_asset_manager_get_locales(cx, &callee)
+            }
+            _ => false,
+        };
+        if matched {
+            out.fact(GET_LOCALES_CALL, node, call_location_offset(f, node), b"", b"", b"", 0);
+        }
     }
 
     fn wants_project(&self) -> bool {
@@ -98,6 +165,10 @@ impl LintCheck for Check {
         // The folders named with BCP 47 (`b+…`), for the check lint makes after the last folder:
         // (module, folder entry, folder name).
         let mut bcp47: Vec<(u32, u32, &str)> = Vec::new();
+        // Folders whose language code is 3+ chars (`threeLetterLocales`), per module:
+        // (full path, folder name).
+        let mut three_letter: HashMap<u32, Vec<(&str, &str)>> = HashMap::new();
+        let want_get_locales = out.is_enabled(&GET_LOCALES) && !p.own(GET_LOCALES_CALL).is_empty();
         for (i, file) in p.files.iter().enumerate() {
             if file.kind != FileKind::Dir {
                 continue;
@@ -114,6 +185,9 @@ impl LintCheck for Check {
             let config = folder_config(folder);
             if let Some(locale) = config.as_ref().and_then(|c| c.locale.as_ref()) {
                 check_locale(locale, i, out);
+                if want_get_locales && locale.language.len() >= 3 {
+                    three_letter.entry(p.module(i)).or_default().push((&file.rel, folder));
+                }
             }
             match &config {
                 None => {
@@ -130,6 +204,33 @@ impl LintCheck for Check {
         }
         if !bcp47.is_empty() && p.min_sdk < 21 {
             same_language_scripts(p, &mut bcp47, out);
+        }
+        if want_get_locales && !three_letter.is_empty() {
+            for folders in three_letter.values_mut() {
+                folders.sort_by(|a, b| a.0.cmp(b.0));
+            }
+            let gradle = !p.modules.is_empty();
+            for fact in p.own_lint_order(GET_LOCALES_CALL) {
+                if gradle && p.in_test_sources(fact.file) {
+                    continue;
+                }
+                let min_sdk = if p.modules.is_empty() {
+                    Some(p.min_sdk)
+                } else {
+                    p.module_info(fact.file).and_then(|m| m.min_sdk).or_else(|| p.min_sdk_known.then_some(p.min_sdk))
+                };
+                let Some(min_sdk) = min_sdk.filter(|&sdk| sdk < 21) else { continue };
+                let Some(folders) = three_letter.get(&p.module(fact.file)) else { continue };
+                let names: Vec<&str> = folders.iter().map(|&(_, name)| name).collect();
+                out.report(
+                    &GET_LOCALES,
+                    fact,
+                    format!(
+                        "The app will crash on platforms older than v21 (minSdkVersion is {min_sdk}) because `AssetManager#getLocales` is called and it contains one or more v21-style (3-letter or BCP47 locale) folders: {}",
+                        names.join(", ")
+                    ),
+                );
+            }
         }
     }
 }

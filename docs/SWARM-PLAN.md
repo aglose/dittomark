@@ -588,7 +588,31 @@ For each wave `N` (Waves 0–7):
 - Verification (`RUSTFLAGS="-D warnings"`, `RUST_MIN_STACK=16777216`, `DITTOMARK_REQUIRE_CLASSPATH=1`, jars + lint classpath): `cargo test --locked --no-fail-fast` all green (lib 215 passed / 1 ignored; `fixtures` 6, `lint_types` 2, `ported_rules`, `plugin`, etc. all ok); `cargo check --release --all-targets --locked`: 0 warnings; `git diff --check`: clean.
 
 ### Wave 5 — w5-priority2-track-mw
-- Status: pending
+- Status: ready for `@verifier-3` review (branch `swarm/w5-priority2-mw`, worktree `wt-w5-priority2-mw`).
+- **Deliverable 1 — Priority 2 Defensive Audit (`IconMissingDensityFolder`, `VectorPath`, `TrustAllX509TrustManager`, `MissingTranslation`):**
+  - Inspected `IconDetector`, `VectorPathDetector`, `X509TrustManagerDetector`, and `TranslationDetector` in `tools.lint-checks.jar` (`lint 8.9.0`) via `javap -p -c` and generated adversarial oracle inputs via `tools/lint/oracle.sh`.
+  - `IconMissingDensityFolder` (`src/rules/lint/icon.rs`): 20/20 adversarial cases (`xxxhdpi`-only, qualified/mipmap folders, dot-files/subdirs, `tools:ignore`, `lint.xml` `ignore` path/glob/regexp) matched `lint 8.9.0` with 0 code edits required.
+  - `VectorPath` / `InvalidVectorPath` (`src/rules/lint/vector_path.rs`): excluded `XmlKind::Raw` from `xml_kinds()` (matching `ResourceXmlDetector.appliesTo(RAW) == false`) and reproduced Java `findNextStart` 32-bit `int` multiplication overflow (`UNIT_CMD`) on UTF-16 surrogate pairs (`emoji.xml` `😀.5`), while preserving `MAX_PATH_DATA_LENGTH = 3000` for `lint 9.6` parity (`lint 8.9.0` uses `800`). Added `tests/fixtures/lint/vector_path/adv_emoji_raw/` (3/3 findings).
+  - `TrustAllX509TrustManager` (`src/rules/lint/x509_trust_manager.rs`): handled blank `;` error nodes (`{ ;; }`), `EnumEntry` subclasses with bodies, and `TypeAlias` chains in supertype resolution. Added `tests/fixtures/lint/x509_trust_manager/adv_bodies_enum_alias/` (8/8 findings; `@file:Suppress("TrustAllX509TrustManager")` stays conservatively suppressed in dittomark).
+  - `MissingTranslation` (`src/rules/lint/translation.rs`): delegated `describe()` to `super::locale_folder::language_name` (removing the incomplete duplicate `LANGUAGES` table) so 3-letter ISO 639-2 codes with 2-letter equivalents (e.g., `fra` -> `"fra" (French)`) match `LocaleManager.getLanguageName`. Added `tests/fixtures/lint/translation/adv_alpha3/` (1/1 finding).
+- **Deliverable 2 — `#21` `lint.xml` `<option name="..." value="..."/>` Parsing:**
+  - `src/config.rs` (`parse_lint_xml`, `LintIssue::options`, `LintIssue::option`, `Config::lint_option`, preserving all PR #113 `Origin::Custom` logic) and `src/lintopts.rs` (`Effective::option`, `Effective::option_bool`, `Effective::option_int`, `Resolver::option`): parses `<option>` elements with XML entity unescaping, last-value-wins per option name, warnings for missing/empty `name`/`value`, and `lint`'s `Configuration.getOption` inheritance chain (nearest `lint.xml` -> `lintConfig` -> parent dirs; specific `<issue id>` before `<issue id="all">`).
+  - Added 5 unit tests in `src/lintopts.rs` and 2 integration tests in `tests/lint_options.rs`.
+- **Deliverable 3 — `#16` `.dittomark/model` Extension (`manifestPlaceholders`, `resValue`, `buildConfigField`):**
+  - Extended `Model` / `Module` (`src/model/mod.rs`), `src/model/gradle.rs`, and `src/model/classpath.init.gradle` with backward-compatible v1 tab-separated records (`placeholder`, `res-value`, `build-config-field`) per scope (`defaultConfig`, `buildType:<name>`, `flavor:<name>`), `Placeholder` / `GeneratedField` structs, and `Module` accessors (`placeholder`, `placeholders_named`, `res_values_named`, `build_config_fields_named`).
+  - Added unit tests in `src/model/gradle.rs`, offline Gradle init-script verification, and round-trip / legacy-v1 compatibility / `.dittomark/model` load tests appended to `tests/model_lint.rs`.
+- **Deliverable 4 — `#19` + `GetLocales` Audits & Ports:**
+  - Ported `GetLocales` (`Error`, `Correctness`, `default_active: true`) in `src/rules/lint/locale_folder.rs` (`Typed` + `Project`): detects `AssetManager.getLocales()` calls and `.locales` synthetic getter reads (`DotQualified`/`SafeQualified`, including subclasses via `is_subclass_of`) when `minSdk < 21` and 3+ letter language folders (`locale.language.len() >= 3`) exist. Added `tests/fixtures/lint-types/locale_folder/{get_locales,get_locales_min21}/` (7/7 findings, cold/warm cache clean).
+  - Ported `VulnerableCordovaVersion` (`Warning`, Security, opt-in `default_active: false`) in `src/rules/lint/binary_checks.rs` (registered in `src/rules/lint/mod.rs`, removed from `src/rules/inventory.rs`) checking direct `assets/cordova.js*` `FileKind::Blob` files (`PLATFORM_VERSION_BUILD_LABEL`/`CORDOVA_JS_BUILD_LABEL` `< 6.1.2`). Added `tests/fixtures/lint/binary_checks/{cordova,cordova_safe}/` (1/1 finding).
+  - Audited `InvalidPackage` (`InvalidPackageDetector`: `ClassScanner` on `Scope.JAVA_LIBRARY_SCOPE` only — reports on external `.jar` libraries, 0 findings on source files) and `TrulyRandom` (`SecureRandomGeneratorDetector`: `ClassScanner` on `Scope.CLASS_FILE_SCOPE` only — reports on compiled `.class` bytecode, 0 findings on source files) via `javap -p -c` and `oracle.sh`; kept both (and `Aligned16KB`) in `src/rules/inventory.rs` `NOT_PORTED`.
+- **Verification (`CARGO_BUILD_JOBS=1`, `RUSTFLAGS="-D warnings"`, `RUST_MIN_STACK=16777216`, `DITTOMARK_REQUIRE_CLASSPATH=1`):**
+  - `cargo test --lib --locked`: 223 passed, 0 failed, 1 ignored (`inventory_has_no_duplicates_or_ported_rules` ok)
+  - `cargo test --test fixtures --locked`: 6 passed (`ktlint`: 216/0, `detekt`: 527/0, `lint`: 1062/0, `types`: 4137 decided / 388 missed)
+  - `cargo test --test lint_types --locked`: 2 passed (`193 run, 1716 findings decided, 37 left to the real tool`, 0 extra, cold/warm cache clean)
+  - `cargo test --test lint_options --locked`: 3 passed (`33` matrix fixtures + `lint.xml` `<option>` chain/config tests)
+  - `cargo test --test model_lint --locked`: 12 passed
+  - `baseline_import`: 8 passed, `detekt_sets`: 4 passed, `ktlint_fix`: 4 passed, `parser`: 1 passed, `plugin`: 2 passed, `ported_rules`: 4 passed
+  - `cargo check --release --all-targets --locked`: 0 warnings; `git diff --check`: clean.
 
 ### Wave 5 — w5-ktlint-fix
 - Status: done on branch `swarm/w5-ktlint-fix` (rebased on `c0611baf`), not pushed; awaiting verifier/coordinator review.
