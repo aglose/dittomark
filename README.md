@@ -368,10 +368,14 @@ A few rules need to know what the project's libraries declare. Gradle says which
 Two switches make that choice explicit: `--require-model` (`[types] require-model = true`) exits 2
 when the model is missing, unreadable or out of date, for a CI gate that wants the type rules whole;
 `--no-types` (`[types] enabled = false`) turns every rule that needs types off and never reads the
-libraries, for a fast syntax-only gate (`--stats` then says `type rules: off`). A lint check with a
-part that needs types is off whole, so nothing reports from half its evidence; the baseline entries
-of those rules are held, not reported gone, and `baseline` refuses to rewrite a baseline that holds
-some. `dittomark explain RULE` says whether a rule needs types.
+libraries, for a fast syntax-only gate (`--stats` then says `type rules: off`). Whether a rule needs
+types is decided under its configuration (`ForbiddenMethodCall` does with methods to forbid, as it
+has by default; `ForbiddenSuperclass` only with parent classes to forbid), in `[[detekt.sets]]` runs
+too. A lint check with a part that needs types (or that reads the `--classpath` libraries) is off
+whole, so nothing reports from half its evidence; the baseline entries of those rules are held, not
+reported gone, and `baseline` refuses to rewrite a baseline that holds some (in a `[[detekt.sets]]`
+run's files, as that run decides). `dittomark explain RULE` says whether a rule needs types under
+its default configuration (a check reading the `--classpath` libraries among them).
 The file holds paths into the Gradle cache, the SDK, the JDK and the project; it is not committed.
 They are written portably: a path under the Gradle user home, the Android SDK, `JAVA_HOME` or the
 project's root starts with `$GRADLE_USER_HOME`, `$ANDROID_HOME`, `$JAVA_HOME` or `$ROOT` (the first

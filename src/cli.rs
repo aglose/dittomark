@@ -835,15 +835,13 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
         run.findings.retain(|f| t.contains(&files[f.file as usize].rel));
     }
     let active = |o: Origin, id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.origin == o && m.id == id && st.active);
-    // The rules `--no-types` turned off: their baseline entries are neither matched nor gone.
-    let typed_off: std::collections::HashSet<&str> = if engine.cfg.types_enabled {
-        Default::default()
-    } else {
-        engine.metas.iter().zip(engine.registry.typed()).filter(|(_, t)| *t).map(|(m, _)| m.id).collect()
-    };
+    // The rules `--no-types` turned off (the engine's answer, after configuration, per file: a
+    // `[[detekt.sets]]` run answers for its own files): their baseline entries there are neither
+    // matched nor gone.
+    let typed_off = |file: &str, rule: &str| engine.types_off_for(file, rule);
     if write_baseline {
         let path = baseline_path.ok_or("no baseline file: pass --baseline FILE or set `baseline` in dittomark.toml")?;
-        if !typed_off.is_empty() && path.exists() && Baseline::load(&path)?.holds_any(&|rule| typed_off.contains(rule)) {
+        if engine.any_types_off() && path.exists() && Baseline::load(&path)?.holds_any(&typed_off) {
             // Writing it from this run would drop them.
             return Err(format!("{}: holds findings of rules that need types, which are off (--no-types or [types] enabled = false); write the baseline with types on", path.display()));
         }
@@ -865,7 +863,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
             // Entries of rules that did not run, or of files a targeted run does not report on, are
             // held: neither matched nor gone.
             let targeted = |file: &str| targets.as_ref().is_none_or(|t| t.contains(file));
-            let (fresh, stale) = b.diff_judging(&run, &|file, rule| !typed_off.contains(rule) && targeted(file));
+            let (fresh, stale) = b.diff_judging(&run, &|file, rule| !typed_off(file, rule) && targeted(file));
             b.diff_pending(&run, &root, &active, fresh, stale, targets.as_ref().map(|_| &targeted as &dyn Fn(&str) -> bool))
         }
         _ => ((0..run.findings.len()).collect(), 0),
@@ -904,8 +902,12 @@ fn origin_name(o: Origin) -> &'static str {
 struct RuleInfo {
     meta: &'static crate::rules::RuleMeta,
     implemented: bool,
-    /// Whether it needs names and types (the second pass); `None` for a rule not implemented.
+    /// Whether it needs names and types (the second pass), or reads the `--classpath` libraries
+    /// outside it (`classpath_only`); `None` for a rule not implemented.
     typed: Option<bool>,
+    /// It needs types only as it reads the `--classpath` libraries outside the second pass
+    /// (`LintCheck::reads_classpath`): `--no-types` turns it off when a classpath is given.
+    classpath_only: bool,
 }
 
 /// Every rule dittomark knows of: its own (implemented or not), then those a crate added
@@ -924,7 +926,36 @@ fn rule_infos(a: &Args) -> Result<Vec<RuleInfo>, String> {
         registry.checks.push(Box::new(crate::plugin::load(p)?));
     }
     let metas = registry.metas();
-    let typed = registry.typed();
+    // Whether a rule has a part in the second pass can depend on its options (ForbiddenMethodCall
+    // has one only with methods to forbid): answered under the default configuration, as a run
+    // (and `--no-types`, which turns such rules off) answers it under its own.
+    let defaults = Config::new(PathBuf::from("."));
+    let all_on = vec![true; metas.len()];
+    let mut at = 0;
+    for r in registry.kt.iter_mut() {
+        r.configure(&defaults.rule_config(metas[at]));
+        at += 1;
+    }
+    for c in registry.checks.iter_mut() {
+        let n = c.issues().len();
+        c.configure(&defaults.rule_config(metas[at]).with_issues(c.issues(), &all_on[at..at + n]));
+        at += n;
+    }
+    let mut typed = registry.typed();
+    // A check reading the `--classpath` libraries outside the second pass is off with --no-types
+    // too (when there is a classpath to read).
+    let mut classpath_only = vec![false; metas.len()];
+    let mut at = registry.kt.len();
+    for c in &registry.checks {
+        let n = c.issues().len();
+        if c.reads_classpath() {
+            for i in at..at + n {
+                classpath_only[i] = !typed[i];
+                typed[i] = true;
+            }
+        }
+        at += n;
+    }
     for &m in &metas {
         if !known.iter().any(|(k, _)| k.id == m.id && k.set == m.set) {
             known.push((m, true));
@@ -934,8 +965,8 @@ fn rule_infos(a: &Args) -> Result<Vec<RuleInfo>, String> {
     Ok(known
         .into_iter()
         .map(|(meta, implemented)| {
-            let typed = if implemented { metas.iter().position(|m| same(m, meta)).map(|i| typed[i]) } else { None };
-            RuleInfo { meta, implemented, typed }
+            let at = if implemented { metas.iter().position(|m| same(m, meta)) } else { None };
+            RuleInfo { meta, implemented, typed: at.map(|i| typed[i]), classpath_only: at.is_some_and(|i| classpath_only[i]) }
         })
         .collect())
 }
@@ -1042,6 +1073,7 @@ fn cmd_explain(a: &Args) -> Result<i32, String> {
         out.push_str(&format!(
             "  needs types:       {}\n",
             match r.typed {
+                Some(true) if r.classpath_only => "yes, those of --classpath (off with --no-types when --classpath is given)",
                 Some(true) => "yes (off with --no-types; reads the libraries of .dittomark/model or --classpath)",
                 Some(false) => "no",
                 None => "-",
