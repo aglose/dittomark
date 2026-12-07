@@ -212,6 +212,49 @@ fn no_types_holds_the_baseline_entries_of_rules_typed_by_their_configuration() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+#[test]
+fn no_types_holds_a_set_typed_rules_entries_only_in_that_sets_files() {
+    // LongParameterList has a second pass only with `ignoreAnnotatedParameter`, which only the
+    // `[[detekt.sets]]` run's configuration gives it: --no-types turns it off in the set's files
+    // alone. The main run still runs it on its own files, so a stale entry there is gone, as with
+    // types, while one in the set's files is held; and `baseline` refuses only a baseline holding
+    // entries the set's run would drop.
+    let dir = temp_dir("no-types-set-scope");
+    std::fs::create_dir_all(dir.join("src/main/kotlin")).unwrap();
+    std::fs::create_dir_all(dir.join("src/test/kotlin")).unwrap();
+    std::fs::write(dir.join("dittomark.toml"), "[lint]\nenabled = false\n\n[[detekt.sets]]\ninclude = [\"src/test/**\"]\nconfig = \"tests.yml\"\n").unwrap();
+    std::fs::write(dir.join("tests.yml"), "complexity:\n  LongParameterList:\n    active: true\n    ignoreAnnotatedParameter: ['Foo']\n").unwrap();
+    let long = "fun f(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int) {}\n";
+    let short = "fun f(a: Int) {}\n";
+    let (main, set) = (dir.join("src/main/kotlin/A.kt"), dir.join("src/test/kotlin/T.kt"));
+    let only = ["--only", "LongParameterList"];
+    let baseline = |b: &Path, more: &[&str]| run(&[&["baseline", s(&dir), "--baseline", s(b), "--quiet"][..], &only, more].concat());
+    let strict = |b: &Path, more: &[&str]| run(&[&["check", s(&dir), "--baseline", s(b), "--strict"][..], &only, more].concat());
+    // An entry in a main-run file only: --no-types rewrites that baseline, as it would with no set.
+    std::fs::write(&main, long).unwrap();
+    std::fs::write(&set, "class T\n").unwrap();
+    let b1 = dir.join("main-only.xml");
+    assert_eq!(code(&baseline(&b1, &[])), 0);
+    let o = baseline(&b1, &["--no-types"]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    // An entry in each: once both are gone, the main file's is reported gone, the set's held.
+    std::fs::write(&set, long).unwrap();
+    let b2 = dir.join("both.xml");
+    assert_eq!(code(&baseline(&b2, &[])), 0);
+    std::fs::write(&main, short).unwrap();
+    std::fs::write(&set, short).unwrap();
+    let typed = strict(&b2, &[]);
+    assert_eq!(code(&typed), 1, "{}", stderr(&typed));
+    assert!(stderr(&typed).contains("2 baseline entries no longer found"), "{}", stderr(&typed));
+    let fast = strict(&b2, &["--no-types"]);
+    assert_eq!(code(&fast), 1, "{}", stderr(&fast));
+    assert!(stderr(&fast).contains("1 baseline entries no longer found"), "{}", stderr(&fast));
+    let o = baseline(&b2, &["--no-types"]);
+    assert_eq!(code(&o), 2, "{}", stderr(&o));
+    assert!(stderr(&o).contains("write the baseline with types on"), "{}", stderr(&o));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// `dittomark check FIXTURE ARGS…` with the fixture's own detekt configuration (`config.yml`),
 /// if it has one, and `DITTOMARK_CACHE_DIR` set to `cache`.
 fn check_fixture(fixture: &Path, args: &[&str], cache: &str) -> Output {

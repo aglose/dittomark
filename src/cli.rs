@@ -784,12 +784,13 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
         run.findings.retain(|f| t.contains(&files[f.file as usize].rel));
     }
     let active = |o: Origin, id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.origin == o && m.id == id && st.active);
-    // The rules `--no-types` turned off (the engine's answer, after configuration): their
-    // baseline entries are neither matched nor gone.
-    let typed_off = engine.types_off_ids();
+    // The rules `--no-types` turned off (the engine's answer, after configuration, per file: a
+    // `[[detekt.sets]]` run answers for its own files): their baseline entries there are neither
+    // matched nor gone.
+    let typed_off = |file: &str, rule: &str| engine.types_off_for(file, rule);
     if write_baseline {
         let path = baseline_path.ok_or("no baseline file: pass --baseline FILE or set `baseline` in dittomark.toml")?;
-        if !typed_off.is_empty() && path.exists() && Baseline::load(&path)?.holds_any(&|rule| typed_off.contains(rule)) {
+        if engine.any_types_off() && path.exists() && Baseline::load(&path)?.holds_any(&typed_off) {
             // Writing it from this run would drop them.
             return Err(format!("{}: holds findings of rules that need types, which are off (--no-types or [types] enabled = false); write the baseline with types on", path.display()));
         }
@@ -811,7 +812,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
             // Entries of rules that did not run, or of files a targeted run does not report on, are
             // held: neither matched nor gone.
             let targeted = |file: &str| targets.as_ref().is_none_or(|t| t.contains(file));
-            let (fresh, stale) = b.diff_judging(&run, &|file, rule| !typed_off.contains(rule) && targeted(file));
+            let (fresh, stale) = b.diff_judging(&run, &|file, rule| !typed_off(file, rule) && targeted(file));
             b.diff_pending(&run, &root, &active, fresh, stale, targets.as_ref().map(|_| &targeted as &dyn Fn(&str) -> bool))
         }
         _ => ((0..run.findings.len()).collect(), 0),

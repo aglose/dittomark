@@ -279,9 +279,12 @@ pub struct Engine {
     /// A targeted run whose findings in the targeted files do not depend on the other files
     /// (`files_independent`): only the targeted files are checked.
     narrow: bool,
-    /// Per rule: whether `--no-types` / `[types] enabled = false` turned it off (here or in a
-    /// `[[detekt.sets]]` run). Its baseline entries are held: neither matched nor gone.
+    /// Per rule: whether `--no-types` / `[types] enabled = false` turned it off in this run. Its
+    /// baseline entries are held: neither matched nor gone (`types_off_for`).
     types_off: Vec<bool>,
+    /// Per `[[detekt.sets]]` run: the ids of its detekt rules `--no-types` turned off there. Only
+    /// in that set's files are their baseline entries held.
+    sets_types_off: Vec<Vec<&'static str>>,
     /// Whether a lint check is on (then the build scripts' places matter to every file).
     lint_on: bool,
 }
@@ -319,8 +322,8 @@ impl Engine {
         // configuration), built here once to find what is wrong with it; `run` builds them again
         // when the libraries are known. The main run's detekt rules skip the files the sets take.
         let (mut set_errors, mut set_warnings, mut sets_need_types, mut sets_take_kotlin) = (Vec::new(), Vec::new(), false, false);
-        // The rules `--no-types` turned off in a set's run, by origin and id.
-        let mut sets_types_off: Vec<(Origin, &'static str)> = Vec::new();
+        // The detekt rules `--no-types` turned off in each set's run.
+        let mut sets_types_off: Vec<Vec<&'static str>> = Vec::new();
         if cfg.detekt_enabled && !cfg.detekt_sets.is_empty() {
             for i in 0..cfg.detekt_sets.len() {
                 let sub = Engine::new(cfg.detekt_set_config(i));
@@ -328,7 +331,7 @@ impl Engine {
                 set_errors.extend(sub.config_errors.iter().map(|e| format!("{which}: {e}")));
                 set_warnings.extend(sub.cfg.warnings.iter().map(|w| format!("{which}: {w}")));
                 sets_need_types |= sub.needs_types();
-                sets_types_off.extend(sub.metas.iter().zip(&sub.types_off).filter(|(_, &off)| off).map(|(m, _)| (m.origin, m.id)));
+                sets_types_off.push(sub.metas.iter().zip(&sub.types_off).filter(|(m, &off)| off && m.origin == Origin::Detekt).map(|(m, _)| m.id).collect());
                 let sub_files = sub.discover().files;
                 if sub_files.iter().any(|f| f.kind == FileKind::Kotlin) {
                     sets_take_kotlin = true;
@@ -424,14 +427,6 @@ impl Engine {
                 if off {
                     states[i].active = false;
                     enabled[i] = false;
-                }
-            }
-            // A set's findings are the run's too: the baseline holds the entries of the rules
-            // `--no-types` turned off there alike (the main run's own rule of that id, if it
-            // has no second pass under the main configuration, still runs).
-            for (i, m) in metas.iter().enumerate() {
-                if sets_types_off.iter().any(|&(o, id)| o == m.origin && id == m.id) {
-                    types_off[i] = true;
                 }
             }
             for (ci, c) in registry.checks.iter().enumerate() {
@@ -619,6 +614,7 @@ impl Engine {
             gradle,
             sets_need_types,
             types_off,
+            sets_types_off,
             narrow: false,
             lint_on,
         };
@@ -645,11 +641,25 @@ impl Engine {
         !self.needs_types() && self.project_checks.is_empty() && self.cfg.plugins.is_empty() && !crate::rules::registry_extended()
     }
 
-    /// The ids of the rules `--no-types` / `[types] enabled = false` turned off (`types_off`):
-    /// those that would have run with types on, and have a part in the second pass once
-    /// configured (or read the libraries). A baseline holds their entries rather than judge them.
-    pub fn types_off_ids(&self) -> std::collections::HashSet<&'static str> {
-        self.metas.iter().zip(&self.types_off).filter(|(_, &off)| off).map(|(m, _)| m.id).collect()
+    /// Whether `--no-types` / `[types] enabled = false` turned some rule off, in this run or in a
+    /// `[[detekt.sets]]` run.
+    pub fn any_types_off(&self) -> bool {
+        self.types_off.iter().any(|&off| off) || self.sets_types_off.iter().any(|s| !s.is_empty())
+    }
+
+    /// Whether `--no-types` / `[types] enabled = false` turned off the rule `rule` where it would
+    /// have checked the file `rel`: one that would have run with types on, and has a part in the
+    /// second pass once configured (or reads the libraries). A baseline holds such entries rather
+    /// than judge them. In a file a `[[detekt.sets]]` run takes, a detekt rule is that set's run's
+    /// (the main run's detekt rules skip the file), so the set's answer is the one that counts;
+    /// elsewhere the main run's, though a set turned the rule off in its own files.
+    pub fn types_off_for(&self, rel: &str, rule: &str) -> bool {
+        let set = self.cfg.detekt_sets.iter().position(|s| s.include.iter().any(|g| glob_match(g.as_bytes(), rel.as_bytes())));
+        let set = set.filter(|_| self.cfg.detekt_enabled).and_then(|i| self.sets_types_off.get(i));
+        if set.is_some_and(|ids| ids.contains(&rule)) {
+            return true;
+        }
+        self.metas.iter().zip(&self.types_off).any(|(m, &off)| off && m.id == rule && !(set.is_some() && m.origin == Origin::Detekt))
     }
 
     /// Whether this run checks only the targeted files (`files_independent`), rather than every
@@ -2965,18 +2975,18 @@ mod tests {
         // no parent class to forbid by default, has none and runs (and reports nothing).
         let e = engine(&["ForbiddenMethodCall", "ForbiddenSuperclass", "EmptyFunctionBlock"], false, false);
         assert!(!on(&e, "ForbiddenMethodCall") && on(&e, "ForbiddenSuperclass") && on(&e, "EmptyFunctionBlock"));
-        assert_eq!(e.types_off_ids(), ["ForbiddenMethodCall"].into_iter().collect());
+        assert!(e.types_off_for("A.kt", "ForbiddenMethodCall") && !e.types_off_for("A.kt", "ForbiddenSuperclass") && e.any_types_off());
         assert!(!e.needs_types() && e.files_independent());
         // With types on nothing is off for them, and the second pass is needed.
         let e = engine(&["ForbiddenMethodCall", "ForbiddenSuperclass"], true, false);
-        assert!(on(&e, "ForbiddenMethodCall") && e.types_off_ids().is_empty() && e.needs_types());
+        assert!(on(&e, "ForbiddenMethodCall") && !e.any_types_off() && e.needs_types());
         // A check that reads the classpath outside the second pass is off only when there was one
         // to read; the classpath is dropped either way.
         let e = engine(&["AppCompatResource"], false, true);
-        assert!(!on(&e, "AppCompatResource") && e.types_off_ids().contains("AppCompatResource"));
+        assert!(!on(&e, "AppCompatResource") && e.types_off_for("res/menu/m.xml", "AppCompatResource"));
         assert!(e.cfg.classpath.is_empty());
         let e = engine(&["AppCompatResource"], false, false);
-        assert!(on(&e, "AppCompatResource") && e.types_off_ids().is_empty());
+        assert!(on(&e, "AppCompatResource") && !e.any_types_off());
         let _ = std::fs::remove_dir_all(&root);
     }
 
