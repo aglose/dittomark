@@ -1,6 +1,6 @@
 //! A lint `Detector`, as dittomark runs it.
 //!
-//! ```ignore
+//! ```
 //! use dittomark::api::lint::*;
 //!
 //! static ISSUE: Issue = Issue::create("NoMaterialButton", "Use DsButton", "…", Category::CORRECTNESS, 6, Severity::Warning);
@@ -20,7 +20,22 @@
 //!     }
 //! }
 //!
-//! // registry.checks.push(detector(NoMaterialButtonDetector));
+//! // A rule crate's `main` adds it to every run with `cli::run_with(args, |registry| …)`.
+//! dittomark::rules::extend_registry(|registry| registry.checks.push(detector(NoMaterialButtonDetector)));
+//!
+//! // A project to run it on: a scratch one, whose stand-in for Material 3 takes the place of the
+//! // library a real project's classpath (`dittomark model`) has.
+//! let dir = std::env::temp_dir().join(format!("dittomark-doc-lint-{}", std::process::id()));
+//! std::fs::create_dir_all(dir.join("src/androidx/compose/material3")).unwrap();
+//! std::fs::write(dir.join("src/androidx/compose/material3/Button.kt"), "package androidx.compose.material3\n\nfun Button(onClick: () -> Unit, content: () -> Unit) {}\n").unwrap();
+//! std::fs::write(dir.join("src/Screen.kt"), "import androidx.compose.material3.Button\n\nfun Screen() {\n    Button(onClick = {}) {}\n}\n").unwrap();
+//!
+//! let mut cfg = dittomark::config::Config::new(dir.clone());
+//! cfg.only = vec!["NoMaterialButton".into()];
+//! let run = dittomark::engine::Engine::new(cfg).run();
+//! let found: Vec<String> = run.findings.iter().map(|f| format!("{}:{}:{} {}", run.files[f.file as usize].rel, f.line, f.col, f.msg)).collect();
+//! assert_eq!(found, ["src/Screen.kt:4:5 Use `DsButton` instead of Material's `Button`"]);
+//! # std::fs::remove_dir_all(&dir).unwrap();
 //! ```
 //!
 //! What lint has and this does not: Java sources (dittomark does not parse them), quick fixes,

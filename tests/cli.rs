@@ -67,7 +67,7 @@ fn version_prints_version_commit_and_target() {
 
 #[test]
 fn every_command_has_its_own_help() {
-    for cmd in ["check", "fix", "baseline", "rules", "explain", "parity", "dump", "parse-check", "test-rules", "version"] {
+    for cmd in ["init", "check", "fix", "baseline", "rules", "explain", "parity", "dump", "parse-check", "test-rules", "version"] {
         for flag in ["--help", "-h"] {
             let o = run(&[cmd, flag]);
             assert_eq!(code(&o), 0, "{cmd} {flag}: {}", stderr(&o));
