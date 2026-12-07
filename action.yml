@@ -6,50 +6,293 @@ branding:
 
 inputs:
   version:
-    description: The dittomark release to run (a tag of the dittomark repository, such as v0.1.0).
-    required: true
+    description: >
+      The dittomark release to run: a tag of the dittomark repository (such as v0.1.0; `0.1.0` is
+      read as `v0.1.0`), or `latest` for the newest release. Pin a tag for reproducible runs:
+      `latest` costs an API call on every run, and a new release can change the findings.
+    default: latest
   args:
-    description: Arguments for `dittomark` (default `check`).
+    description: >
+      Arguments for `dittomark` (default `check`), split as the shell splits them. Empty: only
+      install dittomark (put it on PATH and set the `binary-path` and `version` outputs).
     default: check
   working-directory:
-    description: Where to run (the project root).
+    description: >
+      Where to run (the project root), relative to the workspace. Annotations and the SARIF report
+      name files relative to the repository root, whatever this is.
     default: .
   token:
     description: >
-      A token that can read the dittomark repository's releases. The dittomark repository is private,
-      so the calling workflow's own GITHUB_TOKEN cannot: pass a fine-grained personal access token
-      with read access to its contents (for example `secrets.DITTOMARK_TOKEN`).
-    required: true
+      The token the release is looked up and downloaded with. The default, the workflow's own
+      GITHUB_TOKEN, reads the public dittomark repository's releases; pass another to read a fork's
+      private releases (`repository`), or one with its own rate limit.
+    default: ${{ github.token }}
   repository:
     description: The repository dittomark is released from.
     default: aglose/dittomark
+  cache:
+    description: >
+      Keep what dittomark reads from the project's libraries (its type index, DITTOMARK_CACHE_DIR)
+      between runs with actions/cache, keyed on the Gradle files and `.dittomark/model`. The
+      binary itself is always cached.
+    default: 'true'
+  cache-key-prefix:
+    description: The start of every cache key the action saves (change it to start the caches afresh).
+    default: dittomark
+  sarif-file:
+    description: >
+      Write the findings as SARIF to this file (relative to the workspace) instead of as
+      annotations, for `github/codeql-action/upload-sarif`. Adds `--format sarif --output FILE` to
+      `args`.
+    default: ''
+
+outputs:
+  binary-path:
+    description: The absolute path of the dittomark binary, for later steps of the job.
+    value: ${{ steps.setup.outputs.binary-path }}
+  version:
+    description: The release that ran (the tag `latest` resolved to, or the pinned one).
+    value: ${{ steps.setup.outputs.version }}
+  findings-count:
+    description: >
+      How many new findings (those not in the baseline) the run reported. Empty when it could not
+      be told: `args` is empty or not a check, or the run failed to start (exit code 2).
+    value: ${{ steps.run.outputs.findings-count }}
+  sarif-file:
+    description: The absolute path of the SARIF report, when `sarif-file` is set.
+    value: ${{ steps.run.outputs.sarif-file }}
 
 runs:
   using: composite
   steps:
-    - name: Fetch dittomark
+    - name: Set up dittomark
+      id: setup
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.token }}
         DITTOMARK_VERSION: ${{ inputs.version }}
         DITTOMARK_REPO: ${{ inputs.repository }}
+        DITTOMARK_WORKDIR: ${{ inputs.working-directory }}
+        DITTOMARK_CACHE: ${{ inputs.cache }}
       run: |
         set -euo pipefail
-        case "$(uname -s)-$(uname -m)" in
-          Linux-x86_64) target=x86_64-unknown-linux-gnu ;;
-          Darwin-arm64) target=aarch64-apple-darwin ;;
-          Darwin-x86_64) target=x86_64-apple-darwin ;;
-          *) echo "dittomark has no binary for $(uname -s)-$(uname -m)" >&2; exit 1 ;;
+        die() { echo "::error title=dittomark::$*" >&2; exit 1; }
+
+        # The release asset for this runner.
+        exe=dittomark
+        case "${RUNNER_OS}-${RUNNER_ARCH}" in
+          Linux-X64 | Linux-ARM64)
+            arch=x86_64
+            [ "$RUNNER_ARCH" = ARM64 ] && arch=aarch64
+            libc=gnu
+            # A container job on Alpine (or any musl system) has no glibc.
+            if [ -f /etc/alpine-release ] || { ldd --version 2>&1 || true; } | grep -qi musl; then
+              libc=musl
+            fi
+            target="${arch}-unknown-linux-${libc}"
+            asset="dittomark-${target}.tar.gz"
+            ;;
+          macOS-ARM64) target=aarch64-apple-darwin; asset="dittomark-${target}.tar.gz" ;;
+          macOS-X64) target=x86_64-apple-darwin; asset="dittomark-${target}.tar.gz" ;;
+          # Windows on Arm runs the x64 build under emulation.
+          Windows-X64 | Windows-ARM64)
+            target=x86_64-pc-windows-msvc; asset="dittomark-${target}.zip"; exe=dittomark.exe ;;
+          *) die "dittomark has no binary for ${RUNNER_OS}-${RUNNER_ARCH}" ;;
         esac
-        dir="${RUNNER_TEMP}/dittomark-${DITTOMARK_VERSION}"
-        mkdir -p "$dir"
-        gh release download "$DITTOMARK_VERSION" --repo "$DITTOMARK_REPO" --dir "$dir" --clobber \
-          --pattern "dittomark-${target}.tar.gz" --pattern checksums.txt
-        (cd "$dir" && grep " dittomark-${target}.tar.gz\$" checksums.txt | sha256sum -c - 2>/dev/null \
-          || grep " dittomark-${target}.tar.gz\$" checksums.txt | shasum -a 256 -c -)
-        tar -xzf "$dir/dittomark-${target}.tar.gz" -C "$dir"
-        echo "$dir" >> "$GITHUB_PATH"
+
+        # The release: `latest` resolved now, so that the cache keys name a real version.
+        version="$DITTOMARK_VERSION"
+        case "$version" in
+          '' | latest)
+            version="$(gh release view --repo "$DITTOMARK_REPO" --json tagName --jq .tagName)" \
+              || die "could not find the latest release of $DITTOMARK_REPO (does the token have read access to it?)"
+            [ -n "$version" ] || die "$DITTOMARK_REPO has no release"
+            ;;
+          [0-9]*) version="v$version" ;;
+        esac
+
+        # Paths: mixed form (D:/a/_temp/...) on Windows, which bash, Node and gh all read.
+        native() { if [ "$RUNNER_OS" = Windows ]; then cygpath -w "$1"; else printf '%s\n' "$1"; fi; }
+        mixed() { if [ "$RUNNER_OS" = Windows ]; then cygpath -m "$1"; else printf '%s\n' "$1"; fi; }
+        temp="$(mixed "$RUNNER_TEMP")"
+        bin_dir="${temp}/dittomark/${version}/${target}"
+        lib_dir="${temp}/dittomark/libs"
+
+        # The working directory relative to the repository root, for annotation paths and the
+        # cache key's file globs ('' when it is the root, or outside the workspace).
+        ws="$(cd "$GITHUB_WORKSPACE" && pwd -P)"
+        rel=''
+        if wd="$(cd "$GITHUB_WORKSPACE" && cd "$DITTOMARK_WORKDIR" 2>/dev/null && pwd -P)"; then
+          case "$wd" in
+            "$ws") ;;
+            "$ws"/*) rel="${wd#"$ws"/}/" ;;
+            *) echo "::warning title=dittomark::$DITTOMARK_WORKDIR is outside the workspace; annotation paths are left relative to it" ;;
+          esac
+        else
+          die "working-directory $DITTOMARK_WORKDIR does not exist"
+        fi
+
+        mkdir -p "$bin_dir"
+        native "$bin_dir" >> "$GITHUB_PATH"
+        if [ "$DITTOMARK_CACHE" = true ]; then
+          mkdir -p "$lib_dir"
+          echo "DITTOMARK_CACHE_DIR=$(native "$lib_dir")" >> "$GITHUB_ENV"
+        fi
+        {
+          echo "version=$version"
+          echo "target=$target"
+          echo "asset=$asset"
+          echo "exe=$exe"
+          echo "bin-dir=$bin_dir"
+          echo "lib-dir=$lib_dir"
+          echo "binary-path=$(native "$bin_dir/$exe")"
+          echo "repo-prefix=$rel"
+        } >> "$GITHUB_OUTPUT"
+
+    - name: Restore the dittomark binary
+      id: bin-cache
+      uses: actions/cache@v4
+      with:
+        path: ${{ steps.setup.outputs.bin-dir }}
+        key: ${{ inputs.cache-key-prefix }}-bin-${{ steps.setup.outputs.target }}-${{ steps.setup.outputs.version }}
+
+    - name: Download dittomark
+      if: steps.bin-cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        DITTOMARK_REPO: ${{ inputs.repository }}
+        DITTOMARK_VERSION: ${{ steps.setup.outputs.version }}
+        DITTOMARK_ASSET: ${{ steps.setup.outputs.asset }}
+        DITTOMARK_EXE: ${{ steps.setup.outputs.exe }}
+        DITTOMARK_BIN_DIR: ${{ steps.setup.outputs.bin-dir }}
+      run: |
+        set -euo pipefail
+        die() { echo "::error title=dittomark::$*" >&2; exit 1; }
+        dl="${DITTOMARK_BIN_DIR}.download"
+        rm -rf "$dl"
+        mkdir -p "$dl" "$DITTOMARK_BIN_DIR"
+        gh release download "$DITTOMARK_VERSION" --repo "$DITTOMARK_REPO" --dir "$dl" \
+          --pattern "$DITTOMARK_ASSET" --pattern checksums.txt \
+          || die "could not download $DITTOMARK_ASSET of $DITTOMARK_REPO $DITTOMARK_VERSION (does the release exist, and can the token read it?)"
+
+        # checksums.txt is sha256sum's format: `<hash>  <name>` (or `<hash> *<name>`).
+        expected="$(awk -v n="$DITTOMARK_ASSET" '$2 == n || $2 == "*" n { print tolower($1); exit }' "$dl/checksums.txt" | tr -d '\r')"
+        [ -n "$expected" ] || die "checksums.txt has no line for $DITTOMARK_ASSET"
+        if command -v sha256sum >/dev/null 2>&1; then
+          actual="$(sha256sum "$dl/$DITTOMARK_ASSET" | awk '{ print tolower($1) }')"
+        else
+          actual="$(shasum -a 256 "$dl/$DITTOMARK_ASSET" | awk '{ print tolower($1) }')"
+        fi
+        actual="${actual#\\}"
+        [ "$actual" = "$expected" ] || die "$DITTOMARK_ASSET: SHA-256 $actual does not match checksums.txt ($expected)"
+
+        case "$DITTOMARK_ASSET" in
+          *.zip)
+            if command -v unzip >/dev/null 2>&1; then
+              unzip -oq "$dl/$DITTOMARK_ASSET" -d "$DITTOMARK_BIN_DIR"
+            elif command -v 7z >/dev/null 2>&1; then
+              7z x -y -bd "-o$DITTOMARK_BIN_DIR" "$dl/$DITTOMARK_ASSET" >/dev/null
+            else
+              pwsh -NoProfile -Command "Expand-Archive -Force -LiteralPath '$dl/$DITTOMARK_ASSET' -DestinationPath '$DITTOMARK_BIN_DIR'"
+            fi
+            ;;
+          *) tar -xzf "$dl/$DITTOMARK_ASSET" -C "$DITTOMARK_BIN_DIR" ;;
+        esac
+        [ -f "$DITTOMARK_BIN_DIR/$DITTOMARK_EXE" ] || die "$DITTOMARK_ASSET has no $DITTOMARK_EXE at its root"
+        chmod +x "$DITTOMARK_BIN_DIR/$DITTOMARK_EXE"
+        rm -rf "$dl"
+
+    - name: Restore dittomark's library cache
+      if: inputs.cache == 'true'
+      uses: actions/cache@v4
+      with:
+        path: ${{ steps.setup.outputs.lib-dir }}
+        key: >-
+          ${{ inputs.cache-key-prefix }}-libs-${{ steps.setup.outputs.target }}-${{ steps.setup.outputs.version }}-${{ hashFiles(
+            format('{0}**/*.gradle*', steps.setup.outputs.repo-prefix),
+            format('{0}**/libs.versions.toml', steps.setup.outputs.repo-prefix),
+            format('{0}.dittomark/model', steps.setup.outputs.repo-prefix)) }}
+        # Keyed on the target, not just the OS, and restored from the same release only: a cache
+        # file is used by the build of dittomark that wrote it alone.
+        restore-keys: |
+          ${{ inputs.cache-key-prefix }}-libs-${{ steps.setup.outputs.target }}-${{ steps.setup.outputs.version }}-
+
     - name: Run dittomark
+      id: run
+      if: inputs.args != ''
       shell: bash
       working-directory: ${{ inputs.working-directory }}
-      run: dittomark ${{ inputs.args }}
+      env:
+        DITTOMARK: ${{ steps.setup.outputs.binary-path }}
+        DITTOMARK_ARGS: ${{ inputs.args }}
+        DITTOMARK_SARIF: ${{ inputs.sarif-file }}
+        DITTOMARK_PREFIX: ${{ steps.setup.outputs.repo-prefix }}
+      run: |
+        set -euo pipefail
+        # `args` is split (and its quotes read) as the shell would.
+        eval "set -- $DITTOMARK_ARGS"
+
+        user_output=false
+        for a in "$@"; do [ "$a" = --output ] && user_output=true; done
+
+        sarif=''
+        if [ -n "$DITTOMARK_SARIF" ]; then
+          case "$DITTOMARK_SARIF" in
+            /* | [A-Za-z]:[\\/]*) sarif="$DITTOMARK_SARIF" ;;
+            *) sarif="${GITHUB_WORKSPACE}/${DITTOMARK_SARIF}" ;;
+          esac
+          if [ "$RUNNER_OS" = Windows ]; then sarif="$(cygpath -m "$sarif")"; fi
+          mkdir -p "$(dirname "$sarif")"
+          rm -f "$sarif"
+          set -- "$@" --format sarif --output "$sarif"
+        fi
+
+        out="$(mktemp -d)"
+        set +e
+        "$DITTOMARK" "$@" > "$out/stdout" 2> "$out/stderr"
+        rc=$?
+        set -e
+
+        # dittomark names files relative to its root; GitHub wants them relative to the repository.
+        # Inserts the prefix after the first match of the regular expression $1 on each line.
+        # (A message's own quotes are escaped, so it cannot hold an unescaped `"uri":"`.)
+        prefix_lines() {
+          DITTOMARK_RE="$1" awk '{
+            if (match($0, ENVIRON["DITTOMARK_RE"])) {
+              end = RSTART + RLENGTH
+              print substr($0, 1, end - 1) ENVIRON["DITTOMARK_PREFIX"] substr($0, end)
+            } else print
+          }'
+        }
+        if [ -n "$DITTOMARK_PREFIX" ]; then
+          prefix_lines '^::(error|warning|notice) file=' < "$out/stdout"
+          if [ -n "$sarif" ] && [ -f "$sarif" ]; then
+            prefix_lines '"artifactLocation":[{]"uri":"' < "$sarif" > "$out/sarif"
+            mv "$out/sarif" "$sarif"
+          fi
+        else
+          cat "$out/stdout"
+        fi
+        cat "$out/stderr" >&2
+
+        # The count of new findings: from the SARIF report the action asked for, else dittomark's
+        # summary line, else the report on standard output (one line per finding in the github,
+        # json and text formats).
+        count=''
+        if [ "$rc" -le 1 ]; then
+          if [ -n "$sarif" ] && [ -f "$sarif" ]; then
+            count="$(grep -c '^{"ruleId":"' "$sarif" || true)"
+          else
+            count="$(sed -n 's/^dittomark: \([0-9][0-9]*\) new finding.*/\1/p' "$out/stderr" | tail -n 1)"
+            if [ -z "$count" ] && [ "$user_output" = false ] && [ "${1:-}" = check ]; then
+              count="$(grep -cE '^(::(error|warning|notice) file=|\{"rule":"|[^ ].*:[0-9]+:[0-9]+: (error|warning|info): )' "$out/stdout" || true)"
+            fi
+          fi
+        fi
+        rm -rf "$out"
+        {
+          echo "findings-count=$count"
+          echo "sarif-file=$sarif"
+        } >> "$GITHUB_OUTPUT"
+        exit "$rc"
