@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="15" column="20" severity="error" message="Fully qualified class name &apos;java.util.ArrayList&apos; can be replaced with an import." source="detekt.UnnecessaryFullyQualifiedName" />
+	<error line="20" column="2" severity="error" message="Fully qualified class name &apos;java.lang.Deprecated&apos; can be replaced with an import." source="detekt.UnnecessaryFullyQualifiedName" />
+	<error line="23" column="8" severity="error" message="Fully qualified class name &apos;java.util.List&apos; can be replaced with an import." source="detekt.UnnecessaryFullyQualifiedName" />
+	<error line="24" column="8" severity="error" message="Fully qualified class name &apos;java.util.Calendar&apos; can be replaced with an import." source="detekt.UnnecessaryFullyQualifiedName" />
+	<error line="26" column="14" severity="error" message="Fully qualified class name &apos;case01.Outer.Inner&apos; can be replaced with an import." source="detekt.UnnecessaryFullyQualifiedName" />
+	<error line="30" column="14" severity="error" message="Fully qualified class reference &apos;case01.WithComp&apos; can be replaced with an import." source="detekt.UnnecessaryFullyQualifiedName" />
+	<error line="31" column="14" severity="error" message="Fully qualified class reference &apos;case01.Outer.Inner&apos; can be replaced with an import." source="detekt.UnnecessaryFullyQualifiedName" />
+	<error line="32" column="13" severity="error" message="Fully qualified function call &apos;kotlin.math.max&apos; can be replaced with an import." source="detekt.UnnecessaryFullyQualifiedName" />
+	<error line="33" column="13" severity="error" message="Fully qualified class reference &apos;java.lang.System&apos; can be replaced with an import." source="detekt.UnnecessaryFullyQualifiedName" />
+	<error line="34" column="13" severity="error" message="Fully qualified class reference &apos;case01.WithComp&apos; can be replaced with an import." source="detekt.UnnecessaryFullyQualifiedName" />
+	<error line="35" column="13" severity="error" message="Fully qualified class reference &apos;case01.Outer&apos; can be replaced with an import." source="detekt.UnnecessaryFullyQualifiedName" />
+	<error line="36" column="13" severity="error" message="Fully qualified function call &apos;case01.topFun&apos; can be replaced with an import." source="detekt.UnnecessaryFullyQualifiedName" />
+</file>
+<file name="Case04.kt">
+	<error line="7" column="5" severity="error" message="Fully qualified class reference &apos;case01.ignored.IgnoredClass&apos; can be replaced with an import." source="detekt.UnnecessaryFullyQualifiedName" />
+	<error line="8" column="13" severity="error" message="Fully qualified class name &apos;case01.deep.sub.DeepClass&apos; can be replaced with an import." source="detekt.UnnecessaryFullyQualifiedName" />
+</file>
+</checkstyle>

@@ -1,0 +1,18 @@
+style:
+  ForbiddenMethodCall:
+    active: true
+    methods:
+      - value: 'case01.Target.foo'
+        reason: 'Use bar instead.'
+      - value: 'case01.Target.overloaded(kotlin.Int)'
+      - value: 'case01.Target.getProp'
+        reason: 'Avoid reading prop.'
+      - value: 'case01.Target.setProp'
+      - value: 'case01.Base.baseFun'
+        reason: 'Base method forbidden.'
+      - value: 'case01.topFun(kotlin.String, (kotlin.Int) -> kotlin.Unit)'
+      - value: 'case01.Vec.plus'
+      - value: 'case01.Vec.unaryMinus'
+      - value: 'case01.Vec.inc'
+      - value: 'case01.Vec.plusAssign'
+      - 'case01.noReason'

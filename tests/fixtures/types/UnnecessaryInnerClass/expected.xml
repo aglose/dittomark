@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="11" column="5" severity="error" message="Class &apos;Unnecessary&apos; does not require `inner` keyword." source="detekt.UnnecessaryInnerClass" />
+	<error line="27" column="5" severity="error" message="Class &apos;UsesCompanion&apos; does not require `inner` keyword." source="detekt.UnnecessaryInnerClass" />
+	<error line="38" column="9" severity="error" message="Class &apos;DeepUnusedBefore&apos; does not require `inner` keyword." source="detekt.UnnecessaryInnerClass" />
+	<error line="47" column="5" severity="error" message="Class &apos;MidBothUnused&apos; does not require `inner` keyword." source="detekt.UnnecessaryInnerClass" />
+	<error line="48" column="9" severity="error" message="Class &apos;DeepUnused&apos; does not require `inner` keyword." source="detekt.UnnecessaryInnerClass" />
+</file>
+</checkstyle>

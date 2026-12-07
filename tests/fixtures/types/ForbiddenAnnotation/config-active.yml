@@ -1,0 +1,8 @@
+style:
+  ForbiddenAnnotation:
+    active: true
+    annotations:
+      - value: 'case01.CustomForbidden'
+        reason: 'Use BetterAnn instead.'
+      - value: 'case01.NoReasonAnn'
+      - 'case01.StringOnlyAnn'

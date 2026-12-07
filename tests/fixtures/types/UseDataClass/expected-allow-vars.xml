@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="5" column="7" severity="error" message="The class Simple defines no functionality and only holds data. Consider converting it to a data class." source="detekt.UseDataClass" />
+	<error line="7" column="7" severity="error" message="The class WithBodyVal defines no functionality and only holds data. Consider converting it to a data class." source="detekt.UseDataClass" />
+	<error line="16" column="7" severity="error" message="The class WithDefaults defines no functionality and only holds data. Consider converting it to a data class." source="detekt.UseDataClass" />
+	<error line="53" column="7" severity="error" message="The class ImplIface defines no functionality and only holds data. Consider converting it to a data class." source="detekt.UseDataClass" />
+	<error line="56" column="7" severity="error" message="The class WithInit defines no functionality and only holds data. Consider converting it to a data class." source="detekt.UseDataClass" />
+	<error line="59" column="7" severity="error" message="The class WithCompanion defines no functionality and only holds data. Consider converting it to a data class." source="detekt.UseDataClass" />
+</file>
+</checkstyle>

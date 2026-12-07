@@ -1,0 +1,8 @@
+style:
+  ForbiddenOptIn:
+    active: true
+    markerClasses:
+      - value: 'MyExperimental'
+        reason: 'Do not opt in.'
+      - value: 'NoReasonApi'
+      - value: 'case01.QualifiedMarker'

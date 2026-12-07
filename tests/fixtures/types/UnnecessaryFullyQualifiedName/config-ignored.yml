@@ -1,0 +1,8 @@
+style:
+  UnnecessaryFullyQualifiedName:
+    active: true
+    ignoredFullyQualifiedNames:
+      - 'java.util.Date'
+      - 'case01.ignored.*'
+      - 'case01.deep.**'
+      - 'case01.topIgnored'

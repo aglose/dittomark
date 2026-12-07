@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="6" column="12" severity="error" message="The parent class `case01.ForbiddenBase` has been forbidden: Use composition." source="detekt.ForbiddenSuperclass" />
+	<error line="7" column="7" severity="error" message="The parent class `case01.ForbiddenBase` has been forbidden: Use composition." source="detekt.ForbiddenSuperclass" />
+	<error line="9" column="7" severity="error" message="The parent class `case01.ForbiddenBase` has been forbidden: Use composition." source="detekt.ForbiddenSuperclass" />
+	<error line="10" column="7" severity="error" message="The parent class `case01.ForbiddenIface` has been forbidden in the detekt config." source="detekt.ForbiddenSuperclass" />
+	<error line="13" column="8" severity="error" message="The parent class `case01.ForbiddenBase` has been forbidden: Use composition." source="detekt.ForbiddenSuperclass" />
+	<error line="16" column="5" severity="error" message="The parent class `case01.ForbiddenBase` has been forbidden: Use composition." source="detekt.ForbiddenSuperclass" />
+	<error line="19" column="33" severity="error" message="The parent class `case01.ForbiddenBase` has been forbidden: Use composition." source="detekt.ForbiddenSuperclass" />
+</file>
+<file name="Case03.kt">
+	<error line="5" column="7" severity="error" message="The parent class `case01.glob.*` has been forbidden: Package forbidden." source="detekt.ForbiddenSuperclass" />
+</file>
+</checkstyle>
