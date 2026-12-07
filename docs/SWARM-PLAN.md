@@ -543,6 +543,39 @@ For each wave `N` (Waves 0–7):
   - `cargo check --release --all-targets --locked`: 0 warnings, 0 errors
   - `git diff --check`: clean
 
+#### Part B — w4-build-model-50
+- Status: ready for `@verifier-2` review (branch `swarm/w4-build-model-50`, worktree `wt-w4-build-model-50`)
+- Checks ported (**9**, `#50` + Gradle/manifest/model checks — moved from `UNPORTED` to `ISSUES` in their 4 existing modules; zero edits to `mod.rs`, `inventory.rs`, `gradle_dsl.rs`, `src/model/*`, `Cargo.toml`, or `docs/PLAN.md`):
+  1. `src/rules/lint/gradle.rs` (**3**):
+     - `KaptUsageInsteadOfKsp` (`Warning`, Performance, `default_active: true`): `GradleDetector.checkKaptUsage` — all 10 `annotationProcessorsWithKspReplacements` entries across `kapt("group:artifact:version")`, version-templated literals, and `gradle/*.versions.toml` catalog aliases (`kapt(libs.alias)`).
+     - `DuplicatePlatformClasses` (`Error`/`Fatal`, Correctness, `default_active: true`): `BlockedDependencies` 7 forbidden coordinates (`httpclient`, `xpp3`, `commons-logging`, `xmlParserAPIs`, `org.json:json`, `opengl-api`, `com.google.android:android`) on direct non-test compile dependencies confirmed in `.dittomark/model`, gated by `filterIncident` (`minSdk < 23 || usesLegacyHttpLibrary` via `Model::Module.boot` `org.apache.http.legacy.jar`).
+     - `GradleCompatible` (`Error`/`Fatal`, Correctness, `default_active: true`): `checkConsistentLibraries` (`com.google.android.gms` / `com.google.firebase` mixed versions when second-highest `major < 14`, excluding `multidex`/`renderscript`/`firebase-jobdispatcher`/`support-annotations`) and `checkConsistentWearableLibraries` (`com.google.android.support:wearable` vs `com.google.android.wearable:wearable` missing/mismatched versions and `compile`/`implementation`/`api` instead of `compileOnly`), using `GradleDetector.getDependencyLocation`.
+  2. `src/rules/lint/manifest.rs` (**4**):
+     - `AppIndexingService` (`Warning`, Correctness, `default_active: true`): `<service>` -> `<intent-filter>` -> `<action android:name="com.google.firebase.appindexing.UPDATE_INDEX"/>` in Gradle projects targeting API `>= 26` (once per `<intent-filter>`).
+     - `GradleOverrides` (`Warning`, Correctness, `default_active: true`): `<manifest package="...${...}...">` in Gradle projects and `<uses-sdk>` `android:minSdkVersion` (skipping `tools:overrideLibrary`) / `android:targetSdkVersion` overridden by `.dittomark/model` (`mm.min_sdk` / `mm.target_sdk`).
+     - `WearableBindListener` (`Error`/`Fatal`, Performance, `default_active: true`): `<service>` -> `<intent-filter>` -> `<action android:name="com.google.android.gms.wearable.BIND_LISTENER"/>` (last per `<service>`) when `.dittomark/model` resolves `com.google.android.gms:play-services-wearable >= 8.2.0`.
+     - `MockLocation` (`Error`/`Fatal`, Correctness, `default_active: true`): `<uses-permission android:name="android.permission.ACCESS_MOCK_LOCATION"/>` in `src/main/AndroidManifest.xml` when `.dittomark/model` has `Model::Module`.
+  3. `src/rules/lint/private_resource.rs` (**1**):
+     - `PrivateResource` (`Warning`, Correctness, `default_active: true`): zero-dep AAR ZIP reader (stored + deflated via `crate::classpath::inflate::inflate`) and unpacked Gradle AAR directory loader for `public.txt` + `R.txt` (`ResourceVisibilityLookup` single- and multi-library semantics), covering Kotlin `R.<type>.<name>` refs (reported at resource name identifier, skipping project-defined resources unless foreign-package `R`, skipping `android.R.*` and `R.id.*`), XML attribute `@type/name` / `?attr/name` refs, `<resources>` value overrides (respecting `tools:override="true"`), `<style>`/`<array>`/`<plurals>` `<item>` text refs, and unqualified file-based resource overrides.
+  4. `src/rules/lint/media_browser_service_compat_version.rs` (**1**):
+     - `IncompatibleMediaBrowserServiceCompatVersion` (`Warning`, Correctness, `default_active: true`): strict subclasses (`class`, `object`, anonymous `object : ...`) of `android.support.v4.media.MediaBrowserServiceCompat` via `Typed`, gated on `.dittomark/model` `com.android.support:support-v4 < 24.0.0`, reported on `build.gradle.kts` via `getDependencyLocation`.
+- Checks kept cleanly in `UNPORTED` (**5**, verified via `javap -p -c` and `lint 8.9.0`):
+  - `CoreLibDesugaringV1` (`gradle.rs`): absent from `lint 8.9.0` (`lint --show` returns `Invalid id or category`).
+  - `GlobalOptionInConsumerRules` (`proguard_consumer_rules.rs`): absent from `lint 8.9.0` (`lint --show` returns `Invalid id or category`).
+  - `SimilarGradleDependency` (`gradle.rs`): fires only in `visitTomlDocument` on `gradle/*.versions.toml`, which are not in `Project::files` (no `FileKind::Toml` in `src/engine.rs`).
+  - `KtxExtensionAvailable` (`gradle.rs`, `#48`): requires `GoogleMavenRepository.findVersion(group, artifact-ktx, exactVersion)` (online Google Maven index / AGP offline snapshot); guessing over-reports on versions without `-ktx`.
+  - `MipmapIcons` (`manifest.rs`): requires `Project.getApplicableDensities()` (`resConfigs` density filters), absent from `Model`.
+- Real `lint 8.9.0` oracle verification & tests:
+  - Cross-verified all 9 ported checks byte-for-byte (id, severity, file, line, column, message) against real `lint 8.9.0 --lint-model` (with `--client-id gradle` + `groovy-3.0.21.jar` for `GradleDetector`).
+  - Added 2 real `lint 8.9.0` CLI oracle fixtures (`tests/fixtures/lint-types/private_resource/cli_silent`, `tests/fixtures/lint-types/media_browser_service_compat_version/cli_silent`), 1 deflated AAR unit test (`reads_deflated_aar_public_and_r_txt`, including real `appcompat-1.7.1.aar`), and 4 comprehensive multi-module integration tests appended to `tests/model_lint.rs`.
+- Verification (`CARGO_BUILD_JOBS=1`, `RUST_MIN_STACK=16777216`, `RUSTFLAGS="-D warnings"`, `DITTOMARK_REQUIRE_CLASSPATH=1`):
+  - `cargo test --lib --locked`: 211 passed, 0 failed, 1 ignored (incl. `inventory_has_no_duplicates_or_ported_rules` and `reads_deflated_aar_public_and_r_txt`)
+  - `cargo test --test model_lint --locked`: 11 passed, 0 failed
+  - `cargo test --test lint_types --locked`: 2 passed (`169 run, 1478 findings decided, 10 left to the real tool`, 0 over-reports, cold/recording/warm cache clean)
+  - `cargo test --test fixtures --locked`: 6 passed (`ktlint`: 216/0, `detekt`: 527/0, `lint`: 1057/0, `types`: 4130 decided)
+  - `cargo check --release --all-targets --locked`: passed with 0 warnings
+  - `git diff --check`: clean; zero edits outside owned files
+
 ### Wave 5 — w5-engine-speed
 - Status: pending
 

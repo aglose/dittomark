@@ -82,8 +82,41 @@ pub static USE_TOML_INSTEAD: RuleMeta = RuleMeta {
     aliases: &[],
 };
 
+pub static KAPT_USAGE_INSTEAD_OF_KSP: RuleMeta = RuleMeta {
+    id: "KaptUsageInsteadOfKsp",
+    origin: Origin::Lint,
+    set: "Performance",
+    default_active: true,
+    severity: Severity::Warning,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static DUPLICATE_PLATFORM_CLASSES: RuleMeta = RuleMeta {
+    id: "DuplicatePlatformClasses",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static GRADLE_COMPATIBLE: RuleMeta = RuleMeta {
+    id: "GradleCompatible",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
 pub static ISSUES: &[&RuleMeta] = &[
     &USE_TOML_INSTEAD,
+    &KAPT_USAGE_INSTEAD_OF_KSP,
+    &DUPLICATE_PLATFORM_CLASSES,
+    &GRADLE_COMPATIBLE,
     &dsl::ANNOTATION_PROCESSOR_ON_COMPILE_PATH,
     &dsl::BUNDLED_GMS,
     &dsl::CHROMEOS_ABI_SUPPORT,
@@ -105,23 +138,26 @@ pub static UNPORTED: &[(&str, &str)] = &[
     ("AccidentalOctal", "not ported: a Kotlin script cannot write an octal literal; Groovy scripts are not parsed"),
     ("AndroidGradlePluginVersion", "needs the latest Android Gradle Plugin versions (network or lint's bundled data)"),
     ("BomWithoutPlatform", "needs to know which artifacts are BOMs (the Maven repositories)"),
-    ("GradleCompatible", "needs the resolved dependency graph (versions of every artifact)"),
-    ("CoreLibDesugaringV1", "needs the resolved desugar_jdk_libs version and the compile SDK"),
+    ("CoreLibDesugaringV1", "absent from Android lint 8.9.0 (tools.lint-checks.jar); needs resolved desugar_jdk_libs version and compileSdk"),
     ("GradleDependency", "needs the latest versions of the dependencies (network, Maven metadata)"),
     ("GradleDeprecatedConfiguration", "needs the Android Gradle Plugin version of the build"),
     ("OutdatedLibrary", "needs the Google Play SDK Index"),
     ("DevModeObsolete", "lint reports it only outside a Gradle run (in the IDE): `./gradlew lint` never does"),
-    ("DuplicatePlatformClasses", "needs the resolved dependency graph"),
     ("EditedTargetSdkVersion", "needs lint's record of the previous targetSdkVersion"),
     ("ExpiredTargetSdkVersion", "needs the date and Google Play's current target API requirements"),
     ("ExpiringTargetSdkVersion", "needs the date and Google Play's current target API requirements"),
     ("GradleGetter", "Groovy scripts only (not parsed by dittomark)"),
     ("GradlePluginVersion", "needs the Android Gradle Plugin version of the build"),
     ("GradleIdeError", "needs the IDE's Gradle sync model"),
-    ("KaptUsageInsteadOfKsp", "needs to know which annotation processors support KSP (lint's bundled data) per resolved dependency"),
-    ("KtxExtensionAvailable", "needs the resolved dependency graph and the KTX artifacts' versions"),
+    (
+        "KtxExtensionAvailable",
+        "requires GoogleMavenRepository.findVersion(group, artifact-ktx, exactVersion) (online Google Maven index or AGP offline snapshot); several listed libraries omit -ktx for newer/older versions",
+    ),
     ("LifecycleAnnotationProcessorWithJava8", "needs the module's Java language level from the build model"),
-    ("SimilarGradleDependency", "needs the resolved versions of every dependency"),
+    (
+        "SimilarGradleDependency",
+        "reports on duplicate entries in TOML version catalogs (gradle/*.versions.toml), which are not in Project::files (no FileKind::Toml)",
+    ),
     ("NotInterpolated", "Groovy scripts only (single-quoted strings)"),
     ("PlaySdkIndexDeprecated", "needs the Google Play SDK Index"),
     ("PlaySdkIndexGenericIssues", "needs the Google Play SDK Index"),
@@ -143,6 +179,9 @@ const MANIFEST_TARGET: u16 = 3;
 const WATCH: u16 = 4;
 /// A build script that itself applies an Android plugin or configures `android { }`.
 const ANDROID_SCRIPT: u16 = 5;
+/// A declared dependency statement in `dependencies { }`: `a` = configuration (`kapt`, `implementation`, …),
+/// `b` = `group:artifact` (when literal/template) or empty, `c` = catalog accessor (`libs.foo.bar`) or empty.
+const DECLARED_DEP: u16 = 6;
 
 #[derive(Default)]
 pub struct Check;
@@ -227,6 +266,9 @@ impl LintCheck for Check {
         if f.text(value).starts_with(b"files") {
             return;
         }
+        // Record declared dependency coordinates or catalog accessors for KaptUsageInsteadOfKsp,
+        // DuplicatePlatformClasses, and GradleCompatible (wearable `compile` vs `compileOnly`).
+        record_declared_dep(f, n, property, value, out);
         // The dependency string as lint renders it, and the node it reports at.
         let (dep, at) = match dependency_string(f, value) {
             Some(Some(d)) => (d, value),
@@ -284,6 +326,10 @@ impl LintCheck for Check {
         true
     }
 
+    fn wants_model(&self) -> bool {
+        true
+    }
+
     fn finish(&self, p: &Project, out: &mut ProjectSink) {
         // lint asks the module's merged manifest whether it is a Wear app: its own manifests and
         // those of the modules it depends on.
@@ -313,16 +359,356 @@ impl LintCheck for Check {
                 out.report(&dsl::TARGET_NEWER, fact, dsl::NOT_LATEST_MESSAGE);
             }
         }
-        if !p.has_version_catalog {
-            return;
-        }
         // Not the root's script or a JVM module's, which lint does not analyse. The engine drops
         // those when some module names an Android plugin; with convention plugins only, none does.
         let android_scripts: Vec<u32> = p.own(ANDROID_SCRIPT).iter().map(|f| f.file).collect();
-        for fact in p.own(DEPENDENCY) {
-            let plugin = || p.module_info.get(p.module(fact.file) as usize).is_some_and(|m| m.plugins.iter().any(|id| id.starts_with("com.android.")));
-            if android_scripts.contains(&fact.file) || plugin() {
-                out.report(&USE_TOML_INSTEAD, fact, "Use version catalog instead");
+        let is_android_script = |file: u32| {
+            android_scripts.contains(&file)
+                || p.module_info
+                    .get(p.module(file) as usize)
+                    .is_some_and(|m| m.plugins.iter().any(|id| id.starts_with("com.android.")))
+                || p.model.as_deref().is_some_and(|model| {
+                    p.modules
+                        .get(p.module(file) as usize)
+                        .and_then(|dir| model.find_module(dir))
+                        .is_some_and(|mm| mm.kind.is_some())
+                })
+        };
+        if p.has_version_catalog {
+            for fact in p.own(DEPENDENCY) {
+                if is_android_script(fact.file) {
+                    out.report(&USE_TOML_INSTEAD, fact, "Use version catalog instead");
+                }
+            }
+        }
+        check_kapt_usage(p, out, &is_android_script);
+        check_model_dependencies(p, out, &is_android_script);
+    }
+}
+
+/// `GradleDetector.annotationProcessorsWithKspReplacements` (lint 8.9.0).
+const KSP_REPLACEMENTS: &[&str] = &[
+    "com.github.bumptech.glide:compiler",
+    "androidx.room:room-compiler",
+    "com.squareup.moshi:moshi-kotlin-codegen",
+    "com.github.liujingxing.rxhttp:rxhttp-compiler",
+    "se.ansman.kotshi:compiler",
+    "com.linecorp.lich:savedstate-compiler",
+    "io.github.amrdeveloper:easyadapter-compiler",
+    "com.airbnb:deeplinkdispatch-processor",
+    "com.airbnb.android:epoxy-processor",
+    "com.airbnb.android:paris-processor",
+];
+
+/// `BlockedDependencies.isForbiddenDependency` (lint 8.9.0).
+const FORBIDDEN_PLATFORM_DEPS: &[&str] = &[
+    "org.apache.httpcomponents:httpclient",
+    "xpp3:xpp3",
+    "commons-logging:commons-logging",
+    "xerces:xmlParserAPIs",
+    "org.json:json",
+    "org.khronos:opengl-api",
+    "com.google.android:android",
+];
+
+const KAPT_KSP_MSG: &str =
+    "This library supports using KSP instead of kapt, which greatly improves performance. Learn more: https://developer.android.com/studio/build/migrate-to-ksp";
+
+const DUPLICATE_SOLUTIONS: &str =
+    "Solutions include finding newer versions or alternative libraries that don't have the same problem (for example, for `httpclient` use `HttpUrlConnection` or `okhttp` instead), or repackaging the library using something like `jarjar`.";
+
+/// Record a `DECLARED_DEP` fact for a dependency call in `dependencies { }`.
+fn record_declared_dep(f: &KtFile, call: u32, config: &[u8], value: u32, out: &mut Sink) {
+    let v = deparenthesize(f, value);
+    if let Some(ga) = extract_group_artifact_from_expr(f, v) {
+        out.fact(DECLARED_DEP, call, f.span(call).0, config, &ga, b"", 0);
+        return;
+    }
+    if is_catalog_accessor(f, v) {
+        out.fact(DECLARED_DEP, call, f.span(call).0, config, b"", f.text(v), 0);
+    }
+}
+
+/// Extract `group:artifact` from a string literal or string template whose group and artifact are
+/// literal text (the version after the last `:` may be a literal or a template variable).
+fn extract_group_artifact_from_expr(f: &KtFile, e: u32) -> Option<Vec<u8>> {
+    let tree = f.tree;
+    if tree.k(e) != K::StringTemplate || f.text(e).starts_with(b"\"\"\"") || f.text(e).len() <= 2 {
+        return None;
+    }
+    let mut rendered = Vec::new();
+    for entry in tree.children(e) {
+        match tree.k(entry) {
+            K::LiteralStringEntry => rendered.extend_from_slice(f.text(entry)),
+            K::EscapeStringEntry => match f.text(entry) {
+                b"\\$" => rendered.push(b'$'),
+                b"\\\"" => rendered.push(b'"'),
+                b"\\\\" => rendered.push(b'\\'),
+                b"\\'" => rendered.push(b'\''),
+                _ => return None,
+            },
+            K::ShortTemplateEntry | K::LongTemplateEntry => {
+                if f.text(entry).contains(&b':') {
+                    return None;
+                }
+                rendered.extend_from_slice(b"${}");
+            }
+            _ => return None,
+        }
+    }
+    let coord = match rendered.iter().rposition(|&b| b == b'@') {
+        Some(i) => &rendered[..i],
+        None => &rendered[..],
+    };
+    let parts: Vec<&[u8]> = coord.split(|&b| b == b':').collect();
+    if parts.len() < 2 {
+        return None;
+    }
+    let (group, artifact) = (parts[0], parts[1]);
+    if group.is_empty() || artifact.is_empty() || group.contains(&b'$') || artifact.contains(&b'$') {
+        return None;
+    }
+    let mut ga = Vec::with_capacity(group.len() + 1 + artifact.len());
+    ga.extend_from_slice(group);
+    ga.push(b':');
+    ga.extend_from_slice(artifact);
+    Some(ga)
+}
+
+/// Whether `e` is a plain dotted identifier chain like `libs.androidx.room.compiler`.
+fn is_catalog_accessor(f: &KtFile, mut e: u32) -> bool {
+    let tree = f.tree;
+    if tree.k(e) != K::DotQualified {
+        return false;
+    }
+    while tree.k(e) == K::DotQualified {
+        let Some((lhs, rhs)) = qualified_parts(f, e) else { return false };
+        if tree.k(rhs) != K::NameRef {
+            return false;
+        }
+        e = lhs;
+    }
+    tree.k(e) == K::NameRef
+}
+
+/// Resolve a `DECLARED_DEP` fact to `group:artifact` (from literal string or version catalog).
+fn resolve_declared_ga<'a>(p: &'a Project, fact: &'a Fact) -> Option<std::borrow::Cow<'a, str>> {
+    let direct = p.str(fact.b);
+    if !direct.is_empty() {
+        return Some(std::borrow::Cow::Borrowed(direct));
+    }
+    let accessor = p.str(fact.c);
+    let (cat_name, alias) = accessor.split_once('.')?;
+    let cat = p.version_catalogs().iter().find(|c| c.name == cat_name)?;
+    let lib = cat.library(alias)?;
+    Some(std::borrow::Cow::Owned(format!("{}:{}", lib.group, lib.name)))
+}
+
+/// `GradleDetector.checkKaptUsage`: flags `kapt(...)` dependencies in `KSP_REPLACEMENTS`.
+fn check_kapt_usage(p: &Project, out: &mut ProjectSink, is_android_script: &dyn Fn(u32) -> bool) {
+    if !out.is_enabled(&KAPT_USAGE_INSTEAD_OF_KSP) {
+        return;
+    }
+    for fact in p.own(DECLARED_DEP) {
+        if p.s(fact.a) != b"kapt" || !is_android_script(fact.file) {
+            continue;
+        }
+        let Some(ga) = resolve_declared_ga(p, fact) else { continue };
+        if KSP_REPLACEMENTS.contains(&ga.as_ref()) {
+            out.report(&KAPT_USAGE_INSTEAD_OF_KSP, fact, KAPT_KSP_MSG);
+        }
+    }
+}
+
+/// Model-backed Gradle dependency checks: `DuplicatePlatformClasses` and `GradleCompatible`.
+fn check_model_dependencies(p: &Project, out: &mut ProjectSink, is_android_script: &dyn Fn(u32) -> bool) {
+    let Some(model) = p.model.as_deref() else { return };
+
+    // 1. DuplicatePlatformClasses: direct forbidden dependencies in `build.gradle.kts` confirmed
+    //    on the module's non-test compile classpath when `minSdk < 23 || usesLegacyHttpLibrary`.
+    if out.is_enabled(&DUPLICATE_PLATFORM_CLASSES) {
+        for fact in p.own(DECLARED_DEP) {
+            if !is_android_script(fact.file) {
+                continue;
+            }
+            let cfg = p.str(fact.a);
+            if cfg.to_ascii_lowercase().contains("test") {
+                continue;
+            }
+            let Some(ga) = resolve_declared_ga(p, fact) else { continue };
+            if !FORBIDDEN_PLATFORM_DEPS.contains(&ga.as_ref()) {
+                continue;
+            }
+            let m = p.module(fact.file);
+            let Some(mod_dir) = p.modules.get(m as usize) else { continue };
+            let Some(mm) = model.find_module(mod_dir) else { continue };
+            // `filterIncident`: mainProject.minSdk < 23 || usesLegacyHttpLibrary(mainProject).
+            let uses_legacy_http = mm
+                .boot
+                .iter()
+                .any(|bp| bp.file_name().is_some_and(|n| n == "org.apache.http.legacy.jar"));
+            let min_sdk = mm
+                .min_sdk
+                .or_else(|| p.module_info.get(m as usize).and_then(|mi| mi.min_sdk))
+                .or_else(|| p.min_sdk_known.then_some(p.min_sdk));
+            if !uses_legacy_http && !min_sdk.is_some_and(|s| s < 23) {
+                continue;
+            }
+            let prefix = format!("{ga}:");
+            let on_compile = mm.classpaths.iter().any(|(c, ids)| {
+                !c.to_ascii_lowercase().contains("test")
+                    && ids.iter().any(|&idx| model.artifacts.get(idx).is_some_and(|a| a.coordinates.starts_with(&prefix)))
+            });
+            if !on_compile {
+                continue;
+            }
+            let artifact = ga.split_once(':').map_or(ga.as_ref(), |(_, a)| a);
+            let msg = format!("`{artifact}` defines classes that conflict with classes now provided by Android. {DUPLICATE_SOLUTIONS}");
+            out.report(&DUPLICATE_PLATFORM_CLASSES, fact, msg);
+        }
+    }
+
+    // 2. GradleCompatible: Play Services/Firebase version consistency and Wearable consistency.
+    if !out.is_enabled(&GRADLE_COMPATIBLE) {
+        return;
+    }
+
+    // 2a. Wearable `com.google.android.wearable:wearable` declared as non-compileOnly (`compile`/`implementation`/`api`).
+    for fact in p.own(DECLARED_DEP) {
+        if !is_android_script(fact.file) {
+            continue;
+        }
+        let cfg = p.str(fact.a);
+        if !matches!(cfg, "compile" | "implementation" | "api") {
+            continue;
+        }
+        let Some(ga) = resolve_declared_ga(p, fact) else { continue };
+        if ga.as_ref() != "com.google.android.wearable:wearable" {
+            continue;
+        }
+        let m = p.module(fact.file);
+        let Some(mod_dir) = p.modules.get(m as usize) else { continue };
+        let Some(mm) = model.find_module(mod_dir) else { continue };
+        let has_wearable = mm.classpaths.iter().any(|(c, ids)| {
+            !c.to_ascii_lowercase().contains("test")
+                && ids
+                    .iter()
+                    .any(|&idx| model.artifacts.get(idx).is_some_and(|a| a.coordinates.starts_with("com.google.android.wearable:wearable:")))
+        });
+        if has_wearable {
+            out.report(&GRADLE_COMPATIBLE, fact, "This dependency should be marked as `compileOnly`, not `compile`");
+        }
+    }
+
+    // 2b. Per-module resolved compile classpath checks (`checkConsistentPlayServices` + `checkConsistentWearableLibraries`).
+    for (idx, mod_dir) in p.modules.iter().enumerate() {
+        let m = idx as u32;
+        let Some(mm) = model.find_module(mod_dir) else { continue };
+        let Some(gradle_file) = super::media_browser_service_compat_version::find_module_build_file(p, m) else {
+            continue;
+        };
+        if !is_android_script(gradle_file) {
+            continue;
+        }
+        let mut gms_by_ver: std::collections::BTreeMap<&str, Vec<(&str, &str, &str)>> = std::collections::BTreeMap::new();
+        let mut support_wearable: std::collections::BTreeSet<&str> = std::collections::BTreeSet::new();
+        let mut google_wearable: std::collections::BTreeSet<&str> = std::collections::BTreeSet::new();
+
+        for (cfg, ids) in &mm.classpaths {
+            if cfg.to_ascii_lowercase().contains("test") {
+                continue;
+            }
+            for &art_idx in ids {
+                let Some(art) = model.artifacts.get(art_idx) else { continue };
+                let mut parts = art.coordinates.splitn(3, ':');
+                let (Some(g), Some(a), Some(v)) = (parts.next(), parts.next(), parts.next()) else { continue };
+                if g == "com.google.android.gms" || g == "com.google.firebase" {
+                    if !a.starts_with("multidex") && !a.starts_with("renderscript") && !a.starts_with("firebase-jobdispatcher") && a != "support-annotations" {
+                        gms_by_ver.entry(v).or_default().push((g, a, v));
+                    }
+                }
+                if a == "wearable" && g == "com.google.android.support" {
+                    support_wearable.insert(v);
+                }
+                if a == "wearable" && g == "com.google.android.wearable" {
+                    google_wearable.insert(v);
+                }
+            }
+        }
+
+        let build_src = std::fs::read_to_string(p.root.join(p.path(gradle_file))).ok();
+
+        // Play Services / Firebase version consistency (major < 14).
+        if gms_by_ver.len() > 1 {
+            let mut versions: Vec<&str> = gms_by_ver.keys().copied().collect();
+            versions.sort_by(|a, b| b.cmp(a));
+            let second_major = versions[1]
+                .split(['.', '-', '+'])
+                .next()
+                .and_then(|s| s.parse::<u32>().ok());
+            if second_major.is_some_and(|maj| maj < 14) {
+                let first = gms_by_ver[versions[0]]
+                    .iter()
+                    .min_by(|x, y| format!("{}:{}:{}", x.0, x.1, x.2).cmp(&format!("{}:{}:{}", y.0, y.1, y.2)))
+                    .copied()
+                    .unwrap();
+                let second = gms_by_ver[versions[1]]
+                    .iter()
+                    .min_by(|x, y| format!("{}:{}:{}", x.0, x.1, x.2).cmp(&format!("{}:{}:{}", y.0, y.1, y.2)))
+                    .copied()
+                    .unwrap();
+                let first_str = format!("{}:{}:{}", first.0, first.1, first.2);
+                let second_str = format!("{}:{}:{}", second.0, second.1, second.2);
+                let msg = format!(
+                    "All gms/firebase libraries must use the exact same version specification (mixing versions can lead to runtime crashes). Found versions {}. Examples include `{first_str}` and `{second_str}`",
+                    versions.join(", ")
+                );
+                let pos = build_src
+                    .as_deref()
+                    .and_then(|src| super::media_browser_service_compat_version::dependency_location(src, first.0, first.1, first.2));
+                match pos {
+                    Some((line, col)) => out.report_at(&GRADLE_COMPATIBLE, gradle_file, line, col, msg),
+                    None => out.report_file(&GRADLE_COMPATIBLE, gradle_file, msg),
+                }
+            }
+        }
+
+        // Wearable support vs wearable provided library consistency.
+        if !support_wearable.is_empty() {
+            if google_wearable.is_empty() {
+                let v = *support_wearable.iter().next().unwrap();
+                let msg = format!(
+                    "Project depends on com.google.android.support:wearable:{v}, so it must also depend (as a provided dependency) on com.google.android.wearable:wearable:{v}"
+                );
+                let pos = build_src
+                    .as_deref()
+                    .and_then(|src| super::media_browser_service_compat_version::dependency_location(src, "com.google.android.support", "wearable", v));
+                match pos {
+                    Some((line, col)) => out.report_at(&GRADLE_COMPATIBLE, gradle_file, line, col, msg),
+                    None => out.report_file(&GRADLE_COMPATIBLE, gradle_file, msg),
+                }
+            } else if support_wearable != google_wearable {
+                let s_list: Vec<&str> = support_wearable.iter().copied().collect();
+                let w_list: Vec<&str> = google_wearable.iter().copied().collect();
+                let fmt_list = |l: &[&str]| {
+                    if l.len() == 1 {
+                        l[0].to_string()
+                    } else {
+                        format!("[{}]", l.join(", "))
+                    }
+                };
+                let msg = format!(
+                    "The wearable libraries for com.google.android.support and com.google.android.wearable must use **exactly** the same versions; found {} and {}",
+                    fmt_list(&s_list),
+                    fmt_list(&w_list)
+                );
+                let pos = build_src
+                    .as_deref()
+                    .and_then(|src| super::media_browser_service_compat_version::dependency_location(src, "com.google.android.support", "wearable", s_list[0]));
+                match pos {
+                    Some((line, col)) => out.report_at(&GRADLE_COMPATIBLE, gradle_file, line, col, msg),
+                    None => out.report_file(&GRADLE_COMPATIBLE, gradle_file, msg),
+                }
             }
         }
     }

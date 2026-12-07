@@ -16,7 +16,10 @@ pub static ISSUES: &[&RuleMeta] = &[];
 
 /// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
-    ("GlobalOptionInConsumerRules", "reads the consumer keep rules shipped inside resolved AAR dependencies, which are not in the sources"),
+    (
+        "GlobalOptionInConsumerRules",
+        "absent from Android lint 8.9.0 (tools.lint-checks.jar); reads consumer keep rules shipped inside resolved AAR dependencies",
+    ),
 ];
 
 #[derive(Default)]

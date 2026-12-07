@@ -1183,3 +1183,736 @@ class Caller {
 
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// Build a minimal uncompressed (stored) ZIP archive on disk for testing AAR reading.
+fn write_stored_zip(path: &Path, entries: &[(&str, &[u8])]) {
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent).unwrap();
+    }
+    let mut out: Vec<u8> = Vec::new();
+    let mut cd: Vec<u8> = Vec::new();
+    for &(name, data) in entries {
+        let local_off = out.len() as u32;
+        let name_b = name.as_bytes();
+        // Local file header
+        out.extend_from_slice(b"PK\x03\x04");
+        out.extend_from_slice(&20u16.to_le_bytes()); // version
+        out.extend_from_slice(&0u16.to_le_bytes()); // flags
+        out.extend_from_slice(&0u16.to_le_bytes()); // method = stored
+        out.extend_from_slice(&0u32.to_le_bytes()); // time/date
+        out.extend_from_slice(&0u32.to_le_bytes()); // crc32 (unchecked by reader)
+        out.extend_from_slice(&(data.len() as u32).to_le_bytes());
+        out.extend_from_slice(&(data.len() as u32).to_le_bytes());
+        out.extend_from_slice(&(name_b.len() as u16).to_le_bytes());
+        out.extend_from_slice(&0u16.to_le_bytes()); // extra len
+        out.extend_from_slice(name_b);
+        out.extend_from_slice(data);
+
+        // Central directory header
+        cd.extend_from_slice(b"PK\x01\x02");
+        cd.extend_from_slice(&20u16.to_le_bytes()); // version made by
+        cd.extend_from_slice(&20u16.to_le_bytes()); // version needed
+        cd.extend_from_slice(&0u16.to_le_bytes()); // flags
+        cd.extend_from_slice(&0u16.to_le_bytes()); // method = stored
+        cd.extend_from_slice(&0u32.to_le_bytes()); // time/date
+        cd.extend_from_slice(&0u32.to_le_bytes()); // crc32
+        cd.extend_from_slice(&(data.len() as u32).to_le_bytes());
+        cd.extend_from_slice(&(data.len() as u32).to_le_bytes());
+        cd.extend_from_slice(&(name_b.len() as u16).to_le_bytes());
+        cd.extend_from_slice(&0u16.to_le_bytes()); // extra len
+        cd.extend_from_slice(&0u16.to_le_bytes()); // comment len
+        cd.extend_from_slice(&0u16.to_le_bytes()); // disk number
+        cd.extend_from_slice(&0u16.to_le_bytes()); // internal attrs
+        cd.extend_from_slice(&0u32.to_le_bytes()); // external attrs
+        cd.extend_from_slice(&local_off.to_le_bytes());
+        cd.extend_from_slice(name_b);
+    }
+    let cd_off = out.len() as u32;
+    let cd_size = cd.len() as u32;
+    out.extend_from_slice(&cd);
+    // End of central directory
+    out.extend_from_slice(b"PK\x05\x06");
+    out.extend_from_slice(&0u16.to_le_bytes());
+    out.extend_from_slice(&0u16.to_le_bytes());
+    out.extend_from_slice(&(entries.len() as u16).to_le_bytes());
+    out.extend_from_slice(&(entries.len() as u16).to_le_bytes());
+    out.extend_from_slice(&cd_size.to_le_bytes());
+    out.extend_from_slice(&cd_off.to_le_bytes());
+    out.extend_from_slice(&0u16.to_le_bytes());
+    std::fs::write(path, out).unwrap();
+}
+
+#[test]
+fn gradle_kapt_duplicate_platform_and_compatible_checks() {
+    let dir = temp_dir("gradle-model-checks");
+    write_file(
+        &dir,
+        "settings.gradle.kts",
+        "include(\":app_bad\", \":app_min23_ok\", \":app_min23_legacy\", \":app_gms14_ok\", \":app_wear_mismatch\", \":app_wear_compile\", \":jvm_mod\")\n",
+    );
+    write_file(
+        &dir,
+        "gradle/libs.versions.toml",
+        r#"[libraries]
+moshi-codegen = "com.squareup.moshi:moshi-kotlin-codegen:1.15.1"
+org-json = "org.json:json:20240303"
+"#,
+    );
+    write_file(
+        &dir,
+        "app_bad/build.gradle.kts",
+        r#"plugins { id("com.android.application") }
+val glideVer = "4.16.0"
+dependencies {
+    kapt("androidx.room:room-compiler:2.6.1")
+    kapt("com.github.bumptech.glide:compiler:$glideVer")
+    kapt(libs.moshi.codegen)
+    kapt("com.google.dagger:dagger-compiler:2.50")
+    ksp("androidx.room:room-compiler:2.6.1")
+    implementation("org.apache.httpcomponents:httpclient:4.5.14")
+    implementation(libs.org.json)
+    testImplementation("org.json:json:20240303")
+    implementation("com.google.android.gms:play-services-maps:11.0.4")
+    implementation("com.google.android.gms:play-services-auth:10.2.6")
+    implementation("com.google.android.support:wearable:2.3.0")
+}
+"#,
+    );
+    write_file(
+        &dir,
+        "app_min23_ok/build.gradle.kts",
+        r#"plugins { id("com.android.application") }
+dependencies {
+    implementation("org.apache.httpcomponents:httpclient:4.5.14")
+}
+"#,
+    );
+    write_file(
+        &dir,
+        "app_min23_legacy/build.gradle.kts",
+        r#"plugins { id("com.android.application") }
+dependencies {
+    implementation("org.apache.httpcomponents:httpclient:4.5.14")
+}
+"#,
+    );
+    write_file(
+        &dir,
+        "app_gms14_ok/build.gradle.kts",
+        r#"plugins { id("com.android.application") }
+dependencies {
+    implementation("com.google.android.gms:play-services-maps:18.1.0")
+    implementation("com.google.android.gms:play-services-auth:15.0.0")
+}
+"#,
+    );
+    write_file(
+        &dir,
+        "app_wear_mismatch/build.gradle.kts",
+        r#"plugins { id("com.android.application") }
+dependencies {
+    implementation("com.google.android.support:wearable:2.3.0")
+    compileOnly("com.google.android.wearable:wearable:2.4.0")
+}
+"#,
+    );
+    write_file(
+        &dir,
+        "app_wear_compile/build.gradle.kts",
+        r#"plugins { id("com.android.application") }
+dependencies {
+    implementation("com.google.android.support:wearable:2.3.0")
+    implementation("com.google.android.wearable:wearable:2.3.0")
+}
+"#,
+    );
+    write_file(
+        &dir,
+        "jvm_mod/build.gradle.kts",
+        r#"plugins { id("org.jetbrains.kotlin.jvm") }
+dependencies {
+    kapt("androidx.room:room-compiler:2.6.1")
+}
+"#,
+    );
+
+    let model = Arc::new(Model {
+        key: key::staleness_key(&dir),
+        artifacts: vec![
+            Artifact { coordinates: "org.apache.httpcomponents:httpclient:4.5.14".into(), path: dir.join("http.jar") },
+            Artifact { coordinates: "org.json:json:20240303".into(), path: dir.join("json.jar") },
+            Artifact { coordinates: "com.google.android.gms:play-services-maps:11.0.4".into(), path: dir.join("maps11.aar") },
+            Artifact { coordinates: "com.google.android.gms:play-services-auth:10.2.6".into(), path: dir.join("auth10.aar") },
+            Artifact { coordinates: "com.google.android.gms:play-services-maps:18.1.0".into(), path: dir.join("maps18.aar") },
+            Artifact { coordinates: "com.google.android.gms:play-services-auth:15.0.0".into(), path: dir.join("auth15.aar") },
+            Artifact { coordinates: "com.google.android.support:wearable:2.3.0".into(), path: dir.join("sw23.aar") },
+            Artifact { coordinates: "com.google.android.wearable:wearable:2.4.0".into(), path: dir.join("gw24.jar") },
+            Artifact { coordinates: "com.google.android.wearable:wearable:2.3.0".into(), path: dir.join("gw23.jar") },
+        ],
+        modules: vec![
+            Module {
+                path: ":app_bad".into(),
+                dir: "app_bad".into(),
+                kind: Some("app".into()),
+                min_sdk: Some(21),
+                classpaths: vec![("debugCompileClasspath".into(), vec![0, 1, 2, 3, 6])],
+                ..Module::default()
+            },
+            Module {
+                path: ":app_min23_ok".into(),
+                dir: "app_min23_ok".into(),
+                kind: Some("app".into()),
+                min_sdk: Some(23),
+                classpaths: vec![("debugCompileClasspath".into(), vec![0])],
+                ..Module::default()
+            },
+            Module {
+                path: ":app_min23_legacy".into(),
+                dir: "app_min23_legacy".into(),
+                kind: Some("app".into()),
+                min_sdk: Some(23),
+                boot: vec![dir.join("optional/org.apache.http.legacy.jar")],
+                classpaths: vec![("debugCompileClasspath".into(), vec![0])],
+                ..Module::default()
+            },
+            Module {
+                path: ":app_gms14_ok".into(),
+                dir: "app_gms14_ok".into(),
+                kind: Some("app".into()),
+                min_sdk: Some(24),
+                classpaths: vec![("debugCompileClasspath".into(), vec![4, 5])],
+                ..Module::default()
+            },
+            Module {
+                path: ":app_wear_mismatch".into(),
+                dir: "app_wear_mismatch".into(),
+                kind: Some("app".into()),
+                min_sdk: Some(24),
+                classpaths: vec![("debugCompileClasspath".into(), vec![6, 7])],
+                ..Module::default()
+            },
+            Module {
+                path: ":app_wear_compile".into(),
+                dir: "app_wear_compile".into(),
+                kind: Some("app".into()),
+                min_sdk: Some(24),
+                classpaths: vec![("debugCompileClasspath".into(), vec![6, 8])],
+                ..Module::default()
+            },
+        ],
+        ..Model::default()
+    });
+
+    let run = |only: &[&str], with_model: bool| {
+        let mut cfg = Config::new(dir.clone());
+        cfg.detekt_enabled = false;
+        cfg.only = only.iter().map(|s| s.to_string()).collect();
+        if with_model {
+            cfg.model = Some(Arc::clone(&model));
+        }
+        let r = Engine::new(cfg).run();
+        r.findings
+            .iter()
+            .map(|f| (r.metas[f.rule as usize].id.to_string(), r.files[f.file as usize].rel.clone(), f.line, f.col, f.msg.clone()))
+            .collect::<Vec<_>>()
+    };
+
+    // 1. KaptUsageInsteadOfKsp (works with or without model; literal, template, and catalog alias).
+    let kapt_msg = "This library supports using KSP instead of kapt, which greatly improves performance. Learn more: https://developer.android.com/studio/build/migrate-to-ksp".to_string();
+    let kapt = run(&["KaptUsageInsteadOfKsp"], false);
+    assert_eq!(
+        kapt,
+        vec![
+            ("KaptUsageInsteadOfKsp".into(), "app_bad/build.gradle.kts".into(), 4, 5, kapt_msg.clone()),
+            ("KaptUsageInsteadOfKsp".into(), "app_bad/build.gradle.kts".into(), 5, 5, kapt_msg.clone()),
+            ("KaptUsageInsteadOfKsp".into(), "app_bad/build.gradle.kts".into(), 6, 5, kapt_msg),
+        ]
+    );
+
+    // 2. DuplicatePlatformClasses: minSdk<23 or org.apache.http.legacy.jar; silent on minSdk>=23 and without model.
+    let dup = run(&["DuplicatePlatformClasses"], true);
+    assert_eq!(dup.len(), 3, "{dup:?}");
+    assert_eq!(dup[0].1, "app_bad/build.gradle.kts");
+    assert_eq!((dup[0].2, dup[0].3), (9, 5));
+    assert!(dup[0].4.starts_with("`httpclient` defines classes that conflict with classes now provided by Android."));
+    assert_eq!(dup[1].1, "app_bad/build.gradle.kts");
+    assert_eq!((dup[1].2, dup[1].3), (10, 5));
+    assert!(dup[1].4.starts_with("`json` defines classes that conflict with classes now provided by Android."));
+    assert_eq!(dup[2].1, "app_min23_legacy/build.gradle.kts");
+    assert_eq!((dup[2].2, dup[2].3), (3, 5));
+    assert!(run(&["DuplicatePlatformClasses"], false).is_empty());
+
+    // 3. GradleCompatible: GMS<14 mismatch, wearable missing, wearable version mismatch, wearable non-compileOnly.
+    let compat = run(&["GradleCompatible"], true);
+    assert_eq!(
+        compat,
+        vec![
+            (
+                "GradleCompatible".into(),
+                "app_bad/build.gradle.kts".into(),
+                12,
+                21,
+                "All gms/firebase libraries must use the exact same version specification (mixing versions can lead to runtime crashes). Found versions 11.0.4, 10.2.6. Examples include `com.google.android.gms:play-services-maps:11.0.4` and `com.google.android.gms:play-services-auth:10.2.6`".into(),
+            ),
+            (
+                "GradleCompatible".into(),
+                "app_bad/build.gradle.kts".into(),
+                14,
+                21,
+                "Project depends on com.google.android.support:wearable:2.3.0, so it must also depend (as a provided dependency) on com.google.android.wearable:wearable:2.3.0".into(),
+            ),
+            (
+                "GradleCompatible".into(),
+                "app_wear_compile/build.gradle.kts".into(),
+                4,
+                5,
+                "This dependency should be marked as `compileOnly`, not `compile`".into(),
+            ),
+            (
+                "GradleCompatible".into(),
+                "app_wear_mismatch/build.gradle.kts".into(),
+                3,
+                21,
+                "The wearable libraries for com.google.android.support and com.google.android.wearable must use **exactly** the same versions; found 2.3.0 and 2.4.0".into(),
+            ),
+        ]
+    );
+    assert!(run(&["GradleCompatible"], false).is_empty());
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn manifest_app_indexing_overrides_wearable_and_mock_location() {
+    let dir = temp_dir("manifest-model-checks");
+    write_file(&dir, "settings.gradle.kts", "include(\":app_bad\", \":app_ok\")\n");
+    write_file(
+        &dir,
+        "app_bad/build.gradle.kts",
+        "plugins { id(\"com.android.application\") }\nandroid { defaultConfig { minSdk = 21; targetSdk = 34 } }\n",
+    );
+    write_file(
+        &dir,
+        "app_ok/build.gradle.kts",
+        "plugins { id(\"com.android.application\") }\nandroid { defaultConfig { minSdk = 21; targetSdk = 25 } }\n",
+    );
+    write_file(
+        &dir,
+        "app_bad/src/main/AndroidManifest.xml",
+        r#"<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="${applicationId}.test">
+    <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="30" />
+    <uses-permission android:name="android.permission.ACCESS_MOCK_LOCATION" />
+    <application android:label="App">
+        <service android:name=".MyIndexService">
+            <intent-filter>
+                <action android:name="com.google.firebase.appindexing.UPDATE_INDEX" />
+            </intent-filter>
+        </service>
+        <service android:name=".MyWearService">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.BIND_LISTENER" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>
+"#,
+    );
+    // Debug manifest with ACCESS_MOCK_LOCATION must NOT be reported.
+    write_file(
+        &dir,
+        "app_bad/src/debug/AndroidManifest.xml",
+        r#"<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.ACCESS_MOCK_LOCATION" />
+</manifest>
+"#,
+    );
+    // Negative cases: targetSdk=25 (AppIndexingService), tools:overrideLibrary (GradleOverrides minSdk),
+    // play-services-wearable 8.1.0 (< 8.2.0).
+    write_file(
+        &dir,
+        "app_ok/src/main/AndroidManifest.xml",
+        r#"<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example.ok">
+    <uses-sdk android:minSdkVersion="19" tools:overrideLibrary="com.lib" />
+    <application android:label="Ok">
+        <service android:name=".MyIndexService">
+            <intent-filter>
+                <action android:name="com.google.firebase.appindexing.UPDATE_INDEX" />
+            </intent-filter>
+        </service>
+        <service android:name=".MyWearService">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.BIND_LISTENER" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>
+"#,
+    );
+
+    let model = Arc::new(Model {
+        key: key::staleness_key(&dir),
+        artifacts: vec![
+            Artifact { coordinates: "com.google.android.gms:play-services-wearable:18.1.0".into(), path: dir.join("w18.aar") },
+            Artifact { coordinates: "com.google.android.gms:play-services-wearable:8.1.0".into(), path: dir.join("w81.aar") },
+        ],
+        modules: vec![
+            Module {
+                path: ":app_bad".into(),
+                dir: "app_bad".into(),
+                kind: Some("app".into()),
+                min_sdk: Some(21),
+                target_sdk: Some(34),
+                classpaths: vec![("debugCompileClasspath".into(), vec![0])],
+                ..Module::default()
+            },
+            Module {
+                path: ":app_ok".into(),
+                dir: "app_ok".into(),
+                kind: Some("app".into()),
+                min_sdk: Some(21),
+                target_sdk: Some(25),
+                classpaths: vec![("debugCompileClasspath".into(), vec![1])],
+                ..Module::default()
+            },
+        ],
+        ..Model::default()
+    });
+
+    let run = |with_model: bool| {
+        let mut cfg = Config::new(dir.clone());
+        cfg.detekt_enabled = false;
+        cfg.only = vec![
+            "AppIndexingService".into(),
+            "GradleOverrides".into(),
+            "WearableBindListener".into(),
+            "MockLocation".into(),
+        ];
+        if with_model {
+            cfg.model = Some(Arc::clone(&model));
+        }
+        let r = Engine::new(cfg).run();
+        r.findings
+            .iter()
+            .map(|f| (r.metas[f.rule as usize].id.to_string(), r.files[f.file as usize].rel.clone(), f.line, f.col, f.msg.clone()))
+            .collect::<Vec<_>>()
+    };
+
+    let got = run(true);
+    assert_eq!(
+        got,
+        vec![
+            (
+                "GradleOverrides".into(),
+                "app_bad/src/main/AndroidManifest.xml".into(),
+                2,
+                5,
+                "Cannot use placeholder for the package in the manifest; set `applicationId` in `build.gradle` instead".into(),
+            ),
+            (
+                "GradleOverrides".into(),
+                "app_bad/src/main/AndroidManifest.xml".into(),
+                3,
+                15,
+                "This `minSdkVersion` value (`19`) is not used; it is always overridden by the value specified in the Gradle build script (`21`)".into(),
+            ),
+            (
+                "GradleOverrides".into(),
+                "app_bad/src/main/AndroidManifest.xml".into(),
+                3,
+                42,
+                "This `targetSdkVersion` value (`30`) is not used; it is always overridden by the value specified in the Gradle build script (`34`)".into(),
+            ),
+            (
+                "MockLocation".into(),
+                "app_bad/src/main/AndroidManifest.xml".into(),
+                4,
+                22,
+                "Mock locations should only be requested in a test or debug-specific manifest file (typically `src/debug/AndroidManifest.xml`)".into(),
+            ),
+            (
+                "AppIndexingService".into(),
+                "app_bad/src/main/AndroidManifest.xml".into(),
+                8,
+                25,
+                "`UPDATE_INDEX` is configured as a service in your app, which is no longer supported for the API level you're targeting. Use a `BroadcastReceiver` instead.".into(),
+            ),
+            (
+                "WearableBindListener".into(),
+                "app_bad/src/main/AndroidManifest.xml".into(),
+                13,
+                25,
+                "The `com.google.android.gms.wearable.BIND_LISTENER` action is deprecated".into(),
+            ),
+        ]
+    );
+
+    // Without .dittomark/model: MockLocation, WearableBindListener, and uses-sdk GradleOverrides stay silent.
+    let no_model = run(false);
+    let ids: Vec<&str> = no_model.iter().map(|x| x.0.as_str()).collect();
+    assert_eq!(ids, vec!["GradleOverrides", "AppIndexingService"], "{no_model:?}");
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn private_resource_reads_aar_zip_and_unpacked_dirs() {
+    let dir = temp_dir("private-resource-aar");
+    write_file(&dir, "settings.gradle.kts", "include(\":app\")\n");
+    write_file(&dir, "app/build.gradle.kts", "plugins { id(\"com.android.application\") }\n");
+    write_file(
+        &dir,
+        "app/src/main/AndroidManifest.xml",
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\"test.pkg\"><application/></manifest>\n",
+    );
+
+    // Library 1: real `.aar` ZIP archive on disk with `public.txt` and `R.txt`.
+    let aar_path = dir.join("cache/priv-1.0.0.aar");
+    write_stored_zip(
+        &aar_path,
+        &[
+            ("public.txt", b"string pub_str\nattr pub_attr\n"),
+            (
+                "R.txt",
+                b"int string pub_str 0x7f010001\nint string priv_str 0x7f010002\nint string reexported_str 0x7f010003\nint attr pub_attr 0x7f020001\nint attr priv_attr 0x7f020002\nint color priv_color 0x7f030001\nint drawable priv_bg 0x7f040001\nint id priv_id 0x7f050001\n",
+            ),
+        ],
+    );
+    // Library 2: unpacked AAR directory exposing `reexported_str` as public (public wins over private).
+    let unpacked_manifest = write_file(&dir, "cache/unpacked/AndroidManifest.xml", "<manifest package=\"com.lib.pub\"/>\n");
+    write_file(&dir, "cache/unpacked/public.txt", "string reexported_str\n");
+    write_file(&dir, "cache/unpacked/R.txt", "int string reexported_str 0x7f010003\n");
+
+    write_file(
+        &dir,
+        "app/src/main/res/layout/main.xml",
+        r#"<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView
+        android:text="@string/priv_str"
+        android:hint="@string/pub_str"
+        android:contentDescription="@string/reexported_str"
+        android:background="?attr/priv_attr"
+        android:id="@+id/priv_id" />
+</LinearLayout>
+"#,
+    );
+    write_file(
+        &dir,
+        "app/src/main/res/values/strings.xml",
+        r#"<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="priv_str">override bad</string>
+    <color name="priv_color" tools:override="true">#fff</color>
+    <style name="MyStyle">
+        <item name="foo">@string/priv_str</item>
+        <item name="bar">?attr/priv_attr</item>
+    </style>
+</resources>
+"#,
+    );
+    write_file(&dir, "app/src/main/res/drawable/priv_bg.xml", "<shape xmlns:android=\"http://schemas.android.com/apk/res/android\"/>\n");
+    // Qualified folder (`drawable-v21`) is NOT checked by `beforeCheckFile`.
+    write_file(&dir, "app/src/main/res/drawable-v21/priv_bg.xml", "<shape xmlns:android=\"http://schemas.android.com/apk/res/android\"/>\n");
+    write_file(
+        &dir,
+        "app/src/main/java/test/pkg/UseRes.kt",
+        r#"package test.pkg
+fun use(): Int {
+    val a = R.attr.priv_attr
+    val b = R.string.priv_str
+    val c = com.lib.priv.R.string.priv_str
+    val d = android.R.string.priv_str
+    val e = R.id.priv_id
+    return a + b + c + d + e
+}
+"#,
+    );
+
+    let model = Arc::new(Model {
+        key: key::staleness_key(&dir),
+        artifacts: vec![Artifact { coordinates: "com.lib:priv:1.0.0".into(), path: aar_path }],
+        lib_manifests: vec![Artifact { coordinates: "com.lib:pub:1.0.0".into(), path: unpacked_manifest }],
+        modules: vec![Module {
+            path: ":app".into(),
+            dir: "app".into(),
+            kind: Some("app".into()),
+            classpaths: vec![("debugCompileClasspath".into(), vec![0])],
+            manifests: vec![("debugRuntimeClasspath".into(), vec![0])],
+            ..Module::default()
+        }],
+        ..Model::default()
+    });
+
+    let run = |with_model: bool| {
+        let mut cfg = Config::new(dir.clone());
+        cfg.detekt_enabled = false;
+        cfg.only = vec!["PrivateResource".into()];
+        if with_model {
+            cfg.model = Some(Arc::clone(&model));
+        }
+        let r = Engine::new(cfg).run();
+        r.findings
+            .iter()
+            .map(|f| (r.files[f.file as usize].rel.clone(), f.line, f.col, f.msg.clone()))
+            .collect::<Vec<_>>()
+    };
+
+    let got = run(true);
+    assert_eq!(
+        got,
+        vec![
+            (
+                "app/src/main/java/test/pkg/UseRes.kt".into(),
+                3,
+                20,
+                "The resource `@attr/priv_attr` is marked as private in com.lib:priv:1.0.0".into(),
+            ),
+            (
+                "app/src/main/java/test/pkg/UseRes.kt".into(),
+                5,
+                35,
+                "The resource `@string/priv_str` is marked as private in com.lib:priv:1.0.0".into(),
+            ),
+            (
+                "app/src/main/res/drawable/priv_bg.xml".into(),
+                0,
+                0,
+                "Overriding `@drawable/priv_bg` which is marked as private in com.lib:priv:1.0.0. If deliberate, use tools:override=\"true\", otherwise pick a different name.".into(),
+            ),
+            (
+                "app/src/main/res/layout/main.xml".into(),
+                3,
+                23,
+                "The resource `@string/priv_str` is marked as private in com.lib:priv:1.0.0".into(),
+            ),
+            (
+                "app/src/main/res/layout/main.xml".into(),
+                6,
+                29,
+                "The resource `@attr/priv_attr` is marked as private in com.lib:priv:1.0.0".into(),
+            ),
+            (
+                "app/src/main/res/values/strings.xml".into(),
+                2,
+                19,
+                "Overriding `@string/priv_str` which is marked as private in com.lib:priv:1.0.0. If deliberate, use tools:override=\"true\", otherwise pick a different name.".into(),
+            ),
+            (
+                "app/src/main/res/values/strings.xml".into(),
+                5,
+                26,
+                "The resource `@string/priv_str` is marked as private in com.lib:priv:1.0.0".into(),
+            ),
+            (
+                "app/src/main/res/values/strings.xml".into(),
+                6,
+                26,
+                "The resource `@attr/priv_attr` is marked as private in com.lib:priv:1.0.0".into(),
+            ),
+        ]
+    );
+    assert!(run(false).is_empty(), "without .dittomark/model, PrivateResource must stay silent");
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn incompatible_media_browser_service_compat_version_model_and_hierarchy() {
+    let dir = temp_dir("mbsc-version");
+    write_file(&dir, "settings.gradle.kts", "include(\":app_old\", \":app_alpha\", \":app_ok\", \":app_no_sub\")\n");
+    write_file(
+        &dir,
+        "app_old/build.gradle.kts",
+        "plugins { id(\"com.android.application\") }\ndependencies {\n    implementation(\"com.android.support:support-v4:23.4.0\")\n}\n",
+    );
+    write_file(
+        &dir,
+        "app_alpha/build.gradle.kts",
+        "plugins { id(\"com.android.application\") }\ndependencies {\n    implementation(\"com.android.support:support-v4:24.0.0-alpha1\")\n}\n",
+    );
+    write_file(
+        &dir,
+        "app_ok/build.gradle.kts",
+        "plugins { id(\"com.android.application\") }\ndependencies {\n    implementation(\"com.android.support:support-v4:24.0.0\")\n}\n",
+    );
+    write_file(
+        &dir,
+        "app_no_sub/build.gradle.kts",
+        "plugins { id(\"com.android.application\") }\ndependencies {\n    implementation(\"com.android.support:support-v4:23.2.0\")\n}\n",
+    );
+
+    // Base class stub (strict=true: declaring the base class itself must NOT trigger).
+    write_file(
+        &dir,
+        "app_no_sub/src/main/java/android/support/v4/media/MediaBrowserServiceCompat.kt",
+        "package android.support.v4.media\nabstract class MediaBrowserServiceCompat\n",
+    );
+    // Test source subclass in app_no_sub must NOT trigger.
+    write_file(
+        &dir,
+        "app_no_sub/src/test/java/test/pkg/TestSvc.kt",
+        "package test.pkg\nimport android.support.v4.media.MediaBrowserServiceCompat\nclass TestSvc : MediaBrowserServiceCompat()\n",
+    );
+    // Transitive subclass in app_old.
+    write_file(
+        &dir,
+        "app_old/src/main/java/test/pkg/Services.kt",
+        "package test.pkg\nimport android.support.v4.media.MediaBrowserServiceCompat\nopen class BaseSvc : MediaBrowserServiceCompat()\nclass ChildSvc : BaseSvc()\n",
+    );
+    // Anonymous object literal in app_alpha.
+    write_file(
+        &dir,
+        "app_alpha/src/main/java/test/pkg/Anon.kt",
+        "package test.pkg\nimport android.support.v4.media.MediaBrowserServiceCompat\nfun make() = object : MediaBrowserServiceCompat() {}\n",
+    );
+    // Direct subclass in app_ok (support-v4 24.0.0 -> OK).
+    write_file(
+        &dir,
+        "app_ok/src/main/java/test/pkg/OkSvc.kt",
+        "package test.pkg\nimport android.support.v4.media.MediaBrowserServiceCompat\nclass OkSvc : MediaBrowserServiceCompat()\n",
+    );
+
+    let model = Arc::new(Model {
+        key: key::staleness_key(&dir),
+        artifacts: vec![
+            Artifact { coordinates: "com.android.support:support-v4:23.4.0".into(), path: dir.join("s234.aar") },
+            Artifact { coordinates: "com.android.support:support-v4:24.0.0-alpha1".into(), path: dir.join("s24a.aar") },
+            Artifact { coordinates: "com.android.support:support-v4:24.0.0".into(), path: dir.join("s240.aar") },
+            Artifact { coordinates: "com.android.support:support-v4:23.2.0".into(), path: dir.join("s232.aar") },
+        ],
+        modules: vec![
+            Module { path: ":app_old".into(), dir: "app_old".into(), kind: Some("app".into()), classpaths: vec![("debugCompileClasspath".into(), vec![0])], ..Module::default() },
+            Module { path: ":app_alpha".into(), dir: "app_alpha".into(), kind: Some("app".into()), classpaths: vec![("debugCompileClasspath".into(), vec![1])], ..Module::default() },
+            Module { path: ":app_ok".into(), dir: "app_ok".into(), kind: Some("app".into()), classpaths: vec![("debugCompileClasspath".into(), vec![2])], ..Module::default() },
+            Module { path: ":app_no_sub".into(), dir: "app_no_sub".into(), kind: Some("app".into()), classpaths: vec![("debugCompileClasspath".into(), vec![3])], ..Module::default() },
+        ],
+        ..Model::default()
+    });
+
+    let run = |with_model: bool| {
+        let mut cfg = Config::new(dir.clone());
+        cfg.detekt_enabled = false;
+        cfg.only = vec!["IncompatibleMediaBrowserServiceCompatVersion".into()];
+        if with_model {
+            cfg.model = Some(Arc::clone(&model));
+        }
+        let r = Engine::new(cfg).run();
+        r.findings
+            .iter()
+            .map(|f| (r.files[f.file as usize].rel.clone(), f.line, f.col, f.msg.clone()))
+            .collect::<Vec<_>>()
+    };
+
+    let msg = "Using a version of the class that is not forward compatible".to_string();
+    assert_eq!(
+        run(true),
+        vec![
+            ("app_alpha/build.gradle.kts".into(), 3, 21, msg.clone()),
+            ("app_old/build.gradle.kts".into(), 3, 21, msg),
+        ]
+    );
+    assert!(run(false).is_empty(), "without .dittomark/model, IncompatibleMediaBrowserServiceCompatVersion must stay silent");
+
+    let _ = std::fs::remove_dir_all(&dir);
+}

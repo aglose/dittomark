@@ -170,6 +170,46 @@ pub static WRONG_MANIFEST_PARENT: RuleMeta = RuleMeta {
     aliases: &[],
 };
 
+pub static APP_INDEXING_SERVICE: RuleMeta = RuleMeta {
+    id: "AppIndexingService",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Warning,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static GRADLE_OVERRIDES: RuleMeta = RuleMeta {
+    id: "GradleOverrides",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Warning,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static WEARABLE_BIND_LISTENER: RuleMeta = RuleMeta {
+    id: "WearableBindListener",
+    origin: Origin::Lint,
+    set: "Performance",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static MOCK_LOCATION: RuleMeta = RuleMeta {
+    id: "MockLocation",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
+    default_excludes: &[],
+    aliases: &[],
+};
+
 pub static ISSUES: &[&RuleMeta] = &[
     &MISSING_APPLICATION_ICON,
     &DATA_EXTRACTION_RULES,
@@ -183,15 +223,15 @@ pub static ISSUES: &[&RuleMeta] = &[
     &MISSING_VERSION,
     &UNIQUE_PERMISSION,
     &WRONG_MANIFEST_PARENT,
+    &APP_INDEXING_SERVICE,
+    &GRADLE_OVERRIDES,
+    &WEARABLE_BIND_LISTENER,
+    &MOCK_LOCATION,
 ];
 
 /// Issues of this detector that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
-    ("AppIndexingService", "only for Gradle projects (lint's command line cannot produce a reference), and the target SDK comes from the Gradle model"),
-    ("GradleOverrides", "needs the Gradle model: whether the build sets minSdk/targetSdk and the values it gives them"),
-    ("MipmapIcons", "only when the Gradle model restricts the densities packaged (resConfigs)"),
-    ("MockLocation", "needs the Gradle model: which source sets are debug-only or test, and a build module"),
-    ("WearableBindListener", "Gradle projects only; needs the resolved play-services-wearable dependency, or the SDK's local Maven repository"),
+    ("MipmapIcons", "requires Project.getApplicableDensities() (Gradle variant resConfigs density filters), which is not present on Model"),
 ];
 
 /// One per manifest, at the root element's name: `a` the `package` attribute, `n` the `M_*` bits.
@@ -211,6 +251,16 @@ const APPLICATION: u16 = 4;
 const APP_ATTR: u16 = 5;
 /// A file in `res/raw` whose root element is `<WatchFace>` (a declarative watch face).
 const WATCH_FACE: u16 = 6;
+/// `<service>` -> `<intent-filter>` -> `<action android:name="com.google.firebase.appindexing.UPDATE_INDEX"/>`.
+const APP_INDEXING_ACTION: u16 = 7;
+/// `<service>` -> `<intent-filter>` -> `<action android:name="com.google.android.gms.wearable.BIND_LISTENER"/>`.
+const WEAR_BIND_LISTENER: u16 = 8;
+/// `<uses-sdk android:minSdkVersion|targetSdkVersion="..."/>`: `a` attr local name, `b` value.
+const USES_SDK_OVERRIDE: u16 = 9;
+/// `<manifest package="...${...}...">`.
+const PKG_PLACEHOLDER: u16 = 10;
+/// `<uses-permission android:name="android.permission.ACCESS_MOCK_LOCATION"/>`.
+const MOCK_LOCATION_PERM: u16 = 11;
 
 const M_HAS_PACKAGE: u64 = 1;
 const M_NO_VERSION_CODE: u64 = 2;
@@ -339,6 +389,8 @@ impl LintCheck for Check {
                                 }
                             }
                             redundant_label(f, e, parent, out);
+                        } else if tag == b"service" {
+                            service_actions(f, e, out);
                         }
                         continue;
                     }
@@ -368,7 +420,11 @@ impl LintCheck for Check {
                     }
                     for (attr, what) in [(&b"minSdkVersion"[..], "minSdkVersion"), (&b"targetSdkVersion"[..], "targetSdkVersion")] {
                         if let Some(a) = android(f, e, attr) {
-                            if f.value(a).starts_with(b"@") {
+                            let val = f.value(a);
+                            if attr != b"minSdkVersion" || f.tools_attr(e, b"overrideLibrary").is_none() {
+                                out.fact(USES_SDK_OVERRIDE, e, a.name_start, attr, &val, b"", 0);
+                            }
+                            if val.starts_with(b"@") {
                                 out.report_attr(
                                     &ILLEGAL_RESOURCE_REF,
                                     e,
@@ -376,6 +432,13 @@ impl LintCheck for Check {
                                     format!("The `android:{what}` cannot be a resource url, it must be a literal integer (or string if a preview codename)"),
                                 );
                             }
+                        }
+                    }
+                }
+                if tag == b"uses-permission" {
+                    if let Some(a) = android(f, e, b"name") {
+                        if f.value(a).as_ref() == b"android.permission.ACCESS_MOCK_LOCATION" {
+                            out.fact(MOCK_LOCATION_PERM, e, a.name_start, b"", b"", b"", 0);
                         }
                     }
                 }
@@ -415,7 +478,13 @@ impl LintCheck for Check {
             bits |= M_NO_VERSION_NAME;
         }
         // `getAttributeNode("package")`: by its whole name.
-        let package = f.attr(root, b"package").map(|a| f.value(a));
+        let package = f.attr(root, b"package").map(|a| {
+            let v = f.value(a);
+            if contains(&v, b"${") {
+                out.fact(PKG_PLACEHOLDER, root, a.name_start, b"", b"", b"", 0);
+            }
+            v
+        });
         if package.is_some() {
             bits |= M_HAS_PACKAGE;
         }
@@ -456,6 +525,10 @@ impl LintCheck for Check {
         true
     }
 
+    fn wants_model(&self) -> bool {
+        true
+    }
+
     fn finish(&self, p: &Project, out: &mut ProjectSink) {
         let manifests = p.own(MANIFEST);
         let manifest_of = |file: u32| -> Option<&Fact> { manifests.binary_search_by_key(&file, |m| m.file).ok().map(|i| &manifests[i]) };
@@ -476,6 +549,175 @@ impl LintCheck for Check {
         duplicate_activities(p, out, &manifest_of);
         unique_permissions(p, out, &manifest_of);
         merged_application(p, out, &manifest_of);
+        gradle_manifest_checks(p, out);
+    }
+}
+
+/// Record `<service>` intent-filter actions for `AppIndexingService` and `WearableBindListener`.
+fn service_actions(f: &XmlFile, service: u32, out: &mut Sink) {
+    let mut last_wear: Option<(u32, u32)> = None;
+    for filter in f.children(service) {
+        if local_name(f.name(filter)) != b"intent-filter" {
+            continue;
+        }
+        let mut indexing_reported = false;
+        let mut wear_found = false;
+        for action in f.children(filter) {
+            if local_name(f.name(action)) != b"action" {
+                continue;
+            }
+            let Some(a) = android(f, action, b"name") else { continue };
+            let val = f.value(a);
+            if !indexing_reported && val.as_ref() == b"com.google.firebase.appindexing.UPDATE_INDEX" {
+                out.fact(APP_INDEXING_ACTION, action, a.name_start, b"", b"", b"", 0);
+                indexing_reported = true;
+            }
+            if !wear_found && val.as_ref() == b"com.google.android.gms.wearable.BIND_LISTENER" {
+                last_wear = Some((action, a.name_start));
+                wear_found = true;
+            }
+        }
+    }
+    if let Some((action, off)) = last_wear {
+        out.fact(WEAR_BIND_LISTENER, action, off, b"", b"", b"", 0);
+    }
+}
+
+/// Gradle- and model-backed manifest checks: `AppIndexingService`, `GradleOverrides`,
+/// `WearableBindListener`, and `MockLocation`.
+fn gradle_manifest_checks(p: &Project, out: &mut ProjectSink) {
+    // 1. GradleOverrides (manifest `package` attribute containing `${...}` in a Gradle project).
+    if out.is_enabled(&GRADLE_OVERRIDES) {
+        for fact in p.own(PKG_PLACEHOLDER) {
+            if p.module(fact.file) != u32::MAX {
+                out.report(
+                    &GRADLE_OVERRIDES,
+                    fact,
+                    "Cannot use placeholder for the package in the manifest; set `applicationId` in `build.gradle` instead",
+                );
+            }
+        }
+    }
+
+    // 2. AppIndexingService (`<service>` with `UPDATE_INDEX` in Gradle project targeting API >= 26).
+    if out.is_enabled(&APP_INDEXING_SERVICE) {
+        for fact in p.own(APP_INDEXING_ACTION) {
+            if p.in_test_sources(fact.file) {
+                continue;
+            }
+            let m = p.module(fact.file);
+            if m == u32::MAX {
+                continue;
+            }
+            if target_of(p, m).is_some_and(|t| t >= 26) {
+                out.report(
+                    &APP_INDEXING_SERVICE,
+                    fact,
+                    "`UPDATE_INDEX` is configured as a service in your app, which is no longer supported for the API level you're targeting. Use a `BroadcastReceiver` instead.",
+                );
+            }
+        }
+    }
+
+    // The remaining checks require `.dittomark/model` (`buildVariant` / `buildModule` in lint).
+    let Some(model) = p.model.as_deref() else { return };
+
+    // 3. GradleOverrides (`<uses-sdk>` `minSdkVersion` / `targetSdkVersion` overridden by Gradle).
+    if out.is_enabled(&GRADLE_OVERRIDES) {
+        for fact in p.own(USES_SDK_OVERRIDE) {
+            if p.in_test_sources(fact.file) {
+                continue;
+            }
+            let m = p.module(fact.file);
+            if m == u32::MAX {
+                continue;
+            }
+            let Some(mod_dir) = p.modules.get(m as usize) else { continue };
+            let Some(mm) = model.find_module(mod_dir) else { continue };
+            let attr = p.str(fact.a);
+            let gradle_val = match attr {
+                "minSdkVersion" => mm.min_sdk,
+                "targetSdkVersion" => mm.target_sdk,
+                _ => None,
+            };
+            if let Some(gv) = gradle_val {
+                let mval = p.str(fact.b);
+                out.report(
+                    &GRADLE_OVERRIDES,
+                    fact,
+                    format!("This `{attr}` value (`{mval}`) is not used; it is always overridden by the value specified in the Gradle build script (`{gv}`)"),
+                );
+            }
+        }
+    }
+
+    // 4. WearableBindListener (`BIND_LISTENER` with resolved `play-services-wearable >= 8.2.0`).
+    if out.is_enabled(&WEARABLE_BIND_LISTENER) {
+        for fact in p.own(WEAR_BIND_LISTENER) {
+            if p.in_test_sources(fact.file) {
+                continue;
+            }
+            let m = p.module(fact.file);
+            if m == u32::MAX {
+                continue;
+            }
+            let Some(mod_dir) = p.modules.get(m as usize) else { continue };
+            let Some(mm) = model.find_module(mod_dir) else { continue };
+            let has_wearable_8_2 = mm.classpaths.iter().any(|(cfg, ids)| {
+                !cfg.to_ascii_lowercase().contains("test")
+                    && ids.iter().any(|&idx| {
+                        model.artifacts.get(idx).is_some_and(|a| {
+                            a.coordinates
+                                .strip_prefix("com.google.android.gms:play-services-wearable:")
+                                .is_some_and(|ver| {
+                                    super::media_browser_service_compat_version::compare_gradle_version(ver, "8.2.0")
+                                        != std::cmp::Ordering::Less
+                                })
+                        })
+                    })
+            });
+            if has_wearable_8_2 {
+                out.report(
+                    &WEARABLE_BIND_LISTENER,
+                    fact,
+                    "The `com.google.android.gms.wearable.BIND_LISTENER` action is deprecated",
+                );
+            }
+        }
+    }
+
+    // 5. MockLocation (`ACCESS_MOCK_LOCATION` in `src/main/AndroidManifest.xml` when `buildModule` exists).
+    if out.is_enabled(&MOCK_LOCATION) {
+        for fact in p.own(MOCK_LOCATION_PERM) {
+            if p.in_test_sources(fact.file) {
+                continue;
+            }
+            let m = p.module(fact.file);
+            if m == u32::MAX {
+                continue;
+            }
+            let Some(mod_dir) = p.modules.get(m as usize) else { continue };
+            if model.find_module(mod_dir).is_none() {
+                continue;
+            }
+            let rel = p.path(fact.file);
+            let within = if mod_dir.is_empty() || mod_dir == "." {
+                rel
+            } else {
+                match rel.strip_prefix(mod_dir).and_then(|r| r.strip_prefix('/')) {
+                    Some(r) => r,
+                    None => continue,
+                }
+            };
+            // `src/main/AndroidManifest.xml` is never a debug-only or test source provider.
+            if within == "src/main/AndroidManifest.xml" {
+                out.report(
+                    &MOCK_LOCATION,
+                    fact,
+                    "Mock locations should only be requested in a test or debug-specific manifest file (typically `src/debug/AndroidManifest.xml`)",
+                );
+            }
+        }
     }
 }
 
