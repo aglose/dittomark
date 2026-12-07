@@ -554,7 +554,7 @@ For each wave `N` (Waves 0–7):
 - Status: pending
 
 ### Wave 7 — w7-custom-api-26
-- Status: done on branch `swarm/w7-custom-api-26` (implementation commit `500ab7b0`), not pushed; awaiting coordinator review.
+- Status: merged in PR #113 (`e04b30f7`).
 - Added `dittomark::api` (`src/api/{mod,lint,detekt}.rs`):
   - `api::lint`: `Issue::create(...)` (+ `disabled_by_default`), `Category`, `Detector` trait (`applicable_method_names`/`visit_method_call`, `applicable_constructor_types`/`visit_constructor`, `applicable_uast_types` + `visit_class`/`visit_method`/`visit_annotation`/`visit_call_expression`, `applies_to`, `applicable_elements`/`visit_element`, `applicable_attributes`/`visit_attribute`), `JavaContext`/`XmlContext` (`report`, `location`, `name_location`, `call_location`, `value_location`, `element_location`, `is_enabled`), adapter `detector(d) -> Box<dyn LintCheck>`. Issues are `Origin::Lint` (lint.xml, `@SuppressLint`, `tools:ignore`, lint baseline import).
   - `api::detekt`: `RuleInfo::new(set, id, description)` (+ `inactive`/`severity`/`excludes`), `Rule` visitor (12 `visit_*` hooks), `RuleContext`, `Finding`, `Entity::{from, at_name}`, adapter `rule(r) -> Box<dyn KtRule>`.
@@ -569,7 +569,7 @@ For each wave `N` (Waves 0–7):
 - Gaps (documented): Java sources; lint quick fixes, options, `applicableSuperClasses`, reference/class-file/Groovy/other-file scanners; detekt `visitElement`, autocorrect, `.kts`; package-qualified calls (`androidx.compose.material3.Text(...)`) resolve as unknown; plugins cannot run raw `sem_node`/`finish`/Gradle hooks; example originals' reports are hand-written (no jar exists).
 
 ### Wave 7 — w7-adversarial-audit
-- Status: ready for review (branch `swarm/w7-adversarial-audit`, audit commit `1491c363`)
+- Status: merged in PR #114 (`c0611baf`)
 - Oracle: lint 9.6 (32.6.0-alpha02) command line, kotlin-stdlib 2.4.21; AARs passed as their
   `classes.jar` + `lint.jar` (`--lint-rule-jars`), which `tools/lint/oracle.sh` now does itself
   (lint 9.6's command line reads neither from an `.aar` on `--libraries`).
@@ -617,3 +617,7 @@ For each wave `N` (Waves 0–7):
   lambdas, merged interprocedural paths, Instantiatable on a sealed Activity, UseSupportActionBar
   after casts / in anonymous subclasses, ConflictingOnColor (3), FragmentLiveDataObserve (1), and
   the fixtures still measured only against lint 8.9.
+
+### Wave 7 — coordinator sign-off
+- Status: blocked on Waves 5 and 6 (not started). The final `dittomark rules --unported` count, benchmark numbers, `docs/PLAN.md` / `docs/KNOWN-GAPS.md` rollup and checklist-issue closures wait for them. #113 and #114 were tested together on top of `main` before merging (full `cargo test --locked --no-fail-fast` with both classpaths: 0 failures).
+- Follow-up from the audit: run new lint oracles with lint 9.6 (`tools/lint/oracle.sh`, now AAR-aware). Fixtures with a `build.gradle.kts` (NioDesugaring, lint-implementation checks) and AppCompatMethod are still measured only against lint 8.9 (see `docs/KNOWN-GAPS.md`).
