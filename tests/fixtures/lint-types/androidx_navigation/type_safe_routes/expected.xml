@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<issues format="6" by="lint 8.9.0 [13114758] ">
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
 
     <issue
         id="LintError"
@@ -251,22 +251,6 @@
             file="src/Main.kt"
             line="76"
             column="55"/>
-    </issue>
-
-    <issue
-        id="WrongStartDestinationType"
-        severity="Error"
-        message="StartDestination should not be a simple class name reference.&#xA;Did you mean to call its constructor Companion(...)?&#xA;If the class Companion does not contain arguments,&#xA;you can also pass in its KClass reference Companion::class"
-        category="Correctness"
-        priority="5"
-        summary="If the startDestination points to a Class with arguments, the startDestination must be an instance of that class. If it points to a Class without arguments, startDestination can be a KClass literal, such as StartClass::class."
-        explanation="If the startDestination contains arguments, the arguments must be provided to navigation via a fully formed route (a class instance with argumentsfilled in), or else it will be treated as a case of missing arguments."
-        errorLine1="    graph.setStartDestination(startDestRoute = RouteWithCompanion)"
-        errorLine2="                                               ~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/Main.kt"
-            line="77"
-            column="48"/>
     </issue>
 
 </issues>

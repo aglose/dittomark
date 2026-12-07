@@ -501,7 +501,7 @@ fn unquote(t: &[u8]) -> &[u8] {
 
 // --- Type-safe Navigation checks --------------------------------------------------------------
 //
-// `WrongStartDestinationType` (`navigation`, `setStartDestination`, `createGraph`),
+// `WrongStartDestinationType` (`navigation`, `createGraph`),
 // `WrongNavigateRouteType` (`navigate`),
 // `MissingSerializableAnnotation` & `MissingKeepAnnotation`
 // (`navigation`, `deepLink`, `setUriPattern`, `navDeepLink`, `activity`, and constructors of
@@ -549,7 +549,9 @@ fn nav_sem_file(cx: &mut Typed, out: &mut Sink) {
         let Some(name_bytes) = callee_name(f, n) else { continue };
         let name = unquote(name_bytes);
         match name {
-            b"navigation" | b"setStartDestination" => {
+            // lint 9.6 (K2 UAST) reports nothing on `NavGraph.setStartDestination(Companion)`,
+            // named argument or not; lint 8.9 did.
+            b"navigation" => {
                 check_wrong_start_destination(cx, n, &["startDestination", "startDestRoute"], out);
             }
             b"createGraph" => {

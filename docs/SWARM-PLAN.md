@@ -569,4 +569,51 @@ For each wave `N` (Waves 0–7):
 - Gaps (documented): Java sources; lint quick fixes, options, `applicableSuperClasses`, reference/class-file/Groovy/other-file scanners; detekt `visitElement`, autocorrect, `.kts`; package-qualified calls (`androidx.compose.material3.Text(...)`) resolve as unknown; plugins cannot run raw `sem_node`/`finish`/Gradle hooks; example originals' reports are hand-written (no jar exists).
 
 ### Wave 7 — w7-adversarial-audit
-- Status: pending
+- Status: ready for review (branch `swarm/w7-adversarial-audit`, audit commit `1491c363`)
+- Oracle: lint 9.6 (32.6.0-alpha02) command line, kotlin-stdlib 2.4.21; AARs passed as their
+  `classes.jar` + `lint.jar` (`--lint-rule-jars`), which `tools/lint/oracle.sh` now does itself
+  (lint 9.6's command line reads neither from an `.aar` on `--libraries`).
+- Systemic finding: all 87 `expected.xml` of Waves 1–4 were written by lint 8.9.0 (K1 UAST).
+  Re-run under lint 9.6, 67 matched; the rest are fixed or recorded below and in
+  `docs/KNOWN-GAPS.md` (AppCompatMethod silent under 9.6's command line; three Gradle-layout
+  fixtures 9.6's command line refuses).
+- Audited deeply (adversarial inputs vs lint 9.6): Recycle, CommitTransaction, CommitPrefEdits,
+  ApplySharedPref, Wakelock, WakelockTimeout, EnqueueWork, the shared `dataflow.rs`;
+  drift-driven: DiffUtilEquals, NullSafeMutableLiveData, WrongStartDestinationType,
+  UnsafeOptInUsageError/Warning, WrongThreadInterprocedural. Every other Wave 1–4 check was
+  re-checked only by re-running its fixtures under lint 9.6.
+- Bugs fixed:
+  1. `dataflow.rs`: an expression body (`fun f() = Parcel.obtain()`, `get() = …`,
+     `fun t() = fm.beginTransaction().add(…)`) was not a return, so Recycle / CommitTransaction /
+     CommitPrefEdits reported values that escape (13 over-reports on one probe).
+  2. ApplySharedPref: `edit().commit() as Any` / `is` (lint reports; `UBinaryExpressionWithType`
+     is not a value-reading parent) was missed.
+  3. Wakelock flow: lint's CFG path text differs on loops, `throw`, constructor calls, binary
+     conditions, declared exception types, `?.`/`?:` and lambdas (10 wrong messages, 1 extra on
+     one probe); now reported only where the path is one dittomark models exactly (narrowed).
+     Also `A.or(B)` call-form flag constants are evaluated (1 miss fixed).
+  4. DiffUtilEquals: `toString()`/`hashCode()` on an item were reported (lint 9.6 only checks
+     `equals` calls), and `==` named the declared, not the smart-cast, type.
+  5. `sem/flow.rs`: a value known not null, tested again for null (`x!!; x ?: d`,
+     `if (x != null)`), lost its smart cast; NullSafeMutableLiveData over-reported after it.
+  6. WrongStartDestinationType: `NavGraph.setStartDestination(Companion)` is not reported by
+     lint 9.6 (dropped).
+  7. UnsafeOptInUsageError/Warning: references to project Kotlin properties (`@JvmField`,
+     private) are not reported by lint 9.6 (dropped).
+  8. WrongThreadInterprocedural: of two entry points reaching one call site lint reports one by
+     hash order; dittomark now reports neither (was: the one lint 8.9 picked).
+- New fixtures (lint 9.6 `expected.xml`): `cleanup/adversarial` (29 findings),
+  `cleanup/expression_bodies` (2), `wakelock/adversarial_flow` (44, 13 missed),
+  `work_manager/adversarial` (10, 2 missed), `wrong_thread_interprocedural/merged_paths` (4,
+  1 missed), `androidx_annotation_experimental/property_refs` (1).
+  Re-recorded with lint 9.6: `diff_util/basic` (14), `androidx_lifecycle/null_safe_livedata`
+  (11), `androidx_navigation/type_safe_routes` (15),
+  `androidx_annotation_experimental/unsafe_opt_in` (15), `wrong_thread_interprocedural/basic`
+  (6, 1 missed), `missing_class/basic` (36, 1 missed),
+  `androidx_appcompat/use_support_action_bar` (20, 5 missed),
+  `compose_material/conflicting_on_color` (30, 3 missed),
+  `androidx_activity_fragment/unsafe_observer` (24, 1 missed).
+- Gaps recorded (`docs/KNOWN-GAPS.md`): Wakelock flow paths left to lint, EnqueueWork in unused
+  lambdas, merged interprocedural paths, Instantiatable on a sealed Activity, UseSupportActionBar
+  after casts / in anonymous subclasses, ConflictingOnColor (3), FragmentLiveDataObserve (1), and
+  the fixtures still measured only against lint 8.9.

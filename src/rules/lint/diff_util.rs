@@ -431,24 +431,9 @@ fn within_cast_with_equals(cx: &mut Typed, fun: u32, node: u32, target_expr: Opt
     false
 }
 
-/// Returns the declared (un-smart-cast) type of `expr` when it is a local/parameter reference
-/// with an explicit type annotation, matching UAST's `leftOperand.getExpressionType()`.
+/// UAST's `getExpressionType()` under lint 9.6's K2 UAST: the smart-cast type where there is one
+/// (lint 8.9's K1 UAST gave the declared type).
 fn uast_expr_type(cx: &mut Typed, expr: u32) -> Ty {
-    let f = cx.f;
-    let tree = f.tree;
-    let e = strip_parens(f, expr);
-    if tree.k(e) == K::NameRef {
-        if let crate::sem::infer::Val::Local(crate::sem::Local::Var(decl) | crate::sem::Local::CtorParam(decl)) =
-            cx.sem.resolve_value(e, f.text(e))
-        {
-            if let Some(tr) = tree.child(decl, K::TypeReference) {
-                let declared = cx.sem.type_of_ref(tr);
-                if !matches!(declared, Ty::Unknown) {
-                    return declared;
-                }
-            }
-        }
-    }
     cx.sem.type_of(expr)
 }
 
@@ -511,8 +496,8 @@ fn check_call(cx: &mut Typed, fun: u32, call: u32, out: &mut Sink) {
         return;
     };
     let written = f.text_str(callee_node).trim_matches('`');
-    // Only methods on `java.lang.Object` / `kotlin.Any` can match `containingClass == java.lang.Object`.
-    if !matches!(written, "equals" | "hashCode" | "toString" | "getClass" | "notify" | "notifyAll" | "wait") {
+    // `defaultEquals` returns false for a call whose resolved method is not named `equals`.
+    if written != "equals" {
         return;
     }
     // Must be a qualified call (`recv.equals(...)`) or implicit receiver call.

@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;adversarial&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="adversarial"/>
+    </issue>
+
+    <issue
+        id="EnqueueWork"
+        severity="Warning"
+        message="WorkContinuation not enqueued: did you forget to call `enqueue()`?"
+        category="Correctness"
+        priority="6"
+        summary="WorkManager Enqueue"
+        explanation="`WorkContinuations` cannot be enqueued automatically.  You must call `enqueue()` on a `WorkContinuation` to have it and its parent continuations enqueued inside `WorkManager`."
+        errorLine1="        wm.beginWith(w).also { it.then(w) }"
+        errorLine2="                               ~~~~~~~~~~">
+        <location
+            file="src/test/WorkAdv.kt"
+            line="21"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="EnqueueWork"
+        severity="Warning"
+        message="WorkContinuation not enqueued: did you forget to call `enqueue()`?"
+        category="Correctness"
+        priority="6"
+        summary="WorkManager Enqueue"
+        explanation="`WorkContinuations` cannot be enqueued automatically.  You must call `enqueue()` on a `WorkContinuation` to have it and its parent continuations enqueued inside `WorkManager`."
+        errorLine1="        nwm?.beginWith(w)"
+        errorLine2="        ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/WorkAdv.kt"
+            line="27"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="EnqueueWork"
+        severity="Warning"
+        message="WorkContinuation not enqueued: did you forget to call `enqueue()`?"
+        category="Correctness"
+        priority="6"
+        summary="WorkManager Enqueue"
+        explanation="`WorkContinuations` cannot be enqueued automatically.  You must call `enqueue()` on a `WorkContinuation` to have it and its parent continuations enqueued inside `WorkManager`."
+        errorLine1="            true -> wm.beginWith(w)"
+        errorLine2="                    ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/WorkAdv.kt"
+            line="43"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="EnqueueWork"
+        severity="Warning"
+        message="WorkContinuation not enqueued: did you forget to call `enqueue()`?"
+        category="Correctness"
+        priority="6"
+        summary="WorkManager Enqueue"
+        explanation="`WorkContinuations` cannot be enqueued automatically.  You must call `enqueue()` on a `WorkContinuation` to have it and its parent continuations enqueued inside `WorkManager`."
+        errorLine1="            false -> wm.beginWith(w)"
+        errorLine2="                     ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/WorkAdv.kt"
+            line="44"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="EnqueueWork"
+        severity="Warning"
+        message="WorkContinuation not enqueued: did you forget to call `enqueue()`?"
+        category="Correctness"
+        priority="6"
+        summary="WorkManager Enqueue"
+        explanation="`WorkContinuations` cannot be enqueued automatically.  You must call `enqueue()` on a `WorkContinuation` to have it and its parent continuations enqueued inside `WorkManager`."
+        errorLine1="        val g = { wm.beginWith(w) }"
+        errorLine2="                  ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/WorkAdv.kt"
+            line="52"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="EnqueueWork"
+        severity="Warning"
+        message="WorkContinuation not enqueued: did you forget to call `enqueue()`?"
+        category="Correctness"
+        priority="6"
+        summary="WorkManager Enqueue"
+        explanation="`WorkContinuations` cannot be enqueued automatically.  You must call `enqueue()` on a `WorkContinuation` to have it and its parent continuations enqueued inside `WorkManager`."
+        errorLine1="        xs.map { wm.beginWith(w) }"
+        errorLine2="                 ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/WorkAdv.kt"
+            line="54"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="EnqueueWork"
+        severity="Warning"
+        message="WorkContinuation not enqueued: did you forget to call `enqueue()`?"
+        category="Correctness"
+        priority="6"
+        summary="WorkManager Enqueue"
+        explanation="`WorkContinuations` cannot be enqueued automatically.  You must call `enqueue()` on a `WorkContinuation` to have it and its parent continuations enqueued inside `WorkManager`."
+        errorLine1="        xs.forEach { wm.beginWith(w) }"
+        errorLine2="                     ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/WorkAdv.kt"
+            line="55"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="EnqueueWork"
+        severity="Warning"
+        message="WorkContinuation `ref` not enqueued: did you forget to call `enqueue()`?"
+        category="Correctness"
+        priority="6"
+        summary="WorkManager Enqueue"
+        explanation="`WorkContinuations` cannot be enqueued automatically.  You must call `enqueue()` on a `WorkContinuation` to have it and its parent continuations enqueued inside `WorkManager`."
+        errorLine1="        val ref = wm.beginWith(w)"
+        errorLine2="                  ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/WorkAdv.kt"
+            line="56"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="EnqueueWork"
+        severity="Warning"
+        message="WorkContinuation not enqueued: did you forget to call `enqueue()`?"
+        category="Correctness"
+        priority="6"
+        summary="WorkManager Enqueue"
+        explanation="`WorkContinuations` cannot be enqueued automatically.  You must call `enqueue()` on a `WorkContinuation` to have it and its parent continuations enqueued inside `WorkManager`."
+        errorLine1="        m.beginWith(w)"
+        errorLine2="        ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/WorkAdv.kt"
+            line="62"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="EnqueueWork"
+        severity="Warning"
+        message="WorkContinuation not enqueued: did you forget to call `enqueue()`?"
+        category="Correctness"
+        priority="6"
+        summary="WorkManager Enqueue"
+        explanation="`WorkContinuations` cannot be enqueued automatically.  You must call `enqueue()` on a `WorkContinuation` to have it and its parent continuations enqueued inside `WorkManager`."
+        errorLine1="        fun inner() = wm.beginWith(w)"
+        errorLine2="                      ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/WorkAdv.kt"
+            line="69"
+            column="23"/>
+    </issue>
+
+</issues>

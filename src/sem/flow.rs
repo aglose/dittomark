@@ -3593,6 +3593,9 @@ impl<'a> Sem<'a> {
             (NullF::MaybeNn, NullF::NotNull) | (NullF::NotNull, NullF::NotNull) | (NullF::NotNull, NullF::MaybeNn) => NullF::NotNull,
             (NullF::MaybeNn, NullF::MaybeNn) => NullF::MaybeNn,
             (NullF::IsNull, NullF::IsNull) => NullF::IsNull,
+            // A value already known not to be null tested for `null` (`x!!; if (x == null)`,
+            // `x ?: d`): that branch cannot run, and the compiler keeps the smart cast after it.
+            (NullF::NotNull, NullF::IsNull) => NullF::NotNull,
             _ => NullF::Unknown,
         };
         st.set(fb, id, i);

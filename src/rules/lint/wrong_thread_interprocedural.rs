@@ -396,6 +396,12 @@ fn search_for_paths<'a>(
     let mut results: Vec<Vec<(CtxNode, Option<EdgeCause<'a>>)>> = Vec::new();
     let mut previous: HashMap<CtxEdgeKey, Option<(CtxEdgeKey, Option<EdgeCause<'a>>)>> = HashMap::new();
     let mut visited: HashSet<CtxEdgeKey> = HashSet::new();
+    // Keys reached from more than one predecessor. lint's search is the same breadth-first one, but
+    // the order it takes sources and edges in comes from hash multimaps (and differs between lint
+    // 8.9 and 9.6), so which of two paths into such a key it reports is not knowable here: a path
+    // through one is left to lint.
+    let mut merged: HashSet<CtxEdgeKey> = HashSet::new();
+    let mut result_keys: Vec<Vec<CtxEdgeKey>> = Vec::new();
     let mut queue: VecDeque<(CtxEdgeKey, Option<EdgeCause<'a>>)> = VecDeque::new();
 
     for src in sources {
@@ -427,6 +433,7 @@ fn search_for_paths<'a>(
             rev_keys.reverse();
             if rev_keys.iter().all(|(ek, _)| !visited.contains(ek)) {
                 results.push(rev_keys.iter().map(|(ek, ec)| (ek.node.clone(), *ec)).collect());
+                result_keys.push(rev_keys.iter().map(|(ek, _)| ek.clone()).collect());
             }
             for (ek, _) in rev_keys {
                 visited.insert(ek);
@@ -439,15 +446,27 @@ fn search_for_paths<'a>(
                     node: next.clone(),
                     cause: Some((cause.fact.file, cause.fact.off)),
                 };
-                if !previous.contains_key(&next_key) {
-                    previous.insert(next_key.clone(), Some((cur_key.clone(), cur_cause)));
-                    queue.push_back((next_key, Some(*cause)));
+                match previous.get(&next_key) {
+                    None => {
+                        previous.insert(next_key.clone(), Some((cur_key.clone(), cur_cause)));
+                        queue.push_back((next_key, Some(*cause)));
+                    }
+                    Some(prev) => {
+                        if prev.as_ref().map(|(pk, _)| pk) != Some(&cur_key) {
+                            merged.insert(next_key);
+                        }
+                    }
                 }
             }
         }
     }
 
     results
+        .into_iter()
+        .zip(result_keys)
+        .filter(|(_, keys)| keys.iter().all(|k| !merged.contains(k)))
+        .map(|(r, _)| r)
+        .collect()
 }
 
 impl LintCheck for Check {

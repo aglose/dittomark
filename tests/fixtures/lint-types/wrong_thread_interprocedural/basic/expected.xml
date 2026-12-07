@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<issues format="6" by="lint 8.9.0 [13114758] ">
+<issues format="6" by="lint 9.6.0-alpha02 [16111833] ">
 
     <issue
         id="LintError"
@@ -101,24 +101,6 @@
             file="src/test/pkg/InterprocBasic.kt"
             line="81"
             column="25"/>
-    </issue>
-
-    <issue
-        id="WrongThreadInterprocedural"
-        severity="Error"
-        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;InterprocBasic#companionEntry -> InterprocBasic#midToWorker -> InterprocBasic#workerLeaf"
-        category="Correctness"
-        priority="6"
-        summary="Wrong Thread (Interprocedural)"
-        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
-        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
-        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
-        errorLine1="            InterprocBasic().midToWorker()"
-        errorLine2="                             ~~~~~~~~~~~~~">
-        <location
-            file="src/test/pkg/InterprocBasic.kt"
-            line="94"
-            column="30"/>
     </issue>
 
     <issue

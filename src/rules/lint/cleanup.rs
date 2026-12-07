@@ -594,7 +594,6 @@ fn should_suggest_apply(cx: &mut Typed, commit_call: u32) -> bool {
         | K::ArrayAccess
         | K::Property
         | K::Binary
-        | K::BinaryWithType
         | K::Prefix
         | K::Postfix
         | K::Return
@@ -613,7 +612,9 @@ fn should_suggest_apply(cx: &mut Typed, commit_call: u32) -> bool {
             // `Unit`-returning lambdas like `prefs.edit().apply { commit() }`.
             tree.k(holder) != K::FunctionLiteral
         }
-        K::Then | K::Else | K::Body | K::Catch | K::Finally | K::WhenEntry => true,
+        // `UBinaryExpressionWithType` (`as`, `is`) is none of the parents lint treats as reading
+        // the value.
+        K::Then | K::Else | K::Body | K::Catch | K::Finally | K::WhenEntry | K::BinaryWithType | K::IsExpr => true,
         _ => false,
     }
 }
