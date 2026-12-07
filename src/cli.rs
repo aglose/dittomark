@@ -15,8 +15,7 @@ use std::time::Instant;
 // The option lists, each once: the full usage and each command's `--help` are put together from them.
 macro_rules! run_options {
     () => {
-        "\
-  --config FILE          dittomark.toml (default: ROOT/dittomark.toml, if there is one)
+        "  --config FILE          dittomark.toml (default: ROOT/dittomark.toml, if there is one)
   --detekt-config FILE   A detekt configuration file to read rules' settings from; several,
                          separated by `,` or `;`, are merged in order (later files win)
   --all-rules            Turn on every detekt rule, as detekt's --all-rules does
@@ -47,8 +46,7 @@ macro_rules! run_options {
 
 macro_rules! baseline_options {
     () => {
-        "\
-  --baseline FILE        The baseline file (default: from dittomark.toml)
+        "  --baseline FILE        The baseline file (default: from dittomark.toml)
   --no-baseline          Report every finding
 "
     };
@@ -56,8 +54,7 @@ macro_rules! baseline_options {
 
 macro_rules! report_options {
     () => {
-        "\
-  --strict               Also fail if the baseline holds findings that are gone
+        "  --strict               Also fail if the baseline holds findings that are gone
   --import-lint FILE     Also take findings from a real lint XML report (may repeat)
   --import-detekt FILE   Also take findings from a real detekt checkstyle report (may repeat)
   --format FORMAT        text (default; github when GITHUB_ACTIONS is set), github, json, sarif
@@ -69,8 +66,7 @@ macro_rules! report_options {
 
 macro_rules! import_options {
     () => {
-        "\
-  --import GLOB          Take the entries of existing detekt-baseline.xml, lint-baseline.xml
+        "  --import GLOB          Take the entries of existing detekt-baseline.xml, lint-baseline.xml
                          and ktlint-baseline.xml files (told apart by content; GLOB is a path or a glob
                          over the root, `**/*baseline.xml`, may repeat) into the baseline, each matched
                          as its tool matches; the entries of rules that do not run are kept, and those
@@ -81,8 +77,7 @@ macro_rules! import_options {
 
 macro_rules! parity_options {
     () => {
-        "\
-  --detekt-report FILE   detekt's checkstyle (XML) report
+        "  --detekt-report FILE   detekt's checkstyle (XML) report
   --lint-report FILE     A lint XML report or lint baseline (may repeat, one per module)
   --ktlint-report FILE   ktlint's checkstyle (XML) report (ktlint --reporter=checkstyle)
   --lint-base DIR        The directory every lint report's relative paths start from (default:
