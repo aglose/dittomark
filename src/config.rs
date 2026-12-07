@@ -102,6 +102,12 @@ pub struct Config {
     pub classpath_given: bool,
     /// The parsed project model (`.dittomark/model`), when fresh and available.
     pub model: Option<std::sync::Arc<crate::model::Model>>,
+    /// Whether the rules that need names and types (the second pass) run at all: `[types]
+    /// enabled = false` or `--no-types` turns them off, and the libraries are never read.
+    pub types_enabled: bool,
+    /// `[types] require-model = true` or `--require-model`: a missing, unreadable or out-of-date
+    /// `.dittomark/model` fails the run instead of leaving library types unknown.
+    pub require_model: bool,
     /// The process ends after this run (the command line's case): the workers' tables are then
     /// left to the operating system instead of being freed entry by entry.
     pub last_run: bool,
@@ -153,6 +159,8 @@ impl Config {
             lib_cache_set: false,
             classpath_given: false,
             model: None,
+            types_enabled: true,
+            require_model: false,
             last_run: false,
             only: Vec::new(),
             only_sets: Vec::new(),
@@ -225,6 +233,8 @@ impl Config {
                         cfg.read_classpath_file(&cfg.root.join(p));
                     }
                 }
+                ("types", "enabled") => cfg.types_enabled = toml_bool(value).ok_or_else(|| format!("{}:{}: [types] enabled must be true or false", path.display(), n + 1))?,
+                ("types", "require-model") => cfg.require_model = toml_bool(value).ok_or_else(|| format!("{}:{}: [types] require-model must be true or false", path.display(), n + 1))?,
                 ("types", "cache") => {
                     cfg.lib_cache = (value != "false").then(|| cfg.root.join(toml_str(value)));
                     cfg.lib_cache_set = true;
@@ -314,6 +324,8 @@ impl Config {
         c.classpath = self.classpath.clone();
         c.classpath_given = self.classpath_given;
         c.model = self.model.clone();
+        c.types_enabled = self.types_enabled;
+        c.require_model = self.require_model;
         c.lib_cache = self.lib_cache.clone();
         c.lib_cache_set = self.lib_cache_set;
         c.last_run = self.last_run;
@@ -1081,6 +1093,15 @@ struct SetTable {
     config: Vec<String>,
     defaults: Option<bool>,
     inherit: bool,
+}
+
+/// A TOML boolean: `true` or `false`, nothing else.
+fn toml_bool(v: &str) -> Option<bool> {
+    match v {
+        "true" => Some(true),
+        "false" => Some(false),
+        _ => None,
+    }
 }
 
 fn toml_str(v: &str) -> String {
