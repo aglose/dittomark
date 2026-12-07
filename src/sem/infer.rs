@@ -29,7 +29,7 @@ pub struct LamSig {
 }
 
 /// What an unqualified name means as a value.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub enum Val {
     Local(Local),
     /// A property of an implicit receiver.
@@ -89,6 +89,7 @@ enum Shape {
 }
 
 /// What an expression before a `.` is.
+#[derive(Clone)]
 pub enum Qual {
     Value,
     Class(Box<str>),
@@ -143,21 +144,20 @@ impl<'a> Sem<'a> {
 
     /// The extensions named `name` the file's imports and package bring, and whether that is
     /// all an extension of that name can be here.
-    fn exts(&mut self, name: &[u8]) -> (Vec<Arc<Sig>>, bool) {
+    fn exts(&mut self, name: &[u8]) -> (Rc<Vec<Arc<Sig>>>, bool) {
         self.exts_but(name, false)
     }
 
     /// `exts`; with `inner_elsewhere`, the caller looks for the extensions declared inside
     /// classes and functions itself (`member_exts`).
-    fn exts_but(&mut self, name: &[u8], inner_elsewhere: bool) -> (Vec<Arc<Sig>>, bool) {
+    fn exts_but(&mut self, name: &[u8], inner_elsewhere: bool) -> (Rc<Vec<Arc<Sig>>>, bool) {
         let n = name_str(name);
         let sc = self.scan_scopes(self.fs, n);
         let mut known = !(sc.unknown_explicit || sc.unknown_star);
         if !inner_elsewhere && self.inner_ext_names().iter().any(|x| &**x == n.as_bytes()) {
             known = false;
         }
-        let v = sc.levels.iter().flat_map(|l| l.iter()).filter(|s| s.recv.is_some()).cloned().collect();
-        (v, known)
+        (sc.exts.clone(), known)
     }
 
     fn ext_applies(&mut self, sig: &Sig, t: &Ty) -> Tri<Env> {
@@ -258,7 +258,21 @@ impl<'a> Sem<'a> {
 
     /// What an unqualified name used as a value refers to.
     pub fn resolve_value(&mut self, at: u32, name: &[u8]) -> Val {
+        let same = name == self.f.text(at);
+        if same {
+            if let Some((v, owner)) = self.vals.get(&at) {
+                if owner.is_some() {
+                    self.last_owner = *owner;
+                }
+                return v.clone();
+            }
+        }
+        let vague = self.vague;
         let v = self.resolve_value_inner(at, name);
+        let owner = if matches!(v, Val::Member(_) | Val::NodeMember(_)) { self.last_owner } else { None };
+        if same && self.cut >= self.busy.len() && self.vague == vague {
+            self.vals.insert(at, (v.clone(), owner));
+        }
         if self.trace.is_some() {
             let d = match &v {
                 Val::Local(l) => format!("local {l:?}"),
@@ -787,7 +801,7 @@ impl<'a> Sem<'a> {
         if let Some(q) = self.f.tree.child(at, K::LabelQualifier) {
             return self.labelled_this(at, q);
         }
-        let mut cur = self.cursor(at);
+        let mut cur = self.recv_cursor(at);
         // A name no declaration has: only the receivers are of interest.
         while let Some(l) = self.next_level(&mut cur, b"\0this") {
             match l {
@@ -855,7 +869,15 @@ impl<'a> Sem<'a> {
     /// What an expression before a `.` is: a value, or the name of a class or a package.
     pub fn qualifier(&mut self, e: u32) -> Qual {
         let f = self.f;
-        match f.tree.k(e) {
+        let k = f.tree.k(e);
+        if !matches!(k, K::NameRef | K::DotQualified) {
+            return Qual::Value;
+        }
+        if let Some(q) = self.quals.get(&e) {
+            return q.clone();
+        }
+        let vague = self.vague;
+        let q = match k {
             K::NameRef => match self.resolve_value(e, f.text(e)) {
                 Val::Classifier(c) => Qual::Class(c),
                 Val::Package(p) => Qual::Package(p),
@@ -892,7 +914,11 @@ impl<'a> Sem<'a> {
                 }
             }
             _ => Qual::Value,
+        };
+        if self.cut >= self.busy.len() && self.vague == vague {
+            self.quals.insert(e, q.clone());
         }
+        q
     }
 
     fn lib_top_any(&mut self, package: &str, name: &str) -> bool {
@@ -902,6 +928,18 @@ impl<'a> Sem<'a> {
     /// The Java getter `recv.name` reads (`getName()`, or `isName()` for `isName`), on a value
     /// receiver. `Ok(None)`: it reads something else (a property, a static, a package member).
     pub fn java_getter(&mut self, recv: u32, sel: u32) -> Result<Option<Cand>, Why> {
+        if let Some(r) = self.getters.get(&(recv, sel)) {
+            return r.clone();
+        }
+        let vague = self.vague;
+        let r = self.java_getter_inner(recv, sel);
+        if self.cut >= self.busy.len() && self.vague == vague {
+            self.getters.insert((recv, sel), r.clone());
+        }
+        r
+    }
+
+    fn java_getter_inner(&mut self, recv: u32, sel: u32) -> Result<Option<Cand>, Why> {
         let f = self.f;
         let n = name_str(f.text(sel));
         let getter = match n.as_bytes() {
@@ -1035,7 +1073,9 @@ impl<'a> Sem<'a> {
     /// around is unknown.
     fn member_exts(&mut self, at: u32, name: &[u8]) -> Result<Vec<Mem>, Why> {
         let mut out = Vec::new();
-        let mut cur = self.cursor(at);
+        let n = name_str(name);
+        let has_local_ext = self.inner_ext_names().iter().any(|x| &**x == n.as_bytes());
+        let mut cur = if has_local_ext { self.cursor(at) } else { self.recv_cursor(at) };
         while let Some(l) = self.next_level(&mut cur, name) {
             match l {
                 Level::Locals(ls) => {
@@ -1287,18 +1327,24 @@ impl<'a> Sem<'a> {
 
     /// Every function a call can mean (by name, receiver and argument count).
     pub fn call_cands(&mut self, call: u32) -> Result<Vec<Cand>, Why> {
+        self.call_cands_rc(call).map(|v| (*v).clone())
+    }
+
+    /// Shared memoized call candidates, avoiding cloning the candidate vector across flow typing
+    /// and semantic rule queries.
+    pub fn call_cands_rc(&mut self, call: u32) -> Result<Rc<Vec<Cand>>, Why> {
         self.c.stats.calls += 1;
         if let Some(r) = self.cands.get(&call) {
             let r = r.clone();
             if r.is_ok() {
                 self.c.stats.calls_known += 1;
             }
-            return r.map(|v| (*v).clone());
+            return r;
         }
         let vague = self.vague;
-        let r = self.call_cands_inner(call);
+        let r = self.call_cands_inner(call).map(Rc::new);
         if self.keep() && self.vague == vague {
-            self.cands.insert(call, r.clone().map(Rc::new));
+            self.cands.insert(call, r.clone());
         }
         if r.is_ok() {
             self.c.stats.calls_known += 1;
@@ -1371,17 +1417,25 @@ impl<'a> Sem<'a> {
                     if !known {
                         return Err(self.why(Why::Import));
                     }
-                    let mut all: Vec<(Arc<Sig>, Env)> = exts.into_iter().filter(|e| e.kind == SigKind::Fun).map(|e| (e, Env::new())).collect();
-                    for m in self.member_exts(call, name)? {
-                        if m.sig.kind == SigKind::Fun {
-                            all.push((m.sig, m.env));
+                    let mexts = self.member_exts(call, name)?;
+                    for e in exts.iter() {
+                        if e.kind != SigKind::Fun {
+                            continue;
+                        }
+                        match self.ext_applies(e, &t) {
+                            Tri::Yes(env) => out.push(Cand { sig: e.clone(), env, recv: Some(t.clone()) }),
+                            Tri::Maybe => return Err(self.why(Why::Receiver)),
+                            Tri::No => {}
                         }
                     }
-                    for (e, base) in all {
-                        match self.ext_applies(&e, &t) {
+                    for m in mexts {
+                        if m.sig.kind != SigKind::Fun {
+                            continue;
+                        }
+                        match self.ext_applies(&m.sig, &t) {
                             Tri::Yes(mut env) => {
-                                env.extend(base);
-                                out.push(Cand { sig: e, env, recv: Some(t.clone()) });
+                                env.extend(m.env);
+                                out.push(Cand { sig: m.sig, env, recv: Some(t.clone()) });
                             }
                             Tri::Maybe => return Err(self.why(Why::Receiver)),
                             Tri::No => {}
@@ -1440,10 +1494,10 @@ impl<'a> Sem<'a> {
     /// an argument the compiler cannot type stays ambiguous between. `None` when the call is not
     /// resolved.
     pub fn call_fitting(&mut self, call: u32) -> Option<Rc<Vec<Cand>>> {
-        let cands = self.call_cands(call).ok()?;
+        let cands = self.call_cands_rc(call).ok()?;
         match self.fitting.get(&call) {
             Some(all) => Some(all.clone()),
-            None => Some(Rc::new(cands)),
+            None => Some(cands),
         }
     }
 
@@ -1625,9 +1679,9 @@ impl<'a> Sem<'a> {
     /// The type of a call: what every candidate returns, if they agree. The function's own
     /// type parameters are bound as `solve::infer_env` binds them; the rest is unknown.
     pub fn call_type(&mut self, call: u32) -> Ty {
-        let Ok(cands) = self.call_cands(call) else { return Ty::Unknown };
+        let Ok(cands) = self.call_cands_rc(call) else { return Ty::Unknown };
         let mut out: Option<Ty> = None;
-        for c in &cands {
+        for c in cands.iter() {
             let ret = match &c.sig.ret {
                 // A function of this file without a declared type: its expression body's.
                 Ty::Unknown => match self.node_of_sig(&c.sig) {
@@ -1851,9 +1905,9 @@ impl<'a> Sem<'a> {
             Exp::None => vec![Shape::NotFn],
             Exp::Ty(t) => vec![self.shape_of(&t)],
             Exp::Arg(call, pos) => {
-                let Ok(cands) = self.call_cands(call) else { return LamSig::default() };
+                let Ok(cands) = self.call_cands_rc(call) else { return LamSig::default() };
                 let mut v = Vec::new();
-                for c in &cands {
+                for c in cands.iter() {
                     let Some(p) = Self::param_at(&c.sig, &pos) else { continue };
                     let env = if c.sig.tparams.is_empty() { c.env.clone() } else { self.infer_env(call, c, false) };
                     let t = subst(&p.ty, &env);

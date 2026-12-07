@@ -31,10 +31,8 @@ use crate::classpath::ClassKind;
 use crate::sem::infer::{Qual, Val};
 use crate::sem::stub::{flag, DeclKind};
 use crate::sem::ty::{cls, Ty};
-use crate::sem::fx::FxSet;
+use crate::sem::fx::{FxMap, FxSet};
 use crate::sem::{name_str, Cls, Sem, Sig, SigKind};
-use std::collections::HashSet;
-use std::sync::Arc;
 
 pub const IMPLEMENTED: bool = true;
 
@@ -89,8 +87,8 @@ fn package_of(f: &KtFile) -> String {
 /// `handleKDoc`: the names `kotlinDocReferencesRegExp` (`\[([^]]+)](?!\[)`, every match: the
 /// first and the last part of the text between the brackets, split at dots) and
 /// `kotlinDocBlockTagReferenceRegExp` (`^@(see|throws|exception) (.+)` at the very start: the first
-/// part of the first word) find in `content`.
-fn handle_kdoc(content: &[u8], out: &mut HashSet<Vec<u8>>) {
+/// part of the first word) find in `content`, recording only those present in `wanted`.
+fn handle_kdoc(content: &[u8], wanted: &crate::sem::fx::FxMap<&[u8], usize>, out: &mut [bool]) {
     let s = content;
     let mut i = 0;
     while i < s.len() {
@@ -101,9 +99,14 @@ fn handle_kdoc(content: &[u8], out: &mut HashSet<Vec<u8>>) {
             }
             if j > i + 1 && j < s.len() && s.get(j + 1) != Some(&b'[') {
                 let inner = &s[i + 1..j];
-                let mut parts = inner.split(|&b| b == b'.');
-                out.insert(parts.next().unwrap_or(b"").to_vec());
-                out.insert(inner.rsplit(|&b| b == b'.').next().unwrap_or(b"").to_vec());
+                let first = inner.split(|&b| b == b'.').next().unwrap_or(b"");
+                if let Some(&id) = wanted.get(first) {
+                    out[id] = true;
+                }
+                let last = inner.rsplit(|&b| b == b'.').next().unwrap_or(b"");
+                if let Some(&id) = wanted.get(last) {
+                    out[id] = true;
+                }
                 i = j + 1;
                 continue;
             }
@@ -121,19 +124,31 @@ fn handle_kdoc(content: &[u8], out: &mut HashSet<Vec<u8>>) {
             // `split(whiteSpaceRegex)[0]`: Java's `\s` is space, \t, \n, \x0B, \f, \r.
             let word_end = line.iter().position(|&b| matches!(b, b' ' | b'\t' | 0x0b | 0x0c)).unwrap_or(line.len());
             let word = &line[..word_end];
-            out.insert(word.split(|&b| b == b'.').next().unwrap_or(b"").to_vec());
+            let first = word.split(|&b| b == b'.').next().unwrap_or(b"");
+            if let Some(&id) = wanted.get(first) {
+                out[id] = true;
+            }
         }
     }
 }
 
 /// The names detekt finds in the doc comments of the file's declarations
-/// (`visitDeclaration`: `docComment`, each section's tags' text and its content).
-fn kdoc_names(f: &KtFile) -> HashSet<Vec<u8>> {
-    let mut out = HashSet::new();
-    if f.lexed.comments.iter().all(|c| c.kind != CommentKind::KDoc) {
-        return out;
+/// (`visitDeclaration`: `docComment`, each section's tags' text and its content),
+/// marking only those present in `wanted`.
+fn collect_kdoc_names(f: &KtFile, wanted: &crate::sem::fx::FxMap<&[u8], usize>, out: &mut [bool]) {
+    let mut remaining = 0usize;
+    for c in &f.lexed.comments {
+        if c.kind == CommentKind::KDoc {
+            let raw = &f.src[c.start as usize..c.end as usize];
+            if raw.contains(&b'[') || raw.contains(&b'@') {
+                remaining += 1;
+            }
+        }
     }
-    let mut seen: HashSet<usize> = HashSet::new();
+    if remaining == 0 {
+        return;
+    }
+    let mut seen = vec![false; f.lexed.comments.len()];
     for n in 0..f.tree.len() {
         if !matches!(
             f.tree.k(n),
@@ -157,14 +172,26 @@ fn kdoc_names(f: &KtFile) -> HashSet<Vec<u8>> {
             continue;
         }
         let Some(c) = doc_comment(f, n) else { continue };
-        if !seen.insert(c) {
+        if seen[c] {
             continue;
         }
+        seen[c] = true;
         let com = f.lexed.comments[c];
-        kdoc::for_each_tag(f.src, com.start, com.end, |tag| handle_kdoc(tag.text, &mut out));
-        kdoc::with_default_section(f.src, com.start, com.end, |_, content| handle_kdoc(content.as_bytes(), &mut out));
+        let raw = &f.src[com.start as usize..com.end as usize];
+        let has_at = raw.contains(&b'@');
+        let has_bracket = raw.contains(&b'[');
+        if !has_at && !has_bracket {
+            continue;
+        }
+        if has_at {
+            kdoc::for_each_tag(f.src, com.start, com.end, |tag| handle_kdoc(tag.text, wanted, out));
+        }
+        kdoc::with_default_section(f.src, com.start, com.end, |_, content| handle_kdoc(content.as_bytes(), wanted, out));
+        remaining -= 1;
+        if remaining == 0 {
+            break;
+        }
     }
-    out
 }
 
 /// One import the rule looks at.
@@ -174,14 +201,7 @@ struct Imp {
     path: String,
     /// `importPath.importedName`: the alias, else the last segment.
     name: String,
-    alias: Option<String>,
-}
-
-/// A named reference: a name not after a `.`'s receiver position, or an operator.
-struct Named<'a> {
-    node: u32,
-    text: &'a [u8],
-    op: bool,
+    has_alias: bool,
 }
 
 /// Whether a package or class of this name may be a class: a member of it may be imported
@@ -199,10 +219,10 @@ fn sig_may_be(cx: &mut Sem, sig: &Sig, name: &str, path: &str) -> bool {
     if sig.owner.is_empty() || sig.kind == SigKind::Ctor || &*sig.name != name {
         return true;
     }
-    let fq = format!("{}.{}", sig.owner, sig.name);
-    let companion = format!("{}.Companion.{}", sig.owner, sig.name);
-    if fq == path || companion == path {
-        return true;
+    if let Some(rest) = path.strip_prefix(&*sig.owner) {
+        if rest.strip_prefix('.') == Some(name) || rest.strip_prefix(".Companion.") == Some(name) {
+            return true;
+        }
     }
     // A member inherited by an object or class that the import names (`import pkg.Obj.member`):
     // the compiler may give it that class's name. (detekt 2.0.0-alpha.7 gives it the declaring
@@ -221,14 +241,10 @@ fn sig_may_be(cx: &mut Sem, sig: &Sig, name: &str, path: &str) -> bool {
     false
 }
 
-/// Whether the named reference `r` may count for the import `path` named `name`: it may resolve
+/// Whether the named reference `n` may count for the import `path` named `name`: it may resolve
 /// to `path`, or to something with no qualified name, or nothing can be said.
-fn may_count(cx: &mut Sem, r: &Named, name: &str, path: &str) -> bool {
-    if r.op {
-        return true;
-    }
+fn may_count(cx: &mut Sem, n: u32, name: &str, path: &str) -> bool {
     let f = cx.f;
-    let n = r.node;
     let Some(p) = f.tree.parent_of(n) else { return true };
     match f.tree.k(p) {
         // `f(name = …)`: the parameter, which has no qualified name.
@@ -251,7 +267,7 @@ fn may_count(cx: &mut Sem, r: &Named, name: &str, path: &str) -> bool {
         // A class's or object's name: its companion object counts as the class. A typealias is
         // its own symbol, which the resolver may have seen through.
         Val::Classifier(c) => *c == *path || c.rsplit_once('.').is_some_and(|(outer, _)| outer == path) || is_typealias(cx, path),
-        Val::EnumEntry(e) => format!("{e}.{name}") == path,
+        Val::EnumEntry(e) => path.strip_prefix(&*e).and_then(|r| r.strip_prefix('.')) == Some(name),
     }
 }
 
@@ -323,13 +339,21 @@ fn selector_may_count(cx: &mut Sem, recv: u32, name: &str, path: &str) -> bool {
         return true;
     }
     let (mems, _) = cx.members(&t, name);
-    let props: Vec<Arc<Sig>> = mems.into_iter().filter(|m| m.sig.kind == SigKind::Prop && m.sig.recv.is_none() && m.sig.flags & flag::STATIC == 0).map(|m| m.sig).collect();
-    props.is_empty() || props.iter().any(|s| sig_may_be(cx, s, name, path))
+    let mut any_prop = false;
+    for m in &mems {
+        if m.sig.kind == SigKind::Prop && m.sig.recv.is_none() && m.sig.flags & flag::STATIC == 0 {
+            any_prop = true;
+            if sig_may_be(cx, &m.sig, name, path) {
+                return true;
+            }
+        }
+    }
+    !any_prop
 }
 
 /// `name(…)`: whether the callee may count for the import `path`.
 fn call_may_count(cx: &mut Sem, call: u32, name: &str, path: &str) -> bool {
-    let Ok(cands) = cx.call_cands(call) else { return true };
+    let Ok(cands) = cx.call_cands_rc(call) else { return true };
     if cands.is_empty() {
         return true;
     }
@@ -338,8 +362,8 @@ fn call_may_count(cx: &mut Sem, call: u32, name: &str, path: &str) -> bool {
     }
     // Candidates that disagree: the compiler may find the call ambiguous, and resolve it to
     // nothing.
-    let first = format!("{}.{}", cands[0].sig.owner, cands[0].sig.name);
-    if cands.iter().any(|c| format!("{}.{}", c.sig.owner, c.sig.name) != first) {
+    let first = (&*cands[0].sig.owner, &*cands[0].sig.name);
+    if cands[1..].iter().any(|c| (&*c.sig.owner, &*c.sig.name) != first) {
         return true;
     }
     // An unqualified call that a member (or an extension of an implicit receiver) takes: the
@@ -377,91 +401,182 @@ impl KtRule for Rule {
             if ip.all_under {
                 continue;
             }
-            let name = ip.alias.clone().unwrap_or_else(|| ip.segments.last().cloned().unwrap_or_default());
+            let has_alias = ip.alias.is_some();
+            let name = ip.alias.unwrap_or_else(|| ip.segments.last().cloned().unwrap_or_default());
             if OPERATORS.contains(&name.as_str()) || self.additional_operators.iter().any(|o| *o == name) || is_component_n(&name) {
                 continue;
             }
-            imps.push(Imp { node: n, path: ip.segments.join("."), name, alias: ip.alias });
+            imps.push(Imp { node: n, path: ip.segments.join("."), name, has_alias });
         }
         if imps.is_empty() {
             return;
         }
         let package = package_of(f);
 
-        // The references, outside the package and import directives.
-        let skip: Vec<std::ops::Range<u32>> = [K::PackageDirective, K::ImportList].iter().filter_map(|&k| f.tree.child(0, k)).map(|c| c..f.tree.end[c as usize]).collect();
-        // Only references written as an import's name or alias are compared with anything below:
-        // the others are not kept.
-        let wanted: FxSet<&[u8]> = imps.iter().flat_map(|i| std::iter::once(i.name.as_bytes()).chain(i.alias.as_deref().map(str::as_bytes))).collect();
-        // A first sieve, by the length of the text without backticks: `name_str` is that text,
-        // or "" when it is no UTF-8 (then nothing is sieved out).
-        let lengths: u64 = wanted.iter().fold(0, |m, w| m | 1 << w.len().min(63));
+        // Assign each distinct imported name/alias a dense index for O(1) lookup without
+        // per-import scans over all references.
+        let mut wanted: FxMap<&[u8], usize> = FxMap::default();
+        let mut names: Vec<&str> = Vec::with_capacity(imps.len());
+        let mut lengths: u64 = 0;
+        let mut has_dup_path = false;
+        let mut seen_paths: FxSet<&str> = FxSet::default();
+        for imp in &imps {
+            if !seen_paths.insert(imp.path.as_str()) {
+                has_dup_path = true;
+            }
+            let key = imp.name.as_bytes();
+            if !wanted.contains_key(key) {
+                let id = names.len();
+                wanted.insert(key, id);
+                names.push(imp.name.as_str());
+                lengths |= 1 << key.len().min(63);
+            }
+        }
+        let name_ids: Vec<usize> = imps.iter().map(|imp| wanted[imp.name.as_bytes()]).collect();
+        let num_names = names.len();
+
+        // Ranges to skip: package and import directives (contiguous subtrees under node 0).
+        let pkg_range = f.tree.child(0, K::PackageDirective).map(|c| (c, f.tree.end[c as usize]));
+        let imp_range = (list, f.tree.end[list as usize]);
         let sieve = |t: &[u8]| {
-            let ticks = |b: &&u8| **b == b'`';
-            let len = t.len() - t.iter().take_while(ticks).count();
-            let len = if len == 0 { 0 } else { len - t.iter().rev().take_while(ticks).count() };
+            let len = if t.first() == Some(&b'`') || t.last() == Some(&b'`') {
+                let ticks = |b: &&u8| **b == b'`';
+                let l = t.len() - t.iter().take_while(ticks).count();
+                if l == 0 { 0 } else { l - t.iter().rev().take_while(ticks).count() }
+            } else {
+                t.len()
+            };
             lengths & (1 << len.min(63)) != 0 || lengths & 1 != 0
         };
-        let mut named: Vec<Named> = Vec::new();
-        let mut statics: FxSet<&[u8]> = FxSet::default();
+
+        let mut statics = vec![false; num_names];
+        // A reference that unconditionally counts for any import with that name (`OperationRef`,
+        // `ValueArgumentName`, `CallableRef`, qualified/annotation/supertype `UserType`).
+        let mut always_used = vec![false; num_names];
+        let mut type_refs: Vec<Vec<u32>> = vec![Vec::new(); num_names];
+        let mut named: Vec<Vec<u32>> = vec![Vec::new(); num_names];
         let mut rem = false;
-        for n in 0..f.tree.len() {
+        let mut n = 0u32;
+        let tree_len = f.tree.len();
+        while n < tree_len {
+            if Some(n) == pkg_range.map(|(s, _)| s) {
+                n = pkg_range.unwrap().1;
+                continue;
+            }
+            if n == imp_range.0 {
+                n = imp_range.1;
+                continue;
+            }
             let k = f.tree.k(n);
-            if !matches!(k, K::NameRef | K::OperationRef) || skip.iter().any(|r| r.contains(&n)) {
-                continue;
-            }
-            if k == K::NameRef && !sieve(f.text(n)) {
-                continue;
-            }
-            if k == K::OperationRef {
+            if k == K::NameRef {
+                let raw = f.text(n);
+                if sieve(raw) {
+                    let text = name_str(raw).as_bytes();
+                    if let Some(&id) = wanted.get(text) {
+                        let p = f.tree.parent_of(n);
+                        if p.is_some_and(|p| f.tree.k(p) == K::DotQualified && f.tree.first_child(p) == Some(n)) {
+                            statics[id] = true;
+                            if !has_dup_path {
+                                type_refs[id].clear();
+                                named[id].clear();
+                            }
+                        } else if !always_used[id] && (has_dup_path || !statics[id]) {
+                            match p.map(|p| (p, f.tree.k(p))) {
+                                None | Some((_, K::ValueArgumentName | K::CallableRef)) => {
+                                    always_used[id] = true;
+                                    type_refs[id].clear();
+                                    named[id].clear();
+                                }
+                                Some((u, K::UserType)) => {
+                                    if f.tree.child(u, K::UserType).is_some()
+                                        || f.tree.parent_of(u).is_some_and(|gp| f.tree.k(gp) == K::UserType)
+                                        || f.tree.parent_of(u).and_then(|t| f.tree.parent_of(t)).is_some_and(|e| matches!(f.tree.k(e), K::AnnotationEntry | K::SuperTypeCallEntry))
+                                    {
+                                        always_used[id] = true;
+                                        type_refs[id].clear();
+                                        named[id].clear();
+                                    } else {
+                                        type_refs[id].push(n);
+                                    }
+                                }
+                                _ => named[id].push(n),
+                            }
+                        }
+                    }
+                }
+            } else if k == K::OperationRef {
                 let t = f.text(n);
                 // `%` and `%=` call `rem` (or `remAssign`), which is not among the operators.
                 rem |= t == b"%" || t == b"%=";
                 let text = name_str(t).as_bytes();
-                if wanted.contains(text) {
-                    named.push(Named { node: n, text, op: true });
+                if let Some(&id) = wanted.get(text) {
+                    always_used[id] = true;
+                    type_refs[id].clear();
+                    named[id].clear();
                 }
-                continue;
             }
-            let text = name_str(f.text(n)).as_bytes();
-            if !wanted.contains(text) {
-                continue;
-            }
-            let p = f.tree.parent_of(n);
-            if p.is_some_and(|p| f.tree.k(p) == K::DotQualified && f.tree.first_child(p) == Some(n)) {
-                statics.insert(text);
-            } else {
-                named.push(Named { node: n, text, op: false });
-            }
+            n += 1;
         }
-        let kdoc = kdoc_names(f);
 
-        for imp in &imps {
+        let mut kdoc_ready = false;
+        let mut kdoc_found: Vec<bool> = Vec::new();
+        let has_kdoc = f.lexed.comments.iter().any(|c| c.kind == CommentKind::KDoc);
+
+        for (idx, imp) in imps.iter().enumerate() {
+            let id = name_ids[idx];
             let parent = imp.path.rsplit_once('.').map_or("", |(p, _)| p);
-            if parent == package && imp.alias.is_none() {
+            if parent == package && !imp.has_alias {
                 out.node(f, imp.node, format!("The import '{}' is unused.", imp.path));
                 continue;
             }
-            if let Some(a) = &imp.alias {
-                if kdoc.contains(a.as_bytes()) || named.iter().any(|r| r.text == a.as_bytes()) {
-                    continue;
-                }
+            if always_used[id] || statics[id] {
+                continue;
             }
-            if kdoc.contains(imp.name.as_bytes()) || statics.contains(imp.name.as_bytes()) {
+            if imp.has_alias && (!type_refs[id].is_empty() || !named[id].is_empty()) {
                 continue;
             }
             if rem && (imp.name == "rem" || imp.name == "remAssign") {
                 continue;
             }
+            if has_kdoc {
+                if !kdoc_ready {
+                    kdoc_found = vec![false; num_names];
+                    collect_kdoc_names(f, &wanted, &mut kdoc_found);
+                    kdoc_ready = true;
+                }
+                if kdoc_found[id] {
+                    continue;
+                }
+            }
             // The names a reference to the import's declaration can have: its name, and the
             // alias of any import of the same declaration.
-            let texts: Vec<&[u8]> = imps.iter().filter(|o| o.path == imp.path).map(|o| o.name.as_bytes()).collect();
             let mut used = false;
-            for r in named.iter().filter(|r| texts.contains(&r.text)) {
-                let name = String::from_utf8_lossy(r.text).into_owned();
-                if may_count(cx, r, &name, &imp.path) {
-                    used = true;
-                    break;
+            if !has_dup_path {
+                for &r in type_refs[id].iter().chain(named[id].iter()) {
+                    if may_count(cx, r, names[id], &imp.path) {
+                        used = true;
+                        break;
+                    }
+                }
+            } else {
+                for (oidx, o) in imps.iter().enumerate() {
+                    if o.path != imp.path {
+                        continue;
+                    }
+                    let oid = name_ids[oidx];
+                    if always_used[oid] {
+                        used = true;
+                        break;
+                    }
+                    for &r in type_refs[oid].iter().chain(named[oid].iter()) {
+                        if may_count(cx, r, names[oid], &imp.path) {
+                            used = true;
+                            break;
+                        }
+                    }
+                    if used {
+                        break;
+                    }
                 }
             }
             if !used {

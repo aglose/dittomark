@@ -288,7 +288,7 @@ enum Place {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-enum CallKind {
+pub(crate) enum CallKind {
     /// Not resolved.
     Unknown,
     /// Resolved, with a contract this code does not know.
@@ -610,7 +610,7 @@ impl<'a> Sem<'a> {
     /// Whether a call can be not null by what its candidates declare (see `call_null`): a
     /// constructor, a type that is not nullable, or none stated.
     fn call_may_be_not_null(&mut self, call: u32) -> bool {
-        let Ok(cands) = self.call_cands(call) else { return false };
+        let Ok(cands) = self.call_cands_rc(call) else { return false };
         cands.iter().any(|c| c.sig.kind == SigKind::Ctor || !self.states_type(&c.sig) || !matches!(&c.sig.ret, Ty::Class { null: Null::Nullable | Null::Platform, .. } | Ty::Param { null: Null::Nullable | Null::Platform, .. }))
     }
 
@@ -764,6 +764,19 @@ impl<'a> Sem<'a> {
     pub(crate) fn ftype(&mut self, e: u32) -> FlowTy {
         let f = self.f;
         let e = psi::deparenthesize(f, e);
+        if let Some(ft) = self.flow_types.get(&e) {
+            return ft.clone();
+        }
+        let vague = self.vague;
+        let ft = self.ftype_inner(e);
+        if self.flow_depth == 0 && self.vague == vague && self.cut >= self.busy.len() {
+            self.flow_types.insert(e, ft.clone());
+        }
+        ft
+    }
+
+    fn ftype_inner(&mut self, e: u32) -> FlowTy {
+        let f = self.f;
         match f.tree.k(e) {
             K::NameRef | K::This => self.ref_ft(e),
             K::Null => FlowTy { ty: ty::with_null(cls("kotlin.Nothing"), Null::Nullable), nn: Nn::Nullable },
@@ -1033,7 +1046,7 @@ impl<'a> Sem<'a> {
     /// Whether the result of a call can be `null`, from what its candidates declare.
     fn call_null(&mut self, call: u32, recv: Option<u32>, nulls: &[u32]) -> Nn {
         let f = self.f;
-        let Ok(cands) = self.call_cands(call) else { return Nn::Unknown };
+        let Ok(cands) = self.call_cands_rc(call) else { return Nn::Unknown };
         if cands.is_empty() {
             return Nn::Unknown;
         }
@@ -1150,7 +1163,7 @@ impl<'a> Sem<'a> {
 
     fn call_reliable(&mut self, call: u32, recv: Option<u32>, depth: u32) -> bool {
         let f = self.f;
-        let Ok(cands) = self.call_cands(call) else { return false };
+        let Ok(cands) = self.call_cands_rc(call) else { return false };
         // Several functions it may be: they must agree on what they give.
         if !same_result(&cands) {
             return false;
@@ -1183,7 +1196,7 @@ impl<'a> Sem<'a> {
                 return false;
             }
         }
-        for a in psi::value_args(f, call).collect::<Vec<_>>() {
+        for a in psi::value_args(f, call) {
             let Some(x) = psi::arg_expression(f, a) else { return false };
             if matches!(f.tree.k(psi::deparenthesize(f, x)), K::Lambda | K::Fun) || !self.reliable(x, depth + 1) {
                 return false;
@@ -1297,7 +1310,7 @@ impl<'a> Sem<'a> {
     /// A function, constructor or accessor: its parameters' default values, then its body.
     fn fw_function(&mut self, fb: &mut Fb, fun: u32, entry: State) -> State {
         let f = self.f;
-        for p in psi::value_params(f, fun).collect::<Vec<_>>() {
+        for p in psi::value_params(f, fun) {
             if f.own_token(p, T::Eq).is_some() {
                 if let Some(d) = f.tree.last_child(p).filter(|&c| psi::is_expression(f.tree.k(c))) {
                     let mut st = entry.clone();
@@ -1307,7 +1320,7 @@ impl<'a> Sem<'a> {
         }
         let mut st = entry;
         if let Some(dc) = f.tree.child(fun, K::ConstructorDelegationCall) {
-            for a in psi::value_args(f, dc).collect::<Vec<_>>() {
+            for a in psi::value_args(f, dc) {
                 if let Some(x) = psi::arg_expression(f, a) {
                     self.fw(fb, x, &mut st);
                 }
@@ -2490,11 +2503,24 @@ impl<'a> Sem<'a> {
     // --- calls --------------------------------------------------------------------------------
 
     fn call_kind(&mut self, call: u32) -> CallKind {
-        let Ok(cands) = self.call_cands(call) else { return CallKind::Unknown };
-        let Some(first) = cands.first() else { return CallKind::Unknown };
+        if let Some(&k) = self.call_kinds.get(&call) {
+            return k;
+        }
+        let Ok(cands) = self.call_cands_rc(call) else {
+            if self.cands.contains_key(&call) {
+                self.call_kinds.insert(call, CallKind::Unknown);
+            }
+            return CallKind::Unknown;
+        };
+        let Some(first) = cands.first() else {
+            if self.cands.contains_key(&call) {
+                self.call_kinds.insert(call, CallKind::Unknown);
+            }
+            return CallKind::Unknown;
+        };
         let contract = cands.iter().any(|c| c.sig.flags & flag::CONTRACT != 0);
         let same = cands.iter().all(|c| c.sig.name == first.sig.name && c.sig.owner == first.sig.owner && !c.sig.member && c.sig.decl.is_none() && c.sig.kind == SigKind::Fun);
-        if same {
+        let kind = if same {
             match (&*first.sig.owner, &*first.sig.name) {
                 // `callsInPlace(block, EXACTLY_ONCE)`, and nothing else.
                 ("kotlin", "run" | "with" | "apply" | "also" | "let" | "takeIf" | "takeUnless" | "synchronized" | "use")
@@ -2505,20 +2531,22 @@ impl<'a> Sem<'a> {
                 | ("kotlin.time", "measureTime" | "measureTimedValue")
                 | ("kotlin.concurrent", "withLock" | "read" | "write")
                 | ("kotlinx.coroutines", "coroutineScope" | "supervisorScope" | "withContext" | "withTimeout" | "withTimeoutOrNull" | "runBlocking")
-                | ("kotlinx.coroutines.sync", "withLock" | "withPermit") => return CallKind::Scope,
+                | ("kotlinx.coroutines.sync", "withLock" | "withPermit") => Some(CallKind::Scope),
                 // `callsInPlace(block)`, at most once or any number of times, and nothing else.
-                ("kotlin", "repeat" | "getOrElse" | "onSuccess" | "onFailure" | "fold" | "map" | "recover") | ("kotlin.collections" | "kotlin.text", "ifEmpty" | "ifBlank" | "getOrElse" | "elementAtOrElse") => return CallKind::InPlace,
-                ("kotlin", "require" | "check") => return CallKind::RequireCond,
-                ("kotlin", "requireNotNull" | "checkNotNull") => return CallKind::RequireNotNull,
-                ("kotlin.text" | "kotlin.collections", "isNullOrEmpty" | "isNullOrBlank") => return CallKind::NullOrEmpty,
-                _ => {}
+                ("kotlin", "repeat" | "getOrElse" | "onSuccess" | "onFailure" | "fold" | "map" | "recover") | ("kotlin.collections" | "kotlin.text", "ifEmpty" | "ifBlank" | "getOrElse" | "elementAtOrElse") => Some(CallKind::InPlace),
+                ("kotlin", "require" | "check") => Some(CallKind::RequireCond),
+                ("kotlin", "requireNotNull" | "checkNotNull") => Some(CallKind::RequireNotNull),
+                ("kotlin.text" | "kotlin.collections", "isNullOrEmpty" | "isNullOrBlank") => Some(CallKind::NullOrEmpty),
+                _ => None,
             }
-        }
-        if contract {
-            CallKind::Contract
         } else {
-            CallKind::Plain
+            None
         }
+        .unwrap_or(if contract { CallKind::Contract } else { CallKind::Plain });
+        if self.cands.contains_key(&call) {
+            self.call_kinds.insert(call, kind);
+        }
+        kind
     }
 
     /// How a call that is none of the known ones runs the lambda `l` it is given: on the spot
@@ -2600,7 +2628,7 @@ impl<'a> Sem<'a> {
         }
         // Any other function: the resolver's word holds where it is of Kotlin and what it was
         // inferred from (the receiver, the other arguments) is as the compiler has it.
-        let kotlin = match self.call_cands(call) {
+        let kotlin = match self.call_cands_rc(call) {
             Ok(cands) => {
                 let mut all = !cands.is_empty();
                 for c in cands.iter() {
@@ -2612,7 +2640,7 @@ impl<'a> Sem<'a> {
         };
         let mut sure = kotlin && receiver.is_none_or(|r| !matches!(self.qualifier(r), Qual::Value) || self.reliable(r, 0));
         if sure {
-            for a in psi::value_args(f, call).collect::<Vec<_>>() {
+            for a in psi::value_args(f, call) {
                 let Some(x) = psi::arg_expression(f, a) else { continue };
                 if !matches!(f.tree.k(psi::deparenthesize(f, x)), K::Lambda | K::Fun) && !self.reliable(x, 0) {
                     sure = false;
@@ -2681,6 +2709,18 @@ impl<'a> Sem<'a> {
             // Its result is the lambda's: `Nothing` where the lambda never completes.
             return Some(false);
         }
+        // Fast path: when every cached candidate declares a concrete class return type, avoid
+        // running `type_of` / generic constraint inference just to check for `kotlin.Nothing`.
+        if let Some(Ok(v)) = self.cands.get(&call) {
+            if !v.is_empty() {
+                if v.iter().all(|c| matches!(&c.sig.ret, Ty::Class { fq, .. } if &**fq != "kotlin.Nothing")) {
+                    return Some(false);
+                }
+                if self.busy.is_empty() && v.iter().all(|c| matches!(&c.sig.ret, Ty::Class { fq, null: Null::NotNull, .. } if &**fq == "kotlin.Nothing")) {
+                    return Some(true);
+                }
+            }
+        }
         let t = self.type_of(call);
         if is_nothing(&t) {
             return Some(true);
@@ -2718,7 +2758,7 @@ impl<'a> Sem<'a> {
         let mut cond_true: Option<State> = None;
         let mut first_arg: Option<u32> = None;
         let mut lambdas: Vec<u32> = Vec::new();
-        for (i, a) in psi::value_args(f, call).collect::<Vec<_>>().into_iter().enumerate() {
+        for (i, a) in psi::value_args(f, call).enumerate() {
             let Some(x) = psi::arg_expression(f, a) else { continue };
             let d = psi::deparenthesize(f, x);
             if matches!(f.tree.k(d), K::Lambda | K::Fun) {
@@ -2745,7 +2785,7 @@ impl<'a> Sem<'a> {
             }
         }
         let kind = if named { self.call_kind(call) } else { CallKind::Unknown };
-        let touched: Vec<u32> = fb.touched[t0.min(fb.touched.len())..].to_vec();
+        let t1 = fb.touched.len();
         let mut lambda_dead = false;
         let mut lambda_maybe = false;
         for &l in &lambdas {
@@ -2785,7 +2825,8 @@ impl<'a> Sem<'a> {
             }
             CallKind::Unknown | CallKind::Contract => {
                 // A contract may say of its arguments what is not read here.
-                for id in touched {
+                for idx in t0.min(t1)..t1 {
+                    let id = fb.touched[idx];
                     let mut i = st.info(fb, id);
                     i.null = match i.null {
                         NullF::Decl | NullF::MaybeNn => NullF::MaybeNn,

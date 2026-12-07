@@ -155,6 +155,8 @@ enum TypeRes {
 pub struct Scopes {
     pub levels: [Rc<Vec<Arc<Sig>>>; 4],
     pub classes: [Option<Box<str>>; 4],
+    /// Every callable across `levels` with an extension receiver, collected once.
+    pub exts: Rc<Vec<Arc<Sig>>>,
     /// An explicit import of this name that names nothing known.
     pub unknown_explicit: bool,
     /// A star import of something unknown: it may declare this name.
@@ -255,6 +257,12 @@ pub struct Sem<'a> {
     pub fs: &'a FileStub,
     pub c: &'a mut Cache,
     pub(crate) types: FxMap<u32, Ty>,
+    pub(crate) type_refs: FxMap<u32, Ty>,
+    pub(crate) vals: FxMap<u32, (infer::Val, Option<(u32, bool)>)>,
+    pub(crate) quals: FxMap<u32, infer::Qual>,
+    pub(crate) getters: FxMap<(u32, u32), Result<Option<infer::Cand>, Why>>,
+    pub(crate) call_kinds: FxMap<u32, flow::CallKind>,
+    pub(crate) flow_types: FxMap<u32, flow::FlowTy>,
     pub(crate) lams: FxMap<u32, Rc<infer::LamSig>>,
     pub(crate) busy: Vec<u32>,
     /// The lowest index into `busy` whose unfinished answer was taken as unknown (a cycle):
@@ -336,7 +344,7 @@ pub(crate) fn name_str(b: &[u8]) -> &str {
 
 impl<'a> Sem<'a> {
     pub fn new(f: &'a KtFile<'a>, w: &'a World, fs: &'a FileStub, c: &'a mut Cache) -> Sem<'a> {
-        Sem { f, w, fs, c, types: FxMap::default(), lams: FxMap::default(), busy: Vec::new(), cut: usize::MAX, scopes: FxMap::default(), recvs: FxMap::default(), node_decl: None, inner_exts: None, trace: trace_line(f.path), envs: FxMap::default(), lres: FxMap::default(), casts: None, locals: None, cands: FxMap::default(), fitting: FxMap::default(), flows: Vec::new(), flow_idx: FxMap::default(), flow_depth: 0, vague: 0, last_owner: None, name_idx: FxMap::default(), parsed_clean: None }
+        Sem { f, w, fs, c, types: FxMap::default(), type_refs: FxMap::default(), vals: FxMap::default(), quals: FxMap::default(), getters: FxMap::default(), call_kinds: FxMap::default(), flow_types: FxMap::default(), lams: FxMap::default(), busy: Vec::new(), cut: usize::MAX, scopes: FxMap::default(), recvs: FxMap::default(), node_decl: None, inner_exts: None, trace: trace_line(f.path), envs: FxMap::default(), lres: FxMap::default(), casts: None, locals: None, cands: FxMap::default(), fitting: FxMap::default(), flows: Vec::new(), flow_idx: FxMap::default(), flow_depth: 0, vague: 0, last_owner: None, name_idx: FxMap::default(), parsed_clean: None }
     }
 
     pub fn why(&mut self, w: Why) -> Why {
@@ -534,12 +542,20 @@ impl<'a> Sem<'a> {
     /// The type a `TypeReference` node of this file names. Unknown where a local class, or a
     /// local or anonymous class's member or supertype, may declare a name it uses.
     pub fn type_of_ref(&mut self, type_ref: u32) -> Ty {
-        if self.local_classifier_may_mean(type_ref) {
-            return Ty::Unknown;
+        if let Some(t) = self.type_refs.get(&type_ref) {
+            return t.clone();
         }
-        let ctx = self.node_ctx(type_ref);
-        let text = self.f.text_str(type_ref);
-        self.resolve_text(text, &ctx)
+        let t = if self.local_classifier_may_mean(type_ref) {
+            Ty::Unknown
+        } else {
+            let ctx = self.node_ctx(type_ref);
+            let text = self.f.text_str(type_ref);
+            self.resolve_text(text, &ctx)
+        };
+        if self.c.depth == 0 {
+            self.type_refs.insert(type_ref, t.clone());
+        }
+        t
     }
 
     /// Whether a name the type reference uses first may mean a classifier the symbol table does
@@ -547,16 +563,6 @@ impl<'a> Sem<'a> {
     /// a local or anonymous class around, or inherited by one.
     fn local_classifier_may_mean(&mut self, type_ref: u32) -> bool {
         let f = self.f;
-        // The first names of the user types inside: `A` of `A.B<C>`, and `C`.
-        let mut firsts: Vec<&[u8]> = Vec::new();
-        for n in type_ref..f.tree.end[type_ref as usize] {
-            if f.tree.k(n) == K::UserType && f.tree.first_child(n).is_some_and(|c| f.tree.k(c) == K::NameRef) {
-                firsts.push(name_b(f.text(f.tree.first_child(n).unwrap())));
-            }
-        }
-        if firsts.is_empty() {
-            return false;
-        }
         if self.locals.is_none() {
             let mut decls = Vec::new();
             let mut classes = Vec::new();
@@ -574,6 +580,19 @@ impl<'a> Sem<'a> {
             self.locals = Some(Rc::new((decls, classes)));
         }
         let locals = self.locals.clone().unwrap();
+        if locals.0.is_empty() && locals.1.is_empty() {
+            return false;
+        }
+        // The first names of the user types inside: `A` of `A.B<C>`, and `C`.
+        let mut firsts: Vec<&[u8]> = Vec::new();
+        for n in type_ref..f.tree.end[type_ref as usize] {
+            if f.tree.k(n) == K::UserType && f.tree.first_child(n).is_some_and(|c| f.tree.k(c) == K::NameRef) {
+                firsts.push(name_b(f.text(f.tree.first_child(n).unwrap())));
+            }
+        }
+        if firsts.is_empty() {
+            return false;
+        }
         let within = |a: u32| a < type_ref && type_ref < f.tree.end[a as usize];
         // A local classifier of that name declared before, in a block around.
         for &d in &locals.0 {
@@ -1279,15 +1298,13 @@ impl<'a> Sem<'a> {
     /// The members of a type by name, inherited ones included, and whether the list is complete.
     pub fn members(&mut self, t: &Ty, name: &str) -> (Vec<Mem>, bool) {
         let Ty::Class { fq, args, .. } = t else { return (Vec::new(), false) };
-        if !args.is_empty() {
-            return self.members_walk(t, name, true);
-        }
-        // Without type arguments the answer is the class's alone, but for which private
-        // members the file being checked may see: kept from file to file.
+        // The member table of `fq` (expressed in `fq`'s own type parameters) is kept from file
+        // to file; when `t` supplies type arguments, substitute them into each matching member's
+        // env instead of re-walking the supertype linearization.
         let all = match self.c.members.get(&**fq).and_then(|m| m.get(name)) {
             Some(m) => m.clone(),
             None => {
-                let m = Rc::new(self.members_walk(t, name, false));
+                let m = Rc::new(self.members_walk(&cls(fq), name, false));
                 if !self.c.members.contains_key(&**fq) {
                     self.c.members.insert((&**fq).into(), FxMap::default());
                 }
@@ -1295,7 +1312,25 @@ impl<'a> Sem<'a> {
                 m
             }
         };
-        (all.0.iter().filter(|m| self.visible(&m.sig)).cloned().collect(), all.1)
+        if all.0.is_empty() {
+            return (Vec::new(), all.1);
+        }
+        if args.is_empty() {
+            return (all.0.iter().filter(|m| self.visible(&m.sig)).cloned().collect(), all.1);
+        }
+        let env = self.env_of(t);
+        if env.is_empty() {
+            return (all.0.iter().filter(|m| self.visible(&m.sig)).cloned().collect(), all.1);
+        }
+        let mut out = Vec::with_capacity(all.0.len());
+        for m in all.0.iter() {
+            if !self.visible(&m.sig) {
+                continue;
+            }
+            let menv = if m.env.is_empty() { Vec::new() } else { m.env.iter().map(|(k, v)| (k.clone(), subst(v, &env))).collect() };
+            out.push(Mem { sig: m.sig.clone(), env: menv });
+        }
+        (out, all.1)
     }
 
     fn members_walk(&mut self, t: &Ty, name: &str, visible_only: bool) -> (Vec<Mem>, bool) {
@@ -1335,7 +1370,7 @@ impl<'a> Sem<'a> {
             }
         }
         let empty = self.c.empty.clone();
-        let mut sc = Scopes { levels: [empty.clone(), empty.clone(), empty.clone(), empty], classes: Default::default(), unknown_explicit: false, unknown_star: false };
+        let mut sc = Scopes { levels: [empty.clone(), empty.clone(), empty.clone(), empty.clone()], classes: Default::default(), exts: empty, unknown_explicit: false, unknown_star: false };
         // An import under another name hides the name it imports.
         let aliases = fs.imports.iter().any(|i| i.aliased);
         let hidden = |package: &str| {
@@ -1442,6 +1477,17 @@ impl<'a> Sem<'a> {
         } else {
             sc.unknown_star = true;
         }
+        let mut exts: Vec<Arc<Sig>> = Vec::new();
+        for l in &sc.levels {
+            for s in l.iter() {
+                if s.recv.is_some() {
+                    exts.push(s.clone());
+                }
+            }
+        }
+        if !exts.is_empty() {
+            sc.exts = Rc::new(exts);
+        }
         let sc = Rc::new(sc);
         if cacheable {
             self.scopes.insert(name.as_bytes().into(), sc.clone());
@@ -1473,6 +1519,12 @@ impl<'a> Sem<'a> {
 
     pub fn cursor(&self, at: u32) -> Cursor {
         Cursor { origin: at, n: at, below: at, stage: 0, phase: 0, done: false }
+    }
+
+    /// A cursor that starts directly at phase 1 (implicit receivers and file), skipping local
+    /// declarations when the caller only inspects receivers.
+    pub(crate) fn recv_cursor(&self, at: u32) -> Cursor {
+        Cursor { origin: at, n: at, below: at, stage: 0, phase: 1, done: false }
     }
 
     fn decl_index(&mut self) -> &FxMap<u32, u32> {
@@ -1635,6 +1687,29 @@ impl<'a> Sem<'a> {
             let below = cur.below;
             cur.below = from;
             cur.n = p;
+            if cur.phase == 1 {
+                match f.tree.k(p) {
+                    K::FunctionLiteral => cur.stage = 1,
+                    K::Fun => {
+                        let in_signature = f.tree.k(from) == K::TypeReference || f.tree.k(from) == K::TypeParameterList || f.tree.k(from) == K::ModifierList;
+                        if !in_signature {
+                            cur.stage = 1;
+                        }
+                    }
+                    K::Property => {
+                        if f.tree.k(from) != K::TypeReference && f.tree.k(from) != K::ModifierList {
+                            cur.stage = 1;
+                        }
+                    }
+                    K::Class | K::ObjectDeclaration | K::EnumEntry => match f.tree.k(from) {
+                        K::ClassBody => cur.stage = 1,
+                        K::SuperTypeList | K::PrimaryConstructor => cur.stage = 2,
+                        _ => {}
+                    },
+                    _ => {}
+                }
+                continue;
+            }
             match f.tree.k(p) {
                 K::Block => {
                     let mut ls = Vec::new();
@@ -1649,7 +1724,7 @@ impl<'a> Sem<'a> {
                     if let Some(prm) = self.param_named(p, name) {
                         return Some(Level::Locals(vec![Local::Var(prm)]));
                     }
-                    if !has_params && name == b"it" && cur.phase == 0 {
+                    if !has_params && name == b"it" {
                         let lambda = f.tree.parent_of(p).unwrap_or(p);
                         let sig = self.lambda_sig(lambda);
                         if !sig.known {

@@ -694,7 +694,7 @@ impl Engine {
                                 }
                             }
                         }
-                        (w.findings, w.stats, w.sink.facts, seen, modules, w.stubs, w.hidden)
+                        (w.findings, w.stats, w.sink.facts, seen, modules, w.stubs, w.hidden, w.parsed)
                     })
                     .expect("spawn worker");
                 handles.push(handle);
@@ -713,13 +713,15 @@ impl Engine {
         let mut fact_bufs = Vec::new();
         let mut stubs = Vec::new();
         let mut hidden = Vec::new();
-        for (f, s, facts, seen, m, st, h) in parts {
+        let mut raw_parsed = Vec::new();
+        for (f, s, facts, seen, m, st, h, p) in parts {
             stubs.extend(st);
             findings.extend(f);
             stats.add(&s, facts.facts.len());
             fact_bufs.push(facts);
             modules.extend(m);
             hidden.extend(h);
+            raw_parsed.extend(p);
             for (id, file) in seen {
                 slots[id as usize] = Some(file);
             }
@@ -745,9 +747,18 @@ impl Engine {
         for h in &mut hidden {
             *h = rank[*h as usize];
         }
+        let parsed = if raw_parsed.is_empty() {
+            Vec::new()
+        } else {
+            let mut v: Vec<Option<ParsedKt>> = (0..files.len()).map(|_| None).collect();
+            for (id, pk) in raw_parsed {
+                v[rank[id as usize] as usize] = Some(pk);
+            }
+            v
+        };
         modules.sort();
         let has_version_catalog = self.cfg.root.join("gradle/libs.versions.toml").is_file();
-        self.conclude(files, modules, has_version_catalog, findings, stats, fact_bufs, stubs, hidden)
+        self.conclude(files, modules, has_version_catalog, findings, stats, fact_bufs, stubs, hidden, parsed)
     }
 
     fn threads(&self) -> usize {
@@ -818,6 +829,7 @@ impl Engine {
         let mut fact_bufs = Vec::new();
         let mut stubs = Vec::new();
         let mut hidden = Vec::new();
+        let mut parsed: Vec<Option<ParsedKt>> = Vec::new();
         std::thread::scope(|scope| {
             let mut handles = Vec::new();
             for _ in 0..threads {
@@ -837,26 +849,34 @@ impl Engine {
                                 w.check(i as u32, &files[i]);
                             }
                         }
-                        (w.findings, w.stats, w.sink.facts, w.stubs, w.hidden)
+                        (w.findings, w.stats, w.sink.facts, w.stubs, w.hidden, w.parsed)
                     })
                     .expect("spawn worker");
                 handles.push(handle);
             }
             for h in handles {
-                let (f, s, facts, st, h) = h.join().expect("worker panicked");
+                let (f, s, facts, st, h, p) = h.join().expect("worker panicked");
                 stubs.extend(st);
                 findings.extend(f);
                 stats.add(&s, facts.facts.len());
                 fact_bufs.push(facts);
                 hidden.extend(h);
+                if !p.is_empty() {
+                    if parsed.is_empty() {
+                        parsed = (0..files.len()).map(|_| None).collect();
+                    }
+                    for (id, pk) in p {
+                        parsed[id as usize] = Some(pk);
+                    }
+                }
             }
         });
-        self.conclude(files, modules, has_version_catalog, findings, stats, fact_bufs, stubs, hidden)
+        self.conclude(files, modules, has_version_catalog, findings, stats, fact_bufs, stubs, hidden, parsed)
     }
 
     /// The second pass: the rules that need names and types, over every Kotlin file again, now
     /// that what each file declares is known.
-    fn sem_pass(&self, files: &[SourceFile], stubs: Vec<crate::sem::stub::FileStub>, findings: &mut Vec<Finding>, fact_bufs: &mut Vec<FactBuf>, stats: &mut Stats) {
+    fn sem_pass(&self, files: &[SourceFile], stubs: Vec<crate::sem::stub::FileStub>, parsed: &[Option<ParsedKt>], findings: &mut Vec<Finding>, fact_bufs: &mut Vec<FactBuf>, stats: &mut Stats) {
         let t0 = std::time::Instant::now();
         let cp = crate::classpath::Classpath::open_cached(&self.cfg.classpath, self.cfg.lib_cache.as_deref());
         let t_open = t0.elapsed();
@@ -891,7 +911,7 @@ impl Engine {
                             }
                             for i in start..(start + CHUNK).min(files.len()) {
                                 if files[i].kind == FileKind::Kotlin {
-                                    w.sem_check(i as u32, &files[i], world);
+                                    w.sem_check(i as u32, &files[i], world, parsed.get(i).and_then(|p| p.as_ref()));
                                 }
                             }
                         }
@@ -940,15 +960,16 @@ impl Engine {
     /// Run the project checks, and put the findings in order. `hidden` are the files lint's model
     /// does not have (`lint_sees`).
     #[allow(clippy::too_many_arguments)]
-    fn conclude(&self, files: Vec<SourceFile>, modules: Vec<String>, has_version_catalog: bool, mut findings: Vec<Finding>, mut stats: Stats, mut fact_bufs: Vec<FactBuf>, stubs: Vec<crate::sem::stub::FileStub>, hidden: Vec<u32>) -> Run {
+    fn conclude(&self, files: Vec<SourceFile>, modules: Vec<String>, has_version_catalog: bool, mut findings: Vec<Finding>, mut stats: Stats, mut fact_bufs: Vec<FactBuf>, stubs: Vec<crate::sem::stub::FileStub>, hidden: Vec<u32>, parsed: Vec<Option<ParsedKt>>) -> Run {
         if self.needs_types() {
             // `DITTOMARK_SEM_REPEAT=n`: run the second pass n more times and throw those runs
             // away, so that a sampling profiler has something to look at.
             let repeat: u32 = std::env::var("DITTOMARK_SEM_REPEAT").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
             for _ in 0..repeat {
-                self.sem_pass(&files, stubs.clone(), &mut Vec::new(), &mut Vec::new(), &mut Stats::default());
+                self.sem_pass(&files, stubs.clone(), &parsed, &mut Vec::new(), &mut Vec::new(), &mut Stats::default());
             }
-            self.sem_pass(&files, stubs, &mut findings, &mut fact_bufs, &mut stats);
+            self.sem_pass(&files, stubs, &parsed, &mut findings, &mut fact_bufs, &mut stats);
+            drop(parsed);
         }
         let metas = &self.metas;
         let mut is_hidden = vec![false; files.len()];
@@ -1200,6 +1221,13 @@ fn classify_res(rel: &str, name: &str) -> Option<FileKind> {
     Some(FileKind::Xml(android::xml_kind_of(android::split_folder(dir).0)))
 }
 
+/// A Kotlin file's lexed tokens and syntax tree retained from pass 1 for pass 2, avoiding
+/// re-lexing and re-parsing in the semantic pass. Dropped as soon as pass 2 finishes.
+struct ParsedKt {
+    lexed: crate::kotlin::Lexed,
+    tree: crate::kotlin::Tree,
+}
+
 struct Worker<'e> {
     engine: &'e Engine,
     buf: Vec<u8>,
@@ -1218,6 +1246,8 @@ struct Worker<'e> {
     stats: Stats,
     /// What each Kotlin file declares, for the second pass (kept only when a rule needs it).
     stubs: Vec<crate::sem::stub::FileStub>,
+    /// Pass-1 parsed syntax trees retained for pass 2 (empty on syntactic-only runs).
+    parsed: Vec<(u32, ParsedKt)>,
     sem_cache: crate::sem::Cache,
     /// What the lint checks of the second pass keep from file to file.
     lint_cache: crate::rules::lint::types::Cache,
@@ -1245,6 +1275,7 @@ impl<'e> Worker<'e> {
             findings: Vec::new(),
             stats: Stats::default(),
             stubs: Vec::new(),
+            parsed: Vec::new(),
             sem_cache: crate::sem::Cache::default(),
             lint_cache: crate::rules::lint::types::Cache::default(),
             projects: HashMap::new(),
@@ -1267,9 +1298,9 @@ impl<'e> Worker<'e> {
         }
     }
 
-    /// The second pass over one Kotlin file: parse it again and run the rules that resolve
-    /// names and types.
-    fn sem_check(&mut self, id: u32, file: &SourceFile, world: &crate::sem::stub::World) {
+    /// The second pass over one Kotlin file: reuse its retained pass-1 syntax tree (or parse it
+    /// again if not retained) and run the rules that resolve names and types.
+    fn sem_check(&mut self, id: u32, file: &SourceFile, world: &crate::sem::stub::World, retained: Option<&ParsedKt>) {
         let e = self.engine;
         let Some(fs) = world.file_stub(id) else { return };
         let rel = file.rel.as_bytes();
@@ -1301,13 +1332,19 @@ impl<'e> Worker<'e> {
         if !any && !any_lint {
             return;
         }
-        let t0 = std::time::Instant::now();
         let src: &[u8] = &fs.src;
-        self.kt.parse(src);
+        let (lexed, tree) = match retained {
+            Some(pk) => (&pk.lexed, &pk.tree),
+            None => {
+                let t0 = std::time::Instant::now();
+                self.kt.parse(src);
+                self.stats.sem_parse_us += t0.elapsed().as_micros() as u64;
+                (&self.kt.lexed, &self.kt.tree)
+            }
+        };
         self.stats.sem_files += 1;
         let t1 = std::time::Instant::now();
-        self.stats.sem_parse_us += (t1 - t0).as_micros() as u64;
-        let kf = KtFile { path: &file.rel, src: src, lexed: &self.kt.lexed, tree: &self.kt.tree, root: &e.root_str, script: false };
+        let kf = KtFile { path: &file.rel, src, lexed, tree, root: &e.root_str, script: false };
         self.sink.raw.clear();
         let first_fact = self.sink.facts.facts.len();
         {
@@ -1318,7 +1355,7 @@ impl<'e> Worker<'e> {
                     e.registry.kt[r as usize].sem_file(&mut cx, &mut self.sink);
                 }
             }
-            let kinds = &self.kt.tree.kind;
+            let kinds = &tree.kind;
             // `DITTOMARK_SEM_STRESS=1`: ask for the type of every call and qualified expression
             // and the signature of every lambda, as many type rules together would. A measure of
             // what the resolver costs and knows, not a mode of use.
@@ -1382,11 +1419,11 @@ impl<'e> Worker<'e> {
                 continue;
             }
             let (line, col) = match raw.line {
-                0 => self.kt.lexed.line_col(src, raw.off),
+                0 => lexed.line_col(src, raw.off),
                 FILE_LEVEL => (0, 0),
                 l => (l, raw.col),
             };
-            let anchor = if line == 0 { 0 } else { anchor_hash(src, &self.kt.lexed.line_starts, line) };
+            let anchor = if line == 0 { 0 } else { anchor_hash(src, &lexed.line_starts, line) };
             self.findings.push(Finding { rule: raw.rule, file: id, line, col, msg: raw.msg, anchor, severity: raw.severity, node: raw.node, sig: raw.sig });
         }
         if has_facts {
@@ -1395,8 +1432,8 @@ impl<'e> Worker<'e> {
                     let f = &self.sink.facts.facts[i];
                     (f.off, f.node)
                 };
-                let (line, col) = self.kt.lexed.line_col(src, off);
-                let anchor = anchor_hash(src, &self.kt.lexed.line_starts, line);
+                let (line, col) = lexed.line_col(src, off);
+                let anchor = anchor_hash(src, &lexed.line_starts, line);
                 let mut ignore = Str::default();
                 if (suppressions || comments) && node != u32::MAX {
                     self.ignore.clear();
@@ -1530,12 +1567,15 @@ impl<'e> Worker<'e> {
                     _ => self.stats.gradle_files += 1,
                 }
                 // A file a `[[detekt.sets]]` run checks is not in the main run's world.
+                let mut retain_for_sem = false;
                 if (!e.sem_active.is_empty() || !e.lint_sem_active.is_empty()) && file.kind == FileKind::Kotlin && !e.in_detekt_set(&file.rel) {
                     let t = std::time::Instant::now();
                     let mut stub = crate::sem::stub::extract(&kf, id);
                     stub.src = self.buf.clone();
                     self.stubs.push(stub);
                     self.stats.sem_stub_us += t.elapsed().as_micros() as u64;
+                    retain_for_sem = e.sem_active.iter().any(|&r| self.on[r as usize])
+                        || (!hidden && e.lint_sem_active.iter().any(|&ci| self.check_on[ci as usize]));
                 }
                 // detekt analyses every Kotlin file, scripts (`*.kts`, Gradle's included) too.
                 for &r in &e.kt_active {
@@ -1688,6 +1728,9 @@ impl<'e> Worker<'e> {
                         f.anchor = anchor;
                         f.ignore = ignore;
                     }
+                }
+                if retain_for_sem {
+                    self.parsed.push((id, ParsedKt { lexed: std::mem::take(&mut self.kt.lexed), tree: std::mem::take(&mut self.kt.tree) }));
                 }
             }
             FileKind::Xml(kind) => {
@@ -2488,6 +2531,46 @@ mod tests {
         cfg_ex.only = vec!["MissingClass".into()];
         let r_ex = Engine::new(cfg_ex).run();
         assert_eq!(r_ex.findings.len(), 1);
+
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn sem_pass_reuses_pass_one_syntax_trees() {
+        let root = std::env::temp_dir().join(format!("dittomark-sem-reuse-tree-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let write = |rel: &str, body: &str| {
+            let p = root.join(rel);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(p, body).unwrap();
+        };
+        write("a/A.kt", "package a\nimport a.B\nimport b.Unused\nclass A\nclass B\n");
+        write("b/Unused.kt", "package b\nclass Unused\n");
+
+        // Semantic pass reuses pass-1 syntax trees: zero re-parse time in both `run` and `run_files`.
+        let mut cfg = Config::new(root.clone());
+        cfg.lint_enabled = false;
+        cfg.ktlint_enabled = false;
+        cfg.only = vec!["UnusedImport".into()];
+        let engine = Engine::new(cfg);
+        let r1 = engine.run();
+        assert_eq!(r1.stats.sem_files, 2);
+        assert_eq!(r1.stats.sem_parse_us, 0);
+        assert_eq!(r1.findings.len(), 2);
+
+        let r2 = engine.run_files(engine.discover());
+        assert_eq!(r2.stats.sem_files, 2);
+        assert_eq!(r2.stats.sem_parse_us, 0);
+        assert_eq!(r2.findings.len(), 2);
+
+        // Syntactic-only run does no semantic work.
+        let mut syn_cfg = Config::new(root.clone());
+        syn_cfg.lint_enabled = false;
+        syn_cfg.ktlint_enabled = false;
+        syn_cfg.only = vec!["MagicNumber".into()];
+        let r_syn = Engine::new(syn_cfg).run();
+        assert_eq!(r_syn.stats.sem_files, 0);
+        assert_eq!(r_syn.stats.sem_parse_us, 0);
 
         let _ = std::fs::remove_dir_all(&root);
     }
