@@ -151,7 +151,7 @@ runs:
 
     - name: Restore the dittomark binary
       id: bin-cache
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: ${{ steps.setup.outputs.bin-dir }}
         key: ${{ inputs.cache-key-prefix }}-bin-${{ steps.setup.outputs.target }}-${{ steps.setup.outputs.version }}
@@ -205,7 +205,7 @@ runs:
 
     - name: Restore dittomark's library cache
       if: inputs.cache == 'true'
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: ${{ steps.setup.outputs.lib-dir }}
         key: >-
