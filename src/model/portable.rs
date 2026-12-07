@@ -75,7 +75,12 @@ impl Homes {
             }
             match cwd {
                 Some(cwd) => {
-                    *dir = cwd.join(dir.as_str()).to_string_lossy().into_owned();
+                    // Joined in the current directory's own style (`Path::join` would put a `\` after
+                    // a `/`-spelled directory on Windows).
+                    let base = cwd.to_string_lossy();
+                    let sep = if is_windows_path(&base) && !base.contains('/') { '\\' } else { '/' };
+                    let rel = dir.trim_start_matches("./").trim_start_matches(".\\");
+                    *dir = format!("{}{sep}{rel}", base.trim_end_matches(['/', '\\']));
                     true
                 }
                 None => false,
