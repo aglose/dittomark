@@ -257,6 +257,23 @@ A rule you are porting from a lint `Detector` or a detekt `Rule` is easier to wr
 layer shaped like them, `dittomark::api` (section 5): the same hooks by the same names, an
 `Issue` / `RuleInfo` for the metadata, and type queries.
 
+### What a rule crate may depend on
+
+A rule crate or plugin should use only the documented surface of the `dittomark` crate (`cargo doc
+--open` shows exactly that; the crate's front page lists it):
+
+- `dittomark::cli::run` / `run_with`: the whole command line, with your rules added;
+- `dittomark::api` (`api::detekt`, `api::lint`): the Detector- and Rule-shaped layer, which
+  re-exports what its rules need (`KtFile`, `K`, `RuleConfig`, `psi`, `XmlFile`, `TOOLS_URI`, …);
+- `dittomark::rules`: the rule interfaces (`KtRule`, `LintCheck`, `Registry`, `RuleMeta`, `Sink`),
+  `rules::prelude` (everything a rule file needs, in one import) and `rules::psi`;
+- `dittomark::kotlin` and `dittomark::xml`: the trees those rules read;
+- `dittomark::plugin` and `dittomark::export_plugin!`: plugins (section 3).
+
+Every other module (`engine`, `config`, `sem`, `report`, the built-in rules under `rules::detekt`,
+`rules::lint`, `rules::ktlint`, …) is public only for dittomark's own binary and tests: hidden from
+the docs, and not semver-stable.
+
 ## 3. Plugins
 
 A plugin is a Rust rule crate built as a shared library that dittomark loads at start, as detekt
@@ -284,8 +301,8 @@ copy of dittomark's parser, runs its rules, and calls back with each finding (ru
 line and column, message). Nothing about dittomark's tree crosses the boundary, so a plugin built
 against one dittomark keeps working with the next that speaks version 1; a plugin of another version
 is refused rather than guessed at. The cost is one more parse of each Kotlin file the plugin's
-rules run on, a few milliseconds on a large project. Plugins work on macOS and Linux (dittomark's
-Linux release is dynamically linked for this reason).
+rules run on, a few milliseconds on a large project. Plugins work on macOS, Linux and Windows
+(dittomark's glibc Linux releases are dynamically linked for this reason).
 
 Version 1 has one optional extension, which `export_plugin!` exports and a dittomark that knows it
 uses (`PluginExtV1` in `src/plugin.rs`; an older plugin without it runs as before):
@@ -304,6 +321,53 @@ plugin cannot run: a `KtRule`'s or `LintCheck`'s own second-pass hooks (`sem_nod
 they need dittomark's resolver in the plugin's memory; write such a rule with `dittomark::api`
 instead), project-wide hooks (`finish`), and Gradle-script hooks. A dittomark older than the
 extension runs only the plugin's syntax rules: the others are listed but never report.
+
+### Compatibility rules (the plugin ABI)
+
+What a dittomark (the host) and a plugin built against another `dittomark` crate can count on.
+`export_plugin!` follows them for you; they matter when you ship a plugin to users of several
+dittomark versions, or write the C interface by hand. `src/plugin.rs` (`cargo test --lib
+plugin::`) checks each on plugins made in memory, and `tests/plugin.rs` on real shared libraries
+built the ways `export_plugin!` never builds one (`examples/abi/`: another version, an older, a
+newer and an empty extension).
+
+1. **The interface version comes first, and is all that is read of another version.** A plugin
+   exports `dittomark_plugin_v1`, which returns a struct whose first field is a `u32` interface
+   version (`PluginV1::abi`, `dittomark::plugin::ABI`, now 1). The host calls that one function
+   and reads that one field before it checks it. A plugin of any other version is refused before
+   anything else of it is read or called (not its `configure`, not its `check`, not even
+   `dittomark_plugin_v1_ext`), with an error that names both versions:
+
+   ```
+   dittomark: libs/libmy_rules.dylib: a plugin for dittomark plugin interface version 2, and this dittomark speaks version 1: rebuild the plugin against a dittomark crate that speaks version 1
+   ```
+
+   `dittomark check` exits with code 2, as for any bad configuration. A later interface version
+   will keep exporting `dittomark_plugin_v1` with its own number first, so that older hosts refuse
+   it the same way. A library without the symbol is "not a dittomark plugin".
+2. **Within a version, `PluginV1` and `RuleInfoV1` never change.** Anything new goes into the
+   extension, or into a new version.
+3. **The extension (`dittomark_plugin_v1_ext`, `PluginExtV1`) only grows at the end, and says its
+   own size.** `PluginExtV1::size` is `size_of::<PluginExtV1>()` as the plugin was built, and the
+   host reads a field only if `size` covers it all:
+   - *An older plugin* (a smaller struct): the fields it has are read, and each it does not have
+     takes the default that means "as a plugin without the extension":
+
+     | Field | Default when the plugin's `size` does not cover it |
+     | --- | --- |
+     | `origins` | every rule custom (configured as a detekt plugin's) |
+     | `syntactic` | 1: `PluginV1::check` is called |
+     | `typed` | 0: `check_typed` is never called |
+     | `xml_kinds` | 0: no XML file is handed over |
+     | `check_typed`, `check_xml` | absent: their hooks are off, whatever `typed` and `xml_kinds` say |
+
+   - *A newer plugin* (a larger struct): the host reads the fields it knows and never looks past
+     them; bits of `xml_kinds` for kinds of file it does not know are ignored too.
+4. **An extension that cannot be read is no extension.** A null pointer, a `size` too small to
+   hold `size` and `rule_count` (0 included), or a `rule_count` other than
+   `PluginV1::rule_count`: the plugin runs exactly as one that does not export the extension
+   (custom rules, `check` called, nothing else). A null function pointer turns its hook off, and a
+   null `origins` makes every rule custom.
 
 ## 4. Rules you already have as jars
 
@@ -643,7 +707,7 @@ fn applicable_attributes(&self) -> &'static [&'static str] {
 
 fn visit_attribute(&self, cx: &mut XmlContext, element: u32, attribute: &Attr) {
     let f = cx.file();
-    if f.attr_ns_uri(element, attribute) == Some(dittomark::xml::TOOLS_URI) {
+    if f.attr_ns_uri(element, attribute) == Some(TOOLS_URI) {
         return;
     }
     let value = f.value(attribute);
