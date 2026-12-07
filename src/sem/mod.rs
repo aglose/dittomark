@@ -558,6 +558,31 @@ impl<'a> Sem<'a> {
         t
     }
 
+    /// The expanded class FQ of a `TypeReference` node, ignoring type arguments and projections
+    /// (so `ArrayList<*>` still yields `java.util.ArrayList`).
+    pub fn class_fq_of_ref(&mut self, type_ref: u32) -> Option<String> {
+        if let Ty::Class { fq, .. } = self.type_of_ref(type_ref) {
+            return Some(fq.to_string());
+        }
+        if self.local_classifier_may_mean(type_ref) {
+            return None;
+        }
+        let ctx = self.node_ctx(type_ref);
+        let TExpr::User { segs, .. } = parse_type(self.f.text_str(type_ref)) else { return None };
+        let names: Vec<&str> = segs.iter().map(|s| s.as_str()).collect();
+        match self.resolve_classifier(&ctx, &names) {
+            TypeRes::Class(fq) => Some(fq),
+            TypeRes::AliasLib(a) => ty::fq_of(&a.expansion).map(str::to_string),
+            TypeRes::AliasProj(id) => {
+                let Hint::Text(text) = &self.w.decl(id).ret else { return None };
+                let text = text.clone();
+                let actx = self.decl_ctx(id, false);
+                ty::fq_of(&self.resolve_text(&text, &actx)).map(str::to_string)
+            }
+            _ => None,
+        }
+    }
+
     /// Whether a name the type reference uses first may mean a classifier the symbol table does
     /// not have: a local class declared before it in a block around, a classifier declared in
     /// a local or anonymous class around, or inherited by one.

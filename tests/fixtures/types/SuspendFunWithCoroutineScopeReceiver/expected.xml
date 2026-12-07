@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="3" column="1" severity="error" message="`suspend` function uses CoroutineScope as receiver." source="detekt.SuspendFunWithCoroutineScopeReceiver" />
+</file>
+<file name="Case02.kt">
+	<error line="5" column="1" severity="error" message="`suspend` function uses CoroutineScope as receiver." source="detekt.SuspendFunWithCoroutineScopeReceiver" />
+</file>
+<file name="Case03.kt">
+	<error line="3" column="1" severity="error" message="`suspend` function uses CoroutineScope as receiver." source="detekt.SuspendFunWithCoroutineScopeReceiver" />
+</file>
+</checkstyle>

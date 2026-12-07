@@ -1,0 +1,3 @@
+standard-library:
+  ReplaceSafeCallChainWithRun:
+    active: true

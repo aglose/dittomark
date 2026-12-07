@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="2" column="31" severity="error" message="Use &apos;sumOf&apos; instead of &apos;flatMap&apos; and &apos;size&apos;" source="detekt.UseSumOfInsteadOfFlatMapSize" />
+</file>
+<file name="Case02.kt">
+	<error line="2" column="31" severity="error" message="Use &apos;sumOf&apos; instead of &apos;flatMap&apos; and &apos;count&apos;" source="detekt.UseSumOfInsteadOfFlatMapSize" />
+</file>
+<file name="Case03.kt">
+	<error line="2" column="31" severity="error" message="Use &apos;sumOf&apos; instead of &apos;flatten&apos; and &apos;size&apos;" source="detekt.UseSumOfInsteadOfFlatMapSize" />
+</file>
+<file name="Case04.kt">
+	<error line="2" column="31" severity="error" message="Use &apos;sumOf&apos; instead of &apos;flatten&apos; and &apos;count&apos;" source="detekt.UseSumOfInsteadOfFlatMapSize" />
+</file>
+<file name="Case05.kt">
+	<error line="2" column="33" severity="error" message="Use &apos;sumOf&apos; instead of &apos;flatMap&apos; and &apos;size&apos;" source="detekt.UseSumOfInsteadOfFlatMapSize" />
+</file>
+<file name="Case06.kt">
+	<error line="2" column="31" severity="error" message="Use &apos;sumOf&apos; instead of &apos;flatMap&apos; and &apos;count&apos;" source="detekt.UseSumOfInsteadOfFlatMapSize" />
+</file>
+</checkstyle>

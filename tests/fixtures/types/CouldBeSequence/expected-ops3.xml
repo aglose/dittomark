@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case03.kt">
+	<error line="2" column="29" severity="error" message="toList() turns the sequence into a list, but the chain continues with operations that sequences also have." source="detekt.CouldBeSequence" />
+</file>
+</checkstyle>

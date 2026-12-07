@@ -1,0 +1,10 @@
+standard-library:
+  NestedScopeFunctions:
+    active: true
+    allowedDepth: 1
+    functions:
+      - 'kotlin.apply'
+      - 'kotlin.run'
+      - 'kotlin.with'
+      - 'kotlin.let'
+      - 'kotlin.also'

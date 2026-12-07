@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="2" column="50" severity="error" message="Use `contains` instead of `any {  }` call to check the presence of the element" source="detekt.UnnecessaryAny" />
+</file>
+<file name="Case02.kt">
+	<error line="2" column="50" severity="error" message="Use `contains` instead of `any {  }` call to check the presence of the element" source="detekt.UnnecessaryAny" />
+</file>
+<file name="Case03.kt">
+	<error line="2" column="50" severity="error" message="Use `contains` instead of `any {  }` call to check the presence of the element" source="detekt.UnnecessaryAny" />
+</file>
+<file name="Case06.kt">
+	<error line="2" column="31" severity="error" message="`any {  }` expression can be omitted" source="detekt.UnnecessaryAny" />
+</file>
+<file name="Case07.kt">
+	<error line="2" column="42" severity="error" message="`any {  }` expression can be omitted" source="detekt.UnnecessaryAny" />
+</file>
+<file name="Case10.kt">
+	<error line="2" column="59" severity="error" message="`any {  }` expression can be omitted" source="detekt.UnnecessaryAny" />
+</file>
+</checkstyle>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="2" column="17" severity="error" message="Rewrite this as `when (x)` to enable JVM invokedynamic type-switch compilation for its String, Int checks." source="detekt.UnnecessarySubjectlessWhen" />
+</file>
+<file name="Case02.kt">
+	<error line="2" column="18" severity="error" message="Rewrite this as `when (x)` to enable JVM invokedynamic type-switch compilation for its null, String, Int checks." source="detekt.UnnecessarySubjectlessWhen" />
+</file>
+<file name="Case03.kt">
+	<error line="2" column="18" severity="error" message="Rewrite this as `when (x)` to enable JVM invokedynamic type-switch compilation for its null, String checks." source="detekt.UnnecessarySubjectlessWhen" />
+</file>
+<file name="Case04.kt">
+	<error line="3" column="15" severity="error" message="Rewrite this as `when (this)` to enable JVM invokedynamic type-switch compilation for its String, Int checks." source="detekt.UnnecessarySubjectlessWhen" />
+</file>
+</checkstyle>

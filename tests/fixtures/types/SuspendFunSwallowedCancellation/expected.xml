@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="3" column="34" severity="error" message="You should always catch and re-throw CancellationExceptions in a try block from a suspending function. The exception should be re-thrown immediately after catching it - it&apos;s intended to completely kill any running jobs in your coroutine." source="detekt.SuspendFunSwallowedCancellation" />
+</file>
+<file name="Case02.kt">
+	<error line="3" column="34" severity="error" message="You should always catch and re-throw CancellationExceptions in a try block from a suspending function. The exception should be re-thrown immediately after catching it - it&apos;s intended to completely kill any running jobs in your coroutine." source="detekt.SuspendFunSwallowedCancellation" />
+</file>
+<file name="Case03.kt">
+	<error line="4" column="34" severity="error" message="You should always catch and re-throw CancellationExceptions in a try block from a suspending function. The exception should be re-thrown immediately after catching it - it&apos;s intended to completely kill any running jobs in your coroutine." source="detekt.SuspendFunSwallowedCancellation" />
+</file>
+<file name="Case06.kt">
+	<error line="3" column="34" severity="error" message="You should always catch and re-throw CancellationExceptions in a try block from a suspending function. The exception should be re-thrown immediately after catching it - it&apos;s intended to completely kill any running jobs in your coroutine." source="detekt.SuspendFunSwallowedCancellation" />
+</file>
+<file name="Case08.kt">
+	<error line="3" column="19" severity="error" message="The `runCatching` has suspend call inside. You should either use specific `try-catch` only catching exception that you are expecting or rethrow the `CancellationException` if already caught." source="detekt.SuspendFunSwallowedCancellation" />
+</file>
+<file name="Case09.kt">
+	<error line="3" column="19" severity="error" message="The `runCatching` has suspend call inside. You should either use specific `try-catch` only catching exception that you are expecting or rethrow the `CancellationException` if already caught." source="detekt.SuspendFunSwallowedCancellation" />
+</file>
+<file name="Case12.kt">
+	<error line="3" column="52" severity="error" message="You should always catch and re-throw CancellationExceptions in a try block from a suspending function. The exception should be re-thrown immediately after catching it - it&apos;s intended to completely kill any running jobs in your coroutine." source="detekt.SuspendFunSwallowedCancellation" />
+</file>
+<file name="Case13.kt">
+	<error line="4" column="40" severity="error" message="You should always catch and re-throw CancellationExceptions in a try block from a suspending function. The exception should be re-thrown immediately after catching it - it&apos;s intended to completely kill any running jobs in your coroutine." source="detekt.SuspendFunSwallowedCancellation" />
+</file>
+</checkstyle>

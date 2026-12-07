@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="2" column="31" severity="error" message="The scope function &apos;apply&apos; is nested too deeply (&apos;2&apos;). The maximum allowed depth is set to &apos;1&apos;." source="detekt.NestedScopeFunctions" />
+</file>
+<file name="Case02.kt">
+	<error line="2" column="31" severity="error" message="The scope function &apos;also&apos; is nested too deeply (&apos;2&apos;). The maximum allowed depth is set to &apos;1&apos;." source="detekt.NestedScopeFunctions" />
+	<error line="2" column="38" severity="error" message="The scope function &apos;with&apos; is nested too deeply (&apos;3&apos;). The maximum allowed depth is set to &apos;1&apos;." source="detekt.NestedScopeFunctions" />
+	<error line="2" column="49" severity="error" message="The scope function &apos;run&apos; is nested too deeply (&apos;4&apos;). The maximum allowed depth is set to &apos;1&apos;." source="detekt.NestedScopeFunctions" />
+</file>
+<file name="Case04.kt">
+	<error line="2" column="45" severity="error" message="The scope function &apos;apply&apos; is nested too deeply (&apos;2&apos;). The maximum allowed depth is set to &apos;1&apos;." source="detekt.NestedScopeFunctions" />
+</file>
+<file name="Case06.kt">
+	<error line="3" column="39" severity="error" message="The scope function &apos;apply&apos; is nested too deeply (&apos;2&apos;). The maximum allowed depth is set to &apos;1&apos;." source="detekt.NestedScopeFunctions" />
+</file>
+</checkstyle>

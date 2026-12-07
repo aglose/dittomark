@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="2" column="34" severity="error" message="Replace `sorted().reversed()` by a single `sortedDescending()`" source="detekt.UnnecessaryReversed" />
+</file>
+<file name="Case02.kt">
+	<error line="2" column="44" severity="error" message="Replace `sortedDescending().asReversed()` by a single `sorted()`" source="detekt.UnnecessaryReversed" />
+</file>
+<file name="Case03.kt">
+	<error line="2" column="51" severity="error" message="Replace `sortedBy().reversed()` by a single `sortedByDescending()`" source="detekt.UnnecessaryReversed" />
+</file>
+<file name="Case04.kt">
+	<error line="2" column="61" severity="error" message="Replace `sortedByDescending().asReversed()` by a single `sortedBy()`" source="detekt.UnnecessaryReversed" />
+</file>
+<file name="Case05.kt">
+	<error line="2" column="36" severity="error" message="Replace `reversed().sorted()` by a single `sortedDescending()`" source="detekt.UnnecessaryReversed" />
+</file>
+<file name="Case06.kt">
+	<error line="2" column="45" severity="error" message="Replace `reversed()` following `sorted()` by a single `sortedDescending() call`" source="detekt.UnnecessaryReversed" />
+</file>
+</checkstyle>

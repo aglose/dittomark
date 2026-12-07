@@ -1,0 +1,4 @@
+standard-library:
+  CouldBeSequence:
+    active: true
+    allowedOperations: 3

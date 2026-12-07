@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="2" column="25" severity="error" message="map { it + 1 } could be .asSequence().map { it + 1 }" source="detekt.CouldBeSequence" />
+</file>
+<file name="Case02.kt">
+	<error line="2" column="17" severity="error" message="split(&quot;,&quot;) could be splitToSequence(&quot;,&quot;)" source="detekt.CouldBeSequence" />
+</file>
+<file name="Case03.kt">
+	<error line="2" column="29" severity="error" message="toList() turns the sequence into a list, but the chain continues with operations that sequences also have." source="detekt.CouldBeSequence" />
+</file>
+<file name="Case07.kt">
+	<error line="2" column="25" severity="error" message="map { it + 1 } could be .asSequence().map { it + 1 }" source="detekt.CouldBeSequence" />
+</file>
+</checkstyle>
