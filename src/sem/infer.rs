@@ -542,7 +542,9 @@ impl<'a> Sem<'a> {
                 if ty::is_class(&lt, "kotlin.String") && !matches!(lt, Ty::Class { null: Null::Nullable | Null::Platform, .. }) {
                     cls("kotlin.String")
                 } else {
-                    self.arithmetic_type(e)
+                    // Reuse `lt`: asking again re-walks a long `a + b + c ...` chain once more per level
+                    // (exponential) wherever depth cut off its answer and it was not kept.
+                    self.arithmetic_type(e, Some(lt))
                 }
             }
             T::Elvis => {
@@ -550,7 +552,7 @@ impl<'a> Sem<'a> {
                 let (Some(l), Some(r)) = (kids.next(), kids.next()) else { return Ty::Unknown };
                 self.elvis_type(l, r)
             }
-            T::Minus | T::Mul | T::Div | T::Perc => self.arithmetic_type(e),
+            T::Minus | T::Mul | T::Div | T::Perc => self.arithmetic_type(e, None),
             _ => Ty::Unknown,
         }
     }
@@ -559,7 +561,7 @@ impl<'a> Sem<'a> {
     /// the wider of `Int` (for `Byte` and `Short` too), `Long`, `Float` and `Double`. Unknown for
     /// other types (an `operator fun` of their own) and for literals alone, which take the type
     /// that is expected.
-    fn arithmetic_type(&mut self, e: u32) -> Ty {
+    fn arithmetic_type(&mut self, e: u32, left: Option<Ty>) -> Ty {
         let f = self.f;
         let mut kids = f.tree.children(e).filter(|&c| f.tree.k(c) != K::OperationRef);
         let (Some(l), Some(r), None) = (kids.next(), kids.next(), kids.next()) else { return Ty::Unknown };
@@ -576,8 +578,12 @@ impl<'a> Sem<'a> {
         }
         const RANKS: [&str; 6] = ["kotlin.Byte", "kotlin.Short", "kotlin.Int", "kotlin.Long", "kotlin.Float", "kotlin.Double"];
         let mut rank = 2;
+        let mut left = left;
         for n in [l, r] {
-            let t = self.type_of(n);
+            let t = match left.take() {
+                Some(t) if n == l => t,
+                _ => self.type_of(n),
+            };
             let Ty::Class { fq, args, null, .. } = &t else { return Ty::Unknown };
             if *null == Null::Nullable || !args.is_empty() {
                 return Ty::Unknown;
@@ -1972,3 +1978,41 @@ impl<'a> Sem<'a> {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::classpath::Classpath;
+    use crate::kotlin::{KtFile, KtWorkspace, K};
+    use crate::sem::stub::extract;
+    use crate::sem::{Cache, Sem, World};
+
+    #[test]
+    fn long_string_plus_chain_does_not_go_exponential() {
+        let mut src = String::from("val s = \"a\"");
+        for _ in 0..150 {
+            src.push_str(" + \"b\"");
+        }
+        src.push_str("\nval short = \"a\" + \"b\"\nval wide = 1L + 1.0\n");
+
+        let mut ws = KtWorkspace::default();
+        ws.parse(src.as_bytes());
+        let f = KtFile::new("Test.kt", src.as_bytes(), &ws.lexed, &ws.tree);
+        let stub = extract(&f, 0);
+        let world = World::build(vec![stub], Classpath::open(&[]), true);
+        let mut cache = Cache::default();
+        let mut sem = Sem::new(&f, &world, &world.files[0], &mut cache);
+
+        let mut props = Vec::new();
+        for n in 0..f.tree.len() as u32 {
+            if f.tree.k(n) == K::Property {
+                if let Some(init) = psi::initializer(&f, n) {
+                    props.push(sem.type_of(init));
+                }
+            }
+        }
+        assert_eq!(props.len(), 3);
+        assert!(matches!(props[0], Ty::Unknown));
+        assert!(ty::is_class(&props[1], "kotlin.String"));
+        assert!(ty::is_class(&props[2], "kotlin.Double"));
+    }
+}
