@@ -17,6 +17,11 @@ cd "$(dirname "$0")/../.."
 RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }-D warnings"
 export RUSTFLAGS
 
+# Unoptimized test frames in deep recursive parser/resolver unit tests can exceed libtest's 2 MiB
+# default worker thread stack; 8 MiB matches the standard OS main-thread stack.
+RUST_MIN_STACK="${RUST_MIN_STACK:-8388608}"
+export RUST_MIN_STACK
+
 DITTOMARK_TEST_CLASSPATH=$(tools/ci/classpath.sh)
 export DITTOMARK_TEST_CLASSPATH
 export DITTOMARK_REQUIRE_CLASSPATH=1
@@ -37,4 +42,4 @@ trap 'rm -rf "$DITTOMARK_CACHE_DIR"' EXIT
 [ "${1:-}" != -- ] || shift
 
 echo "== build with warnings as errors, then every test binary"
-cargo test --release --locked --no-fail-fast -- --nocapture "$@"
+cargo test --locked --no-fail-fast -- --nocapture "$@"

@@ -9,7 +9,7 @@
   [ -f "$HOME/.local/share/dittomark-env.sh" ] && source "$HOME/.local/share/dittomark-env.sh"
   tools/ci/test.sh
   ```
-  This compiles with `RUSTFLAGS="-D warnings"`, fetches/verifies the classpath jars (`tools/ci/classpath.sh` and `tools/ci/lint-classpath.sh` when `ANDROID_HOME` has `platforms/android-35/android.jar`), and runs `cargo test --release --locked --no-fail-fast`.
+  This compiles with `RUSTFLAGS="-D warnings"`, fetches/verifies the classpath jars (`tools/ci/classpath.sh` and `tools/ci/lint-classpath.sh` when `ANDROID_HOME` has `platforms/android-35/android.jar`), and runs `cargo test --locked --no-fail-fast`.
 - **Fast iteration**:
   ```bash
   cargo test <filter>

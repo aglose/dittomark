@@ -76,8 +76,7 @@ fn lint_type_fixtures_never_over_report() {
     let modules = dittomark::rules::lint::modules();
     let kept = std::env::temp_dir().join(format!("dittomark-test-{}-lint-types", std::process::id()));
     let _ = std::fs::remove_dir_all(&kept);
-    let mut failures = Vec::new();
-    let (mut ran, mut both, mut missed) = (0, 0, 0);
+    let mut work: Vec<(String, PathBuf, Vec<String>, Vec<PathBuf>)> = Vec::new();
     for module_dir in dirs(&base) {
         let module = module_dir.file_name().unwrap().to_string_lossy().to_string();
         let Some((_, issues, true)) = modules.iter().find(|(m, _, _)| *m == module) else { continue };
@@ -92,60 +91,88 @@ fn lint_type_fixtures_never_over_report() {
                 continue;
             }
             let case_cp = classpath_for_case(&cp_text, &reqs);
-            ran += 1;
-            let run_with = |lib_cache: Option<&Path>| {
-                let toml = case.join("dittomark.toml");
-                let mut cfg = if toml.is_file() { Config::load(case.clone(), &toml).unwrap() } else { Config::new(case.clone()) };
-                cfg.only = only.clone();
-                cfg.detekt_enabled = false;
-                for f in ["expected.xml", "missed.txt", "requires.txt", "dittomark.toml"] {
-                    cfg.exclude.push(f.into());
+            work.push((name, case, only.clone(), case_cp));
+        }
+    }
+
+    let ran = work.len();
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let results = std::sync::Mutex::new(Vec::<(usize, u32, u32, Option<String>)>::with_capacity(ran));
+    let workers = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4).min(ran.max(1));
+    std::thread::scope(|s| {
+        for _ in 0..workers {
+            s.spawn(|| loop {
+                let idx = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                let Some((name, case, only, case_cp)) = work.get(idx) else { break };
+                let case_kept = kept.join(format!("case-{idx}"));
+                let run_with = |lib_cache: Option<&Path>| {
+                    let toml = case.join("dittomark.toml");
+                    let mut cfg = if toml.is_file() { Config::load(case.clone(), &toml).unwrap() } else { Config::new(case.clone()) };
+                    cfg.only = only.clone();
+                    cfg.detekt_enabled = false;
+                    cfg.threads = 1;
+                    for f in ["expected.xml", "missed.txt", "requires.txt", "dittomark.toml"] {
+                        cfg.exclude.push(f.into());
+                    }
+                    if let (false, Some(sdk)) = (cfg.min_sdk_known, manifest_min_sdk(case)) {
+                        cfg.min_sdk = sdk;
+                        cfg.min_sdk_known = true;
+                    }
+                    if cfg.target_sdk.is_none() {
+                        cfg.target_sdk = manifest_target_sdk(case);
+                    }
+                    cfg.classpath = case_cp.clone();
+                    cfg.lib_cache = lib_cache.map(Path::to_path_buf);
+                    let engine = Engine::new(cfg);
+                    let run = engine.run();
+                    (engine, run)
+                };
+                let found = |run: &Run| run.findings.iter().map(|f| (f.rule, f.file, f.line, f.col, f.msg.clone())).collect::<Vec<_>>();
+                let (engine, run) = run_with(None);
+                let (_, cold) = run_with(Some(&case_kept));
+                let (_, warm) = run_with(Some(&case_kept));
+                let mut case_failures = String::new();
+                if found(&cold) != found(&run) || found(&warm) != found(&run) {
+                    case_failures.push_str(&format!("{name}: the findings differ with the libraries kept between runs ({} plain, {} keeping, {} from what was kept)\n", run.findings.len(), cold.findings.len(), warm.findings.len()));
                 }
-                if let (false, Some(sdk)) = (cfg.min_sdk_known, manifest_min_sdk(&case)) {
-                    cfg.min_sdk = sdk;
-                    cfg.min_sdk_known = true;
+                if warm.stats.lib_opened {
+                    case_failures.push_str(&format!("{name}: the second run read the libraries again\n"));
                 }
-                if cfg.target_sdk.is_none() {
-                    cfg.target_sdk = manifest_target_sdk(&case);
-                }
-                cfg.classpath = case_cp.clone();
-                cfg.lib_cache = lib_cache.map(Path::to_path_buf);
-                let engine = Engine::new(cfg);
-                let run = engine.run();
-                (engine, run)
-            };
-            let found = |run: &Run| run.findings.iter().map(|f| (f.rule, f.file, f.line, f.col, f.msg.clone())).collect::<Vec<_>>();
-            let (engine, run) = run_with(None);
-            let (_, cold) = run_with(Some(&kept));
-            let (_, warm) = run_with(Some(&kept));
-            if found(&cold) != found(&run) || found(&warm) != found(&run) {
-                failures.push(format!("{name}: the findings differ with the libraries kept between runs ({} plain, {} keeping, {} from what was kept)\n", run.findings.len(), cold.findings.len(), warm.findings.len()));
-            }
-            if warm.stats.lib_opened {
-                failures.push(format!("{name}: the second run read the libraries again\n"));
-            }
-            let expected = oracle::read_lint(&case.join("expected.xml"), &case, Some("")).unwrap();
-            let active = |id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.id == id && st.active);
-            let allowed: u32 = std::fs::read_to_string(case.join("missed.txt")).ok().and_then(|s| s.trim().parse().ok()).unwrap_or(0);
-            let mut case_missed = 0;
-            let mut out = String::new();
-            for (r, p) in &oracle::compare(&run, &expected, &active, false) {
-                both += p.both;
-                missed += p.missed;
-                case_missed += p.missed as u32;
-                if p.extra != 0 || p.same_col != p.both || p.same_msg != p.both || p.same_sev != p.both {
-                    out.push_str(&format!("  {r}: both {} missed {} extra {} col ok {} msg ok {} severity ok {}\n", p.both, p.missed, p.extra, p.same_col, p.same_msg, p.same_sev));
-                    for e in p.extra_examples.iter().chain(&p.msg_examples).chain(&p.sev_examples) {
-                        out.push_str(&format!("    {e}\n"));
+                let expected = oracle::read_lint(&case.join("expected.xml"), case, Some("")).unwrap();
+                let active = |id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.id == id && st.active);
+                let allowed: u32 = std::fs::read_to_string(case.join("missed.txt")).ok().and_then(|s| s.trim().parse().ok()).unwrap_or(0);
+                let (mut case_both, mut case_missed) = (0u32, 0u32);
+                let mut out = String::new();
+                for (r, p) in &oracle::compare(&run, &expected, &active, false) {
+                    case_both += p.both;
+                    case_missed += p.missed;
+                    if p.extra != 0 || p.same_col != p.both || p.same_msg != p.both || p.same_sev != p.both {
+                        out.push_str(&format!("  {r}: both {} missed {} extra {} col ok {} msg ok {} severity ok {}\n", p.both, p.missed, p.extra, p.same_col, p.same_msg, p.same_sev));
+                        for e in p.extra_examples.iter().chain(&p.msg_examples).chain(&p.sev_examples) {
+                            out.push_str(&format!("    {e}\n"));
+                        }
                     }
                 }
-            }
-            if case_missed > allowed {
-                out.push_str(&format!("  missed {case_missed}, where missed.txt allows {allowed}\n"));
-            }
-            if !out.is_empty() {
-                failures.push(format!("{name}\n{out}"));
-            }
+                if case_missed > allowed {
+                    out.push_str(&format!("  missed {case_missed}, where missed.txt allows {allowed}\n"));
+                }
+                if !out.is_empty() {
+                    case_failures.push_str(&format!("{name}\n{out}"));
+                }
+                let err = if case_failures.is_empty() { None } else { Some(case_failures) };
+                results.lock().unwrap().push((idx, case_both, case_missed, err));
+            });
+        }
+    });
+    let mut results = results.into_inner().unwrap();
+    results.sort_by_key(|(idx, _, _, _)| *idx);
+    let (mut both, mut missed) = (0, 0);
+    let mut failures = Vec::new();
+    for (_, b, m, err) in results {
+        both += b;
+        missed += m;
+        if let Some(e) = err {
+            failures.push(e);
         }
     }
     let _ = std::fs::remove_dir_all(&kept);
