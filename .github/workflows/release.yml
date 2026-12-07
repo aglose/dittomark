@@ -1,50 +1,166 @@
 name: Release
 
-# A tag `v*` builds the binaries the action downloads and attaches them, with their checksums,
-# to a release of that name.
+# A tag `v*` builds the release binaries and attaches them, with checksums.txt and a build
+# provenance attestation, to a release of that name; then updates the Homebrew tap.
+#
+# Assets (a contract: action.yml, scripts/install.sh, Cargo.toml's binstall metadata and
+# packaging/homebrew/dittomark.rb download them by these names):
+#   dittomark-<target>.tar.gz           the bare `dittomark` at the archive's root (macOS, Linux)
+#   dittomark-x86_64-pc-windows-msvc.zip  `dittomark.exe` at the archive's root
+#   checksums.txt                       `sha256sum` of every archive
+#
+# Linux:
+# - *-linux-gnu is built inside manylinux_2_28 (AlmaLinux 8, glibc 2.28), so it starts on any
+#   distribution with glibc 2.28 or newer: RHEL/Rocky/Alma 8+, Debian 10+, Ubuntu 20.04+, Amazon
+#   Linux 2023 (glibc 2.34, which a binary built on ubuntu-22.04's 2.35 would not start on). It
+#   stays dynamic: rule plugins are loaded with dlopen. `publish` fails the release if either
+#   needs a GLIBC_x.y newer than 2.28 (tools/release/check-linux.sh).
+# - *-linux-musl is fully static (Alpine, distroless, scratch images); it cannot load plugins.
+#
+# Each binary that the build machine can run is built with profile-guided optimization
+# (tools/release/build.sh --pgo: instrumented build, run over tests/fixtures, llvm-profdata merge,
+# rebuild). x86_64-apple-darwin is cross-built on the Apple Silicon runner, without PGO.
 on:
   push:
     tags: ['v*']
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
+    name: build (${{ matrix.target }})
     strategy:
+      fail-fast: true
       matrix:
         include:
-          # glibc, not a static musl build: plugins are loaded with dlopen.
-          - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu }
-          - { os: macos-latest, target: aarch64-apple-darwin }
-          # Built on the Apple Silicon runner for Intel Macs.
-          - { os: macos-latest, target: x86_64-apple-darwin }
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu, container: 'quay.io/pypa/manylinux_2_28_x86_64', pgo: true }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, container: 'quay.io/pypa/manylinux_2_28_aarch64', pgo: true }
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-musl, pgo: true }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl, pgo: true }
+          - { os: macos-latest, target: aarch64-apple-darwin, pgo: true }
+          # Built on the Apple Silicon runner for Intel Macs: it cannot run there, so no PGO.
+          - { os: macos-latest, target: x86_64-apple-darwin, pgo: false }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, pgo: true }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    container: ${{ matrix.container || '' }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      CARGO_INCREMENTAL: 0
     steps:
       - uses: actions/checkout@v4
-      - name: Build
+      # manylinux has no Rust: rustup's installer, as on a developer's machine.
+      - name: Rust (manylinux container)
+        if: matrix.container
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - name: Toolchain
         run: |
           rustup target add ${{ matrix.target }}
-          cargo build --release --target ${{ matrix.target }}
-          tar -czf dittomark-${{ matrix.target }}.tar.gz -C target/${{ matrix.target }}/release dittomark
+          rustup component add llvm-tools
+          rustc -vV
+      - name: Build
+        run: tools/release/build.sh ${{ matrix.target }} ${{ matrix.pgo && '--pgo' || '' }}
+      # The binary starts and lists its rules (not for the cross-built Intel Mac binary).
+      - name: Smoke test
+        if: matrix.target != 'x86_64-apple-darwin'
+        run: |
+          case ${{ matrix.target }} in
+            *windows*) bin=target/${{ matrix.target }}/release/dittomark.exe ;;
+            *) bin=target/${{ matrix.target }}/release/dittomark ;;
+          esac
+          "$bin" rules > rules.txt
+          wc -l rules.txt
       - uses: actions/upload-artifact@v4
         with:
           name: dittomark-${{ matrix.target }}
-          path: dittomark-${{ matrix.target }}.tar.gz
+          path: dist/dittomark-${{ matrix.target }}.*
           if-no-files-found: error
 
   publish:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
+          path: dist
           merge-multiple: true
-      - name: Checksums and release
+      # The release gate: the glibc builds need nothing newer than glibc 2.28, the musl builds no
+      # shared library at all, and every archive holds the binary at its root.
+      - name: Check the binaries
+        run: |
+          set -eu
+          ls -l dist
+          for t in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu x86_64-unknown-linux-musl aarch64-unknown-linux-musl; do
+            mkdir -p "x/$t"
+            tar -xzf "dist/dittomark-$t.tar.gz" -C "x/$t" dittomark
+            GLIBC_FLOOR=2.28 tools/release/check-linux.sh "$t" "x/$t/dittomark"
+          done
+          for t in aarch64-apple-darwin x86_64-apple-darwin; do
+            tar -tzf "dist/dittomark-$t.tar.gz" | grep -qx dittomark
+          done
+          unzip -l dist/dittomark-x86_64-pc-windows-msvc.zip | grep -qE ' dittomark\.exe$'
+      - name: Checksums
+        working-directory: dist
+        run: |
+          sha256sum dittomark-*.tar.gz dittomark-*.zip > checksums.txt
+          cat checksums.txt
+      - name: Build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            dist/dittomark-*.tar.gz
+            dist/dittomark-*.zip
+            dist/checksums.txt
+      - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sha256sum dittomark-*.tar.gz > checksums.txt
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes dittomark-*.tar.gz checksums.txt
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --verify-tag --generate-notes \
+            dist/dittomark-*.tar.gz dist/dittomark-*.zip dist/checksums.txt
+
+  # Writes packaging/homebrew/dittomark.rb with the release's version and checksums into the
+  # aglose/homebrew-tap tap as Formula/dittomark.rb, so `brew install aglose/tap/dittomark` gets
+  # it. Pushes with the TAP_DEPLOY_KEY secret, the private half of a deploy key with write access
+  # to that repository only, and is skipped without one.
+  tap:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update the Homebrew tap
+        env:
+          TAP_DEPLOY_KEY: ${{ secrets.TAP_DEPLOY_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [ -z "$TAP_DEPLOY_KEY" ]; then echo "no TAP_DEPLOY_KEY secret: the tap is not updated"; exit 0; fi
+          V="${TAG#v}"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p checksums.txt
+          tools/release/homebrew-formula.sh "$V" checksums.txt > dittomark.rb
+          mkdir -p ~/.ssh
+          printf '%s\n' "$TAP_DEPLOY_KEY" > ~/.ssh/tap && chmod 600 ~/.ssh/tap
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/tap -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          git clone git@github.com:aglose/homebrew-tap.git tap
+          mkdir -p tap/Formula
+          cp dittomark.rb tap/Formula/dittomark.rb
+          cd tap
+          # A new, empty tap has no branch yet: start `main`.
+          git rev-parse -q --verify HEAD >/dev/null || git checkout -q -b main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula/dittomark.rb
+          git diff --cached --quiet && { echo "the tap already has $V"; exit 0; }
+          git commit -m "dittomark $V"
+          git push origin HEAD
