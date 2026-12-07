@@ -21,8 +21,16 @@
 //! classpath     <configuration>  <artifacts>  of the module above: numbers and ranges (`0-4 7`),
 //!                                             in the order Gradle gave them
 //! manifest-set  <configuration>  <manifests>  of the module above: indices into lib-manifest
+//! placeholder   <scope>  <name>  <value>      of the module above: a `manifestPlaceholders` entry
+//! res-value     <scope>  <type>  <name>  <value>   of the module above: a `resValue(type, name, value)`
+//! build-config-field  <scope>  <type>  <name>  <value>   of the module above: a `buildConfigField`
 //! failed        <project path and what> <why> something Gradle could not resolve
 //! ```
+//!
+//! The `<scope>` of `placeholder`, `res-value` and `build-config-field` is where the build sets
+//! it: `defaultConfig`, `buildType:<name>` or `flavor:<name>`. They are not merged into one
+//! variant's values here (which wins depends on the variant the check looks at); records of one
+//! kind keep the order Gradle gave them within a scope, the scopes in the order above.
 //!
 //! `artifact` and `lib-manifest` lines come before the `classpath` and `manifest-set` lines that
 //! name them. A reader skips a record kind it does not know, so more can be said about a module
@@ -64,6 +72,28 @@ pub struct Artifact {
     pub path: PathBuf,
 }
 
+/// A `manifestPlaceholders` entry of a module's build: `${name}` in a manifest stands for `value`.
+#[derive(Debug, Default, Clone, PartialEq)]
+pub struct Placeholder {
+    /// `defaultConfig`, `buildType:<name>` or `flavor:<name>`.
+    pub scope: String,
+    pub name: String,
+    pub value: String,
+}
+
+/// A generated field of a module's build: `resValue(type, name, value)` or
+/// `buildConfigField(type, name, value)`.
+#[derive(Debug, Default, Clone, PartialEq)]
+pub struct GeneratedField {
+    /// `defaultConfig`, `buildType:<name>` or `flavor:<name>`.
+    pub scope: String,
+    /// A resource type (`string`, `integer`, …) for `resValue`, a Java type for `buildConfigField`.
+    pub kind: String,
+    pub name: String,
+    /// As the build wrote it: for a `buildConfigField`, Java source (`\"x\"`, `true`).
+    pub value: String,
+}
+
 #[derive(Debug, Default, PartialEq)]
 pub struct Module {
     /// The Gradle project path: `:`, `:app`, `:core:ui`.
@@ -84,6 +114,35 @@ pub struct Module {
     pub classpaths: Vec<(String, Vec<usize>)>,
     /// Its external library manifests: the configuration's name and indices into `Model::lib_manifests`.
     pub manifests: Vec<(String, Vec<usize>)>,
+    /// Its `manifestPlaceholders`, from `defaultConfig`, the build types and the product flavors.
+    pub placeholders: Vec<Placeholder>,
+    /// Its `resValue`s, in the same scopes.
+    pub res_values: Vec<GeneratedField>,
+    /// Its `buildConfigField`s, in the same scopes.
+    pub build_config_fields: Vec<GeneratedField>,
+}
+
+impl Module {
+    /// The `manifestPlaceholders` entries named `name`, in every scope that sets it.
+    pub fn placeholders_named<'a>(&'a self, name: &'a str) -> impl Iterator<Item = &'a Placeholder> + 'a {
+        self.placeholders.iter().filter(move |p| p.name == name)
+    }
+
+    /// The value `defaultConfig` gives the manifest placeholder `name`: what applies to a variant
+    /// without a build type or flavor that sets it too.
+    pub fn placeholder(&self, name: &str) -> Option<&str> {
+        self.placeholders.iter().find(|p| p.name == name && p.scope == "defaultConfig").map(|p| p.value.as_str())
+    }
+
+    /// The `resValue`s that define a resource named `name`, in every scope that sets it.
+    pub fn res_values_named<'a>(&'a self, name: &'a str) -> impl Iterator<Item = &'a GeneratedField> + 'a {
+        self.res_values.iter().filter(move |g| g.name == name)
+    }
+
+    /// The `buildConfigField`s named `name`, in every scope that sets it.
+    pub fn build_config_fields_named<'a>(&'a self, name: &'a str) -> impl Iterator<Item = &'a GeneratedField> + 'a {
+        self.build_config_fields.iter().filter(move |g| g.name == name)
+    }
 }
 
 fn norm_dir(d: &str) -> &str {
@@ -284,6 +343,24 @@ impl Model {
                     let name = field(1)?.to_string();
                     m.modules.last_mut().ok_or_else(bad)?.manifests.push((name, ids));
                 }
+                "placeholder" => {
+                    let p = Placeholder { scope: field(1)?.to_string(), name: field(2)?.to_string(), value: f.get(3).copied().unwrap_or("").to_string() };
+                    m.modules.last_mut().ok_or_else(bad)?.placeholders.push(p);
+                }
+                "res-value" | "build-config-field" => {
+                    let g = GeneratedField {
+                        scope: field(1)?.to_string(),
+                        kind: field(2)?.to_string(),
+                        name: field(3)?.to_string(),
+                        value: f.get(4).copied().unwrap_or("").to_string(),
+                    };
+                    let md = m.modules.last_mut().ok_or_else(bad)?;
+                    if f[0] == "res-value" {
+                        md.res_values.push(g);
+                    } else {
+                        md.build_config_fields.push(g);
+                    }
+                }
                 "failed" => m.failed.push((field(1)?.to_string(), f.get(2).copied().unwrap_or("").to_string())),
                 _ => {}
             }
@@ -329,6 +406,15 @@ impl Model {
             }
             for (name, ids) in &m.manifests {
                 out.push_str(&format!("manifest-set\t{name}\t{}\n", write_ids(ids)));
+            }
+            for p in &m.placeholders {
+                out.push_str(&format!("placeholder\t{}\t{}\t{}\n", p.scope, p.name, p.value));
+            }
+            for g in &m.res_values {
+                out.push_str(&format!("res-value\t{}\t{}\t{}\t{}\n", g.scope, g.kind, g.name, g.value));
+            }
+            for g in &m.build_config_fields {
+                out.push_str(&format!("build-config-field\t{}\t{}\t{}\t{}\n", g.scope, g.kind, g.name, g.value));
             }
         }
         for (what, why) in &self.failed {
@@ -578,6 +664,17 @@ mod tests {
                     project_deps: vec![":lib".into()],
                     classpaths: vec![("debugCompileClasspath".into(), vec![0, 1, 2, 3]), ("releaseCompileClasspath".into(), vec![2, 0])],
                     manifests: vec![("debugRuntimeClasspath".into(), vec![0])],
+                    placeholders: vec![
+                        Placeholder { scope: "defaultConfig".into(), name: "appAuthority".into(), value: "com.example.app".into() },
+                        Placeholder { scope: "flavor:paid".into(), name: "appAuthority".into(), value: "com.example.paid".into() },
+                        Placeholder { scope: "buildType:debug".into(), name: "empty".into(), value: String::new() },
+                    ],
+                    res_values: vec![GeneratedField { scope: "defaultConfig".into(), kind: "string".into(), name: "api_host".into(), value: "example.com".into() }],
+                    build_config_fields: vec![
+                        GeneratedField { scope: "defaultConfig".into(), kind: "String".into(), name: "HOST".into(), value: "\"example.com\"".into() },
+                        GeneratedField { scope: "buildType:release".into(), kind: "boolean".into(), name: "VERBOSE".into(), value: "false".into() },
+                    ],
+                    ..Module::default()
                 },
                 Module {
                     path: ":lib".into(),
@@ -589,6 +686,7 @@ mod tests {
                     project_deps: vec![],
                     classpaths: vec![("debugCompileClasspath".into(), vec![])],
                     manifests: vec![("debugRuntimeClasspath".into(), vec![])],
+                    ..Module::default()
                 },
             ],
             failed: vec![(":lib debugCompileClasspath".into(), "not found".into())],

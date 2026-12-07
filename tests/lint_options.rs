@@ -79,3 +79,74 @@ fn lint_options_match_lint() {
     eprintln!("lint option fixtures: {ran} run, {} differ", failures.len());
     assert!(failures.is_empty(), "fixtures that differ from lint:\n{}", failures.join("\n"));
 }
+
+/// `<option name="..." value="..."/>` of a module's `lint.xml`, of the `lint.xml`s above it and of
+/// `lintConfig`, read the way lint's `Configuration.getOption` walks them: the module's own file
+/// first, then its `lintConfig`, then the directories above, nearest first.
+#[test]
+fn lint_xml_options_follow_the_inheritance_chain() {
+    let root = std::env::temp_dir().join(format!("dittomark-lint-options-chain-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    let write = |rel: &str, text: &str| {
+        let p = root.join(rel);
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(p, text).unwrap();
+    };
+    write("settings.gradle.kts", "include(\":app\", \":lib\")\n");
+    write("build.gradle.kts", "");
+    write("app/build.gradle.kts", "android { lint { lintConfig = file(\"config/shared.xml\") } }\n");
+    write("lib/build.gradle.kts", "");
+    write("app/lint.xml", "<lint><issue id=\"Chained\"><option name=\"depth\" value=\"module\"/></issue></lint>\n");
+    write(
+        "app/config/shared.xml",
+        "<lint><issue id=\"Chained\"><option name=\"depth\" value=\"config\"/><option name=\"from-config\" value=\"c\"/></issue></lint>\n",
+    );
+    write(
+        "lint.xml",
+        "<lint>\n  <issue id=\"Chained\"><option name=\"depth\" value=\"root\"/><option name=\"from-root\" value=\"r\"/></issue>\n  <issue id=\"all\"><option name=\"everywhere\" value=\"yes\"/></issue>\n</lint>\n",
+    );
+    write("app/src/main/kotlin/A.kt", "class A\n");
+    write("lib/src/main/kotlin/B.kt", "class B\n");
+
+    let mut cfg = Config::new(root.clone());
+    cfg.detekt_enabled = false;
+    dittomark::lintopts::scan(&mut cfg);
+    let mut r = dittomark::lintopts::Resolver::new(&cfg);
+    let app = "app/src/main/kotlin/A.kt";
+    let lib = "lib/src/main/kotlin/B.kt";
+    // The nearest file that sets an option wins: app/lint.xml, then lintConfig, then the root's.
+    assert_eq!(r.option(app, "Chained", "depth").as_deref(), Some("module"));
+    assert_eq!(r.option(app, "Chained", "from-config").as_deref(), Some("c"));
+    assert_eq!(r.option(app, "Chained", "from-root").as_deref(), Some("r"));
+    // A module without lint.xml of its own gets the root's.
+    assert_eq!(r.option(lib, "Chained", "depth").as_deref(), Some("root"));
+    assert_eq!(r.option(lib, "Chained", "from-config"), None);
+    // `<issue id="all">` is for every issue; an issue without options falls back to it.
+    assert_eq!(r.option(app, "Other", "everywhere").as_deref(), Some("yes"));
+    assert_eq!(r.option(lib, "Chained", "everywhere").as_deref(), Some("yes"));
+    assert_eq!(r.option(app, "Other", "depth"), None);
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+/// A `--config` / `[lint] config` file's options too (`Config::load_lint_xml`).
+#[test]
+fn lint_xml_options_load_into_the_configuration() {
+    let root = std::env::temp_dir().join(format!("dittomark-lint-options-config-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(&root).unwrap();
+    std::fs::write(
+        root.join("lint.xml"),
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<lint>\n<issue id=\"UnsafeOptInUsageError\" severity=\"error\"><option name=\"opt-in\" value=\"com.example.Marker, com.example.Other\"/></issue>\n<issue id=\"X\"><option name=\"a\" value=\"1\"/></issue>\n<issue id=\"X\"><option name=\"a\" value=\"2\"/></issue>\n</lint>\n",
+    )
+    .unwrap();
+    let mut cfg = Config::new(root.clone());
+    cfg.load_lint_xml(&root.join("lint.xml")).unwrap();
+    assert_eq!(cfg.lint_option("UnsafeOptInUsageError", "opt-in"), Some("com.example.Marker, com.example.Other"));
+    // The severity of the same element is read as before.
+    assert!(cfg.lint_issues.iter().any(|i| i.id == "UnsafeOptInUsageError" && i.severity == Some(Some(Severity::Error))));
+    // Set in two elements of one file: the later one.
+    assert_eq!(cfg.lint_option("X", "a"), Some("2"));
+    assert_eq!(cfg.lint_option("X", "b"), None);
+    assert_eq!(cfg.lint_option("Y", "a"), None);
+    let _ = std::fs::remove_dir_all(&root);
+}

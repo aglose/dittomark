@@ -8,6 +8,10 @@
 //   kind            <project path> <app|lib|feature|test>
 //   sdk             <project path> <minSdk> <targetSdk>
 //   boot            <project path> <jar of AGP's bootClasspath: android.jar>
+//   placeholder     <project path> <scope> <name> <value>          (manifestPlaceholders)
+//   res-value       <project path> <scope> <type> <name> <value>   (resValue)
+//   build-config-field <project path> <scope> <type> <name> <value>   (buildConfigField)
+//                   <scope> is `defaultConfig`, `buildType:<name>` or `flavor:<name>`
 //   config          <project path> <configuration>
 //   artifact        <project path> <configuration> <group:name:version> <file>
 //   project-dep     <project path> <dep project path>
@@ -70,6 +74,40 @@ allprojects { p ->
                         def targetSdk = dc?.targetSdk ?: dc?.targetSdkVersion?.apiLevel
                         if (minSdk != null || targetSdk != null) {
                             emit("sdk", p.path, minSdk != null ? minSdk : "", targetSdk != null ? targetSdk : "")
+                        }
+                    } catch (Throwable ignored) {}
+                    // What the build sets for the manifest and for generated resources and BuildConfig
+                    // fields, as written in each scope; nothing is merged into a variant here. This
+                    // is read from the DSL objects, whose shapes differ between AGP versions, so each
+                    // piece is optional: one that cannot be read is left out.
+                    try {
+                        def prop = { o, String n ->
+                            try { o != null && o.hasProperty(n) ? o."$n" : null } catch (Throwable ignored) { null }
+                        }
+                        def scopes = [["defaultConfig", android.defaultConfig]]
+                        try { android.buildTypes.each { b -> scopes << ["buildType:" + b.name, b] } } catch (Throwable ignored) {}
+                        try { android.productFlavors.each { fl -> scopes << ["flavor:" + fl.name, fl] } } catch (Throwable ignored) {}
+                        scopes.each { sc ->
+                            def scope = sc[0]
+                            def cfg = sc[1]
+                            if (cfg == null) { return }
+                            try {
+                                prop(cfg, "manifestPlaceholders")?.each { k, v -> emit("placeholder", p.path, scope, k, v) }
+                            } catch (Throwable ignored) {}
+                            // A generated field: `type`, `name` and `value` are on the value (the DSL's
+                            // ClassField) or, for the newer classes, `type` and `name` on its key.
+                            def field = { String record, m ->
+                                m?.each { k, v ->
+                                    def type = prop(v, "type") ?: prop(k, "type")
+                                    def name = prop(v, "name") ?: prop(k, "name") ?: (k instanceof CharSequence ? k.toString() : null)
+                                    def value = prop(v, "value")
+                                    if (type != null && name != null && value != null) {
+                                        emit(record, p.path, scope, type, name, value)
+                                    }
+                                }
+                            }
+                            try { field("res-value", prop(cfg, "resValues")) } catch (Throwable ignored) {}
+                            try { field("build-config-field", prop(cfg, "buildConfigFields")) } catch (Throwable ignored) {}
                         }
                     } catch (Throwable ignored) {}
                 }

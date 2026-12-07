@@ -1,0 +1,3 @@
+# lint's command line checks src/test/ as part of src/.
+[lint]
+check-test-sources = true

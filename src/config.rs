@@ -373,6 +373,14 @@ impl Config {
         Ok(())
     }
 
+    /// The value of option `name` of lint issue `id` in the configuration's `lint.xml` files
+    /// (`<option name="..." value="..."/>`): the later `<issue>` of the same id wins, and
+    /// `<issue id="all">` supplies what the issue's own entries do not. For one module's chain
+    /// of `lint.xml` files see `lintopts::Resolver::option`.
+    pub fn lint_option(&self, id: &str, name: &str) -> Option<&str> {
+        [id, "all"].into_iter().find_map(|want| self.lint_issues.iter().rev().filter(|i| i.id == want).find_map(|i| i.option(name)))
+    }
+
     /// One of the `[lint]` keys that are lint's Gradle options; false for any other key.
     fn set_lint_option(&mut self, key: &str, value: &str) -> bool {
         let b = value == "true";
@@ -696,7 +704,18 @@ pub fn parse_lint_xml(path: &Path) -> Result<(Vec<LintIssue>, Vec<String>), Stri
         });
         let mut ignore_paths = Vec::new();
         let mut ignore_regexps = Vec::new();
+        let mut options: Vec<(String, String)> = Vec::new();
         for c in f.children(e) {
+            if f.name(c) == b"option" {
+                // `<option name="..." value="..."/>`: both must be given and not empty, else lint
+                // reports an error and the option is not set.
+                let text = |a: &[u8]| f.attr_str(c, a).map(|v| xml_attr_text(&String::from_utf8_lossy(v))).filter(|v| !v.is_empty());
+                match (text(b"name"), text(b"value")) {
+                    (Some(n), Some(v)) => options.push((n, v)),
+                    _ => warnings.push(format!("{}: Must specify both name and value in <option> under {}", path.display(), String::from_utf8_lossy(ids))),
+                }
+                continue;
+            }
             if f.name(c) != b"ignore" {
                 continue;
             }
@@ -714,7 +733,7 @@ pub fn parse_lint_xml(path: &Path) -> Result<(Vec<LintIssue>, Vec<String>), Stri
         // One element may name several issues, comma-separated.
         for id in ids.split(|&b| b == b',') {
             let id = String::from_utf8_lossy(id).trim().to_string();
-            issues.push(LintIssue { id, severity, ignore_paths: ignore_paths.clone(), ignore_regexps: ignore_regexps.clone() });
+            issues.push(LintIssue { id, severity, ignore_paths: ignore_paths.clone(), ignore_regexps: ignore_regexps.clone(), options: options.clone() });
         }
     }
     Ok((issues, warnings))
@@ -769,6 +788,16 @@ pub struct LintIssue {
     /// `<ignore regexp>`: matched (a search, not a whole match) against the message and against the
     /// file's path relative to the `lint.xml`'s directory.
     pub ignore_regexps: Vec<(String, crate::regex::Regex)>,
+    /// `<option name="..." value="..."/>`: the issue's options in the file's order (an option set
+    /// twice has the later value: see `LintIssue::option`).
+    pub options: Vec<(String, String)>,
+}
+
+impl LintIssue {
+    /// The value of option `name` (the last one set, as lint's per-issue map keeps it).
+    pub fn option(&self, name: &str) -> Option<&str> {
+        self.options.iter().rev().find(|(n, _)| n == name).map(|(_, v)| v.as_str())
+    }
 }
 
 /// lint issues whose scope includes `Scope.TEST_SOURCES`: lint runs their detectors on test sources

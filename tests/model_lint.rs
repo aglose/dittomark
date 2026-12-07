@@ -1916,3 +1916,85 @@ fn incompatible_media_browser_service_compat_version_model_and_hierarchy() {
 
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn model_placeholders_res_values_and_build_config_fields_round_trip_and_compat() {
+    use dittomark::model::{GeneratedField, Placeholder};
+
+    let model = Model {
+        key: "00112233445566778899aabbccddeeff".into(),
+        modules: vec![
+            Module {
+                path: ":app".into(),
+                dir: "app".into(),
+                kind: Some("app".into()),
+                min_sdk: Some(24),
+                target_sdk: Some(35),
+                placeholders: vec![
+                    Placeholder { scope: "defaultConfig".into(), name: "appAuthRedirectScheme".into(), value: "com.example.app".into() },
+                    Placeholder { scope: "flavor:paid".into(), name: "appAuthRedirectScheme".into(), value: "com.example.paid".into() },
+                    Placeholder { scope: "buildType:debug".into(), name: "empty".into(), value: String::new() },
+                ],
+                res_values: vec![
+                    GeneratedField { scope: "defaultConfig".into(), kind: "string".into(), name: "api_host".into(), value: "api.example.com".into() },
+                    GeneratedField { scope: "buildType:debug".into(), kind: "bool".into(), name: "use_staging".into(), value: "true".into() },
+                ],
+                build_config_fields: vec![
+                    GeneratedField { scope: "defaultConfig".into(), kind: "String".into(), name: "API_URL".into(), value: "\"https://api.example.com\"".into() },
+                    GeneratedField { scope: "buildType:release".into(), kind: "boolean".into(), name: "LOG_HTTP".into(), value: "false".into() },
+                ],
+                ..Module::default()
+            },
+            Module {
+                path: ":lib".into(),
+                dir: "lib".into(),
+                kind: Some("lib".into()),
+                ..Module::default()
+            },
+        ],
+        ..Model::default()
+    };
+
+    let written = model.write();
+    let reparsed = Model::parse(&written).unwrap();
+    assert_eq!(reparsed, model);
+
+    let app = reparsed.find_module("app").unwrap();
+    assert_eq!(app.placeholder("appAuthRedirectScheme"), Some("com.example.app"));
+    assert_eq!(app.placeholders_named("appAuthRedirectScheme").map(|p| p.scope.as_str()).collect::<Vec<_>>(), ["defaultConfig", "flavor:paid"]);
+    assert_eq!(app.placeholder("empty"), None);
+    assert_eq!(app.res_values_named("api_host").next().map(|g| (g.kind.as_str(), g.value.as_str())), Some(("string", "api.example.com")));
+    assert_eq!(app.build_config_fields_named("LOG_HTTP").next().map(|g| (g.scope.as_str(), g.value.as_str())), Some(("buildType:release", "false")));
+
+    // Backward compatibility: an old v1 model without placeholder/res-value/build-config-field lines
+    // still parses cleanly with empty Vecs.
+    let legacy_v1 = "dittomark-model\t1\n\
+                     key\t00112233445566778899aabbccddeeff\n\
+                     module\t:app\tapp\n\
+                     kind\tapp\n\
+                     sdk\t24\t35\n";
+    let parsed_legacy = Model::parse(legacy_v1).unwrap();
+    assert_eq!(parsed_legacy.modules.len(), 1);
+    assert!(parsed_legacy.modules[0].placeholders.is_empty());
+    assert!(parsed_legacy.modules[0].res_values.is_empty());
+    assert!(parsed_legacy.modules[0].build_config_fields.is_empty());
+
+    // Integration: `.dittomark/model` on disk is loaded by `model::apply` for a Gradle project.
+    let dir = temp_dir("model-build-fields");
+    write_file(&dir, "settings.gradle.kts", "include(\":app\", \":lib\")\n");
+    write_file(&dir, "app/build.gradle.kts", "plugins { id(\"com.android.application\") }\n");
+    write_file(&dir, "lib/build.gradle.kts", "plugins { id(\"com.android.library\") }\n");
+    write_file(&dir, "app/src/main/kotlin/App.kt", "class App\n");
+    let disk_model = Model { key: key::staleness_key(&dir), ..model };
+    write_file(&dir, MODEL_FILE, &disk_model.write());
+
+    let mut cfg = Config::new(dir.clone());
+    dittomark::model::apply(&mut cfg);
+    let loaded = cfg.model.as_ref().expect("model loaded from .dittomark/model");
+    let loaded_app = loaded.module_for_file("app/src/main/kotlin/App.kt").unwrap();
+    assert_eq!(loaded_app.placeholder("appAuthRedirectScheme"), Some("com.example.app"));
+    assert_eq!(loaded_app.res_values.len(), 2);
+    assert_eq!(loaded_app.build_config_fields.len(), 2);
+
+    let _ = std::fs::remove_dir_all(&dir);
+}

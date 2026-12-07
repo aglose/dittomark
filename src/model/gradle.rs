@@ -1,6 +1,6 @@
 //! `dittomark model`: run the project's Gradle wrapper with an init script and write the model.
 
-use super::{key, Artifact, Model, Module, MODEL_FILE};
+use super::{key, Artifact, GeneratedField, Model, Module, Placeholder, MODEL_FILE};
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -261,6 +261,9 @@ struct RawModule {
     classpaths: BTreeMap<String, Vec<usize>>,
     /// Configuration → its library manifests' numbers, in the order given.
     manifests: BTreeMap<String, Vec<usize>>,
+    placeholders: Vec<Placeholder>,
+    res_values: Vec<GeneratedField>,
+    build_config_fields: Vec<GeneratedField>,
 }
 
 /// What the init script wrote (its header says what), as a model without a key or JDK, and the
@@ -296,6 +299,21 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
                 }
                 if let Ok(n) = f[3].parse() {
                     m.target_sdk = Some(n);
+                }
+            }
+            (Some("placeholder"), n) if n >= 4 => {
+                let p = Placeholder { scope: f[2].into(), name: f[3].into(), value: f.get(4).copied().unwrap_or("").into() };
+                let list = &mut modules.entry(f[1]).or_default().placeholders;
+                if !list.contains(&p) {
+                    list.push(p);
+                }
+            }
+            (Some(which @ ("res-value" | "build-config-field")), n) if n >= 5 => {
+                let g = GeneratedField { scope: f[2].into(), kind: f[3].into(), name: f[4].into(), value: f.get(5).copied().unwrap_or("").into() };
+                let m = modules.entry(f[1]).or_default();
+                let list = if which == "res-value" { &mut m.res_values } else { &mut m.build_config_fields };
+                if !list.contains(&g) {
+                    list.push(g);
                 }
             }
             (Some("boot"), 3) => modules.entry(f[1]).or_default().boot.push(f[2].into()),
@@ -360,6 +378,9 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
                 project_deps: m.project_deps,
                 classpaths: m.classpaths.into_iter().map(|(n, ids)| (n, ids.into_iter().map(|i| number[i]).collect())).collect(),
                 manifests: m.manifests.into_iter().map(|(n, ids)| (n, ids.into_iter().map(|i| m_number[i]).collect())).collect(),
+                placeholders: m.placeholders,
+                res_values: m.res_values,
+                build_config_fields: m.build_config_fields,
             }
         })
         .collect();
@@ -427,6 +448,36 @@ mod tests {
         assert_eq!(m.modules[2].target_sdk, None);
         assert_eq!(m.modules[2].classpaths, [("compileClasspath".to_string(), vec![1, 0])]);
         assert_eq!(m.failed, [(":app releaseCompileClasspath: x:y:1".to_string(), "not found".to_string())]);
+    }
+
+    #[test]
+    fn placeholders_res_values_and_build_config_fields_are_kept_per_scope() {
+        let raw = "module\t:app\t/p/app\n\
+                   placeholder\t:app\tdefaultConfig\tauthority\tcom.example\n\
+                   placeholder\t:app\tflavor:paid\tauthority\tcom.example.paid\n\
+                   placeholder\t:app\tbuildType:debug\tblank\t\n\
+                   placeholder\t:app\tdefaultConfig\tauthority\tcom.example\n\
+                   res-value\t:app\tdefaultConfig\tstring\thost\texample.com\n\
+                   res-value\t:app\tflavor:paid\tstring\thost\tpaid.example.com\n\
+                   build-config-field\t:app\tdefaultConfig\tString\tHOST\t\"example.com\"\n\
+                   build-config-field\t:app\tbuildType:release\tboolean\tVERBOSE\tfalse\n\
+                   placeholder\t:app\ttoo-short";
+        let (m, _) = read_raw(raw, Path::new("/p"));
+        let app = &m.modules[0];
+        // In the order given, each once; an empty value stays.
+        assert_eq!(app.placeholders.len(), 3);
+        assert_eq!(app.placeholder("authority"), Some("com.example"));
+        assert_eq!(app.placeholders_named("authority").map(|p| p.scope.as_str()).collect::<Vec<_>>(), ["defaultConfig", "flavor:paid"]);
+        assert_eq!(app.placeholders[2], Placeholder { scope: "buildType:debug".into(), name: "blank".into(), value: String::new() });
+        assert_eq!(app.placeholder("blank"), None);
+        assert_eq!(app.res_values_named("host").map(|g| g.value.as_str()).collect::<Vec<_>>(), ["example.com", "paid.example.com"]);
+        assert_eq!(app.build_config_fields_named("HOST").next().map(|g| (g.kind.as_str(), g.value.as_str())), Some(("String", "\"example.com\"")));
+        assert_eq!(app.build_config_fields.len(), 2);
+        // They survive the model file.
+        let again = Model::parse(&Model { key: "k".into(), ..m }.write()).unwrap();
+        assert_eq!(again.modules[0].placeholders.len(), 3);
+        assert_eq!(again.modules[0].res_values.len(), 2);
+        assert_eq!(again.modules[0].build_config_fields[1].scope, "buildType:release");
     }
 
     #[test]

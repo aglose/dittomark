@@ -89,10 +89,24 @@ impl LintCheck for Check {
         self.min_sdk = cfg.min_sdk;
     }
 
-    // A `ResourceXmlDetector` that does not narrow `appliesTo`: every resource folder. (A file
-    // with a `<vector>` root is checked wherever it is.)
+    // `ResourceXmlDetector.appliesTo` skips `res/raw*` (`ResourceFolderType.RAW`).
     fn xml_kinds(&self) -> &'static [XmlKind] {
-        ALL_RESOURCES
+        &[
+            XmlKind::Layout,
+            XmlKind::Values,
+            XmlKind::Drawable,
+            XmlKind::Mipmap,
+            XmlKind::Menu,
+            XmlKind::Xml,
+            XmlKind::Navigation,
+            XmlKind::Color,
+            XmlKind::Anim,
+            XmlKind::Animator,
+            XmlKind::Transition,
+            XmlKind::Font,
+            XmlKind::Interpolator,
+            XmlKind::Other,
+        ]
     }
 
     // By local name, in any namespace.
@@ -295,12 +309,13 @@ fn is_whitespace(b: u8) -> bool {
     b == UNIT_SPACE || (b < 0x80 && java::is_whitespace(b as char))
 }
 
-/// The next command letter at or after `end`: any ASCII letter but `e` and `E`.
+/// The next command letter at or after `end`: any ASCII letter but `e` and `E`, plus UTF-16
+/// units where Java's 32-bit `(c - 'A') * (c - 'Z') <= 0` wraps negative on overflow.
 #[inline]
 fn find_next_start(s: &[u8], mut end: usize) -> usize {
     while end < s.len() {
         let c = s[end];
-        if c.is_ascii_alphabetic() && c != b'e' && c != b'E' {
+        if c == UNIT_CMD || (c.is_ascii_alphabetic() && c != b'e' && c != b'E') {
             return end;
         }
         end += 1;
@@ -333,6 +348,9 @@ fn folder_version(folder: &str) -> i64 {
 
 // --- a value that is not plain ASCII ------------------------------------------------------------
 
+/// Stands for a UTF-16 unit beyond ASCII that Java's `findNextStart` treats as a command letter
+/// due to 32-bit `int` multiplication overflow (`(u - 'A') * (u - 'Z') <= 0`).
+const UNIT_CMD: u8 = 0x82;
 /// Stands for a UTF-16 unit beyond ASCII that Java calls whitespace.
 const UNIT_SPACE: u8 = 0x81;
 /// Stands for any other UTF-16 unit beyond ASCII.
@@ -340,7 +358,7 @@ const UNIT_OTHER: u8 = 0x80;
 
 /// An attribute value beyond ASCII, as the UTF-16 units lint walks.
 struct Decoded {
-    /// One byte per UTF-16 unit: ASCII as itself, the rest as `UNIT_SPACE` / `UNIT_OTHER`.
+    /// One byte per UTF-16 unit: ASCII as itself, the rest as `UNIT_CMD` / `UNIT_SPACE` / `UNIT_OTHER`.
     units: Vec<u8>,
     /// The same units, for quoting a number in a message.
     text: Vec<u16>,
@@ -354,10 +372,14 @@ impl Decoded {
         for c in s.chars() {
             for &u in c.encode_utf16(&mut buf).iter() {
                 d.text.push(u);
+                let ci = u as i32;
+                let cmd_overflow = (ci - 65).wrapping_mul(ci - 90) <= 0 || (ci - 97).wrapping_mul(ci - 122) <= 0;
                 d.units.push(if u < 0x80 {
                     u as u8
                 } else if java::is_whitespace(c) {
                     UNIT_SPACE
+                } else if cmd_overflow {
+                    UNIT_CMD
                 } else {
                     UNIT_OTHER
                 });

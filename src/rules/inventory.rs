@@ -53,7 +53,7 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Lint, "Correctness", "Aligned16KB", true, "needs bytecode or binary files"),
     (Origin::Lint, "Correctness", "GuardedBy", false, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "Immutable", false, "needs resolved types or calls"),
-    (Origin::Lint, "Correctness", "InvalidPackage", false, "needs bytecode or binary files"),
+    (Origin::Lint, "Correctness", "InvalidPackage", false, "ClassScanner on Scope.JAVA_LIBRARY_SCOPE only (reports on external .jar libraries, 0 findings on source files)"),
     (Origin::Lint, "Correctness", "MemberExtensionConflict", false, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "MissingExplicitUriGrant", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "ReflectionAnnotation", false, "needs resolved types or calls"),
@@ -61,8 +61,7 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Lint, "Correctness", "ThreadConstraint", true, "needs resolved types or calls"),
     (Origin::Lint, "Lint Implementation Issues", "UElementAsPsi", true, "needs resolved types or calls"),
     (Origin::Lint, "Security", "CompileTimeConstant", true, "needs resolved types or calls"),
-    (Origin::Lint, "Security", "TrulyRandom", true, "needs bytecode or binary files"),
-    (Origin::Lint, "Security", "VulnerableCordovaVersion", false, "needs bytecode or binary files"),
+    (Origin::Lint, "Security", "TrulyRandom", true, "ClassScanner on Scope.CLASS_FILE_SCOPE only (reports on compiled .class bytecode, 0 findings on source files)"),
 ];
 
 #[cfg(test)]
