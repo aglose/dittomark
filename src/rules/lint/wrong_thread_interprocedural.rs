@@ -7,16 +7,29 @@
 //!
 //! Builds a bounded contextual intra-project call graph across project Kotlin files (tracking
 //! direct calls, instantiated receiver types, functional/lambda parameters, and overrides),
-//! identifies `@UiThread` and `@WorkerThread` nodes (on methods, enclosing/super classes,
-//! lambdas, and functional parameters), and searches for shortest vertex-disjoint violating
-//! call paths in both directions (`UiThread -> WorkerThread` and `WorkerThread -> UiThread`).
+//! identifies `@UiThread` and `@WorkerThread` nodes, and searches for shortest vertex-disjoint
+//! violating call paths in both directions (`UiThread -> WorkerThread` and
+//! `WorkerThread -> UiThread`).
+//!
+//! A node's thread is lint's `AnnotationUtil.isAnnotated(…, CHECK_HIERARCHY | CHECK_EXTERNAL)`:
+//! the annotation by its resolved name (not a same-named class of another package, not a
+//! meta-annotation) on the method or a method it overrides, or on its class or one of that
+//! class's supertypes (not an outer class); on a lambda, its own. An annotation that does not
+//! resolve, and could be one, makes the node a possible source and sink.
+//!
+//! lint's search takes its sources and each node's edges in the order of hash maps, which
+//! differs from run to run: where two paths of the same length compete for a node, or a node
+//! is reached from two others at the same depth, which one it reports is not knowable, and
+//! such paths are left to lint (as is every path that could meet one).
 
 use super::types::Typed;
+use crate::classpath::Ann;
 use crate::rules::prelude::*;
-use crate::sem::stub::{DeclKind, NONE};
+use crate::sem::stub::{flag, DeclKind, NONE};
 use crate::sem::{ty, SigKind};
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::path::PathBuf;
+use std::sync::Arc;
 
 pub const IMPLEMENTED: bool = true;
 
@@ -40,10 +53,18 @@ const UI_ANN_OLD: &str = "android.support.annotation.UiThread";
 const WORKER_ANN_NEW: &str = "androidx.annotation.WorkerThread";
 const WORKER_ANN_OLD: &str = "android.support.annotation.WorkerThread";
 
-const THREAD_ANNS: &[&str] = &[UI_ANN_NEW, UI_ANN_OLD, WORKER_ANN_NEW, WORKER_ANN_OLD];
-
 const BIT_UI: u64 = 1 << 0;
 const BIT_WORKER: u64 = 1 << 1;
+/// Possibly `@UiThread` / `@WorkerThread`: an annotation that does not resolve could be one.
+const BIT_UI_MAYBE: u64 = 1 << 2;
+const BIT_WORKER_MAYBE: u64 = 1 << 3;
+const BITS: u64 = BIT_UI | BIT_WORKER | BIT_UI_MAYBE | BIT_WORKER_MAYBE;
+const MAYBE: u64 = BIT_UI_MAYBE | BIT_WORKER_MAYBE;
+
+/// `CALL_EDGE`'s `n`: an unqualified call.
+const EDGE_UNQUALIFIED: u64 = 1;
+/// `CALL_EDGE`'s `n`: one of several declarations the resolver does not choose between.
+const EDGE_UNCERTAIN: u64 = 2;
 
 /// Matches `CallGraphKt.GRAPH_EXPANSION_LIMIT` to keep contextual graph exploration bounded.
 const GRAPH_EXPANSION_LIMIT: usize = 5000;
@@ -52,18 +73,19 @@ const GRAPH_EXPANSION_LIMIT: usize = 5000;
 /// - `a`: canonical node key (`M:<file>:<decl>` or `L:<file>:<node>`)
 /// - `b`: short display name (`Owner#method` or `Owner#method#lambda`)
 /// - `c`: owner FQ (for methods) or empty (for lambdas)
-/// - `n`: thread annotation bits (`BIT_UI | BIT_WORKER`)
+/// - `n`: thread annotation bits (`BIT_UI | BIT_WORKER`, and the `_MAYBE` ones)
 const NODE_DEF: u16 = 1;
 
 /// Method parameter carrying `@UiThread` / `@WorkerThread`:
 /// - `a`: method node key (`M:<file>:<decl>`)
-/// - `n`: `(param_index << 2) | thread_bits`
+/// - `n`: `(param_index << 4) | thread_bits`
 const PARAM_ANN: u16 = 2;
 
 /// Call edge from caller node to project callee node, anchored at the call site:
 /// - `a`: caller node key
 /// - `b`: callee node key (`M:<file>:<decl>`)
 /// - `c`: `<recv_cls_fq>|<param_idx>=<lambda_key>;...`
+/// - `n`: `EDGE_UNQUALIFIED | EDGE_UNCERTAIN`
 const CALL_EDGE: u16 = 3;
 
 /// Call invoking a functional parameter of the enclosing method, anchored at the call site:
@@ -112,17 +134,75 @@ fn file_facade_name(f: &KtFile) -> String {
     out
 }
 
-fn direct_thread_bits(f: &KtFile, node: u32) -> u64 {
-    let mut bits = 0u64;
-    for ann in f.annotations(node) {
-        if let Some(tr) = f.tree.child(ann, K::TypeReference) {
-            let raw = f.text_str(tr).split('<').next().unwrap_or("").trim();
-            match raw.rsplit('.').next().unwrap_or(raw) {
-                "UiThread" => bits |= BIT_UI,
-                "WorkerThread" => bits |= BIT_WORKER,
-                _ => {}
+/// The thread bits of an annotation's resolved name.
+fn bit_of(fq: &str) -> u64 {
+    match fq {
+        UI_ANN_NEW | UI_ANN_OLD => BIT_UI,
+        WORKER_ANN_NEW | WORKER_ANN_OLD => BIT_WORKER,
+        _ => 0,
+    }
+}
+
+fn bits_of(anns: Option<&[Arc<Ann>]>) -> u64 {
+    match anns {
+        Some(list) => list.iter().fold(0, |b, a| b | bit_of(&a.fq)),
+        None => MAYBE,
+    }
+}
+
+/// The thread bits of the annotations written on a node of this file, each resolved where it
+/// is written. One that does not resolve and could name a thread annotation (its name ends in
+/// `Thread`, or it is an import alias) makes both possible.
+fn written_thread_bits(cx: &mut Typed, node: u32) -> u64 {
+    let f = cx.f;
+    let entries: Vec<u32> = f.annotations(node).collect();
+    let mut bits = 0;
+    for entry in entries {
+        match cx.annotation_fq(entry) {
+            Some(fq) => bits |= bit_of(&fq),
+            None => {
+                let Some(tr) = f.tree.child(entry, K::TypeReference) else {
+                    bits |= MAYBE;
+                    continue;
+                };
+                let name = f.text_str(tr).split('<').next().unwrap_or("").trim();
+                let first = name.split('.').next().unwrap_or(name);
+                let last = name.rsplit('.').next().unwrap_or(name);
+                if last.ends_with("Thread") || cx.sem.fs.imports.iter().any(|i| i.aliased && &*i.name == first) {
+                    bits |= MAYBE;
+                }
             }
         }
+    }
+    bits
+}
+
+/// lint's `isAnnotatedWith` for a function of this file: its own annotations, those of the
+/// methods it overrides, and those of its class and the class's supertypes.
+fn decl_thread_bits(cx: &mut Typed, decl_idx: u32) -> u64 {
+    let fs = cx.sem.fs;
+    let d = &fs.decls[decl_idx as usize];
+    let (node, parent, flags) = (d.node, d.parent, d.flags);
+    let mut bits = written_thread_bits(cx, node);
+    if parent == NONE {
+        return bits;
+    }
+    if flags & flag::OVERRIDE != 0 {
+        match cx.sem.w.file_index(fs.file) {
+            Some(fi) => {
+                let sig = cx.sem.proj_sig((fi, decl_idx));
+                bits |= bits_of(cx.super_method_anns(&sig).as_deref());
+            }
+            None => bits |= MAYBE,
+        }
+    }
+    let pd = &fs.decls[parent as usize];
+    let (class_node, class_fq) = (pd.node, pd.fq.clone());
+    bits |= written_thread_bits(cx, class_node);
+    if class_fq.is_empty() {
+        bits |= MAYBE;
+    } else {
+        bits |= bits_of(cx.supertype_anns(&class_fq).as_deref());
     }
     bits
 }
@@ -154,78 +234,6 @@ fn owner_short_name(f: &KtFile, fs: &crate::sem::stub::FileStub, parent_decl: u3
     } else {
         pd.name.to_string()
     }
-}
-
-/// Check `@UiThread` / `@WorkerThread` on a method or its enclosing class (including supertypes
-/// and overridden methods) using `Typed::context` / `Typed::relevant` where possible, plus
-/// direct source annotations.
-fn decl_thread_bits(cx: &mut Typed, decl_idx: u32) -> u64 {
-    let fs = cx.sem.fs;
-    let d = &fs.decls[decl_idx as usize];
-    let mut bits = direct_thread_bits(cx.f, d.node);
-
-    // Check enclosing class directly in the same file.
-    if d.parent != NONE {
-        let pd = &fs.decls[d.parent as usize];
-        bits |= direct_thread_bits(cx.f, pd.node);
-        // Check supertypes of the enclosing class (project or library).
-        if !pd.fq.is_empty() {
-            let lin = cx.sem.lin(&pd.fq);
-            for t in lin.items.iter() {
-                if let Some(sfq) = ty::fq_of(t) {
-                    if let Some((wfid, wdid)) = cx.sem.w.classifier(sfq) {
-                        let sd = cx.sem.w.decl((wfid, wdid));
-                        let sfs = &cx.sem.w.files[wfid as usize];
-                        if sfs.file == fs.file {
-                            bits |= direct_thread_bits(cx.f, sd.node);
-                        } else if let Some(ann_bits) = class_thread_bits_from_world(cx, sfq) {
-                            bits |= ann_bits;
-                        }
-                    } else if let Some(ann_bits) = class_thread_bits_from_world(cx, sfq) {
-                        bits |= ann_bits;
-                    }
-                }
-            }
-        }
-    }
-
-    bits
-}
-
-fn class_thread_bits_from_world(cx: &mut Typed, fq: &str) -> Option<u64> {
-    if let Some(anns) = cx.sem.w.cp.class_anns(fq) {
-        let mut bits = 0u64;
-        for a in &anns.anns {
-            match a.fq.as_ref() {
-                UI_ANN_NEW | UI_ANN_OLD => bits |= BIT_UI,
-                WORKER_ANN_NEW | WORKER_ANN_OLD => bits |= BIT_WORKER,
-                _ => {}
-            }
-        }
-        return Some(bits);
-    }
-    None
-}
-
-fn callee_thread_bits(cx: &mut Typed, callee: &super::types::Callee) -> u64 {
-    let mut bits = 0u64;
-    if let Some(ctx) = cx.context(callee) {
-        if let Some(infos) = cx.relevant(&ctx, THREAD_ANNS) {
-            for info in infos {
-                if matches!(
-                    info.origin,
-                    super::types::Origin::Method | super::types::Origin::Class
-                ) {
-                    match info.fq() {
-                        UI_ANN_NEW | UI_ANN_OLD => bits |= BIT_UI,
-                        WORKER_ANN_NEW | WORKER_ANN_OLD => bits |= BIT_WORKER,
-                        _ => {}
-                    }
-                }
-            }
-        }
-    }
-    bits
 }
 
 /// Find the enclosing `K::Lambda` or `K::Fun` inside which `node` is directly executed.
@@ -367,6 +375,8 @@ struct CtxEdgeKey {
 #[derive(Clone, Copy)]
 struct EdgeCause<'a> {
     fact: &'a Fact,
+    /// Whether lint's graph certainly has this edge.
+    certain: bool,
 }
 
 struct NodeInfo {
@@ -379,6 +389,7 @@ struct RawCall<'a> {
     callee: String,
     recv_fq: Option<String>,
     is_unqualified: bool,
+    certain: bool,
     lambda_args: Vec<(u32, String)>,
     fact: &'a Fact,
 }
@@ -388,85 +399,158 @@ struct RawParamCall<'a> {
     fact: &'a Fact,
 }
 
+/// Whether a node ends a search: lint's sink, or possibly one.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum SinkKind {
+    No,
+    Yes,
+    /// Possibly a sink: a path to it is not certain, and the search goes on through it (lint's
+    /// does if it is not one).
+    Maybe,
+}
+
+/// A path lint's search can find, as (contextual edge, the edge's cause) from a source.
+type Path<'a> = Vec<(CtxNode, Option<EdgeCause<'a>>)>;
+
+/// lint's `searchForPaths`: a breadth-first search from all sources at once that stops at
+/// sinks and keeps a path only if it shares no contextual edge with one kept before. The paths
+/// returned are those lint keeps whatever order its hash maps give it.
 fn search_for_paths<'a>(
-    sources: &[CtxNode],
-    sinks: &HashSet<CtxNode>,
+    sources: &[(CtxNode, bool)],
+    sink: &dyn Fn(&CtxNode) -> SinkKind,
     edges: &HashMap<CtxNode, Vec<(CtxNode, EdgeCause<'a>)>>,
-) -> Vec<Vec<(CtxNode, Option<EdgeCause<'a>>)>> {
-    let mut results: Vec<Vec<(CtxNode, Option<EdgeCause<'a>>)>> = Vec::new();
-    let mut previous: HashMap<CtxEdgeKey, Option<(CtxEdgeKey, Option<EdgeCause<'a>>)>> = HashMap::new();
-    let mut visited: HashSet<CtxEdgeKey> = HashSet::new();
-    // Keys reached from more than one predecessor. lint's search is the same breadth-first one, but
-    // the order it takes sources and edges in comes from hash multimaps (and differs between lint
-    // 8.9 and 9.6), so which of two paths into such a key it reports is not knowable here: a path
-    // through one is left to lint.
-    let mut merged: HashSet<CtxEdgeKey> = HashSet::new();
-    let mut result_keys: Vec<Vec<CtxEdgeKey>> = Vec::new();
-    let mut queue: VecDeque<(CtxEdgeKey, Option<EdgeCause<'a>>)> = VecDeque::new();
-
-    for src in sources {
+) -> Vec<Path<'a>> {
+    // Every key's depth, and its predecessors at the depth before (more than one: lint takes
+    // whichever its order gives it).
+    let mut depth: HashMap<CtxEdgeKey, u32> = HashMap::new();
+    let mut preds: HashMap<CtxEdgeKey, Vec<(CtxEdgeKey, EdgeCause<'a>)>> = HashMap::new();
+    // Keys a path through which is not certain: an uncertain source or edge, or an edge out of a
+    // node that is possibly a sink.
+    let mut shaky: HashSet<CtxEdgeKey> = HashSet::new();
+    let mut frontier: Vec<CtxEdgeKey> = Vec::new();
+    for (src, certain) in sources {
         let key = CtxEdgeKey { node: src.clone(), cause: None };
-        if !previous.contains_key(&key) {
-            previous.insert(key.clone(), None);
-            queue.push_back((key, None));
+        if !*certain {
+            shaky.insert(key.clone());
+        }
+        if !depth.contains_key(&key) {
+            depth.insert(key.clone(), 0);
+            frontier.push(key);
         }
     }
 
-    while let Some((cur_key, cur_cause)) = queue.pop_front() {
-        if sinks.contains(&cur_key.node) {
-            let mut rev_keys: Vec<(CtxEdgeKey, Option<EdgeCause<'a>>)> = Vec::new();
-            let mut k = cur_key;
-            let mut c = cur_cause;
-            loop {
-                rev_keys.push((k.clone(), c));
-                if visited.contains(&k) {
-                    break;
-                }
-                match previous.get(&k).cloned().flatten() {
-                    Some((pk, pc)) => {
-                        k = pk;
-                        c = pc;
-                    }
-                    None => break,
+    let mut used: HashSet<CtxEdgeKey> = HashSet::new();
+    let mut maybe_used: HashSet<CtxEdgeKey> = HashSet::new();
+    let mut results: Vec<Path<'a>> = Vec::new();
+    let mut d = 0u32;
+    while !frontier.is_empty() {
+        let mut next: Vec<CtxEdgeKey> = Vec::new();
+        let mut candidates: Vec<(CtxEdgeKey, bool)> = Vec::new();
+        for key in &frontier {
+            let kind = sink(&key.node);
+            if kind != SinkKind::No {
+                candidates.push((key.clone(), kind == SinkKind::Yes));
+                if kind == SinkKind::Yes {
+                    continue;
                 }
             }
-            rev_keys.reverse();
-            if rev_keys.iter().all(|(ek, _)| !visited.contains(ek)) {
-                results.push(rev_keys.iter().map(|(ek, ec)| (ek.node.clone(), *ec)).collect());
-                result_keys.push(rev_keys.iter().map(|(ek, _)| ek.clone()).collect());
-            }
-            for (ek, _) in rev_keys {
-                visited.insert(ek);
-            }
-            continue;
-        }
-        if let Some(nbrs) = edges.get(&cur_key.node) {
-            for (next, cause) in nbrs {
-                let next_key = CtxEdgeKey {
-                    node: next.clone(),
-                    cause: Some((cause.fact.file, cause.fact.off)),
-                };
-                match previous.get(&next_key) {
-                    None => {
-                        previous.insert(next_key.clone(), Some((cur_key.clone(), cur_cause)));
-                        queue.push_back((next_key, Some(*cause)));
-                    }
-                    Some(prev) => {
-                        if prev.as_ref().map(|(pk, _)| pk) != Some(&cur_key) {
-                            merged.insert(next_key);
+            let from_shaky = kind == SinkKind::Maybe;
+            if let Some(nbrs) = edges.get(&key.node) {
+                for (nbr, cause) in nbrs {
+                    let nk = CtxEdgeKey { node: nbr.clone(), cause: Some((cause.fact.file, cause.fact.off)) };
+                    match depth.get(&nk) {
+                        None => {
+                            depth.insert(nk.clone(), d + 1);
+                            preds.insert(nk.clone(), vec![(key.clone(), *cause)]);
+                            next.push(nk.clone());
                         }
+                        Some(&nd) if nd == d + 1 => {
+                            let p = preds.get_mut(&nk).unwrap();
+                            if !p.iter().any(|(pk, _)| pk == key) {
+                                p.push((key.clone(), *cause));
+                            }
+                        }
+                        Some(_) => continue,
+                    }
+                    if from_shaky || !cause.certain {
+                        shaky.insert(nk);
                     }
                 }
             }
         }
-    }
 
+        // The candidates of this depth, in an order lint does not fix: each with every key it
+        // can have come through, and its one path if there is only one.
+        struct Cand<'a> {
+            closure: HashSet<CtxEdgeKey>,
+            path: Option<Vec<(CtxEdgeKey, Option<EdgeCause<'a>>)>>,
+            certain: bool,
+        }
+        let mut cands: Vec<Cand<'a>> = Vec::new();
+        for (key, sink_certain) in candidates {
+            let mut closure: HashSet<CtxEdgeKey> = HashSet::new();
+            let mut stack = vec![key.clone()];
+            let mut unique = true;
+            let mut certain = sink_certain;
+            while let Some(k) = stack.pop() {
+                if !closure.insert(k.clone()) {
+                    continue;
+                }
+                if shaky.contains(&k) {
+                    certain = false;
+                }
+                if let Some(ps) = preds.get(&k) {
+                    unique &= ps.len() == 1;
+                    stack.extend(ps.iter().map(|(pk, _)| pk.clone()));
+                }
+            }
+            let path = unique.then(|| {
+                let mut rev = vec![(key.clone(), None)];
+                let mut k = key.clone();
+                while let Some([(pk, pc)]) = preds.get(&k).map(Vec::as_slice) {
+                    rev.last_mut().unwrap().1 = Some(*pc);
+                    rev.push((pk.clone(), None));
+                    k = pk.clone();
+                }
+                rev.reverse();
+                rev
+            });
+            cands.push(Cand { closure, path, certain: certain && unique });
+        }
+        // A path that meets one lint certainly kept before is certainly not kept.
+        let live: Vec<bool> = cands
+            .iter()
+            .map(|c| match &c.path {
+                Some(p) => !p.iter().any(|(k, _)| used.contains(k)),
+                None => true,
+            })
+            .collect();
+        let mut kept: Vec<usize> = Vec::new();
+        for (i, c) in cands.iter().enumerate() {
+            if !live[i] {
+                continue;
+            }
+            let contested = cands.iter().enumerate().any(|(j, o)| j != i && live[j] && !o.closure.is_disjoint(&c.closure));
+            if c.certain && !contested && c.closure.is_disjoint(&maybe_used) {
+                kept.push(i);
+            }
+        }
+        for (i, c) in cands.iter().enumerate() {
+            if !live[i] {
+                continue;
+            }
+            if kept.contains(&i) {
+                let path = c.path.as_ref().unwrap();
+                used.extend(path.iter().map(|(k, _)| k.clone()));
+                results.push(path.iter().map(|(k, cause)| (k.node.clone(), *cause)).collect());
+            } else {
+                maybe_used.extend(c.closure.iter().cloned());
+            }
+        }
+        frontier = next;
+        d += 1;
+    }
     results
-        .into_iter()
-        .zip(result_keys)
-        .filter(|(_, keys)| keys.iter().all(|k| !merged.contains(k)))
-        .map(|(r, _)| r)
-        .collect()
 }
 
 impl LintCheck for Check {
@@ -516,9 +600,9 @@ impl LintCheck for Check {
                 for (pidx, pnode) in tree.children(pl).filter(|&c| tree.k(c) == K::ValueParameter).enumerate() {
                     let pname = f.name(pnode).unwrap_or(b"");
                     param_names.push(pname.into());
-                    let pbits = direct_thread_bits(f, pnode);
+                    let pbits = written_thread_bits(cx, pnode);
                     if pbits != 0 {
-                        let packed = ((pidx as u64) << 2) | pbits;
+                        let packed = ((pidx as u64) << 4) | pbits;
                         out.fact(PARAM_ANN, pnode, f.span(pnode).0, key.as_bytes(), b"", b"", packed);
                     }
                 }
@@ -575,7 +659,7 @@ impl LintCheck for Check {
                 Some((owner, mname)) => format!("{owner}#{mname}#lambda"),
                 None => format!("{}#anon#lambda", file_facade_name(f)),
             };
-            let bits = direct_thread_bits(f, n);
+            let bits = written_thread_bits(cx, n);
             out.fact(NODE_DEF, n, f.span(n).0, lkey.as_bytes(), short_name.as_bytes(), b"", bits);
         }
 
@@ -609,6 +693,9 @@ impl LintCheck for Check {
             // Resolve call to project method(s).
             let Ok(callees) = cx.callees(n) else { continue };
             let recv_fq = instantiated_receiver_fq(cx, n);
+            // Several: overloads the resolver does not choose between, of which lint's graph has
+            // the one the compiler picks.
+            let uncertain = if callees.len() > 1 { EDGE_UNCERTAIN } else { 0 };
             for callee in callees {
                 if callee.sig.kind != SigKind::Fun {
                     continue;
@@ -616,11 +703,6 @@ impl LintCheck for Check {
                 let Some((cfid, cdid)) = callee.sig.decl else { continue };
                 let c_engine_file = cx.sem.w.files[cfid as usize].file;
                 let c_key = method_key(c_engine_file, cdid);
-                // Also propagate any inherited/override thread annotations discovered by `Typed::context`.
-                let extra_bits = callee_thread_bits(cx, &callee);
-                if extra_bits != 0 {
-                    out.fact(NODE_DEF, n, call_off, c_key.as_bytes(), b"", b"", extra_bits);
-                }
                 let lam_args = collect_lambda_args(f, n, engine_file, callee.sig.params.len());
                 let meta = encode_call_meta(recv_fq.as_deref(), &lam_args);
                 out.fact(
@@ -630,7 +712,7 @@ impl LintCheck for Check {
                     caller_key.as_bytes(),
                     c_key.as_bytes(),
                     meta.as_bytes(),
-                    u64::from(!is_qualified),
+                    if is_qualified { 0 } else { EDGE_UNQUALIFIED } | uncertain,
                 );
             }
         }
@@ -678,20 +760,22 @@ impl LintCheck for Check {
                 continue;
             }
             let key = p.str(pa.a);
-            let pidx = (pa.n >> 2) as u32;
-            let bits = pa.n & 0b11;
+            let pidx = (pa.n >> 4) as u32;
+            let bits = pa.n & BITS;
             if let Some(info) = nodes.get_mut(key) {
                 info.param_anns.push((pidx, bits));
             }
         }
 
         // Quick bailout if project has no UiThread or no WorkerThread annotations at all.
+        let ui_bits = BIT_UI | BIT_UI_MAYBE;
+        let worker_bits = BIT_WORKER | BIT_WORKER_MAYBE;
         let any_ui = nodes
             .values()
-            .any(|n| (n.thread_bits & BIT_UI != 0) || n.param_anns.iter().any(|&(_, b)| b & BIT_UI != 0));
+            .any(|n| (n.thread_bits & ui_bits != 0) || n.param_anns.iter().any(|&(_, b)| b & ui_bits != 0));
         let any_worker = nodes
             .values()
-            .any(|n| (n.thread_bits & BIT_WORKER != 0) || n.param_anns.iter().any(|&(_, b)| b & BIT_WORKER != 0));
+            .any(|n| (n.thread_bits & worker_bits != 0) || n.param_anns.iter().any(|&(_, b)| b & worker_bits != 0));
         if !any_ui || !any_worker {
             return;
         }
@@ -707,7 +791,8 @@ impl LintCheck for Check {
             raw_calls.entry(caller).or_default().push(RawCall {
                 callee,
                 recv_fq: recv_fq.map(str::to_string),
-                is_unqualified: ce.n != 0,
+                is_unqualified: ce.n & EDGE_UNQUALIFIED != 0,
+                certain: ce.n & EDGE_UNCERTAIN == 0,
                 lambda_args: lam_args.into_iter().map(|(i, k)| (i, k.to_string())).collect(),
                 fact: ce,
             });
@@ -792,7 +877,7 @@ impl LintCheck for Check {
                     }
                     for tgt in targets {
                         let next = CtxNode { node: tgt, ctx: next_ctx.clone() };
-                        out_edges.push((next.clone(), EdgeCause { fact: rc.fact }));
+                        out_edges.push((next.clone(), EdgeCause { fact: rc.fact, certain: rc.certain }));
                         if ctx_nodes.len() < GRAPH_EXPANSION_LIMIT && ctx_seen.insert(next.clone()) {
                             ctx_nodes.push(next.clone());
                             work.push_back(next);
@@ -806,7 +891,7 @@ impl LintCheck for Check {
                     for (pidx, lkey) in &cur.ctx.param_lambdas {
                         if *pidx == pc.param_idx {
                             let next = CtxNode { node: lkey.clone(), ctx: ParamCtx::empty() };
-                            out_edges.push((next.clone(), EdgeCause { fact: pc.fact }));
+                            out_edges.push((next.clone(), EdgeCause { fact: pc.fact, certain: true }));
                             if ctx_nodes.len() < GRAPH_EXPANSION_LIMIT && ctx_seen.insert(next.clone()) {
                                 ctx_nodes.push(next.clone());
                                 work.push_back(next);
@@ -819,43 +904,48 @@ impl LintCheck for Check {
             ctx_edges.insert(cur, out_edges);
         }
 
-        // Collect UiThread and WorkerThread source/sink contextual nodes, including `paramSearchNodes`.
-        let mut ui_nodes: Vec<CtxNode> = Vec::new();
-        let mut worker_nodes: Vec<CtxNode> = Vec::new();
+        // Sources and sinks: annotated nodes, and lambdas passed to annotated parameters
+        // (`paramSearchNodes`); `(node, certain)`, with the bits each certainly or possibly has.
+        let mut marked: Vec<(CtxNode, u64)> = Vec::new();
         for cn in &ctx_nodes {
             if let Some(info) = nodes.get(&cn.node) {
-                if info.thread_bits & BIT_UI != 0 {
-                    ui_nodes.push(cn.clone());
-                }
-                if info.thread_bits & BIT_WORKER != 0 {
-                    worker_nodes.push(cn.clone());
+                if info.thread_bits != 0 {
+                    marked.push((cn.clone(), info.thread_bits));
                 }
             }
         }
-        // `paramSearchNodes`: lambdas passed to `@UiThread` / `@WorkerThread` parameters.
         for cn in &ctx_nodes {
             if let Some(info) = nodes.get(&cn.node) {
                 for &(pidx, bits) in &info.param_anns {
                     for (arg_idx, lkey) in &cn.ctx.param_lambdas {
                         if *arg_idx == pidx {
-                            let lam_cn = CtxNode { node: lkey.clone(), ctx: ParamCtx::empty() };
-                            if bits & BIT_UI != 0 {
-                                ui_nodes.push(lam_cn.clone());
-                            }
-                            if bits & BIT_WORKER != 0 {
-                                worker_nodes.push(lam_cn);
-                            }
+                            marked.push((CtxNode { node: lkey.clone(), ctx: ParamCtx::empty() }, bits));
                         }
                     }
                 }
             }
         }
-
-        let ui_set: HashSet<CtxNode> = ui_nodes.iter().cloned().collect();
-        let worker_set: HashSet<CtxNode> = worker_nodes.iter().cloned().collect();
-
-        let ui_to_worker = search_for_paths(&ui_nodes, &worker_set, &ctx_edges);
-        let worker_to_ui = search_for_paths(&worker_nodes, &ui_set, &ctx_edges);
+        let mut node_bits: HashMap<CtxNode, u64> = HashMap::new();
+        for (cn, bits) in &marked {
+            *node_bits.entry(cn.clone()).or_default() |= bits;
+        }
+        let sources_of = |sure: u64, maybe: u64| -> Vec<(CtxNode, bool)> {
+            marked
+                .iter()
+                .filter(|(_, b)| b & (sure | maybe) != 0)
+                .map(|(cn, _)| (cn.clone(), node_bits[cn] & sure != 0))
+                .collect()
+        };
+        let sink_of = |sure: u64, maybe: u64| {
+            let node_bits = &node_bits;
+            move |cn: &CtxNode| match node_bits.get(cn) {
+                Some(b) if b & sure != 0 => SinkKind::Yes,
+                Some(b) if b & maybe != 0 => SinkKind::Maybe,
+                _ => SinkKind::No,
+            }
+        };
+        let ui_to_worker = search_for_paths(&sources_of(BIT_UI, BIT_UI_MAYBE), &sink_of(BIT_WORKER, BIT_WORKER_MAYBE), &ctx_edges);
+        let worker_to_ui = search_for_paths(&sources_of(BIT_WORKER, BIT_WORKER_MAYBE), &sink_of(BIT_UI, BIT_UI_MAYBE), &ctx_edges);
 
         for (paths, from_ann, to_ann) in [
             (ui_to_worker, "UiThread", "WorkerThread"),

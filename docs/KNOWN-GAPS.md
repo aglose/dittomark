@@ -63,10 +63,18 @@ tools, run off the pull request path) still catches.
   lint also treats as throwing.
 - **EnqueueWork** in a lambda whose value is unused (`val g = { wm.beginWith(w) }`,
   `xs.map { wm.beginWith(w) }`): lint reports, dittomark does not (`work_manager/adversarial`).
-- **WrongThreadInterprocedural** where two thread-annotated entry points reach the same call
-  site: lint's breadth-first search reports one of them, picked by hash-map order (lint 8.9 and
-  9.6 pick differently); dittomark reports neither (`wrong_thread_interprocedural/basic` and
-  `merged_paths`: 1 missed each).
+- **WrongThreadInterprocedural** wherever lint's breadth-first search has a choice: two
+  thread-annotated entry points reaching the same call site, or one method with several
+  violating calls (`l.a(); l.b()`). lint reports one path, picked by hash-map order, which
+  differs between lint versions and between two runs of the same lint 9.6; dittomark reports
+  none of them, nor any path that could meet one (`wrong_thread_interprocedural/basic` and
+  `merged_paths`: 1 missed each; `adversarial`: 25, `contexts`: 10, these with the nodes the
+  graph does not model: getters, constructors and `init` blocks, anonymous objects, callable
+  references, Java sources).
+- **WrongThread** on operator, index and infix calls (`l + 1`, `l[0]`, `l inf 1`), `super.f()`,
+  a receiver of a type parameter or a nullable extension receiver, Java sources, a method that
+  overrides two (lint takes the first supertype's), and a method of an enum entry
+  (`thread/adversarial`: 9 missed, `thread/contexts`: 3).
 - **Instantiatable** on a `sealed` Activity subclass (protected constructor): lint 9.6 reports
   "The default constructor must be public", dittomark does not (`missing_class/basic`).
 - **UseSupportActionBar** after a smart cast or `as` cast to `AppCompatActivity`, and inside an

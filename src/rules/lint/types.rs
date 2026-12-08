@@ -854,6 +854,34 @@ impl<'s, 'a> Typed<'s, 'a> {
         Some(out.into_iter().map(|(a, _)| a).collect())
     }
 
+    /// The annotations written on a project declaration itself (a function, class or object),
+    /// with their classes resolved where they are written: `JavaEvaluator.getAnnotations(owner,
+    /// inHierarchy = false)` for a source declaration. `None`: an annotation's class is unknown.
+    pub fn own_decl_anns(&mut self, id: DeclId) -> Option<Vec<Arc<Ann>>> {
+        let mut out = Vec::new();
+        self.decl_anns(id, None, false, &mut out)?;
+        Some(out.into_iter().map(|(a, _)| a).collect())
+    }
+
+    /// The annotations written on one value parameter of a project function, resolved where
+    /// they are written. `None`: an annotation's class is unknown.
+    pub fn own_param_anns(&mut self, id: DeclId, param: u32) -> Option<Vec<Arc<Ann>>> {
+        let mut out = Vec::new();
+        self.decl_anns(id, Some(param), false, &mut out)?;
+        Some(out.into_iter().map(|(a, _)| a).collect())
+    }
+
+    /// The qualified name of the class an annotation entry of this file names, resolved where
+    /// it is written (imports, aliases, typealiases). `None`: not known.
+    pub fn annotation_fq(&mut self, entry: u32) -> Option<String> {
+        let f = self.f;
+        let tr = f.tree.child(entry, K::TypeReference)?;
+        let name = f.text_str(tr).split('<').next().unwrap_or("").trim().to_string();
+        let ctx = self.sem.node_ctx(entry);
+        let t = self.sem.resolve_text(&name, &ctx);
+        ty::fq_of(&t).map(str::to_string)
+    }
+
     /// Annotations on `sig` and any methods `sig` overrides (`JavaEvaluator.getAnnotations(method, inHierarchy = true)`).
     pub fn inherited_method_anns(&mut self, sig: &Sig) -> Option<Vec<Arc<Ann>>> {
         let mut out = Vec::new();
@@ -862,6 +890,40 @@ impl<'s, 'a> Typed<'s, 'a> {
             self.method_anns(&s, true, &mut out)?;
         }
         Some(out.into_iter().map(|(a, _)| a).collect())
+    }
+
+    /// The annotations on every method `sig` overrides, not on `sig` itself. `None`: not known.
+    pub fn super_method_anns(&mut self, sig: &Sig) -> Option<Vec<Arc<Ann>>> {
+        let mut out = Vec::new();
+        for s in self.overridden(sig)? {
+            self.method_anns(&s, true, &mut out)?;
+        }
+        Some(out.into_iter().map(|(a, _)| a).collect())
+    }
+
+    /// The annotations on every supertype of a class (interfaces included), not on the class
+    /// itself. `None`: not known.
+    pub fn supertype_anns(&mut self, fq: &str) -> Option<Vec<Arc<Ann>>> {
+        let lin = self.sem.lin(fq);
+        if !lin.complete {
+            return None;
+        }
+        let mut out = Vec::new();
+        for t in lin.items.iter().skip(1) {
+            let sup = ty::fq_of(t)?;
+            if sup == "kotlin.Any" {
+                continue;
+            }
+            self.own_class_anns(sup, true, &mut out)?;
+        }
+        Some(out.into_iter().map(|(a, _)| a).collect())
+    }
+
+    /// The methods `sig` overrides directly (`PsiMethod.findSuperMethods()`): of those it
+    /// overrides, the ones no other of them overrides. `None`: not known.
+    pub fn direct_overridden(&mut self, sig: &Sig) -> Option<Vec<Arc<Sig>>> {
+        let all = self.overridden(sig)?;
+        Some(self.filter_direct_supers(all))
     }
 
     /// Whether class `sub` is `sup` or a subclass/subinterface of `sup`.
@@ -937,6 +999,49 @@ impl<'s, 'a> Typed<'s, 'a> {
                 Some(())
             }
         }
+    }
+
+    /// The annotations on a class itself, not on its supertypes (`PsiClass.getAnnotation`).
+    /// `None`: not known (the class, or an annotation's class, does not resolve).
+    pub fn class_annotations(&mut self, fq: &str) -> Option<Vec<Arc<Ann>>> {
+        let mut out = Vec::new();
+        self.own_class_anns(fq, false, &mut out)?;
+        Some(out.into_iter().map(|(a, _)| a).collect())
+    }
+
+    /// The class a class extends (`PsiClass.getSuperClass()`), interfaces left out: `Some(None)`
+    /// for one that extends nothing but `Any` / `Object` (an interface, an object without a
+    /// superclass), `None` when that is not known.
+    pub fn superclass(&mut self, fq: &str) -> Option<Option<Box<str>>> {
+        let supers: Vec<Ty> = match self.sem.class(fq)? {
+            Cls::Proj(id) => {
+                let d = self.sem.w.decl(id);
+                match d.kind {
+                    DeclKind::Interface | DeclKind::AnnotationClass => return Some(None),
+                    DeclKind::EnumClass => return Some(Some("kotlin.Enum".into())),
+                    _ => {}
+                }
+                let ctx = self.sem.decl_ctx(id, false);
+                d.supers.iter().map(|s| self.sem.resolve_text(s, &ctx)).collect()
+            }
+            Cls::Lib(l) => {
+                if matches!(l.kind, cp::ClassKind::Interface | cp::ClassKind::AnnotationClass) {
+                    return Some(None);
+                }
+                l.supertypes.clone()
+            }
+        };
+        for t in &supers {
+            let sfq = ty::fq_of(t)?;
+            let is_class = match self.sem.class(sfq)? {
+                Cls::Proj(id) => !matches!(self.sem.w.decl(id).kind, DeclKind::Interface | DeclKind::AnnotationClass),
+                Cls::Lib(l) => !matches!(l.kind, cp::ClassKind::Interface | cp::ClassKind::AnnotationClass),
+            };
+            if is_class {
+                return Some((!matches!(sfq, "kotlin.Any" | "java.lang.Object")).then(|| sfq.into()));
+            }
+        }
+        Some(None)
     }
 
     /// A class's annotations and those of all its supertypes (`getAnnotations(…, inHierarchy)`).
