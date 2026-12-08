@@ -169,6 +169,18 @@ pub trait DataFlowHandler {
     /// synthetic Java getter).
     fn property_access(&mut self, _cx: &mut Typed, _qual: u32, _recv: u32, _sel: u32, _state: &mut FlowState) {}
 
+    /// Invoked (after the children are visited) for every assignment `lhs = rhs` or compound
+    /// assignment (`lhs += rhs`, ...) in the walk, so a handler can see Kotlin property setters
+    /// (`tracked.prop = v`, or `prop = v` inside a scope-function lambda) that UAST models as
+    /// synthetic setter calls.
+    fn assignment(&mut self, _cx: &mut Typed, _bin: u32, _lhs: u32, _rhs: u32, _state: &mut FlowState) {}
+
+    /// Whether passing tracked `arg` to `call` makes the call's result tracked instead of being
+    /// an `argument` (lint's `track(call, reference)` from an overridden `argument`).
+    fn argument_tracks(&mut self, _cx: &mut Typed, _call: u32, _arg: u32) -> bool {
+        false
+    }
+
     /// Whether passing `arg` to `call` should be ignored rather than triggering `argument`.
     fn ignore_argument(&mut self, cx: &mut Typed, call: u32, _arg: u32) -> bool {
         default_ignore_argument(cx, call)
@@ -685,6 +697,10 @@ fn after_call(cx: &mut Typed, call: u32, h: &mut impl DataFlowHandler, st: &mut 
     for va in psi::value_args(cx.f, call) {
         if let Some(arg) = psi::arg_expression(cx.f, va) {
             if st.is_tracked_expr(cx, arg) && !h.ignore_argument(cx, call, arg) {
+                if h.argument_tracks(cx, call, arg) {
+                    st.track_instance(call);
+                    continue;
+                }
                 h.argument(cx, call, arg);
                 if h.stop() {
                     return;
@@ -715,6 +731,11 @@ fn after_binary(cx: &mut Typed, bin: u32, h: &mut impl DataFlowHandler, st: &mut
             }
         }
         return;
+    }
+    if matches!(op, T::Eq | T::PlusEq | T::MinusEq | T::MulEq | T::DivEq | T::PercEq) {
+        if let (Some(lhs), Some(rhs)) = (cx.f.tree.first_child(bin), cx.f.tree.last_child(bin)) {
+            h.assignment(cx, bin, lhs, rhs, st);
+        }
     }
     if op != T::Eq {
         return;
