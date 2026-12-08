@@ -100,7 +100,7 @@ pub fn in_composition(cx: &mut Typed, node: u32) -> Option<bool> {
 fn lambda_step(cx: &mut Typed, lambda: u32, annotated: bool) -> Option<Step> {
     let f = cx.f;
     let tree = f.tree;
-    // `@Composable { … }` and `label@{ … }` wrap the lambda.
+    // `@Composable { … }` wraps the lambda; `label@{ … }` makes it a boundary of its own.
     let mut top = lambda;
     let mut annotated = annotated;
     while let Some(p) = tree.parent_of(top) {
@@ -109,7 +109,9 @@ fn lambda_step(cx: &mut Typed, lambda: u32, annotated: bool) -> Option<Step> {
                 annotated |= tree.children(p).any(|a| tree.k(a) == K::AnnotationEntry && is_composable_entry(f, a));
                 top = p;
             }
-            K::Labeled => top = p,
+            // UAST's parent of a labeled lambda is the labeled expression: neither a call nor a
+            // variable, so a boundary that is not composable (`Column label@{ … }`).
+            K::Labeled => return Some(Step::Stop(false)),
             _ => break,
         }
     }

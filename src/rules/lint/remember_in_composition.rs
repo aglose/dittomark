@@ -37,7 +37,14 @@
 //! - the getter of a property declared in a library: the accessors' annotations of compiled
 //!   properties are not read (none of androidx's 1.13.0 libraries annotates one);
 //! - a call of an `invoke` operator on a value (`box()`), a property read on a library object or
-//!   companion, and a top-level property whose name means more than one declaration.
+//!   companion, and a top-level property whose name means more than one declaration;
+//! - a property read on a receiver whose type is a type parameter (`t.count`), on `super`, on a
+//!   typealias of an object, or package-qualified (`test.pkg.prop`); calls the resolver does not
+//!   decide (`num(1)` between `Int` and `Long` overloads, calls with errors, an inner class's
+//!   constructor, an override in an object expression).
+//!
+//! A type's name is no read, even where a property of the same name is in scope (`val t: Token`
+//! with a top-level `val Token`); a private property is overridden by none.
 
 use super::composable::in_composition;
 use super::types::Typed;
@@ -131,6 +138,8 @@ fn getter_annotated(cx: &mut Typed, sig: &Sig) -> bool {
     members.iter().any(|m| {
         m.sig.kind == SigKind::Prop
             && m.sig.owner != sig.owner
+            // A private property is overridden by none.
+            && m.sig.flags & flag::PRIVATE == 0
             && m.sig.recv.is_none()
             && m.sig.decl.is_some_and(|d| cx.getter_anns(d).is_some_and(|anns| anns.iter().any(|a| &*a.fq == ANN)))
     })
@@ -303,7 +312,8 @@ impl Check {
         let Some(parent) = tree.parent_of(n) else { return };
         let selector = matches!(tree.k(parent), K::DotQualified | K::SafeQualified) && tree.last_child(parent) == Some(n) && tree.first_child(parent) != Some(n);
         match tree.k(parent) {
-            K::Call | K::CallableRef | K::ValueArgumentName => return,
+            // A type's name (`val t: Token`, `x is Token`, `listOf<Token>()`) is no read.
+            K::Call | K::CallableRef | K::ValueArgumentName | K::UserType => return,
             _ => {}
         }
         let Ok(name) = std::str::from_utf8(f.text(n)) else { return };
