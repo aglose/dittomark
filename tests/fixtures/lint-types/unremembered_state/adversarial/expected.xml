@@ -1,0 +1,704 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;adversarial&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="adversarial"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    List(3) { mutableStateOf(it) }"
+        errorLine2="              ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inlines.kt"
+            line="29"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    MutableList(2) { mutableStateListOf&lt;Int>() }"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inlines.kt"
+            line="30"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    buildList { add(mutableStateOf(0)) }"
+        errorLine2="                    ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inlines.kt"
+            line="31"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    repeat(2) { mutableStateOf(it) }"
+        errorLine2="                ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inlines.kt"
+            line="32"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    list.forEach { mutableStateOf(it) }"
+        errorLine2="                   ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inlines.kt"
+            line="33"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    x?.let { mutableStateOf(it) }"
+        errorLine2="             ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inlines.kt"
+            line="34"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    synchronized(this) { mutableStateOf(1) }"
+        errorLine2="                         ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inlines.kt"
+            line="35"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    Runner { mutableStateOf(2) }"
+        errorLine2="             ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inlines.kt"
+            line="36"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val a = myRemember { mutableStateOf(3) }"
+        errorLine2="                         ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inlines.kt"
+            line="37"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val c = try { mutableStateOf(5) } catch (e: Exception) { null }"
+        errorLine2="                  ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inlines.kt"
+            line="39"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val d = if (x == null) mutableStateOf(6) else null"
+        errorLine2="                           ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inlines.kt"
+            line="40"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    SlotAlias { mutableStateOf(1) }"
+        errorLine2="                ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inlines.kt"
+            line="44"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    SlotNullable { mutableStateOf(2) }"
+        errorLine2="                   ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inlines.kt"
+            line="45"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    Holder { mutableStateOf(3) }"
+        errorLine2="             ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inlines.kt"
+            line="46"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val v: Content = { mutableStateOf(5) }"
+        errorLine2="                       ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inlines.kt"
+            line="48"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val d by mutableStateOf(1)"
+        errorLine2="             ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inlines.kt"
+            line="53"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="fun ExprBody() = mutableStateOf(0)"
+        errorLine2="                 ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Inlines.kt"
+            line="58"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val a = f.make()"
+        errorLine2="              ~~~~">
+        <location
+            file="src/test/pkg/More2.kt"
+            line="30"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val b = Factories.create()"
+        errorLine2="                      ~~~~~~">
+        <location
+            file="src/test/pkg/More2.kt"
+            line="31"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val c = 1.toState()"
+        errorLine2="              ~~~~~~~">
+        <location
+            file="src/test/pkg/More2.kt"
+            line="32"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val d = Delegating(m)"
+        errorLine2="            ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/More2.kt"
+            line="33"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val e = f?.make()"
+        errorLine2="               ~~~~">
+        <location
+            file="src/test/pkg/More2.kt"
+            line="34"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val g = object : State&lt;Int> by m {}"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/More2.kt"
+            line="35"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val i = with(f) { make() }"
+        errorLine2="                      ~~~~">
+        <location
+            file="src/test/pkg/More2.kt"
+            line="37"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val j = arrayOf(mutableStateOf(1))"
+        errorLine2="                    ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/More2.kt"
+            line="38"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val k = (mutableStateOf(2))"
+        errorLine2="             ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/More2.kt"
+            line="39"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val l = mutableStateOf(3)!!"
+        errorLine2="            ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/More2.kt"
+            line="40"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val c = androidx.compose.runtime.mutableStateOf(2)"
+        errorLine2="                                     ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shadow.kt"
+            line="14"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val d = dso { 3 }"
+        errorLine2="            ~~~">
+        <location
+            file="src/test/pkg/Shadow.kt"
+            line="15"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val e = mutableStateOf2(4)"
+        errorLine2="            ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shadow.kt"
+            line="16"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val f = OtherState()"
+        errorLine2="            ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shadow.kt"
+            line="17"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val g = other.OtherState()"
+        errorLine2="                  ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shadow.kt"
+            line="18"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val b = MyLocalState()"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shadow.kt"
+            line="28"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val c = mutableStateMapOf&lt;Int, Int>()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shadow.kt"
+            line="29"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val a = object : AliasOfState&lt;Int> {"
+        errorLine2="            ^">
+        <location
+            file="src/test/pkg/Shadow.kt"
+            line="34"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val b = object : OtherState(), Runnable {"
+        errorLine2="            ^">
+        <location
+            file="src/test/pkg/Shadow.kt"
+            line="37"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val b = mutableStateListOf&lt;Int>(1, &quot;x&quot;)"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shadow.kt"
+            line="45"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val a = androidx.compose.runtime.mutableStateOf&lt;String?>(null)"
+        errorLine2="                                     ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shadow.kt"
+            line="52"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val b = androidx.compose.runtime.mutableStateOf&lt;List&lt;Int>>(emptyList())"
+        errorLine2="                                     ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shadow.kt"
+            line="53"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val c: State&lt;Int>? = mutableStateSetOf&lt;Int>().let { null }"
+        errorLine2="                         ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shadow.kt"
+            line="54"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val c = mutableStateOf(3)"
+        errorLine2="            ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Suppress.kt"
+            line="17"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val f = StateInOtherFile(6)"
+        errorLine2="            ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Suppress.kt"
+            line="22"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val g = UsesLater()"
+        errorLine2="            ~~~~~~~~~">
+        <location
+            file="src/test/pkg/Suppress.kt"
+            line="23"
+            column="13"/>
+    </issue>
+
+</issues>

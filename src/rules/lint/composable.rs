@@ -9,7 +9,8 @@
 //! - a lambda passed to a call: the parameter's type is `@Composable` (`@Composable () -> Unit`).
 //!   A lambda passed to an inline function that is not `@Composable`, for a parameter that is
 //!   neither `noinline` nor `crossinline`, is no boundary: the walk goes on above the call;
-//! - a lambda that initializes a variable: annotated `@Composable`, or the variable's type is.
+//! - a lambda that initializes a variable (or is a parameter's default value): annotated
+//!   `@Composable`, or the variable's type is.
 //!   Any other lambda is not composable;
 //! - a labeled lambda (`label@{ … }`) is never composable, and an annotated one passed to a call
 //!   (`Slot(@Composable { … })`) is not either, though it is inlined through (`call_step`).
@@ -121,7 +122,8 @@ fn lambda_step(cx: &mut Typed, lambda: u32, annotated: bool) -> Option<Step> {
     }
     let parent = tree.parent_of(top)?;
     match tree.k(parent) {
-        K::Property => {
+        // A parameter's default value is its variable's initializer to UAST, too.
+        K::Property | K::ValueParameter => {
             if crate::rules::psi::initializer(f, parent) != Some(top) {
                 return Some(Step::Stop(false));
             }

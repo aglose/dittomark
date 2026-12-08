@@ -16,11 +16,18 @@
 //! composable, so whatever runs in it is not in composition.
 //!
 //! The cheap questions come first: for a factory, whether a declaration of the callee's name (or
-//! of the name an import aliases) may carry the marker; for a constructor, whether the callee's
+//! of the name an import aliases, or an `invoke` operator, for a value called) may carry the
+//! marker; for a constructor, whether the callee's
 //! name, where it is written, is a class (or an alias of one) inheriting from `State`.
 //!
-//! Known gap: an inner class's constructor called on an instance (`outer.Inner()`) is not
-//! looked at (the resolver does not resolve that call either); lint reports it.
+//! Known gaps (lint reports these; dittomark leaves them to it):
+//! - an inner class's constructor called on an instance (`outer.Inner()`): the resolver does
+//!   not resolve that call;
+//! - a local class's constructor: the name is not resolved as a class where it is written;
+//! - a lambda whose parameter or variable type is a typealias of a `@Composable` function type,
+//!   and a lambda passed to an inline `invoke` operator (`Runner { … }`), in `in_composition`;
+//! - the second finding lint makes for a `val` constructor parameter's default lambda (it
+//!   visits it as the parameter and as the property).
 
 use super::composable::in_composition;
 use super::composable_state_flow_value::inherits;
@@ -112,9 +119,15 @@ impl LintCheck for Check {
                 let Some(callee) = tree.first_child(n).filter(|&c| tree.k(c) == K::NameRef) else { return };
                 let Some(name) = callee_name(f, n) else { return };
                 let Ok(written) = std::str::from_utf8(name) else { return };
+                // `` `mutableStateOf`(…) `` names the declaration without its backticks.
+                let written = written.trim_matches('`');
+                let name = written.as_bytes();
                 // An import alias: the declaration's own name is the import's last segment.
                 let real = imported(f, name).and_then(|p| p.rsplit(|&b| b == b'.').next()).and_then(|r| std::str::from_utf8(r).ok());
-                let factory = cx.may_be_annotated(written, MARKERS) || real.is_some_and(|r| r != written && cx.may_be_annotated(r, MARKERS));
+                // A value called (`box()`) is a call of its `invoke`, which may carry the marker.
+                let factory = cx.may_be_annotated(written, MARKERS)
+                    || real.is_some_and(|r| r != written && cx.may_be_annotated(r, MARKERS))
+                    || cx.may_be_annotated("invoke", MARKERS);
                 if !factory && !may_construct_state(cx, n, name) {
                     return;
                 }
