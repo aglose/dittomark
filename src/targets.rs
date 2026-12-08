@@ -8,6 +8,12 @@
 //! resolver and lint's project checks, needs all of it) and reports only the targeted files'
 //! findings: exactly the findings the full run makes in those files. Only when no rule of the run
 //! looks beyond the file it reports in (`Engine::files_independent`) are the other files skipped.
+//!
+//! In between, the other files are read for what the targeted files' findings may depend on:
+//! their declarations (the resolver's world) and lint's project checks' facts; no other rule runs
+//! on them. When no lint project check runs in the second pass, which would gather facts there
+//! from every file, the second pass runs on the targeted files alone
+//! (`Engine::second_pass_narrows`).
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -151,28 +157,42 @@ pub fn git_changed(dir: &Path, changed_since: Option<&str>, staged: bool) -> Res
         Some(_) => "--changed-since",
         None => "--staged",
     };
-    let top = git(dir, &["rev-parse", "--show-toplevel"], what).map_err(|_| format!("{what}: {} is not in a git repository", dir.display()))?;
-    let top = PathBuf::from(String::from_utf8_lossy(&top).trim_end_matches(['\n', '\r']));
+    if let Some(r) = changed_since {
+        if r.is_empty() || r.starts_with('-') {
+            return Err(format!("--changed-since: `{r}` is not a commit"));
+        }
+    }
+    // The walk of the working tree for untracked files, the longest of git's work, begins at
+    // once, from `dir`: `:/` and `--full-name` make it the whole repository's, top-relative.
+    let untracked = (!staged).then(|| {
+        std::thread::spawn({
+            let dir = dir.to_path_buf();
+            move || git(&dir, &["--no-literal-pathspecs", "ls-files", "--others", "--exclude-standard", "--full-name", "-z", ":/"], what)
+        })
+    });
+    // The repository's top and, in the same call, whether REF is a commit.
+    let spec = changed_since.map(|r| format!("{r}^{{commit}}"));
+    let mut rev = vec!["rev-parse", "--show-toplevel"];
+    if let Some(spec) = &spec {
+        rev.extend(["--verify", "--quiet", spec.as_str()]);
+    }
+    let out = Command::new("git").arg("-C").arg(dir).args(&rev).output().map_err(|e| format!("{what}: cannot run git: {e}"))?;
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    let Some(top) = stdout.lines().next().map(|l| l.trim_end_matches('\r')).filter(|l| !l.is_empty()) else {
+        return Err(format!("{what}: {} is not in a git repository", dir.display()));
+    };
+    let top = PathBuf::from(top);
+    if !out.status.success() {
+        return Err(format!("--changed-since: `{}` is not a commit in {}", changed_since.unwrap_or("HEAD"), top.display()));
+    }
     let mut args = vec!["diff", "--name-only", "-z", "--diff-filter=ACMR", "--no-ext-diff"];
     if staged {
         args.push("--cached");
     }
     if let Some(r) = changed_since {
-        if r.is_empty() || r.starts_with('-') {
-            return Err(format!("--changed-since: `{r}` is not a commit"));
-        }
-        let spec = format!("{r}^{{commit}}");
-        if git(&top, &["rev-parse", "--verify", "--quiet", &spec], what).is_err() {
-            return Err(format!("--changed-since: `{r}` is not a commit in {}", top.display()));
-        }
         args.push(r);
     }
     args.push("--");
-    // The two walks of the working tree at once: each costs about as much as the other.
-    let untracked = (!staged).then(|| std::thread::spawn({
-        let top = top.clone();
-        move || git(&top, &["ls-files", "--others", "--exclude-standard", "-z"], what)
-    }));
     let mut files: Vec<PathBuf> = nul_paths(&git(&top, &args, what)?).map(|p| top.join(p)).collect();
     if let Some(h) = untracked {
         let out = h.join().map_err(|_| format!("{what}: git ls-files failed"))??;

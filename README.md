@@ -194,7 +194,10 @@ dittomark fix --staged                                  # format the staged Kotl
 - **The findings are exactly the full run's in those files.** Rules that look across files (the
   rules that need types, whose resolver reads every file's declarations, and lint's project checks)
   need the whole project, so the whole project is analysed and only the targeted files' findings
-  are reported. When no such rule is on (detekt's and ktlint's per-file rules, lint's per-file
+  are reported; of the other files, only what those findings may depend on is worked out (their
+  declarations, and lint's project checks' facts). When no lint project check runs among the
+  rules that need types (lint off, or `--only` some rules), those rules run on the targeted files
+  alone. When no such rule is on at all (detekt's and ktlint's per-file rules, lint's per-file
   checks; `--no-types` and no project check), only the targeted files are read: a few milliseconds
   instead of the whole project. `--stats` says which it did.
 - **The baseline.** Entries for files the run does not report on are neither matched nor counted

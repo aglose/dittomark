@@ -17,7 +17,8 @@ use crate::engine::FileKind;
 use crate::project::core;
 use crate::rules::prelude::*;
 use std::collections::{HashMap, HashSet};
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
 pub const IMPLEMENTED: bool = true;
 
@@ -219,8 +220,9 @@ impl LintCheck for Check {
         // Build per-module resource visibility lookups from AAR `public.txt` / `R.txt`.
         let mut vis_by_module: Vec<Option<ModuleVisibility>> = Vec::with_capacity(p.modules.len());
         let mut any_private = false;
+        let mut loads = Loads::default();
         for dir in p.modules {
-            let v = model.find_module(dir).and_then(|mm| ModuleVisibility::load(model, mm));
+            let v = model.find_module(dir).and_then(|mm| ModuleVisibility::load(model, mm, &mut loads));
             if v.as_ref().is_some_and(|mv| !mv.is_empty()) {
                 any_private = true;
             }
@@ -446,6 +448,7 @@ fn is_r_class_type(t: &[u8]) -> bool {
 
 // --- AAR ResourceVisibilityLookup (public.txt + R.txt) ----------------------------------------
 
+#[derive(Clone)]
 struct LibVisibility {
     coordinates: String,
     /// `None` if `public.txt` does not exist (all library resources are public).
@@ -485,11 +488,29 @@ impl LibVisibility {
 }
 
 struct ModuleVisibility {
-    libs: Vec<LibVisibility>,
+    libs: Vec<Rc<LibVisibility>>,
+}
+
+/// What `load_lib_visibility` and `load_dir_visibility` found, by what they were asked: most
+/// libraries are on many modules' classpaths, and each archive or folder is read once.
+#[derive(Default)]
+struct Loads {
+    libs: HashMap<(String, PathBuf), Option<Rc<LibVisibility>>>,
+    dirs: HashMap<(String, PathBuf), Option<Rc<LibVisibility>>>,
+}
+
+impl Loads {
+    fn lib(&mut self, coords: &str, path: &Path) -> Option<Rc<LibVisibility>> {
+        self.libs.entry((coords.to_string(), path.to_path_buf())).or_insert_with(|| load_lib_visibility(coords, path).map(Rc::new)).clone()
+    }
+
+    fn dir(&mut self, coords: &str, dir: &Path) -> Option<Rc<LibVisibility>> {
+        self.dirs.entry((coords.to_string(), dir.to_path_buf())).or_insert_with(|| load_dir_visibility(coords, dir).map(Rc::new)).clone()
+    }
 }
 
 impl ModuleVisibility {
-    fn load(model: &crate::model::Model, mm: &crate::model::Module) -> Option<ModuleVisibility> {
+    fn load(model: &crate::model::Model, mm: &crate::model::Module, loads: &mut Loads) -> Option<ModuleVisibility> {
         let mut libs = Vec::new();
         let mut seen_coords: HashSet<&str> = HashSet::new();
 
@@ -503,7 +524,7 @@ impl ModuleVisibility {
                 if !seen_coords.insert(art.coordinates.as_str()) {
                     continue;
                 }
-                if let Some(lv) = load_lib_visibility(&art.coordinates, &art.path) {
+                if let Some(lv) = loads.lib(&art.coordinates, &art.path) {
                     libs.push(lv);
                 }
             }
@@ -518,13 +539,13 @@ impl ModuleVisibility {
             for &idx in ids {
                 let Some(art) = model.lib_manifests.get(idx) else { continue };
                 if let Some(dir) = art.path.parent() {
-                    if let Some(lv) = load_dir_visibility(&art.coordinates, dir) {
+                    if let Some(lv) = loads.dir(&art.coordinates, dir) {
                         if let Some(existing) = libs.iter_mut().find(|l| l.coordinates == art.coordinates) {
-                            if existing.public.is_none() {
-                                existing.public = lv.public;
+                            if existing.public.is_none() && lv.public.is_some() {
+                                Rc::make_mut(existing).public = lv.public.clone();
                             }
-                            if existing.all.is_none() {
-                                existing.all = lv.all;
+                            if existing.all.is_none() && lv.all.is_some() {
+                                Rc::make_mut(existing).all = lv.all.clone();
                             }
                         } else {
                             libs.push(lv);
@@ -538,7 +559,7 @@ impl ModuleVisibility {
     }
 
     fn is_empty(&self) -> bool {
-        self.libs.iter().all(LibVisibility::is_empty)
+        self.libs.iter().all(|l| l.is_empty())
     }
 
     /// Mirrors `ResourceVisibilityLookup.create(List)` (`LibraryResourceVisibility` for 1 lib,

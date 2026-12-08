@@ -280,6 +280,10 @@ pub struct Engine {
     /// A targeted run whose findings in the targeted files do not depend on the other files
     /// (`files_independent`): only the targeted files are checked.
     narrow: bool,
+    /// A targeted run whose rules of the second pass look at the other files only through their
+    /// declarations (`second_pass_narrows`): every file's declarations and project facts are
+    /// read, the second pass runs on the targeted files alone.
+    narrow_typed: bool,
     /// Per rule: whether `--no-types` / `[types] enabled = false` turned it off in this run. Its
     /// baseline entries are held: neither matched nor gone (`types_off_for`).
     types_off: Vec<bool>,
@@ -633,9 +637,12 @@ impl Engine {
             types_off,
             sets_types_off,
             narrow: false,
+            narrow_typed: false,
             lint_on,
         };
-        engine.narrow = engine.cfg.targets.as_ref().is_some_and(|t| !t.everything()) && engine.files_independent();
+        let targeted = engine.cfg.targets.as_ref().is_some_and(|t| !t.everything());
+        engine.narrow = targeted && engine.files_independent();
+        engine.narrow_typed = targeted && !engine.narrow && engine.second_pass_narrows();
         engine
     }
 
@@ -656,6 +663,20 @@ impl Engine {
     /// decides each finding by its own file.
     pub fn files_independent(&self) -> bool {
         !self.needs_types() && self.project_checks.is_empty() && self.cfg.plugins.is_empty() && !crate::rules::registry_extended()
+    }
+
+    /// Whether a targeted run's second pass need run only on the targeted files: what its rules
+    /// report in a file depends on that file and on every file's declarations (the resolver's
+    /// world, which the first pass still builds from every file), and on nothing else. That holds
+    /// when no lint check that is also a project check runs in the second pass (its facts there,
+    /// from every file, would decide what it reports), and every rule is dittomark's own or a
+    /// rule pack's. The resolver keeps no answer that depends on which file asked first: none a
+    /// cycle decided, none a depth limit cut short (`sem::Sem::close`), and its depth limits count
+    /// from the innermost piece of work it may keep, so reaching one does not depend on what was
+    /// kept before (`sem::Cache::depth`). A file's answers are the same whichever files are
+    /// checked with it.
+    pub fn second_pass_narrows(&self) -> bool {
+        self.cfg.plugins.is_empty() && !crate::rules::registry_extended() && !self.lint_sem_active.iter().any(|&ci| self.registry.checks[ci as usize].wants_project())
     }
 
     /// Whether `--no-types` / `[types] enabled = false` turned some rule off, in this run or in a
@@ -683,6 +704,16 @@ impl Engine {
     /// file with only the targeted files' findings reported.
     pub fn narrows(&self) -> bool {
         self.narrow
+    }
+
+    /// Whether this run's second pass checks only the targeted files (`second_pass_narrows`).
+    pub fn narrows_second_pass(&self) -> bool {
+        self.narrow_typed
+    }
+
+    /// Whether a run reports the findings of the file at `rel`: every file, unless targeted.
+    fn reports(&self, rel: &str) -> bool {
+        self.cfg.targets.as_ref().is_none_or(|t| t.contains(rel))
     }
 
     /// Whether a rule of the second pass is on: only then are the libraries read.
@@ -1117,7 +1148,7 @@ impl Engine {
                                 break;
                             }
                             for i in start..(start + CHUNK).min(files.len()) {
-                                if files[i].kind == FileKind::Kotlin {
+                                if files[i].kind == FileKind::Kotlin && (!self.narrow_typed || self.reports(&files[i].rel)) {
                                     w.sem_check(i as u32, &files[i], world, parsed.get(i).and_then(|p| p.as_ref()));
                                 }
                             }
@@ -1827,6 +1858,11 @@ impl<'e> Worker<'e> {
                 check.wants_project() || self.on[base..base + check.issues().len()].iter().any(|&b| b)
             } && !(hidden && check.issues().iter().any(|m| m.origin == Origin::Lint));
         }
+        // A file a targeted run does not report on: what its rules would find there is dropped,
+        // so only what other files' findings depend on is worked out (its declarations, below,
+        // and the project checks' facts). Which rules are on still decides whether the second
+        // pass wants its syntax tree.
+        let quiet = !e.reports(&file.rel);
         self.sink.raw.clear();
         let first_fact = self.sink.facts.facts.len();
         let kt_count = e.registry.kt.len();
@@ -1845,7 +1881,7 @@ impl<'e> Worker<'e> {
                     self.stats.syntax_errors += self.kt.syntax_errors;
                     self.stats.files_with_syntax_errors += 1;
                 }
-                if !e.ktlint_rules.is_empty() {
+                if !e.ktlint_rules.is_empty() && !quiet {
                     // ktlint's rules run as the file's `.editorconfig` says.
                     let props = e.editorconfigs.props_for(Path::new(&self.path));
                     self.kt_exec.apply(&props, &e.ktlint_rules, &e.metas, &mut self.on);
@@ -1882,7 +1918,13 @@ impl<'e> Worker<'e> {
                     let lint_sem = run_lint_sem
                         && !hidden
                         && e.lint_sem_active.iter().any(|&ci| self.check_on[ci as usize] && (has_cp || e.lint_sem_no_cp[ci as usize]));
-                    retain_for_sem = detekt_sem || lint_sem;
+                    retain_for_sem = (detekt_sem || lint_sem) && !(quiet && e.narrow_typed);
+                }
+                if quiet {
+                    self.on.iter_mut().for_each(|b| *b = false);
+                    for (ci, check) in e.registry.checks.iter().enumerate() {
+                        self.check_on[ci] = self.check_on[ci] && check.wants_project();
+                    }
                 }
                 // detekt analyses every Kotlin file, scripts (`*.kts`, Gradle's included) too.
                 for &r in &e.kt_active {
@@ -2057,7 +2099,10 @@ impl<'e> Worker<'e> {
                 let xf = XmlFile { path: &file.rel, src: &self.buf, doc: &self.xml, kind };
                 let bit = 1u32 << kind as u32;
                 for ci in 0..self.check_on.len() {
-                    self.check_on[ci] = self.check_on[ci] && e.xml_mask[ci] & bit != 0;
+                    self.check_on[ci] = self.check_on[ci] && e.xml_mask[ci] & bit != 0 && (!quiet || e.registry.checks[ci].wants_project());
+                }
+                if quiet {
+                    self.on.iter_mut().for_each(|b| *b = false);
                 }
                 // lint's parser rejects a file that is not well-formed, and lint's XML checks see
                 // nothing in it: no element, no resource. Only checks that read the raw text
