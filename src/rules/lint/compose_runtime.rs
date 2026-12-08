@@ -137,7 +137,6 @@ pub static UNPORTED: &[(&str, &str)] = &[
     ("CoroutineCreationDuringComposition", "needs resolved calls: whether the enclosing lambda's parameter is @Composable, and whether enclosing calls are inline"),
     ("FrequentlyChangingValue", "needs the resolved declaration and its overridden ones: the @FrequentlyChangingValue annotation on library declarations"),
     ("MutableCollectionMutableState", "needs the type of the `mutableStateOf(…)` expression and its supertypes"),
-    ("ProduceStateDoesNotAssignValue", "needs every call in the producer lambda resolved: parameter types of the callees, and `value =` resolved to MutableState.setValue"),
     ("RememberInComposition", "needs the resolved declaration: the @RememberInComposition annotation on library declarations, and whether enclosing lambdas are composable"),
     ("OpaqueUnitKey", "needs the type of each argument expression and of the resolved parameter"),
     ("UnrememberedState", "needs resolved calls: @StateFactoryMarker on the callee, State subtypes, and whether enclosing lambdas are composable or inline"),

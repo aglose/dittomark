@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;edges&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="edges"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val a = produceState(0, producer = p)"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="38"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val b = produceState(producer = { }, initialValue = 0)"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="39"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val d = produceState(0) { cb(this) }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="41"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val e = produceState(0) { Holder().value = 1 }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="42"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val g = produceState(0) { ReadOnly().value = 1 }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="44"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val k = produceState(0) { object : PlainBase(1) {} }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="48"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val l = produceState(0) { snapshot(null) }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="49"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val o = produceState(0) { Unbounded&lt;ProduceStateScope&lt;Int>>().take(this) }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="52"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val q = produceState(0) { mutableListOf&lt;ProduceStateScope&lt;Int>>().add(this) }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="53"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val s = produceState(0) { var value = 0; value -= 1 }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="55"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val u = produceState(0) { val (x, y) = mutableStateOf(0) }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="57"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val v = produceState(0) { var x by mutableStateOf(0); x = 1 }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="58"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val w = produceState(0) { var value by mutableStateOf(0); value = 1 }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="59"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val z = produceState(0) { unresolved(this) }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="62"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val a = produceState(0) { }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="75"
+            column="13"/>
+    </issue>
+
+</issues>

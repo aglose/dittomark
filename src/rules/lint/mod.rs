@@ -239,6 +239,7 @@ checks! {
     private_compute_core,
     private_key,
     private_resource,
+    produce_state,
     proguard,
     proguard_android_txt,
     proguard_consumer_rules,
