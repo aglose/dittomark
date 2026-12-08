@@ -120,9 +120,11 @@ passes to detekt (else one where it is usually kept: `config/detekt/detekt.yml`,
 build (or a convention plugin) sets it (`false`, detekt's default, when it does not);
 `[detekt] include = ["**/src/**"]` when a module or a convention plugin applies detekt's Gradle
 plugin, which checks source sets and not build scripts; `[detekt] exclude` and `[ktlint] exclude`
-from what the build logic excludes from every Detekt task (`withType<Detekt> { exclude("…") }`) and
-from ktlint (its `filter { exclude("…") }`); a top-level `exclude` for build logic (an included build
-of convention plugins, `buildSrc`) whose own build runs none of detekt, lint and ktlint;
+from what the build excludes from every Detekt task (`withType<Detekt> { exclude("…") }`) and from
+ktlint (its `filter { exclude("…") }`), anchored at the source directories Gradle matches them in;
+a top-level `exclude` for build logic (an included build of convention plugins, `buildSrc`) whose
+own build applies none of the tools, when nothing at the root reaches it either (spotless over
+`**`, a Detekt task over the project, ktlint's or detekt's command line in CI);
 `[detekt] type-resolution = "off"` unless something runs detekt with type resolution: a
 compilation's or a variant's task (`detektMain`, `detektDebug`, `detektMainJvm`, ...) that CI, a git
 hook, a script or a task runner runs or one of the build's tasks depends on, or a Detekt task the
@@ -133,8 +135,8 @@ it, and skips every rule detekt marks as needing it; a
 Groovy `build.gradle` build are not); `[ktlint] enabled = true` when the build runs ktlint on every
 module (a ktlint, kotlinter or spotless ktlint plugin, or `ktlint_*` properties in `.editorconfig`;
 the modules are listed when only some do); `minSdk` from the build scripts, the manifests or the
-version catalog, when they agree (with none of those, the lowest the build logic states:
-`const val MIN_SDK = 24`); and an existing dittomark baseline. It lists the detekt, lint and
+version catalog, when they agree (with none of those, the build logic's, when every line that sets
+it agrees); and an existing dittomark baseline. It lists the detekt, lint and
 ktlint baselines it found with the `dittomark baseline --import ...` command that takes them over,
 loads the file it wrote to prove it valid, and exits 2 without touching an existing
 `dittomark.toml` unless given `--force` (which keeps the baseline the old file named). A full one

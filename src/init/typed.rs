@@ -66,8 +66,8 @@ struct Build {
 }
 
 /// The build's scripts (`walk` lists them, with their `//` comments blanked) and its build
-/// logic's sources (`.kt`, `.kts`, `.gradle` under `logic_dirs`, its directories), each with
-/// its comments blanked.
+/// logic's sources (`.kt`, `.kts`, `.gradle` under `logic_dirs`, its directories, but not in a
+/// test source set), each with its comments blanked.
 pub(super) fn build_texts(root: &Path, scripts: &[(&String, String)], logic_dirs: &[String]) -> Vec<(String, String)> {
     let mut build_texts: Vec<(String, String)> = scripts.iter().map(|(f, text)| (f.to_string(), strip_code_comments(text))).collect();
     let mut logic = Vec::new();
@@ -77,7 +77,9 @@ pub(super) fn build_texts(root: &Path, scripts: &[(&String, String)], logic_dirs
     logic.sort();
     logic.dedup();
     for f in logic {
-        if (f.ends_with(".kt") || f.ends_with(".kts") || f.ends_with(".gradle")) && !f.chars().any(char::is_control) && !build_texts.iter().any(|(b, _)| *b == f) {
+        // Not a test source set's fixtures (`src/test`, `src/functionalTest`): the plugins' own code.
+        let tests = f.contains("/src/") && !f.contains("/src/main/");
+        if (f.ends_with(".kt") || f.ends_with(".kts") || f.ends_with(".gradle")) && !tests && !f.chars().any(char::is_control) && !build_texts.iter().any(|(b, _)| *b == f) {
             if let Some(text) = read_lossy(&root.join(&f)) {
                 build_texts.push((f, strip_code_comments(&text)));
             }
@@ -267,7 +269,7 @@ impl Build {
                 if build.tasks.iter().chain(&aggregates).any(|t| t.name == name) {
                     continue;
                 }
-                if task_literals(text).iter().any(|n| *n != name && build.is_typed(n)) {
+                if aggregate_dependencies(text, &name).iter().any(|n| *n != name && build.is_typed(n)) {
                     aggregates.push(Task { name, defined: true, typed: true, file: f.clone() });
                 }
             }
@@ -542,74 +544,194 @@ fn detekt_tasks_declared(text: &str, file: &str, keys: &[&str]) -> Vec<Task> {
     out
 }
 
-/// What a convention plugin excludes from every Detekt task (`withType<Detekt>().configureEach {
-/// exclude("org/x/**") }`) and from ktlint (`configure<KtlintExtension> { filter { exclude("…") } }`,
-/// `ktlint { … }`): the patterns, which are relative to a source directory, as globs
-/// (`**/org/x/**`). Not an `exclude { element -> … }`, which is code.
+/// What a script excludes from every Detekt task (`withType<Detekt>().configureEach {
+/// exclude("org/x/**") }`, `withType(Detekt::class.java) { … }`) and from ktlint (the ktlint
+/// plugin's `filter { exclude("…") }`, kotlinter's `withType<LintTask> { exclude("…") }`): the
+/// patterns, as written, relative to a source directory. Not an `exclude { element -> … }`, which
+/// is code, nor one for some tasks only (`withType<Detekt>().named("detektTest") { … }`) or under
+/// a condition (`if (…) exclude(…)`): those blocks are left out whole.
 pub(super) fn convention_excludes(text: &str) -> (Vec<String>, Vec<String>) {
     let excludes = |block: &str| -> Vec<String> {
         let mut out = Vec::new();
-        for (at, _) in block.match_indices("exclude(") {
-            if at > 0 && (block.as_bytes()[at - 1].is_ascii_alphanumeric() || block.as_bytes()[at - 1] == b'_') {
+        if ["if (", "if(", "when (", "when(", "when {", ".named", ".matching", "name =="].iter().any(|c| block.contains(c)) {
+            return out;
+        }
+        let b = block.as_bytes();
+        for (at, _) in block.match_indices("exclude") {
+            if at > 0 && (b[at - 1].is_ascii_alphanumeric() || b[at - 1] == b'_') || b.get(at + 7).is_some_and(|c| c.is_ascii_alphanumeric() || *c == b'_') {
                 continue;
             }
-            let args = balanced(&block[at + "exclude".len()..], b'(', b')');
+            let rest = &block[at + "exclude".len()..];
+            let args = if rest.starts_with('(') {
+                balanced(rest, b'(', b')')
+            } else if rest.starts_with([' ', '\t']) && rest.trim_start().starts_with(['"', '\'']) {
+                // Groovy: `exclude '**/gen/**'`, to the end of the line.
+                rest.lines().next().unwrap_or("")
+            } else {
+                continue;
+            };
             for p in super::quoted(args) {
-                if p.is_empty() || p.contains(['$', '"', '\'', '[', ']']) || p.starts_with('/') {
+                if p.is_empty() || p.contains(['$', '"', '\'', '[', ']']) || p.starts_with('/') || out.iter().any(|o| o == p) {
                     continue;
                 }
-                let glob = if p.starts_with("**/") { p.to_string() } else { format!("**/{p}") };
-                if !out.contains(&glob) {
-                    out.push(glob);
+                out.push(p.to_string());
+            }
+        }
+        out
+    };
+    // `withType<T>`, `withType(T::class.java)`, `withType(T)`, then `{`, `.configureEach {` or `.all {`.
+    let for_every = |ty: &str| -> Vec<String> {
+        let mut out: Vec<String> = Vec::new();
+        for (at, _) in text.match_indices(ty) {
+            let b = text.as_bytes();
+            let end = at + ty.len();
+            if (at > 0 && (b[at - 1].is_ascii_alphanumeric() || b[at - 1] == b'_')) || b.get(end).is_some_and(|c| c.is_ascii_alphanumeric() || *c == b'_') {
+                continue;
+            }
+            let line_start = text[..at].rfind('\n').map_or(0, |j| j + 1);
+            if !text[line_start..at].contains("withType") {
+                continue;
+            }
+            let rest = &text[end..];
+            let Some(brace) = rest.find('{') else { continue };
+            let between: String = rest[..brace].replace("::class", "").replace(".java", "").chars().filter(|c| !matches!(c, '>' | '(' | ')' | ' ' | '\t')).collect();
+            if !(between.is_empty() || between == ".configureEach" || between == ".all") {
+                continue;
+            }
+            for p in excludes(block_after(rest)) {
+                if !out.contains(&p) {
+                    out.push(p);
                 }
             }
         }
         out
     };
-    let mut detekt = Vec::new();
-    for (at, _) in text.match_indices("Detekt") {
-        let b = text.as_bytes();
-        let end = at + "Detekt".len();
-        if (at > 0 && (b[at - 1].is_ascii_alphanumeric() || b[at - 1] == b'_')) || b.get(end).is_some_and(|c| c.is_ascii_alphanumeric() || *c == b'_') {
-            continue;
-        }
-        let line_start = text[..at].rfind('\n').map_or(0, |j| j + 1);
-        if text[line_start..at].contains("withType") {
-            detekt.extend(excludes(block_after(&text[end..])).into_iter().filter(|g| !detekt.contains(g)).collect::<Vec<_>>());
-        }
-    }
-    let mut ktlint = Vec::new();
-    for key in ["KtlintExtension>", "ktlint {"] {
+    let detekt = for_every("Detekt");
+    let mut ktlint = for_every("LintTask");
+    // The ktlint plugin's extension: `configure<KtlintExtension> {`, `configure(KtlintExtension::class.java) {`,
+    // Groovy's `configure(KtlintExtension) {`, or `ktlint {`.
+    for key in ["KtlintExtension", "ktlint"] {
         for (at, _) in text.match_indices(key) {
-            let rest = &text[at + key.len() - usize::from(key.ends_with('{'))..];
-            ktlint.extend(excludes(block_after(rest)).into_iter().filter(|g| !ktlint.contains(g)).collect::<Vec<_>>());
+            let b = text.as_bytes();
+            let end = at + key.len();
+            if (at > 0 && (b[at - 1].is_ascii_alphanumeric() || b[at - 1] == b'_' || b[at - 1] == b'.')) || b.get(end).is_some_and(|c| c.is_ascii_alphanumeric() || *c == b'_') {
+                continue;
+            }
+            let rest = &text[end..];
+            let Some(brace) = rest.find('{') else { continue };
+            let between: String = rest[..brace].replace("::class", "").replace(".java", "").chars().filter(|c| !matches!(c, '>' | '(' | ')' | ' ' | '\t')).collect();
+            if !between.is_empty() {
+                continue;
+            }
+            let block = block_after(rest);
+            let filter = block.find("filter").map(|i| block_after(&block[i + "filter".len()..])).unwrap_or("");
+            for p in excludes(filter) {
+                if !ktlint.contains(&p) {
+                    ktlint.push(p);
+                }
+            }
         }
     }
     (detekt, ktlint)
 }
 
-/// The minSdk levels a build logic source states: `minSdk = 24` (`minSdkVersion(24)`,
-/// `minSdk.set(24)`), or a constant named for it (`const val MIN_SDK_FOSS = 24`).
-pub(super) fn logic_min_sdks(text: &str) -> Vec<u32> {
+/// Whether `def` defines a function `caller` calls (`fun Project.configureQuality() { … }` and
+/// `configureQuality()`).
+pub(super) fn defines_function_called_by(def: &str, caller: &str) -> bool {
+    def.match_indices("fun ").any(|(at, _)| {
+        if at > 0 && (def.as_bytes()[at - 1].is_ascii_alphanumeric() || def.as_bytes()[at - 1] == b'_') {
+            return false;
+        }
+        let sig = &def[at + 4..];
+        let Some(open) = sig.find('(') else { return false };
+        let name = sig[..open].rsplit('.').next().unwrap_or("").trim();
+        !name.is_empty()
+            && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+            && caller.match_indices(name).any(|(i, _)| {
+                let b = caller.as_bytes();
+                let end = i + name.len();
+                !(i > 0 && (b[i - 1].is_ascii_alphanumeric() || b[i - 1] == b'_')) && b.get(end) == Some(&b'(') && !caller[..i].trim_end().ends_with("fun")
+            })
+    })
+}
+
+/// Whether CI, a hook or a script runs ktlint's or detekt's command line (`ktlint "**/*.kt"`,
+/// `java -jar detekt-cli.jar`, a pre-commit hook `id: ktlint`), which checks whatever directory
+/// it is given: build logic too. A command, not a job's name (`ktlint:`) or `needs: [ktlint]`.
+pub(super) fn ci_runs_cli(root: &Path, files: &[String]) -> bool {
+    let is_tool = |w: &str| {
+        let w = w.trim_matches(['"', '\'', '`']);
+        let base = w.rsplit('/').next().unwrap_or(w);
+        base == "ktlint" || base == "detekt" || base.starts_with("detekt-cli") || base.starts_with("ktlint-") && base.ends_with(".jar")
+    };
+    ci_files(root, files).iter().any(|(f, text)| {
+        let pre_commit = f.ends_with(".pre-commit-config.yaml") || f.ends_with(".pre-commit-config.yml");
+        text.lines().any(|line| {
+            let t = line.trim_start().trim_start_matches("- ").trim_start();
+            if pre_commit && ["id:", "entry:"].iter().any(|k| t.starts_with(k)) && t.split_once(':').is_some_and(|(_, v)| is_tool(v.trim()) || v.contains("ktlint") || v.contains("detekt")) {
+                return true;
+            }
+            if is_yaml_label(line) {
+                return false;
+            }
+            let t = ["run:", "script:", "command:", "entry:", "cmd:", "sh "].iter().find_map(|k| t.strip_prefix(k)).unwrap_or(t);
+            t.split(|c| matches!(c, ';' | '|' | '&')).any(|segment| {
+                let mut words = segment.split_whitespace().skip_while(|w| ["npx", "sudo", "exec", "time", "command", "$(", "("].contains(w) || w.contains('='));
+                match words.next() {
+                    Some("java") => segment.contains("-jar") && segment.split_whitespace().any(|w| is_tool(w.trim_end_matches(".jar")) || w.contains("detekt-cli") || w.contains("ktlint")),
+                    Some(w) => is_tool(w) && !w.ends_with(':'),
+                    None => false,
+                }
+            })
+        })
+    })
+}
+
+/// The minSdk levels a build logic source states, each `minSdk` with the levels it can be: a
+/// number (`minSdk = 24`, `minSdkVersion(24)`, `minSdk.set(24)`, `const val minSdk = 24`), or the
+/// constants a line that sets or computes it names (`fun minSdk(enterprise: Boolean) = if
+/// (enterprise) MIN_SDK_ENTERPRISE else MIN_SDK_FOSS`, the constants declared with their
+/// numbers). A constant no such line names (`MIN_SDK_FOR_CHANNELS`) is not one.
+pub(super) fn logic_min_sdks(text: &str) -> Vec<Vec<u32>> {
+    let level = |after: &str| -> Option<u32> {
+        let digits: String = after.trim_start_matches(|c: char| c.is_whitespace() || "=(".contains(c)).trim_start_matches(".set(").chars().take_while(char::is_ascii_digit).collect();
+        digits.parse().ok().filter(|v| (1..=99).contains(v))
+    };
+    // `const val NAME = 24`.
+    let mut constants: Vec<(String, u32)> = Vec::new();
+    for line in text.lines() {
+        let t = line.trim().trim_start_matches("private ").trim_start_matches("internal ").trim_start_matches("public ");
+        if let Some(rest) = t.strip_prefix("const val ").or_else(|| t.strip_prefix("val ")) {
+            let (name, value) = rest.split_once('=').unwrap_or((rest, ""));
+            let name = name.split(':').next().unwrap_or("").trim();
+            if let Some(v) = level(value).filter(|_| !name.is_empty()) {
+                constants.push((name.to_string(), v));
+            }
+        }
+    }
     let mut out = Vec::new();
     for line in text.lines() {
         let t = line.trim();
-        let level = |after: &str| -> Option<u32> {
-            let digits: String = after.trim_start_matches(|c: char| c.is_whitespace() || "=(.set".contains(c)).chars().take_while(char::is_ascii_digit).collect();
-            digits.parse().ok().filter(|v| (1..=99).contains(v))
-        };
-        let named = t.trim_start_matches("private ").trim_start_matches("internal ");
-        if let Some(rest) = named.strip_prefix("const val ").or_else(|| named.strip_prefix("val ")) {
-            let (name, value) = rest.split_once('=').unwrap_or((rest, ""));
-            let name = name.split(':').next().unwrap_or("").trim();
-            if name.replace('_', "").to_ascii_lowercase().contains("minsdk") {
-                out.extend(level(value));
+        let Some(i) = t.find("minSdk") else { continue };
+        if i > 0 && (t.as_bytes()[i - 1].is_ascii_alphanumeric() || t.as_bytes()[i - 1] == b'_') {
+            continue;
+        }
+        let after = &t[i + "minSdk".len()..];
+        let after = after.strip_prefix("Version").unwrap_or(after);
+        if !after.trim_start().starts_with(['=', '(', '.', ':']) {
+            continue;
+        }
+        let mut group: Vec<u32> = level(after.trim_start().trim_start_matches(':').split_once('=').map_or(after, |(_, v)| v)).into_iter().collect();
+        if group.is_empty() {
+            for (name, v) in &constants {
+                if name != "minSdk" && has_word(after, name) && !group.contains(v) {
+                    group.push(*v);
+                }
             }
-        } else if let Some(i) = t.find("minSdk") {
-            let after = t[i + "minSdk".len()..].strip_prefix("Version").unwrap_or(&t[i + "minSdk".len()..]);
-            if (i == 0 || !t.as_bytes()[i - 1].is_ascii_alphanumeric()) && after.trim_start().starts_with(['=', '(', '.']) {
-                out.extend(level(after));
-            }
+        }
+        if !group.is_empty() {
+            group.sort_unstable();
+            out.push(group);
         }
     }
     out
@@ -620,24 +742,26 @@ pub(super) fn logic_min_sdks(text: &str) -> Vec<u32> {
 fn aggregates_registered(text: &str) -> Vec<String> {
     let is_detekt = |n: &str| n.len() > 6 && n.starts_with("detekt") && n[6..].starts_with(|c: char| c.is_ascii_uppercase());
     let ident = |s: &str| s.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect::<String>();
+    // The call's arguments, across lines: `register("detektAll",\n    Detekt::class.java)`.
+    let arguments = |open: usize| balanced(&text[open..], b'(', b')');
     let mut out = Vec::new();
-    for line in text.lines() {
-        let t = line.trim_start();
-        for key in ["register(", "create("] {
-            for (at, _) in line.match_indices(key) {
-                let b = line.as_bytes();
-                if at > 0 && (b[at - 1].is_ascii_alphanumeric() || b[at - 1] == b'_') {
-                    continue;
-                }
-                let rest = line[at + key.len()..].trim_start();
-                let Some(r) = rest.strip_prefix(['"', '\'']) else { continue };
-                let name = ident(r);
-                // `register("detektAll", Detekt::class)` is a Detekt task: read by its type.
-                if is_detekt(&name) && r[name.len()..].starts_with(['"', '\'']) && !has_word(&r[name.len()..], "Detekt") {
-                    out.push(name);
-                }
+    for key in ["register(", "create("] {
+        for (at, _) in text.match_indices(key) {
+            let b = text.as_bytes();
+            if at > 0 && (b[at - 1].is_ascii_alphanumeric() || b[at - 1] == b'_') {
+                continue;
+            }
+            let rest = text[at + key.len()..].trim_start();
+            let Some(r) = rest.strip_prefix(['"', '\'']) else { continue };
+            let name = ident(r);
+            // `register("detektAll", Detekt::class)` is a Detekt task: read by its type.
+            if is_detekt(&name) && r[name.len()..].starts_with(['"', '\'']) && !has_word(arguments(at + key.len() - 1), "Detekt") {
+                out.push(name);
             }
         }
+    }
+    for line in text.lines() {
+        let t = line.trim_start();
         if let Some(v) = t.strip_prefix("val ").filter(|v| v.contains(" by tasks.registering") && !has_word(v, "Detekt")) {
             out.push(ident(v));
         }
@@ -649,30 +773,55 @@ fn aggregates_registered(text: &str) -> Vec<String> {
     out
 }
 
-/// The detekt task names a script writes as strings (`"detektDebug"`), but not one it only
-/// configures (`named("detektMain") { … }`) outside a `dependsOn(…)`.
-fn task_literals(text: &str) -> Vec<String> {
-    let spans: Vec<(usize, usize)> = dependency_spans(text).iter().map(|s| {
-        let start = s.as_ptr() as usize - text.as_ptr() as usize;
-        (start, start + s.len())
-    }).collect();
+/// The detekt tasks the aggregate `name` depends on: those in a `dependsOn(…)` (or
+/// `finalizedBy`) of a block that configures it (`tasks.register("detektFull") { … }`,
+/// `detektFull.configure { … }`), and those passed to a helper of the same script whose body has
+/// it depend on what it is given (Element X's `dependOnDetektTasks("detektDebug", …)`, whose body
+/// is `detektFull.configure { dependsOn(tasks.named { it in names }) }`). Not a name the script
+/// writes elsewhere (`tasks.matching { it.name == "detektMain" }.configureEach { enabled = false }`).
+fn aggregate_dependencies(text: &str, name: &str) -> Vec<String> {
     let mut out = Vec::new();
-    for (at, _) in text.match_indices("detekt") {
+    let mut blocks = Vec::new();
+    for (at, _) in text.match_indices(name) {
         let b = text.as_bytes();
-        if at == 0 || !matches!(b[at - 1], b'"' | b'\'') {
+        let end = at + name.len();
+        if (at > 0 && (b[at - 1].is_ascii_alphanumeric() || b[at - 1] == b'_')) || b.get(end).is_some_and(|c| c.is_ascii_alphanumeric() || *c == b'_') {
             continue;
         }
-        let name: String = text[at..].chars().take_while(|c| c.is_ascii_alphanumeric()).collect();
-        if b.get(at + name.len()) != Some(&b[at - 1]) {
+        let rest = text[end..].trim_start_matches(['"', '\'', ')']);
+        let block = block_after(rest);
+        if !block.is_empty() {
+            blocks.push(block);
+        }
+    }
+    for block in &blocks {
+        for span in dependency_spans(block) {
+            out.extend(detekt_tasks_in(span).into_iter().map(|(_, n)| n));
+        }
+    }
+    // Helpers: `fun dependOnDetektTasks(vararg names: String) { detektFull.configure { dependsOn(…) } }`.
+    for (at, _) in text.match_indices("fun ") {
+        if at > 0 && (text.as_bytes()[at - 1].is_ascii_alphanumeric() || text.as_bytes()[at - 1] == b'_') {
             continue;
         }
-        let before = text[..at - 1].trim_end();
-        let line = &before[before.rfind('\n').map_or(0, |j| j + 1)..];
-        let configures = before.ends_with('(') && (line.contains("named") || line.contains("getByName"));
-        if configures && !spans.iter().any(|(s, e)| (*s..*e).contains(&at)) {
+        let sig = &text[at + 4..];
+        let Some(open) = sig.find('(') else { continue };
+        let helper = sig[..open].rsplit('.').next().unwrap_or("").trim();
+        if helper.is_empty() || !helper.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
             continue;
         }
-        out.push(name);
+        let body = block_after(balanced(&sig[open..], b'(', b')').len().checked_add(open).map_or("", |e| &sig[e..]));
+        if !(has_word(body, name) && (body.contains("dependsOn") || body.contains("finalizedBy"))) {
+            continue;
+        }
+        for (call, _) in text.match_indices(helper) {
+            let b = text.as_bytes();
+            let end = call + helper.len();
+            if (call > 0 && (b[call - 1].is_ascii_alphanumeric() || b[call - 1] == b'_')) || b.get(end) != Some(&b'(') || text[..call].trim_end().ends_with("fun") {
+                continue;
+            }
+            out.extend(detekt_tasks_in(balanced(&text[end..], b'(', b')')).into_iter().map(|(_, n)| n));
+        }
     }
     out
 }
@@ -999,9 +1148,43 @@ mod tests {
 
     #[test]
     fn a_convention_plugins_excludes_and_min_sdk() {
-        let text = strip_code_comments("tasks.withType<Detekt>().configureEach {\n    exclude(\"org/x/**\", \"**/Gen.kt\")\n    exclude { it.file.path.contains(\"build\") }\n    // exclude(\"commented/**\")\n}\ntasks.named<Detekt>(\"detektMain\") { exclude(\"only/main/**\") }\nextensions.configure<KtlintExtension> {\n    filter { exclude(\"**/A.kt\") }\n}\nktlint {\n    filter { exclude(\"b/**\") }\n}\nsourceSets { exclude(\"not/a/tool/**\") }\n");
-        assert_eq!(convention_excludes(&text), (vec!["**/org/x/**".to_string(), "**/Gen.kt".to_string()], vec!["**/A.kt".to_string(), "**/b/**".to_string()]));
-        assert_eq!(logic_min_sdks("object Versions {\n    private const val MIN_SDK_FOSS = 24\n    const val minSdkEnterprise: Int = 33\n    const val TARGET_SDK = 35\n}\nandroid { defaultConfig { minSdk = 23; minSdkPreview = \"x\" } }\nminSdkVersion(21)\nminSdk.set(26)\nminSdk = Versions.minSdk(project)\n"), [24, 33, 23, 21, 26]);
+        let text = strip_code_comments(concat!(
+            "tasks.withType<Detekt>().configureEach {\n    exclude(\"org/x/**\", \"**/Gen.kt\")\n    exclude { it.file.path.contains(\"build\") }\n    // exclude(\"commented/**\")\n}\n",
+            "tasks.withType(Detekt::class.java) { exclude(\"c/**\") }\n",
+            "tasks.withType(Detekt) {\n    exclude 'g/**'\n}\n",
+            // One task, or under a condition: not every Detekt task's.
+            "tasks.named<Detekt>(\"detektMain\") { exclude(\"only/main/**\") }\n",
+            "tasks.withType<Detekt>().named(\"detektTest\") { exclude(\"fixtures/**\") }\n",
+            "tasks.withType<Detekt>().configureEach { if (name.contains(\"Test\")) exclude(\"t/**\") }\n",
+            "extensions.configure<KtlintExtension> {\n    filter { exclude(\"**/A.kt\") }\n}\n",
+            "configure(KtlintExtension::class.java) { filter { exclude(\"k/**\") } }\n",
+            "ktlint {\n    filter { exclude(\"b/**\") }\n}\n",
+            "tasks.withType<LintTask>().configureEach { exclude(\"l/**\") }\n",
+            "sourceSets { exclude(\"not/a/tool/**\") }\n",
+        ));
+        let (detekt, ktlint) = convention_excludes(&text);
+        assert_eq!(detekt, ["org/x/**", "**/Gen.kt", "c/**", "g/**"]);
+        assert_eq!(ktlint, ["l/**", "**/A.kt", "k/**", "b/**"]);
+        // Each line that sets minSdk, with the levels it can be.
+        let element_x = "object Versions {\n    private const val MIN_SDK_FOSS = 24\n    private const val MIN_SDK_ENTERPRISE = 33\n    const val MIN_SDK_FOR_CHANNELS = 26\n    fun minSdk(isEnterpriseBuild: Boolean) = if (isEnterpriseBuild) MIN_SDK_ENTERPRISE else MIN_SDK_FOSS\n}\n";
+        assert_eq!(logic_min_sdks(element_x), [vec![24, 33]]);
+        assert_eq!(logic_min_sdks("android { defaultConfig { minSdk = 23; minSdkPreview = \"x\" } }\nminSdkVersion(21)\nminSdk.set(26)\nminSdk = Versions.minSdk(project)\nconst val minSdk = 22\nif (Build.VERSION.SDK_INT >= MIN_SDK_FOR_CHANNELS) {}\n"), [vec![23], vec![21], vec![26], vec![22]]);
+        // ktlint's or detekt's command line in CI, not a job named after it.
+        let dir = std::env::temp_dir().join(format!("dittomark-ci-cli-{}", std::process::id()));
+        let ci = |name: &str, text: &str| {
+            let _ = std::fs::remove_dir_all(&dir);
+            std::fs::create_dir_all(dir.join(".github/workflows")).unwrap();
+            std::fs::write(dir.join(name), text).unwrap();
+            ci_runs_cli(&dir, &[name.to_string()])
+        };
+        assert!(!ci(".github/workflows/q.yml", "jobs:\n  ktlint:\n    steps:\n      - name: ktlint report\n        run: ./gradlew ktlintCheck\n  all:\n    needs: [lint, ktlint, detekt]\n"));
+        assert!(ci(".github/workflows/q.yml", "jobs:\n  k:\n    steps:\n      - run: curl -sSLO https://x/ktlint && chmod a+x ktlint && ./ktlint \"**/*.kt\"\n"));
+        assert!(ci(".github/workflows/q.yml", "jobs:\n  k:\n    steps:\n      - run: java -jar detekt-cli-1.23.8-all.jar --input .\n"));
+        assert!(ci(".pre-commit-config.yaml", "repos:\n  - repo: https://x\n    hooks:\n      - id: ktlint\n"));
+        let _ = std::fs::remove_dir_all(&dir);
+        // A function defined in one convention and called from another.
+        assert!(defines_function_called_by("fun Project.configureQuality() {\n}\n", "plugins { id(\"dev.detekt\") }\nconfigureQuality()\n"));
+        assert!(!defines_function_called_by("fun Project.configureQuality() {\n}\n", "plugins { id(\"dev.detekt\") }\n"));
     }
 
     #[test]
@@ -1016,6 +1199,13 @@ mod tests {
         assert!(!build("tasks.register(\"detektAll\") { dependsOn(\"detekt\", \"detektBaselineMain\") }\n").is_typed("detektAll"));
         assert!(!build("tasks.register(\"detektAll\") { dependsOn(\"detekt\") }\ntasks.named<Detekt>(\"detektMain\") { exclude(\"x\") }\n").is_typed("detektAll"));
         assert!(!build("tasks.register(\"detektAll\", Detekt::class) { source(\"detektMain\") }\n").is_typed("detektAll"));
+        // A typed name elsewhere in the file: one it disables, or excludes from the build.
+        assert!(!build("tasks.register(\"detektAll\") {\n    dependsOn(subprojects.map { \"${it.path}:detekt\" })\n}\nsubprojects {\n    tasks.matching { it.name == \"detektMain\" }.configureEach { enabled = false }\n}\n").is_typed("detektAll"));
+        assert!(!build("tasks.register(\"detektAll\") { dependsOn(\"detekt\") }\ngradle.startParameter.excludedTaskNames += \"detektMain\"\n").is_typed("detektAll"));
+        // A Detekt task registered across lines is read by its type, not as an aggregate.
+        assert!(aggregates_registered("tasks.register(\"detektAll\",\n    Detekt::class.java) {\n    setSource(files(\"src\"))\n}\n").is_empty());
+        // `detektAll.configure { dependsOn(…) }` configures the aggregate too.
+        assert!(build("val detektAll = tasks.register(\"detektAll\")\ndetektAll.configure { dependsOn(\"detektDebug\") }\n").is_typed("detektAll"));
         assert_eq!(aggregates_registered("tasks.register(\"detektFull\")\ntasks.register<Detekt>(\"detektX\")\ntask detektY(type: Detekt) {}\nval detektZ by tasks.registering\nfoo.register(\"lint\")\n"), ["detektFull", "detektZ"]);
     }
 }

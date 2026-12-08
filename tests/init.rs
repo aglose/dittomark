@@ -213,7 +213,9 @@ fn a_convention_plugins_settings_are_read() {
     write(&root, "plugins/settings.gradle.kts", "rootProject.name = \"plugins\"\n");
     write(&root, "plugins/build.gradle.kts", "plugins {\n    `kotlin-dsl`\n}\ndependencies {\n    implementation(libs.plugins.detekt.asDependency())\n}\n");
     write(&root, "plugins/src/main/kotlin/app.common.gradle.kts", "plugins {\n    id(\"dev.detekt\")\n    id(\"org.jlleitschuh.gradle.ktlint\")\n}\nconfigureQuality()\n");
-    write(&root, "plugins/src/main/kotlin/Quality.kt", "fun Project.configureQuality() {\n    tasks.withType<Detekt>().configureEach {\n        exclude(\"org/vendored/**\")\n    }\n    extensions.configure<KtlintExtension> {\n        filter {\n            exclude { it.file.path.contains(\"generated\") }\n            exclude(\"**/Vendored.kt\")\n        }\n    }\n}\n\nprivate const val MIN_SDK_FOSS = 24\nprivate const val MIN_SDK_ENTERPRISE = 33\n\nfun  unchecked() {}\n");
+    write(&root, "plugins/src/main/kotlin/Quality.kt", "fun Project.configureQuality() {\n    tasks.withType<Detekt>().configureEach {\n        exclude(\"org/vendored/**\")\n    }\n    extensions.configure<KtlintExtension> {\n        filter {\n            exclude { it.file.path.contains(\"generated\") }\n            exclude(\"**/Vendored.kt\")\n        }\n    }\n}\n\nprivate const val MIN_SDK_FOSS = 24\nprivate const val MIN_SDK_ENTERPRISE = 33\nfun minSdk(enterprise: Boolean) = if (enterprise) MIN_SDK_ENTERPRISE else MIN_SDK_FOSS\n\nfun  unchecked() {}\n");
+    // A test fixture of the plugins says otherwise: not read.
+    write(&root, "plugins/src/functionalTest/kotlin/QualityTest.kt", "val fixture = \"\"\"\ndetekt { buildUponDefaultConfig = true }\nandroid { defaultConfig { minSdk = 21 } }\n\"\"\"\n");
     write(&root, ".editorconfig", "[*.{kt,kts}]\nktlint_code_style = ktlint_official\n");
     write(&root, "lib/build.gradle.kts", "plugins {\n    id(\"app.common\")\n}\n");
     write(&root, "lib/src/main/kotlin/org/vendored/Vendored.kt", "package org.vendored\n\nfun  vendored() {}\n");
@@ -224,19 +226,43 @@ fn a_convention_plugins_settings_are_read() {
     for line in [
         "# plugins holds the build's own logic (convention plugins), whose build runs none of detekt, lint\n# and ktlint: not checked.\nexclude = [\"plugins/**\"]\n",
         "# plugins/src/main/kotlin/app.common.gradle.kts applies detekt's Gradle plugin",
-        "\ninclude = [\"**/src/**\"]\n# plugins/src/main/kotlin/Quality.kt excludes these from every Detekt task:\nexclude = [\"**/org/vendored/**\"]\n",
-        "# plugins/src/main/kotlin/Quality.kt excludes these from ktlint:\nexclude = [\"**/Vendored.kt\"]\n",
-        "the build logic does (plugins/src/main/kotlin/Quality.kt: 24, 33).\n# lint's checks compare with the lowest, for every module:\nmin-sdk = 24\n",
+        "\ninclude = [\"**/src/**\"]\n# plugins/src/main/kotlin/Quality.kt excludes these from detekt (Gradle matches them in each source directory):\nexclude = [\"**/src/*/{kotlin,java}/org/vendored/**\"]\n",
+        "# plugins/src/main/kotlin/Quality.kt excludes these from ktlint (Gradle matches them in each source directory):\nexclude = [\"**/src/*/{kotlin,java}/**/Vendored.kt\"]\n",
+        "the build logic sets it (plugins/src/main/kotlin/Quality.kt, choosing among 24, 33 (a build option; the lowest is the default build's in most builds)):\nmin-sdk = 24\n",
     ] {
         assert!(toml.contains(line), "{line:?} not in\n{toml}");
     }
+    assert!(!toml.contains("build-upon-default-config = true"), "{toml}");
     let cfg = Config::load(root.clone(), &root.join("dittomark.toml")).unwrap();
-    assert_eq!(cfg.ktlint_exclude, ["**/Vendored.kt"]);
+    assert_eq!(cfg.ktlint_exclude, ["**/src/*/{kotlin,java}/**/Vendored.kt"]);
     // detekt's EmptyFunctionBlock and ktlint's no-multi-spaces: only on the module's own file.
     let o = run(&["check", s(&root), "--no-baseline"]);
     let out = text(&o.stdout);
     assert!(out.contains("lib/src/main/kotlin/app/Own.kt") && out.contains("[EmptyFunctionBlock]") && out.contains("[standard:no-multi-spaces]"), "{out}");
     assert!(!out.contains("Vendored.kt") && !out.contains("plugins/"), "{out}");
+
+    // spotless at the root over every Kotlin file reaches the build logic: it stays checked.
+    write(&root, "build.gradle.kts", "plugins { id(\"com.diffplug.spotless\") }\nspotless { kotlin { target(\"**/*.kt\"); ktlint() } }\n");
+    let o = run(&["init", s(&root), "--force"]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    assert!(!toml.contains("exclude = [\"plugins/**\"]"), "{toml}");
+    let _ = std::fs::remove_dir_all(&root);
+
+    // alkaa's: `apply<DetektPlugin>()` in a precompiled convention, which names the configuration
+    // from the root.
+    let root = temp_dir("conventions-alkaa");
+    write(&root, "settings.gradle.kts", "includeBuild(\"plugins\")\ninclude(\":lib\")\n");
+    write(&root, "plugins/build.gradle.kts", "plugins {\n    `kotlin-dsl`\n}\ndependencies {\n    implementation(libs.detekt)\n}\n");
+    write(&root, "plugins/src/main/java/quality/detekt.gradle.kts", "apply<DetektPlugin>()\n\nconfigure<DetektExtension> {\n    config.setFrom(\"$rootDir/config/filters/detekt.yml\")\n}\n");
+    write(&root, "config/filters/detekt.yml", "naming:\n  FunctionNaming:\n    ignoreAnnotated: [ 'Composable' ]\n");
+    write(&root, "lib/build.gradle.kts", "plugins {\n    id(\"quality.detekt\")\n}\n");
+    let o = run(&["init", s(&root)]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    for line in ["passes config/filters/detekt.yml to detekt", "\nconfig = \"config/filters/detekt.yml\"\n", "plugins/src/main/java/quality/detekt.gradle.kts applies detekt's Gradle plugin", "\nexclude = [\"plugins/**\"]\n"] {
+        assert!(toml.contains(line), "{line:?} not in\n{toml}");
+    }
     let _ = std::fs::remove_dir_all(&root);
 }
 

@@ -1189,12 +1189,35 @@ fn toml_list(v: &str) -> Vec<String> {
     if !v.starts_with('[') {
         return vec![toml_str(v)];
     }
-    v[1..v.len().saturating_sub(1)].split(',').map(toml_str).filter(|s| !s.is_empty()).collect()
+    // Split at the commas between items, not those in a string (`"**/{test,androidTest}/**"`).
+    let inner = &v[1..v.len().saturating_sub(1)];
+    let mut items = Vec::new();
+    let (mut start, mut quote) = (0, None);
+    for (i, c) in inner.char_indices() {
+        match (c, quote) {
+            ('"' | '\'', None) => quote = Some(c),
+            (q, Some(open)) if q == open && !inner[..i].ends_with('\\') => quote = None,
+            (',', None) => {
+                items.push(&inner[start..i]);
+                start = i + 1;
+            }
+            _ => {}
+        }
+    }
+    items.push(&inner[start..]);
+    items.into_iter().map(toml_str).filter(|s| !s.is_empty()).collect()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_list_splits_between_items_not_in_strings() {
+        assert_eq!(toml_list(r#"["**/{test,androidTest}/**", "a,b", "c"]"#), ["**/{test,androidTest}/**", "a,b", "c"]);
+        assert_eq!(toml_list(r#"["x", ]"#), ["x"]);
+        assert_eq!(toml_list(r#""one""#), ["one"]);
+    }
 
     #[test]
     fn detekt_config_list_merges_in_order() {
