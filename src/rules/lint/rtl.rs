@@ -73,7 +73,7 @@
 use crate::rules::prelude::*;
 
 use super::chrome_os_source::{resolve_local, type_name};
-use super::foreground_service_permission::{depends_on, mains, target_of};
+use super::foreground_service_permission::{mains, target_of};
 use super::locale_folder::folder_config;
 use super::security::main_target_sdk;
 
@@ -153,10 +153,8 @@ const K_GRAVITY: u64 = 4;
 const K_SYMMETRY: u64 = 5;
 /// Left/right attribute next to its start/end twin.
 const K_REDUNDANT: u64 = 6;
-/// Left/right attribute alone, below API 17.
-const K_ADD: u64 = 7;
-/// Left/right attribute alone, from API 17.
-const K_REPLACE: u64 = 8;
+/// Left/right attribute alone (decided as add vs replace by per-module `minSdk` in `finish`).
+const K_OLD_ALONE: u64 = 7;
 /// Start/end attribute alone, below API 17.
 const K_ALSO_OLD: u64 = 9;
 /// `Gravity.LEFT` in Kotlin; bits from `TIMES_SHIFT` up: how many times UAST shows it.
@@ -169,19 +167,11 @@ const F_LEFT: u64 = 1 << 9;
 const TIMES_SHIFT: u32 = 16;
 
 #[derive(Default)]
-pub struct Check {
-    /// lint's `project.minSdk` as the configuration has it (1 when not stated: lint's -1 compares
-    /// the same against 17).
-    min_sdk: u32,
-}
+pub struct Check;
 
 impl LintCheck for Check {
     fn issues(&self) -> &'static [&'static RuleMeta] {
         ISSUES
-    }
-
-    fn configure(&mut self, cfg: &RuleConfig) {
-        self.min_sdk = cfg.min_sdk;
     }
 
     fn xml_kinds(&self) -> &'static [XmlKind] {
@@ -235,7 +225,6 @@ impl LintCheck for Check {
         let value: &[u8] = &value;
         // `element.getAttributeNodeNS(ANDROID_URI, name)`.
         let android = |local: &[u8]| f.attr_uri(e, ANDROID_URI, local);
-        let below_17 = self.min_sdk < RTL_API;
         match name {
             b"supportsRtl" => {
                 out.fact(SPECIFIES_RTL, e, a.name_start, b"", b"", b"", 0);
@@ -248,7 +237,7 @@ impl LintCheck for Check {
                     );
                 }
                 // `Boolean.valueOf`.
-                if value.eq_ignore_ascii_case(b"true") && below_17 {
+                if value.eq_ignore_ascii_case(b"true") {
                     out.fact(CANDIDATE, e, a.value_start, b"", b"", b"", K_TARGET);
                 }
             }
@@ -275,7 +264,7 @@ impl LintCheck for Check {
                         }
                     }
                     None => {
-                        if below_17 && folder_version(f.folder()) < RTL_API as i32 {
+                        if folder_version(f.folder()) < RTL_API as i32 {
                             out.fact(CANDIDATE, e, a.name_start, expected, b"", b"", K_ALSO_GRAVITY);
                         }
                     }
@@ -313,20 +302,14 @@ impl LintCheck for Check {
                 }
                 let has_twin = android(twin.as_bytes()).is_some();
                 let folder = folder_version(f.folder());
+                let v17 = folder >= RTL_API as i32;
                 if old {
                     if has_twin {
-                        let v17 = folder >= RTL_API as i32;
-                        if !below_17 || v17 {
-                            out.fact(CANDIDATE, e, a.name_start, f.attr_name(a), b"", b"", K_REDUNDANT | if v17 { F_V17 } else { 0 });
-                        }
-                    } else if below_17 {
-                        if folder < RTL_API as i32 {
-                            out.fact(CANDIDATE, e, a.name_start, f.attr_name(a), value, b"", K_ADD);
-                        }
+                        out.fact(CANDIDATE, e, a.name_start, f.attr_name(a), b"", b"", K_REDUNDANT | if v17 { F_V17 } else { 0 });
                     } else {
-                        out.fact(CANDIDATE, e, a.name_start, f.attr_name(a), value, b"", K_REPLACE);
+                        out.fact(CANDIDATE, e, a.name_start, f.attr_name(a), value, b"", K_OLD_ALONE | if v17 { F_V17 } else { 0 });
                     }
-                } else if below_17 && !has_twin && folder < RTL_API as i32 {
+                } else if !has_twin && !v17 {
                     out.fact(CANDIDATE, e, a.name_start, f.attr_name(a), value, b"", K_ALSO_OLD);
                 }
             }
@@ -406,7 +389,6 @@ impl LintCheck for Check {
         if candidates.is_empty() && uses.is_empty() {
             return;
         }
-        let min = p.min_sdk;
 
         // Each module's main manifest.
         let mut modules: Vec<(u32, u8, &Fact)> = Vec::new();
@@ -457,7 +439,10 @@ impl LintCheck for Check {
             any_manifest && !global_says_false
         };
 
+        let min_of = |file: u32| p.module_info(file).and_then(|i| i.min_sdk).unwrap_or(p.min_sdk);
+
         for c in candidates {
+            let min = min_of(c.file);
             let kind = c.n & KIND_MASK;
             let v17 = c.n & F_V17 != 0;
             let left = c.n & F_LEFT != 0;
@@ -508,14 +493,13 @@ impl LintCheck for Check {
                         out.report(&RTL_HARDCODED, c, format!("Redundant attribute `{name}`; already defining `{twin_name}` with `targetSdkVersion` {target}"));
                     }
                 }
-                K_ADD => {
-                    // The one message that does not ask whether right-to-left applies.
+                K_OLD_ALONE => {
                     if min < RTL_API {
-                        out.report(&RTL_HARDCODED, c, format!("Consider adding `{prefix}:{twin_name}=\"{value}\"` to better support right-to-left layouts"));
-                    }
-                }
-                K_REPLACE => {
-                    if rtl(c.file) && min >= RTL_API {
+                        // The one message that does not ask whether right-to-left applies.
+                        if !v17 {
+                            out.report(&RTL_HARDCODED, c, format!("Consider adding `{prefix}:{twin_name}=\"{value}\"` to better support right-to-left layouts"));
+                        }
+                    } else if rtl(c.file) {
                         out.report(
                             &RTL_HARDCODED,
                             c,
@@ -616,7 +600,8 @@ struct MergedRtl {
 
 fn compute_merged_rtl(p: &Project, main: u32, modules: &[(u32, u8, &Fact)], specifies: &[Fact]) -> MergedRtl {
     let mut out = MergedRtl::default();
-    let in_merged = |m: u32| m == main || (m != u32::MAX && main != u32::MAX && depends_on(p, main, m));
+    let deps = p.transitive_deps(main);
+    let in_merged = |m: u32| m == main || deps.contains(&m);
     // Highest priority first: `main`'s own manifest before dependency modules' manifests.
     let mut decided = false;
     let mut consider = |f: &Fact| {
@@ -627,7 +612,9 @@ fn compute_merged_rtl(p: &Project, main: u32, modules: &[(u32, u8, &Fact)], spec
         if f.n & 1 != 0 {
             out.specifies_rtl = true;
             if !decided {
-                out.says_false = p.s(f.a) == b"false";
+                let raw = p.str(f.a);
+                let resolved = p.substitute_placeholders(main, raw);
+                out.says_false = resolved == "false";
                 decided = true;
             }
         }
@@ -643,23 +630,17 @@ fn compute_merged_rtl(p: &Project, main: u32, modules: &[(u32, u8, &Fact)], spec
     if specifies.iter().any(|s| in_merged(p.module(s.file))) {
         out.specifies_rtl = true;
     }
-    if let Some(model) = p.model.as_deref() {
-        if let Some(dir) = p.modules.get(main as usize) {
-            if let Some(lib_manifests) = model.module_manifests(dir) {
-                for path in lib_manifests {
-                    if let Ok(src) = std::fs::read(path) {
-                        let (app, sup) = lib_manifest_rtl(&src);
-                        if app {
-                            out.has_app = true;
-                        }
-                        if let Some(is_false) = sup {
-                            out.specifies_rtl = true;
-                            if !decided {
-                                out.says_false = is_false;
-                                decided = true;
-                            }
-                        }
-                    }
+    for path in &p.merged_manifests(main).external_paths {
+        if let Ok(src) = std::fs::read(path) {
+            let (app, sup) = lib_manifest_rtl(p, main, &src);
+            if app {
+                out.has_app = true;
+            }
+            if let Some(is_false) = sup {
+                out.specifies_rtl = true;
+                if !decided {
+                    out.says_false = is_false;
+                    decided = true;
                 }
             }
         }
@@ -669,7 +650,7 @@ fn compute_merged_rtl(p: &Project, main: u32, modules: &[(u32, u8, &Fact)], spec
 
 /// Reads `<application>` presence and `android:supportsRtl` from a raw manifest XML (used for
 /// external AAR manifests from `.dittomark/model`). Returns `(has_app, Option<is_false>)`.
-fn lib_manifest_rtl(src: &[u8]) -> (bool, Option<bool>) {
+fn lib_manifest_rtl(p: &Project, main: u32, src: &[u8]) -> (bool, Option<bool>) {
     let mut doc = crate::xml::XmlDoc::default();
     doc.parse(src);
     let f = XmlFile { path: "AndroidManifest.xml", src, doc: &doc, kind: XmlKind::Manifest };
@@ -678,7 +659,12 @@ fn lib_manifest_rtl(src: &[u8]) -> (bool, Option<bool>) {
         return (false, None);
     };
     match f.attr_uri(app, ANDROID_URI, b"supportsRtl") {
-        Some(v) => (true, Some(f.value(v).as_ref() == b"false")),
+        Some(v) => {
+            let val = f.value(v);
+            let raw = std::str::from_utf8(val.as_ref()).unwrap_or("");
+            let resolved = p.substitute_placeholders(main, raw);
+            (true, Some(resolved == "false"))
+        }
         None => (true, None),
     }
 }

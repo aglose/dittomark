@@ -534,7 +534,7 @@ fn parent_dir(d: &str) -> Option<&str> {
 /// Read the build scripts of the project at the root: each module's `lint { }` options, its
 /// `lint.xml`s and the modules it depends on. Does nothing for a project that is not a Gradle build.
 pub fn scan(cfg: &mut Config) {
-    if !cfg.lint_gradle || !cfg.lint_enabled || !cfg.only.is_empty() {
+    if !cfg.lint_gradle || !cfg.lint_enabled || (!cfg.only.is_empty() && cfg.lint_app_modules.is_empty()) {
         return;
     }
     let root = cfg.root.clone();
@@ -697,7 +697,7 @@ pub fn scan(cfg: &mut Config) {
     }
     // A module that checks dependencies reaches modules whose own scripts were not read for
     // dependencies (no `lint` in them): read those too, for the project(...) lines.
-    if found.scopes.iter().any(|s| s.opts.check_dependencies == Some(true)) {
+    if !cfg.lint_app_modules.is_empty() || found.scopes.iter().any(|s| s.opts.check_dependencies == Some(true)) {
         for dir in &modules {
             if parsed.contains(dir) {
                 continue;
@@ -1102,11 +1102,125 @@ fn ignored_by_path(eff: &Effective, id: &str, rel: &str) -> bool {
     false
 }
 
+fn norm_mod_dir(dir: &str) -> String {
+    if dir == "." { String::new() } else { dir.trim_matches('/').to_string() }
+}
+
+/// The set of module directories reachable from `[lint] app-modules` / `--app-modules` (each
+/// selected app module plus its transitive project dependencies). `None` when no app-module
+/// scoping is configured, or when `"*"` is requested and no app module is known yet.
+pub fn app_reachable_dirs(cfg: &Config) -> Option<HashSet<String>> {
+    if !cfg.lint_enabled || cfg.lint_app_modules.is_empty() {
+        return None;
+    }
+    let mut deps: HashMap<String, Vec<String>> = HashMap::new();
+    for s in &cfg.lint_found.scopes {
+        if !s.deps.is_empty() {
+            let entry = deps.entry(s.dir.clone()).or_default();
+            for d in &s.deps {
+                if !entry.contains(d) {
+                    entry.push(d.clone());
+                }
+            }
+        }
+    }
+    if let Some(m) = cfg.model.as_deref() {
+        let by_path: HashMap<&str, String> = m.modules.iter().map(|md| (md.path.as_str(), norm_mod_dir(&md.dir))).collect();
+        for md in &m.modules {
+            if md.dir.starts_with('/') || md.dir.starts_with("..") {
+                continue;
+            }
+            let from = norm_mod_dir(&md.dir);
+            let entry = deps.entry(from).or_default();
+            for p in &md.project_deps {
+                if let Some(to) = by_path.get(p.as_str()) {
+                    if !entry.contains(to) {
+                        entry.push(to.clone());
+                    }
+                }
+            }
+        }
+    }
+    let mut seeds: Vec<String> = Vec::new();
+    let wildcard_only = cfg.lint_app_modules.iter().all(|s| matches!(s.trim(), "*" | "all"));
+    for raw in &cfg.lint_app_modules {
+        let sel = raw.trim();
+        if sel.is_empty() {
+            continue;
+        }
+        if matches!(sel, "*" | "all") {
+            if let Some(m) = cfg.model.as_deref() {
+                for md in &m.modules {
+                    if md.kind.as_deref() == Some("app") && !md.dir.starts_with('/') && !md.dir.starts_with("..") {
+                        let d = norm_mod_dir(&md.dir);
+                        if !seeds.contains(&d) {
+                            seeds.push(d);
+                        }
+                    }
+                }
+            }
+            for s in &cfg.lint_found.scopes {
+                if s.opts.check_dependencies == Some(true) && !seeds.contains(&s.dir) {
+                    seeds.push(s.dir.clone());
+                }
+            }
+            continue;
+        }
+        let mut matched = false;
+        let sel_dir = if sel == "." || sel == ":" { String::new() } else { sel.trim_start_matches(':').replace(':', "/").trim_matches('/').to_string() };
+        if let Some(m) = cfg.model.as_deref() {
+            for md in &m.modules {
+                if md.dir.starts_with('/') || md.dir.starts_with("..") {
+                    continue;
+                }
+                let md_dir = norm_mod_dir(&md.dir);
+                if md.path == sel || md_dir == sel_dir {
+                    if !seeds.contains(&md_dir) {
+                        seeds.push(md_dir);
+                    }
+                    matched = true;
+                }
+            }
+        }
+        if !matched {
+            if let Some(d) = module_of_path(&cfg.lint_found.modules, sel) {
+                if !seeds.contains(&d) {
+                    seeds.push(d);
+                }
+                matched = true;
+            }
+        }
+        if !matched && !seeds.contains(&sel_dir) {
+            seeds.push(sel_dir);
+        }
+    }
+    if seeds.is_empty() && wildcard_only {
+        return None;
+    }
+    let mut reached: HashSet<String> = HashSet::new();
+    let mut stack = seeds;
+    while let Some(d) = stack.pop() {
+        if !reached.insert(d.clone()) {
+            continue;
+        }
+        if let Some(next) = deps.get(&d) {
+            for dep in next {
+                if !reached.contains(dep) {
+                    stack.push(dep.clone());
+                }
+            }
+        }
+    }
+    Some(reached)
+}
+
 /// Apply the options to a run's findings (sorted by file, line and column): drop what the options
 /// turn off, give each lint finding its severity, and drop what a baseline names. Findings of
 /// other tools pass through.
 pub fn apply(cfg: &Config, files: &[SourceFile], metas: &[&'static RuleMeta], findings: Vec<Finding>) -> Vec<Finding> {
-    if !in_play(cfg) {
+    let play = in_play(cfg);
+    let app_filter = app_reachable_dirs(cfg);
+    if !play && app_filter.is_none() {
         return findings;
     }
     let mut r = Resolver::new(cfg);
@@ -1121,6 +1235,16 @@ pub fn apply(cfg: &Config, files: &[SourceFile], metas: &[&'static RuleMeta], fi
             continue;
         }
         let rel = files[f.file as usize].rel.as_str();
+        if let Some(allowed) = &app_filter {
+            let dir = r.owner(rel);
+            if !allowed.contains(&dir) {
+                continue;
+            }
+        }
+        if !play {
+            out.push(f);
+            continue;
+        }
         let ei = r.effective(rel);
         let eff = &r.effs[ei];
         let res = eff.resolve(meta, f.severity);

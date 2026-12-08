@@ -69,14 +69,14 @@ Closes the remaining Detekt rule gap, makes porting custom Detekt/Lint rules str
 
 Advances Android Lint parity for multi-module app builds and packages everything into a prebuilt release.
 
-- [ ] **4.1 Shared merged-manifest & app-scoped `checkDependencies` model (`src/project.rs`, `src/lintopts.rs`, `src/rules/lint/`)**
-  - Consolidate merged-manifest resolution (app manifest + transitive `project_deps` + external `lib_manifests` + `manifestPlaceholders` substitution) into a shared helper used across manifest-dependent lint checks.
-  - Export `resConfigs` and per-variant SDK levels in `dittomark model`.
-  - Support app-scoped `checkDependencies` filtering so modules unreachable from any app module aren't over-checked when matching `./gradlew :<app>:lint`.
-- [ ] **4.2 Audit remaining `docs/KNOWN-GAPS.md` over-report suspects**
-  - Triage and fix any over-reports in `ExifInterface`, `hardware_id`, `service_cast`, `firebase_analytics`, and re-verify the remaining Wave 1–4 checks (`AppCompatMethod`, Gradle-only fixtures) against lint 9.6.
-- [ ] **4.3 Multi-composite `dittomark init` (`src/init.rs`)**
-  - Auto-emit `[[detekt.sets]]` for `detektBuildScripts` (`detekt-kts.yml`) and respect `ignoredBuildTypes` (`release`, `benchmark`) during `dittomark init`.
-  - Make onboarding sibling composites in a monorepo one command per composite without hand-copied exclude lists.
-- [ ] **4.4 Cut release `v0.1.2`**
-  - Bump `Cargo.toml` version and publish prebuilt Linux (`x86_64` / `aarch64`, glibc + musl), macOS (`arm64` / `x86_64`), and Windows binaries with checksums and provenance.
+- [x] **4.1 Shared merged-manifest & app-scoped `checkDependencies` model (`src/project.rs`, `src/lintopts.rs`, `src/model/`, `src/rules/lint/`)**
+  - Added shared `Project::transitive_deps`, `Project::substitute_placeholders`, `Project::merged_manifests`, and `Project::visit_merged_manifests` helpers and refactored `RtlDetector` (`src/rules/lint/rtl.rs`) to use them (including `${...}` placeholder substitution in `android:supportsRtl` and per-module `minSdk` evaluation).
+  - Exported `compile_sdk`, per-variant `variant-sdk` (`productFlavors`/`buildTypes`), and `res-config` (`resourceConfigurations`) in `src/model/classpath.init.gradle` / `src/model/mod.rs` / `src/model/gradle.rs`, and wired `res_configs` into `MissingTranslation` (`src/rules/lint/translation.rs`).
+  - Added `[lint] app-modules` / `--app-modules` (`"*"` = all app modules) in `src/config.rs`, `src/cli.rs`, and `src/lintopts.rs` so modules unreachable from any selected app module are not over-checked when matching `./gradlew :<app>:lint`.
+- [x] **4.2 Audit remaining `docs/KNOWN-GAPS.md` over-report suspects**
+  - Audited `ExifInterface`, `HardwareIds`, `ServiceCast`/`WifiManagerLeak`, and `InvalidAnalyticsName`: fixed `ServiceCast` over-reports on `is`/`!is` checks, local `typealias` casts, and `getApplication()` `WifiManagerLeak`; fixed `HardwareIds` over-reports on shadowed `Build`/`SERIAL`, catch-guarded direct reflection, and `is`/`!is`; fixed `InvalidAnalyticsName` over-reports on non-2-arg `logEvent`/`put*` and shadowed local `Bundle` variables; guarded shadowed `ExifInterface` declarations and updated `docs/KNOWN-GAPS.md`.
+- [x] **4.3 Multi-composite `dittomark init` (`src/init.rs`, `src/init/typed.rs`)**
+  - Followed sibling `includeBuild("../...")` convention builds from `settings.gradle(.kts)` so shared monorepo convention plugins are read automatically without hand-copied exclude lists.
+  - Auto-emitted `[[detekt.sets]]` for active `detektBuildScripts` tasks (`detekt-kts.yml` over `**/*.gradle.kts`) and translated `ignoredBuildTypes` / `ignoredFlavors` / `ignoredVariants` into `[detekt] exclude` globs during `dittomark init`.
+- [x] **4.4 Prep release `v0.1.2` (`Cargo.toml`, `Cargo.lock`)**
+  - Bumped `Cargo.toml` and `Cargo.lock` to `0.1.2` (triggers full 7-target release-leg + clean-container CI checks on the PR); after the stacked PRs merge to `main`, run `git tag v0.1.2 && git push origin v0.1.2` per `docs/RELEASING.md` to publish prebuilt Linux (`x86_64` / `aarch64`, glibc + musl), macOS (`arm64` / `x86_64`), and Windows binaries with checksums and provenance.

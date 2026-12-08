@@ -91,6 +91,9 @@ pub struct Config {
     pub lint_found: crate::lintopts::Found,
     /// Whether the build scripts are read for lint's options.
     pub lint_gradle: bool,
+    /// `[lint] app-modules` / `--app-modules`: scope lint findings to these app modules and their
+    /// transitive project dependencies (`"*"` = every app module). Empty checks all modules.
+    pub lint_app_modules: Vec<String>,
     /// Reports of the real tools to take findings from (the deep tier): detekt checkstyle XML
     /// and lint XML. A report that does not exist is skipped, so a pull request without the
     /// deep job's artifact is still checked by the native rules.
@@ -172,6 +175,7 @@ impl Config {
             lint_opts: Default::default(),
             lint_found: Default::default(),
             lint_gradle: true,
+            lint_app_modules: Vec::new(),
             import_detekt: Vec::new(),
             rule_packs: Vec::new(),
             plugins: Vec::new(),
@@ -310,6 +314,7 @@ impl Config {
                 ("lint", "target-sdk") => cfg.target_sdk = value.parse().ok(),
                 ("lint", "check-test-sources") => cfg.lint_check_tests = value == "true",
                 ("lint", "gradle") => cfg.lint_gradle = value != "false",
+                ("lint", "app-modules") => cfg.lint_app_modules = toml_list(value),
                 ("lint", k) if cfg.set_lint_option(k, value) => {}
                 ("import", "detekt") => cfg.import_detekt = toml_list(value).iter().map(|p| cfg.root.join(p)).collect(),
                 ("import", "lint") => cfg.import_lint = toml_list(value).iter().map(|p| cfg.root.join(p)).collect(),

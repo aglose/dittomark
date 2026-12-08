@@ -2477,3 +2477,249 @@ fn model_detekt_prefers_enabled_variant_task_and_excludes_ignored_build_types() 
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+#[test]
+fn merged_manifest_placeholders_res_configs_and_app_modules() {
+    use dittomark::model::Placeholder;
+
+    // 1. Manifest placeholder substitution in merged RTL evaluation.
+    let dir = temp_dir("merged-placeholder-rtl");
+    write_file(&dir, "settings.gradle.kts", "include(\":app\", \":lib\")\n");
+    write_file(&dir, "app/build.gradle.kts", "plugins { id(\"com.android.application\") }\ndependencies { implementation(project(\":lib\")) }\n");
+    write_file(&dir, "lib/build.gradle.kts", "plugins { id(\"com.android.library\") }\n");
+    write_file(
+        &dir,
+        "app/src/main/AndroidManifest.xml",
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><application android:supportsRtl=\"${enableRtl}\"/></manifest>\n",
+    );
+    write_file(&dir, "lib/src/main/AndroidManifest.xml", "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"/>\n");
+    write_file(
+        &dir,
+        "lib/src/main/res/layout/item.xml",
+        "<LinearLayout xmlns:android=\"http://schemas.android.com/apk/res/android\" android:paddingLeft=\"8dp\"/>\n",
+    );
+
+    let make_model = |rtl_val: &str| {
+        Arc::new(Model {
+            key: key::staleness_key(&dir),
+            modules: vec![
+                Module {
+                    path: ":app".into(),
+                    dir: "app".into(),
+                    kind: Some("app".into()),
+                    min_sdk: Some(24),
+                    target_sdk: Some(35),
+                    project_deps: vec![":lib".into()],
+                    placeholders: vec![Placeholder { scope: "defaultConfig".into(), name: "enableRtl".into(), value: rtl_val.into() }],
+                    ..Module::default()
+                },
+                Module { path: ":lib".into(), dir: "lib".into(), kind: Some("lib".into()), min_sdk: Some(24), target_sdk: Some(35), ..Module::default() },
+            ],
+            ..Model::default()
+        })
+    };
+
+    let mut cfg_off = Config::new(dir.clone());
+    cfg_off.detekt_enabled = false;
+    cfg_off.only = vec!["RtlHardcoded".into(), "RtlEnabled".into()];
+    cfg_off.model = Some(make_model("false"));
+    let run_off = Engine::new(cfg_off).run();
+    assert!(run_off.findings.is_empty(), "supportsRtl=\"${{enableRtl}}\" -> false must suppress RTL: {:?}", run_off.findings);
+
+    let mut cfg_on = Config::new(dir.clone());
+    cfg_on.detekt_enabled = false;
+    cfg_on.only = vec!["RtlHardcoded".into()];
+    cfg_on.model = Some(make_model("true"));
+    let run_on = Engine::new(cfg_on).run();
+    assert_eq!(run_on.findings.len(), 1, "supportsRtl=\"${{enableRtl}}\" -> true must report RtlHardcoded: {:?}", run_on.findings);
+    let _ = std::fs::remove_dir_all(&dir);
+
+    // 2. `res_configs` limits MissingTranslation to configured locales.
+    let dir2 = temp_dir("res-configs-translation");
+    write_file(&dir2, "settings.gradle.kts", "include(\":app\")\n");
+    write_file(&dir2, "app/build.gradle.kts", "plugins { id(\"com.android.application\") }\n");
+    write_file(&dir2, "app/src/main/res/values/strings.xml", "<resources><string name=\"a\">A</string><string name=\"b\">B</string></resources>\n");
+    write_file(&dir2, "app/src/main/res/values-fr/strings.xml", "<resources><string name=\"a\">A fr</string></resources>\n");
+    write_file(&dir2, "app/src/main/res/values-de/strings.xml", "<resources><string name=\"a\">A de</string></resources>\n");
+    let model2 = Arc::new(Model {
+        key: key::staleness_key(&dir2),
+        modules: vec![Module {
+            path: ":app".into(),
+            dir: "app".into(),
+            kind: Some("app".into()),
+            res_configs: vec!["en".into(), "fr".into()],
+            ..Module::default()
+        }],
+        ..Model::default()
+    });
+    let mut cfg2 = Config::new(dir2.clone());
+    cfg2.detekt_enabled = false;
+    cfg2.only = vec!["MissingTranslation".into()];
+    cfg2.model = Some(model2);
+    let run2 = Engine::new(cfg2).run();
+    assert_eq!(run2.findings.len(), 1, "expected 1 MissingTranslation: {:?}", run2.findings);
+    assert!(run2.findings[0].msg.contains("French"), "expected only French, got: {}", run2.findings[0].msg);
+    assert!(!run2.findings[0].msg.contains("German"), "German is excluded by resConfigs: {}", run2.findings[0].msg);
+    let _ = std::fs::remove_dir_all(&dir2);
+
+    // 3. `[lint] app-modules` scopes lint findings to reachable modules while leaving detekt untouched.
+    let dir3 = temp_dir("app-modules-scope");
+    write_file(&dir3, "settings.gradle.kts", "include(\":app\", \":used\", \":transitive\", \":unused\", \":other_app\", \":other_lib\")\n");
+    for m in ["app", "used", "transitive", "unused", "other_app", "other_lib"] {
+        let plugin = if m.contains("app") { "com.android.application" } else { "com.android.library" };
+        write_file(&dir3, &format!("{m}/build.gradle.kts"), &format!("plugins {{ id(\"{plugin}\") }}\n"));
+        write_file(
+            &dir3,
+            &format!("{m}/src/main/res/layout/l.xml"),
+            "<TextView xmlns:android=\"http://schemas.android.com/apk/res/android\" android:text=\"Hardcoded\"/>\n",
+        );
+        write_file(&dir3, &format!("{m}/src/main/kotlin/Foo.kt"), "class Empty {}\n");
+    }
+    write_file(&dir3, "dittomark.toml", "[detekt]\nenabled = true\n[lint]\napp-modules = [\":app\"]\n");
+    let model3 = Arc::new(Model {
+        key: key::staleness_key(&dir3),
+        modules: vec![
+            Module { path: ":app".into(), dir: "app".into(), kind: Some("app".into()), project_deps: vec![":used".into()], ..Module::default() },
+            Module { path: ":used".into(), dir: "used".into(), kind: Some("lib".into()), project_deps: vec![":transitive".into()], ..Module::default() },
+            Module { path: ":transitive".into(), dir: "transitive".into(), kind: Some("lib".into()), ..Module::default() },
+            Module { path: ":unused".into(), dir: "unused".into(), kind: Some("lib".into()), ..Module::default() },
+            Module { path: ":other_app".into(), dir: "other_app".into(), kind: Some("app".into()), project_deps: vec![":other_lib".into()], ..Module::default() },
+            Module { path: ":other_lib".into(), dir: "other_lib".into(), kind: Some("lib".into()), ..Module::default() },
+        ],
+        ..Model::default()
+    });
+
+    let mut cfg3 = Config::load(dir3.clone(), &dir3.join("dittomark.toml")).unwrap();
+    assert_eq!(cfg3.lint_app_modules, vec![":app"]);
+    cfg3.only = vec!["HardcodedText".into(), "EmptyClassBlock".into()];
+    cfg3.model = Some(model3.clone());
+    let run3 = Engine::new(cfg3).run();
+    let mut lint_files: Vec<&str> = run3
+        .findings
+        .iter()
+        .filter(|f| run3.metas[f.rule as usize].id == "HardcodedText")
+        .map(|f| run3.files[f.file as usize].rel.as_str())
+        .collect();
+    lint_files.sort();
+    assert_eq!(
+        lint_files,
+        vec![
+            "app/src/main/res/layout/l.xml",
+            "transitive/src/main/res/layout/l.xml",
+            "used/src/main/res/layout/l.xml",
+        ]
+    );
+    let detekt_unused = run3
+        .findings
+        .iter()
+        .any(|f| run3.metas[f.rule as usize].id == "EmptyClassBlock" && run3.files[f.file as usize].rel == "unused/src/main/kotlin/Foo.kt");
+    assert!(detekt_unused, "app-modules must only scope lint findings, not detekt");
+
+    // Wildcard `"*"` includes every app module and its transitive deps, still dropping `:unused`.
+    let mut cfg3_all = Config::new(dir3.clone());
+    cfg3_all.detekt_enabled = false;
+    cfg3_all.lint_app_modules = vec!["*".into()];
+    cfg3_all.only = vec!["HardcodedText".into()];
+    cfg3_all.model = Some(model3);
+    let run3_all = Engine::new(cfg3_all).run();
+    let mut all_files: Vec<&str> = run3_all.findings.iter().map(|f| run3_all.files[f.file as usize].rel.as_str()).collect();
+    all_files.sort();
+    assert_eq!(
+        all_files,
+        vec![
+            "app/src/main/res/layout/l.xml",
+            "other_app/src/main/res/layout/l.xml",
+            "other_lib/src/main/res/layout/l.xml",
+            "transitive/src/main/res/layout/l.xml",
+            "used/src/main/res/layout/l.xml",
+        ]
+    );
+    let _ = std::fs::remove_dir_all(&dir3);
+}
+
+#[test]
+fn over_report_audit_regression_tests() {
+    let dir = temp_dir("audit-over-reports");
+    write_file(
+        &dir,
+        "src/Audit.kt",
+        r#"package p
+
+import android.app.Activity
+import android.app.AlarmManager
+import android.content.Context
+import android.media.ExifInterface
+import android.net.wifi.WifiManager
+import android.os.Build
+import android.os.Build.SERIAL
+import android.os.Bundle
+import com.google.android.gms.common.GooglePlayServicesNotAvailableException
+import com.google.firebase.analytics.FirebaseAnalytics
+
+typealias AlarmAlias = AlarmManager
+
+class Audit : Activity() {
+    fun serviceCastOk(ctx: Context): Boolean {
+        val check = ctx.getSystemService(Context.ALARM_SERVICE) is WifiManager
+        val notCheck = ctx.getSystemService(Context.ALARM_SERVICE) !is WifiManager
+        val aliased = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmAlias
+        val wifiOk = application.getSystemService(Context.WIFI_SERVICE)
+        val wifiOk2 = getApplication().getSystemService(Context.WIFI_SERVICE)
+        return check && notCheck && aliased != null && wifiOk != null && wifiOk2 != null
+    }
+
+    fun hardwareIdShadowed(SERIAL: String, Build: Holder): String {
+        try {
+            return SERIAL + Build.SERIAL
+        } catch (e: GooglePlayServicesNotAvailableException) {
+            val c = Class.forName("android.os.SystemProperties")
+            val m = c.getMethod("get", String::class.java)
+            return m.invoke(null, "ro.serialno") as String
+        }
+    }
+
+    fun analyticsShadowed(fa: FirebaseAnalytics) {
+        val bundle = Bundle()
+        bundle.putString("good_key", "v")
+        run {
+            val bundle = OtherBag()
+            bundle.putString("bad key", "v")
+        }
+        fa.logEvent("ok_event", bundle)
+    }
+
+    fun exifShadowed(): Int {
+        fun ExifInterface(x: Int) = x
+        return ExifInterface(42)
+    }
+}
+
+class Holder { val SERIAL = "safe" }
+class OtherBag { fun putString(k: String, v: String) {} }
+"#,
+    );
+
+    let mut cfg = Config::new(dir.clone());
+    cfg.detekt_enabled = false;
+    cfg.min_sdk = 21;
+    cfg.min_sdk_known = true;
+    cfg.only = vec![
+        "ServiceCast".into(),
+        "WifiManagerLeak".into(),
+        "WifiManagerPotentialLeak".into(),
+        "HardwareIds".into(),
+        "InvalidAnalyticsName".into(),
+        "ExifInterface".into(),
+    ];
+    let run = Engine::new(cfg).run();
+    // Only the explicit `import android.media.ExifInterface` line should be reported.
+    let got: Vec<(&str, u32, &str)> = run
+        .findings
+        .iter()
+        .map(|f| (run.metas[f.rule as usize].id, f.line, f.msg.as_str()))
+        .collect();
+    assert_eq!(got.len(), 1, "unexpected over-reports: {got:?}");
+    assert_eq!(got[0].0, "ExifInterface");
+    assert_eq!(got[0].1, 6);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+

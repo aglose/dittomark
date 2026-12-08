@@ -166,6 +166,12 @@ pub struct Module {
     pub min_sdk: Option<u32>,
     /// `defaultConfig.targetSdk`, if known.
     pub target_sdk: Option<u32>,
+    /// `android.compileSdk`, if known.
+    pub compile_sdk: Option<u32>,
+    /// Per-flavor or per-build-type SDK overrides: `(scope, min_sdk, target_sdk)`.
+    pub variant_sdks: Vec<(String, Option<u32>, Option<u32>)>,
+    /// `defaultConfig.resourceConfigurations` (`resConfigs`), e.g. `["en", "es", "xhdpi"]`.
+    pub res_configs: Vec<String>,
     /// AGP's boot classpath (`android.jar`), for an Android module.
     pub boot: Vec<PathBuf>,
     /// Transitive local project module paths this module depends on (`:core:ui`, …).
@@ -431,11 +437,31 @@ impl Model {
                 "sdk" => {
                     let min = f.get(1).copied().unwrap_or("");
                     let target = f.get(2).copied().unwrap_or("");
+                    let compile = f.get(3).copied().unwrap_or("");
                     let min_sdk = if min.is_empty() { None } else { Some(min.parse().map_err(|_| bad())?) };
                     let target_sdk = if target.is_empty() { None } else { Some(target.parse().map_err(|_| bad())?) };
+                    let compile_sdk = if compile.is_empty() { None } else { Some(compile.parse().map_err(|_| bad())?) };
                     let md = m.modules.last_mut().ok_or_else(bad)?;
                     md.min_sdk = min_sdk;
                     md.target_sdk = target_sdk;
+                    md.compile_sdk = compile_sdk;
+                }
+                "variant-sdk" => {
+                    let scope = field(1)?.to_string();
+                    let min = f.get(2).copied().unwrap_or("");
+                    let target = f.get(3).copied().unwrap_or("");
+                    let min_sdk = if min.is_empty() { None } else { Some(min.parse().map_err(|_| bad())?) };
+                    let target_sdk = if target.is_empty() { None } else { Some(target.parse().map_err(|_| bad())?) };
+                    m.modules.last_mut().ok_or_else(bad)?.variant_sdks.push((scope, min_sdk, target_sdk));
+                }
+                "res-config" => {
+                    let vals: Vec<String> = f.get(1).copied().unwrap_or("").split(' ').filter(|s| !s.is_empty()).map(str::to_string).collect();
+                    let dst = &mut m.modules.last_mut().ok_or_else(bad)?.res_configs;
+                    for v in vals {
+                        if !dst.contains(&v) {
+                            dst.push(v);
+                        }
+                    }
                 }
                 "boot" => {
                     let p = PathBuf::from(field(1)?);
@@ -690,10 +716,22 @@ impl Model {
             if let Some(k) = &m.kind {
                 out.push_str(&format!("kind\t{k}\n"));
             }
-            if m.min_sdk.is_some() || m.target_sdk.is_some() {
+            if m.min_sdk.is_some() || m.target_sdk.is_some() || m.compile_sdk.is_some() {
                 let min = m.min_sdk.map(|n| n.to_string()).unwrap_or_default();
                 let target = m.target_sdk.map(|n| n.to_string()).unwrap_or_default();
-                out.push_str(&format!("sdk\t{min}\t{target}\n"));
+                if let Some(c) = m.compile_sdk {
+                    out.push_str(&format!("sdk\t{min}\t{target}\t{c}\n"));
+                } else {
+                    out.push_str(&format!("sdk\t{min}\t{target}\n"));
+                }
+            }
+            for (scope, min, target) in &m.variant_sdks {
+                let min = min.map(|n| n.to_string()).unwrap_or_default();
+                let target = target.map(|n| n.to_string()).unwrap_or_default();
+                out.push_str(&format!("variant-sdk\t{scope}\t{min}\t{target}\n"));
+            }
+            if !m.res_configs.is_empty() {
+                out.push_str(&format!("res-config\t{}\n", m.res_configs.join(" ")));
             }
             for b in &m.boot {
                 out.push_str(&format!("boot\t{}\n", path(b)));
@@ -1612,5 +1650,45 @@ classpath\tdebugCompileClasspath\t1
         );
         assert!(lint_jar_registries(&dir.join("missing.jar")).is_empty());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn sdk_variant_sdk_and_res_configs_round_trip() {
+        let model = Model {
+            key: "0123456789abcdef0123456789abcdef".into(),
+            modules: vec![Module {
+                path: ":app".into(),
+                dir: "app".into(),
+                kind: Some("app".into()),
+                min_sdk: Some(24),
+                target_sdk: Some(35),
+                compile_sdk: Some(36),
+                variant_sdks: vec![
+                    ("flavor:free".into(), Some(26), Some(35)),
+                    ("buildType:debug".into(), Some(28), None),
+                ],
+                res_configs: vec!["en".into(), "fr".into(), "es-rMX".into()],
+                ..Module::default()
+            }],
+            ..Model::default()
+        };
+        let text = model.write();
+        assert!(text.contains("sdk\t24\t35\t36\n"), "{text}");
+        assert!(text.contains("variant-sdk\tflavor:free\t26\t35\n"), "{text}");
+        assert!(text.contains("variant-sdk\tbuildType:debug\t28\t\n"), "{text}");
+        assert!(text.contains("res-config\ten fr es-rMX\n"), "{text}");
+        let parsed = Model::parse(&text).unwrap();
+        assert_eq!(parsed.modules[0].min_sdk, Some(24));
+        assert_eq!(parsed.modules[0].target_sdk, Some(35));
+        assert_eq!(parsed.modules[0].compile_sdk, Some(36));
+        assert_eq!(parsed.modules[0].variant_sdks, model.modules[0].variant_sdks);
+        assert_eq!(parsed.modules[0].res_configs, model.modules[0].res_configs);
+
+        // Legacy 2-field `sdk` record still parses with compile_sdk = None.
+        let legacy = "dittomark-model\t1\nkey\t0123456789abcdef0123456789abcdef\nmodule\t:app\tapp\nkind\tapp\nsdk\t21\t34\n";
+        let legacy_parsed = Model::parse(legacy).unwrap();
+        assert_eq!(legacy_parsed.modules[0].min_sdk, Some(21));
+        assert_eq!(legacy_parsed.modules[0].target_sdk, Some(34));
+        assert_eq!(legacy_parsed.modules[0].compile_sdk, None);
     }
 }

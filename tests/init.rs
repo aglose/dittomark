@@ -655,3 +655,93 @@ fn what_init_cannot_tell_holds_for_every_module_is_not_written_as_a_key() {
         assert!(!toml.contains("\nexclude = [\"build-logic/**\"]") && !toml.contains("\nexclude = [\"buildSrc/**\"]"), "{toml}");
     }
 }
+
+#[test]
+fn multi_composite_init_emits_build_scripts_set_and_ignored_build_types() {
+    let mono = temp_dir("multi-composite");
+    // Shared sibling convention plugin build outside the composite root.
+    write(&mono, "shared-plugins/build.gradle.kts", "plugins {\n    `kotlin-dsl`\n}\n");
+    write(
+        &mono,
+        "shared-plugins/src/main/kotlin/LinterPlugin.kt",
+        r#"import io.gitlab.arturbosch.detekt.Detekt
+import io.gitlab.arturbosch.detekt.extensions.DetektExtension
+import org.gradle.api.Plugin
+import org.gradle.api.Project
+
+class LinterPlugin : Plugin<Project> {
+    override fun apply(target: Project) {
+        target.pluginManager.apply("io.gitlab.arturbosch.detekt")
+        target.extensions.configure(DetektExtension::class.java) {
+            buildUponDefaultConfig = true
+            config.setFrom(target.files("$rootDir/detekt.yml"))
+            ignoredBuildTypes = listOf("release", "benchmark")
+        }
+        target.tasks.withType(Detekt::class.java).configureEach {
+            exclude("**/generated/**")
+        }
+        target.tasks.register("detektBuildScripts", Detekt::class.java) {
+            setSource(target.files(target.projectDir))
+            include("*.gradle.kts")
+            config.setFrom(target.files("$rootDir/detekt-kts.yml"))
+            buildUponDefaultConfig = false
+        }
+        target.tasks.named("check") {
+            dependsOn("detektDebug")
+        }
+    }
+}
+"#,
+    );
+
+    // Sibling composite referencing `../shared-plugins`.
+    let comp = mono.join("composite-a");
+    write(&comp, "settings.gradle.kts", "pluginManagement {\n    includeBuild(\"../shared-plugins\")\n}\ninclude(\":app\")\n");
+    write(&comp, "app/build.gradle.kts", "plugins {\n    id(\"my.linter\")\n}\n");
+    write(&comp, "detekt.yml", "style:\n  MagicNumber:\n    active: false\n");
+    write(&comp, "detekt-kts.yml", "empty-blocks:\n  EmptyFunctionBlock:\n    active: true\n");
+
+    let o = run(&["init", s(&comp)]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml = std::fs::read_to_string(comp.join("dittomark.toml")).unwrap();
+    assert!(toml.contains("config = \"detekt.yml\"\n"), "main detekt config missing:\n{toml}");
+    assert!(!toml.contains("# Also found: detekt-kts.yml"), "set config should not repeat in Also found:\n{toml}");
+    assert!(toml.contains("**/src/*/{kotlin,java}/**/generated/**"), "convention exclude missing:\n{toml}");
+    assert!(toml.contains("**/src/release/**"), "ignoredBuildTypes release exclude missing:\n{toml}");
+    assert!(toml.contains("**/src/*Release/**"), "ignoredBuildTypes *Release exclude missing:\n{toml}");
+    assert!(toml.contains("**/src/benchmark/**"), "ignoredBuildTypes benchmark exclude missing:\n{toml}");
+    assert!(toml.contains("[[detekt.sets]]\ninclude = [\"**/*.gradle.kts\"]\nconfig = \"detekt-kts.yml\"\nbuild-upon-default-config = false\n"), "detektBuildScripts set missing:\n{toml}");
+    assert!(!toml.contains("type-resolution = \"off\""), "detektDebug should enable type resolution:\n{toml}");
+    assert!(!toml.contains("../shared-plugins/**"), "external plugin dir must not be excluded:\n{toml}");
+
+    // Verify generated TOML loads cleanly and populates detekt_sets & detekt_exclude.
+    let cfg = Config::load(comp.clone(), &comp.join("dittomark.toml")).unwrap();
+    assert_eq!(cfg.detekt_sets.len(), 1);
+    assert_eq!(cfg.detekt_sets[0].include, vec!["**/*.gradle.kts"]);
+    assert_eq!(cfg.detekt_sets[0].defaults, Some(false));
+    assert!(cfg.detekt_exclude.iter().any(|g| g == "**/src/release/**"), "{:?}", cfg.detekt_exclude);
+    assert!(cfg.detekt_exclude.iter().any(|g| g == "**/src/benchmark/**"), "{:?}", cfg.detekt_exclude);
+    assert!(cfg.detekt_exclude.iter().any(|g| g == "**/src/*/{kotlin,java}/**/generated/**"), "{:?}", cfg.detekt_exclude);
+
+    // Disabled detektBuildScripts should not emit [[detekt.sets]].
+    write(
+        &mono,
+        "shared-plugins/src/main/kotlin/LinterPlugin.kt",
+        r#"class LinterPlugin : Plugin<Project> {
+    override fun apply(target: Project) {
+        target.pluginManager.apply("io.gitlab.arturbosch.detekt")
+        target.tasks.register("detektBuildScripts", Detekt::class.java) {
+            enabled = false
+            config.setFrom(target.files("$rootDir/detekt-kts.yml"))
+        }
+    }
+}
+"#,
+    );
+    let o2 = run(&["init", s(&comp), "--force"]);
+    assert_eq!(code(&o2), 0, "{}", text(&o2.stderr));
+    let toml2 = std::fs::read_to_string(comp.join("dittomark.toml")).unwrap();
+    assert!(!toml2.contains("\n[[detekt.sets]]\n"), "disabled detektBuildScripts must not emit set:\n{toml2}");
+    assert!(toml2.contains("config = \"detekt.yml\"\n"), "main config must remain detekt.yml:\n{toml2}");
+    let _ = std::fs::remove_dir_all(&mono);
+}

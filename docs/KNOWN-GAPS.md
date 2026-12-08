@@ -28,10 +28,16 @@ tools, run off the pull request path) still catches.
 - **`<uses-sdk>` values with spaces.** `" 34"` is trimmed by dittomark and not by lint.
 - **app_links_valid.rs** could report a split that lint drops when lint's manifest merger
   crashes (not modelled).
-- **ExifInterface** (lint-kt-08): 12 known differences from lint on adversarial input, not yet
-  sorted into misses and over-reports.
-- **lint-kt-05 suspects**: hardware_id, service_cast and firebase_analytics have suspected
-  over-reports, unmeasured (their review is deferred).
+- **ExifInterface** (lint-kt-08): shadowed local/same-file `ExifInterface` declarations and
+  non-expression qualified names are guarded; remaining gaps are syntactic-only misses (cross-file
+  type aliases, Java sources, and legacy `android.support.media.ExifInterface` classpath detection).
+- **lint-kt-05 audit** (`hardware_id`, `service_cast`, `firebase_analytics`): audited for
+  over-reports — fixed `ServiceCast` on `is`/`!is` checks, same-file `typealias` casts, and
+  `getApplication()` `WifiManagerLeak`; fixed `HardwareIds` on shadowed `Build`/`SERIAL`,
+  `catch (GooglePlayServicesNotAvailableException)` around direct reflection, and `is`/`!is`;
+  fixed `InvalidAnalyticsName` on non-2-arg `logEvent`/`put*` and shadowed local `Bundle`
+  variables. Remaining limitations are syntactic misses (cross-file type aliases, inferred
+  receivers without type resolution).
 - **Gradle script checks** (`gradle_dsl.rs`): a script that declares its own `String.invoke`
   makes lint read `"name"("group:artifact:1.+")` differently; dittomark still reads it as
   Gradle's.
@@ -155,7 +161,7 @@ them); the fixture test allows misses there and nothing else.
   whole XML visit when one detector throws (modelled only in app_links).
 - `ns_uri` returns the `xmlns` value undecoded (lint decodes entities).
 - The root manifest's `<uses-sdk>` is read under the literal `android:` prefix, not by namespace.
-- The module model carries `placeholder`, `res-value`, and `build-config-field` records from `.dittomark/model` (`#120`), while full AGP variant manifest merging, non-manifest external-dependency inspection, version-catalog API, and `in_test_sources` in command-line layout remain partial.
+- The module model carries `placeholder`, `res-value`, `build-config-field`, `res-config`, `compile_sdk`, and `variant-sdk` records from `.dittomark/model` (`#120`, Batch 4), with shared merged-manifest + placeholder helpers (`Project::merged_manifests` / `substitute_placeholders`) and `[lint] app-modules` / `--app-modules` app-scoped dependency filtering; full AGP variant manifest merging, non-manifest external-dependency inspection, version-catalog API, and `in_test_sources` in command-line layout remain partial.
 - `XmlFile::stem()` cuts at the first dot.
 - `@SuppressLint` without its import suppresses in dittomark and not in lint 9.6.
 - The Gradle-path main target SDK has no command-line lint oracle (lint's CLI refuses Gradle
@@ -249,4 +255,4 @@ Measured against `./gradlew lintDebug` (AGP 9.6.0-alpha02); fixtures in `tests/f
 - A finding a check reports with its own severity (`Incident.overrideSeverity`) and no option
   naming the issue keeps it; whether lint lets `lint.xml` override it was not measured.
 - `<option>` elements under `<issue>` in `lint.xml` are parsed and resolved across the `lint.xml` / `lintConfig` inheritance chain (`#120`, `src/lintopts.rs` and `src/config.rs`); individual lint checks read options via `LintOptions`/`Effective::option` on demand.
-- **Wave 5–6 deferrals (`#120`, `#121`, `#123`–`#125`):** `InvalidPackage` (`.jar`-only `JAVA_LIBRARY_SCOPE`), `TrulyRandom` (`.class`-only `CLASS_FILE_SCOPE`), `Aligned16KB` (absent from lint 8.9.0), and Layer-7 detekt diagnostics (`UnsafeCast`, `Deprecation`) remain in `src/rules/inventory.rs` `NOT_PORTED` so dittomark never over-reports. All 42 newly ported `#41`–`#44` detekt type rules matched `detekt 2.0.0-alpha.7` with `0` extra and `0` missed findings across their 42 new fixtures and config-variant tests.
+- **Wave 5–6 deferrals (`#120`, `#121`, `#123`–`#125`):** `InvalidPackage` (`.jar`-only `JAVA_LIBRARY_SCOPE`), `TrulyRandom` (`.class`-only `CLASS_FILE_SCOPE`), `Aligned16KB` (absent from lint 8.9.0), and Layer-7 `Deprecation` remain in `src/rules/inventory.rs` `NOT_PORTED` so dittomark never over-reports (`UnsafeCast` was ported in Batch 3). All 42 newly ported `#41`–`#44` detekt type rules matched `detekt 2.0.0-alpha.7` with `0` extra and `0` missed findings across their 42 new fixtures and config-variant tests.

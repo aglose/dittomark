@@ -105,7 +105,9 @@ impl LintCheck for Check {
         if name == b"WIFI_SERVICE" && self.min_sdk < 24 {
             check_wifi(f, call, times, out);
         }
-        let Some(cast) = up(f, qualified_parent_or_this(f, call)).filter(|&c| f.tree.k(c) == K::BinaryWithType) else { return };
+        let Some(cast) = up(f, qualified_parent_or_this(f, call)).filter(|&c| f.tree.k(c) == K::BinaryWithType && matches!(f.op_kind(c), T::As | T::AsSafe)) else {
+            return;
+        };
         let Some(expected) = expected_type(name) else { return };
         let Some(ty) = f.tree.child(cast, K::TypeReference) else { return };
         let Some(msg) = cast_message(f, ty, name, expected) else { return };
@@ -174,7 +176,7 @@ fn cast_message(f: &KtFile, ty: u32, name: &[u8], expected: &str) -> Option<Stri
         Some(String::from_utf8_lossy(path).into_owned())
     } else if text == b"Any" {
         Some("java.lang.Object".to_string())
-    } else if is_kotlin_mapped(text) {
+    } else if is_kotlin_mapped(text) || is_typealias_here(f, text) {
         return None;
     } else if let Some(fq) = declared_here(f, text) {
         Some(fq)
@@ -206,9 +208,13 @@ fn cast_message(f: &KtFile, ty: u32, name: &[u8], expected: &str) -> Option<Stri
     }
 }
 
+fn is_typealias_here(f: &KtFile, name: &[u8]) -> bool {
+    f.tree.children(0).any(|d| f.tree.k(d) == K::TypeAlias && f.name(d) == Some(name))
+}
+
 /// The fully qualified name of a top-level class of this file with this name.
 fn declared_here(f: &KtFile, name: &[u8]) -> Option<String> {
-    let found = f.tree.children(0).any(|d| matches!(f.tree.k(d), K::Class | K::ObjectDeclaration | K::TypeAlias) && f.name(d) == Some(name));
+    let found = f.tree.children(0).any(|d| matches!(f.tree.k(d), K::Class | K::ObjectDeclaration) && f.name(d) == Some(name));
     if !found {
         return None;
     }
@@ -322,10 +328,10 @@ fn context_reference(f: &KtFile, e: u32, depth: u32) -> Leak {
     }
 }
 
-/// A receiver that is a call: a leak unless it is `getApplicationContext()`.
+/// A receiver that is a call: a leak unless it is `getApplicationContext()` / `getApplication()`.
 fn call_verdict(f: &KtFile, call: u32) -> Leak {
     match callee_name(f, call) {
-        Some(b"getApplicationContext") => Leak::None,
+        Some(b"getApplicationContext" | b"getApplication") => Leak::None,
         Some(_) => Leak::Leak,
         None => Leak::Unknown,
     }

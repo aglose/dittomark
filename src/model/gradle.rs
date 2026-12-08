@@ -401,6 +401,9 @@ struct RawModule {
     classpaths: BTreeMap<String, Vec<usize>>,
     /// Configuration → its library manifests' numbers, in the order given.
     manifests: BTreeMap<String, Vec<usize>>,
+    compile_sdk: Option<u32>,
+    variant_sdks: Vec<(String, Option<u32>, Option<u32>)>,
+    res_configs: Vec<String>,
     placeholders: Vec<Placeholder>,
     res_values: Vec<GeneratedField>,
     build_config_fields: Vec<GeneratedField>,
@@ -449,13 +452,31 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
             (Some("kind"), 3) => {
                 modules.entry(f[1]).or_default().kind = Some(f[2].into());
             }
-            (Some("sdk"), 4) => {
+            (Some("sdk"), n) if n >= 4 => {
                 let m = modules.entry(f[1]).or_default();
-                if let Ok(n) = f[2].parse() {
-                    m.min_sdk = Some(n);
+                if let Ok(v) = f[2].parse() {
+                    m.min_sdk = Some(v);
                 }
-                if let Ok(n) = f[3].parse() {
-                    m.target_sdk = Some(n);
+                if let Ok(v) = f[3].parse() {
+                    m.target_sdk = Some(v);
+                }
+                if let Some(Ok(v)) = f.get(4).map(|s| s.parse()) {
+                    m.compile_sdk = Some(v);
+                }
+            }
+            (Some("variant-sdk"), n) if n >= 5 => {
+                let entry = (f[2].into(), f[3].parse().ok(), f[4].parse().ok());
+                let list = &mut modules.entry(f[1]).or_default().variant_sdks;
+                if !list.contains(&entry) {
+                    list.push(entry);
+                }
+            }
+            (Some("res-config"), 3) => {
+                let list = &mut modules.entry(f[1]).or_default().res_configs;
+                for v in f[2].split(' ').filter(|s| !s.is_empty()) {
+                    if !list.iter().any(|x| x == v) {
+                        list.push(v.to_string());
+                    }
                 }
             }
             (Some("placeholder"), n) if n >= 4 => {
@@ -646,6 +667,9 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
                 kind: m.kind,
                 min_sdk: m.min_sdk,
                 target_sdk: m.target_sdk,
+                compile_sdk: m.compile_sdk,
+                variant_sdks: m.variant_sdks,
+                res_configs: m.res_configs,
                 boot: m.boot,
                 project_deps: m.project_deps,
                 classpaths: m.classpaths.into_iter().map(|(n, ids)| (n, ids.into_iter().map(|i| number[i]).collect())).collect(),
