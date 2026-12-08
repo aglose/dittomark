@@ -182,19 +182,30 @@ pub fn detect(root: &Path) -> Found {
     found.build_upon_default = scripts.iter().find_map(|(f, text)| build_upon_default(text).map(|b| (b, f.to_string())));
     let detekt_accessors = accessors(DETEKT_IDS);
     found.detekt_plugin = module_scripts().find(|(_, text)| applies(text, DETEKT_IDS, &detekt_accessors).is_some()).map(|(f, _)| f.to_string());
-    let mut logic: Vec<&str> = logic_dirs.clone();
+    // Build logic, for whether detekt runs with type resolution: buildSrc and build-logic
+    // directories, and the builds a settings script includes (not a nested Gradle root's sources).
+    let mut logic: Vec<String> = ["buildSrc", "build-logic"].iter().filter(|d| root.join(d).is_dir()).map(|d| d.to_string()).collect();
+    for f in &files {
+        let segments: Vec<&str> = f.split('/').collect();
+        if let Some(i) = segments.iter().position(|s| *s == "buildSrc" || *s == "build-logic") {
+            logic.push(segments[..=i].join("/"));
+        }
+    }
     for (f, text) in scripts.iter().filter(|(f, _)| f.ends_with("settings.gradle.kts") || f.ends_with("settings.gradle")) {
         for (i, _) in text.match_indices("includeBuild") {
-            if let Some(d) = quoted(&text[i..]).first() {
+            if let Some(d) = quoted(text[i..].lines().next().unwrap_or("")).first() {
                 let d = d.trim_start_matches("./").trim_end_matches('/');
                 let base = script_dir(f);
-                if !d.is_empty() && !d.contains("..") && base.is_empty() {
-                    logic.push(d);
+                if !d.is_empty() && !d.contains("..") && !d.starts_with('/') {
+                    logic.push(if base.is_empty() { d.to_string() } else { format!("{base}/{d}") });
                 }
             }
         }
     }
-    found.detekt_typed = typed::typed_detekt_task(root, &files, &scripts, &logic);
+    logic.sort();
+    logic.dedup();
+    let detekt_major = found.detekt_version.as_ref().and_then(|(v, _)| v.split('.').next()?.parse::<u32>().ok());
+    found.detekt_typed = typed::typed_detekt_task(root, &files, &scripts, &logic, detekt_major);
 
     // lint.xml: read for the modules dittomark reads lint's options of, the build.gradle.kts ones.
     let groovy: Vec<String> = modules.iter().filter(|(_, kts)| !kts).map(|(d, _)| if d.is_empty() { "build.gradle".to_string() } else { format!("{d}/build.gradle") }).collect();

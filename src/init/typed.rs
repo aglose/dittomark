@@ -58,14 +58,19 @@ struct Task {
 /// flavors, and Kotlin JVM and Android targets.
 struct Build {
     tasks: Vec<Task>,
+    /// Android build types and flavors, and JVM source sets: names of compilations and variants.
     variants: Vec<String>,
+    /// Kotlin JVM and Android targets, and the other targets, by name.
     targets: Vec<String>,
+    other_targets: Vec<String>,
 }
 
 /// What runs detekt with type resolution (`runs :app:detektMain`, `gives every Detekt task a
 /// classpath`), and the file that says so. `scripts` are the build scripts `walk` lists (with
-/// their `//` comments blanked), `logic_dirs` the build logic's directories.
-pub(super) fn typed_detekt_task(root: &Path, files: &[String], scripts: &[(&String, String)], logic_dirs: &[&str]) -> Option<(String, String)> {
+/// their `//` comments blanked), `logic_dirs` the build logic's directories, `detekt_major` the
+/// detekt release's major version, when known (2.0 reads a Detekt task's `libraries`, and ignores
+/// its deprecated `classpath`; 1.x has only `classpath`).
+pub(super) fn typed_detekt_task(root: &Path, files: &[String], scripts: &[(&String, String)], logic_dirs: &[String], detekt_major: Option<u32>) -> Option<(String, String)> {
     let mut build_texts: Vec<(String, String)> = scripts.iter().map(|(f, text)| (f.to_string(), strip_code_comments(text))).collect();
     let mut logic = Vec::new();
     for d in logic_dirs {
@@ -74,13 +79,18 @@ pub(super) fn typed_detekt_task(root: &Path, files: &[String], scripts: &[(&Stri
     logic.sort();
     logic.dedup();
     for f in logic {
-        if (f.ends_with(".kt") || f.ends_with(".kts") || f.ends_with(".gradle")) && !build_texts.iter().any(|(b, _)| *b == f) {
+        if (f.ends_with(".kt") || f.ends_with(".kts") || f.ends_with(".gradle")) && !f.chars().any(char::is_control) && !build_texts.iter().any(|(b, _)| *b == f) {
             if let Some(text) = read_lossy(&root.join(&f)) {
                 build_texts.push((f, strip_code_comments(&text)));
             }
         }
     }
-    let build = Build::read(&build_texts);
+    let keys: &[&str] = match detekt_major {
+        Some(1) => &["classpath"],
+        Some(_) => &["libraries"],
+        None => &["classpath", "libraries"],
+    };
+    let build = Build::read(&build_texts, keys);
     // `withType<Detekt> { classpath… }`, or plain `detekt` given one: every run of detekt is typed.
     if let Some(t) = build.tasks.iter().find(|t| t.typed && (t.name.is_empty() || t.name == "detekt")) {
         let what = if t.name.is_empty() { "gives every Detekt task a classpath" } else { "gives detekt a classpath" };
@@ -93,11 +103,15 @@ pub(super) fn typed_detekt_task(root: &Path, files: &[String], scripts: &[(&Stri
         let groovy = name.starts_with("Jenkinsfile") || name.ends_with(".jenkinsfile") || name.ends_with(".Jenkinsfile") || name.ends_with(".groovy") || name.ends_with(".kts") || name.ends_with(".kt");
         let stripped = if groovy { strip_slash_comments(&text) } else { strip_hash_comments(&text) };
         // A matrix may hold the task under `name:` (`run: ./gradlew ${{ matrix.name }}`).
-        let labels = yaml && !text.contains("matrix.name");
-        for line in stripped.lines().filter(|l| !labels || !is_yaml_label(l)) {
+        let labels = yaml && !(text.contains("matrix.name") || (text.contains("matrix.") && (text.contains(".name }}") || text.contains(".name}}"))));
+        for line in mask_heredocs(&stripped).lines().filter(|l| !labels || !is_yaml_label(l)) {
             let line = mask_echo(line);
             if let Some((written, _)) = detekt_tasks_in(&line).into_iter().find(|(_, name)| build.is_typed(name)) {
                 return Some((format!("runs {written}"), f));
+            }
+            // detekt's command line given the libraries.
+            if (line.contains("detekt-cli") || line.split_whitespace().any(|w| w == "detekt")) && (line.contains("--classpath") || line.contains(" -cp ")) {
+                return Some(("runs detekt's command line with a classpath".to_string(), f));
             }
         }
     }
@@ -108,7 +122,7 @@ pub(super) fn typed_detekt_task(root: &Path, files: &[String], scripts: &[(&Stri
             if let Some((written, _)) = detekt_tasks_in(span).into_iter().find(|(_, name)| build.is_typed(name)) {
                 return Some((format!("makes a task depend on {written}"), f.clone()));
             }
-            if span.contains("withType") && span.contains("Detekt") {
+            if span.contains("withType") && has_word(span, "Detekt") {
                 return Some(("makes a task depend on every Detekt task".to_string(), f.clone()));
             }
         }
@@ -130,15 +144,19 @@ fn ci_files(root: &Path, files: &[String]) -> Vec<(String, String)> {
         }
     });
     paths.sort();
-    let is_ci = |name: &str| CI_FILES.contains(&name) || name.starts_with("Jenkinsfile") || name.ends_with(".jenkinsfile") || name.ends_with(".Jenkinsfile");
+    let is_ci = |name: &str| CI_FILES.contains(&name) || name.starts_with("Jenkinsfile") || name.ends_with(".jenkinsfile") || name.ends_with(".Jenkinsfile") || name.starts_with(".lintstagedrc") || name.starts_with("lint-staged.config");
+    let mut npm = Vec::new();
     for f in files {
         let name = f.rsplit('/').next().unwrap_or(f);
         let script = name.ends_with(".sh") || name.ends_with(".bash") || (!name.contains('.') && read_lossy(&root.join(f)).is_some_and(|t| t.starts_with("#!")));
         if is_ci(name) || script {
             paths.push(f.clone());
+        } else if name == "package.json" {
+            npm.push(f.clone());
         }
     }
     let mut out: Vec<(String, String)> = Vec::new();
+    let mut included: Vec<String> = Vec::new();
     let mut i = 0;
     while i < paths.len() {
         let f = paths[i].clone();
@@ -147,28 +165,91 @@ fn ci_files(root: &Path, files: &[String]) -> Vec<(String, String)> {
             continue;
         }
         let Some(text) = read_lossy(&root.join(&f)) else { continue };
-        // GitLab's local includes, wherever they are.
-        if f.ends_with(".gitlab-ci.yml") || f.starts_with(".gitlab/") {
+        // In .github, workflows, actions and scripts: not issue forms, templates or settings.
+        let name = f.rsplit('/').next().unwrap_or(&f);
+        let script = name.ends_with(".sh") || name.ends_with(".bash") || name.ends_with(".zsh") || text.starts_with("#!");
+        if f.starts_with(".github/") && !f.starts_with(".github/workflows/") && !f.starts_with(".github/actions/") && !script {
+            continue;
+        }
+        // GitLab's local includes (`- local: ci/x.yml`, `include: [a.yml, b.yml]`), wherever they are.
+        if f.ends_with(".gitlab-ci.yml") || f.starts_with(".gitlab/") || included.contains(&f) {
             for line in text.lines() {
-                let item = line.trim().trim_start_matches("- ").trim_start_matches("local:").trim_start_matches("include:").trim();
-                let item = item.trim_matches(['"', '\'']).trim_start_matches('/');
-                if (item.ends_with(".yml") || item.ends_with(".yaml")) && !item.contains("..") && !item.contains("://") && root.join(item).is_file() {
-                    paths.push(item.to_string());
+                let line = line.trim().trim_start_matches("- ").trim_start_matches("include:").trim().trim_start_matches("local:").trim();
+                for item in line.trim_start_matches('[').trim_end_matches(']').split(',') {
+                    let item = item.trim().trim_start_matches("local:").trim().trim_matches(['"', '\'']).trim_start_matches('/');
+                    if (item.ends_with(".yml") || item.ends_with(".yaml")) && !item.contains("..") && !item.contains("://") && root.join(item).is_file() {
+                        paths.push(item.to_string());
+                        included.push(item.to_string());
+                    }
                 }
             }
         }
         out.push((f, text));
     }
+    // npm's scripts and lint-staged's commands.
+    for f in npm {
+        let Some(text) = read_lossy(&root.join(&f)) else { continue };
+        let mut commands = String::new();
+        for key in ["\"scripts\"", "\"lint-staged\""] {
+            if let Some(i) = text.find(key) {
+                if let Some(j) = text[i..].find('{') {
+                    commands.push_str(balanced(&text[i + j..], b'{', b'}'));
+                    commands.push('\n');
+                }
+            }
+        }
+        if !commands.is_empty() {
+            out.push((f, commands));
+        }
+    }
     out
 }
 
+/// Whether `text` has `word` as a whole word (`Detekt`, not `DetektCreateBaselineTask`).
+fn has_word(text: &str, word: &str) -> bool {
+    let b = text.as_bytes();
+    text.match_indices(word).any(|(i, _)| {
+        let w = |c: Option<&u8>| c.is_some_and(|c| c.is_ascii_alphanumeric() || *c == b'_');
+        !w(i.checked_sub(1).map(|j| &b[j])) && !w(b.get(i + word.len()))
+    })
+}
+
+/// Shell (and YAML `run:`) text with the bodies of the here-documents `cat` prints blanked
+/// (`cat <<EOF` … `EOF`): help text, not commands.
+fn mask_heredocs(text: &str) -> String {
+    let mut out = Vec::new();
+    let mut end: Option<String> = None;
+    for line in text.lines() {
+        if let Some(word) = &end {
+            if line.trim() == word {
+                end = None;
+            }
+            out.push(String::new());
+            continue;
+        }
+        if let Some(i) = line.find("<<") {
+            if line[..i].split_whitespace().any(|w| w == "cat") {
+                let word: String = line[i + 2..].trim_start_matches('-').trim_start().trim_start_matches(['\'', '"']).chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
+                if !word.is_empty() {
+                    end = Some(word);
+                }
+            }
+        }
+        out.push(line.to_string());
+    }
+    out.join("\n")
+}
+
 impl Build {
-    fn read(texts: &[(String, String)]) -> Build {
-        let mut build = Build { tasks: Vec::new(), variants: Vec::new(), targets: vec!["jvm".to_string(), "android".to_string()] };
+    /// `keys`: what gives a Detekt task its classpath (`classpath`, `libraries`).
+    fn read(texts: &[(String, String)], keys: &[&str]) -> Build {
+        let mut build = Build { tasks: Vec::new(), variants: Vec::new(), targets: vec!["jvm".to_string(), "android".to_string()], other_targets: Vec::new() };
         for (f, text) in texts {
-            build.tasks.extend(detekt_tasks_declared(text, f));
+            build.tasks.extend(detekt_tasks_declared(text, f, keys));
             build.variants.extend(declared_variants(text));
-            build.targets.extend(declared_targets(text));
+            let (jvm, other) = declared_targets(text);
+            build.targets.extend(jvm);
+            build.other_targets.extend(other);
         }
         build
     }
@@ -179,17 +260,19 @@ impl Build {
         if name == "detekt$" {
             return true;
         }
-        if let Some(t) = self.tasks.iter().find(|t| t.defined && t.name == name) {
-            return t.typed;
-        }
-        if self.tasks.iter().any(|t| !t.defined && t.typed && t.name == name) {
+        // One the build registers: typed if it, or a block that configures it, gives it a classpath.
+        if self.tasks.iter().any(|t| t.typed && t.name == name) {
             return true;
+        }
+        if self.tasks.iter().any(|t| t.defined && t.name == name) {
+            return false;
         }
         let Some(rest) = name.strip_prefix("detekt") else { return false };
         if rest.is_empty() || DETEKT_OTHER.iter().any(|p| rest.starts_with(p)) || rest.ends_with("SourceSet") {
             return false;
         }
-        if NON_JVM_TARGETS.iter().any(|t| rest.strip_prefix(t).is_some_and(|r| r.starts_with(|c: char| c.is_ascii_uppercase() || c.is_ascii_digit()))) {
+        let target_of = |t: &str| rest.strip_prefix(t).is_some_and(|r| r.starts_with(|c: char| c.is_ascii_uppercase() || c.is_ascii_digit()));
+        if NON_JVM_TARGETS.iter().any(|t| target_of(t)) || self.other_targets.iter().any(|t| target_of(&capitalized(t))) {
             return false;
         }
         let words = camel_words(rest);
@@ -238,12 +321,14 @@ fn detekt_tasks_in(line: &str) -> Vec<(String, String)> {
         }
         let end = after + b[after..].iter().take_while(|c| c.is_ascii_alphanumeric()).count();
         let next = b.get(end).copied();
-        if matches!(next, Some(b'.' | b'-' | b'/')) && !line[..start].ends_with("tasks.") {
+        let path = start - b[..start].iter().rev().take_while(|c| c.is_ascii_alphanumeric() || b":-_".contains(c)).count();
+        let path = if b[path..start].starts_with(b":") { path } else { start };
+        // A file (`detekt.yml`, `detekt-cli`, `detekt/`), unless a task path (`:detektMain/`, as
+        // in `sed 's/$/:detektMain/'`).
+        if (matches!(next, Some(b'.' | b'-')) || (next == Some(b'/') && path == start)) && !line[..start].ends_with("tasks.") {
             continue;
         }
         let template = next == Some(b'$') || (end == after && matches!(next, Some(b'"' | b'\'')) && line[end + 1..].trim_start().starts_with('+'));
-        let path = start - b[..start].iter().rev().take_while(|c| c.is_ascii_alphanumeric() || b":-_".contains(c)).count();
-        let path = if b[path..start].starts_with(b":") { path } else { start };
         let before = line[..path].trim_end().trim_end_matches(['"', '\'']);
         if before.ends_with(" -x") || before.ends_with("--exclude-task") || before.ends_with("-x=") || before == "-x" {
             continue;
@@ -260,25 +345,41 @@ fn is_yaml_label(line: &str) -> bool {
     ["name:", "description:", "title:", "summary:", "displayName:", "label:", "desc:", "id:", "if:"].iter().any(|k| key.starts_with(k))
 }
 
-/// A line with what `echo` and `printf` print blanked (to the end of their command).
+/// A line with what `echo` and `printf` print blanked, to the end of their command (`;`, `&&`,
+/// `||`, `|` outside quotes): not what they write to a file or a variable (`>> $GITHUB_OUTPUT`,
+/// `$(echo …)`), which may be run later.
 fn mask_echo(line: &str) -> String {
-    let mut out = line.to_string();
-    for cmd in ["echo", "printf"] {
-        let mut from = 0;
-        while let Some(i) = out[from..].find(cmd) {
-            let at = from + i;
-            from = at + cmd.len();
-            let ob = out.as_bytes();
-            if (at > 0 && (ob[at - 1].is_ascii_alphanumeric() || ob[at - 1] == b'_')) || ob.get(from).is_some_and(|c| c.is_ascii_alphanumeric() || *c == b'_') {
-                continue;
+    let b = line.as_bytes();
+    let mut out = b.to_vec();
+    let mut i = 0;
+    while i < b.len() {
+        let word = ["echo", "printf"].into_iter().find(|w| b[i..].starts_with(w.as_bytes()));
+        let boundary = |c: Option<&u8>| !c.is_some_and(|c| c.is_ascii_alphanumeric() || *c == b'_' || *c == b'$');
+        let Some(word) = word.filter(|w| boundary(i.checked_sub(1).map(|j| &b[j])) && boundary(b.get(i + w.len()))) else {
+            i += 1;
+            continue;
+        };
+        let start = i + word.len();
+        let (mut single, mut double, mut redirect) = (false, false, false);
+        let mut j = start;
+        while j < b.len() {
+            match b[j] {
+                b'\'' if !double => single = !single,
+                b'"' if !single => double = !double,
+                b';' | b'|' if !single && !double => break,
+                b'&' if !single && !double && b.get(j + 1) == Some(&b'&') => break,
+                b'>' if !single && !double => redirect = true,
+                _ => {}
             }
-            let rest = &out[from..];
-            let stop = ["&&", "||", ";", "|"].iter().filter_map(|s| rest.find(s)).min().unwrap_or(rest.len());
-            let blank = " ".repeat(rest[..stop].len());
-            out.replace_range(from..from + stop, &blank);
+            j += 1;
         }
+        let captured = line[..i].trim_end().ends_with("$(") || line[..i].ends_with('`');
+        if !redirect && !captured {
+            out[start..j].fill(b' ');
+        }
+        i = j.max(i + 1);
     }
-    out
+    String::from_utf8(out).unwrap_or_else(|e| String::from_utf8_lossy(e.as_bytes()).into_owned())
 }
 
 /// The arguments of the build's `dependsOn(…)` and `finalizedBy(…)` (and of Groovy's
@@ -323,19 +424,27 @@ fn balanced(text: &str, open: u8, close: u8) -> &str {
     &text[..end]
 }
 
-/// The block that follows `text`'s start, on its line or the next (`{ … }`), or `""`.
+/// The block that follows `text`'s start in the same statement (`{ … }` on its line, or opening
+/// the next), or `""`: not the next statement's.
 fn block_after(text: &str) -> &str {
-    match text.find('{') {
-        Some(j) if text[..j].matches('\n').count() <= 1 && !text[..j].contains(['}', ';']) => balanced(&text[j..], b'{', b'}'),
-        _ => "",
+    let Some(j) = text.find('{') else { return "" };
+    let between = &text[..j];
+    let same_statement = match between.find('\n') {
+        None => true,
+        Some(n) => between[n..].trim().is_empty(),
+    };
+    if same_statement && !between.contains(['}', ';']) {
+        balanced(&text[j..], b'{', b'}')
+    } else {
+        ""
     }
 }
 
 /// Whether a Detekt task's block gives it a classpath (1.x's `classpath`, 2.0's `libraries`), as
 /// code: not in a string (`exclude("**/libraries/**")`).
-fn sets_classpath(block: &str) -> bool {
+fn sets_classpath(block: &str, keys: &[&str]) -> bool {
     let code = mask_strings(block);
-    ["classpath", "libraries"].iter().any(|key| {
+    keys.iter().any(|key| {
         code.match_indices(key).any(|(i, _)| {
             let b = code.as_bytes();
             let before = i == 0 || !(b[i - 1].is_ascii_alphanumeric() || b[i - 1] == b'_');
@@ -346,7 +455,7 @@ fn sets_classpath(block: &str) -> bool {
 }
 
 /// The Detekt tasks a build text registers or configures.
-fn detekt_tasks_declared(text: &str, file: &str) -> Vec<Task> {
+fn detekt_tasks_declared(text: &str, file: &str, keys: &[&str]) -> Vec<Task> {
     let mut out = Vec::new();
     let line_of = |at: usize| {
         let start = text[..at].rfind('\n').map_or(0, |j| j + 1);
@@ -362,7 +471,7 @@ fn detekt_tasks_declared(text: &str, file: &str) -> Vec<Task> {
             continue;
         }
         let (before, line) = line_of(at);
-        let typed = sets_classpath(block_after(&text[end..]));
+        let typed = sets_classpath(block_after(&text[end..]), keys);
         let (name, defined) = if before.contains("withType") {
             (String::new(), false)
         } else if before.contains("registering") || before.contains("creating") {
@@ -403,7 +512,7 @@ fn detekt_tasks_declared(text: &str, file: &str) -> Vec<Task> {
             if !name.starts_with("detekt") || name.len() > 6 && !name[6..].starts_with(|c: char| c.is_ascii_uppercase()) {
                 continue;
             }
-            if sets_classpath(block_after(rest)) {
+            if sets_classpath(block_after(rest), keys) {
                 out.push(Task { name, defined: false, typed: true, file: file.to_string() });
             }
         }
@@ -416,7 +525,17 @@ fn detekt_tasks_declared(text: &str, file: &str) -> Vec<Task> {
 /// variants' detekt tasks run with type resolution.
 fn declared_variants(text: &str) -> Vec<String> {
     let mut out = Vec::new();
-    for key in ["buildTypes", "productFlavors"] {
+    // `val benchmark by sourceSets.creating`
+    for key in ["sourceSets.creating", "sourceSets.registering"] {
+        for (i, _) in text.match_indices(key) {
+            let head = text[..i].trim_end().strip_suffix("by").map(str::trim_end).unwrap_or("");
+            let ident = &head[head.len() - head.bytes().rev().take_while(|c| c.is_ascii_alphanumeric() || *c == b'_').count()..];
+            if text[..i].trim_end().ends_with("by") && !ident.is_empty() {
+                out.push(ident.to_string());
+            }
+        }
+    }
+    for key in ["buildTypes", "productFlavors", "sourceSets"] {
         for (i, _) in text.match_indices(key) {
             let rest = text[i + key.len()..].trim_start();
             if let Some(call) = rest.strip_prefix('.') {
@@ -448,7 +567,7 @@ fn declared_variants(text: &str) -> Vec<String> {
                         if depth == 0 {
                             let head = inner[..j].trim_end();
                             let ident = &head[head.len() - head.bytes().rev().take_while(|c| c.is_ascii_alphanumeric() || *c == b'_').count()..];
-                            if ident.starts_with(|c: char| c.is_ascii_lowercase()) && !["all", "configureEach", "named", "matching", "getByName", "create", "register", "maybeCreate"].contains(&ident) {
+                            if ident.starts_with(|c: char| c.is_ascii_lowercase()) && !["all", "configureEach", "named", "matching", "getByName", "create", "register", "maybeCreate", "dependencies", "kotlin", "java", "resources", "getting", "creating", "languageSettings", "configure"].contains(&ident) {
                                 out.push(ident.to_string());
                             }
                         }
@@ -464,25 +583,27 @@ fn declared_variants(text: &str) -> Vec<String> {
     out
 }
 
-/// The Kotlin JVM targets a script declares by name (`jvm("desktop")`), whose compilations' detekt
-/// 2.0 tasks (`detektMainDesktop`, `detektDevDesktop`) run with type resolution.
-fn declared_targets(text: &str) -> Vec<String> {
-    let mut out = Vec::new();
-    for key in ["jvm(", "androidTarget("] {
-        for (i, _) in text.match_indices(key) {
-            if i > 0 && (text.as_bytes()[i - 1].is_ascii_alphanumeric() || text.as_bytes()[i - 1] == b'_') {
-                continue;
-            }
-            let rest = text[i + key.len()..].trim_start();
-            if let Some(r) = rest.strip_prefix(['"', '\'']) {
-                let name: String = r.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
-                if !name.is_empty() {
-                    out.push(name);
-                }
-            }
+/// The Kotlin targets a script declares by name: the JVM and Android ones (`jvm("desktop")`),
+/// whose compilations' detekt 2.0 tasks (`detektMainDesktop`, `detektDevDesktop`) run with type
+/// resolution, and the others (`js("web")`), whose detekt 1.23 tasks (`detektWebMain`) do not.
+fn declared_targets(text: &str) -> (Vec<String>, Vec<String>) {
+    const OTHER: &[&str] = &["js", "wasm", "ios", "macos", "linux", "mingw", "tvos", "watchos", "androidNative"];
+    let (mut jvm, mut other) = (Vec::new(), Vec::new());
+    for (i, _) in text.match_indices('(') {
+        let head = &text[..i];
+        let ident = &head[head.len() - head.bytes().rev().take_while(|c| c.is_ascii_alphanumeric() || *c == b'_').count()..];
+        let Some(r) = text[i + 1..].trim_start().strip_prefix(['"', '\'']) else { continue };
+        let name: String = r.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
+        if name.is_empty() {
+            continue;
+        }
+        if ident == "jvm" || ident == "androidTarget" {
+            jvm.push(name);
+        } else if OTHER.iter().any(|o| ident.starts_with(o)) && !ident.contains("Main") && !ident.contains("Test") {
+            other.push(name);
         }
     }
-    out
+    (jvm, other)
 }
 
 /// Every file below `dir` (`rel` from the root), hidden directories included, but not build
@@ -610,7 +731,7 @@ mod tests {
     use super::*;
 
     fn build(text: &str) -> Build {
-        Build::read(&[("build.gradle.kts".to_string(), strip_code_comments(text))])
+        Build::read(&[("build.gradle.kts".to_string(), strip_code_comments(text))], &["classpath", "libraries"])
     }
 
     #[test]
@@ -681,9 +802,34 @@ mod tests {
         // Unclosed blocks, at the end of the file or of a multibyte character: no panic.
         for text in ["android {\n  buildTypes {", "android { buildTypes { release { x(\"{{\") } } }\nprintln(\"ü\"+ü", "buildTypes", "buildTypes {ü"] {
             let _ = declared_variants(text);
-            let _ = detekt_tasks_declared(text, "f");
+            let _ = detekt_tasks_declared(text, "f", &["classpath"]);
             let _ = dependency_spans(text);
         }
+    }
+
+    #[test]
+    fn third_review_round() {
+        // A bare reference to detekt, then another task's block: not detekt's.
+        for text in ["check.dependsOn tasks.detekt\ntasks.register('runTool', JavaExec) {\n    classpath = sourceSets.main.runtimeClasspath\n}\n", "val d = tasks.named(\"detekt\")\ntasks.register<JavaExec>(\"run\") { classpath = x }\n"] {
+            assert!(build(text).tasks.is_empty(), "{text}");
+        }
+        // But a block that opens the next line is the statement's.
+        assert!(build("tasks.withType<Detekt>().configureEach\n{\n    libraries.from(x)\n}\n").tasks.iter().any(|t| t.typed));
+        // detekt 2.0 ignores the deprecated classpath; 1.x has no libraries.
+        let text = strip_code_comments("tasks.withType<Detekt>().configureEach { classpath.setFrom(x) }\n");
+        assert!(!Build::read(&[("b".to_string(), text.clone())], &["libraries"]).tasks.iter().any(|t| t.typed));
+        assert!(Build::read(&[("b".to_string(), text)], &["classpath"]).tasks.iter().any(|t| t.typed));
+        // Registered without a classpath, given one by name.
+        assert!(build("val detektAll by tasks.registering(Detekt::class) { setSource(files(\"src\")) }\ntasks.named<Detekt>(\"detektAll\") { classpath.setFrom(x) }\n").is_typed("detektAll"));
+        // A JVM source set's task; a named non-JVM KMP target's (1.23).
+        let b = build("sourceSets { create(\"benchmark\") }\nval jmh by sourceSets.creating\nkotlin { js(\"web\") { browser() } }\n");
+        assert!(b.is_typed("detektBenchmark") && b.is_typed("detektJmh") && !b.is_typed("detektWebMain"));
+        assert!(has_word("withType<Detekt>()", "Detekt") && !has_word("withType<DetektCreateBaselineTask>()", "Detekt"));
+        // echo's text, to the end of its command outside quotes; not what it writes for later.
+        assert_eq!(mask_echo("x || { echo \"failed; run detektMain\"; exit 1; }"), format!("x || {{ echo{}; exit 1; }}", " ".repeat(" \"failed; run detektMain\"".len())));
+        let out = "echo \"tasks=$(ls | sed 's/$/:detektMain/')\" >> \"$GITHUB_OUTPUT\"";
+        assert_eq!(mask_echo(out), out);
+        assert_eq!(mask_heredocs("cat <<'MSG'\nrun ./gradlew detektMain\nMSG\n./gradlew detekt\nbash <<EOF\n./gradlew detektTest\nEOF"), "cat <<'MSG'\n\n\n./gradlew detekt\nbash <<EOF\n./gradlew detektTest\nEOF");
     }
 
     #[test]

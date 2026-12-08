@@ -408,6 +408,10 @@ fn detekt_runs_without_type_resolution_unless_something_runs_a_source_sets_task(
     write(&root, ".github/PULL_REQUEST_TEMPLATE.md", "- [ ] I ran `./gradlew detektMain` locally\n");
     write(&root, "scripts/check.sh", "#!/bin/sh\n./gradlew detekt -x detektMain || { echo \"try ./gradlew detektMain\"; exit 1; }\n");
     write(&root, "core/build.gradle.kts", "/*\ntasks.named(\"check\") {\n    dependsOn(\"detektMain\")\n}\n*/\ntasks.withType<Detekt>().configureEach { exclude(\"**/libraries/**\") }\n");
+    // An issue form, help text, a bare reference before another task's classpath, baseline tasks.
+    write(&root, ".github/ISSUE_TEMPLATE/bug.yml", "body:\n  - type: textarea\n    attributes:\n      placeholder: |\n        run ./gradlew detektMain on :core\n");
+    write(&root, ".githooks/pre-commit", "#!/bin/sh\n./gradlew detekt || {\n  cat <<MSG\nFor the type-resolved rules, run ./gradlew detektMain\nMSG\n  exit 1\n}\n");
+    write(&root, "lib/build.gradle", "check.dependsOn tasks.detekt\ntasks.register('runTool', JavaExec) {\n    classpath = sourceSets.main.runtimeClasspath\n}\ntasks.register('baselines') { dependsOn(tasks.withType(DetektCreateBaselineTask)) }\n");
     let o = run(&["init", s(&root)]);
     assert_eq!(code(&o), 0, "{}", text(&o.stderr));
     let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
@@ -442,12 +446,17 @@ fn detekt_runs_without_type_resolution_unless_something_runs_a_source_sets_task(
         ("typed-hook", ".githooks/pre-push", "#!/bin/sh\nexec ./gradlew detektMainJvm\n", "# .githooks/pre-push runs detektMainJvm,"),
         ("typed-action", ".github/actions/lint/action.yml", "runs:\n  using: composite\n  steps:\n    - run: ./gradlew detektMain\n      shell: bash\n", "# .github/actions/lint/action.yml runs detektMain,"),
         ("typed-logic", "build-logic/convention/src/main/kotlin/Detekt.kt", "fun Project.detekt() {\n    tasks.named(\"check\") { dependsOn(\"detektMain\") }\n}\n", "# build-logic/convention/src/main/kotlin/Detekt.kt makes a task depend on detektMain,"),
-        ("typed-classpath", "build.gradle.kts", "tasks.withType<Detekt>().configureEach {\n    classpath.setFrom(configurations.getByName(\"compileClasspath\"))\n}\n", "# build.gradle.kts gives every Detekt task a classpath,"),
+        ("typed-classpath", "build.gradle.kts", "tasks.withType<Detekt>().configureEach {\n    libraries.setFrom(configurations.getByName(\"compileClasspath\"))\n}\n", "# build.gradle.kts gives every Detekt task a classpath,"),
         ("typed-jenkins", "Jenkinsfile.pr", "pipeline { stages { stage('x') { steps { sh 'curl -s https://example.com/ping; ./gradlew detektMain' } } } }\n", "# Jenkinsfile.pr runs detektMain,"),
         ("typed-gitlab", ".gitlab-ci.yml", "include:\n  - local: ci/quality.yml\n", "# ci/quality.yml runs detektMain,"),
         ("typed-matrix", ".github/workflows/ci.yml", "jobs:\n  c:\n    strategy:\n      matrix:\n        include:\n          - name: detektMain\n    steps:\n      - run: ./gradlew ${{ matrix.name }}\n", "# .github/workflows/ci.yml runs detektMain,"),
         ("typed-deep-logic", "build-logic/convention/src/main/kotlin/com/google/samples/apps/nowinandroid/Detekt.kt", "internal fun Project.detekt() {\n    tasks.named(\"check\") { dependsOn(tasks.detektMain) }\n}\n", "makes a task depend on detektMain,"),
         ("typed-named", ".github/workflows/ci.yml", "jobs:\n  c:\n    steps:\n      - run: ./gradlew detektMain\n", "# .github/workflows/ci.yml runs detektMain,"),
+        ("typed-npm", "package.json", "{\n  \"description\": \"x\",\n  \"scripts\": { \"lint:kotlin\": \"./gradlew detektMain\" }\n}\n", "# package.json runs detektMain,"),
+        ("typed-gitlab-flow", ".gitlab-ci.yml", "include: [ci/quality.yml]\n", "# ci/quality.yml runs detektMain,"),
+        ("typed-cli", ".github/workflows/ci.yml", "jobs:\n  c:\n    steps:\n      - run: java -jar detekt-cli-1.23.8-all.jar --input src --classpath \"$(cat cp.txt)\"\n", "# .github/workflows/ci.yml runs detekt's command line with a classpath,"),
+        ("typed-matrix-key", ".github/workflows/ci.yml", "jobs:\n  c:\n    strategy:\n      matrix:\n        check: [{ name: detektMain }]\n    steps:\n      - run: ./gradlew ${{ matrix.check.name }}\n", "# .github/workflows/ci.yml runs detektMain,"),
+        ("typed-output", ".github/workflows/ci.yml", "jobs:\n  c:\n    steps:\n      - id: a\n        run: echo \"tasks=$(ls | sed 's/$/:detektMain/')\" >> \"$GITHUB_OUTPUT\"\n      - run: ./gradlew ${{ steps.a.outputs.tasks }}\n", "# .github/workflows/ci.yml runs :detektMain,"),
     ] {
         let root = detekt_repo(tag);
         write(&root, file, content);
