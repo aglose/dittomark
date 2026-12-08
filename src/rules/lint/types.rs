@@ -920,6 +920,8 @@ impl<'s, 'a> Typed<'s, 'a> {
         }
         let ctx = self.sem.decl_ctx(id, false);
         written.into_iter().map(|a| self.resolve(a, &ctx)).collect()
+    }
+
     /// The methods `sig` overrides directly (`PsiMethod.findSuperMethods()`): of those it
     /// overrides, the ones no other of them overrides. `None`: not known.
     pub fn direct_overridden(&mut self, sig: &Sig) -> Option<Vec<Arc<Sig>>> {
