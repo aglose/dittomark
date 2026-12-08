@@ -10,17 +10,12 @@ tools, run off the pull request path) still catches.
 
 ## Over-report risks
 
-- **`WrongThread` and `WrongThreadInterprocedural` against lint 9.6.** On
-  `thread_constraint/adversarial` (#144), whose oracle reports all four thread issues side by side,
-  `WrongThread` makes 13 findings lint 9.6 does not (and most matched columns differ) and
-  `WrongThreadInterprocedural` 5: same-named fake thread annotations from another package,
-  meta-annotations, and a local annotation class shadowing `UiThread`. Fix: oracle those shapes into
-  the two checks' own fixtures and stay silent where the annotation is not androidx's.
-- **Java sources.** dittomark does not parse Java. Three lint checks can report where a Java file
-  holds the answer: DefaultUncaughtExceptionDelegation (`uncaught_exception_handler.rs`),
-  CredentialManagerMisuse (`credential_manager_misuse.rs`) and MissingClass for classes
-  declared only in Java (`missing_class.rs`). Fix: list `.java` files as project facts (path,
-  module, declared classes) and have project checks stay silent where Java may decide.
+- **Java sources.** dittomark does not parse `.java` source files, so findings inside Java files are
+  missed (not over-reported). Project checks whose answer can live in Java
+  (`DefaultUncaughtExceptionDelegation`, `CredentialManagerMisuse`, `MissingClass`,
+  `ScheduleExactAlarm`, `SetAndClearCommunicationDevice`, `ReportShortcutUsage`,
+  `BadConfigurationProvider`, `FirebaseMessaging`) already record `.java` file facts (`p.has_java()`
+  / `p.has_java_in_module()` / `p.java_may_declare()`) and stay silent where Java could decide.
 - **Command-line layout manifests.** Outside Gradle, dittomark checks manifests below the root with
   the root's SDK levels; lint checks only the root project, or each top-level subproject with
   its own levels (12 extra findings in one probe). Gradle builds are not affected.

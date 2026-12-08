@@ -610,3 +610,177 @@ fn github_actions_keeps_an_explicit_format() {
     let default = in_actions(&[]);
     assert!(default.contains("::error file="), "default under Actions:\n{default}");
 }
+
+fn write_file(p: &Path, text: &str) {
+    if let Some(parent) = p.parent() {
+        std::fs::create_dir_all(parent).unwrap();
+    }
+    std::fs::write(p, text).unwrap();
+}
+
+#[test]
+fn parity_loads_model_before_engine_and_honors_require_model() {
+    use dittomark::lintopts::LintOptions;
+    use dittomark::model::{DetektModel, Module};
+    let dir = temp_dir("parity-model");
+    write_file(&dir.join("settings.gradle.kts"), "include(\":app\")\n");
+    write_file(&dir.join("app/build.gradle.kts"), "plugins { id(\"com.android.application\") }\n");
+    write_file(
+        &dir.join("app/src/main/res/layout/main.xml"),
+        "<TextView xmlns:android=\"http://schemas.android.com/apk/res/android\" android:text=\"Hello\"/>\n",
+    );
+    write_file(&dir.join("app/src/main/kotlin/Keep.kt"), "fun keep() {\n    // TODO: flag me\n}\n");
+    write_file(&dir.join("app/src/main/kotlin/Skip.kt"), "fun skip() {\n    // TODO: ignored by model exclude\n}\n");
+    write_file(&dir.join("detekt.yml"), "style:\n  ForbiddenComment:\n    active: true\n");
+
+    let lint_report = dir.join("lint-results.xml");
+    write_file(&lint_report, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<issues format=\"6\"></issues>\n");
+
+    let detekt_report = dir.join("detekt-results.xml");
+    let keep_abs = dir.join("app/src/main/kotlin/Keep.kt");
+    write_file(
+        &detekt_report,
+        &format!(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<checkstyle version=\"4.3\">\n  <file name=\"{}\">\n    <error line=\"2\" column=\"5\" severity=\"warning\" message=\"This comment contains &#39;TODO:&#39; that has been defined as forbidden.\" source=\"detekt.ForbiddenComment\"/>\n  </file>\n</checkstyle>\n",
+            keep_abs.display()
+        ),
+    );
+
+    // Without a model, --require-model fails with exit 2.
+    let missing = run(&["parity", s(&dir), "--require-model", "--lint-report", s(&lint_report)]);
+    assert_eq!(code(&missing), 2, "stdout:\n{}\nstderr:\n{}", stdout(&missing), stderr(&missing));
+    assert!(stderr(&missing).contains("--require-model"), "{}", stderr(&missing));
+
+    // Write a model that disables HardcodedText & UnusedResources in app's android.lint {} and excludes Skip.kt in detekt.
+    let mut app_lint = LintOptions::default();
+    app_lint.disable.push("HardcodedText".into());
+    app_lint.disable.push("UnusedResources".into());
+    let model = Model {
+        key: key::staleness_key(&dir),
+        modules: vec![
+            Module {
+                path: ":".into(),
+                dir: ".".into(),
+                detekt: vec![DetektModel {
+                    task: "extension".into(),
+                    config: vec!["detekt.yml".into()],
+                    excludes: vec!["**/Skip.kt".into()],
+                    build_upon_default_config: Some(false),
+                    ..DetektModel::default()
+                }],
+                ..Module::default()
+            },
+            Module {
+                path: ":app".into(),
+                dir: "app".into(),
+                kind: Some("app".into()),
+                lint: app_lint,
+                ..Module::default()
+            },
+        ],
+        ..Model::default()
+    };
+    write_file(&dir.join(MODEL_FILE), &model.write());
+
+    // Lint parity must respect the model's `disable += HardcodedText` (0 extra findings).
+    let lint_out = run(&["parity", s(&dir), "--require-model", "--lint-report", s(&lint_report)]);
+    assert_eq!(code(&lint_out), 0, "stdout:\n{}\nstderr:\n{}", stdout(&lint_out), stderr(&lint_out));
+
+    // Detekt parity must respect the model's config and excludes (Keep.kt matches, Skip.kt excluded).
+    let detekt_out = run(&["parity", s(&dir), "--require-model", "--detekt-report", s(&detekt_report)]);
+    assert_eq!(code(&detekt_out), 0, "stdout:\n{}\nstderr:\n{}", stdout(&detekt_out), stderr(&detekt_out));
+    assert!(stdout(&detekt_out).contains("ForbiddenComment"), "{}", stdout(&detekt_out));
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn parity_accepts_repeatable_and_glob_reports() {
+    let dir = temp_dir("parity-globs");
+    write_file(&dir.join("detekt.yml"), "style:\n  ForbiddenComment:\n    active: true\n");
+    write_file(&dir.join(".editorconfig"), "root = true\n\n[*.kt]\nktlint_standard = disabled\nktlint_standard_no-trailing-spaces = enabled\n");
+    write_file(&dir.join("m1/src/main/kotlin/A.kt"), "fun a() {\n    // TODO: first\n}\n");
+    write_file(&dir.join("m2/src/main/kotlin/B.kt"), "fun b() {\n    // TODO: second\n}\n");
+    write_file(&dir.join("m1/src/main/kotlin/Space1.kt"), "val x = 1   \n");
+    write_file(&dir.join("m2/src/main/kotlin/Space2.kt"), "val y = 2   \n");
+
+    let r1 = dir.join("m1/build/reports/detekt/debug.xml");
+    let r2 = dir.join("m2/build/reports/detekt/debug.xml");
+    write_file(
+        &r1,
+        &format!(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<checkstyle version=\"4.3\">\n  <file name=\"{}\">\n    <error line=\"2\" column=\"5\" severity=\"warning\" message=\"This comment contains &#39;TODO:&#39; that has been defined as forbidden.\" source=\"detekt.ForbiddenComment\"/>\n  </file>\n</checkstyle>\n",
+            dir.join("m1/src/main/kotlin/A.kt").display()
+        ),
+    );
+    write_file(
+        &r2,
+        &format!(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<checkstyle version=\"4.3\">\n  <file name=\"{}\">\n    <error line=\"2\" column=\"5\" severity=\"warning\" message=\"This comment contains &#39;TODO:&#39; that has been defined as forbidden.\" source=\"detekt.ForbiddenComment\"/>\n  </file>\n</checkstyle>\n",
+            dir.join("m2/src/main/kotlin/B.kt").display()
+        ),
+    );
+
+    let k1 = dir.join("m1/build/reports/ktlint/main.xml");
+    let k2 = dir.join("m2/build/reports/ktlint/main.xml");
+    write_file(
+        &k1,
+        &format!(
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<checkstyle version=\"8.0\">\n  <file name=\"{}\">\n    <error line=\"1\" column=\"10\" severity=\"error\" message=\"Trailing space(s)\" source=\"standard:no-trailing-spaces\" />\n  </file>\n</checkstyle>\n",
+            dir.join("m1/src/main/kotlin/Space1.kt").display()
+        ),
+    );
+    write_file(
+        &k2,
+        &format!(
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<checkstyle version=\"8.0\">\n  <file name=\"{}\">\n    <error line=\"1\" column=\"10\" severity=\"error\" message=\"Trailing space(s)\" source=\"standard:no-trailing-spaces\" />\n  </file>\n</checkstyle>\n",
+            dir.join("m2/src/main/kotlin/Space2.kt").display()
+        ),
+    );
+
+    // Repeatable --detekt-report flags.
+    let rep = run(&[
+        "parity",
+        s(&dir),
+        "--detekt-config",
+        s(&dir.join("detekt.yml")),
+        "--no-default-config",
+        "--detekt-report",
+        s(&r1),
+        "--detekt-report",
+        s(&r2),
+    ]);
+    assert_eq!(code(&rep), 0, "stdout:\n{}\nstderr:\n{}", stdout(&rep), stderr(&rep));
+    assert!(stdout(&rep).contains("2 matched, 0 missed, 0 extra"), "{}", stdout(&rep));
+
+    // Glob --detekt-report matching reports inside build/.
+    let glob = run(&[
+        "parity",
+        s(&dir),
+        "--detekt-config",
+        s(&dir.join("detekt.yml")),
+        "--no-default-config",
+        "--detekt-report",
+        "**/build/reports/detekt/*.xml",
+    ]);
+    assert_eq!(code(&glob), 0, "stdout:\n{}\nstderr:\n{}", stdout(&glob), stderr(&glob));
+    assert!(stdout(&glob).contains("2 matched, 0 missed, 0 extra"), "{}", stdout(&glob));
+
+    // Glob --ktlint-report matching reports inside build/.
+    let kglob = run(&[
+        "parity",
+        s(&dir),
+        "--ktlint-report",
+        "**/build/reports/ktlint/*.xml",
+    ]);
+    assert_eq!(code(&kglob), 0, "stdout:\n{}\nstderr:\n{}", stdout(&kglob), stderr(&kglob));
+    assert!(stdout(&kglob).contains("2 matched, 0 missed, 0 extra"), "{}", stdout(&kglob));
+
+    // Unmatched glob must fail with exit 2 instead of silently comparing against empty expected.
+    let bad = run(&["parity", s(&dir), "--detekt-report", "**/no-such-report-*.xml"]);
+    assert_eq!(code(&bad), 2, "stdout:\n{}\nstderr:\n{}", stdout(&bad), stderr(&bad));
+    assert!(stderr(&bad).contains("no report files matched"), "{}", stderr(&bad));
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
