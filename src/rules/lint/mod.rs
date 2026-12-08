@@ -114,6 +114,7 @@ checks! {
     compose_animation,
     compose_foundation,
     compose_material,
+    compose_retain,
     compose_runtime,
     compose_saveable,
     compose_stability,

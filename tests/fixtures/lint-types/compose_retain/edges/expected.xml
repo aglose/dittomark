@@ -1,0 +1,640 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;edges&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="edges"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.content.Context will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="        retain { c }"
+        errorLine2="        ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="53"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { WrapView(view) }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="63"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.content.Context will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain&lt;Ctx> { context }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="65"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining java.util.List&lt;? extends android.view.View> will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain&lt;ViewList> { listOf(view) }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="66"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining test.pkg.ContextObs will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { ContextObs(context) }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="68"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining test.pkg.Everything will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { Everything(context) }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="69"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.content.Context will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { source.context }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="70"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { source.view }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="72"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.content.Context will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { generic(context) }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="73"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.content.Context will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { make&lt;Context>() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="74"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.content.Context will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { nullable!! }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="75"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.content.Context will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { nullable ?: context }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="76"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.content.Context will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { any as Context }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="77"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { any as? View }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="78"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.content.Context will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { when (i) { 1 -> context; else -> context } }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="79"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.content.Context will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { if (any is Context) any else context }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="80"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.content.Context will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { context.let { it } }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="81"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.content.Context will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { with(source) { context } }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="82"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.content.Context will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { retain { context } }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="83"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.content.Context will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { retain { context } }"
+        errorLine2="             ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="83"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.content.Context will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain&lt;Context?> { null }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="86"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining java.util.List&lt;? extends android.content.Context> will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain&lt;List&lt;Context>?> { null }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="87"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.content.Context will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { return@retain context }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="89"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.content.Context will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain(i) { context }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="90"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining a key of type android.content.Context will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain(context, view, any) { Obs() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="91"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining a key of type android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain(context, view, any) { Obs() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="91"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining a key of type android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="        retain(any) { 1 }"
+        errorLine2="        ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="94"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="        retain { any }"
+        errorLine2="        ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="95"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="        retain { view }"
+        errorLine2="        ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="98"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    fun local(): View = retain { view }"
+        errorLine2="                        ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="103"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.content.Context will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { context }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="108"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.Obs` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="        get() = retain { Obs() }"
+        errorLine2="                ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="58"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.Obs` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain { ObsAlias() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="67"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.ContextObs` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain { ContextObs(context) }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="68"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.Everything` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain { Everything(context) }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="69"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.Obs` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain { source.observer() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="71"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.Obs` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain { Obs().also { } }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="88"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.Obs` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain(context, view, any) { Obs() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="91"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.Everything is annotated as `@DoNotRetain`: both"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { Everything(context) }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="69"
+            column="5"/>
+    </issue>
+
+</issues>
