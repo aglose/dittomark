@@ -1,0 +1,560 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;edges&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="edges"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Reading `value` will cause an autoboxing operation. Use `intValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="        println(value)"
+        errorLine2="                ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="14"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Assigning `value` will cause an autoboxing operation. Use `intValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="        value = 2"
+        errorLine2="        ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="15"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Reading `value` will cause an autoboxing operation. Use `intValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="        println(this.value)"
+        errorLine2="                     ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="16"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Reading `value` will cause an autoboxing operation. Use `intValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="        println(value)"
+        errorLine2="                ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="29"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Assigning `value` will cause an autoboxing operation. Use `intValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="        value = 2"
+        errorLine2="        ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="30"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Reading `value` will cause an autoboxing operation. Use `intValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="    println(a.value)"
+        errorLine2="              ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="43"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Assigning `value` will cause an autoboxing operation. Use `intValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="    a.value = 1"
+        errorLine2="      ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="44"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Reading `value` will cause an autoboxing operation. Use `intValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="    println(b.value)"
+        errorLine2="              ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="45"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Assigning `value` will cause an autoboxing operation. Use `intValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="    b.value = 1"
+        errorLine2="      ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="46"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Reading `value` will cause an autoboxing operation. Use `floatValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="    println(c.value)"
+        errorLine2="              ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="47"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Assigning `value` will cause an autoboxing operation. Use `floatValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="    c.value = 1f"
+        errorLine2="      ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="48"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Reading `value` will cause an autoboxing operation. Use `intValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="    println(d.value)"
+        errorLine2="              ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="49"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Reading `value` will cause an autoboxing operation. Use `intValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="    println(e.value)"
+        errorLine2="              ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="50"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Reading `value` will cause an autoboxing operation. Use `intValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="    println(Holder.value)"
+        errorLine2="                   ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="51"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Reading `value` will cause an autoboxing operation. Use `intValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="    println(t.value)"
+        errorLine2="              ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="55"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Reading `value` will cause an autoboxing operation. Use `intValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="    println((s as IntState).value)"
+        errorLine2="                            ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="59"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Reading `value` will cause an autoboxing operation. Use `intValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="        println(s.value)"
+        errorLine2="                  ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="61"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Assigning `value` will cause an autoboxing operation. Use `intValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="    i.value = i.value + 1"
+        errorLine2="      ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="68"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Reading `value` will cause an autoboxing operation. Use `intValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="    i.value = i.value + 1"
+        errorLine2="                ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="68"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Reading `value` will cause an autoboxing operation. Use `intValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="    i.value.also { println(it) }"
+        errorLine2="      ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="69"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Reading `value` will cause an autoboxing operation. Use `intValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="    i.value.let { println(it) }"
+        errorLine2="      ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="70"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Reading `value` will cause an autoboxing operation. Use `intValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="    println(o.value)"
+        errorLine2="              ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="101"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Assigning `value` will cause an autoboxing operation. Use `intValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="    o.value = 4"
+        errorLine2="      ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="102"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Reading `value` will cause an autoboxing operation. Use `intValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="    val f = { i.value }"
+        errorLine2="                ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="106"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Assigning `value` will cause an autoboxing operation. Use `intValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="    run { i.value = 5 }"
+        errorLine2="            ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="108"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Reading `value` will cause an autoboxing operation. Use `intValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="    fun local() = i.value"
+        errorLine2="                    ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="109"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Reading `value` will cause an autoboxing operation. Use `intValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="val MutableIntState.doubled: Int get() = value * 2"
+        errorLine2="                                         ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="113"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Reading `value` will cause an autoboxing operation. Use `intValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="    get() = this.value"
+        errorLine2="                 ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="116"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Assigning `value` will cause an autoboxing operation. Use `intValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="        value = v"
+        errorLine2="        ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="118"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Reading `value` will cause an autoboxing operation. Use `intValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="    val current get() = s.value"
+        errorLine2="                          ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="122"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Reading `value` will cause an autoboxing operation. Use `intValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="        get() = s.value"
+        errorLine2="                  ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="124"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Assigning `value` will cause an autoboxing operation. Use `intValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="            s.value = v"
+        errorLine2="              ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="126"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Reading `value` will cause an autoboxing operation. Use `intValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="    i?.value?.let { println(it) }"
+        errorLine2="       ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="131"
+            column="8"/>
+    </issue>
+
+    <issue
+        id="AutoboxingStateValueProperty"
+        severity="Warning"
+        message="Assigning `value` will cause an autoboxing operation. Use `intValue` to avoid unnecessary allocations."
+        category="Performance"
+        priority="3"
+        summary="State access causes value to be autoboxed"
+        explanation="Avoid using the generic `value` property when using a specialized State type. Reading or writing to the state&apos;s generic `value` property will result in an unnecessary autoboxing operation. Prefer the specialized value property (e.g. `intValue` for `MutableIntState`), or use property delegation to avoid unnecessary allocations."
+        errorLine1="    i?.value++"
+        errorLine2="       ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="132"
+            column="8"/>
+    </issue>
+
+</issues>

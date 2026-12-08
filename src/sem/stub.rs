@@ -52,6 +52,8 @@ pub mod flag {
     /// A Java member whose type or result an annotation the compiler takes as it stands says
     /// is nullable or not null.
     pub const NULL_EXACT: u32 = 1 << 25;
+    /// A class one of whose super types is delegated (`: I by x`).
+    pub const DELEGATES: u32 = 1 << 26;
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -439,6 +441,9 @@ fn members(f: &KtFile, container: u32, parent: u32, s: &mut FileStub) {
                 type_param_info(f, c, &mut d);
                 if let Some(list) = f.tree.child(c, K::SuperTypeList) {
                     for e in f.tree.children(list) {
+                        if f.tree.k(e) == K::DelegatedSuperTypeEntry {
+                            d.flags |= flag::DELEGATES;
+                        }
                         if let Some(t) = f.tree.child(e, K::TypeReference) {
                             d.supers.push(text(f, t));
                         }

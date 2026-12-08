@@ -740,6 +740,16 @@ impl<'s, 'a> Typed<'s, 'a> {
         }
     }
 
+    /// The annotations on the getter of a library property (what a Kotlin class file has for
+    /// it: `getValue()`, not its setter). `None`: a project property, a Java field, or not known.
+    pub fn getter_anns(&mut self, sig: &Sig) -> Option<Vec<Ann>> {
+        if sig.kind != SigKind::Prop || sig.decl.is_some() {
+            return None;
+        }
+        let m = self.lib_member(sig)?;
+        m.is_method().then_some(m.anns)
+    }
+
     /// The annotations on a method itself.
     fn method_anns(&mut self, sig: &Sig, inherited: bool, out: &mut Vec<(Arc<Ann>, bool)>) -> Option<()> {
         match sig.decl {

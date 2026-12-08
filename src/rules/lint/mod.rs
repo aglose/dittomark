@@ -87,6 +87,7 @@ checks! {
     array_init,
     array_size,
     assert,
+    autoboxing_state_value_property,
     autofill,
     bad_hostname_verifier,
     battery,
