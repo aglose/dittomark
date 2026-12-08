@@ -14,7 +14,8 @@
 //!   calls an `invoke` counts; an operator written as one (`s[0]`, `s + s`) does not;
 //! - a read of a Kotlin property whose getter is so annotated (`@get:…`, or on its `get`
 //!   accessor), or whose overridden properties' getters are, at any depth. An assignment `x = …`
-//!   writes and is not a read; `x += …` and `x++` are. A callable reference (`s::x`) is neither.
+//!   writes and is not a read; `x += …` and `x++` are, and so is `++x`, but not `++s.x`. A callable
+//!   reference (`s::x`) is neither.
 //!
 //! The old issue's id, `FrequentlyChangedStateReadInComposition`, suppresses it too.
 //!
@@ -180,6 +181,17 @@ impl Check {
         let target = if selector { parent } else { n };
         if let Some(b) = tree.parent_of(target) {
             if tree.k(b) == K::Binary && tree.first_child(b) == Some(target) && f.op_kind(b) == T::Eq {
+                return;
+            }
+        }
+        // lint does not see `++s.x` / `--s.x` (parenthesized or not) as a read of `x`, though it
+        // does `++x`, `s.x++` and `s.x += 1`.
+        if selector {
+            let mut up = tree.parent_of(target);
+            while let Some(u) = up.filter(|&u| tree.k(u) == K::Parenthesized) {
+                up = tree.parent_of(u);
+            }
+            if up.is_some_and(|u| tree.k(u) == K::Prefix && matches!(f.op_kind(u), T::PlusPlus | T::MinusMinus)) {
                 return;
             }
         }

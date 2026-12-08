@@ -10,12 +10,13 @@
 //!   A lambda passed to an inline function that is not `@Composable`, for a parameter that is
 //!   neither `noinline` nor `crossinline`, is no boundary: the walk goes on above the call;
 //! - a lambda that initializes a variable: annotated `@Composable`, or the variable's type is.
-//!   Any other lambda is not composable.
+//!   Any other lambda (a labeled one, `label@{ … }`, among them) is not composable.
 //!
 //! A local property, an anonymous object and a property inside one are walked through; any
 //! other declaration (a member or top-level property, a parameter's default, a constructor, an
-//! `init` block, a class) ends the walk outside composition. So does the left side of an elvis
-//! (`a ?: b`): UAST makes it the initializer of a variable of its own.
+//! `init` block, a class) ends the walk outside composition. So do the left side of an elvis
+//! (`a ?: b`) and the initializer of `val (a, b) = …`: UAST makes each the initializer of a
+//! variable of its own.
 
 use super::types::{Callee, Origin, Typed};
 use crate::classpath::param_flags as pf;
@@ -89,6 +90,9 @@ pub fn in_composition(cx: &mut Typed, node: u32) -> Option<bool> {
             // The left side of `a ?: b` initializes a variable UAST makes up (`KotlinUElvisExpression`),
             // which is the declaration the walk ends at.
             K::Binary if tree.first_child(p) == Some(cur) && f.op_kind(p) == T::Elvis => return Some(false),
+            // So does the initializer of `val (a, b) = …` (`KotlinUDestructuringDeclarationExpression`'s
+            // variable is not a `KtProperty`, so not a local property to walk through).
+            K::DestructuringDeclaration => return Some(false),
             K::ObjectLiteral => {}
             K::ObjectDeclaration if tree.parent_of(p).is_some_and(|l| tree.k(l) == K::ObjectLiteral) => {}
             K::ValueParameter | K::SecondaryConstructor | K::ClassInitializer | K::Class | K::ObjectDeclaration | K::EnumEntry | K::File => {
@@ -104,7 +108,9 @@ pub fn in_composition(cx: &mut Typed, node: u32) -> Option<bool> {
 fn lambda_step(cx: &mut Typed, lambda: u32, annotated: bool) -> Option<Step> {
     let f = cx.f;
     let tree = f.tree;
-    // `@Composable { … }` and `label@{ … }` wrap the lambda.
+    // `@Composable { … }` wraps the lambda. A label (`label@{ … }`) makes it a boundary that is
+    // not composable: the lambda's UAST parent is then the `ULabeledExpression`, neither a call
+    // nor a variable.
     let mut top = lambda;
     let mut annotated = annotated;
     while let Some(p) = tree.parent_of(top) {
@@ -113,7 +119,7 @@ fn lambda_step(cx: &mut Typed, lambda: u32, annotated: bool) -> Option<Step> {
                 annotated |= tree.children(p).any(|a| tree.k(a) == K::AnnotationEntry && is_composable_entry(f, a));
                 top = p;
             }
-            K::Labeled => top = p,
+            K::Labeled => return Some(Step::Stop(false)),
             _ => break,
         }
     }
