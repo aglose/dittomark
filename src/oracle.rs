@@ -112,7 +112,21 @@ fn normalise(path: &str, root: &Path, base: &str) -> String {
     let rel = if let Some(r) = strip_root(&path_norm, root_norm) {
         r.trim_start_matches('/').to_string()
     } else if path_norm.starts_with('/') || is_windows_abs(&path_norm) {
-        path_norm
+        // Reports may spell the same file through a symlink (macOS `/var` -> `/private/var`) or
+        // Windows 8.3 short path (`RUNNER~1`) while `root` is canonical.
+        crate::paths::canonical(Path::new(path))
+            .ok()
+            .and_then(|c| {
+                let c = c.to_string_lossy().replace('\\', "/");
+                strip_root(&c, root_norm)
+                    .or_else(|| {
+                        let r = crate::paths::canonical(root).ok()?;
+                        let r = r.to_string_lossy().replace('\\', "/");
+                        strip_root(&c, r.trim_end_matches('/'))
+                    })
+                    .map(|r| r.trim_start_matches('/').to_string())
+            })
+            .unwrap_or(path_norm)
     } else if base.is_empty() {
         path_norm
     } else {
@@ -820,6 +834,23 @@ mod tests {
         assert_eq!(normalise(r"c:\Proj\src\Foo.kt", Path::new(r"C:\Proj"), ""), "src/Foo.kt");
         assert_eq!(normalise(r"D:\other\Foo.kt", Path::new(r"C:\Proj"), ""), "D:/other/Foo.kt");
         assert_eq!(sarif_uri_path("file:///C:/Users/me/A%20B.kt"), "C:/Users/me/A B.kt");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn normalise_strips_root_across_symlink_aliases() {
+        let root = project("symlink-alias");
+        let file = root.join("app/src/main/kotlin/A.kt");
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(&file, "class A\n").unwrap();
+        let alias = std::env::temp_dir().join(format!("dittomark-oracle-link-{}", std::process::id()));
+        let _ = std::fs::remove_file(&alias);
+        std::os::unix::fs::symlink(&root, &alias).unwrap();
+        let canon_root = crate::paths::canonical(&root).unwrap();
+        let via_alias = alias.join("app/src/main/kotlin/A.kt");
+        assert_eq!(normalise(via_alias.to_str().unwrap(), &canon_root, ""), "app/src/main/kotlin/A.kt");
+        let _ = std::fs::remove_file(&alias);
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]
