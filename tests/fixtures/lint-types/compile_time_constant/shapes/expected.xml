@@ -1,0 +1,1006 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;shapes&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="shapes"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        logger.log(x)"
+        errorLine2="                   ~">
+        <location
+            file="src/test/pkg/Other.kt"
+            line="17"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        logger.log(Names.plain)"
+        errorLine2="                   ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Other.kt"
+            line="20"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        logger.log(Names.mutable)"
+        errorLine2="                   ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Other.kt"
+            line="22"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        logger.log(names.plain)"
+        errorLine2="                   ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Other.kt"
+            line="23"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        Names.get(x)"
+        errorLine2="                  ~">
+        <location
+            file="src/test/pkg/Other.kt"
+            line="24"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        Names.get(y + x)"
+        errorLine2="                  ~~~~~">
+        <location
+            file="src/test/pkg/Other.kt"
+            line="26"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        Names.get(if (x.isEmpty()) y else x)"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Other.kt"
+            line="28"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        Names.get(l[0])"
+        errorLine2="                  ~~~~">
+        <location
+            file="src/test/pkg/Other.kt"
+            line="30"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Property must be declared `private` or use `@JvmField` to allow `@CompileTimeConstant`"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="class CtorFieldVar(@field:Ctc var fieldVar: String, @Ctc private var privVar: String)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Other.kt"
+            line="34"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="`@CompileTimeConstant` found on non-final field. Fields annotated with `@CompileTimeConstant` must be declared `val`."
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="class CtorFieldVar(@field:Ctc var fieldVar: String, @Ctc private var privVar: String)"
+        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Other.kt"
+            line="34"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="`@CompileTimeConstant` found on non-final field. Fields annotated with `@CompileTimeConstant` must be declared `val`."
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="class CtorFieldVar(@field:Ctc var fieldVar: String, @Ctc private var privVar: String)"
+        errorLine2="                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Other.kt"
+            line="34"
+            column="53"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Property must be declared `private` or use `@JvmField` to allow `@CompileTimeConstant`"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="class Logger(@CompileTimeConstant val tag: String, val other: String) {"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="9"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        log(other)"
+        errorLine2="            ~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="24"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        log(this.other)"
+        errorLine2="            ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="25"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        log(member)"
+        errorLine2="            ~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="27"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        log(this.member)"
+        errorLine2="            ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="28"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        log(getterOnly)"
+        errorLine2="            ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="29"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        log(companionVal)"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="30"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        log(privTopVar)"
+        errorLine2="            ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="33"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        log(late)"
+        errorLine2="            ~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="34"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        &quot;x&quot;.ext(param)"
+        errorLine2="                ~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="35"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        list.forEach { log(it) }"
+        errorLine2="                           ~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="37"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        list.forEach { s -> log(s) }"
+        errorLine2="                                ~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="38"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        for (s in list) log(s)"
+        errorLine2="                            ~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="39"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        val f = { p: String -> log(p) }"
+        errorLine2="                                   ~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="40"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        fun inner(q: String) { log(q) }"
+        errorLine2="                                   ~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="41"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        fun innerOk() { log(param) }"
+        errorLine2="                            ~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="42"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        Logger(param, &quot;o&quot;)"
+        errorLine2="               ~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="44"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        Logger(tag = param, other = &quot;o&quot;)"
+        errorLine2="                     ~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="45"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        log(arr[0])"
+        errorLine2="            ~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="46"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        log(list.first())"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="47"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        log(param!!)"
+        errorLine2="            ~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="48"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        log(param as String)"
+        errorLine2="            ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="49"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        log(param ?: &quot;z&quot;)"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="50"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        log(if (param.isEmpty()) &quot;a&quot; else { &quot;b&quot; })"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="51"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        log(if (param.isEmpty()) &quot;a&quot; else { param })"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="52"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        log(&quot;$param&quot;)"
+        errorLine2="            ~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="53"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        log(&quot;${param}x&quot;)"
+        errorLine2="            ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="54"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        log(1.toString())"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="57"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        log(true.toString())"
+        errorLine2="            ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="58"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        log(param.plus(&quot;a&quot;))"
+        errorLine2="            ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="59"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        log(param.length.toString())"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="60"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        log(Logger::class.java.name)"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="61"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        log(&quot;x&quot;.repeat(2))"
+        errorLine2="            ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="62"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        log(setOf(&quot;a&quot;).toString())"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="63"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="    ints(x, flag, ch, 1L)"
+        errorLine2="         ~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="71"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="    ints(x, flag, ch, 1L)"
+        errorLine2="            ~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="71"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="    ints(x, flag, ch, 1L)"
+        errorLine2="                  ~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="71"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="    ints(1, true, &apos;c&apos;, x.toLong())"
+        errorLine2="                       ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="72"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="    ints(x shl 2, !flag, &apos;c&apos;, 2L * x)"
+        errorLine2="         ~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="74"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="    ints(x shl 2, !flag, &apos;c&apos;, 2L * x)"
+        errorLine2="                  ~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="74"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="    ints(x shl 2, !flag, &apos;c&apos;, 2L * x)"
+        errorLine2="                              ~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="74"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="    ints(+x, -x, &apos;c&apos;, 1)"
+        errorLine2="         ~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="75"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="    ints(+x, -x, &apos;c&apos;, 1)"
+        errorLine2="             ~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="75"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Non-compile-time constant expression passed to parameter with `@CompileTimeConstant` annotation"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="    ints(counter, false, &apos;a&apos;, 0L)"
+        errorLine2="         ~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="79"
+            column="10"/>
+    </issue>
+
+</issues>

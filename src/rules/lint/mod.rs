@@ -112,6 +112,7 @@ checks! {
     coil,
     comment,
     communication_device,
+    compile_time_constant,
     compose_animation,
     compose_coroutine_creation,
     compose_foundation,

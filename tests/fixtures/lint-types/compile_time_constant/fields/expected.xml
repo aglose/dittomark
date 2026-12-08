@@ -1,0 +1,646 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;fields&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="fields"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Property must be declared `private` or use `@JvmField` to allow `@CompileTimeConstant`"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="@CompileTimeConstant val topPublic = &quot;a&quot;"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fields.kt"
+            line="5"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Property must be declared `private` or use `@JvmField` to allow `@CompileTimeConstant`"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="@CompileTimeConstant var topVar = &quot;c&quot;"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fields.kt"
+            line="7"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="`@CompileTimeConstant` found on non-final field. Fields annotated with `@CompileTimeConstant` must be declared `val`."
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="@CompileTimeConstant var topVar = &quot;c&quot;"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fields.kt"
+            line="7"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="`@CompileTimeConstant` found on non-final field. Fields annotated with `@CompileTimeConstant` must be declared `val`."
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="@CompileTimeConstant private var topPrivateVar = &quot;d&quot;"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fields.kt"
+            line="8"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Property must be declared `private` or use `@JvmField` to allow `@CompileTimeConstant`"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="@CompileTimeConstant const val TOP_CONST = &quot;f&quot;"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fields.kt"
+            line="10"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Property must be declared `private` or use `@JvmField` to allow `@CompileTimeConstant`"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="@field:CompileTimeConstant val topFieldTarget = &quot;g&quot;"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fields.kt"
+            line="11"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="`@CompileTimeConstant` found on non-final field. Fields annotated with `@CompileTimeConstant` must be declared `val`."
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="@JvmField @CompileTimeConstant var topJvmVar = &quot;h&quot;"
+        errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fields.kt"
+            line="12"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Property must be declared `private` or use `@JvmField` to allow `@CompileTimeConstant`"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="    @CompileTimeConstant val ctorVal: String,"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fields.kt"
+            line="15"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Property must be declared `private` or use `@JvmField` to allow `@CompileTimeConstant`"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="    @CompileTimeConstant var ctorVar: String,"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fields.kt"
+            line="17"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="`@CompileTimeConstant` found on non-final field. Fields annotated with `@CompileTimeConstant` must be declared `val`."
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="    @CompileTimeConstant var ctorVar: String,"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fields.kt"
+            line="17"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Annotating backing field of constructor property with `@field:CompileTimeConstant`&#xA;is unsafe and unnecessary. Annotate as `@CompileTimeConstant` only."
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="    @field:CompileTimeConstant val ctorField: String,"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fields.kt"
+            line="18"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Property must be declared `private` or use `@JvmField` to allow `@CompileTimeConstant`"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="    @field:CompileTimeConstant val ctorField: String,"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fields.kt"
+            line="18"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Annotating backing field of constructor property with `@field:CompileTimeConstant`&#xA;is unsafe and unnecessary. Annotate as `@CompileTimeConstant` only."
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="    @field:CompileTimeConstant private val ctorFieldPrivate: String,"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fields.kt"
+            line="19"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Property must be declared `private` or use `@JvmField` to allow `@CompileTimeConstant`"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="    @CompileTimeConstant val memberVal = &quot;m&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fields.kt"
+            line="24"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Property must be declared `private` or use `@JvmField` to allow `@CompileTimeConstant`"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="    @CompileTimeConstant"
+        errorLine2="    ^">
+        <location
+            file="src/test/pkg/Fields.kt"
+            line="25"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Property must be declared `private` or use `@JvmField` to allow `@CompileTimeConstant`"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="    @CompileTimeConstant protected val memberProtected = &quot;p&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fields.kt"
+            line="27"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="`@CompileTimeConstant` found on non-final field. Fields annotated with `@CompileTimeConstant` must be declared `val`."
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="    @CompileTimeConstant private var memberPrivateVar = &quot;v&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fields.kt"
+            line="28"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Method with `@CompileTimeConstant` parameter cannot be used as a Kotlin function type"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        val r = ::log"
+        errorLine2="                ~~~~~">
+        <location
+            file="src/test/pkg/Fields.kt"
+            line="33"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Method with `@CompileTimeConstant` parameter cannot be used as a Kotlin function type"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        val s = this::log"
+        errorLine2="                ~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fields.kt"
+            line="34"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Property must be declared `private` or use `@JvmField` to allow `@CompileTimeConstant`"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        @CompileTimeConstant val companionVal = &quot;c&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fields.kt"
+            line="38"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Property must be declared `private` or use `@JvmField` to allow `@CompileTimeConstant`"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="        @CompileTimeConstant @JvmStatic val companionStatic = &quot;s&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fields.kt"
+            line="39"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Property must be declared `private` or use `@JvmField` to allow `@CompileTimeConstant`"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="    @CompileTimeConstant val objVal = &quot;o&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fields.kt"
+            line="44"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Method with `@CompileTimeConstant` parameter cannot be used as a Kotlin function type"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="    val ref = ::plain"
+        errorLine2="              ~~~~~~~">
+        <location
+            file="src/test/pkg/Fields.kt"
+            line="52"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Method with `@CompileTimeConstant` parameter cannot be used as a Kotlin function type"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="    listOf(&quot;a&quot;).forEach(::plain)"
+        errorLine2="                        ~~~~~~~">
+        <location
+            file="src/test/pkg/Fields.kt"
+            line="53"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Property must be declared `private` or use `@JvmField` to allow `@CompileTimeConstant`"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="    /** doc */"
+        errorLine2="    ^">
+        <location
+            file="src/test/pkg/Fields2.kt"
+            line="7"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Property must be declared `private` or use `@JvmField` to allow `@CompileTimeConstant`"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="    /**"
+        errorLine2="    ^">
+        <location
+            file="src/test/pkg/Fields2.kt"
+            line="12"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Property must be declared `private` or use `@JvmField` to allow `@CompileTimeConstant`"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="    // line comment"
+        errorLine2="    ^">
+        <location
+            file="src/test/pkg/Fields2.kt"
+            line="17"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Property must be declared `private` or use `@JvmField` to allow `@CompileTimeConstant`"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="    @CompileTimeConstant lateinit var late: String"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fields2.kt"
+            line="20"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="`@CompileTimeConstant` found on non-final field. Fields annotated with `@CompileTimeConstant` must be declared `val`."
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="    @CompileTimeConstant lateinit var late: String"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fields2.kt"
+            line="20"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Property must be declared `private` or use `@JvmField` to allow `@CompileTimeConstant`"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="    @CompileTimeConstant val withGetter = &quot;g&quot;"
+        errorLine2="    ^">
+        <location
+            file="src/test/pkg/Fields2.kt"
+            line="22"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Property must be declared `private` or use `@JvmField` to allow `@CompileTimeConstant`"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="    @com.google.errorprone.annotations.CompileTimeConstant val qualified = &quot;q&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fields2.kt"
+            line="29"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Property must be declared `private` or use `@JvmField` to allow `@CompileTimeConstant`"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="    @CompileTimeConstant val inPrivate = &quot;p&quot;"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fields2.kt"
+            line="33"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Property must be declared `private` or use `@JvmField` to allow `@CompileTimeConstant`"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="enum class E(@CompileTimeConstant val label: String) { A(&quot;a&quot;) }"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fields2.kt"
+            line="36"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Property must be declared `private` or use `@JvmField` to allow `@CompileTimeConstant`"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="data class D(@CompileTimeConstant val x: String)"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fields2.kt"
+            line="38"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="CompileTimeConstant"
+        severity="Error"
+        message="Property must be declared `private` or use `@JvmField` to allow `@CompileTimeConstant`"
+        category="Security"
+        priority="4"
+        summary="Compile-time constant required"
+        explanation="Arguments passed to `@CompileTimeConstant` parameters must be literals, references to static constants, or references to other `@CompileTimeConstant` parameters."
+        url="https://errorprone.info/bugpattern/CompileTimeConstant"
+        urls="https://errorprone.info/bugpattern/CompileTimeConstant"
+        errorLine1="class Impl(@CompileTimeConstant override val y: String) : I"
+        errorLine2="           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Fields2.kt"
+            line="44"
+            column="12"/>
+    </issue>
+
+</issues>
