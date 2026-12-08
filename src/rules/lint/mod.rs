@@ -315,6 +315,7 @@ checks! {
     typo,
     typography,
     uncaught_exception_handler,
+    unremembered_state,
     unsafe_broadcast_receiver,
     unsafe_filename,
     unsafe_implicit_intent,

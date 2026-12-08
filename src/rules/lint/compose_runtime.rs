@@ -140,7 +140,6 @@ pub static UNPORTED: &[(&str, &str)] = &[
     ("ProduceStateDoesNotAssignValue", "needs every call in the producer lambda resolved: parameter types of the callees, and `value =` resolved to MutableState.setValue"),
     ("RememberInComposition", "needs the resolved declaration: the @RememberInComposition annotation on library declarations, and whether enclosing lambdas are composable"),
     ("OpaqueUnitKey", "needs the type of each argument expression and of the resolved parameter"),
-    ("UnrememberedState", "needs resolved calls: @StateFactoryMarker on the callee, State subtypes, and whether enclosing lambdas are composable or inline"),
     ("RetainRememberObserver", "needs the type of the `retain` call and its supertypes (RememberObserver, RetainObserver)"),
     ("RetainLeaksContext", "needs the types of the `retain` call and of its key arguments, and their supertypes (Context, View, … and generic containers of them)"),
     ("RetainingDoNotRetainType", "needs the types of the `retain` call and of its key arguments, and the @DoNotRetain annotation on their declarations and supertypes"),
