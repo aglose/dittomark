@@ -10,8 +10,12 @@
 //!
 //! Ported: ComposableNaming, ComposableLambdaParameterNaming, ComposableLambdaParameterPosition,
 //! CompositionLocalNaming, AutoboxingStateCreation, RememberReturnType (runtime) and
-//! RetainUnitType (retain); the retain registry's three type checks are in `compose_retain`; the
-//! others are in `UNPORTED`. Kotlin only (dittomark does not read Java).
+//! RetainUnitType (retain). The registries' checks that need resolved types have modules of their
+//! own on the typed pass: `compose_coroutine_creation`, `unremembered_state`,
+//! `mutable_collection_mutable_state`, `autoboxing_state_value_property`,
+//! `remember_in_composition`, `frequently_changing_value`, `opaque_unit_key`, `produce_state`,
+//! `compose_retain`, `composable_flow_operator` and `composable_state_flow_value`. Kotlin only
+//! (dittomark does not read Java).
 //!
 //! The four naming issues are about declarations, and names and imports decide them:
 //!

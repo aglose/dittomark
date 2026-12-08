@@ -146,8 +146,22 @@ The updated `30b3f77f` parity table against `lint-baseline.xml` (no classpath/mo
 
 Remaining work to reach real parity on `callisto`/`home`:
 
-1. **Port the remaining 11 `compose_runtime.rs` checks (`#47`):**
-   - `CoroutineCreationDuringComposition`, `UnrememberedState`, `MutableCollectionMutableState`, `AutoboxingStateValueProperty`, `RememberInComposition`, `FrequentlyChangingValue`, `OpaqueUnitKey`, `ProduceStateDoesNotAssignValue`, and the 3 `retain` checks. (High-signal in Compose-heavy Android apps like `home`/`callisto`.)
+1. ~~**Port the remaining 11 `compose_runtime.rs` checks (`#47`).**~~ **Done (`#144`).** Each is its own module on the typed second pass, written fixtures-first against lint 9.6 with the `androidx.compose.runtime` 1.13.0 `lint.jar`s, then adversarially reviewed (over-reports found and fixed in 8 of 9 modules):
+
+   | Check (module) | Fixture cases | lint findings | dittomark | Left to lint (`missed.txt`) |
+   |---|---|---|---|---|
+   | `CoroutineCreationDuringComposition` (`compose_coroutine_creation`) | 4 | 74 | 70 | 4 |
+   | `UnrememberedMutableState` (`unremembered_state`; the old unported entry named the detector's field, `UnrememberedState`) | 10 | 171 | 163 | 8 |
+   | `MutableCollectionMutableState` (`mutable_collection_mutable_state`) | 3 | 151 | 124 | 27 |
+   | `AutoboxingStateValueProperty` (`autoboxing_state_value_property`) | 7 | 165 | 154 | 11 |
+   | `RememberInComposition` (`remember_in_composition`) | 7 | 241 | 227 | 14 |
+   | `FrequentlyChangingValue` (`frequently_changing_value`) | 6 | 222 | 210 | 12 |
+   | `OpaqueUnitKey` (`opaque_unit_key`) | 7 | 217 | 194 | 23 |
+   | `ProduceStateDoesNotAssignValue` (`produce_state`) | 5 | 110 | 102 | 8 |
+   | `RetainRememberObserver`, `RetainLeaksContext`, `RetainingDoNotRetainType` (`compose_retain`) | 7 | 308 | 249 | 59 |
+   | **Total** | **56** | **1,659** | **1,493 (90%)** | **166** |
+
+   Every finding dittomark makes is at lint's line, column and message; the misses are calls whose types the resolver cannot settle (generic receivers, unresolved receivers, typealiased function types, members of library classes), where the checks stay silent.
 2. **Triage the remaining 66 unported lint checks:**
    - Separate the 45 hard-blocked checks (Java-only, Groovy-only, IDE-only, `.class`/`.jar`-only like `InvalidPackage`/`TrulyRandom`/`Aligned16KB`, network-only like `AppLinksAutoVerify`) from the ~10 feasible remaining checks (`WrongSdkInt` once API 36 `android.jar` is wired, plus any lint-9.6-only checks relevant to Android apps).
 3. **Run a real `./gradlew lint` parity comparison on one composite with `.dittomark/model` (after B0):**
@@ -222,7 +236,7 @@ Already specified in detail in [PRODUCTIONIZATION.md](PRODUCTIONIZATION.md); sum
 - [x] **B2.2:** Export `vectorDrawables.useSupportLibrary` and custom Android source sets (`java.srcDirs`, `res.srcDirs`, `manifest.srcFile`)
 - [x] **B2.3:** Export module-level `detekt` extension/task configuration (`config`, `excludes`, `buildUponDefaultConfig`, `baseline`, `detektBuildScripts`)
 - [x] **B2.4:** Composite-build `dittomark model` ergonomics: ancestor `gradlew` discovery / `--gradlew PATH` and `includeBuild(...)` composite dependencies (portable paths already merged in `#136`)
-- [ ] **B1.1:** Port remaining 11 `compose_runtime.rs` checks (`CoroutineCreationDuringComposition`, `UnrememberedState`, `MutableCollectionMutableState`, `AutoboxingStateValueProperty`, `RememberInComposition`, `FrequentlyChangingValue`, `OpaqueUnitKey`, `ProduceStateDoesNotAssignValue`, and 3 `retain` checks)
+- [x] **B1.1:** Port remaining 11 `compose_runtime.rs` checks (`CoroutineCreationDuringComposition`, `UnrememberedMutableState`, `MutableCollectionMutableState`, `AutoboxingStateValueProperty`, `RememberInComposition`, `FrequentlyChangingValue`, `OpaqueUnitKey`, `ProduceStateDoesNotAssignValue`, and 3 `retain` checks) (#144: 9 typed-pass modules, 56 lint 9.6 oracle fixture cases, 1,493 of 1,659 lint findings reproduced, 0 extras)
 - [ ] **B1.2:** Triage remaining 66 unported lint checks (~45 hard-blocked vs ~10 feasible checks such as `WrongSdkInt` / lint-9.6-only checks)
 - [x] **B1.3:** Run real `./gradlew lint` parity audit with `.dittomark/model` and triage remaining 16 (`home`) / 11 (`callisto`) extras
 - [x] **B1.4:** Improve `lint-baseline.xml` import matching (`sameMessage` quote normalization & variant deduplication in `src/baseline_import.rs`)
