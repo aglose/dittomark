@@ -1,0 +1,592 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;donotretain&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="donotretain"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.Plain is annotated as `@DoNotRetain`"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { Plain() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="75"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.Positional is annotated as `@DoNotRetain`: positional reason"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { Positional() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="76"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.Named is annotated as `@DoNotRetain`: named reason"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { Named() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="77"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.Empty is annotated as `@DoNotRetain`"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { Empty() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="78"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.FromConst is annotated as `@DoNotRetain`: constant reason"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { FromConst() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="79"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.Concat is annotated as `@DoNotRetain`: multipart"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { Concat() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="80"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.Escaped is annotated as `@DoNotRetain`: with &quot;escape&quot; and $dollar"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { Escaped() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="81"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.Raw is annotated as `@DoNotRetain`: raw reason"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { Raw() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="82"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.Aliased is annotated as `@DoNotRetain`: aliased"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { Aliased() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="83"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.Qualified is annotated as `@DoNotRetain`: qualified"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { Qualified() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="84"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.Base is annotated as `@DoNotRetain`: open base"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { Base() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="85"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.Child is annotated as `@DoNotRetain`: open base"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { Child() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="86"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.Implements is annotated as `@DoNotRetain`: interface"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { Implements() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="88"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.Both is annotated as `@DoNotRetain`: open base"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { Both() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="90"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="java.util.List&lt;? extends test.pkg.Plain> is annotated as `@DoNotRetain`"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { listOf(Plain()) }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="93"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="java.util.List&lt;? extends test.pkg.Child> is annotated as `@DoNotRetain`: open base"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { listOf(Child()) }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="94"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="java.util.List&lt;test.pkg.Named> is annotated as `@DoNotRetain`: named reason"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { mutableListOf(Named()) }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="95"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="java.util.Map&lt;test.pkg.Named,? extends test.pkg.Unmarked> is annotated as `@DoNotRetain`: named reason"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { mapOf(Named() to Unmarked()) }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="96"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="kotlin.Pair&lt;? extends java.lang.String,? extends test.pkg.Named> is annotated as `@DoNotRetain`: named reason"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { &quot;a&quot; to Named() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="97"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="java.util.List&lt;? extends java.util.List&lt;? extends test.pkg.Named>> is annotated as `@DoNotRetain`: named reason"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { listOf(listOf(Named())) }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="98"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="kotlinx.coroutines.flow.MutableStateFlow&lt;test.pkg.Named> is annotated as `@DoNotRetain`: named reason"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { MutableStateFlow(Named()) }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="99"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.GenericMarked&lt;java.lang.String> is annotated as `@DoNotRetain`: generic"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { GenericMarked&lt;String>() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="101"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.Outer.Nested is annotated as `@DoNotRetain`: nested"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { Outer.Nested() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="102"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.Child is annotated as `@DoNotRetain`: open base"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { makeChild() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="103"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.Plain is annotated as `@DoNotRetain`"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { if (flag) Plain() else null }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="105"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.Plain is annotated as `@DoNotRetain`"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { p }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="106"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.Base is annotated as `@DoNotRetain`: open base"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { b }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="107"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="Key type test.pkg.Plain is annotated as `@DoNotRetain`"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain(p) { 1 }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="108"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="Key type test.pkg.Named is annotated as `@DoNotRetain`: named reason"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain(Named(), Positional()) { 1 }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="109"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="Key type test.pkg.Positional is annotated as `@DoNotRetain`: positional reason"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain(Named(), Positional()) { 1 }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="109"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="Key type test.pkg.Child is annotated as `@DoNotRetain`: open base"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain(Child()) { 1 }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="110"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="Key type java.util.List&lt;? extends test.pkg.Named> is annotated as `@DoNotRetain`: named reason"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain(listOf(Named())) { 1 }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="111"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="Key type test.pkg.Named is annotated as `@DoNotRetain`: named reason"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain(Named()) { Positional() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="113"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.Positional is annotated as `@DoNotRetain`: positional reason"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain(Named()) { Positional() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="113"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.Named is annotated as `@DoNotRetain`: named reason"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain(calculation = { Named() })"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="114"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.Named is annotated as `@DoNotRetain`: named reason"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    androidx.compose.runtime.retain.retain { Named() }"
+        errorLine2="                                    ~~~~~~">
+        <location
+            file="src/test/pkg/Marked.kt"
+            line="115"
+            column="37"/>
+    </issue>
+
+</issues>

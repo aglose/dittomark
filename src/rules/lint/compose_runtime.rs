@@ -10,7 +10,8 @@
 //!
 //! Ported: ComposableNaming, ComposableLambdaParameterNaming, ComposableLambdaParameterPosition,
 //! CompositionLocalNaming, AutoboxingStateCreation, RememberReturnType (runtime) and
-//! RetainUnitType (retain); the others are in `UNPORTED`. Kotlin only (dittomark does not read Java).
+//! RetainUnitType (retain); the retain registry's three type checks are in `compose_retain`; the
+//! others are in `UNPORTED`. Kotlin only (dittomark does not read Java).
 //!
 //! The four naming issues are about declarations, and names and imports decide them:
 //!
@@ -133,9 +134,6 @@ pub static ISSUES: &[&RuleMeta] = &[
 
 /// Issues of these registries that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
-    ("RetainRememberObserver", "needs the type of the `retain` call and its supertypes (RememberObserver, RetainObserver)"),
-    ("RetainLeaksContext", "needs the types of the `retain` call and of its key arguments, and their supertypes (Context, View, … and generic containers of them)"),
-    ("RetainingDoNotRetainType", "needs the types of the `retain` call and of its key arguments, and the @DoNotRetain annotation on their declarations and supertypes"),
 ];
 
 const RUNTIME: &[u8] = b"androidx.compose.runtime";

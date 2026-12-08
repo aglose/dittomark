@@ -57,6 +57,8 @@ pub mod flag {
     /// A function with context receivers or parameters (`context(…)`), which its parameters
     /// leave out (project declarations only).
     pub const CONTEXT: u32 = 1 << 27;
+    /// A `value` (or `inline`) class.
+    pub const VALUE: u32 = 1 << 28;
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -441,6 +443,9 @@ fn members(f: &KtFile, container: u32, parent: u32, s: &mut FileStub) {
                 let fun_kw = f.own_token(c, T::Fun).or_else(|| f.tree.child(c, K::ModifierList).and_then(|m| f.own_token(m, T::Fun)));
                 if kind == DeclKind::Interface && fun_kw.is_some() {
                     d.flags |= flag::FUN_INTERFACE;
+                }
+                if kind == DeclKind::Class && (f.has_modifier(c, Soft::Value) || f.has_modifier(c, Soft::Inline)) {
+                    d.flags |= flag::VALUE;
                 }
                 d.type_params = type_params(f, c);
                 type_param_info(f, c, &mut d);

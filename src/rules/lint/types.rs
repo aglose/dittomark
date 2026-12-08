@@ -1026,6 +1026,14 @@ impl<'s, 'a> Typed<'s, 'a> {
         }
     }
 
+    /// The annotations on a class itself, not on its supertypes (`PsiClass.getAnnotation`).
+    /// `None`: not known (the class, or an annotation's class, does not resolve).
+    pub fn class_annotations(&mut self, fq: &str) -> Option<Vec<Arc<Ann>>> {
+        let mut out = Vec::new();
+        self.own_class_anns(fq, false, &mut out)?;
+        Some(out.into_iter().map(|(a, _)| a).collect())
+    }
+
     /// A class's annotations and those of all its supertypes (`getAnnotations(…, inHierarchy)`).
     fn class_group(&mut self, fq: &str, origin: Origin) -> Option<Group> {
         let mut anns = Vec::new();

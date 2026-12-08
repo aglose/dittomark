@@ -1,0 +1,1408 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;adversarial&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="adversarial"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.content.Context will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    keep { ctx }"
+        errorLine2="    ~~~~">
+        <location
+            file="src/test/other/Aliased.kt"
+            line="12"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining a key of type android.content.Context will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    keep(ctx) { 1 }"
+        errorLine2="    ~~~~">
+        <location
+            file="src/test/other/Aliased.kt"
+            line="13"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.content.Context will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain(&quot;k&quot;) { ctx }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Explicit.kt"
+            line="15"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { view }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Explicit.kt"
+            line="16"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining a key of type android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain(view) { 1 }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Explicit.kt"
+            line="17"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.content.Context will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { LocalContext.current }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Explicit.kt"
+            line="22"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { LocalView.current }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Explicit.kt"
+            line="23"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining a key of type android.content.Context will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain(ctx) { &quot;s&quot; }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Explicit.kt"
+            line="25"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.app.Activity will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { ctx as Activity }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Explicit.kt"
+            line="26"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining a key of type test.pkg.MyView will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="        retain(this) { 1 }"
+        errorLine2="        ~~~~~~">
+        <location
+            file="src/test/pkg/Explicit.kt"
+            line="103"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining test.pkg.MyView will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="        retain { this }"
+        errorLine2="        ~~~~~~">
+        <location
+            file="src/test/pkg/Explicit.kt"
+            line="104"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.content.Context will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="        retain { this@MyView.context }"
+        errorLine2="        ~~~~~~">
+        <location
+            file="src/test/pkg/Explicit.kt"
+            line="105"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    fun local() { retain { view } }"
+        errorLine2="                  ~~~~~~">
+        <location
+            file="src/test/pkg/Functions.kt"
+            line="15"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    fun localUnit(): Unit { retain { view } }"
+        errorLine2="                            ~~~~~~">
+        <location
+            file="src/test/pkg/Functions.kt"
+            line="16"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="        retain { view }"
+        errorLine2="        ~~~~~~">
+        <location
+            file="src/test/pkg/Functions.kt"
+            line="18"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.content.Context will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="        retain { ctx }"
+        errorLine2="        ~~~~~~">
+        <location
+            file="src/test/pkg/Functions.kt"
+            line="19"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="        retain { view }"
+        errorLine2="        ~~~~~~">
+        <location
+            file="src/test/pkg/Functions.kt"
+            line="22"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    val anonAny = fun(): Any { return retain { view } }"
+        errorLine2="                                      ~~~~~~">
+        <location
+            file="src/test/pkg/Functions.kt"
+            line="26"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    takesGen { retain { view } }"
+        errorLine2="               ~~~~~~">
+        <location
+            file="src/test/pkg/Functions.kt"
+            line="29"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining a key of type test.pkg.Base will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain(local) { 1 }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Functions.kt"
+            line="70"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining test.pkg.Base will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { local }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Functions.kt"
+            line="71"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    val e1 = fun() = retain { view }"
+        errorLine2="                     ~~~~~~">
+        <location
+            file="src/test/pkg/Functions.kt"
+            line="85"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    val e2 = fun(): View = retain { view }"
+        errorLine2="                           ~~~~~~">
+        <location
+            file="src/test/pkg/Functions.kt"
+            line="86"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    takesGen(fun() = retain { view })"
+        errorLine2="                     ~~~~~~">
+        <location
+            file="src/test/pkg/Functions.kt"
+            line="88"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining test.pkg.Base will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain {"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Functions.kt"
+            line="93"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.content.Context will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    any = retain { ctx }"
+        errorLine2="          ~~~~~~">
+        <location
+            file="src/test/pkg/Functions.kt"
+            line="105"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining kotlin.Pair&lt;? extends android.view.View,? extends java.lang.Integer> will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    val (p1, p2) = retain { Pair(view, 1) }"
+        errorLine2="                   ~~~~~~">
+        <location
+            file="src/test/pkg/Functions.kt"
+            line="106"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { view } as Any"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Functions.kt"
+            line="107"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { view as View? }!!"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Functions.kt"
+            line="108"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining a key of type android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain(view, view) { 1 }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/StarShadow.kt"
+            line="14"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining a key of type android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain(view, view) { 1 }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/StarShadow.kt"
+            line="14"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.content.Context will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    androidx.compose.runtime.retain.retain { ctx }"
+        errorLine2="                                    ~~~~~~">
+        <location
+            file="src/test/pkg/StarShadow.kt"
+            line="15"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining test.pkg.Views&lt;android.view.View> will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { Views&lt;View>() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="65"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining test.pkg.OutBox&lt;? extends android.view.View> will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { OutBox(view) }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="66"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining androidx.fragment.app.DialogFragment will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { frag }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="81"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining java.util.ArrayList&lt;android.view.View> will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { ArrayList&lt;View>() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="82"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining java.util.HashMap&lt;java.lang.String,android.view.View> will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { HashMap&lt;String, View>() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="83"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining java.util.List&lt;android.view.View> will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { mutableListOf&lt;View>() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="84"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining java.util.List&lt;? extends java.util.List&lt;? extends android.view.View>> will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { listOf(listOf(view)) }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="85"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining java.util.Map&lt;java.lang.String,? extends android.view.View> will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { mapOf(Pair(&quot;a&quot;, view)) }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="86"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining java.util.List&lt;? extends android.view.View> will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { listOf&lt;View?>(null) }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="87"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining java.util.ArrayList&lt;android.view.View> will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { view.touchables }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="93"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { view.rootView }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="94"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining kotlin.Pair&lt;? extends android.view.View,? extends java.lang.Integer> will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { view to 1 }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="97"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { view }.context"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="100"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    val a: Any = retain { view }"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="101"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    val b: View? = retain { view }"
+        errorLine2="                   ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="102"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    consume(retain { view })"
+        errorLine2="            ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="103"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    val c = if (flag) retain { view } else ctx"
+        errorLine2="                      ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="104"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    val d = nullable ?: retain { view }"
+        errorLine2="                        ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="105"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    val e = { retain { view } }"
+        errorLine2="              ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="106"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    val g: () -> Any = { retain { view } }"
+        errorLine2="                         ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="107"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    val s = &quot;${retain { view }}&quot;"
+        errorLine2="               ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="108"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    for (i in 0..1) retain { view }"
+        errorLine2="                    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="109"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    val h = fun(): View = retain { view }"
+        errorLine2="                          ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="110"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain(calculation = { view })"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="112"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining a key of type android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain(*arrayOf&lt;Any>(ctx), view) { 1 }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="114"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining a key of type android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain(nullable) { 1 }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="115"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining a key of type java.util.List&lt;? extends android.view.View> will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain(listOf(view)) { 1 }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="116"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining a key of type android.content.Context will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain(ctx, ctx) { ctx }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="117"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining a key of type android.content.Context will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain(ctx, ctx) { ctx }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="117"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.content.Context will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain(ctx, ctx) { ctx }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="117"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain&lt;View?> { null }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="119"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { nullable }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="120"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining T will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { t }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="126"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining a key of type T will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain(t) { 1 }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="127"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining java.util.List&lt;? extends T> will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { list }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="128"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain { object : View(ctx) {} }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="133"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainLeaksContext"
+        severity="Error"
+        message="Retaining android.view.View will leak a Context reference."
+        category="Correctness"
+        priority="3"
+        summary="Using `retain { ... }` to store a value or key that extends from or references `Context` will cause a memory leak."
+        explanation="The lifespan of a retained object or one of its keys can extend beyond the lifecycle of the host activity. Retaining a `Context` (or another type that holds a strong reference to a `Context`) as either the return type of `calculation` or as a key input to `retain` will leak the Context and prevent its memory from being properly reclaimed.&#xA;&#xA;If caching is necessary, consider remembering offending values instead of retaining them."
+        errorLine1="    retain {"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="134"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.ObsObj` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain { ObsObj }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Explicit.kt"
+            line="92"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.ObsEnum` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain { ObsEnum.A }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Explicit.kt"
+            line="93"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.Outer.InnerObs` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain { Outer.InnerObs() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Explicit.kt"
+            line="94"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.Outer.Companion` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain { Outer }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Explicit.kt"
+            line="95"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.Outer.Companion` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain { Outer.Companion }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Explicit.kt"
+            line="96"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `androidx.compose.runtime.RememberObserver` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain {"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Functions.kt"
+            line="45"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.ObsBase` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain {"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Functions.kt"
+            line="89"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.MarkedOpen is annotated as `@DoNotRetain`: base"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain {"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Functions.kt"
+            line="98"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.MidIface is annotated as `@DoNotRetain`: root"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { mid }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="70"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="Key type test.pkg.MidIface is annotated as `@DoNotRetain`: root"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain(mid) { 1 }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="71"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.FromNamed is annotated as `@DoNotRetain`: named"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { FromNamed() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="72"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.EmptyWhy is annotated as `@DoNotRetain`"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { EmptyWhy() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="74"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.NoWhy is annotated as `@DoNotRetain`"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { NoWhy() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="75"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.ConstWhy is annotated as `@DoNotRetain`: constant"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { ConstWhy() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="76"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.EscapedWhy is annotated as `@DoNotRetain`: tab	here"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { EscapedWhy() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="77"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.RawWhy is annotated as `@DoNotRetain`: raw"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { RawWhy() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="78"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="test.pkg.AliasMarked is annotated as `@DoNotRetain`: via alias"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { AliasMarked() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="79"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainingDoNotRetainType"
+        severity="Error"
+        message="java.util.Set&lt;? extends test.pkg.MidIface> is annotated as `@DoNotRetain`: root"
+        category="Correctness"
+        priority="3"
+        summary="Types annotated with `@DoNotRetain` should not be returned as the result of or a key to `retain`, either directly or transitively."
+        explanation="Objects annotated with `@DoNotRetain` are not intended to be used with retain. Types marked with this annotation are not designed for retention, generally because they have an independent lifecycle that exceeds the retention lifespan and will leak resources. The type&apos;sdocumentation may have more information about why it does not support retention.&#xA;&#xA;This inspection checks that marked types are never directly returned by the `calculation` lambda of `retain` or as a key input to `retain`. Types marked with `@DoNotRetain` may optionally specify more information about why they should not be retained."
+        errorLine1="    retain { setOf(mid) }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Types.kt"
+            line="99"
+            column="5"/>
+    </issue>
+
+</issues>

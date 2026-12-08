@@ -116,6 +116,7 @@ checks! {
     compose_coroutine_creation,
     compose_foundation,
     compose_material,
+    compose_retain,
     compose_runtime,
     compose_saveable,
     compose_stability,
