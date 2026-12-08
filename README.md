@@ -119,9 +119,11 @@ passes to detekt (else one where it is usually kept: `config/detekt/detekt.yml`,
 `tools/detekt/*.yml`, ...), the detekt release its build names, and `buildUponDefaultConfig` as the
 build sets it (`false`, detekt's default, when it does not); `[detekt] include = ["**/src/**"]` when
 a module applies detekt's Gradle plugin, which checks source sets and not build scripts;
-`[detekt] type-resolution = "off"` unless CI, a script or a build script runs one of detekt's tasks
-with type resolution (`detektMain`, `detektDebug`, ...: plain `detekt` runs without it,
-and skips every rule detekt marks as needing it); a
+`[detekt] type-resolution = "off"` unless something runs detekt with type resolution: a
+compilation's or a variant's task (`detektMain`, `detektDebug`, `detektMainJvm`, ...) that CI, a git
+hook, a script or a task runner runs or one of the build's tasks depends on, or a Detekt task the
+build gives a classpath (plain `detekt` runs without it, and skips every rule detekt marks as
+needing it); a
 `lint.xml` that would not otherwise be read (one in the directory of a module with a
 `build.gradle.kts`, or one such a script names as `lintConfig`, is read without a key; those of a
 Groovy `build.gradle` build are not); `[ktlint] enabled = true` when the build runs ktlint on every

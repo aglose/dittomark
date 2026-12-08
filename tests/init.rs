@@ -401,7 +401,9 @@ fn detekt_runs_without_type_resolution_unless_something_runs_a_source_sets_task(
     let root = detekt_repo("plain-detekt");
     // Named only in comments, and as one of the plugin's other tasks: not run.
     write(&root, ".github/workflows/ci.yml", "jobs:\n  check:\n    steps:\n      # not detektMain: it compiles everything\n      - run: ./gradlew detekt detektBaselineMain # detektTest later\n");
-    write(&root, "build.gradle.kts", "// tasks.named(\"check\") { dependsOn(\"detektMain\") }\n");
+    write(&root, "build.gradle.kts", "// tasks.named(\"check\") { dependsOn(\"detektMain\") }\ntasks.named(\"detektMain\") { enabled = false }\n");
+    // A label, an apostrophe before a comment, 1.23's non-JVM KMP task, 2.0's source-set task.
+    write(&root, ".github/workflows/kmp.yml", "name: detektMain is too slow\njobs:\n  k:\n    steps:\n      - name: Run detekt's checks # detektMain later\n        run: ./gradlew detektMetadataMain detektCommonMainSourceSet\n");
     let o = run(&["init", s(&root)]);
     assert_eq!(code(&o), 0, "{}", text(&o.stderr));
     let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
@@ -419,7 +421,7 @@ fn detekt_runs_without_type_resolution_unless_something_runs_a_source_sets_task(
     let o = run(&["init", s(&root)]);
     assert_eq!(code(&o), 0, "{}", text(&o.stderr));
     let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
-    assert!(toml.contains("# .github/workflows/ci.yml runs detektMain, which runs detekt with type resolution"), "{toml}");
+    assert!(toml.contains("# .github/workflows/ci.yml runs :app:detektMain, which runs detekt with type resolution"), "{toml}");
     assert!(!toml.contains("\ntype-resolution ="), "{toml}");
     assert!(text(&o.stdout).contains("detekt type resolution: on (.github/workflows/ci.yml runs"), "{}", text(&o.stdout));
     let cfg = Config::load(root.clone(), &root.join("dittomark.toml")).unwrap();
@@ -429,12 +431,21 @@ fn detekt_runs_without_type_resolution_unless_something_runs_a_source_sets_task(
     assert!(text(&o.stdout).contains("[LongParameterList]"), "{}", text(&o.stdout));
     let _ = std::fs::remove_dir_all(&root);
 
-    // A build script that has `check` depend on one, or a shell script that runs one, counts too.
-    let root = detekt_repo("typed-script");
-    write(&root, "scripts/verify.sh", "#!/bin/sh\n./gradlew detektDebugUnitTest\n");
-    let o = run(&["init", s(&root), "--quiet"]);
-    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
-    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
-    assert!(toml.contains("# scripts/verify.sh runs detektDebugUnitTest"), "{toml}");
-    let _ = std::fs::remove_dir_all(&root);
+    // Wherever it is run from: a script, a git hook, a composite action, a convention plugin that
+    // has `check` depend on it, or a Detekt task the build gives a classpath.
+    for (tag, file, content, said) in [
+        ("typed-script", "scripts/verify.sh", "#!/bin/sh\n./gradlew detektDebugUnitTest\n", "# scripts/verify.sh runs detektDebugUnitTest,"),
+        ("typed-hook", ".githooks/pre-push", "#!/bin/sh\nexec ./gradlew detektMainJvm\n", "# .githooks/pre-push runs detektMainJvm,"),
+        ("typed-action", ".github/actions/lint/action.yml", "runs:\n  using: composite\n  steps:\n    - run: ./gradlew detektMain\n      shell: bash\n", "# .github/actions/lint/action.yml runs detektMain,"),
+        ("typed-logic", "build-logic/convention/src/main/kotlin/Detekt.kt", "fun Project.detekt() {\n    tasks.named(\"check\") { dependsOn(\"detektMain\") }\n}\n", "# build-logic/convention/src/main/kotlin/Detekt.kt makes a task depend on detektMain,"),
+        ("typed-classpath", "build.gradle.kts", "tasks.withType<Detekt>().configureEach {\n    classpath.setFrom(configurations.getByName(\"compileClasspath\"))\n}\n", "# build.gradle.kts gives every Detekt task a classpath,"),
+    ] {
+        let root = detekt_repo(tag);
+        write(&root, file, content);
+        let o = run(&["init", s(&root), "--quiet"]);
+        assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+        let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+        assert!(toml.contains(said) && !toml.contains("\ntype-resolution ="), "{said:?} not in\n{toml}");
+        let _ = std::fs::remove_dir_all(&root);
+    }
 }

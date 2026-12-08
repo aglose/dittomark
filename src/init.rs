@@ -10,10 +10,12 @@
 //!   catalog, or the plugin's `version`), for `[detekt] config-version`; `buildUponDefaultConfig`,
 //!   written `false` (detekt's default) when a configuration is found and no script sets it; and
 //!   whether a module script applies detekt's Gradle plugin, which checks source sets only (so
-//!   `[detekt] include = ["**/src/**"]`); and whether anything runs a detekt task with type
-//!   resolution (`detektMain`, `detektDebug`, …: CI's configuration in `.github/workflows/` and the
-//!   like, shell scripts, task runners, build scripts), without which `[detekt] type-resolution =
-//!   "off"`, as `./gradlew detekt` never runs the rules detekt marks as needing it;
+//!   `[detekt] include = ["**/src/**"]`); and whether anything runs detekt with type resolution
+//!   (a compilation's or a variant's task, `detektMain`, `detektDebug`, `detektMainJvm`, that CI's
+//!   configuration, a git hook, a script or a task runner runs, or one of the build's tasks
+//!   depends on; or a Detekt task the build gives a classpath), without which `[detekt]
+//!   type-resolution = "off"`, as `./gradlew detekt` never runs the rules detekt marks as needing
+//!   it;
 //! - `lint.xml` files: one in the directory of a module whose script is `build.gradle.kts` (or the
 //!   root's, when every module's is) is read without being named, as lint reads it, and so is one a
 //!   `build.gradle.kts` names with `lintConfig`; any other (`tools/lint/lint.xml`, or any lint.xml
@@ -49,8 +51,8 @@ pub struct Found {
     pub detekt_version: Option<(String, String)>,
     /// The first module script that applies detekt's Gradle plugin.
     pub detekt_plugin: Option<String>,
-    /// A detekt task with type resolution that CI, a script or a build script runs (`detektMain`,
-    /// `:app:detektDebug`), and the file that names it.
+    /// What runs detekt with type resolution (`runs :app:detektMain`, `gives every Detekt task a
+    /// classpath`), and the file that says so.
     pub detekt_typed: Option<(String, String)>,
     /// `buildUponDefaultConfig` as a build script sets it, and which script.
     pub build_upon_default: Option<(bool, String)>,
@@ -178,7 +180,19 @@ pub fn detect(root: &Path) -> Found {
     found.build_upon_default = scripts.iter().find_map(|(f, text)| build_upon_default(text).map(|b| (b, f.to_string())));
     let detekt_accessors = accessors(DETEKT_IDS);
     found.detekt_plugin = module_scripts().find(|(_, text)| applies(text, DETEKT_IDS, &detekt_accessors).is_some()).map(|(f, _)| f.to_string());
-    found.detekt_typed = typed_detekt_task(root, &files, &scripts);
+    let mut logic: Vec<&str> = logic_dirs.clone();
+    for (f, text) in scripts.iter().filter(|(f, _)| f.ends_with("settings.gradle.kts") || f.ends_with("settings.gradle")) {
+        for (i, _) in text.match_indices("includeBuild") {
+            if let Some(d) = quoted(&text[i..]).first() {
+                let d = d.trim_start_matches("./").trim_end_matches('/');
+                let base = script_dir(f);
+                if !d.is_empty() && !d.contains("..") && base.is_empty() {
+                    logic.push(d);
+                }
+            }
+        }
+    }
+    found.detekt_typed = typed_detekt_task(root, &files, &scripts, &logic);
 
     // lint.xml: read for the modules dittomark reads lint's options of, the build.gradle.kts ones.
     let groovy: Vec<String> = modules.iter().filter(|(_, kts)| !kts).map(|(d, _)| if d.is_empty() { "build.gradle".to_string() } else { format!("{d}/build.gradle") }).collect();
@@ -272,71 +286,338 @@ pub fn detect(root: &Path) -> Found {
     found
 }
 
-/// CI configuration directories, which `walk` skips (they are hidden).
-const CI_DIRS: &[&str] = &[".github/workflows", ".gitea/workflows", ".forgejo/workflows", ".circleci", ".buildkite"];
-/// CI configuration and task-runner files elsewhere, by name.
-const CI_FILES: &[&str] = &[".gitlab-ci.yml", "bitrise.yml", "azure-pipelines.yml", "codemagic.yaml", "Makefile", "justfile", "Taskfile.yml", ".pre-commit-config.yaml", "Jenkinsfile"];
+/// Hidden directories CI's configuration, git hooks and their scripts are kept in (`walk` skips
+/// hidden directories).
+const CI_DIRS: &[&str] = &[".github", ".gitlab", ".circleci", ".buildkite", ".gitea", ".forgejo", ".woodpecker", ".teamcity", ".bitrise", ".azure-pipelines", ".azuredevops", ".ci", ".husky", ".githooks", ".git-hooks", ".hooks"];
+/// CI configuration and task-runner files, by name, wherever they are.
+const CI_FILES: &[&str] = &[
+    ".gitlab-ci.yml", ".travis.yml", ".drone.yml", ".woodpecker.yml", ".woodpecker.yaml", "bitbucket-pipelines.yml", "bitrise.yml", "azure-pipelines.yml", "appveyor.yml", ".appveyor.yml",
+    "codemagic.yaml", "codemagic.yml", "cloudbuild.yaml", "cloudbuild.yml", "Jenkinsfile", "Fastfile", "Makefile", "makefile", "GNUmakefile", "justfile", "Justfile", ".justfile", "Taskfile.yml",
+    "Taskfile.yaml", "taskfile.yml", "taskfile.yaml", "lefthook.yml", "lefthook.yaml", ".lefthook.yml", ".lefthook.yaml", ".pre-commit-config.yaml",
+];
+/// The beginnings of detekt's Gradle tasks (and configurations) that do not run detekt: baselines,
+/// reports, its configuration.
+const DETEKT_OTHER: &[&str] = &["Baseline", "Create", "Generate", "Report", "Plugins", "Formatting", "Config"];
+/// detekt 1.23's Kotlin Multiplatform targets that are not JVM ones: their tasks
+/// (`detekt<Target><Compilation>`: `detektMetadataMain`, `detektJsMain`, `detektIosArm64Main`) get
+/// no classpath, and so run without type resolution. (detekt 2.0 gives those targets only the
+/// `…SourceSet` tasks.)
+const NON_JVM_TARGETS: &[&str] = &["Metadata", "Js", "Wasm", "Ios", "Macos", "Linux", "Mingw", "Tvos", "Watchos", "AndroidNative", "Native"];
 
-/// A detekt task with type resolution the repository runs, and the file that names it: CI's
-/// configuration, shell scripts and task runners first, then the build scripts (a task that
-/// `dependsOn` one). detekt's Gradle plugin gives each source set (and each Android variant) such
-/// a task, `detektMain`, `detektTest`, `detektDebug`, …, while plain `detekt` runs without type
-/// resolution, and so never runs the rules detekt marks as needing it.
-fn typed_detekt_task(root: &Path, files: &[String], scripts: &[(&String, String)]) -> Option<(String, String)> {
+/// What runs a detekt task with type resolution, and the file that says so: CI's configuration,
+/// git hooks, scripts and task runners first (a task they run), then the build's scripts and its
+/// build logic's sources (a task one depends on, or a Detekt task given a classpath). detekt's
+/// Gradle plugin runs with type resolution in each compilation's or Android variant's task
+/// (`detektMain`, `detektDebug`, `detektMainJvm`), and plain `detekt` (and detekt 2.0's
+/// `detekt<SourceSet>SourceSet`) without, which never runs the rules detekt marks as needing it.
+fn typed_detekt_task(root: &Path, files: &[String], scripts: &[(&String, String)], logic_dirs: &[&str]) -> Option<(String, String)> {
+    // The build: its scripts, and its build logic's sources (convention plugins, precompiled
+    // script plugins), which `walk` does not list.
+    let mut build: Vec<(String, String)> = scripts.iter().map(|(f, text)| (f.to_string(), text.clone())).collect();
+    let mut logic = Vec::new();
+    for d in logic_dirs {
+        walk_all(&root.join(d), d, 0, &mut logic);
+    }
+    logic.sort();
+    logic.dedup();
+    for f in logic {
+        if (f.ends_with(".kt") || f.ends_with(".kts") || f.ends_with(".gradle")) && !build.iter().any(|(b, _)| *b == f) {
+            if let Some(text) = read_lossy(&root.join(&f)) {
+                build.push((f, strip_line_comments(&text)));
+            }
+        }
+    }
+    let custom = custom_detekt_tasks(&build);
+    // `withType<Detekt> { classpath… }`, or plain `detekt` given one: every run of detekt is typed.
+    if let Some((name, _, f)) = custom.iter().find(|(name, typed, _)| *typed && (name.is_empty() || name == "detekt")) {
+        let what = if name.is_empty() { "gives every Detekt task a classpath".to_string() } else { "gives detekt a classpath".to_string() };
+        return Some((what, f.clone()));
+    }
+    let variants: Vec<String> = build.iter().flat_map(|(_, text)| declared_variants(text)).collect();
+    let typed = |name: &str| is_typed_detekt_task(name, &custom, &variants);
+
+    // What CI, hooks, scripts and task runners run.
     let mut ci: Vec<String> = Vec::new();
     for d in CI_DIRS {
-        let Ok(entries) = std::fs::read_dir(root.join(d)) else { continue };
-        let mut names: Vec<String> = entries.flatten().filter(|e| e.file_type().is_ok_and(|t| t.is_file())).filter_map(|e| e.file_name().into_string().ok()).collect();
-        names.sort();
-        ci.extend(names.into_iter().map(|n| format!("{d}/{n}")));
+        walk_all(&root.join(d), d, 0, &mut ci);
     }
-    ci.extend(files.iter().filter(|f| CI_FILES.contains(&f.rsplit('/').next().unwrap_or(f)) || f.ends_with(".sh")).cloned());
-    let read = |f: &String| {
-        let text = std::fs::read_to_string(root.join(f)).ok()?;
-        // Jenkinsfiles are Groovy (`//` comments); the rest, YAML, shell and make (`#`).
-        Some(if f.ends_with("Jenkinsfile") { strip_line_comments(&text) } else { strip_hash_comments(&text) })
-    };
-    ci.iter()
-        .filter_map(|f| Some((f, read(f)?)))
-        .chain(scripts.iter().map(|(f, text)| (*f, text.clone())))
-        .find_map(|(f, text)| typed_detekt_task_in(&text).map(|task| (task, f.clone())))
-}
-
-/// The first detekt task with type resolution `text` names: `detekt` then a source set's or a
-/// variant's name (`detektMain`, `:app:detektDebugUnitTest`, `detektJvmMain`), not one of the
-/// plugin's other tasks (`detektBaselineMain`, `detektGenerateConfig`, `detektReportMerge`).
-fn typed_detekt_task_in(text: &str) -> Option<String> {
-    let b = text.as_bytes();
-    let mut from = 0;
-    while let Some(i) = text[from..].find("detekt") {
-        let start = from + i;
-        let after = start + "detekt".len();
-        from = after;
-        if start > 0 && (b[start - 1].is_ascii_alphanumeric() || b[start - 1] == b'_') || !b.get(after).is_some_and(u8::is_ascii_uppercase) {
-            continue;
+    ci.sort();
+    for f in files {
+        let name = f.rsplit('/').next().unwrap_or(f);
+        let script = name.ends_with(".sh") || name.ends_with(".bash") || (!name.contains('.') && read_lossy(&root.join(f)).is_some_and(|t| t.starts_with("#!")));
+        if CI_FILES.contains(&name) || script {
+            ci.push(f.clone());
         }
-        let end = after + b[after..].iter().take_while(|c| c.is_ascii_alphanumeric()).count();
-        let name = &text[after..end];
-        let other = ["Baseline", "Create", "Generate", "Report", "Plugins", "Formatting"].iter().any(|p| name.starts_with(p));
-        if !other && ["Main", "Test", "Debug", "Release"].iter().any(|s| name.ends_with(s)) {
-            return Some(text[start..end].to_string());
+    }
+    for f in ci.iter().filter(|f| !f.chars().any(char::is_control)) {
+        let Some(text) = read_lossy(&root.join(f)) else { continue };
+        let name = f.rsplit('/').next().unwrap_or(f);
+        let yaml = name.ends_with(".yml") || name.ends_with(".yaml");
+        let groovy = name == "Jenkinsfile" || name.ends_with(".groovy") || name.ends_with(".kts") || name.ends_with(".kt");
+        let text = if groovy { strip_slash_comments(&text) } else { strip_hash_comments(&text) };
+        for line in text.lines().filter(|l| !yaml || !is_yaml_label(l)) {
+            if let Some(task) = detekt_tasks_in(line).into_iter().find(|(_, name)| typed(name)) {
+                return Some((format!("runs {}", task.0), f.clone()));
+            }
+        }
+    }
+
+    // What the build's own tasks depend on (`check`'s `dependsOn("detektMain")`).
+    for (f, text) in &build {
+        for span in dependency_spans(text) {
+            if let Some(task) = detekt_tasks_in(span).into_iter().find(|(_, name)| typed(name)) {
+                return Some((format!("makes a task depend on {}", task.0), f.clone()));
+            }
         }
     }
     None
 }
 
-/// A YAML, shell or make file with its `#` comments blanked (one that starts a line or follows a
-/// space, not inside quotes).
+/// Whether the detekt task `name` (`detektMain`) runs with type resolution: one the build registers
+/// itself if it gives it a classpath; else one of the plugin's, by its name.
+fn is_typed_detekt_task(name: &str, custom: &[(String, bool, String)], variants: &[String]) -> bool {
+    if let Some((_, typed, _)) = custom.iter().find(|(n, _, _)| n == name) {
+        return *typed;
+    }
+    let Some(rest) = name.strip_prefix("detekt") else { return false };
+    if rest.is_empty() || DETEKT_OTHER.iter().any(|p| rest.starts_with(p)) || rest.ends_with("SourceSet") {
+        return false;
+    }
+    if NON_JVM_TARGETS.iter().any(|t| rest.strip_prefix(t).is_some_and(|r| r.starts_with(|c: char| c.is_ascii_uppercase() || c.is_ascii_digit()))) {
+        return false;
+    }
+    // A compilation's (`Main`, `Test`, `HostTest`, `TestFixtures`) or a variant's: Android's
+    // build types and flavors, the stock ones and those the build declares.
+    let mut words = Vec::new();
+    let mut word_start = 0;
+    for (i, c) in rest.char_indices().skip(1) {
+        if c.is_ascii_uppercase() {
+            words.push(&rest[word_start..i]);
+            word_start = i;
+        }
+    }
+    words.push(&rest[word_start..]);
+    words.iter().any(|w| ["Main", "Test", "Debug", "Release", "Fixtures"].contains(w))
+        || variants.iter().any(|v| {
+            let mut cap = v.clone();
+            cap[..1].make_ascii_uppercase();
+            rest.contains(&cap)
+        })
+}
+
+/// The detekt tasks a line names (`detektMain`, `:core:detektMain`): each as written (with its
+/// project path) and its name.
+fn detekt_tasks_in(line: &str) -> Vec<(String, String)> {
+    let b = line.as_bytes();
+    let mut out = Vec::new();
+    let mut from = 0;
+    while let Some(i) = line[from..].find("detekt") {
+        let start = from + i;
+        let after = start + "detekt".len();
+        from = after;
+        if start > 0 && (b[start - 1].is_ascii_alphanumeric() || b[start - 1] == b'_' || b[start - 1] == b'.' || b[start - 1] == b'-') {
+            continue;
+        }
+        let end = after + b[after..].iter().take_while(|c| c.is_ascii_alphanumeric()).count();
+        if b.get(end).is_some_and(|c| *c == b'.' || *c == b'-' || *c == b'/') {
+            continue; // a file or a package (`detekt.yml`, `detekt-cli`, `detekt/`), not a task
+        }
+        let path = start - b[..start].iter().rev().take_while(|c| c.is_ascii_alphanumeric() || **c == b':' || **c == b'-' || **c == b'_').count();
+        let path = if b[path..start].starts_with(b":") { path } else { start };
+        out.push((line[path..end].to_string(), line[start..end].to_string()));
+    }
+    out
+}
+
+/// A YAML line that labels rather than runs: `name:`, `description:` and the like.
+fn is_yaml_label(line: &str) -> bool {
+    let key = line.trim_start().trim_start_matches("- ").trim_start();
+    ["name:", "description:", "title:", "summary:", "displayName:", "label:", "desc:", "id:", "if:"].iter().any(|k| key.starts_with(k))
+}
+
+/// The arguments of the build's `dependsOn(…)` and `finalizedBy(…)` (and of Groovy's
+/// `dependsOn …`, to the end of the line).
+fn dependency_spans(text: &str) -> Vec<&str> {
+    let mut out = Vec::new();
+    for key in ["dependsOn", "finalizedBy"] {
+        let mut from = 0;
+        while let Some(i) = text[from..].find(key) {
+            let at = from + i + key.len();
+            from = at;
+            let rest = &text[at..];
+            let open = rest.len() - rest.trim_start_matches([' ', '\t']).len();
+            if rest[open..].starts_with('(') {
+                out.push(balanced(&rest[open..], b'(', b')'));
+            } else if open > 0 {
+                out.push(rest.lines().next().unwrap_or(""));
+            }
+        }
+    }
+    out
+}
+
+/// `text` from its opening bracket to the one that closes it (or to the end).
+fn balanced(text: &str, open: u8, close: u8) -> &str {
+    let mut depth = 0usize;
+    for (i, c) in text.bytes().enumerate() {
+        if c == open {
+            depth += 1;
+        } else if c == close {
+            depth = depth.saturating_sub(1);
+            if depth == 0 {
+                return &text[..=i];
+            }
+        }
+    }
+    text
+}
+
+/// Detekt tasks the build registers or configures itself: the name (`""` for `withType`, every
+/// one), whether its block gives it a classpath (detekt 1.x's `classpath`, 2.0's `libraries`), so
+/// that it runs with type resolution, and the file.
+fn custom_detekt_tasks(build: &[(String, String)]) -> Vec<(String, bool, String)> {
+    let mut out = Vec::new();
+    for (f, text) in build {
+        let b = text.as_bytes();
+        let mut from = 0;
+        while let Some(i) = text[from..].find("Detekt") {
+            let at = from + i;
+            from = at + "Detekt".len();
+            let word = |c: Option<&u8>| c.is_some_and(|c| c.is_ascii_alphanumeric() || *c == b'_');
+            if word(at.checked_sub(1).map(|j| &b[j])) || word(b.get(from)) {
+                continue;
+            }
+            let line_start = text[..at].rfind('\n').map_or(0, |j| j + 1);
+            let line_end = text[at..].find('\n').map_or(text.len(), |j| at + j);
+            let (before, line) = (&text[line_start..at], &text[line_start..line_end]);
+            let name = if before.contains("withType") {
+                String::new()
+            } else if ["register", "create", "named", "getByName"].iter().any(|k| before.contains(k)) {
+                match quoted(line).first() {
+                    Some(n) => n.to_string(),
+                    None => continue,
+                }
+            } else if let Some(t) = before.trim_start().strip_prefix("task ") {
+                t.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_')).next().unwrap_or("").to_string()
+            } else {
+                continue;
+            };
+            // Its block: from the first `{` on its line (or right after it).
+            let after = &text[from..];
+            let typed = match after.find('{') {
+                Some(j) if !after[..j].contains("\n\n") && after[..j].matches('\n').count() <= 1 => {
+                    let body = balanced(&after[j..], b'{', b'}');
+                    body.contains("classpath") || body.contains("libraries")
+                }
+                _ => false,
+            };
+            out.push((name, typed, f.clone()));
+        }
+    }
+    out
+}
+
+/// The Android build types and flavors a script declares (`create("staging")`, Groovy's
+/// `staging { … }` in `buildTypes { … }`), whose variants' detekt tasks run with type resolution.
+fn declared_variants(text: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    for key in ["buildTypes", "productFlavors"] {
+        let mut from = 0;
+        while let Some(i) = text[from..].find(key) {
+            let at = from + i + key.len();
+            from = at;
+            let rest = text[at..].trim_start();
+            if !rest.starts_with('{') {
+                continue;
+            }
+            let body = balanced(rest, b'{', b'}');
+            let inner = &body[1..body.len().saturating_sub(1)];
+            for call in ["create(", "register(", "maybeCreate(", "getByName("] {
+                for (j, _) in inner.match_indices(call) {
+                    if let Some(n) = quoted(&inner[j..]).first() {
+                        out.push(n.to_string());
+                    }
+                }
+            }
+            // Groovy: `staging {` at the block's own level.
+            let mut depth = 0usize;
+            let ib = inner.as_bytes();
+            for (j, c) in ib.iter().enumerate() {
+                match c {
+                    b'{' => {
+                        if depth == 0 {
+                            let head = inner[..j].trim_end();
+                            let ident: String = head.chars().rev().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect::<Vec<_>>().into_iter().rev().collect();
+                            if !ident.is_empty() && !["all", "configureEach", "named", "matching", "getByName", "create", "register", "maybeCreate"].contains(&ident.as_str()) && ident.chars().next().is_some_and(|c| c.is_ascii_lowercase()) {
+                                out.push(ident);
+                            }
+                        }
+                        depth += 1;
+                    }
+                    b'}' => depth = depth.saturating_sub(1),
+                    _ => {}
+                }
+            }
+        }
+    }
+    out.retain(|v| !v.is_empty() && v.is_ascii());
+    out
+}
+
+/// Every file below `dir` (`rel` from the root), hidden directories included, but not build
+/// output or dependencies.
+fn walk_all(dir: &Path, rel: &str, depth: usize, out: &mut Vec<String>) {
+    let Ok(entries) = std::fs::read_dir(dir) else { return };
+    for e in entries.flatten() {
+        let Ok(name) = e.file_name().into_string() else { continue };
+        let Ok(ty) = e.file_type() else { continue };
+        let child = format!("{rel}/{name}");
+        if ty.is_dir() {
+            if depth < 8 && !SKIP.contains(&name.as_str()) && name != ".gradle" && name != ".git" {
+                walk_all(&e.path(), &child, depth + 1, out);
+            }
+        } else if ty.is_file() {
+            out.push(child);
+        }
+    }
+}
+
+/// A file's text, if it is not too big to be a script or configuration (bytes that are not UTF-8
+/// replaced).
+fn read_lossy(path: &Path) -> Option<String> {
+    if std::fs::metadata(path).ok()?.len() > 1 << 20 {
+        return None;
+    }
+    Some(String::from_utf8_lossy(&std::fs::read(path).ok()?).into_owned())
+}
+
+/// Whether a quote at `i` opens a string: at the start of a token, not an apostrophe (`detekt's`).
+fn opens_quote(b: &[u8], i: usize) -> bool {
+    i == 0 || b[i - 1].is_ascii_whitespace() || b"=:([{,$".contains(&b[i - 1])
+}
+
+/// A YAML, shell, make or Ruby file with its `#` comments blanked (one that starts a line or
+/// follows a space, not inside quotes).
 fn strip_hash_comments(text: &str) -> String {
+    strip_comments(text, |b, i| b[i] == b'#' && (i == 0 || b[i - 1].is_ascii_whitespace()))
+}
+
+/// A Groovy (Jenkinsfile) or Kotlin file with its `//` comments blanked: not inside quotes, single
+/// or double, nor a URL's (`https://`).
+fn strip_slash_comments(text: &str) -> String {
+    strip_comments(text, |b, i| b[i] == b'/' && b.get(i + 1) == Some(&b'/') && (i == 0 || b[i - 1].is_ascii_whitespace()))
+}
+
+fn strip_comments(text: &str, starts: impl Fn(&[u8], usize) -> bool) -> String {
     text.lines()
         .map(|l| {
             let (mut single, mut double) = (false, false);
             let b = l.as_bytes();
             for i in 0..b.len() {
                 match b[i] {
-                    b'\'' if !double => single = !single,
-                    b'"' if !single => double = !double,
-                    b'#' if !single && !double && (i == 0 || b[i - 1].is_ascii_whitespace()) => return &l[..i],
+                    b'\'' if !double && (single || opens_quote(b, i)) => single = !single,
+                    b'"' if !single && (double || opens_quote(b, i)) => double = !double,
+                    _ if !single && !double && starts(b, i) => return &l[..i],
                     _ => {}
                 }
             }
@@ -743,11 +1024,11 @@ pub fn render(found: &Found) -> String {
         ));
     }
     match &found.detekt_typed {
-        Some((task, f)) => s.push_str(&format!(
-            "# {f} runs {task}, which runs detekt with type resolution: the rules that need it run here\n# too, with the library types of .dittomark/model (see [types]).\n"
+        Some((what, f)) => s.push_str(&format!(
+            "# {f} {what}, which runs detekt with type resolution: the rules that need it run\n# here too, with the library types of .dittomark/model (see [types]).\n"
         )),
         None if uses_detekt(found) => s.push_str(
-            "# Nothing here runs detekt with type resolution (a source set's task, such as detektMain):\n# `./gradlew detekt` runs without it, which skips every rule detekt marks as needing it, and so\n# does this. If your CI runs detektMain or the like, delete this line.\ntype-resolution = \"off\"\n",
+            "# Nothing here runs detekt with type resolution (a compilation's or a variant's task, such as\n# detektMain, detektDebug or detektMainJvm, or a Detekt task given a classpath): `./gradlew detekt`\n# runs without it, which skips every rule detekt marks as needing it, and so does this. If your CI\n# runs one of those tasks, delete this line.\ntype-resolution = \"off\"\n",
         ),
         None => {}
     }
@@ -877,7 +1158,7 @@ pub fn command(root: &Path, shown_root: Option<&str>, force: bool, quiet: bool) 
         said(format!("detekt version: {v}"));
     }
     match &found.detekt_typed {
-        Some((task, f)) => said(format!("detekt type resolution: on ({f} runs {task})")),
+        Some((what, f)) => said(format!("detekt type resolution: on ({f} {what})")),
         None if uses_detekt(&found) => said("detekt type resolution: off (nothing runs detektMain or the like; see the file)".to_string()),
         None => {}
     }
@@ -940,22 +1221,39 @@ mod tests {
     }
 
     #[test]
-    fn typed_detekt_tasks_are_a_source_sets_or_a_variants() {
-        for (text, task) in [
-            ("./gradlew detektMain", Some("detektMain")),
-            ("./gradlew :app:detektDebugUnitTest --continue", Some("detektDebugUnitTest")),
-            ("tasks: detektJvmMain detektTest", Some("detektJvmMain")),
-            ("dependsOn(\"detektRelease\")", Some("detektRelease")),
-            ("./gradlew detekt", None),
-            ("./gradlew detektAll", None),
-            ("./gradlew detektBaselineMain detektGenerateConfig detektReportMergeTest", None),
-            ("detektPlugins(libs.detekt.formatting)", None),
-            ("io.gitlab.arturbosch.detekt.DetektMain", None),
-            ("mydetektMain", None),
-        ] {
-            assert_eq!(typed_detekt_task_in(text).as_deref(), task, "{text}");
+    fn typed_detekt_tasks_are_a_compilations_or_a_variants() {
+        let typed = |name: &str| is_typed_detekt_task(name, &[], &["staging".to_string(), "prod".to_string()]);
+        // detekt 1.x and 2.0's JVM and Android tasks, 1.23's KMP JVM targets, 2.0's KMP
+        // compilations (compilation, then target), variants of declared build types and flavors.
+        for name in ["detektMain", "detektTest", "detektDebug", "detektRelease", "detektDebugUnitTest", "detektTestFixtures", "detektJvmMain", "detektAndroidDebug", "detektMainJvm", "detektTestJvm", "detektMainAndroid", "detektHostTestAndroid", "detektStaging", "detektProdBenchmark"] {
+            assert!(typed(name), "{name}");
         }
-        assert_eq!(strip_hash_comments("run: ./gradlew detekt # not detektMain\n# detektTest\nname: \"a # b\" x#y"), "run: ./gradlew detekt \n\nname: \"a # b\" x#y");
+        // Plain detekt, 2.0's source-set tasks, 1.23's non-JVM KMP targets, the plugin's other
+        // tasks, and names that are not tasks of its.
+        for name in ["detekt", "detektCommonMainSourceSet", "detektMetadataMain", "detektJsMain", "detektIosArm64Main", "detektWasmJsTest", "detektBaselineMain", "detektGenerateConfig", "detektReportMerge", "detektPlugins", "detektAll", "detektBenchmark", "detektCheck"] {
+            assert!(!typed(name), "{name}");
+        }
+        // One the build registers: typed only with a classpath.
+        let custom = custom_detekt_tasks(&[(
+            "build.gradle.kts".to_string(),
+            "tasks.register<Detekt>(\"detektAll\") {\n    classpath.setFrom(files())\n}\ntasks.register<Detekt>(\"detektMainFast\") { source(files()) }\n".to_string(),
+        )]);
+        assert!(is_typed_detekt_task("detektAll", &custom, &[]));
+        assert!(!is_typed_detekt_task("detektMainFast", &custom, &[]));
+        let every = custom_detekt_tasks(&[("b.gradle".to_string(), "tasks.withType(Detekt).configureEach {\n    it.classpath.from(x)\n}\n".to_string())]);
+        assert_eq!(every, [(String::new(), true, "b.gradle".to_string())]);
+        // Not a Detekt task's block: no classpath of detekt's.
+        assert!(custom_detekt_tasks(&[("b.kts".to_string(), "import io.gitlab.arturbosch.detekt.Detekt\ntasks.register<PreviewServerPrepare>(\"x\") { classpath.from(y) }\n".to_string())]).is_empty());
+
+        assert_eq!(detekt_tasks_in("./gradlew detekt :core:detektMain --continue"), [("detekt".to_string(), "detekt".to_string()), (":core:detektMain".to_string(), "detektMain".to_string())]);
+        // Files, packages and identifiers are not tasks.
+        assert!(detekt_tasks_in("config/detekt.yml detekt-cli io.gitlab.arturbosch.detekt mydetektMain").is_empty());
+        assert_eq!(declared_variants("android {\n  buildTypes {\n    create(\"staging\") { }\n    getByName(\"release\") { }\n  }\n  productFlavors { register(\"prod\") }\n}"), ["staging", "release", "prod"]);
+        assert_eq!(declared_variants("android {\n  buildTypes {\n    staging {\n      minifyEnabled true\n    }\n    all { }\n  }\n}"), ["staging"]);
+        assert_eq!(dependency_spans("check { dependsOn(\"detektMain\", tasks.named(\"lint\")) }\ncheck.dependsOn 'detektTest'\n"), ["(\"detektMain\", tasks.named(\"lint\"))", " 'detektTest'"]);
+        assert!(is_yaml_label("  - name: detektMain is too slow") && !is_yaml_label("    run: ./gradlew detektMain"));
+        assert_eq!(strip_hash_comments("run: ./gradlew detekt # not detektMain\n# detektTest\nname: \"a # b\" x#y\n- name: Run detekt's checks # detektMain"), "run: ./gradlew detekt \n\nname: \"a # b\" x#y\n- name: Run detekt's checks ");
+        assert_eq!(strip_slash_comments("sh 'curl https://x.org/a; ./gradlew detektMain' // detektTest\n// all"), "sh 'curl https://x.org/a; ./gradlew detektMain' \n");
     }
 
     #[test]
