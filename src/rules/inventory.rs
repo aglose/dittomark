@@ -15,8 +15,6 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Lint, "Correctness", "MemberExtensionConflict", false, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "MissingExplicitUriGrant", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "ReflectionAnnotation", false, "needs resolved types or calls"),
-    (Origin::Lint, "Correctness", "StaticInitializerThreadConstraint", true, "needs resolved types or calls"),
-    (Origin::Lint, "Correctness", "ThreadConstraint", true, "needs resolved types or calls"),
     (Origin::Lint, "Lint Implementation Issues", "UElementAsPsi", true, "needs resolved types or calls"),
     (Origin::Lint, "Security", "CompileTimeConstant", true, "needs resolved types or calls"),
     (Origin::Lint, "Security", "TrulyRandom", true, "ClassScanner on Scope.CLASS_FILE_SCOPE only (reports on compiled .class bytecode, 0 findings on source files)"),
