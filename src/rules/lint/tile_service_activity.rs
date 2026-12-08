@@ -328,6 +328,8 @@ pub(super) mod types {
         let named = |d: u32| f.name(d) == Some(name);
         let entry = |c: u32| tree.children(c).find(|&e| tree.k(e) == K::DestructuringEntry && named(e));
         let mut child = at;
+        // The node `child` was reached from: a class nested in the one being looked at.
+        let mut grand = at;
         let mut cur = tree.parent_of(at);
         // A primary constructor's plain parameters are not visible in member functions.
         let mut in_member = false;
@@ -418,8 +420,13 @@ pub(super) mod types {
                 }
                 K::Class | K::ObjectDeclaration => {
                     if member.is_none() {
-                        let own = members(f, a).find(|&m| tree.k(m) == K::Property && named(m));
-                        let ctor = tree.child(a, K::PrimaryConstructor).and_then(|ctor| {
+                        // A nested (not `inner`) class or an object declared in a class's body
+                        // does not see that class's instance members, only its companion's.
+                        let static_nested = tree.k(a) == K::Class
+                            && tree.k(child) == K::ClassBody
+                            && (tree.k(grand) == K::ObjectDeclaration || tree.k(grand) == K::Class && !f.has_modifier(grand, Soft::Inner));
+                        let own = members(f, a).find(|&m| tree.k(m) == K::Property && named(m)).filter(|_| !static_nested);
+                        let ctor = tree.child(a, K::PrimaryConstructor).filter(|_| !static_nested).and_then(|ctor| {
                             value_params(f, ctor).find(|&p| named(p) && (!in_member || f.own_token(p, T::Val).is_some() || f.own_token(p, T::Var).is_some()))
                         });
                         if let Some(d) = ctor.or(own) {
@@ -447,6 +454,7 @@ pub(super) mod types {
                 }
                 _ => {}
             }
+            grand = child;
             child = a;
             cur = tree.parent_of(a);
         }
