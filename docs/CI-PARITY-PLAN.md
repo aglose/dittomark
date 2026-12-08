@@ -10,25 +10,25 @@ This document maps every gap blocking full CI replacement of `Detekt`, `ktlintCh
 
 ---
 
-## Executive Summary: Evaluation Findings vs Current `main` (`30b3f77f`)
+## Executive Summary: Evaluation Findings (Baseline `30b3f77f`, Updated Through `1e661546`)
 
-| Area from Evaluation | Status at `30b3f77f` | Blocking Milestone |
+| Area from Evaluation | Status | Blocking Milestone |
 |---|---|---|
 | `home` hang on 700-line `"..." + "..."` string (`HomeScreenTestResponses.kt`) | **Fixed** (`#127`) | Done |
 | `UnnecessarySafeCall` false positive on cross-module `val` (`FallbackStreamFetcherImpl.kt:29`) | **Done (Phase 1 / A1)** (`src/sem/stub.rs`, `src/sem/flow.rs`: non-`const` cross-module properties return `Stab::Unstable`) | Done |
 | No-classpath detekt mode (manual `detekt-dittomark.yml` blocklist keeps drifting) | **Done (Phase 1 / A2)** (`[detekt] type-resolution = "full" \| "auto" \| "off"`, `[types] enabled = false`, `--no-types`) | Done |
 | 1.2×–1.9× speed regression vs pin `d3b12917` when running without a classpath | **Done (Phase 1 / A3)** (`LintCheck::sem_needs_classpath`, pass-2 skipped without libraries/model, `MAX_RETAINED_SRC_BYTES` = 64 MiB; re-benchmark on `home`/`callisto`) | Done |
-| Detekt `2.0.0-alpha.5` `baseline --import` mismatches (11 arcas / 41 studio / 313 callisto) | **Open** (`src/signature.rs` only emits alpha.7 signatures; alpha.5 differs for `ForbiddenComment`, `LargeClass`, `LongMethod`, etc.) | **A** |
+| Detekt `2.0.0-alpha.5` `baseline --import` mismatches (11 arcas / 41 studio / 313 callisto) | **Done (Phase 2 / A4, #134)** (`src/signature.rs` & `src/baseline_import.rs` support alpha.5/alpha.7/1.x signatures) | Done |
 | `UnusedParameter` primary-constructor over-report (9 extra on pin → ~1 left) | **Done (Phase 1 / A2)** (alpha.5 `UnusedParameter` now runs syntactically in pass 1 `file()`; ctor params skipped) | Done |
 | `detektBuildScripts` (`detekt-kts.yml` on `build.gradle.kts`) | **Done for semantic lint (Phase 1 / A5.1)** (`[[detekt.sets]]` over `*.kts` no longer disables semantic lint; `build.gradle.kts` sets work cleanly) | Done |
-| `detekt-rules-ktlint-wrapper` (`ktlint:` section in `detekt.yml`) | **Missing** (102 ktlint rules exist, but aren't wired to `ktlint:` in `detekt.yml`) | **A** |
-| `compose-rules` 0.6.2 vs 0.6.8 (`ModifierNotUsedAtRoot` +1, `ModifierReused` +2) | **Needs triage** (verify real 0.6.8 fixes vs dittomark over-reports) | **A** |
-| Custom rules: 11 detekt (`shared/detekt-rules`), 22 lint (`jars/lint-checks-core.jar`), custom ktlint (`jars/ktlint-ruleset.jar`) | **Partial** (YAML packs & Rust `Detector`/`Rule` plugins exist, but missing custom ktlint hooks, cross-file plugin facts, and YAML bugfixes) | **A** (detekt/ktlint), **B** (lint) |
+| `detekt-rules-ktlint-wrapper` (`ktlint:` section in `detekt.yml`) | **Done (Phase 2 / A5.2, #134)** (`src/rules/detekt/ktlint_wrapper.rs` maps `ktlint:` section in `detekt.yml` to 101 ktlint rules) | Done |
+| `compose-rules` 0.6.2 vs 0.6.8 (`ModifierNotUsedAtRoot` +1, `ModifierReused` +2) | **Done (Phase 2 / A5.3, #134)** (`Modifier.then` / partial-shadowing parity tests) | Done |
+| Custom rules: 11 detekt (`shared/detekt-rules`), 22 lint (`jars/lint-checks-core.jar`), custom ktlint (`jars/ktlint-ruleset.jar`) | **Done for platform (Phase 2 / A6, #134)** (YAML block scalars & declaration name-hole binding, `dittomark::api::ktlint::KtlintRule`, `--import-ktlint` / `[import] ktlint`, zero-double-parse `PluginExtV1` v2 hooks + project-level `after_check_project`/`record_fact`; `#pending` baseline matching for `[import]` tracked in **B3**) | **B** (`B3`) |
 | Android lint parity vs `lint-baseline.xml` (`home`: 104 matched / 544 missed / 16 extra = 16.1%; `callisto`: 70 / 580 / 11 = 10.8% at `30b3f77f`) | **`B0` fixed (Phase 1)** (`aux_include` preserves `Asset`/`Dir`/`Text`/`Blob` & Gradle facts under extension `include` globs; `README.md` updated). Remaining recall gap: unported checks fell **232 → 66**, 7 newly counted checks (`SetTextI18n` 39, `MissingPermission` 21, `AppCompatCustomView` 12, `ResourceType` 6, `UnspecifiedRegisterReceiverFlag` 6, `NewApi` 3, `AppBundleLocaleChanges` 1) still require `.dittomark/model` | **B** |
 | Remaining lint parity extras (16 on `home`, 11 on `callisto`) | **Uninvestigated** (triage stale `lint-baseline.xml` entries vs real lint over-reports) | **B** |
 | Manual mirroring of `LinterPlugin.kt` & module `detekt` settings into `*/dittomark.toml` | **Missing** (`dittomark model` doesn't export `android.lint {}`, `vectorDrawables`, custom source sets, or `detekt` task config) | **B** |
-| `dittomark fix` (ktlint auto-format; Gap 8) | **80 / 101 standard fixers** (`indent` and remaining fixers still needed to replace `ktlintFormat` / `validateFormatAndLint`) | **A** (format parity) |
-| No prebuilt release (CI compiles Rust for 3–4 min cold) | **In progress** (see [PRODUCTIONIZATION.md](PRODUCTIONIZATION.md)) | **C** |
+| `dittomark fix` (ktlint auto-format; Gap 8) | **Done (Phase 2 / A7, #134)** (`standard:indent` + `standard:wrapping` autofixers + parallel `cmd_fix`; 29/29 `ktlint_fix` fixtures exact) | Done |
+| No prebuilt release (CI compiles Rust for 3–4 min cold) | **Draft release `v0.1.0` built** (`#130`, `#132`, `#135`–`#140` merged; tag `v0.1.0` pushed and draft release built with all 7 binaries + checksums + provenance; pending manual **Publish release** click) | **C** (manual publish) |
 
 ---
 
@@ -169,12 +169,12 @@ Remaining work to reach real parity on `callisto`/`home`:
   4. **Composite-build & monorepo ergonomics for `dittomark model`:**
      - Allow finding `gradlew` in ancestor directories (or via `--gradlew PATH`) when running `dittomark model` inside a sub-composite (`home/`, `callisto/`).
      - Support `includeBuild(...)` composite dependencies in `classpath.init.gradle` (e.g. `shared/`).
-     - Store portable path prefixes (`$GRADLE_USER_HOME`, `$ANDROID_HOME`, `$JAVA_HOME`) in `.dittomark/model` so CI can cache `.dittomark/model` keyed on build-script hashes across runners (`PRODUCTIONIZATION.md` §3.3).
+     - ~~Store portable path prefixes (`$GRADLE_USER_HOME`, `$ANDROID_HOME`, `$JAVA_HOME`) in `.dittomark/model` so CI can cache `.dittomark/model` keyed on build-script hashes across runners (`PRODUCTIONIZATION.md` §3.3).~~ **Done (`#136`, `src/model/portable.rs`).**
 
 ### B3. Streamline Hybrid Deep-Tier `[import] lint` for Unported & Custom Lint Checks
 - Until custom lint detectors (`jars/lint-checks-core.jar`) are ported to Rust plugins and for the ~45 hard-blocked/Java lint checks, keep `[import] lint` frictionless:
-  - Fix `KNOWN-GAPS.md:160` (imported report paths outside root losing leading `/` instead of being skipped cleanly).
-  - Support matching imported `[import]` findings against `#pending` baseline entries (`KNOWN-GAPS.md:180`), so a deep-tier nightly/merge-queue lint report and fast PR `dittomark` run share one clean baseline.
+  - ~~Fix `KNOWN-GAPS.md:160` (imported report paths outside root losing leading `/` instead of being skipped cleanly).~~ **Done (`#134`, `src/import.rs`, `docs/KNOWN-GAPS.md:156-158`).**
+  - Support matching imported `[import]` findings against `#pending` baseline entries (`KNOWN-GAPS.md:174-175`), so a deep-tier nightly/merge-queue lint report and fast PR `dittomark` run share one clean baseline.
 
 ---
 
@@ -194,9 +194,9 @@ Already specified in detail in [PRODUCTIONIZATION.md](PRODUCTIONIZATION.md); sum
 
 | Phase | Items | Goal / Acceptance Criteria |
 |---|---|---|
-| **Phase 1: Immediate Correctness & Speed (Done)** | **A1** (cross-module smart-cast fix), **A2** (`[detekt] type-resolution = "off"` + syntactic alpha.5 `UnusedParameter`), **A3** (skip library-only semantic checks when no classpath/model + 64 MiB `ParsedKt` cap), **A5.1** (fix `[[detekt.sets]]` disabling semantic lint), **B0** (preserve `Asset`/`Dir`/`Gradle` lint inputs under extension `include` + fix `README.md:36`) | **Implemented & verified via `tools/ci/test.sh` (with Android SDK 35 + `RUSTFLAGS="-D warnings"`).** Ready to re-benchmark on `home`/`callisto`. |
-| **Phase 2: Clean Migration & Release (Unblocks replacing `Detekt` + `ktlintCheck`/`ktlintFormat`)** | **A4** (alpha.5/1.x baseline `--import` signatures), **A5.2–A5.3** (`ktlint:` wrapper in `detekt.yml`, `compose-rules` 0.6.2→0.6.8 triage), **A6** (YAML rule-pack fixes, custom `KtlintRule` plugin hook + `[import] ktlint`, zero-double-parse & project plugin hooks), **A7** (`dittomark fix` `indent` + `wrapping`), **C1–C2** (release/action workflows merged in #130/#132/#135) | **A4, A5.2, A5.3, A6, A7 implemented & verified; `v0.1.0` tag release remains manual.** |
-| **Phase 3: Gradle Model & Full Lint Parity (Unblocks shrinking/replacing `Lint`)** | **B2** (`dittomark model` exports `android.lint {}`, `vectorDrawables`, custom source sets, `detekt` tasks, portable paths, composite builds), **B1** (remaining 11 `compose_runtime.rs` checks + real `./gradlew lint` parity audit + 16/11 extras triage + `lint-baseline.xml` import normalization), **B3** (project-level plugin hooks + `[import] lint` baseline polish) | Zero manual mirroring of `LinterPlugin.kt` in `*/dittomark.toml`; `.dittomark/model` cached cleanly in CI; high verified recall against real `./gradlew lint` (with `[import] lint` covering Java + hard-blocked checks) |
+| **Phase 1: Immediate Correctness & Speed (Done)** | **A1** (cross-module smart-cast fix), **A2** (`[detekt] type-resolution = "off"` + syntactic alpha.5 `UnusedParameter`), **A3** (skip library-only semantic checks when no classpath/model + 64 MiB `ParsedKt` cap), **A5.1** (fix `[[detekt.sets]]` disabling semantic lint), **B0** (preserve `Asset`/`Dir`/`Gradle` lint inputs under extension `include` + fix `README.md:36`) | **Merged in `#133`.** |
+| **Phase 2: Clean Migration & Release (Done; manual draft publish pending)** | **A4** (alpha.5/1.x baseline `--import` signatures), **A5.2–A5.3** (`ktlint:` wrapper in `detekt.yml`, `compose-rules` 0.6.2→0.6.8 triage), **A6** (YAML rule-pack fixes, custom `KtlintRule` plugin hook + `[import] ktlint`, zero-double-parse & project plugin hooks), **A7** (`dittomark fix` `indent` + `wrapping`), **C1–C2** (release/action workflows merged in `#130`/`#132`/`#135`–`#140`; tag `v0.1.0` pushed & draft release built) | **Merged in `#134`; draft release `v0.1.0` awaiting manual Publish click.** |
+| **Phase 3: Gradle Model & Full Lint Parity (Unblocks shrinking/replacing `Lint`)** | **B2** (`dittomark model` exports `android.lint {}`, `vectorDrawables`, custom source sets, `detekt` tasks, composite `gradlew` / `includeBuild`), **B1** (remaining 11 `compose_runtime.rs` checks + real `./gradlew lint` parity audit + 16/11 extras triage + `lint-baseline.xml` import normalization), **B3** (`[import]` `#pending` baseline matching) | Zero manual mirroring of `LinterPlugin.kt` in `*/dittomark.toml`; `.dittomark/model` cached cleanly in CI; high verified recall against real `./gradlew lint` (with `[import] lint` covering Java + hard-blocked checks) |
 
 ---
 
@@ -209,15 +209,21 @@ Already specified in detail in [PRODUCTIONIZATION.md](PRODUCTIONIZATION.md); sum
 - [x] **A5.1:** Fix `[[detekt.sets]]` disabling semantic lint when sets only match `*.kts` / `build.gradle.kts` (#133)
 - [x] **B0:** Preserve `Asset` / `Dir` / `Text` / `Blob` & Gradle facts under extension `include` globs + update `README.md` (#133)
 
-### Phase 2: Clean Migration & Release (Unblocks replacing `Detekt` + `ktlintCheck` / `ktlintFormat`)
-- [x] **A4:** Support detekt `2.0.0-alpha.5` / `alpha.7` / `1.x` baseline `--import` signatures (`EmptyKotlinFile`, `ForbiddenComment`, `LargeClass`, `LongMethod`, etc.)
-- [x] **A5.2:** Map `ktlint:` wrapper section in `detekt.yml` onto dittomark's ktlint rules (honoring `.editorconfig` precedence & `autoCorrect`)
-- [x] **A5.3:** Triage `compose-rules` 0.6.2 vs 0.6.8 diffs (`ModifierNotUsedAtRoot`, `ModifierReused` parameter-shadowing regression tests)
-- [x] **A6:** Custom rule platform fixes (YAML name-hole binding + block scalars in lists, custom `KtlintRule` plugin hook + `--import-ktlint` / `[import] ktlint`, zero-double-parse & project-level plugin hooks)
-- [x] **A7:** Complete `dittomark fix` (`standard:indent` + `standard:wrapping` autofixers with ktlint 1.8.0 parity; `cmd_fix` already parallelized)
-- [ ] **C1–C2:** Publish `v0.1.0` prebuilt releases + `action.yml` caching (release/action/install workflows merged via #130 / #132 / #135; `v0.1.0` tag release cut remains pending)
+### Phase 2: Clean Migration & Release (#134)
+- [x] **A4:** Support detekt `2.0.0-alpha.5` / `alpha.7` / `1.x` baseline `--import` signatures (`EmptyKotlinFile`, `ForbiddenComment`, `LargeClass`, `LongMethod`, etc.) (#134)
+- [x] **A5.2:** Map `ktlint:` wrapper section in `detekt.yml` onto dittomark's ktlint rules (honoring `.editorconfig` precedence & `autoCorrect`) (#134)
+- [x] **A5.3:** Triage `compose-rules` 0.6.2 vs 0.6.8 diffs (`ModifierNotUsedAtRoot`, `ModifierReused` parameter-shadowing regression tests) (#134)
+- [x] **A6:** Custom rule platform fixes (YAML name-hole binding + block scalars in lists, custom `KtlintRule` plugin hook + `--import-ktlint` / `[import] ktlint`, zero-double-parse & project-level plugin hooks) (#134)
+- [x] **A7:** Complete `dittomark fix` (`standard:indent` + `standard:wrapping` autofixers with ktlint 1.8.0 parity; `cmd_fix` already parallelized) (#134)
+- [ ] **C1–C2 (Publish):** Review generated notes and click **Publish release** on draft `v0.1.0` release (tag pushed & draft built in run `47966798446`; publishing triggers `tap` + `verify-install`)
 
 ### Phase 3: Gradle Model & Full Lint Parity (Unblocks shrinking/replacing `Lint`)
-- [ ] **B2:** Extend `dittomark model` to export `android.lint {}`, `vectorDrawables`, custom source sets, module `detekt` config, composite `includeBuild`, parent `gradlew`, and portable paths
-- [ ] **B1:** Port remaining 11 `compose_runtime.rs` checks, triage 66 unported checks, audit real `./gradlew lint` + `.dittomark/model` + 16/11 extras, and normalize `lint-baseline.xml` import
-- [ ] **B3:** Streamline `[import] lint` (expanded outside-root / baseline matching + `#pending` baseline matching)
+- [ ] **B2.1:** Export effective AGP `android.lint { ... }` options per module in `dittomark model` and layer into `src/lintopts.rs`
+- [ ] **B2.2:** Export `vectorDrawables.useSupportLibrary` and custom Android source sets (`java.srcDirs`, `res.srcDirs`, `manifest.srcFile`)
+- [ ] **B2.3:** Export module-level `detekt` extension/task configuration (`config`, `excludes`, `buildUponDefaultConfig`, `baseline`, `detektBuildScripts`)
+- [ ] **B2.4:** Composite-build `dittomark model` ergonomics: ancestor `gradlew` discovery / `--gradlew PATH` and `includeBuild(...)` composite dependencies (portable paths already merged in `#136`)
+- [ ] **B1.1:** Port remaining 11 `compose_runtime.rs` checks (`CoroutineCreationDuringComposition`, `UnrememberedState`, `MutableCollectionMutableState`, `AutoboxingStateValueProperty`, `RememberInComposition`, `FrequentlyChangingValue`, `OpaqueUnitKey`, `ProduceStateDoesNotAssignValue`, and 3 `retain` checks)
+- [ ] **B1.2:** Triage remaining 66 unported lint checks (~45 hard-blocked vs ~10 feasible checks such as `WrongSdkInt` / lint-9.6-only checks)
+- [ ] **B1.3:** Run real `./gradlew lint` parity audit with `.dittomark/model` and triage remaining 16 (`home`) / 11 (`callisto`) extras
+- [ ] **B1.4:** Improve `lint-baseline.xml` import matching (`sameMessage` quote normalization & variant deduplication in `src/baseline_import.rs`)
+- [ ] **B3:** Match imported `[import]` findings against `#pending` baseline entries (`docs/KNOWN-GAPS.md:174-175`; outside-root path fix already merged in `#134`)
