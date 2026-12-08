@@ -1,0 +1,5 @@
+runtime-android
+runtime-annotation-android
+collection-jvm
+kotlinx-coroutines-core-jvm
+runtime-saveable-android

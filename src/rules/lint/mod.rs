@@ -209,6 +209,7 @@ checks! {
     motion_layout,
     motion_layout_id,
     motion_scene,
+    mutable_collection_mutable_state,
     namespace,
     negative_margin,
     nested_scrolling_widget,

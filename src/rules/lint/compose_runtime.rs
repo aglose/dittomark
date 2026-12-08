@@ -135,7 +135,6 @@ pub static ISSUES: &[&RuleMeta] = &[
 pub static UNPORTED: &[(&str, &str)] = &[
     ("AutoboxingStateValueProperty", "needs the resolved property: `value` read on a state whose declaration carries @AutoboxingStateValueProperty"),
     ("FrequentlyChangingValue", "needs the resolved declaration and its overridden ones: the @FrequentlyChangingValue annotation on library declarations"),
-    ("MutableCollectionMutableState", "needs the type of the `mutableStateOf(…)` expression and its supertypes"),
     ("ProduceStateDoesNotAssignValue", "needs every call in the producer lambda resolved: parameter types of the callees, and `value =` resolved to MutableState.setValue"),
     ("RememberInComposition", "needs the resolved declaration: the @RememberInComposition annotation on library declarations, and whether enclosing lambdas are composable"),
     ("OpaqueUnitKey", "needs the type of each argument expression and of the resolved parameter"),
@@ -910,7 +909,7 @@ fn autoboxing(f: &KtFile, call: u32, out: &mut Sink) {
 }
 
 /// The expression a call is: the call, or the qualified expression whose selector it is.
-fn call_expression(f: &KtFile, call: u32) -> u32 {
+pub(super) fn call_expression(f: &KtFile, call: u32) -> u32 {
     match f.tree.parent_of(call) {
         Some(p) if f.tree.k(p) == K::DotQualified && qualified_parts(f, p).is_some_and(|(_, s)| s == call) => p,
         _ => call,
@@ -994,7 +993,7 @@ fn int_literal(t: &[u8], negated: bool) -> Option<(Prim, Option<u128>)> {
 
 /// Whether nothing outside an expression gives it an expected type that could change what the
 /// compiler infers for it (see the section's comment for the places).
-fn unconstrained(f: &KtFile, mut e: u32) -> bool {
+pub(super) fn unconstrained(f: &KtFile, mut e: u32) -> bool {
     loop {
         let Some(p) = f.tree.parent_of(e) else { return false };
         match f.tree.k(p) {
@@ -1026,7 +1025,7 @@ fn unconstrained(f: &KtFile, mut e: u32) -> bool {
 
 /// When a lambda's block is the calculation of a `remember`, `retain` or `rememberSaveable` call
 /// whose type is what the lambda returns (no type argument, no saver), that call's expression.
-fn lambda_result_of(f: &KtFile, block: u32) -> Option<u32> {
+pub(super) fn lambda_result_of(f: &KtFile, block: u32) -> Option<u32> {
     let mut lambda = f.tree.parent_of(f.tree.parent_of(block)?)?;
     // `l@{ … }`, `@A { … }`, `({ … })`: still the argument.
     while let Some(p) = f.tree.parent_of(lambda).filter(|&p| matches!(f.tree.k(p), K::Labeled | K::Annotated | K::Parenthesized)) {
