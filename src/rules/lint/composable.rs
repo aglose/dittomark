@@ -9,8 +9,11 @@
 //! - a lambda passed to a call: the parameter's type is `@Composable` (`@Composable () -> Unit`).
 //!   A lambda passed to an inline function that is not `@Composable`, for a parameter that is
 //!   neither `noinline` nor `crossinline`, is no boundary: the walk goes on above the call;
-//! - a lambda that initializes a variable: annotated `@Composable`, or the variable's type is.
-//!   Any other lambda is not composable.
+//! - a lambda that initializes a variable (or is a parameter's default value): annotated
+//!   `@Composable`, or the variable's type is.
+//!   Any other lambda is not composable;
+//! - a labeled lambda (`label@{ … }`) is never composable, and an annotated one passed to a call
+//!   (`Slot(@Composable { … })`) is not either, though it is inlined through (`call_step`).
 //!
 //! A local property, an anonymous object and a property inside one are walked through; any
 //! other declaration (a member or top-level property, a parameter's default, a constructor, an
@@ -103,37 +106,47 @@ fn lambda_step(cx: &mut Typed, lambda: u32, annotated: bool) -> Option<Step> {
     // `@Composable { … }` and `label@{ … }` wrap the lambda.
     let mut top = lambda;
     let mut annotated = annotated;
+    let mut wrapped = false;
     while let Some(p) = tree.parent_of(top) {
         match tree.k(p) {
             K::Annotated => {
                 annotated |= tree.children(p).any(|a| tree.k(a) == K::AnnotationEntry && is_composable_entry(f, a));
+                wrapped = true;
                 top = p;
             }
-            K::Labeled => top = p,
+            // A labeled lambda's parent is the label to UAST: neither a call's argument nor a
+            // variable's initializer (measured: never composable, never inlined through).
+            K::Labeled => return Some(Step::Stop(false)),
             _ => break,
         }
     }
     let parent = tree.parent_of(top)?;
     match tree.k(parent) {
-        K::Property => {
+        // A parameter's default value is its variable's initializer to UAST, too.
+        K::Property | K::ValueParameter => {
             if crate::rules::psi::initializer(f, parent) != Some(top) {
                 return Some(Step::Stop(false));
             }
             let typed = tree.child(parent, K::TypeReference).is_some_and(|t| is_composable_type(f, t));
             Some(Step::Stop(annotated || typed))
         }
-        K::LambdaArgument => call_step(cx, tree.parent_of(parent)?, top),
+        K::LambdaArgument => call_step(cx, tree.parent_of(parent)?, top, wrapped),
         K::ValueArgument => {
             let list = tree.parent_of(parent)?;
             let call = tree.parent_of(list).filter(|&c| tree.k(c) == K::Call)?;
-            call_step(cx, call, top)
+            call_step(cx, call, top, wrapped)
         }
         _ => Some(Step::Stop(false)),
     }
 }
 
 /// A lambda `arg` passed to `call`: the same answer for every declaration the call can mean.
-fn call_step(cx: &mut Typed, call: u32, arg: u32) -> Option<Step> {
+///
+/// `annotated`: the argument is an annotated lambda (`@Composable { … }`). lint looks the lambda
+/// up in the call's argument mapping, whose key is the annotated expression: it finds no
+/// parameter, so the lambda is not composable, and is inlined through as if its parameter were
+/// neither `noinline` nor `crossinline` (measured).
+fn call_step(cx: &mut Typed, call: u32, arg: u32, annotated: bool) -> Option<Step> {
     if cx.f.tree.k(call) != K::Call {
         return None;
     }
@@ -143,12 +156,13 @@ fn call_step(cx: &mut Typed, call: u32, arg: u32) -> Option<Step> {
         let args = cx.arguments(call, c)?;
         let &(_, i) = args.iter().find(|(e, _)| *e == arg)?;
         let param = c.sig.params.get(i)?;
-        let inline_through = if c.sig.flags & flag::INLINE != 0 && param.flags & (pf::NOINLINE | pf::CROSSINLINE) == 0 {
+        let flags = if annotated { 0 } else { param.flags };
+        let inline_through = if c.sig.flags & flag::INLINE != 0 && flags & (pf::NOINLINE | pf::CROSSINLINE) == 0 {
             !callee_is_composable(cx, c)?
         } else {
             false
         };
-        let step = (inline_through, param.flags & pf::COMPOSABLE != 0);
+        let step = (inline_through, flags & pf::COMPOSABLE != 0);
         match out {
             None => out = Some(step),
             Some(o) if o == step => {}

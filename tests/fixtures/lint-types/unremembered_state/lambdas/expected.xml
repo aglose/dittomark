@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;lambdas&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="lambdas"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="        val a = mutableStateOf(0)"
+        errorLine2="                ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Lambdas.kt"
+            line="27"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="        val c = mutableStateOf(2)"
+        errorLine2="                ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Lambdas.kt"
+            line="33"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="        val g = mutableStateOf(6)"
+        errorLine2="                ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Lambdas.kt"
+            line="45"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="        val h = mutableStateOf(it)"
+        errorLine2="                ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Lambdas.kt"
+            line="48"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val j = 1.let { mutableStateOf(it) }"
+        errorLine2="                    ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Lambdas.kt"
+            line="54"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="            val k = mutableStateOf(9)"
+        errorLine2="                    ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Lambdas.kt"
+            line="57"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val clam = @Composable { mutableStateOf(12) }"
+        errorLine2="                             ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Lambdas.kt"
+            line="64"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val tlam: @Composable () -> Unit = { mutableStateOf(13) }"
+        errorLine2="                                         ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Lambdas.kt"
+            line="65"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    val canon = @Composable fun() { mutableStateOf(15) }"
+        errorLine2="                                    ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Lambdas.kt"
+            line="67"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="        mutableStateOf(17)"
+        errorLine2="        ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Lambdas.kt"
+            line="73"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    Wrapper(content = { mutableStateOf(19) })"
+        errorLine2="                        ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Lambdas.kt"
+            line="78"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="        mutableStateOf(21)"
+        errorLine2="        ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Lambdas.kt"
+            line="84"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    mutableStateOf(22)"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Lambdas.kt"
+            line="91"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="UnrememberedMutableState"
+        severity="Error"
+        message="Creating a state object during composition without using `remember`"
+        category="Correctness"
+        priority="3"
+        summary="Creating a state object during composition without using `remember`"
+        explanation="State objects created during composition need to be `remember`ed, otherwise they will be recreated during recomposition, and lose their state. Either hoist the state to an object that is not created during composition, or wrap the state in a call to `remember`."
+        errorLine1="    @Composable get() = mutableStateOf(23)"
+        errorLine2="                        ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Lambdas.kt"
+            line="95"
+            column="25"/>
+    </issue>
+
+</issues>

@@ -890,6 +890,7 @@ pub const LINT_TEST_SCOPE: &[&str] = &[
     "CompositionLocalNaming",
     "RememberReturnType",
     "RetainUnitType",
+    "UnrememberedMutableState",
     "RememberSaveableSaverParameter",
     "UsingMaterialAndMaterial3Libraries",
     "UnusedMaterial3ScaffoldPaddingParameter",
