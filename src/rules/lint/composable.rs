@@ -103,7 +103,7 @@ pub fn in_composition(cx: &mut Typed, node: u32) -> Option<bool> {
 fn lambda_step(cx: &mut Typed, lambda: u32, annotated: bool) -> Option<Step> {
     let f = cx.f;
     let tree = f.tree;
-    // `@Composable { … }` and `label@{ … }` wrap the lambda.
+    // `@Composable { … }` wraps the lambda; `label@{ … }` makes it a boundary of its own.
     let mut top = lambda;
     let mut annotated = annotated;
     let mut wrapped = false;
