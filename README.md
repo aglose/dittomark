@@ -121,7 +121,8 @@ build (or a convention plugin) sets it (`false`, detekt's default, when it does 
 `[detekt] include = ["**/src/**"]` when a module or a convention plugin applies detekt's Gradle
 plugin, which checks source sets and not build scripts; `[detekt] exclude` and `[ktlint] exclude`
 from what the build excludes from every Detekt task (`withType<Detekt> { exclude("…") }`) and from
-ktlint (its `filter { exclude("…") }`), anchored at the source directories Gradle matches them in;
+ktlint (its `filter { exclude("…") }`), anchored at the source directories Gradle matches them in
+(left commented out when only some modules, or a condition, get them);
 a top-level `exclude` for build logic (an included build of convention plugins, `buildSrc`) whose
 own build applies none of the tools, when nothing at the root reaches it either (spotless over
 `**`, a Detekt task over the project, ktlint's or detekt's command line in CI);

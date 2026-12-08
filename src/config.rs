@@ -1181,7 +1181,12 @@ fn toml_bool(v: &str) -> Option<bool> {
 }
 
 fn toml_str(v: &str) -> String {
-    v.trim().trim_matches('"').to_string()
+    let v = v.trim();
+    // A literal string, `'…'`, as written.
+    match v.strip_prefix('\'').and_then(|r| r.strip_suffix('\'')) {
+        Some(literal) => literal.to_string(),
+        None => v.trim_matches('"').to_string(),
+    }
 }
 
 fn toml_list(v: &str) -> Vec<String> {
@@ -1192,11 +1197,14 @@ fn toml_list(v: &str) -> Vec<String> {
     // Split at the commas between items, not those in a string (`"**/{test,androidTest}/**"`).
     let inner = &v[1..v.len().saturating_sub(1)];
     let mut items = Vec::new();
-    let (mut start, mut quote) = (0, None);
+    let (mut start, mut quote, mut escaped) = (0, None, false);
     for (i, c) in inner.char_indices() {
         match (c, quote) {
+            // A basic string's `\"` and `\\`; a literal string ('…') has no escapes.
+            (_, Some('"')) if escaped => escaped = false,
+            ('\\', Some('"')) => escaped = true,
             ('"' | '\'', None) => quote = Some(c),
-            (q, Some(open)) if q == open && !inner[..i].ends_with('\\') => quote = None,
+            (q, Some(open)) if q == open => quote = None,
             (',', None) => {
                 items.push(&inner[start..i]);
                 start = i + 1;
@@ -1217,6 +1225,9 @@ mod tests {
         assert_eq!(toml_list(r#"["**/{test,androidTest}/**", "a,b", "c"]"#), ["**/{test,androidTest}/**", "a,b", "c"]);
         assert_eq!(toml_list(r#"["x", ]"#), ["x"]);
         assert_eq!(toml_list(r#""one""#), ["one"]);
+        // A literal string's backslash is not an escape; a basic string's `\\` is one.
+        assert_eq!(toml_list(r#"['a\', 'x/**']"#), ["a\\", "x/**"]);
+        assert_eq!(toml_list(r#"["C:\\libs\\", "b"]"#).len(), 2);
     }
 
     #[test]
