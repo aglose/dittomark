@@ -2397,3 +2397,83 @@ fn rtl_enabled_uses_merged_manifest_in_gradle_builds() {
     let _ = std::fs::remove_dir_all(&dir5);
 }
 
+#[test]
+fn model_detekt_prefers_enabled_variant_task_and_excludes_ignored_build_types() {
+    use dittomark::model::DetektModel;
+    let dir = temp_dir("model-detekt-enabled-bt");
+    write_file(&dir, "settings.gradle.kts", "include(\":app\")\n");
+    write_file(&dir, "build.gradle.kts", "fun emptyRoot() {}\n");
+    write_file(&dir, "app/build.gradle.kts", "plugins { id(\"com.android.application\") }\n");
+    write_file(&dir, "disabled-detekt.yml", "empty-blocks:\n  EmptyClassBlock:\n    active: true\n");
+    write_file(&dir, "debug-detekt.yml", "style:\n  ForbiddenComment:\n    active: true\n");
+    write_file(&dir, "kts-detekt.yml", "empty-blocks:\n  EmptyFunctionBlock:\n    active: true\n");
+    write_file(&dir, "app/src/main/kotlin/Main.kt", "class EmptyMain {}\nfun m() {\n    // TODO: main\n}\n");
+    write_file(&dir, "app/src/debug/kotlin/Dbg.kt", "fun d() {\n    // TODO: debug\n}\n");
+    write_file(&dir, "app/src/release/kotlin/Rel.kt", "fun r() {\n    // TODO: release ignored\n}\n");
+    write_file(&dir, "app/src/freeRelease/kotlin/FreeRel.kt", "fun fr() {\n    // TODO: flavor+release ignored\n}\n");
+    write_file(&dir, "app/src/benchmark/kotlin/Bench.kt", "fun b() {\n    // TODO: benchmark ignored\n}\n");
+
+    let model = Arc::new(Model {
+        key: key::staleness_key(&dir),
+        modules: vec![
+            Module {
+                path: ":".into(),
+                dir: ".".into(),
+                detekt: vec![DetektModel {
+                    task: "detektBuildScripts".into(),
+                    config: vec!["kts-detekt.yml".into()],
+                    build_upon_default_config: Some(false),
+                    enabled: Some(false),
+                    ..DetektModel::default()
+                }],
+                ..Module::default()
+            },
+            Module {
+                path: ":app".into(),
+                dir: "app".into(),
+                kind: Some("app".into()),
+                detekt: vec![
+                    DetektModel {
+                        task: "extension".into(),
+                        ignored_build_types: vec!["release".into(), "benchmark".into()],
+                        build_upon_default_config: Some(false),
+                        ..DetektModel::default()
+                    },
+                    DetektModel {
+                        task: "detekt".into(),
+                        config: vec!["disabled-detekt.yml".into()],
+                        build_upon_default_config: Some(false),
+                        enabled: Some(false),
+                        ..DetektModel::default()
+                    },
+                    DetektModel {
+                        task: "detektDebug".into(),
+                        config: vec!["debug-detekt.yml".into()],
+                        build_upon_default_config: Some(false),
+                        enabled: Some(true),
+                        ..DetektModel::default()
+                    },
+                ],
+                ..Module::default()
+            },
+        ],
+        ..Model::default()
+    });
+
+    let mut cfg = Config::new(dir.clone());
+    cfg.detekt_defaults = false;
+    cfg.lint_enabled = false;
+    cfg.ktlint_enabled = false;
+    cfg.model = Some(model);
+    let run = Engine::new(cfg).run();
+    let got: Vec<(&str, &str)> = run.findings.iter().map(|f| (run.metas[f.rule as usize].id, run.files[f.file as usize].rel.as_str())).collect();
+
+    assert!(got.contains(&("ForbiddenComment", "app/src/main/kotlin/Main.kt")), "enabled detektDebug config must apply: {got:?}");
+    assert!(got.contains(&("ForbiddenComment", "app/src/debug/kotlin/Dbg.kt")), "debug source set must be checked: {got:?}");
+    assert!(!got.iter().any(|(r, _)| *r == "EmptyClassBlock"), "disabled :app:detekt config must not apply: {got:?}");
+    assert!(!got.iter().any(|(_, rel)| rel.contains("src/release/") || rel.contains("src/freeRelease/") || rel.contains("src/benchmark/")), "ignoredBuildTypes must be excluded: {got:?}");
+    assert!(!got.iter().any(|(r, rel)| *r == "EmptyFunctionBlock" && *rel == "build.gradle.kts"), "disabled detektBuildScripts must not run: {got:?}");
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+

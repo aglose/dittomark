@@ -355,6 +355,7 @@ impl Config {
         c.detekt_defaults = set.defaults.unwrap_or(self.detekt_defaults);
         c.detekt_all_rules = self.detekt_all_rules;
         c.detekt_enabled = self.detekt_enabled;
+        c.detekt_exclude = self.detekt_exclude.clone();
         c.detekt_version = self.detekt_version;
         c.detekt_type_resolution = self.detekt_type_resolution;
         c.lint_enabled = false;

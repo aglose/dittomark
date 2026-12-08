@@ -343,15 +343,108 @@ impl Engine {
                     }
                     (y, text)
                 };
+                let is_kts_task = |name: &str| name == "detektBuildScripts" || name.contains("Kts");
+                let primary_detekt = |m: &crate::model::Module| -> Option<crate::model::DetektModel> {
+                    let ext = m.detekt.iter().find(|d| d.task == "extension");
+                    let enabled_tasks: Vec<&crate::model::DetektModel> = m
+                        .detekt
+                        .iter()
+                        .filter(|d| d.task != "extension" && !is_kts_task(&d.task) && d.enabled != Some(false))
+                        .collect();
+                    let best_task = enabled_tasks
+                        .iter()
+                        .find(|d| d.task == "detektDebug")
+                        .or_else(|| enabled_tasks.iter().find(|d| d.task.ends_with("Debug")))
+                        .or_else(|| enabled_tasks.iter().find(|d| d.task == "detektMain"))
+                        .or_else(|| enabled_tasks.iter().find(|d| d.task == "detekt"))
+                        .or_else(|| enabled_tasks.first())
+                        .copied();
+                    match (ext, best_task) {
+                        (None, None) => None,
+                        (Some(e), None) => Some(e.clone()),
+                        (None, Some(t)) => Some(t.clone()),
+                        (Some(e), Some(t)) => {
+                            let mut merged = e.clone();
+                            if !t.config.is_empty() {
+                                merged.config = t.config.clone();
+                            }
+                            for ex in &t.excludes {
+                                if !merged.excludes.contains(ex) {
+                                    merged.excludes.push(ex.clone());
+                                }
+                            }
+                            for inc in &t.includes {
+                                if !merged.includes.contains(inc) {
+                                    merged.includes.push(inc.clone());
+                                }
+                            }
+                            if t.build_upon_default_config.is_some() {
+                                merged.build_upon_default_config = t.build_upon_default_config;
+                            }
+                            if t.all_rules.is_some() {
+                                merged.all_rules = t.all_rules;
+                            }
+                            for bt in &t.ignored_build_types {
+                                if !merged.ignored_build_types.contains(bt) {
+                                    merged.ignored_build_types.push(bt.clone());
+                                }
+                            }
+                            for fl in &t.ignored_flavors {
+                                if !merged.ignored_flavors.contains(fl) {
+                                    merged.ignored_flavors.push(fl.clone());
+                                }
+                            }
+                            for vr in &t.ignored_variants {
+                                if !merged.ignored_variants.contains(vr) {
+                                    merged.ignored_variants.push(vr.clone());
+                                }
+                            }
+                            Some(merged)
+                        }
+                    }
+                };
+                let push_ignored_variant_excludes = |dm: &crate::model::DetektModel, mod_dir: &str, out: &mut Vec<String>| {
+                    let prefix = if mod_dir.is_empty() { "**/" } else { "" };
+                    let scope = |pat: String| -> String {
+                        if mod_dir.is_empty() { format!("{prefix}{pat}") } else { format!("{mod_dir}/{pat}") }
+                    };
+                    let mut push = |p: String| {
+                        if !out.contains(&p) {
+                            out.push(p);
+                        }
+                    };
+                    for bt in &dm.ignored_build_types {
+                        if bt.is_empty() {
+                            continue;
+                        }
+                        push(scope(format!("src/{bt}/**")));
+                        let mut chars = bt.chars();
+                        if let Some(first) = chars.next() {
+                            let cap = format!("{}{}", first.to_uppercase(), chars.as_str());
+                            push(scope(format!("src/*{cap}/**")));
+                        }
+                    }
+                    for fl in &dm.ignored_flavors {
+                        if !fl.is_empty() {
+                            push(scope(format!("src/{fl}/**")));
+                        }
+                    }
+                    for vr in &dm.ignored_variants {
+                        if !vr.is_empty() {
+                            push(scope(format!("src/{vr}/**")));
+                        }
+                    }
+                };
                 let root_mod = model.modules.iter().find(|m| m.dir == "." || m.dir.is_empty());
-                let root_dm = root_mod.and_then(|m| m.detekt.iter().find(|d| d.task == "extension").or_else(|| m.detekt.iter().find(|d| d.task == "detekt")));
-                let root_cfg: &[String] = root_dm.map_or(&[], |d| d.config.as_slice());
-                if let Some(rd) = root_dm {
+                let root_dm = root_mod.and_then(primary_detekt);
+                let root_cfg: Vec<String> = root_dm.as_ref().map_or_else(Vec::new, |d| d.config.clone());
+                if let Some(rd) = &root_dm {
                     for ex in &rd.excludes {
                         if !cfg.detekt_exclude.contains(ex) {
                             cfg.detekt_exclude.push(ex.clone());
                         }
                     }
+                    push_ignored_variant_excludes(rd, "", &mut cfg.detekt_exclude);
                     if cfg.detekt_text.is_empty() {
                         if !rd.config.is_empty() {
                             let (yaml, text) = load_yaml(&rd.config);
@@ -375,7 +468,7 @@ impl Engine {
                     let mod_dir = if mm.dir == "." { "" } else { mm.dir.as_str() };
                     let is_root = mod_dir.is_empty();
                     for dm in &mm.detekt {
-                        if dm.task == "detektBuildScripts" || dm.task.contains("Kts") {
+                        if is_kts_task(&dm.task) && dm.enabled != Some(false) {
                             let pat = if is_root { "**/*.gradle.kts".to_string() } else { format!("{mod_dir}/**/*.gradle.kts") };
                             let (yaml, text) = load_yaml(&dm.config);
                             if !text.is_empty() || dm.build_upon_default_config.is_some() {
@@ -395,8 +488,7 @@ impl Engine {
                         }
                     }
                     if !is_root {
-                        let sub_dm = mm.detekt.iter().find(|d| d.task == "extension").or_else(|| mm.detekt.iter().find(|d| d.task == "detekt"));
-                        if let Some(dm) = sub_dm {
+                        if let Some(dm) = primary_detekt(mm) {
                             for ex in &dm.excludes {
                                 let ex = ex.trim_start_matches('/');
                                 let scoped = if ex == mod_dir || ex.starts_with(&format!("{mod_dir}/")) {
@@ -408,7 +500,8 @@ impl Engine {
                                     cfg.detekt_exclude.push(scoped);
                                 }
                             }
-                            if !dm.config.is_empty() && dm.config.as_slice() != root_cfg {
+                            push_ignored_variant_excludes(&dm, mod_dir, &mut cfg.detekt_exclude);
+                            if !dm.config.is_empty() && dm.config != root_cfg {
                                 let (yaml, text) = load_yaml(&dm.config);
                                 if !text.is_empty() {
                                     sub_sets.push(crate::config::DetektSet {
@@ -434,6 +527,7 @@ impl Engine {
         let (mut set_errors, mut set_warnings, mut sets_need_types, mut sets_take_kotlin) = (Vec::new(), Vec::new(), false, false);
         // The detekt rules `--no-types` turned off in each set's run.
         let mut sets_types_off: Vec<Vec<&'static str>> = Vec::new();
+        let mut sets_taken: Vec<String> = Vec::new();
         if cfg.detekt_enabled && !cfg.detekt_sets.is_empty() {
             let mut keep = vec![true; cfg.detekt_sets.len()];
             for i in 0..cfg.detekt_sets.len() {
@@ -479,8 +573,7 @@ impl Engine {
                     k
                 });
             }
-            let taken: Vec<String> = cfg.detekt_sets.iter().flat_map(|s| s.include.iter().cloned()).collect();
-            cfg.detekt_exclude.extend(taken);
+            sets_taken = cfg.detekt_sets.iter().flat_map(|s| s.include.iter().cloned()).collect();
         }
         if !cfg.types_enabled {
             sets_need_types = false;
@@ -512,6 +605,9 @@ impl Engine {
             };
             st.within = inc.clone();
             st.excludes.extend(ex.iter().cloned());
+            if m.origin == Origin::Detekt {
+                st.excludes.extend(sets_taken.iter().cloned());
+            }
         }
         let mut enabled: Vec<bool> = states.iter().map(|s| s.active).collect();
         let mut config_errors = set_errors;

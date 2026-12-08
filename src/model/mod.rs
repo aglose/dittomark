@@ -89,6 +89,8 @@ pub struct Model {
     pub artifacts: Vec<Artifact>,
     /// External library AAR manifests (`AndroidManifest.xml`), numbered 0, 1, 2… in order.
     pub lib_manifests: Vec<Artifact>,
+    /// External library AAR `lint.jar` files resolved from dependencies, sorted by coordinates.
+    pub lint_jars: Vec<Artifact>,
     pub modules: Vec<Module>,
     /// What Gradle could not resolve: where, and why.
     pub failed: Vec<(String, String)>,
@@ -137,13 +139,18 @@ pub struct SourceDir {
 /// Module-level detekt extension or task configuration reported by Gradle.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct DetektModel {
-    /// `"extension"` or the task name (`"detekt"`, `"detektBuildScripts"`, …).
+    /// `"extension"` or the task name (`"detekt"`, `"detektDebug"`, `"detektBuildScripts"`, …).
     pub task: String,
     pub config: Vec<String>,
     pub includes: Vec<String>,
     pub excludes: Vec<String>,
     pub build_upon_default_config: Option<bool>,
     pub all_rules: Option<bool>,
+    /// For Gradle detekt tasks (`task != "extension"`): whether `task.enabled` is true.
+    pub enabled: Option<bool>,
+    pub ignored_build_types: Vec<String>,
+    pub ignored_flavors: Vec<String>,
+    pub ignored_variants: Vec<String>,
     pub baseline: Option<String>,
 }
 
@@ -415,6 +422,7 @@ impl Model {
                 "jdk-release" => m.jdk_release = Some(field(1)?.to_string()),
                 "artifact" => m.artifacts.push(Artifact { coordinates: field(1)?.to_string(), path: PathBuf::from(field(2)?) }),
                 "lib-manifest" => m.lib_manifests.push(Artifact { coordinates: field(1)?.to_string(), path: PathBuf::from(field(2)?) }),
+                "lint-jar" => m.lint_jars.push(Artifact { coordinates: field(1)?.to_string(), path: PathBuf::from(field(2)?) }),
                 "module" => m.modules.push(Module { path: field(1)?.to_string(), dir: field(2)?.to_string(), ..Module::default() }),
                 "kind" => {
                     let k = field(1)?.to_string();
@@ -540,7 +548,32 @@ impl Model {
                     match name {
                         "buildUponDefaultConfig" => d.build_upon_default_config = Some(v),
                         "allRules" => d.all_rules = Some(v),
+                        "enabled" => d.enabled = Some(v),
                         _ => {}
+                    }
+                }
+                "detekt-ignored-build-type" => {
+                    let task = field(1)?;
+                    let val = field(2)?.to_string();
+                    let d = m.modules.last_mut().ok_or_else(bad)?.detekt_mut(task);
+                    if !d.ignored_build_types.contains(&val) {
+                        d.ignored_build_types.push(val);
+                    }
+                }
+                "detekt-ignored-flavor" => {
+                    let task = field(1)?;
+                    let val = field(2)?.to_string();
+                    let d = m.modules.last_mut().ok_or_else(bad)?.detekt_mut(task);
+                    if !d.ignored_flavors.contains(&val) {
+                        d.ignored_flavors.push(val);
+                    }
+                }
+                "detekt-ignored-variant" => {
+                    let task = field(1)?;
+                    let val = field(2)?.to_string();
+                    let d = m.modules.last_mut().ok_or_else(bad)?.detekt_mut(task);
+                    if !d.ignored_variants.contains(&val) {
+                        d.ignored_variants.push(val);
                     }
                 }
                 "detekt-baseline" => {
@@ -562,7 +595,7 @@ impl Model {
             }
         };
         let on_disk = |p: &Path| p.is_file();
-        for p in m.artifacts.iter_mut().chain(&mut m.lib_manifests).map(|a| &mut a.path).chain(m.modules.iter_mut().flat_map(|md| &mut md.boot)) {
+        for p in m.artifacts.iter_mut().chain(&mut m.lib_manifests).chain(&mut m.lint_jars).map(|a| &mut a.path).chain(m.modules.iter_mut().flat_map(|md| &mut md.boot)) {
             resolve(p, &on_disk);
         }
         let resolve_str = |s: &mut String| {
@@ -648,6 +681,9 @@ impl Model {
         }
         for a in &self.lib_manifests {
             out.push_str(&format!("lib-manifest\t{}\t{}\n", a.coordinates, path(&a.path)));
+        }
+        for a in &self.lint_jars {
+            out.push_str(&format!("lint-jar\t{}\t{}\n", a.coordinates, path(&a.path)));
         }
         for m in &self.modules {
             out.push_str(&format!("module\t{}\t{}\n", m.path, m.dir));
@@ -736,6 +772,18 @@ impl Model {
                 if let Some(v) = dm.all_rules {
                     out.push_str(&format!("detekt-flag\t{}\tallRules\t{v}\n", dm.task));
                 }
+                if let Some(v) = dm.enabled {
+                    out.push_str(&format!("detekt-flag\t{}\tenabled\t{v}\n", dm.task));
+                }
+                for bt in &dm.ignored_build_types {
+                    out.push_str(&format!("detekt-ignored-build-type\t{}\t{bt}\n", dm.task));
+                }
+                for fl in &dm.ignored_flavors {
+                    out.push_str(&format!("detekt-ignored-flavor\t{}\t{fl}\n", dm.task));
+                }
+                for vr in &dm.ignored_variants {
+                    out.push_str(&format!("detekt-ignored-variant\t{}\t{vr}\n", dm.task));
+                }
                 if let Some(b) = &dm.baseline {
                     out.push_str(&format!("detekt-baseline\t{}\t{}\n", dm.task, rel_or_port(b)));
                 }
@@ -746,6 +794,73 @@ impl Model {
         }
         out
     }
+}
+
+/// Reads the lint `IssueRegistry` class names advertised by a library `lint.jar` (from
+/// `META-INF/services/com.android.tools.lint.client.api.IssueRegistry` and `META-INF/MANIFEST.MF`
+/// `Lint-Registry-v2:` / `Lint-Registry:`). Returns an empty list if the jar cannot be read.
+pub fn lint_jar_registries(path: &Path) -> Vec<String> {
+    let Ok(file) = std::fs::File::open(path) else { return Vec::new() };
+    let Ok(meta) = file.metadata() else { return Vec::new() };
+    let Ok(zip) = crate::classpath::zip::Zip::open(crate::classpath::zip::Store::File(file, meta.len())) else {
+        return Vec::new();
+    };
+    let mut out = Vec::new();
+    let mut inflated = 0u64;
+    let service = b"META-INF/services/com.android.tools.lint.client.api.IssueRegistry";
+    let manifest = b"META-INF/MANIFEST.MF";
+    let targets: Vec<(u32, bool)> = zip
+        .entries()
+        .filter_map(|(at, name)| {
+            if name == service {
+                Some((at, true))
+            } else if name.eq_ignore_ascii_case(manifest) {
+                Some((at, false))
+            } else {
+                None
+            }
+        })
+        .collect();
+    for (at, is_service) in targets {
+        let Ok(bytes) = zip.read(at, &mut inflated) else { continue };
+        let text = String::from_utf8_lossy(&bytes);
+        if is_service {
+            for line in text.lines() {
+                let s = line.split('#').next().unwrap_or("").trim();
+                if !s.is_empty() && !out.iter().any(|x| x == s) {
+                    out.push(s.to_string());
+                }
+            }
+        } else {
+            // Unfold JAR manifest continuation lines (lines beginning with a single space).
+            let mut unfolded = Vec::<String>::new();
+            for line in text.lines() {
+                let line = line.trim_end_matches('\r');
+                if let Some(cont) = line.strip_prefix(' ') {
+                    if let Some(last) = unfolded.last_mut() {
+                        last.push_str(cont);
+                    }
+                } else {
+                    unfolded.push(line.to_string());
+                }
+            }
+            for line in unfolded {
+                if let Some((k, v)) = line.split_once(':') {
+                    if k.eq_ignore_ascii_case("Lint-Registry-v2") || k.eq_ignore_ascii_case("Lint-Registry") {
+                        let cls = v.trim();
+                        if !cls.is_empty() && !out.iter().any(|x| x == cls) {
+                            out.push(cls.to_string());
+                        }
+                    }
+                }
+            }
+        }
+    }
+    out.sort();
+    out
+}
+
+impl Model {
 
     /// Every module's classpaths as one, each file once, in an order that does not depend on how
     /// Gradle was run. The resolver takes the first file that has a class, so: the platform first,
@@ -1026,6 +1141,7 @@ mod tests {
             lib_manifests: vec![
                 art("androidx.core:core:1.13.0", "/c/core/AndroidManifest.xml"),
             ],
+            lint_jars: Vec::new(),
             modules: vec![
                 Module {
                     path: ":app".into(),
@@ -1377,22 +1493,31 @@ classpath\tdebugCompileClasspath\t1
                     excludes: vec!["**/generated/**".into()],
                     build_upon_default_config: Some(true),
                     all_rules: Some(false),
+                    enabled: Some(true),
+                    ignored_build_types: vec!["release".into(), "benchmark".into()],
+                    ignored_flavors: vec!["demo".into()],
+                    ignored_variants: vec!["demoRelease".into()],
                     baseline: Some("app/detekt-baseline.xml".into()),
                 }],
                 ..Module::default()
             }],
+            lint_jars: vec![Artifact { coordinates: "androidx.compose.runtime:runtime:1.7.0".into(), path: PathBuf::from(format!("{repo_root}/ext/lint.jar")) }],
             ..Model::default()
         };
 
         let homes = portable::Homes::none().with_root(Path::new(repo_root));
         let text = m.write_with(&homes);
+        assert!(text.contains("lint-jar\tandroidx.compose.runtime:runtime:1.7.0\t$ROOT/ext/lint.jar\n"));
         assert!(text.contains("lint-flag\twarningsAsErrors\ttrue\n"));
         assert!(text.contains("lint-file\tlintConfig\tapp/lint.xml\n"));
         assert!(text.contains("lint-file\tlintConfig\t$ROOT/app/extra-lint.xml\n"));
         assert!(text.contains("vector-support\ttrue\n"));
         assert!(text.contains("src-dir\tmain\tres\tapp/custom-res\n"));
         assert!(text.contains("detekt-config\textension\tconfig/detekt.yml\n"));
+        assert!(text.contains("detekt-flag\textension\tenabled\ttrue\n"));
+        assert!(text.contains("detekt-ignored-build-type\textension\trelease\n"));
         let parsed = Model::parse_with(&text, &homes).unwrap();
+        assert_eq!(parsed.lint_jars, m.lint_jars);
         assert_eq!(parsed.modules[0].lint.lint_config, vec!["app/lint.xml", "app/extra-lint.xml"]);
         assert_eq!(parsed.modules[0].lint.baseline.as_deref(), Some("app/lint-baseline.xml"));
         assert_eq!(parsed.modules[0].vector_support_lib, Some(true));
@@ -1405,5 +1530,87 @@ classpath\tdebugCompileClasspath\t1
         assert_eq!(parsed.source_dir_for_file("app/custom-res/nested/values/strings.xml").map(|(_, sd)| sd.set.as_str()), Some("debug"));
         assert_eq!(parsed.source_dir_for_file("app/custom-res/values/strings.xml").map(|(_, sd)| sd.set.as_str()), Some("main"));
         assert!(parsed.source_dir_for_file("app/custom-res2/values/strings.xml").is_none());
+    }
+
+    /// Minimal uncompressed ZIP builder for testing `lint_jar_registries`.
+    fn make_stored_zip(entries: &[(&str, &[u8])]) -> Vec<u8> {
+        let mut out = Vec::new();
+        let mut cd = Vec::new();
+        for &(name, data) in entries {
+            let local_off = out.len() as u32;
+            let nb = name.as_bytes();
+            out.extend_from_slice(&[b'P', b'K', 3, 4]);
+            out.extend_from_slice(&20u16.to_le_bytes());
+            out.extend_from_slice(&0u16.to_le_bytes());
+            out.extend_from_slice(&0u16.to_le_bytes());
+            out.extend_from_slice(&0u16.to_le_bytes());
+            out.extend_from_slice(&0u16.to_le_bytes());
+            out.extend_from_slice(&0u32.to_le_bytes());
+            out.extend_from_slice(&(data.len() as u32).to_le_bytes());
+            out.extend_from_slice(&(data.len() as u32).to_le_bytes());
+            out.extend_from_slice(&(nb.len() as u16).to_le_bytes());
+            out.extend_from_slice(&0u16.to_le_bytes());
+            out.extend_from_slice(nb);
+            out.extend_from_slice(data);
+
+            cd.extend_from_slice(&[b'P', b'K', 1, 2]);
+            cd.extend_from_slice(&20u16.to_le_bytes());
+            cd.extend_from_slice(&20u16.to_le_bytes());
+            cd.extend_from_slice(&0u16.to_le_bytes());
+            cd.extend_from_slice(&0u16.to_le_bytes());
+            cd.extend_from_slice(&0u16.to_le_bytes());
+            cd.extend_from_slice(&0u16.to_le_bytes());
+            cd.extend_from_slice(&0u32.to_le_bytes());
+            cd.extend_from_slice(&(data.len() as u32).to_le_bytes());
+            cd.extend_from_slice(&(data.len() as u32).to_le_bytes());
+            cd.extend_from_slice(&(nb.len() as u16).to_le_bytes());
+            cd.extend_from_slice(&0u16.to_le_bytes());
+            cd.extend_from_slice(&0u16.to_le_bytes());
+            cd.extend_from_slice(&0u16.to_le_bytes());
+            cd.extend_from_slice(&0u16.to_le_bytes());
+            cd.extend_from_slice(&0u32.to_le_bytes());
+            cd.extend_from_slice(&local_off.to_le_bytes());
+            cd.extend_from_slice(nb);
+        }
+        let cd_off = out.len() as u32;
+        let cd_size = cd.len() as u32;
+        out.extend_from_slice(&cd);
+        out.extend_from_slice(&[b'P', b'K', 5, 6]);
+        out.extend_from_slice(&0u16.to_le_bytes());
+        out.extend_from_slice(&0u16.to_le_bytes());
+        out.extend_from_slice(&(entries.len() as u16).to_le_bytes());
+        out.extend_from_slice(&(entries.len() as u16).to_le_bytes());
+        out.extend_from_slice(&cd_size.to_le_bytes());
+        out.extend_from_slice(&cd_off.to_le_bytes());
+        out.extend_from_slice(&0u16.to_le_bytes());
+        out
+    }
+
+    #[test]
+    fn lint_jar_registries_reads_service_and_manifest_headers() {
+        let dir = std::env::temp_dir().join(format!("dittomark-lint-jar-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let jar = dir.join("lint.jar");
+        let bytes = make_stored_zip(&[
+            (
+                "META-INF/MANIFEST.MF",
+                b"Manifest-Version: 1.0\r\nLint-Registry-v2: androidx.compose.runtime.lint.\r\n RuntimeIssueRegistry\r\n",
+            ),
+            (
+                "META-INF/services/com.android.tools.lint.client.api.IssueRegistry",
+                b"# comment\ncom.example.CustomIssueRegistry\nandroidx.compose.runtime.lint.RuntimeIssueRegistry\n",
+            ),
+        ]);
+        std::fs::write(&jar, bytes).unwrap();
+        assert_eq!(
+            lint_jar_registries(&jar),
+            vec![
+                "androidx.compose.runtime.lint.RuntimeIssueRegistry",
+                "com.example.CustomIssueRegistry",
+            ]
+        );
+        assert!(lint_jar_registries(&dir.join("missing.jar")).is_empty());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
