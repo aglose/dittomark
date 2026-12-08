@@ -507,7 +507,8 @@ impl Engine {
             let (inc, ex) = match m.origin {
                 Origin::Detekt => (&cfg.detekt_include, &cfg.detekt_exclude),
                 Origin::Lint => (&cfg.lint_include, &cfg.lint_exclude),
-                Origin::Custom | Origin::Ktlint => continue,
+                Origin::Ktlint => (&cfg.ktlint_include, &cfg.ktlint_exclude),
+                Origin::Custom => continue,
             };
             st.within = inc.clone();
             st.excludes.extend(ex.iter().cloned());

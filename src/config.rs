@@ -75,6 +75,9 @@ pub struct Config {
     /// `[lint] include` / `exclude`: likewise for lint's checks.
     pub lint_include: Vec<String>,
     pub lint_exclude: Vec<String>,
+    /// `[ktlint] include` / `exclude`: likewise for ktlint's rules (its Gradle plugin's `filter`).
+    pub ktlint_include: Vec<String>,
+    pub ktlint_exclude: Vec<String>,
     pub lint_disable: Vec<String>,
     pub lint_enable: Vec<String>,
     /// What the project's `lint.xml` says about each issue it names.
@@ -160,6 +163,8 @@ impl Config {
             detekt_exclude: Vec::new(),
             lint_include: Vec::new(),
             lint_exclude: Vec::new(),
+            ktlint_include: Vec::new(),
+            ktlint_exclude: Vec::new(),
             lint_disable: Vec::new(),
             lint_enable: Vec::new(),
             lint_issues: Vec::new(),
@@ -292,6 +297,8 @@ impl Config {
                 ("detekt", "exclude") => cfg.detekt_exclude = toml_list(value),
                 ("lint", "include") => cfg.lint_include = toml_list(value),
                 ("lint", "exclude") => cfg.lint_exclude = toml_list(value),
+                ("ktlint", "include") => cfg.ktlint_include = toml_list(value),
+                ("ktlint", "exclude") => cfg.ktlint_exclude = toml_list(value),
                 ("lint", "disable") => cfg.lint_disable = toml_list(value),
                 ("lint", "enable") => cfg.lint_enable = toml_list(value),
                 ("lint", "min-sdk") => {
@@ -1174,7 +1181,12 @@ fn toml_bool(v: &str) -> Option<bool> {
 }
 
 fn toml_str(v: &str) -> String {
-    v.trim().trim_matches('"').to_string()
+    let v = v.trim();
+    // A literal string, `'…'`, as written.
+    match v.strip_prefix('\'').and_then(|r| r.strip_suffix('\'')) {
+        Some(literal) => literal.to_string(),
+        None => v.trim_matches('"').to_string(),
+    }
 }
 
 fn toml_list(v: &str) -> Vec<String> {
@@ -1182,12 +1194,41 @@ fn toml_list(v: &str) -> Vec<String> {
     if !v.starts_with('[') {
         return vec![toml_str(v)];
     }
-    v[1..v.len().saturating_sub(1)].split(',').map(toml_str).filter(|s| !s.is_empty()).collect()
+    // Split at the commas between items, not those in a string (`"**/{test,androidTest}/**"`).
+    let inner = &v[1..v.len().saturating_sub(1)];
+    let mut items = Vec::new();
+    let (mut start, mut quote, mut escaped) = (0, None, false);
+    for (i, c) in inner.char_indices() {
+        match (c, quote) {
+            // A basic string's `\"` and `\\`; a literal string ('…') has no escapes.
+            (_, Some('"')) if escaped => escaped = false,
+            ('\\', Some('"')) => escaped = true,
+            ('"' | '\'', None) => quote = Some(c),
+            (q, Some(open)) if q == open => quote = None,
+            (',', None) => {
+                items.push(&inner[start..i]);
+                start = i + 1;
+            }
+            _ => {}
+        }
+    }
+    items.push(&inner[start..]);
+    items.into_iter().map(toml_str).filter(|s| !s.is_empty()).collect()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_list_splits_between_items_not_in_strings() {
+        assert_eq!(toml_list(r#"["**/{test,androidTest}/**", "a,b", "c"]"#), ["**/{test,androidTest}/**", "a,b", "c"]);
+        assert_eq!(toml_list(r#"["x", ]"#), ["x"]);
+        assert_eq!(toml_list(r#""one""#), ["one"]);
+        // A literal string's backslash is not an escape; a basic string's `\\` is one.
+        assert_eq!(toml_list(r#"['a\', 'x/**']"#), ["a\\", "x/**"]);
+        assert_eq!(toml_list(r#"["C:\\libs\\", "b"]"#).len(), 2);
+    }
 
     #[test]
     fn detekt_config_list_merges_in_order() {
