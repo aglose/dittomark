@@ -44,11 +44,35 @@ const PACKAGES: &[&str] = &["kotlinx.coroutines", "kotlinx.coroutines.flow"];
 #[derive(Default)]
 pub struct Check;
 
-/// Whether a callee's name may stand for one of `NAMES`: written so, or an import alias of a
-/// declaration so named.
+fn unquote(t: &[u8]) -> &[u8] {
+    match t {
+        [b'`', inner @ .., b'`'] => inner,
+        _ => t,
+    }
+}
+
+/// Whether a callee's name (backticks aside) may stand for one of `NAMES`: written so, or an
+/// import alias of a declaration so named. Not when the name is an import alias written only in
+/// backticks (``import kotlinx.coroutines.launch as `go` ``): lint reports no call through such
+/// an alias, even one named like the declaration (the oracle).
 fn may_name(f: &KtFile, name: &[u8]) -> bool {
-    NAMES.contains(&name)
-        || imports(f).any(|i| i.alias == Some(name) && NAMES.iter().any(|n| i.path.ends_with(n) && i.path.get(i.path.len().wrapping_sub(n.len() + 1)) == Some(&b'.')))
+    let name = unquote(name);
+    let (mut ticked, mut plain) = (false, false);
+    for i in imports(f) {
+        let Some(alias) = i.alias else { continue };
+        if unquote(alias) != name {
+            continue;
+        }
+        if alias.first() == Some(&b'`') {
+            ticked = true;
+        } else {
+            plain = true;
+            if NAMES.contains(&unquote(i.last())) {
+                return true;
+            }
+        }
+    }
+    !(ticked && !plain) && NAMES.contains(&name)
 }
 
 impl LintCheck for Check {
