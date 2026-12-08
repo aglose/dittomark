@@ -20,6 +20,12 @@ static EXT: PluginExtV1 = PluginExtV1 {
     xml_kinds: u32::MAX,
     check_typed: Some(never_check_typed),
     check_xml: Some(never_check_xml),
+    tree_abi: dittomark::plugin::TREE_ABI,
+    wants_project: 1,
+    check_kt_parsed: None,
+    check_typed_parsed: None,
+    check_xml_v2: None,
+    finish_project: None,
 };
 
 #[no_mangle]

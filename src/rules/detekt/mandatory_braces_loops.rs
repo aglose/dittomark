@@ -68,7 +68,13 @@ impl KtRule for Rule {
             }
         }
         // `Entity.from(expression.body ?: expression)`.
-        out.node(f, body.unwrap_or(n), MESSAGE);
+        let target = body.unwrap_or(n);
+        out.node(f, target, MESSAGE);
+        if body.is_none() {
+            if let Some((s, e)) = super::empty_if_block::empty_semi_sig(f, n) {
+                out.sig_span(s, e);
+            }
+        }
     }
 }
 

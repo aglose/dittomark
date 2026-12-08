@@ -263,7 +263,7 @@ impl<'a> P<'a> {
                 items.push(Yaml::Map(entries));
             } else {
                 self.pos += 1;
-                items.push(self.scalar_or_flow(rest));
+                items.push(self.value(rest, indent));
             }
         }
         Yaml::List(items)
@@ -612,5 +612,46 @@ mod tests {
         assert_eq!(parse(&to_text(&odd)), odd, "{}", to_text(&odd));
         assert_eq!(to_text(&Yaml::Null), "");
         assert_eq!(parse(&to_text(&Yaml::Map(Vec::new()))), Yaml::Map(Vec::new()));
+    }
+
+    #[test]
+    fn list_block_scalars_do_not_swallow_following_rules() {
+        let src = "\
+rules:
+  - id: First
+    message: m1
+    pattern: fun $F($$$)
+    tests:
+      match:
+        - |
+          @Composable
+          fun BadName() {
+              val x = 1
+          }
+        - >
+          fun AnotherBad() =
+          Unit
+  - id: Second
+    message: m2
+    pattern: class $C
+";
+        let y = parse(src);
+        let rules = match y.get("rules") {
+            Some(Yaml::List(l)) => l,
+            other => panic!("expected rules list, got {other:?}"),
+        };
+        assert_eq!(rules.len(), 2, "expected 2 rules, got {rules:?}");
+        assert_eq!(rules[0].get("id").and_then(|v| v.as_str()), Some("First"));
+        assert_eq!(rules[1].get("id").and_then(|v| v.as_str()), Some("Second"));
+        let matches = match rules[0].get("tests").and_then(|t| t.get("match")) {
+            Some(Yaml::List(l)) => l,
+            other => panic!("expected match list, got {other:?}"),
+        };
+        assert_eq!(matches.len(), 2);
+        assert_eq!(
+            matches[0].as_str(),
+            Some("@Composable\nfun BadName() {\n    val x = 1\n}\n")
+        );
+        assert_eq!(matches[1].as_str(), Some("fun AnotherBad() = Unit\n"));
     }
 }

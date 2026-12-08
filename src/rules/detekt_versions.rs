@@ -44,6 +44,7 @@ impl DetektVersion {
     pub fn place(self, id: &str, set: &'static str, default_active: bool) -> (Option<&'static str>, bool) {
         match self.earlier().iter().find(|e| e.id == id) {
             Some(e) => (e.set, e.default_active),
+            None if self == DetektVersion::Alpha7 && matches!(id, "ConditionWrapping" | "ContextReceiverListWrapping") => (None, false),
             None => (Some(set), default_active),
         }
     }
@@ -85,6 +86,9 @@ pub static ALPHA5: &[Earlier] = &[
     Earlier { id: "AvoidDollarLiteralInterpolation", set: None, default_active: false, options: "" },
     Earlier { id: "CharArrayToStringCall", set: Some("potential-bugs"), default_active: false, options: "" },
     Earlier { id: "CollapseAnnotationUseSiteTargets", set: None, default_active: false, options: "" },
+    Earlier { id: "ConditionWrapping", set: Some("ktlint"), default_active: true, options: "" },
+    Earlier { id: "ContextParameterListWrapping", set: None, default_active: false, options: "" },
+    Earlier { id: "ContextReceiverListWrapping", set: Some("ktlint"), default_active: true, options: "" },
     Earlier { id: "CouldBeSequence", set: Some("performance"), default_active: false, options: "" },
     Earlier { id: "DestructuringDeclarationWithTooManyEntries", set: Some("style"), default_active: true, options: "maxDestructuringEntries: 3" },
     Earlier { id: "DontDowncastCollectionTypes", set: Some("potential-bugs"), default_active: false, options: "" },
@@ -103,6 +107,7 @@ pub static ALPHA5: &[Earlier] = &[
     Earlier { id: "MissingUseCall", set: Some("potential-bugs"), default_active: false, options: "" },
     Earlier { id: "MultilineRawStringIndentation", set: Some("style"), default_active: false, options: "" },
     Earlier { id: "NestedScopeFunctions", set: Some("complexity"), default_active: false, options: "" },
+    Earlier { id: "NoUnusedImports", set: Some("ktlint"), default_active: true, options: "" },
     Earlier { id: "ObjectExtendsThrowable", set: Some("exceptions"), default_active: false, options: "" },
     Earlier { id: "OneTopLevelClassOrObjectPerFile", set: None, default_active: false, options: "" },
     Earlier { id: "RedundantConstructorKeyword", set: Some("style"), default_active: false, options: "" },

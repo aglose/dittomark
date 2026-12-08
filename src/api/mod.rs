@@ -17,6 +17,7 @@
 //! See `docs/CUSTOM-RULES.md`, section 5, for side-by-side translations.
 
 pub mod detekt;
+pub mod ktlint;
 pub mod lint;
 
 use crate::kotlin::{KtFile, K};

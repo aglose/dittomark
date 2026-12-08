@@ -125,6 +125,131 @@ fn api_rules_run_in_a_plugin_with_types_and_xml() {
     );
 }
 
+#[test]
+fn plugin_ktlint_rule_honors_editorconfig_suppress_and_scripts() {
+    let _guard = PLUGIN_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(plugin) = example_library("example_plugin", "plugin_ktlint_rule_honors_editorconfig_suppress_and_scripts") else { return };
+    let dir = std::env::temp_dir().join(format!("dittomark-plugin-ktlint-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("src/disabled")).unwrap();
+    std::fs::write(dir.join(".editorconfig"), "root = true\n\n[*.{kt,kts}]\nktlint_example_forbid_word = FIXME\n").unwrap();
+    std::fs::write(dir.join("src/disabled/.editorconfig"), "[*.kt]\nktlint_example_no-todo = disabled\n").unwrap();
+    std::fs::write(
+        dir.join("src/Main.kt"),
+        "// TODO: allowed\n// FIXME: flag me\nval keepSeparate = 1\n@Suppress(\"ktlint:example:no-todo\")\nfun ok() {\n    // FIXME: suppressed\n}\n",
+    )
+    .unwrap();
+    std::fs::write(dir.join("src/disabled/Off.kt"), "// FIXME: disabled by .editorconfig\n").unwrap();
+    std::fs::write(dir.join("build.kts"), "// FIXME: script flagged\n").unwrap();
+
+    let mut cfg = Config::new(dir.clone());
+    cfg.plugins = vec![plugin];
+    let run = Engine::new(cfg).run();
+    let _ = std::fs::remove_dir_all(&dir);
+
+    let mut found: Vec<String> = run
+        .findings
+        .iter()
+        .filter(|f| run.metas[f.rule as usize].id == "example:no-todo")
+        .map(|f| format!("{}:{}:{} {}", run.files[f.file as usize].rel, f.line, f.col, f.msg))
+        .collect();
+    found.sort();
+    assert_eq!(
+        found,
+        [
+            "build.kts:1:4 Forbidden `FIXME` comment.",
+            "src/Main.kt:2:4 Forbidden `FIXME` comment.",
+        ]
+    );
+}
+
+#[test]
+fn plugin_project_detector_aggregates_facts_across_files_and_honors_suppress() {
+    let _guard = PLUGIN_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(plugin) = example_library("example_plugin", "plugin_project_detector_aggregates_facts_across_files_and_honors_suppress") else { return };
+    let dir = std::env::temp_dir().join(format!("dittomark-plugin-project-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("src")).unwrap();
+    std::fs::write(dir.join("src/A.kt"), "class Shared\n@Suppress(\"ExampleDuplicateClass\")\nclass SuppressedDup\n").unwrap();
+    std::fs::write(dir.join("src/B.kt"), "class Shared\nclass SuppressedDup\n").unwrap();
+    std::fs::write(dir.join("src/C.kt"), "class UniqueOnly\n").unwrap();
+
+    let mut cfg = Config::new(dir.clone());
+    cfg.plugins = vec![plugin];
+    cfg.lint_enabled = true;
+    cfg.only = vec!["ExampleDuplicateClass".into()];
+    let run = Engine::new(cfg).run();
+    let _ = std::fs::remove_dir_all(&dir);
+
+    let mut found: Vec<String> = run
+        .findings
+        .iter()
+        .map(|f| format!("{}:{}:{} {} {}", run.files[f.file as usize].rel, f.line, f.col, run.metas[f.rule as usize].id, f.msg))
+        .collect();
+    found.sort();
+    assert_eq!(
+        found,
+        [
+            "src/A.kt:1:7 ExampleDuplicateClass Duplicate class `Shared`.",
+            "src/B.kt:1:7 ExampleDuplicateClass Duplicate class `Shared`.",
+            "src/B.kt:2:7 ExampleDuplicateClass Duplicate class `SuppressedDup`.",
+        ]
+    );
+}
+
+#[test]
+fn cli_import_ktlint_merges_sarif_and_checkstyle_into_check() {
+    let dir = std::env::temp_dir().join(format!("dittomark-import-ktlint-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("src")).unwrap();
+    let dir = dittomark::paths::canonical(&dir).unwrap();
+    std::fs::write(dir.join("src/A.kt"), "package p\nval a = 1;\n").unwrap();
+    std::fs::write(dir.join("src/B.kt"), "package p\nval b = 2\n").unwrap();
+    let xml_path = dir.join("ktlint.xml");
+    let sarif_path = dir.join("ktlint.sarif");
+    let out_json = dir.join("out.json");
+    std::fs::write(
+        &xml_path,
+        "<checkstyle version=\"8.0\"><file name=\"src/A.kt\"><error line=\"2\" column=\"10\" severity=\"error\" message=\"Unnecessary semicolon\" source=\"standard:no-semi\" /></file></checkstyle>",
+    )
+    .unwrap();
+    let dir_s = dir.to_string_lossy().replace('\\', "/");
+    let uri = if dir_s.starts_with('/') { format!("file://{dir_s}/src/B.kt") } else { format!("file:///{dir_s}/src/B.kt") };
+    std::fs::write(
+        &sarif_path,
+        format!(
+            "{{\"version\":\"2.1.0\",\"runs\":[{{\"results\":[{{\"ruleId\":\"custom:no-foo\",\"level\":\"warning\",\"message\":{{\"text\":\"Custom ktlint message\"}},\"locations\":[{{\"physicalLocation\":{{\"artifactLocation\":{{\"uri\":\"{uri}\"}},\"region\":{{\"startLine\":2,\"startColumn\":5}}}}}}]}}]}}]}}"
+        ),
+    )
+    .unwrap();
+
+    let code = dittomark::cli::run(vec![
+        "dittomark".into(),
+        "check".into(),
+        dir.to_string_lossy().into_owned(),
+        "--only".into(),
+        "EmptyClassFile".into(),
+        "--import-ktlint".into(),
+        xml_path.to_string_lossy().into_owned(),
+        "--import-ktlint".into(),
+        sarif_path.to_string_lossy().into_owned(),
+        "--format".into(),
+        "json".into(),
+        "--output".into(),
+        out_json.to_string_lossy().into_owned(),
+        "--quiet".into(),
+    ]);
+    let json = std::fs::read_to_string(&out_json).unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+
+    assert_eq!(code, 1, "imported ktlint error should fail check: {json}");
+    assert!(json.contains("\"rule\":\"standard:no-semi\""), "missing xml rule in {json}");
+    assert!(json.contains("\"file\":\"src/A.kt\",\"line\":2,\"col\":10"), "missing A.kt loc in {json}");
+    assert!(json.contains("\"rule\":\"custom:no-foo\""), "missing sarif rule in {json}");
+    assert!(json.contains("\"file\":\"src/B.kt\",\"line\":2,\"col\":5"), "missing B.kt loc in {json}");
+    assert!(json.contains("Custom ktlint message"), "missing sarif msg in {json}");
+}
+
 /// A project of one Kotlin file, for the probes of examples/abi/, whose rule reports the start of
 /// every file it is handed.
 fn probe_project(name: &str) -> PathBuf {

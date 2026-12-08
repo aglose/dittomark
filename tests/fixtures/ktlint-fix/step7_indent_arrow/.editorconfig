@@ -1,0 +1,6 @@
+root = true
+
+[*.kt]
+ij_kotlin_indent_before_arrow_on_new_line = true
+ktlint_standard_trailing-comma-on-declaration-site = disabled
+ktlint_standard_trailing-comma-on-call-site = disabled

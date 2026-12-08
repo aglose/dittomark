@@ -210,6 +210,7 @@ impl Tok {
     }
 }
 
+#[repr(u8)]
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum CommentKind {
     Line,
@@ -219,6 +220,7 @@ pub enum CommentKind {
     Shebang,
 }
 
+#[repr(C)]
 #[derive(Clone, Copy, Debug)]
 pub struct Comment {
     pub start: u32,

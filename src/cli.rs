@@ -74,6 +74,7 @@ macro_rules! report_options {
         "  --strict               Also fail if the baseline holds findings that are gone
   --import-lint FILE     Also take findings from a real lint XML report (may repeat)
   --import-detekt FILE   Also take findings from a real detekt checkstyle report (may repeat)
+  --import-ktlint FILE   Also take findings from a real ktlint checkstyle or SARIF report (may repeat)
   --format FORMAT        text (default; github when GITHUB_ACTIONS is set and no --format is given), github, json, sarif
   --output FILE          Write the report there instead of to standard output
   --exit-zero            Exit 0 even when there are findings (errors still exit 2)
@@ -371,6 +372,7 @@ struct Args {
     plugins: Vec<PathBuf>,
     import_lint: Vec<PathBuf>,
     import_detekt: Vec<PathBuf>,
+    import_ktlint: Vec<PathBuf>,
     format: Format,
     /// `--format` was given: then GITHUB_ACTIONS does not switch text to github annotations.
     format_given: bool,
@@ -435,6 +437,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         plugins: Vec::new(),
         import_lint: Vec::new(),
         import_detekt: Vec::new(),
+        import_ktlint: Vec::new(),
         format: Format::Text,
         format_given: false,
         output: None,
@@ -492,6 +495,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--plugin" => a.plugins.push(PathBuf::from(value()?)),
             "--import-lint" => a.import_lint.push(PathBuf::from(value()?)),
             "--import-detekt" => a.import_detekt.push(PathBuf::from(value()?)),
+            "--import-ktlint" => a.import_ktlint.push(PathBuf::from(value()?)),
             "--format" => {
                 let v = value()?;
                 a.format = Format::parse(&v).ok_or_else(|| format!("unknown format `{v}`"))?;
@@ -637,6 +641,7 @@ fn build_config(a: &Args, root: &Path) -> Result<Config, String> {
     }
     cfg.import_lint.extend(a.import_lint.iter().cloned());
     cfg.import_detekt.extend(a.import_detekt.iter().cloned());
+    cfg.import_ktlint.extend(a.import_ktlint.iter().cloned());
     Ok(cfg)
 }
 
@@ -820,9 +825,14 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     // The deep tier: findings the real tools made elsewhere join the same baseline and gate.
     let native = |id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.id == id && st.active);
     let root = engine.cfg.root.clone();
-    for (paths, origin) in [(&engine.cfg.import_detekt, Origin::Detekt), (&engine.cfg.import_lint, Origin::Lint)] {
+    for (paths, origin) in [(&engine.cfg.import_detekt, Origin::Detekt), (&engine.cfg.import_lint, Origin::Lint), (&engine.cfg.import_ktlint, Origin::Ktlint)] {
         for p in paths.iter().filter(|p| p.is_file()) {
-            let found = if origin == Origin::Detekt { oracle::read_detekt(p, &root)? } else { oracle::read_lint(p, &root, Some(""))? };
+            let found = match origin {
+                Origin::Detekt => oracle::read_detekt(p, &root)?,
+                Origin::Lint => oracle::read_lint(p, &root, Some(""))?,
+                Origin::Ktlint => oracle::read_ktlint(p, &root)?,
+                Origin::Custom => continue,
+            };
             let n = crate::import::merge(&mut run, &root, found, origin, &native);
             if !a.quiet {
                 eprintln!("dittomark: {n} findings taken from {}", p.display());

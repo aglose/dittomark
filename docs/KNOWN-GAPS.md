@@ -125,9 +125,6 @@ them); the fixture test allows misses there and nothing else.
 - The Gradle-path main target SDK has no command-line lint oracle (lint's CLI refuses Gradle
   layouts); it was checked against `./gradlew lint` on HomeSafe only.
 - MergeMarker scans manifest and resource XML; lint also scans Gradle scripts and .properties.
-- Rule packs: in a declaration pattern that lists no modifier or annotation (`fun $F($$$)`,
-  `class $C`, `val $V = $_`), the name hole binds the modifier list of a declaration that has one,
-  so `where`, `report` and the message see that instead of the name.
 - lint's source sets are taken to be `<project>/src/<set>/`: a source folder a build adds from
   elsewhere (`java.srcDir("../shared/src/main/java")`, `res.srcDirs("legacy/src/res")`) is not
   seen by lint checks (detekt rules still see it).
@@ -153,22 +150,19 @@ them); the fixture test allows misses there and nothing else.
   (skipped on constructor parameters; syntactic per-function reference check). Rules alpha.5 does
   not have (`EqualsWithHashCodeUseSameFields`, `OneTopLevelClassOrObjectPerFile` among the ported
   ones) do not run. Any other rules whose own behaviour changed between alpha.5 and alpha.7 still
-  behave as in alpha.7. alpha.6, other alphas and detekt 1.x are not supported. `dittomark rules`
-  lists alpha.7's rule sets and defaults whatever the version.
-- The YAML reader (rule packs, detekt configurations) does not read a `|` or `>` block scalar that
-  is a list item, and silently drops what follows it in that list.
-- An imported report's absolute path outside the root loses its leading `/` and is reported under
-  that path, though the import means to skip it.
+  behave as in alpha.7. alpha.6 and other alphas are not supported; legacy 1.x signatures are
+  accepted during `baseline --import`. `dittomark rules` lists alpha.7's rule sets and defaults
+  whatever the version.
+- Imported reports (`[import]` / `--import-detekt` / `--import-lint` / `--import-ktlint`) preserve
+  leading `/` on absolute paths outside the project root so imports skip outside-root paths
+  cleanly.
 
 ## Importing baselines (`baseline --import`)
 
 - **detekt signatures** come from the node a rule reports about (`Finding::node`), or the leaf or
-  other node it names with `Sink::sig_span` / `sig_node` (`tok()` names its token). A rule that
-  reports about one element and takes the entity from another needs one of those calls, else its
-  entries match nothing and are listed as such. On a project of 4,457 files and 23,911 entries
-  all but one match; the one is a `MaxLineLength` entry whose element is an expression with the
-  comment after it. Findings imported from a detekt report have no node: their entries stay
-  unmatched.
+  other node it names with `Sink::sig_span` / `sig_node` (`tok()` names its token), matching both
+  detekt `2.0.0-alpha.7` and `2.0.0-alpha.5` / `1.x` signatures when importing baselines. Findings
+  imported from a detekt report have no node: their entries stay unmatched.
 - **detekt** looks a finding up by file *name* in the module's baseline, so does dittomark; a
   module is the nearest directory with a `build.gradle[.kts]` from the baseline's, else the
   baseline's own.

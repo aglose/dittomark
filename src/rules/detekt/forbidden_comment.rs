@@ -168,21 +168,21 @@ impl Rule {
             CommentKind::Line => {
                 let content = text.strip_prefix("//").unwrap_or(text);
                 let content = content.strip_prefix(' ').unwrap_or(content);
-                self.content(f, c, c.start, content, &mut owner, out);
+                self.content(f, c, c.start, (c.start, c.end), content, &mut owner, out);
             }
-            CommentKind::Block => self.content(f, c, c.start, &block_content(text), &mut owner, out),
+            CommentKind::Block => self.content(f, c, c.start, (c.start, c.end), &block_content(text), &mut owner, out),
             // (The shebang line is checked from the source in `file`.)
             CommentKind::Shebang => {}
             CommentKind::KDoc => {
-                for (start, content) in kdoc::sections(text) {
-                    self.content(f, c, c.start + start as u32, &content, &mut owner, out);
+                for (start, end, content) in kdoc::sections(text) {
+                    self.content(f, c, c.start + start as u32, (c.start + start as u32, c.start + end as u32), &content, &mut owner, out);
                 }
             }
         }
     }
 
     /// One finding for each pattern found in a comment's (or a KDoc section's) content.
-    fn content(&self, f: &KtFile, c: &crate::kotlin::Comment, off: u32, content: &str, owner: &mut Option<u32>, out: &mut Sink) {
+    fn content(&self, f: &KtFile, c: &crate::kotlin::Comment, off: u32, sig: (u32, u32), content: &str, owner: &mut Option<u32>, out: &mut Sink) {
         let mut allowed_checked = false;
         for p in &self.comments {
             if !p.matcher.matches(content) {
@@ -198,6 +198,7 @@ impl Rule {
             }
             let node = *owner.get_or_insert_with(|| comment_owner(f, c));
             out.at(node, off, p.message());
+            out.sig_span(sig.0, sig.1);
         }
     }
 }
@@ -464,9 +465,9 @@ mod kdoc {
         out
     }
 
-    /// The sections of a KDoc comment, as `KDocParser` cuts them: where each starts in the
+    /// The sections of a KDoc comment, as `KDocParser` cuts them: where each starts and ends in the
     /// comment, and its `getContent()`.
-    pub(super) fn sections(text: &str) -> Vec<(usize, String)> {
+    pub(super) fn sections(text: &str) -> Vec<(usize, usize, String)> {
         let toks = tokens(text);
         let n = toks.len();
         // The parser does not see white space.
@@ -488,6 +489,7 @@ mod kdoc {
         let mut close = |start: usize, end: usize, tag: Option<(usize, usize)>| {
             let offset = if start < n { toks[start].start } else { text.len() };
             let end = trim(start, end);
+            let sig_end = if end > start { toks[end - 1].end } else { offset };
             let body = match tag {
                 // The section begins with a tag: its content is that tag's, after the tag's name
                 // and, for a tag that names something, the name.
@@ -506,7 +508,7 @@ mod kdoc {
                 Some((tag_start, _)) => content(text, &toks[start..tag_start]),
                 None => content(text, &toks[start..end]),
             };
-            out.push((offset, body));
+            out.push((offset, sig_end, body));
         };
         let mut p = skip(if n > 0 && toks[0].ty == Ty::Start { 1 } else { 0 });
         let mut section = Some(p);
@@ -649,7 +651,7 @@ mod tests {
     }
 
     fn sections(text: &str) -> Vec<(usize, String)> {
-        kdoc::sections(text)
+        kdoc::sections(text).into_iter().map(|(s, _, b)| (s, b)).collect()
     }
 
     #[test]

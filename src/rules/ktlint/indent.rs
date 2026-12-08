@@ -27,9 +27,12 @@
 //! `.editorconfig`: `indent_size` (`unset` turns the rule off), `indent_style`,
 //! `ktlint_code_style` and `ij_kotlin_indent_before_arrow_on_new_line`.
 
+use super::fix::Edit;
 use super::psi_ast::{self, et, Ast};
-use super::{CodeStyle, Suppressions};
+use super::{CodeStyle, EcView, Suppressions};
+use crate::editorconfig::Props;
 use crate::rules::prelude::*;
+use std::collections::HashMap;
 
 pub struct Rule;
 
@@ -48,56 +51,93 @@ impl KtRule for Rule {
 
     fn file(&self, f: &KtFile, out: &mut Sink) {
         let ec = super::props(out);
-        // `IndentConfig.disabled`: the rule stops before the first node.
-        let size = ec.indent_size();
-        if size <= 0 {
+        if ec.indent_size() <= 0 {
             return;
         }
-        let tab = ec.get("indent_style").is_some_and(|v| v.eq_ignore_ascii_case("tab"));
-        let style = ec.code_style();
-        let arrow = ec.bool("ij_kotlin_indent_before_arrow_on_new_line", false);
         let ast = psi_ast::build(f);
         let sup = Some(Suppressions::of(f, Some(ec.props))).filter(|s| !s.hints.is_empty());
-        let mut buf: Vec<u8> = Vec::with_capacity(4096);
-        // The indent strings every file uses: one level, a space, six spaces.
-        let unit = if tab {
-            buf.push(b'\t');
-            S(0, 1)
-        } else {
-            buf.resize(size as usize, b' ');
-            S(0, size as u32)
-        };
-        let at = buf.len() as u32;
-        buf.extend_from_slice(b"      ");
-        let mut run = Run { f, a: &ast, found: Vec::new(), official: style == CodeStyle::KtlintOfficial, android: style == CodeStyle::AndroidStudio, tab, arrow, unit, space: S(at, 1), six: S(at, 6), stack: Vec::with_capacity(64), buf };
-        let n = ast.len();
-        for id in 0..n {
-            let skip = |x: u32| sup.as_ref().is_some_and(|s| s.suppressed(ast.n[x as usize].start, ID));
-            if !skip(id) && run.before(id).is_none() {
-                // ktlint's rule threw here (a `!!` or a `require`): the engine then reports an
-                // internal error for the file and none of the rule's findings.
-                return;
+        if let Some(run) = run_indent(f, &ast, ec, sup.as_ref(), false) {
+            for (off, msg) in run.found {
+                out.ktlint(off, msg);
             }
-            if ast.is_leaf(id) {
-                let mut x = id;
-                loop {
-                    if !skip(x) {
-                        run.after(x, id);
-                    }
-                    if ast.n[x as usize].next != psi_ast::NONE {
-                        break;
-                    }
-                    match ast.parent(x) {
-                        Some(p) => x = p,
-                        None => break,
-                    }
+        }
+    }
+}
+
+pub(super) fn fix_indent(f: &KtFile, props: &Props, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    let ec = EcView { props };
+    if ec.indent_size() <= 0 {
+        return;
+    }
+    let ast = psi_ast::build(f);
+    let sup = (!supp.hints.is_empty()).then_some(supp);
+    if let Some(run) = run_indent(f, &ast, ec, sup, true) {
+        edits.extend(run.edits);
+    }
+}
+
+fn run_indent<'a, 'f>(f: &'a KtFile<'f>, ast: &'a Ast, ec: EcView<'_>, sup: Option<&Suppressions>, fix: bool) -> Option<Run<'a, 'f>> {
+    // `IndentConfig.disabled`: the rule stops before the first node.
+    let size = ec.indent_size();
+    if size <= 0 {
+        return None;
+    }
+    let tab = ec.get("indent_style").is_some_and(|v| v.eq_ignore_ascii_case("tab"));
+    let style = ec.code_style();
+    let arrow = ec.bool("ij_kotlin_indent_before_arrow_on_new_line", false);
+    let mut buf: Vec<u8> = Vec::with_capacity(4096);
+    // The indent strings every file uses: one level, a space, six spaces.
+    let unit = if tab {
+        buf.push(b'\t');
+        S(0, 1)
+    } else {
+        buf.resize(size as usize, b' ');
+        S(0, size as u32)
+    };
+    let at = buf.len() as u32;
+    buf.extend_from_slice(b"      ");
+    let mut run = Run {
+        f,
+        a: ast,
+        found: Vec::new(),
+        edits: Vec::new(),
+        ws_override: HashMap::new(),
+        fix,
+        official: style == CodeStyle::KtlintOfficial,
+        android: style == CodeStyle::AndroidStudio,
+        tab,
+        arrow,
+        unit,
+        space: S(at, 1),
+        six: S(at, 6),
+        stack: Vec::with_capacity(64),
+        buf,
+    };
+    let n = ast.len();
+    for id in 0..n {
+        let skip = |x: u32| sup.is_some_and(|s| s.suppressed(ast.n[x as usize].start, ID));
+        if !skip(id) && run.before(id).is_none() {
+            // ktlint's rule threw here (a `!!` or a `require`): the engine then reports an
+            // internal error for the file and none of the rule's findings.
+            return None;
+        }
+        if ast.is_leaf(id) {
+            let mut x = id;
+            loop {
+                if !skip(x) {
+                    run.after(x, id);
+                }
+                if ast.n[x as usize].next != psi_ast::NONE {
+                    break;
+                }
+                match ast.parent(x) {
+                    Some(p) => x = p,
+                    None => break,
                 }
             }
         }
-        for (off, msg) in run.found {
-            out.ktlint(off, msg);
-        }
     }
+    Some(run)
 }
 
 /// An indent string: a range of the run's buffer.
@@ -136,6 +176,9 @@ struct Run<'a, 'f> {
     a: &'a Ast,
     /// What the rule emitted: reported when the walk ends without a failure.
     found: Vec<(u32, String)>,
+    edits: Vec<Edit>,
+    ws_override: HashMap<u32, Vec<u8>>,
+    fix: bool,
     official: bool,
     android: bool,
     tab: bool,
@@ -208,6 +251,11 @@ impl Run<'_, '_> {
         &self.f.src[self.a.n[n as usize].start as usize..self.a.n[n as usize].end as usize]
     }
 
+    #[inline]
+    fn ws_text(&self, n: u32) -> &[u8] {
+        self.ws_override.get(&n).map(Vec::as_slice).unwrap_or_else(|| self.text(n))
+    }
+
     fn emit(&mut self, off: u32, msg: impl Into<String>) {
         self.found.push((off, msg.into()));
     }
@@ -255,8 +303,13 @@ impl Run<'_, '_> {
         let f = self.f;
         let ty = a.ty(node);
         if ty == et::FILE {
-            if a.next_leaf(node).is_some_and(|l| a.is_white_space(l) && !a.text(f, l).contains(&b'\n')) {
-                self.emit(a.n[node as usize].start, "Unexpected indentation");
+            if let Some(l) = a.next_leaf(node).filter(|&l| a.is_white_space(l) && !a.text(f, l).contains(&b'\n')) {
+                if self.fix {
+                    self.edits.push(Edit { start: a.n[l as usize].start as usize, end: a.n[l as usize].end as usize, replacement: String::new() });
+                    self.ws_override.insert(l, Vec::new());
+                } else {
+                    self.emit(a.n[node as usize].start, "Unexpected indentation");
+                }
             }
             // `startNoIndentZone`.
             self.stack.push(Ctx { from: node, to: a.last_leaf(node), node_indent: EMPTY, first_child_indent: EMPTY, child_indent: EMPTY, last_child_indent: EMPTY, activated: true, indent: None });
@@ -579,9 +632,9 @@ impl Run<'_, '_> {
             let list = a.next_code_sibling(w).filter(|&l| a.ty(l) == et::TYPE_CONSTRAINT_LIST)?;
             let from = self.get_preceding_leading_comments_and_whitespaces(w);
             // The constraints line up under `where`, relative to the function's own indent.
-            let column = utf16_len(&self.f.src[self.column_start(w) as usize..a.n[w as usize].start as usize]) + 1;
+            let column = self.column_of(w);
             let own = self.indent_without_newline_prefix(node).len();
-            let child = self.spaces((column - 1).saturating_sub(own));
+            let child = self.spaces(column.saturating_sub(own));
             self.start(from, O { to: Some(a.last_leaf(list)), child: Some(child), ..O::default() })?;
             next_to = a.prev_code_leaf(from)?;
         }
@@ -592,20 +645,21 @@ impl Run<'_, '_> {
         self.start(node, O { to: Some(next_to), child: Some(EMPTY), ..O::default() })
     }
 
-    /// Where the line of `node` starts, as `ASTNode.column` counts it: after the last line break
-    /// of the nearest white space before it that holds one.
-    fn column_start(&self, node: u32) -> u32 {
+    /// 0-based column of `node`, accounting for indentation rewrites in `ws_override`.
+    fn column_of(&self, node: u32) -> usize {
         let a = self.a;
         let mut l = a.prev_leaf(node);
         while let Some(x) = l {
             if a.is_white_space_with_newline(self.f, x) {
-                let t = self.text(x);
+                let t = self.ws_text(x);
                 let nl = t.iter().rposition(|&b| b == b'\n').unwrap_or(0);
-                return a.n[x as usize].start + nl as u32 + 1;
+                let ws_tail = utf16_len(&t[nl + 1..]);
+                let rest = utf16_len(&self.f.src[a.n[x as usize].end as usize..a.n[node as usize].start as usize]);
+                return ws_tail + rest;
             }
             l = a.prev_leaf(x);
         }
-        a.n[0].start
+        utf16_len(&self.f.src[a.n[0].start as usize..a.n[node as usize].start as usize])
     }
 
     /// `indentWithoutNewlinePrefix`: the indent of the nearest white space with a line break
@@ -615,7 +669,7 @@ impl Run<'_, '_> {
         let mut l = a.prev_leaf(node);
         while let Some(x) = l {
             if a.is_white_space_with_newline(self.f, x) {
-                let t = self.text(x);
+                let t = self.ws_text(x);
                 let nl = t.iter().rposition(|&b| b == b'\n').unwrap_or(0);
                 return &t[nl + 1..];
             }
@@ -808,15 +862,17 @@ impl Run<'_, '_> {
         let nl = text.iter().rposition(|&b| b == b'\n').unwrap_or(0);
         let node_indent = &text[nl + 1..];
         let off = a.n[node as usize].end - node_indent.len() as u32;
-        // `normalizedIndent`: in check mode the indent stays as it is.
-        if self.tab {
-            let acceptable = self.acceptable_trailing_spaces(node, node_indent);
-            let without = &node_indent[..node_indent.len() - acceptable];
-            if without.contains(&b' ') {
-                self.emit(off, "Unexpected space character(s)");
+        if !self.fix {
+            // `normalizedIndent`: in check mode the indent stays as it is.
+            if self.tab {
+                let acceptable = self.acceptable_trailing_spaces(node, node_indent);
+                let without = &node_indent[..node_indent.len() - acceptable];
+                if without.contains(&b' ') {
+                    self.emit(off, "Unexpected space character(s)");
+                }
+            } else if node_indent.contains(&b'\t') {
+                self.emit(off, "Unexpected tab character(s)");
             }
-        } else if node_indent.contains(&b'\t') {
-            self.emit(off, "Unexpected tab character(s)");
         }
         // `expectedIndent`.
         let top = self.stack.last()?;
@@ -830,6 +886,20 @@ impl Run<'_, '_> {
             top.child_indent
         };
         let (base, extra) = (self.s(top.node_indent), self.s(adjusted));
+        if self.fix {
+            let mut want = Vec::with_capacity(base.len() + extra.len());
+            want.extend_from_slice(base);
+            want.extend_from_slice(extra);
+            if node_indent != want.as_slice() {
+                let repl = String::from_utf8_lossy(&want).into_owned();
+                self.edits.push(Edit { start: off as usize, end: a.n[node as usize].end as usize, replacement: repl });
+                let mut new_ws = Vec::with_capacity(nl + 1 + want.len());
+                new_ws.extend_from_slice(&text[..=nl]);
+                new_ws.extend_from_slice(&want);
+                self.ws_override.insert(node, new_ws);
+            }
+            return Some(());
+        }
         let expected = base.len() + extra.len();
         if !(node_indent.len() == expected && node_indent.starts_with(base) && node_indent.ends_with(extra)) {
             let msg = format!("Unexpected indentation ({}) (should be {})", node_indent.len(), expected);
@@ -888,7 +958,9 @@ impl Run<'_, '_> {
             return Some(());
         }
         if self.contains_mixed_indentation_characters(node) {
-            self.emit(a.n[node as usize].start, "Indentation of multiline string should not contain both tab(s) and space(s)");
+            if !self.fix {
+                self.emit(a.n[node as usize].start, "Indentation of multiline string should not contain both tab(s) and space(s)");
+            }
             return Some(());
         }
         let prev = a.prev_leaf(node);
@@ -910,7 +982,7 @@ impl Run<'_, '_> {
         } else {
             expected
         };
-        let mut reports = Vec::new();
+        let mut reports: Vec<(u32, u32, u32, bool)> = Vec::new();
         for c in a.children(node) {
             // `isIndentBeforeClosingQuote`.
             let text = self.text(c);
@@ -924,11 +996,24 @@ impl Run<'_, '_> {
             // `splitIndentAt(text, text.length).first`.
             let actual: &[u8] = if text == b"\n" { b"" } else { &text[..leading_ws(text)] };
             if actual != self.s(corrected) {
-                reports.push(a.n[c as usize].start);
+                reports.push((a.n[c as usize].start, a.n[c as usize].end, c, text == b"\n"));
             }
         }
-        for off in reports {
-            self.emit(off, "Unexpected indent of multiline string closing quotes");
+        if self.fix {
+            let corr = String::from_utf8_lossy(self.s(corrected)).into_owned();
+            for (start, end, c, is_nl) in reports {
+                if a.ty(c) == et::CLOSING_QUOTE {
+                    self.edits.push(Edit { start: start as usize, end: start as usize, replacement: corr.clone() });
+                } else if is_nl {
+                    self.edits.push(Edit { start: end as usize, end: end as usize, replacement: corr.clone() });
+                } else {
+                    self.edits.push(Edit { start: start as usize, end: end as usize, replacement: corr.clone() });
+                }
+            }
+        } else {
+            for (off, _, _, _) in reports {
+                self.emit(off, "Unexpected indent of multiline string closing quotes");
+            }
         }
         Some(())
     }

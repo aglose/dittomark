@@ -82,6 +82,9 @@ impl KtRule for Rule {
         }
         if has_no_else(f, only) && has_no_else(f, n) {
             out.node(f, n, MESSAGE);
+            if let Some((s, e)) = super::empty_if_block::empty_semi_sig(f, n) {
+                out.sig_span(s, e);
+            }
         }
     }
 }

@@ -247,6 +247,7 @@ pub struct Engine {
     attr_all: Vec<u16>,
     xml_file_checks: Vec<u16>,
     kt_file_checks: Vec<u16>,
+    kt_file_checks_scripts: Vec<bool>,
     project_checks: Vec<u16>,
     any_gradle: bool,
     /// The distinct (excludes, includes) path scopes among the active rules, and each rule's.
@@ -482,7 +483,7 @@ impl Engine {
         let mut elem_map: HashMap<u64, Vec<u16>, IdHash> = HashMap::default();
         let mut attr_map: HashMap<u64, Vec<u16>, IdHash> = HashMap::default();
         let (mut elem_all, mut attr_all) = (Vec::new(), Vec::new());
-        let (mut xml_file_checks, mut kt_file_checks, mut project_checks) = (Vec::new(), Vec::new(), Vec::new());
+        let (mut xml_file_checks, mut kt_file_checks, mut kt_file_checks_scripts, mut project_checks) = (Vec::new(), Vec::new(), vec![false; registry.checks.len()], Vec::new());
         let mut any_gradle = false;
         let (mut lint_sem_active, mut lint_sem_file) = (Vec::new(), Vec::new());
         // With `[[detekt.sets]]` taking Kotlin sources, the main run's world leaves out those
@@ -495,6 +496,18 @@ impl Engine {
         for (i, c) in registry.checks.iter().enumerate() {
             if !check_active[i] {
                 continue;
+            }
+            let base = issue_base[i] as usize;
+            let mut has_script_origin = false;
+            for j in base..base + c.issues().len() {
+                if states[j].active {
+                    if metas[j].origin == Origin::Ktlint {
+                        ktlint_rules.push(j as u16);
+                        has_script_origin = true;
+                    } else if metas[j].origin == Origin::Custom {
+                        has_script_origin = true;
+                    }
+                }
             }
             let ci = i as u16;
             if lint_sem_ok && (!c.sem_kinds().is_empty() || c.wants_sem_file()) {
@@ -518,6 +531,7 @@ impl Engine {
             }
             if c.wants_kt_file() {
                 kt_file_checks.push(ci);
+                kt_file_checks_scripts[i] = has_script_origin;
             }
             for &k in c.xml_kinds() {
                 xml_mask[i] |= 1 << k as u32;
@@ -600,6 +614,7 @@ impl Engine {
             attr_all,
             xml_file_checks,
             kt_file_checks,
+            kt_file_checks_scripts,
             project_checks,
             any_gradle,
             scopes,
@@ -1841,6 +1856,9 @@ impl<'e> Worker<'e> {
                             self.on[r as usize] = false;
                         }
                     }
+                    for &r in &e.ktlint_rules {
+                        self.sink.enabled[r as usize] = self.on[r as usize];
+                    }
                     self.sink.ktlint = Some(props);
                 }
                 let kf = KtFile { path: &file.rel, src: &self.buf, lexed: &self.kt.lexed, tree: &self.kt.tree, root: &e.root_str, script: self.kt.script };
@@ -1873,7 +1891,8 @@ impl<'e> Worker<'e> {
                         e.registry.kt[r as usize].file(&kf, &mut self.sink);
                     }
                 }
-                // lint's Kotlin source checks see the sources of a source set, not scripts.
+                // lint's Kotlin source checks see the sources of a source set, not scripts;
+                // custom `Origin::Ktlint` and `Origin::Custom` plugin checks see scripts too.
                 let lint_kt = file.kind == FileKind::Kotlin;
                 if lint_kt {
                     for &ci in &e.kt_file_checks {
@@ -1885,8 +1904,16 @@ impl<'e> Worker<'e> {
                     if collect {
                         android::collect_kt(&kf, &mut self.sink);
                     }
-                } else if file.kind == FileKind::Gradle && collect_gradle {
-                    android::collect_gradle(&kf, &mut self.sink);
+                } else {
+                    for &ci in &e.kt_file_checks {
+                        if e.kt_file_checks_scripts[ci as usize] && self.check_on[ci as usize] {
+                            enter(&mut self.sink, e, ci);
+                            e.registry.checks[ci as usize].kt_file(&kf, &mut self.sink);
+                        }
+                    }
+                    if file.kind == FileKind::Gradle && collect_gradle {
+                        android::collect_gradle(&kf, &mut self.sink);
+                    }
                 }
                 let gradle = file.kind == FileKind::Gradle && e.any_gradle;
                 for n in 0..kinds.len() {

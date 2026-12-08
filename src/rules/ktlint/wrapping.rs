@@ -29,12 +29,65 @@ impl Rule {
     }
 }
 
-fn after(f: &KtFile, t: u32, out: &mut Sink) {
-    out.ktlint(f.tok(t).start + 1, format!("Missing newline after \"{}\"", tok_str(f, t)));
+pub(super) enum WrapFix {
+    After(u32),
+    Before(u32),
+    BeforeOffset(u32),
+    RawClose(u32, u32),
 }
 
-fn before(f: &KtFile, t: u32, out: &mut Sink) {
-    out.ktlint(f.tok(t).start - 1, format!("Missing newline before \"{}\"", tok_str(f, t)));
+enum Target<'a> {
+    Sink(&'a mut Sink),
+    Fixes(&'a mut Vec<WrapFix>),
+}
+
+struct WrapCtx<'a> {
+    max_line: i32,
+    target: Target<'a>,
+}
+
+impl WrapCtx<'_> {
+    fn emit(&mut self, off: u32, msg: String, fix: WrapFix) {
+        match &mut self.target {
+            Target::Sink(out) => out.ktlint(off, msg),
+            Target::Fixes(fixes) => fixes.push(fix),
+        }
+    }
+}
+
+pub(super) fn collect_fixes(f: &KtFile, max_line: i32) -> Vec<WrapFix> {
+    let mut fixes = Vec::new();
+    let mut cx = WrapCtx { max_line, target: Target::Fixes(&mut fixes) };
+    let tree = f.tree;
+    for n in 0..tree.len() {
+        match tree.k(n) {
+            K::Block => block(f, n, &mut cx),
+            K::SuperTypeList => super_type_list(f, n, &mut cx),
+            K::ValueParameterList | K::ValueArgumentList => value_list(f, n, &mut cx),
+            K::TypeArgumentList | K::TypeParameterList => type_argument_list(f, n, &mut cx),
+            K::FunctionLiteral | K::WhenEntry => {
+                if let Some(a) = super::tree_util::first_own(f, n, T::Arrow) {
+                    arrow(f, n, a, &mut cx);
+                }
+            }
+            K::StringTemplate => closing_quote(f, n, &mut cx),
+            _ => {}
+        }
+    }
+    for t in 0..tok_count(f) {
+        if matches!(f.tok(t).kind, T::LPar | T::LBracket) {
+            rearrange_group(f, t, &mut cx);
+        }
+    }
+    fixes
+}
+
+fn after(f: &KtFile, t: u32, cx: &mut WrapCtx) {
+    cx.emit(f.tok(t).start + 1, format!("Missing newline after \"{}\"", tok_str(f, t)), WrapFix::After(t));
+}
+
+fn before(f: &KtFile, t: u32, cx: &mut WrapCtx) {
+    cx.emit(f.tok(t).start - 1, format!("Missing newline before \"{}\"", tok_str(f, t)), WrapFix::Before(t));
 }
 
 fn tok_str<'a>(f: &KtFile<'a>, t: u32) -> &'a str {
@@ -78,23 +131,27 @@ impl KtRule for Rule {
     }
 
     fn node(&self, f: &KtFile, n: u32, out: &mut Sink) {
+        let max_line = super::spacing2_util::max_line_length(out);
+        let mut cx = WrapCtx { max_line, target: Target::Sink(out) };
         match f.tree.k(n) {
-            K::Block => block(f, n, out),
-            K::SuperTypeList => super_type_list(f, n, out),
-            K::ValueParameterList | K::ValueArgumentList => value_list(f, n, out),
-            K::TypeArgumentList | K::TypeParameterList => type_argument_list(f, n, out),
+            K::Block => block(f, n, &mut cx),
+            K::SuperTypeList => super_type_list(f, n, &mut cx),
+            K::ValueParameterList | K::ValueArgumentList => value_list(f, n, &mut cx),
+            K::TypeArgumentList | K::TypeParameterList => type_argument_list(f, n, &mut cx),
             K::FunctionLiteral | K::WhenEntry => {
                 if let Some(a) = super::tree_util::first_own(f, n, T::Arrow) {
-                    arrow(f, n, a, out);
+                    arrow(f, n, a, &mut cx);
                 }
             }
-            K::StringTemplate => closing_quote(f, n, out),
+            K::StringTemplate => closing_quote(f, n, &mut cx),
             _ => {}
         }
     }
 
     fn token(&self, f: &KtFile, t: u32, out: &mut Sink) {
-        rearrange_group(f, t, out);
+        let max_line = super::spacing2_util::max_line_length(out);
+        let mut cx = WrapCtx { max_line, target: Target::Sink(out) };
+        rearrange_group(f, t, &mut cx);
     }
 }
 
@@ -111,7 +168,7 @@ fn block_braces(f: &KtFile, b: u32) -> Option<(u32, u32)> {
     (f.tok(s).kind == T::LBrace && f.tok(e).kind == T::RBrace).then_some((s, e))
 }
 
-fn block(f: &KtFile, b: u32, out: &mut Sink) {
+fn block(f: &KtFile, b: u32, cx: &mut WrapCtx) {
     let tree = f.tree;
     let Some((lbrace, rbrace)) = block_braces(f, b) else { return };
     let in_lambda = tree.parent_of(b).is_some_and(|p| tree.k(p) == K::FunctionLiteral);
@@ -150,9 +207,9 @@ fn block(f: &KtFile, b: u32, out: &mut Sink) {
             false
         };
         if !first_is_eol_comment && has_nl(f, f.tok(lbrace).start, f.tok(rbrace).end) {
-            after(f, lbrace, out);
+            after(f, lbrace, cx);
         }
-        let max = super::spacing2_util::max_line_length(out);
+        let max = cx.max_line;
         if max != i32::MAX {
             // The block's start: its first leaf (a lambda's block starts after the `{` and the
             // white space after it; an empty one sits right before the `}`).
@@ -170,13 +227,13 @@ fn block(f: &KtFile, b: u32, out: &mut Sink) {
             };
             let len = length_back(f, start) + length_forward(f, start);
             if len > max {
-                after(f, lbrace, out);
+                after(f, lbrace, cx);
             }
         }
     }
     // `afterVisitChildNodes`.
     if !ws_nl(f, prev_leaf_of_tok(f, rbrace)) && has_nl(f, f.tok(lbrace).start, f.tok(rbrace).end) {
-        before(f, rbrace, out);
+        before(f, rbrace, cx);
     }
 }
 
@@ -213,7 +270,7 @@ fn length_forward(f: &KtFile, start: u32) -> i32 {
 }
 
 /// `rearrangeBlock` for a `(` or `[`.
-fn rearrange_group(f: &KtFile, open: u32, out: &mut Sink) {
+fn rearrange_group(f: &KtFile, open: u32, cx: &mut WrapCtx) {
     let tree = f.tree;
     let p = owner(f, open);
     let close_kind = if f.tok(open).kind == T::LPar { T::RPar } else { T::RBracket };
@@ -275,11 +332,11 @@ fn rearrange_group(f: &KtFile, open: u32, out: &mut Sink) {
         // An `if`'s or loop's `(` right against its condition.
         let condition_next = matches!(child_of(f, p, open + 1), Elem::Node(c) if tree.k(c) == K::Condition) && f.tok(open).end == f.tok(open + 1).start;
         if !condition_next {
-            after(f, open, out);
+            after(f, open, cx);
         }
     }
     if !ws_nl(f, prev_leaf_of_tok(f, close)) {
-        before(f, close, out);
+        before(f, close, cx);
     }
 }
 
@@ -352,7 +409,7 @@ fn gap_ws_newline(f: &KtFile, a: u32, b: u32) -> bool {
     text(f, at, ge).contains(&b'\n')
 }
 
-fn super_type_list(f: &KtFile, n: u32, out: &mut Sink) {
+fn super_type_list(f: &KtFile, n: u32, cx: &mut WrapCtx) {
     let tree = f.tree;
     let entries: Vec<u32> = tree.children(n).collect();
     if entries.len() <= 1 || !node_has_nl(f, n) {
@@ -369,7 +426,7 @@ fn super_type_list(f: &KtFile, n: u32, out: &mut Sink) {
             let before_colon = colon.checked_sub(1);
             let rpar_on_own_line = before_colon.is_some_and(|b| f.tok(b).kind == T::RPar && ws_nl(f, prev_leaf_of_tok(f, b)));
             if !rpar_on_own_line {
-                after(f, colon, out);
+                after(f, colon, cx);
             }
         }
     }
@@ -391,11 +448,11 @@ fn super_type_list(f: &KtFile, n: u32, out: &mut Sink) {
         if nx.is_some_and(|l| l.is_comment()) {
             continue;
         }
-        after(f, c, out);
+        after(f, c, cx);
     }
 }
 
-fn value_list(f: &KtFile, n: u32, out: &mut Sink) {
+fn value_list(f: &KtFile, n: u32, cx: &mut WrapCtx) {
     let tree = f.tree;
     let last_param = tree.children(n).filter(|&c| tree.k(c) == K::ValueParameter).last();
     for c in tree.children(n) {
@@ -413,7 +470,7 @@ fn value_list(f: &KtFile, n: u32, out: &mut Sink) {
         if let Some(prev) = prev_non_ws_sibling(f, cs) {
             if let Leaf::Tok(t) = prev {
                 if f.tok(t).kind == T::Comma && !ws_nl(f, next_leaf_of_tok(f, t)) {
-                    after(f, t, out);
+                    after(f, t, cx);
                 }
             }
         }
@@ -424,7 +481,7 @@ fn value_list(f: &KtFile, n: u32, out: &mut Sink) {
                 // The sibling after the white space after the comma is a comment.
                 let nn = next_leaf_of_tok(f, t).and_then(|l| next_leaf(f, l));
                 if !nn.is_some_and(|l| l.is_comment()) {
-                    after(f, t, out);
+                    after(f, t, cx);
                 }
             }
         }
@@ -453,7 +510,7 @@ fn next_non_ws_sibling(f: &KtFile, end: u32) -> Option<Leaf> {
     None
 }
 
-fn type_argument_list(f: &KtFile, n: u32, out: &mut Sink) {
+fn type_argument_list(f: &KtFile, n: u32, cx: &mut WrapCtx) {
     let tree = f.tree;
     let (s, e) = f.span(n);
     if !has_nl(f, s, e) {
@@ -481,7 +538,7 @@ fn type_argument_list(f: &KtFile, n: u32, out: &mut Sink) {
         let (cs, ce) = super::spacing2_util::psi_range(f, c);
         if reports(cs) {
             let t = String::from_utf8_lossy(text(f, cs, ce));
-            out.ktlint(cs, format!("A newline was expected before '{t}'"));
+            cx.emit(cs, format!("A newline was expected before '{t}'"), WrapFix::BeforeOffset(cs));
         }
     }
     if let Some(gt) = super::tree_util::last_own(f, n, T::Gt) {
@@ -493,12 +550,12 @@ fn type_argument_list(f: &KtFile, n: u32, out: &mut Sink) {
             cur = prev_leaf(f, l);
         }
         if !ws_nl(f, cur) {
-            out.ktlint(f.tok(gt).start, "A newline was expected before '>'");
+            cx.emit(f.tok(gt).start, "A newline was expected before '>'".to_string(), WrapFix::BeforeOffset(f.tok(gt).start));
         }
     }
 }
 
-fn arrow(f: &KtFile, parent: u32, a: u32, out: &mut Sink) {
+fn arrow(f: &KtFile, parent: u32, a: u32, cx: &mut WrapCtx) {
     let tree = f.tree;
     if !node_text_nl(f, parent) {
         return;
@@ -508,12 +565,12 @@ fn arrow(f: &KtFile, parent: u32, a: u32, out: &mut Sink) {
         return;
     }
     if a + 1 < tok_count(f) && !ws_nl(f, prev_leaf_of_tok(f, a + 1)) {
-        after(f, a, out);
+        after(f, a, cx);
     }
     if !when {
         if let Some(r) = super::tree_util::last_own(f, parent, T::RBrace) {
             if r > a && !ws_nl(f, prev_leaf_of_tok(f, r)) {
-                before(f, r, out);
+                before(f, r, cx);
             }
         }
     }
@@ -585,7 +642,7 @@ fn must_be_followed_by_newline(f: &KtFile, entry: u32, a: u32) -> bool {
     }
 }
 
-fn closing_quote(f: &KtFile, s: u32, out: &mut Sink) {
+fn closing_quote(f: &KtFile, s: u32, cx: &mut WrapCtx) {
     let tree = f.tree;
     let Some(close) = last_tok(f, s) else { return };
     if f.tok(close).kind != T::CloseQuote {
@@ -617,5 +674,5 @@ fn closing_quote(f: &KtFile, s: u32, out: &mut Sink) {
     if std::str::from_utf8(t).is_ok_and(|x| x.chars().all(kt_whitespace)) {
         return;
     }
-    out.ktlint(f.tok(close).start, "Missing newline before \"\"\"");
+    cx.emit(f.tok(close).start, "Missing newline before \"\"\"".to_string(), WrapFix::RawClose(close, s));
 }

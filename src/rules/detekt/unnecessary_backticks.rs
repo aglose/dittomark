@@ -162,6 +162,7 @@ impl KtRule for Rule {
                             let node = node_of_token(f, t);
                             if f.tree.k(node) != K::Error {
                                 out.at(node, tok.start, MESSAGE);
+                                out.sig_span(tok.start, tok.end);
                             }
                         }
                     }
@@ -186,6 +187,7 @@ impl KtRule for Rule {
                         if is_plain_identifier(&src[open + 1..close]) {
                             let node = *node.get_or_insert_with(|| node_of_comment(f, ci));
                             out.at(node, open as u32, MESSAGE);
+                            out.sig_span(open as u32, close as u32 + 1);
                         }
                         i = close + 1;
                     }

@@ -70,7 +70,7 @@ if [ ! -f "$dir/kotlin-stdlib-2.4.21.jar" ] || [ ! -f "$dir/kotlinx-coroutines-c
 fi
 
 gmaven=https://dl.google.com/dl/android/maven2
-mcentral=https://repo.maven.apache.org/maven2
+mcentral=${MAVEN_REPO:-https://repo.maven.apache.org/maven2}
 
 fetch "$gmaven" androidx.annotation annotation-jvm 1.9.1
 fetch "$gmaven" androidx.annotation annotation-experimental 1.5.1 aar

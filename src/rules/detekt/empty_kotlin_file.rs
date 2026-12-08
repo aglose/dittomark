@@ -82,5 +82,6 @@ impl KtRule for Rule {
         // `@Suppress` among the directive's own modifiers applies, as detekt finds it there.
         // (The engine's columns do not count a byte-order mark, as detekt's do not.)
         out.at(package.unwrap_or(0), start as u32, msg);
+        out.sig_node(0);
     }
 }
