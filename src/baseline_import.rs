@@ -207,6 +207,7 @@ pub fn read(path: &Path, root: &Path) -> Result<Option<Vec<Foreign>>, String> {
             }
         }
         b"issues" => {
+            let mut seen: HashSet<(String, String, u32, u32, String)> = HashSet::new();
             for e in f.children(top).filter(|&c| f.name(c) == b"issue") {
                 let message = attr(e, b"message");
                 // lint skips an entry with no message or no path.
@@ -215,7 +216,13 @@ pub fn read(path: &Path, root: &Path) -> Result<Option<Vec<Foreign>>, String> {
                 if message.trim().is_empty() || path.is_empty() {
                     continue;
                 }
-                out.push(Foreign::Lint { scope: scope.clone(), id: attr(e, b"id"), path, message, text: attr(e, b"errorLine1") });
+                let id = attr(e, b"id");
+                let line: u32 = attr(loc, b"line").parse().unwrap_or(0);
+                let col: u32 = attr(loc, b"column").parse().unwrap_or(0);
+                if line > 0 && !seen.insert((id.clone(), fold(&path), line, col, norm_lint_message(&message))) {
+                    continue;
+                }
+                out.push(Foreign::Lint { scope: scope.clone(), id, path, message, text: attr(e, b"errorLine1") });
             }
         }
         b"baseline" => {
@@ -361,10 +368,49 @@ fn anchor_of(text: &str) -> u32 {
     h
 }
 
+/// Normalize a lint message for `sameMessage` baseline matching: strip quotes/backticks,
+/// collapse runs of ASCII whitespace, and trim trailing spaces/periods.
+pub(crate) fn norm_lint_message(msg: &str) -> String {
+    let mut out = String::with_capacity(msg.len());
+    let mut prev_space = true;
+    for c in msg.chars() {
+        if matches!(c, '`' | '\'' | '"' | '\u{2018}' | '\u{2019}' | '\u{201C}' | '\u{201D}') {
+            continue;
+        }
+        if matches!(c, ' ' | '\t' | '\r' | '\n') {
+            if !prev_space {
+                out.push(' ');
+                prev_space = true;
+            }
+            continue;
+        }
+        prev_space = false;
+        out.push(c);
+    }
+    while out.ends_with([' ', '.']) {
+        out.pop();
+    }
+    out
+}
+
 /// Match entries to the findings `avail` allows, each tool's way. Returns each entry's outcome
 /// and which findings are held.
 pub fn apply(entries: &[Foreign], run: &Run, root: &Path, active: &dyn Fn(Origin, &str) -> bool, avail: &[bool]) -> (Vec<Outcome>, Vec<bool>) {
-    let mut out: Vec<Outcome> = entries.iter().map(|e| Outcome { hits: 0, inactive: !active(e.origin(), e.rule()) }).collect();
+    let mut has_imported: HashSet<(Origin, &str)> = HashSet::new();
+    for i in 0..run.findings.len() {
+        if avail[i] {
+            let m = run.metas[run.findings[i].rule as usize];
+            if m.set == "imported" {
+                has_imported.insert((m.origin, m.id));
+            }
+        }
+    }
+    let native_active: Vec<bool> = entries.iter().map(|e| active(e.origin(), e.rule())).collect();
+    let mut out: Vec<Outcome> = entries
+        .iter()
+        .enumerate()
+        .map(|(k, e)| Outcome { hits: 0, inactive: !(native_active[k] || has_imported.contains(&(e.origin(), e.rule()))) })
+        .collect();
     let mut covered = vec![false; run.findings.len()];
     let origin = |i: usize| run.metas[run.findings[i].rule as usize].origin;
     let rule_of = |i: usize| run.metas[run.findings[i].rule as usize].id;
@@ -421,11 +467,15 @@ pub fn apply(entries: &[Foreign], run: &Run, root: &Path, active: &dyn Fn(Origin
         }
     }
 
-    // lint: by id, message and path; an entry holds one incident.
-    let mut pool: HashMap<(&str, &str), Vec<usize>> = HashMap::new();
+    // lint: by id, message (exact before quote/whitespace-normalized) and path; an entry holds one incident.
+    let mut exact_pool: HashMap<(&str, &str), Vec<usize>> = HashMap::new();
+    let mut norm_pool: HashMap<(&str, String), Vec<usize>> = HashMap::new();
     for i in 0..run.findings.len() {
         if avail[i] && origin(i) == Origin::Lint {
-            pool.entry((rule_of(i), run.findings[i].msg.as_str())).or_default().push(i);
+            let rule = rule_of(i);
+            let msg = run.findings[i].msg.as_str();
+            exact_pool.entry((rule, msg)).or_default().push(i);
+            norm_pool.entry((rule, norm_lint_message(msg))).or_default().push(i);
         }
     }
     for (k, e) in entries.iter().enumerate() {
@@ -433,27 +483,35 @@ pub fn apply(entries: &[Foreign], run: &Run, root: &Path, active: &dyn Fn(Origin
         if out[k].inactive {
             continue;
         }
-        let Some(cands) = pool.get(&(id.as_str(), message.as_str())) else { continue };
+        let exact = exact_pool.get(&(id.as_str(), message.as_str()));
+        let norm_key = (id.as_str(), norm_lint_message(message));
+        let norm = norm_pool.get(&norm_key);
+        if exact.is_none() && norm.is_none() {
+            continue;
+        }
         let resolved = join(scope, path);
         let stripped = path.trim_start_matches(['.', '/', '\\']).replace('\\', "/");
         let anchor = anchor_of(text);
-        // (path match: exact before suffix, line text: reads alike before not), then source order.
-        let best = cands
-            .iter()
+        // (message exact before normalized, path exact before suffix, line text alike before not), then source order.
+        let pick = |msg_tier: u8, i: usize| {
+            let file = file_of(i);
+            let tier = if file == resolved {
+                0u8
+            } else if within(scope, file) && !stripped.is_empty() && file.ends_with(&stripped) {
+                1u8
+            } else {
+                return None;
+            };
+            let same_text = run.findings[i].line > 0 && run.findings[i].anchor == anchor && !text.is_empty();
+            Some(((msg_tier, tier, !same_text as u8), i))
+        };
+        let best = exact
+            .into_iter()
+            .flatten()
             .copied()
             .filter(|&i| !covered[i])
-            .filter_map(|i| {
-                let file = file_of(i);
-                let tier = if file == resolved {
-                    0
-                } else if within(scope, file) && !stripped.is_empty() && file.ends_with(&stripped) {
-                    1
-                } else {
-                    return None;
-                };
-                let same_text = run.findings[i].line > 0 && run.findings[i].anchor == anchor && !text.is_empty();
-                Some(((tier, !same_text as u8), i))
-            })
+            .filter_map(|i| pick(0, i))
+            .chain(norm.into_iter().flatten().copied().filter(|&i| !covered[i]).filter_map(|i| pick(1, i)))
             .min();
         if let Some((_, i)) = best {
             covered[i] = true;
@@ -494,6 +552,12 @@ pub fn apply(entries: &[Foreign], run: &Run, root: &Path, active: &dyn Fn(Origin
             }
         }
     }
+    // Unmatched entries for rules only seen via `[import]` stay pending, never stale/gone.
+    for (k, o) in out.iter_mut().enumerate() {
+        if !native_active[k] && o.hits == 0 {
+            o.inactive = true;
+        }
+    }
     (out, covered)
 }
 
@@ -521,13 +585,32 @@ pub fn import(run: &Run, root: &Path, patterns: &[String], out: &Path, active: &
     let mut text = String::new();
     let mut ranges: Vec<(String, usize, usize)> = Vec::new();
     let mut skipped = Vec::new();
+    // Multiset union of Foreign::Lint entries per module scope across multiple variant baseline files.
+    let mut lint_scope_max: HashMap<(String, String, String, String, u32), usize> = HashMap::new();
     for p in &files {
         let label = p.strip_prefix(root).unwrap_or(p).to_string_lossy().into_owned();
         match read(p, root)? {
             Some(es) => {
-                ranges.push((label.clone(), entries.len(), es.len()));
-                sources.extend(es.iter().map(|_| label.clone()));
-                entries.extend(es);
+                let start = entries.len();
+                let mut file_seen: HashMap<(String, String, String, String, u32), usize> = HashMap::new();
+                for e in es {
+                    if let Foreign::Lint { scope, id, path, message, text } = &e {
+                        let key = (scope.clone(), id.clone(), join(scope, path), norm_lint_message(message), anchor_of(text));
+                        let n = file_seen.entry(key.clone()).or_insert(0);
+                        *n += 1;
+                        let prev = lint_scope_max.get(&key).copied().unwrap_or(0);
+                        if *n <= prev {
+                            continue;
+                        }
+                    }
+                    sources.push(label.clone());
+                    entries.push(e);
+                }
+                for (key, n) in file_seen {
+                    let max = lint_scope_max.entry(key).or_insert(0);
+                    *max = (*max).max(n);
+                }
+                ranges.push((label, start, entries.len() - start));
             }
             None => skipped.push(label),
         }
@@ -551,7 +634,7 @@ pub fn import(run: &Run, root: &Path, patterns: &[String], out: &Path, active: &
     let _ = writeln!(text, "dittomark baseline --import: {} baseline file(s), {} entries read", ranges.len(), entries.len());
     for (label, start, n) in &ranges {
         let os = &outcomes[*start..start + n];
-        let tool = entries.get(*start).map_or("", |e| e.tool());
+        let tool = if *n == 0 { "" } else { entries[*start].tool() };
         let _ = writeln!(
             text,
             "  {label} ({tool}): {n} entries, {} matched, {} kept for rules that do not run, {} matched nothing",
@@ -753,5 +836,93 @@ mod tests {
         assert!(within("app", "app/src/A.kt"));
         assert!(!within("app", "app2/src/A.kt"));
         assert!(within("", "x"));
+    }
+
+    #[test]
+    fn norm_lint_message_strips_quotes_collapses_spaces_and_trims_trailing_dot() {
+        assert_eq!(norm_lint_message("  Use `View`  \n  or \"Text\". "), "Use View or Text");
+        assert_eq!(norm_lint_message("Avoid \u{2018}single\u{2019} and \u{201C}curly\u{201D} 'quotes'..."), "Avoid single and curly quotes");
+    }
+
+    #[test]
+    fn lint_entry_falls_back_to_normalized_message_and_prefers_exact() {
+        let run = run_of(
+            vec![meta("Rule", Origin::Lint)],
+            &["app/src/A.kt"],
+            &[(0, 0, 2, 1, "Use \"bar\" instead.", "a"), (0, 0, 4, 1, "Use 'bar' instead", "b")],
+        );
+        let active = |_: Origin, _: &str| true;
+        let (o, covered) = apply(
+            &[lint("app", "src/A.kt", "Use `bar` instead", ""), lint("app", "src/A.kt", "Use 'bar' instead", "")],
+            &run,
+            Path::new("."),
+            &active,
+            &[true, true],
+        );
+        assert_eq!((o[0].hits, o[1].hits), (1, 1));
+        assert_eq!(covered, vec![true, true]);
+
+        // Exact match takes priority over normalized match.
+        let (_, covered_exact) = apply(
+            &[lint("app", "src/A.kt", "Use 'bar' instead", "")],
+            &run,
+            Path::new("."),
+            &active,
+            &[true, true],
+        );
+        assert_eq!(covered_exact, vec![false, true]);
+    }
+
+    #[test]
+    fn read_deduplicates_positioned_lint_issues_and_keeps_unpositioned() {
+        let dir = std::env::temp_dir().join(format!("dittomark-bl-read-dedup-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("lint-baseline.xml");
+        std::fs::write(
+            &path,
+            r#"<issues format="6">
+  <issue id="HardcodedText" message="Hardcoded string &quot;Ok&quot;">
+    <location file="res/layout/a.xml" line="4" column="9"/>
+  </issue>
+  <issue id="HardcodedText" message="Hardcoded string `Ok`">
+    <location file="res/layout/a.xml" line="4" column="9"/>
+  </issue>
+  <issue id="MissingTranslation" message="Missing `x`">
+    <location file="res/values/strings.xml"/>
+  </issue>
+  <issue id="MissingTranslation" message="Missing `x`">
+    <location file="res/values/strings.xml"/>
+  </issue>
+</issues>
+"#,
+        )
+        .unwrap();
+        let entries = read(&path, &dir).unwrap().unwrap();
+        assert_eq!(entries.len(), 3, "positioned duplicate collapsed, unpositioned kept: {entries:?}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn imported_findings_hold_pending_entries_without_marking_unmatched_stale() {
+        static IMP_META: crate::rules::RuleMeta = crate::rules::RuleMeta {
+            id: "CustomLintRule",
+            origin: Origin::Lint,
+            set: "imported",
+            default_active: true,
+            severity: crate::rules::Severity::Warning,
+            default_excludes: &[],
+            aliases: &[],
+        };
+        let run = run_of(vec![&IMP_META], &["app/src/A.kt"], &[(0, 0, 10, 1, "msg here", "")]);
+        let entries = [
+            Foreign::Lint { scope: "app".into(), id: "CustomLintRule".into(), path: "src/A.kt".into(), message: "msg here".into(), text: String::new() },
+            Foreign::Lint { scope: "app".into(), id: "CustomLintRule".into(), path: "src/A.kt".into(), message: "fixed or another variant".into(), text: String::new() },
+        ];
+        // Native rule is off: first matches the imported finding, second stays inactive (pending) rather than stale.
+        let (o, covered) = apply(&entries, &run, Path::new("."), &|_, _| false, &[true]);
+        assert_eq!(covered, vec![true]);
+        assert_eq!(o[0], Outcome { hits: 1, inactive: false });
+        assert_eq!(o[1], Outcome { hits: 0, inactive: true });
     }
 }

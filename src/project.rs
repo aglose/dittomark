@@ -272,6 +272,9 @@ impl<'a> Project<'a> {
                 if let Some(v) = mm.target_sdk {
                     mi.target_sdk = Some(v);
                 }
+                if mm.vector_support_lib.is_some() {
+                    mi.vector_support_lib = mm.vector_support_lib;
+                }
                 for dep_path in &mm.project_deps {
                     if let Some(dep_mod) = model.modules.iter().find(|d| &d.path == dep_path) {
                         let dep_dir = if dep_mod.dir == "." { "" } else { dep_mod.dir.as_str() };
@@ -286,6 +289,22 @@ impl<'a> Project<'a> {
             }
         }
         self.module_info = info;
+        let mut remapped = false;
+        for (f_idx, sf) in self.files.iter().enumerate() {
+            if let Some((mm, _)) = self.model.as_deref().and_then(|m| m.source_dir_for_file(&sf.rel)) {
+                let mod_dir = if mm.dir == "." { "" } else { mm.dir.as_str() };
+                if let Some(m_idx) = self.modules.iter().position(|d| d == mod_dir) {
+                    let m_u32 = m_idx as u32;
+                    if self.file_module[f_idx] != m_u32 {
+                        self.file_module[f_idx] = m_u32;
+                        remapped = true;
+                    }
+                }
+            }
+        }
+        if remapped {
+            self.rank = lint_ranks(self.files, self.modules, &self.file_module);
+        }
         // A project without Gradle says what it is in `project.properties` (Eclipse/ADT style).
         if let Ok(props) = std::fs::read_to_string(root.join("project.properties")) {
             self.android_library = props.lines().any(|l| {
@@ -299,8 +318,11 @@ impl<'a> Project<'a> {
     /// does not analyse unless `checkTestSources` is on. Files there are still listed (a
     /// project check sees every file); a check that must not count them asks this.
     pub fn in_test_sources(&self, file: u32) -> bool {
-        let rel = self.files[file as usize].rel.as_bytes();
-        crate::config::LINT_TEST_SOURCES.iter().any(|g| crate::glob::glob_match(g.as_bytes(), rel))
+        let rel = &self.files[file as usize].rel;
+        if let Some((_, sd)) = self.model.as_deref().and_then(|m| m.source_dir_for_file(rel)) {
+            return sd.set.starts_with("test") || sd.set.starts_with("androidTest") || sd.set.ends_with("Test");
+        }
+        crate::config::LINT_TEST_SOURCES.iter().any(|g| crate::glob::glob_match(g.as_bytes(), rel.as_bytes()))
     }
 
     /// Whether the project has Java sources at all.
@@ -549,6 +571,8 @@ pub struct ModuleInfo {
     /// relative to the project root: `proguardFiles(…)` in `defaultConfig` or the `debug` build
     /// type, and a library's `consumerProguardFiles(…)`.
     pub proguard_files: Vec<String>,
+    /// `android.defaultConfig.vectorDrawables.useSupportLibrary` from `.dittomark/model`, if known.
+    pub vector_support_lib: Option<bool>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

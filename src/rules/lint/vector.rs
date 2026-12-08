@@ -123,6 +123,10 @@ impl LintCheck for Check {
         true
     }
 
+    fn wants_model(&self) -> bool {
+        true
+    }
+
     fn finish(&self, p: &Project, out: &mut ProjectSink) {
         let facts = p.own(CONDITIONAL);
         if facts.is_empty() {
@@ -135,10 +139,16 @@ impl LintCheck for Check {
                 continue;
             }
             // `project.isGradleProject()`, with a minSdk dittomark can read.
-            let dir = p.modules[m as usize].as_str();
-            let Some(script) = scripts.iter().find(|s| script_dir(p.path(s.file)) == dir) else { continue };
+            let use_support_lib = match p.module_info.get(m as usize).and_then(|i| i.vector_support_lib) {
+                Some(v) => v,
+                None => {
+                    let dir = p.modules[m as usize].as_str();
+                    let Some(script) = scripts.iter().find(|s| script_dir(p.path(s.file)) == dir) else { continue };
+                    script.n == 1
+                }
+            };
             let Some(min_sdk) = p.module_info[m as usize].min_sdk else { continue };
-            if min_sdk >= 24 || script.n == 1 {
+            if min_sdk >= 24 || use_support_lib {
                 continue;
             }
             let gradient = fact.n & 4 != 0;

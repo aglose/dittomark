@@ -650,6 +650,22 @@ impl Config {
                 }
                 if !self.lint_check_tests && !LINT_TEST_SCOPE.contains(&meta.id) && !crate::lintopts::tests_anywhere(self) {
                     st.excludes = LINT_TEST_SOURCES.iter().map(|s| s.to_string()).collect();
+                    if let Some(model) = self.model.as_deref() {
+                        for m in &model.modules {
+                            for sd in &m.source_dirs {
+                                if sd.set.starts_with("test") || sd.set.starts_with("androidTest") || sd.set.ends_with("Test") {
+                                    let p = sd.path.trim_matches('/');
+                                    if !p.is_empty() {
+                                        if sd.kind == "manifest" {
+                                            st.excludes.push(p.to_string());
+                                        } else {
+                                            st.excludes.push(format!("{p}/**"));
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
                 for issue in self.lint_issues.iter().filter(|i| i.id == meta.id || i.id == "all") {
                     match issue.severity {

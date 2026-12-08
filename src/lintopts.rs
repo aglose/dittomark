@@ -538,11 +538,23 @@ pub fn scan(cfg: &mut Config) {
         return;
     }
     let root = cfg.root.clone();
-    if !["build.gradle.kts", "build.gradle", "settings.gradle.kts", "settings.gradle"].iter().any(|n| root.join(n).is_file()) {
+    let model = cfg.model.clone();
+    let has_model_lint = model.as_deref().is_some_and(|m| m.modules.iter().any(|md| !md.dir.starts_with('/') && !md.dir.starts_with("..") && (!md.lint.is_empty() || !md.source_dirs.is_empty())));
+    let is_gradle_root = ["build.gradle.kts", "build.gradle", "settings.gradle.kts", "settings.gradle"].iter().any(|n| root.join(n).is_file());
+    if !is_gradle_root && !has_model_lint {
         return;
     }
-    let (walked, listed) = walk_modules(&root);
-    let modules: Vec<String> = walked.iter().map(|(d, _)| d.clone()).collect();
+    let (walked, listed) = if is_gradle_root { walk_modules(&root) } else { (Vec::new(), HashMap::new()) };
+    let mut modules: Vec<String> = walked.iter().map(|(d, _)| d.clone()).collect();
+    if let Some(m) = model.as_deref() {
+        for md in &m.modules {
+            let dir = if md.dir == "." { String::new() } else { md.dir.clone() };
+            if !dir.starts_with('/') && !dir.starts_with("..") && !modules.contains(&dir) {
+                modules.push(dir);
+            }
+        }
+        modules.sort();
+    }
     let mut found = Found { modules: modules.clone(), ..Found::default() };
     let mut xml_cache: HashMap<String, Option<Arc<Vec<LintIssue>>>> = HashMap::new();
     let mut warnings = Vec::new();
@@ -556,7 +568,7 @@ pub fn scan(cfg: &mut Config) {
                         return None;
                     }
                 }
-                let p = cfg_root.join(rel);
+                let p = if Path::new(rel).is_absolute() { std::path::PathBuf::from(rel) } else { cfg_root.join(rel) };
                 if !p.is_file() {
                     return None;
                 }
@@ -573,7 +585,7 @@ pub fn scan(cfg: &mut Config) {
             })
             .clone()
     };
-    let mut groovy = false;
+    let mut groovy_dirs: Vec<String> = Vec::new();
     let mut parsed: HashSet<String> = HashSet::new();
     // Each module's script read and, where it may set lint's options, parsed: on several threads,
     // since a large build has hundreds. The results are taken in module order below.
@@ -582,7 +594,9 @@ pub fn scan(cfg: &mut Config) {
         let script = match read {
             ModuleScript::None => continue,
             ModuleScript::Groovy(has_lint) => {
-                groovy |= has_lint;
+                if has_lint {
+                    groovy_dirs.push(dir.clone());
+                }
                 continue;
             }
             ModuleScript::Kts(script, lintish) => {
@@ -619,7 +633,66 @@ pub fn scan(cfg: &mut Config) {
             found.scopes.push(scope);
         }
     }
-    if groovy {
+    // Layer resolved `android.lint {}` options and `project_deps` from `.dittomark/model`, covering
+    // convention plugins and Groovy build scripts without warning.
+    let mut from_model: HashSet<String> = HashSet::new();
+    if let Some(model) = model.as_deref() {
+        for md in &model.modules {
+            let dir = if md.dir == "." { String::new() } else { md.dir.clone() };
+            if dir.starts_with('/') || dir.starts_with("..") {
+                continue;
+            }
+            let model_deps: Vec<String> = md
+                .project_deps
+                .iter()
+                .filter_map(|p| model.modules.iter().find(|d| &d.path == p))
+                .map(|d| if d.dir == "." { String::new() } else { d.dir.clone() })
+                .filter(|d| !d.starts_with('/') && !d.starts_with(".."))
+                .collect();
+            if !md.lint.is_empty() {
+                from_model.insert(dir.clone());
+            }
+            if md.lint.is_empty() && model_deps.is_empty() {
+                continue;
+            }
+            let mut lint_xmls: Vec<XmlConfig> = Vec::new();
+            for c in &md.lint.lint_config {
+                if let Some(i) = read_xml(&root, c, &mut warnings) {
+                    lint_xmls.push(XmlConfig { dir: parent_dir(c).unwrap_or("").to_string(), issues: i, global: false });
+                }
+            }
+            if let Some(s) = found.scopes.iter_mut().find(|s| s.dir == dir) {
+                s.opts = s.opts.clone().over(&md.lint);
+                for xc in lint_xmls {
+                    if !s.xml.iter().any(|x| x.dir == xc.dir && Arc::ptr_eq(&x.issues, &xc.issues)) {
+                        s.xml.push(xc);
+                    }
+                }
+                for dep in model_deps {
+                    if !s.deps.contains(&dep) {
+                        s.deps.push(dep);
+                    }
+                }
+            } else if !md.lint.is_empty() || md.lint.check_dependencies == Some(true) {
+                let mut xml: Vec<XmlConfig> = Vec::new();
+                let own = if dir.is_empty() { "lint.xml".to_string() } else { format!("{dir}/lint.xml") };
+                if let Some(i) = read_xml(&root, &own, &mut warnings) {
+                    xml.push(XmlConfig { dir: dir.clone(), issues: i, global: false });
+                }
+                xml.extend(lint_xmls);
+                let mut up = parent_dir(&dir);
+                while let Some(d) = up {
+                    let p = if d.is_empty() { "lint.xml".to_string() } else { format!("{d}/lint.xml") };
+                    if let Some(i) = read_xml(&root, &p, &mut warnings) {
+                        xml.push(XmlConfig { dir: d.to_string(), issues: i, global: false });
+                    }
+                    up = parent_dir(d);
+                }
+                found.scopes.push(LintScope { dir, opts: md.lint.clone(), xml, deps: model_deps });
+            }
+        }
+    }
+    if groovy_dirs.iter().any(|d| !from_model.contains(d)) {
         warnings.push("a build.gradle (Groovy) script has a lint block: only build.gradle.kts is read for lint's options".into());
     }
     // A module that checks dependencies reaches modules whose own scripts were not read for
@@ -637,7 +710,13 @@ pub fn scan(cfg: &mut Config) {
                 continue;
             }
             match found.scopes.iter_mut().find(|s| &s.dir == dir) {
-                Some(s) => s.deps = deps,
+                Some(s) => {
+                    for dep in deps {
+                        if !s.deps.contains(&dep) {
+                            s.deps.push(dep);
+                        }
+                    }
+                }
                 None => found.scopes.push(LintScope { dir: dir.clone(), opts: LintOptions::default(), xml: Vec::new(), deps }),
             }
         }
@@ -878,6 +957,9 @@ impl<'a> Resolver<'a> {
 
     /// The module directory a file belongs to: the nearest above it with a build script.
     fn owner(&mut self, rel: &str) -> String {
+        if let Some((mm, _)) = self.cfg.model.as_deref().and_then(|m| m.source_dir_for_file(rel)) {
+            return if mm.dir == "." { String::new() } else { mm.dir.clone() };
+        }
         let dir = rel.rsplit_once('/').map_or("", |(d, _)| d);
         if let Some(o) = self.owners.get(dir) {
             return o.clone();
@@ -1028,8 +1110,8 @@ pub fn apply(cfg: &Config, files: &[SourceFile], metas: &[&'static RuleMeta], fi
         return findings;
     }
     let mut r = Resolver::new(cfg);
-    // Baseline entries still unused, per baseline file: (issue, file, message) -> how many.
-    let mut left: HashMap<(String, String, String, String), usize> = HashMap::new();
+    // Baseline entries still unused, per baseline file and issue/file: list of (raw msg, norm msg).
+    let mut left: HashMap<(String, String, String), Vec<(String, String)>> = HashMap::new();
     let mut loaded: HashSet<String> = HashSet::new();
     let mut out = Vec::with_capacity(findings.len());
     for mut f in findings {
@@ -1046,7 +1128,20 @@ pub fn apply(cfg: &Config, files: &[SourceFile], metas: &[&'static RuleMeta], fi
             continue;
         }
         let in_module = if eff.dir.is_empty() { rel } else { rel.strip_prefix(eff.dir.as_str()).map_or(rel, |r| r.trim_start_matches('/')) };
-        match source_set(in_module) {
+        let ss = if in_module.starts_with("src/") {
+            source_set(in_module)
+        } else if let Some((_, sd)) = r.cfg.model.as_deref().and_then(|m| m.source_dir_for_file(rel)) {
+            if sd.set.starts_with("testFixtures") {
+                SourceSet::Fixtures
+            } else if sd.set.starts_with("test") || sd.set.starts_with("androidTest") || sd.set.ends_with("Test") {
+                SourceSet::Test
+            } else {
+                SourceSet::Main
+            }
+        } else {
+            source_set(in_module)
+        };
+        match ss {
             SourceSet::Main => {}
             set => {
                 let ignore = if set == SourceSet::Test { eff.opts.ignore_test_sources } else { eff.opts.ignore_test_fixtures_sources };
@@ -1061,15 +1156,21 @@ pub fn apply(cfg: &Config, files: &[SourceFile], metas: &[&'static RuleMeta], fi
         f.severity = Some(res.severity);
         let baselines = eff.baselines.clone();
         let mut taken = false;
+        let norm_msg = crate::baseline_import::norm_lint_message(&f.msg);
         for b in baselines {
             if loaded.insert(b.clone()) {
                 for e in r.baseline(&b).iter() {
-                    *left.entry((b.clone(), e.rule.clone(), e.file.clone(), e.msg.clone())).or_insert(0) += 1;
+                    let norm = crate::baseline_import::norm_lint_message(&e.msg);
+                    left.entry((b.clone(), e.rule.clone(), e.file.clone())).or_default().push((e.msg.clone(), norm));
                 }
             }
-            if let Some(n) = left.get_mut(&(b, meta.id.to_string(), rel.to_string(), f.msg.clone())) {
-                if *n > 0 {
-                    *n -= 1;
+            if let Some(entries) = left.get_mut(&(b, meta.id.to_string(), rel.to_string())) {
+                let pos = entries
+                    .iter()
+                    .position(|(raw, _)| raw == &f.msg)
+                    .or_else(|| entries.iter().position(|(_, norm)| norm == &norm_msg));
+                if let Some(idx) = pos {
+                    entries.swap_remove(idx);
                     taken = true;
                     break;
                 }

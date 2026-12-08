@@ -151,6 +151,10 @@ impl LintCheck for Check {
         true
     }
 
+    fn wants_model(&self) -> bool {
+        true
+    }
+
     fn finish(&self, p: &Project, out: &mut ProjectSink) {
         let long = p.own(LONG_PATH);
         if long.is_empty() {
@@ -162,10 +166,12 @@ impl LintCheck for Check {
             // `isRasterizingVector` ends with `project.isGradleProject()`: outside Gradle nothing
             // generates PNGs, so the path is reported.
             let report = module == u32::MAX || {
-                let dir = p.modules[module as usize].as_str();
-                // A module built by a Groovy script: whether it uses the support library's
-                // vectors is not known, and nothing is said.
-                scripts.iter().find(|s| script_dir(p.path(s.file)) == dir).is_some_and(|s| s.n == 1)
+                p.module_info.get(module as usize).and_then(|i| i.vector_support_lib).unwrap_or_else(|| {
+                    let dir = p.modules[module as usize].as_str();
+                    // A module built by a Groovy script: whether it uses the support library's
+                    // vectors is not known, and nothing is said.
+                    scripts.iter().find(|s| script_dir(p.path(s.file)) == dir).is_some_and(|s| s.n == 1)
+                })
             };
             if report && !out.suppressed_at(&VECTOR_PATH, fact) {
                 let (length, line) = (fact.n & 0xffff_ffff, (fact.n >> 32) as u32);

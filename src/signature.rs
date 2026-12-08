@@ -318,7 +318,7 @@ pub fn of_findings(run: &Run, root: &Path, wanted: &dyn Fn(usize, &Finding) -> b
 pub fn all_of_findings(run: &Run, root: &Path, wanted: &dyn Fn(usize, &Finding) -> bool) -> HashMap<usize, (String, Option<String>)> {
     let mut by_file: HashMap<u32, Vec<usize>> = HashMap::new();
     for (i, f) in run.findings.iter().enumerate() {
-        if f.node != u32::MAX && wanted(i, f) {
+        if (f.node != u32::MAX || f.line > 0) && wanted(i, f) {
             by_file.entry(f.file).or_default().push(i);
         }
     }
@@ -329,7 +329,9 @@ pub fn all_of_findings(run: &Run, root: &Path, wanted: &dyn Fn(usize, &Finding) 
     let mut buf = Vec::new();
     for (file, idx) in files {
         let sf = &run.files[file as usize];
-        if !matches!(sf.kind, FileKind::Kotlin | FileKind::Script | FileKind::Gradle) {
+        let is_kt = sf.kind == FileKind::Kotlin || (sf.kind == FileKind::Asset && sf.rel.ends_with(".kt"));
+        let is_script = matches!(sf.kind, FileKind::Script | FileKind::Gradle) || (sf.kind == FileKind::Asset && sf.rel.ends_with(".kts"));
+        if !is_kt && !is_script {
             continue;
         }
         buf.clear();
@@ -338,14 +340,23 @@ pub fn all_of_findings(run: &Run, root: &Path, wanted: &dyn Fn(usize, &Finding) 
             Err(_) => continue,
         }
         normalize_line_ends(&mut buf);
-        if sf.kind == FileKind::Kotlin {
+        if is_kt {
             ws.parse(&buf);
         } else {
             ws.parse_script(&buf);
         }
-        let kf = KtFile { path: &sf.rel, src: &buf, lexed: &ws.lexed, tree: &ws.tree, root: "", script: sf.kind != FileKind::Kotlin };
+        let kf = KtFile { path: &sf.rel, src: &buf, lexed: &ws.lexed, tree: &ws.tree, root: "", script: !is_kt };
         for i in idx {
             let (mut n, mut leaf) = (run.findings[i].node, run.findings[i].sig);
+            if n == u32::MAX {
+                let off = line_col_offset(&kf, run.findings[i].line, run.findings[i].col);
+                n = node_at_offset(&kf, off);
+                if leaf.0 == u32::MAX {
+                    if let Some(c) = kf.lexed.comments.iter().find(|c| c.start <= off && off < c.end) {
+                        leaf = (c.start, c.end);
+                    }
+                }
+            }
             if leaf.0 == crate::rules::SIG_NODE {
                 (n, leaf) = (leaf.1, crate::rules::NO_SIG);
             }
@@ -355,6 +366,65 @@ pub fn all_of_findings(run: &Run, root: &Path, wanted: &dyn Fn(usize, &Finding) 
         }
     }
     out
+}
+
+fn line_col_offset(kf: &KtFile, line: u32, col: u32) -> u32 {
+    if line <= 1 && col <= 1 {
+        return 0;
+    }
+    let src = kf.src;
+    let mut cur_line = 1u32;
+    let mut start = 0usize;
+    if line > 1 {
+        for (i, &b) in src.iter().enumerate() {
+            if b == b'\n' {
+                cur_line += 1;
+                if cur_line == line {
+                    start = i + 1;
+                    break;
+                }
+            }
+        }
+        if cur_line < line {
+            return src.len() as u32;
+        }
+    }
+    let line_end = src[start..].iter().position(|&b| b == b'\n').map_or(src.len(), |p| start + p);
+    let line_str = std::str::from_utf8(&src[start..line_end]).unwrap_or("");
+    let want_cols = col.saturating_sub(1);
+    let mut seen_cols = 0u32;
+    let mut byte_off = 0usize;
+    for ch in line_str.chars() {
+        if seen_cols >= want_cols {
+            break;
+        }
+        seen_cols += ch.len_utf16() as u32;
+        byte_off += ch.len_utf8();
+    }
+    (start + byte_off).min(src.len()) as u32
+}
+
+fn node_at_offset(kf: &KtFile, off: u32) -> u32 {
+    let mut best = 0u32;
+    let mut best_span = u32::MAX;
+    for n in 0..kf.tree.len() {
+        let (s, e) = kf.span(n);
+        if s <= off && off < e.max(s + 1) {
+            let len = e.saturating_sub(s);
+            if len <= best_span {
+                best = n;
+                best_span = len;
+            }
+        }
+    }
+    if matches!(kf.tree.k(best), K::Name | K::ModifierList) {
+        if let Some(p) = kf.tree.parent_of(best) {
+            if matches!(kf.tree.k(p), K::Fun | K::Class | K::ObjectDeclaration | K::EnumEntry | K::Property | K::TypeParameter | K::TypeAlias | K::ValueParameter) {
+                return p;
+            }
+        }
+    }
+    best
 }
 
 #[cfg(test)]

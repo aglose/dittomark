@@ -123,6 +123,30 @@ pub struct GeneratedField {
     pub value: String,
 }
 
+/// A module source root or manifest file reported by Gradle (`android.sourceSets`).
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct SourceDir {
+    /// Source set name (`main`, `debug`, `release`, `test`, `androidTest`, `testFixtures`, …).
+    pub set: String,
+    /// `"java"`, `"kotlin"`, `"res"`, `"assets"`, or `"manifest"`.
+    pub kind: String,
+    /// Path relative to the project root (`/`-separated), or absolute if outside it.
+    pub path: String,
+}
+
+/// Module-level detekt extension or task configuration reported by Gradle.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct DetektModel {
+    /// `"extension"` or the task name (`"detekt"`, `"detektBuildScripts"`, …).
+    pub task: String,
+    pub config: Vec<String>,
+    pub includes: Vec<String>,
+    pub excludes: Vec<String>,
+    pub build_upon_default_config: Option<bool>,
+    pub all_rules: Option<bool>,
+    pub baseline: Option<String>,
+}
+
 #[derive(Debug, Default, PartialEq)]
 pub struct Module {
     /// The Gradle project path: `:`, `:app`, `:core:ui`.
@@ -149,6 +173,14 @@ pub struct Module {
     pub res_values: Vec<GeneratedField>,
     /// Its `buildConfigField`s, in the same scopes.
     pub build_config_fields: Vec<GeneratedField>,
+    /// Effective AGP `android.lint { ... }` options for this module.
+    pub lint: crate::lintopts::LintOptions,
+    /// `android.defaultConfig.vectorDrawables.useSupportLibrary`, if known.
+    pub vector_support_lib: Option<bool>,
+    /// Android `sourceSets` directories and manifests.
+    pub source_dirs: Vec<SourceDir>,
+    /// Module-level detekt extension/task configuration.
+    pub detekt: Vec<DetektModel>,
 }
 
 impl Module {
@@ -171,6 +203,14 @@ impl Module {
     /// The `buildConfigField`s named `name`, in every scope that sets it.
     pub fn build_config_fields_named<'a>(&'a self, name: &'a str) -> impl Iterator<Item = &'a GeneratedField> + 'a {
         self.build_config_fields.iter().filter(move |g| g.name == name)
+    }
+
+    pub(crate) fn detekt_mut(&mut self, task: &str) -> &mut DetektModel {
+        if let Some(i) = self.detekt.iter().position(|d| d.task == task) {
+            return &mut self.detekt[i];
+        }
+        self.detekt.push(DetektModel { task: task.to_string(), ..DetektModel::default() });
+        self.detekt.last_mut().unwrap()
     }
 }
 
@@ -206,6 +246,29 @@ impl Model {
             }
         }
         best.map(|(m, _)| m)
+    }
+
+    /// Find the module and AGP `sourceSets` directory owning project-relative `rel`.
+    pub fn source_dir_for_file(&self, rel: &str) -> Option<(&Module, &SourceDir)> {
+        let rel = rel.trim_start_matches('/');
+        let mut best: Option<(&Module, &SourceDir, usize)> = None;
+        for m in &self.modules {
+            for sd in &m.source_dirs {
+                let p = sd.path.trim_matches('/');
+                if p.is_empty() {
+                    continue;
+                }
+                let matched = if sd.kind == "manifest" {
+                    rel == p
+                } else {
+                    rel.strip_prefix(p).is_some_and(|r| r.is_empty() || r.starts_with('/'))
+                };
+                if matched && best.is_none_or(|(_, _, len)| p.len() > len) {
+                    best = Some((m, sd, p.len()));
+                }
+            }
+        }
+        best.map(|(m, sd, _)| (m, sd))
     }
 
     /// Whether the module at `module_dir` transitively depends on `group_artifact`
@@ -402,6 +465,89 @@ impl Model {
                         md.build_config_fields.push(g);
                     }
                 }
+                "lint-flag" => {
+                    let v: bool = field(2)?.parse().map_err(|_| bad())?;
+                    let md = m.modules.last_mut().ok_or_else(bad)?;
+                    match field(1)? {
+                        "warningsAsErrors" => md.lint.warnings_as_errors = Some(v),
+                        "ignoreWarnings" => md.lint.ignore_warnings = Some(v),
+                        "checkAllWarnings" => md.lint.check_all_warnings = Some(v),
+                        "ignoreTestSources" => md.lint.ignore_test_sources = Some(v),
+                        "ignoreTestFixturesSources" => md.lint.ignore_test_fixtures_sources = Some(v),
+                        "checkTestSources" => md.lint.check_test_sources = Some(v),
+                        "checkDependencies" => md.lint.check_dependencies = Some(v),
+                        "abortOnError" => md.lint.abort_on_error = Some(v),
+                        "checkReleaseBuilds" => md.lint.check_release_builds = Some(v),
+                        _ => {}
+                    }
+                }
+                "lint-list" => {
+                    let ids: Vec<String> = f.get(2).copied().unwrap_or("").split(' ').filter(|s| !s.is_empty()).map(str::to_string).collect();
+                    let name = field(1)?;
+                    let md = m.modules.last_mut().ok_or_else(bad)?;
+                    match name {
+                        "disable" => md.lint.disable.extend(ids),
+                        "enable" => md.lint.enable.extend(ids),
+                        _ => md.lint.add(name, &ids),
+                    }
+                }
+                "lint-file" => {
+                    let path = field(2)?.to_string();
+                    let md = m.modules.last_mut().ok_or_else(bad)?;
+                    match field(1)? {
+                        "lintConfig" => md.lint.lint_config.push(path),
+                        "baseline" => md.lint.baseline = Some(path),
+                        _ => {}
+                    }
+                }
+                "vector-support" => {
+                    let v: bool = field(1)?.parse().map_err(|_| bad())?;
+                    m.modules.last_mut().ok_or_else(bad)?.vector_support_lib = Some(v);
+                }
+                "src-dir" => {
+                    let sd = SourceDir { set: field(1)?.to_string(), kind: field(2)?.to_string(), path: field(3)?.to_string() };
+                    m.modules.last_mut().ok_or_else(bad)?.source_dirs.push(sd);
+                }
+                "detekt-config" => {
+                    let task = field(1)?;
+                    let path = field(2)?.to_string();
+                    let d = m.modules.last_mut().ok_or_else(bad)?.detekt_mut(task);
+                    if !d.config.contains(&path) {
+                        d.config.push(path);
+                    }
+                }
+                "detekt-include" => {
+                    let task = field(1)?;
+                    let glob = field(2)?.to_string();
+                    let d = m.modules.last_mut().ok_or_else(bad)?.detekt_mut(task);
+                    if !d.includes.contains(&glob) {
+                        d.includes.push(glob);
+                    }
+                }
+                "detekt-exclude" => {
+                    let task = field(1)?;
+                    let glob = field(2)?.to_string();
+                    let d = m.modules.last_mut().ok_or_else(bad)?.detekt_mut(task);
+                    if !d.excludes.contains(&glob) {
+                        d.excludes.push(glob);
+                    }
+                }
+                "detekt-flag" => {
+                    let task = field(1)?;
+                    let name = field(2)?;
+                    let v: bool = field(3)?.parse().map_err(|_| bad())?;
+                    let d = m.modules.last_mut().ok_or_else(bad)?.detekt_mut(task);
+                    match name {
+                        "buildUponDefaultConfig" => d.build_upon_default_config = Some(v),
+                        "allRules" => d.all_rules = Some(v),
+                        _ => {}
+                    }
+                }
+                "detekt-baseline" => {
+                    let task = field(1)?;
+                    let path = field(2)?.to_string();
+                    m.modules.last_mut().ok_or_else(bad)?.detekt_mut(task).baseline = Some(path);
+                }
                 "failed" => m.failed.push((field(1)?.to_string(), f.get(2).copied().unwrap_or("").to_string())),
                 _ => {}
             }
@@ -418,6 +564,40 @@ impl Model {
         let on_disk = |p: &Path| p.is_file();
         for p in m.artifacts.iter_mut().chain(&mut m.lib_manifests).map(|a| &mut a.path).chain(m.modules.iter_mut().flat_map(|md| &mut md.boot)) {
             resolve(p, &on_disk);
+        }
+        let resolve_str = |s: &mut String| {
+            if s.starts_with('$') {
+                let p = homes.resolve(s, &writer, &|p: &Path| p.exists());
+                let norm = p.to_string_lossy().replace('\\', "/");
+                if let Some(root) = homes.get("ROOT") {
+                    let root_norm = root.replace('\\', "/");
+                    let trimmed = root_norm.trim_end_matches('/');
+                    if let Some(rel) = norm.strip_prefix(trimmed).and_then(|r| r.strip_prefix('/')) {
+                        *s = rel.to_string();
+                        return;
+                    }
+                }
+                *s = norm;
+            }
+        };
+        for md in &mut m.modules {
+            for p in &mut md.lint.lint_config {
+                resolve_str(p);
+            }
+            if let Some(b) = &mut md.lint.baseline {
+                resolve_str(b);
+            }
+            for sd in &mut md.source_dirs {
+                resolve_str(&mut sd.path);
+            }
+            for dm in &mut md.detekt {
+                for c in &mut dm.config {
+                    resolve_str(c);
+                }
+                if let Some(b) = &mut dm.baseline {
+                    resolve_str(b);
+                }
+            }
         }
         // A JDK of another release than the model's is not taken while the writer's is there.
         let want = m.jdk_release.clone();
@@ -446,6 +626,10 @@ impl Model {
     /// placeholders (`portable::Homes::none()`: every path as it is).
     pub fn write_with(&self, homes: &portable::Homes) -> String {
         let path = |p: &Path| homes.portable(p);
+        let rel_or_port = |s: &str| {
+            let p = Path::new(s);
+            if p.is_absolute() { homes.portable(p) } else { s.to_string() }
+        };
         let mut out = format!(
             "{HEADER}\t{VERSION}\n# Written by `dittomark model`; do not edit. The format is described in dittomark's src/model/mod.rs.\n"
         );
@@ -495,6 +679,66 @@ impl Model {
             }
             for g in &m.build_config_fields {
                 out.push_str(&format!("build-config-field\t{}\t{}\t{}\t{}\n", g.scope, g.kind, g.name, g.value));
+            }
+            for (name, flag) in [
+                ("warningsAsErrors", m.lint.warnings_as_errors),
+                ("ignoreWarnings", m.lint.ignore_warnings),
+                ("checkAllWarnings", m.lint.check_all_warnings),
+                ("ignoreTestSources", m.lint.ignore_test_sources),
+                ("ignoreTestFixturesSources", m.lint.ignore_test_fixtures_sources),
+                ("checkTestSources", m.lint.check_test_sources),
+                ("checkDependencies", m.lint.check_dependencies),
+                ("abortOnError", m.lint.abort_on_error),
+                ("checkReleaseBuilds", m.lint.check_release_builds),
+            ] {
+                if let Some(v) = flag {
+                    out.push_str(&format!("lint-flag\t{name}\t{v}\n"));
+                }
+            }
+            for (name, list) in [
+                ("disable", &m.lint.disable),
+                ("enable", &m.lint.enable),
+                ("checkOnly", &m.lint.check_only),
+                ("informational", &m.lint.informational),
+                ("warning", &m.lint.warning),
+                ("error", &m.lint.error),
+                ("fatal", &m.lint.fatal),
+            ] {
+                if !list.is_empty() {
+                    out.push_str(&format!("lint-list\t{name}\t{}\n", list.join(" ")));
+                }
+            }
+            for c in &m.lint.lint_config {
+                out.push_str(&format!("lint-file\tlintConfig\t{}\n", rel_or_port(c)));
+            }
+            if let Some(b) = &m.lint.baseline {
+                out.push_str(&format!("lint-file\tbaseline\t{}\n", rel_or_port(b)));
+            }
+            if let Some(v) = m.vector_support_lib {
+                out.push_str(&format!("vector-support\t{v}\n"));
+            }
+            for sd in &m.source_dirs {
+                out.push_str(&format!("src-dir\t{}\t{}\t{}\n", sd.set, sd.kind, rel_or_port(&sd.path)));
+            }
+            for dm in &m.detekt {
+                for c in &dm.config {
+                    out.push_str(&format!("detekt-config\t{}\t{}\n", dm.task, rel_or_port(c)));
+                }
+                for inc in &dm.includes {
+                    out.push_str(&format!("detekt-include\t{}\t{inc}\n", dm.task));
+                }
+                for ex in &dm.excludes {
+                    out.push_str(&format!("detekt-exclude\t{}\t{ex}\n", dm.task));
+                }
+                if let Some(v) = dm.build_upon_default_config {
+                    out.push_str(&format!("detekt-flag\t{}\tbuildUponDefaultConfig\t{v}\n", dm.task));
+                }
+                if let Some(v) = dm.all_rules {
+                    out.push_str(&format!("detekt-flag\t{}\tallRules\t{v}\n", dm.task));
+                }
+                if let Some(b) = &dm.baseline {
+                    out.push_str(&format!("detekt-baseline\t{}\t{}\n", dm.task, rel_or_port(b)));
+                }
             }
         }
         for (what, why) in &self.failed {
@@ -604,6 +848,11 @@ fn write_ids(ids: &[usize]) -> String {
 /// files adds nothing and one warning: the run goes on with library types unknown.
 pub fn apply(cfg: &mut Config) {
     apply_read(cfg, None);
+}
+
+/// Read the model synchronously when present (`cmd_check` attaches its Gradle metadata before `Engine::new`).
+pub fn read_now(root: &Path) -> Read {
+    read(root)
 }
 
 /// What `apply` reads (the model, checked against the build files, whose walk takes a while in a
@@ -1096,5 +1345,65 @@ classpath\tdebugCompileClasspath\t1
         assert_eq!(mains, vec![":app"]);
 
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn lint_vector_source_dirs_and_detekt_round_trip_and_lookup() {
+        let repo_root = if cfg!(windows) { r"C:\repo" } else { "/repo" };
+        let extra_lint = if cfg!(windows) { r"C:\repo\app\extra-lint.xml" } else { "/repo/app/extra-lint.xml" };
+        let mut lint = crate::lintopts::LintOptions::default();
+        lint.warnings_as_errors = Some(true);
+        lint.disable = vec!["HardcodedText".into()];
+        lint.lint_config = vec!["app/lint.xml".into(), extra_lint.into()];
+        lint.baseline = Some("app/lint-baseline.xml".into());
+
+        let m = Model {
+            key: "00112233445566778899aabbccddeeff".into(),
+            modules: vec![Module {
+                path: ":app".into(),
+                dir: "app".into(),
+                kind: Some("app".into()),
+                lint,
+                vector_support_lib: Some(true),
+                source_dirs: vec![
+                    SourceDir { set: "main".into(), kind: "res".into(), path: "app/custom-res".into() },
+                    SourceDir { set: "main".into(), kind: "manifest".into(), path: "app/CustomManifest.xml".into() },
+                    SourceDir { set: "debug".into(), kind: "res".into(), path: "app/custom-res/nested".into() },
+                ],
+                detekt: vec![DetektModel {
+                    task: "extension".into(),
+                    config: vec!["config/detekt.yml".into()],
+                    includes: vec!["**/*.kt".into()],
+                    excludes: vec!["**/generated/**".into()],
+                    build_upon_default_config: Some(true),
+                    all_rules: Some(false),
+                    baseline: Some("app/detekt-baseline.xml".into()),
+                }],
+                ..Module::default()
+            }],
+            ..Model::default()
+        };
+
+        let homes = portable::Homes::none().with_root(Path::new(repo_root));
+        let text = m.write_with(&homes);
+        assert!(text.contains("lint-flag\twarningsAsErrors\ttrue\n"));
+        assert!(text.contains("lint-file\tlintConfig\tapp/lint.xml\n"));
+        assert!(text.contains("lint-file\tlintConfig\t$ROOT/app/extra-lint.xml\n"));
+        assert!(text.contains("vector-support\ttrue\n"));
+        assert!(text.contains("src-dir\tmain\tres\tapp/custom-res\n"));
+        assert!(text.contains("detekt-config\textension\tconfig/detekt.yml\n"));
+        let parsed = Model::parse_with(&text, &homes).unwrap();
+        assert_eq!(parsed.modules[0].lint.lint_config, vec!["app/lint.xml", "app/extra-lint.xml"]);
+        assert_eq!(parsed.modules[0].lint.baseline.as_deref(), Some("app/lint-baseline.xml"));
+        assert_eq!(parsed.modules[0].vector_support_lib, Some(true));
+        assert_eq!(parsed.modules[0].source_dirs, m.modules[0].source_dirs);
+        assert_eq!(parsed.modules[0].detekt, m.modules[0].detekt);
+
+        // Lookup: exact manifest match, longest prefix match, and sibling prefix non-match.
+        assert_eq!(parsed.source_dir_for_file("app/CustomManifest.xml").map(|(_, sd)| sd.kind.as_str()), Some("manifest"));
+        assert!(parsed.source_dir_for_file("app/CustomManifest.xml/extra").is_none());
+        assert_eq!(parsed.source_dir_for_file("app/custom-res/nested/values/strings.xml").map(|(_, sd)| sd.set.as_str()), Some("debug"));
+        assert_eq!(parsed.source_dir_for_file("app/custom-res/values/strings.xml").map(|(_, sd)| sd.set.as_str()), Some("main"));
+        assert!(parsed.source_dir_for_file("app/custom-res2/values/strings.xml").is_none());
     }
 }

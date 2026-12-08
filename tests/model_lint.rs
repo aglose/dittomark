@@ -1998,3 +1998,241 @@ fn model_placeholders_res_values_and_build_config_fields_round_trip_and_compat()
 
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn model_lint_options_apply_to_groovy_module_without_warning() {
+    use dittomark::lintopts::LintOptions;
+    use dittomark::rules::Severity;
+
+    let dir = temp_dir("model-lint-opts");
+    write_file(&dir, "settings.gradle", "include ':app'\n");
+    write_file(
+        &dir,
+        "app/build.gradle",
+        "plugins { id 'com.android.application' }\nandroid {\n  lint {\n    disable 'HardcodedText'\n    warningsAsErrors = true\n  }\n}\n",
+    );
+    write_file(
+        &dir,
+        "app/src/main/AndroidManifest.xml",
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\"com.example\">\n  <application android:debuggable=\"true\"/>\n</manifest>\n",
+    );
+    write_file(
+        &dir,
+        "app/src/main/res/layout/main.xml",
+        "<TextView xmlns:android=\"http://schemas.android.com/apk/res/android\" android:text=\"Hello\"/>\n",
+    );
+
+    let mut lint = LintOptions::default();
+    lint.disable.push("HardcodedText".into());
+    lint.warnings_as_errors = Some(true);
+
+    let model = Arc::new(Model {
+        key: key::staleness_key(&dir),
+        modules: vec![Module {
+            path: ":app".into(),
+            dir: "app".into(),
+            kind: Some("app".into()),
+            min_sdk: Some(24),
+            lint,
+            ..Module::default()
+        }],
+        ..Model::default()
+    });
+
+    let mut cfg = Config::new(dir.clone());
+    cfg.detekt_enabled = false;
+    cfg.ktlint_enabled = false;
+    cfg.model = Some(model);
+    let engine = Engine::new(cfg);
+    assert!(
+        !engine.cfg.warnings.iter().any(|w| w.contains("Groovy")),
+        "model-covered Groovy module must not emit Groovy lint warning: {:?}",
+        engine.cfg.warnings
+    );
+
+    let run = engine.run();
+    let ids: Vec<(&str, Severity)> = run.findings.iter().map(|f| (run.metas[f.rule as usize].id, run.severity(f))).collect();
+    assert!(!ids.iter().any(|(id, _)| *id == "HardcodedText"), "expected HardcodedText disabled, got {ids:?}");
+    assert!(ids.iter().any(|(id, sev)| *id == "HardcodedDebugMode" && *sev == Severity::Error), "expected HardcodedDebugMode promoted to Error, got {ids:?}");
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn model_vector_support_lib_controls_vector_checks_in_groovy_module() {
+    let dir = temp_dir("model-vector-support");
+    write_file(&dir, "settings.gradle", "include ':app'\n");
+    write_file(&dir, "app/build.gradle", "plugins { id 'com.android.application' }\n");
+    write_file(&dir, "app/src/main/AndroidManifest.xml", "<manifest package=\"com.example\"><application/></manifest>\n");
+    let long_path = format!("M0,0 {}", "L1,1 ".repeat(700));
+    write_file(
+        &dir,
+        "app/src/main/res/drawable/ic_vec.xml",
+        &format!(
+            "<vector xmlns:android=\"http://schemas.android.com/apk/res/android\" android:width=\"24dp\" android:height=\"24dp\" android:viewportWidth=\"24\" android:viewportHeight=\"24\">\n  <path android:fillColor=\"@android:color/black\" android:pathData=\"{long_path}\"/>\n</vector>\n"
+        ),
+    );
+
+    let run_with = |support: bool| {
+        let model = Arc::new(Model {
+            key: key::staleness_key(&dir),
+            modules: vec![Module {
+                path: ":app".into(),
+                dir: "app".into(),
+                kind: Some("app".into()),
+                min_sdk: Some(19),
+                vector_support_lib: Some(support),
+                ..Module::default()
+            }],
+            ..Model::default()
+        });
+        let mut cfg = Config::new(dir.clone());
+        cfg.detekt_enabled = false;
+        cfg.ktlint_enabled = false;
+        cfg.only = vec!["VectorRaster".into(), "VectorPath".into()];
+        cfg.model = Some(model);
+        let run = Engine::new(cfg).run();
+        run.findings.iter().map(|f| run.metas[f.rule as usize].id).collect::<Vec<_>>()
+    };
+
+    let without_support = run_with(false);
+    assert!(without_support.contains(&"VectorRaster"), "expected VectorRaster when vector_support_lib=false, got {without_support:?}");
+    assert!(!without_support.contains(&"VectorPath"), "expected no VectorPath when vector_support_lib=false, got {without_support:?}");
+
+    let with_support = run_with(true);
+    assert!(with_support.contains(&"VectorPath"), "expected VectorPath when vector_support_lib=true, got {with_support:?}");
+    assert!(!with_support.contains(&"VectorRaster"), "expected no VectorRaster when vector_support_lib=true, got {with_support:?}");
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn model_custom_source_dirs_discover_res_manifest_and_test_sets() {
+    use dittomark::model::SourceDir;
+
+    let dir = temp_dir("model-source-dirs");
+    write_file(&dir, "settings.gradle", "include ':app'\n");
+    write_file(&dir, "app/build.gradle", "plugins { id 'com.android.application' }\n");
+    write_file(
+        &dir,
+        "app/alt/CustomManifest.xml",
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\"com.example\">\n  <application android:debuggable=\"true\"/>\n</manifest>\n",
+    );
+    write_file(
+        &dir,
+        "app/custom-res/layout/screen.xml",
+        "<TextView xmlns:android=\"http://schemas.android.com/apk/res/android\" android:text=\"Custom Res Text\"/>\n",
+    );
+    write_file(&dir, "app/custom-main/com/example/MainFoo.kt", "package com.example\nconst val P = \"/sdcard/main\"\n");
+    write_file(&dir, "app/custom-tests/com/example/TestFoo.kt", "package com.example\nconst val T = \"/sdcard/test\"\n");
+
+    let model = Arc::new(Model {
+        key: key::staleness_key(&dir),
+        modules: vec![Module {
+            path: ":app".into(),
+            dir: "app".into(),
+            kind: Some("app".into()),
+            min_sdk: Some(24),
+            source_dirs: vec![
+                SourceDir { set: "main".into(), kind: "manifest".into(), path: "app/alt/CustomManifest.xml".into() },
+                SourceDir { set: "main".into(), kind: "res".into(), path: "app/custom-res".into() },
+                SourceDir { set: "main".into(), kind: "kotlin".into(), path: "app/custom-main".into() },
+                SourceDir { set: "test".into(), kind: "kotlin".into(), path: "app/custom-tests".into() },
+            ],
+            ..Module::default()
+        }],
+        ..Model::default()
+    });
+
+    let mut cfg = Config::new(dir.clone());
+    cfg.detekt_enabled = false;
+    cfg.ktlint_enabled = false;
+    cfg.only = vec!["HardcodedDebugMode".into(), "HardcodedText".into(), "SdCardPath".into()];
+    cfg.model = Some(model);
+    let run = Engine::new(cfg).run();
+    let got: Vec<(&str, &str)> = run.findings.iter().map(|f| (run.metas[f.rule as usize].id, run.files[f.file as usize].rel.as_str())).collect();
+    assert!(got.contains(&("HardcodedDebugMode", "app/alt/CustomManifest.xml")), "got {got:?}");
+    assert!(got.contains(&("HardcodedText", "app/custom-res/layout/screen.xml")), "got {got:?}");
+    assert!(got.contains(&("SdCardPath", "app/custom-main/com/example/MainFoo.kt")), "got {got:?}");
+    assert!(!got.iter().any(|(_, rel)| rel.contains("custom-tests")), "custom test source set must be skipped by default, got {got:?}");
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn model_detekt_synthesis_honors_configs_excludes_and_sets_keeping_lint_on() {
+    use dittomark::model::DetektModel;
+
+    let dir = temp_dir("model-detekt");
+    write_file(&dir, "settings.gradle.kts", "include(\":feature\")\n");
+    write_file(&dir, "build.gradle.kts", "fun emptyBuild() {}\n");
+    write_file(&dir, "feature/build.gradle.kts", "plugins { id(\"com.android.library\") }\n");
+    write_file(&dir, "root-detekt.yml", "style:\n  ForbiddenComment:\n    active: true\n");
+    write_file(&dir, "kts-detekt.yml", "empty-blocks:\n  EmptyFunctionBlock:\n    active: true\n");
+    write_file(&dir, "feature/feature-detekt.yml", "empty-blocks:\n  EmptyClassBlock:\n    active: true\n");
+
+    write_file(&dir, "src/main/kotlin/RootMain.kt", "// TODO: root\nclass RootMain { fun emptyRoot() {} }\n");
+    write_file(&dir, "src/main/kotlin/GenExcluded.kt", "// TODO: excluded\n");
+    write_file(&dir, "feature/src/main/kotlin/Feat.kt", "// TODO: feat\nclass EmptyFeat {}\n");
+    write_file(
+        &dir,
+        "feature/src/main/res/layout/feat.xml",
+        "<TextView xmlns:android=\"http://schemas.android.com/apk/res/android\" android:text=\"Feat\"/>\n",
+    );
+
+    let model = Arc::new(Model {
+        key: key::staleness_key(&dir),
+        modules: vec![
+            Module {
+                path: ":".into(),
+                dir: ".".into(),
+                detekt: vec![
+                    DetektModel {
+                        task: "extension".into(),
+                        config: vec!["root-detekt.yml".into()],
+                        excludes: vec!["**/GenExcluded.kt".into()],
+                        build_upon_default_config: Some(false),
+                        ..DetektModel::default()
+                    },
+                    DetektModel {
+                        task: "detektBuildScripts".into(),
+                        config: vec!["kts-detekt.yml".into()],
+                        build_upon_default_config: Some(false),
+                        ..DetektModel::default()
+                    },
+                ],
+                ..Module::default()
+            },
+            Module {
+                path: ":feature".into(),
+                dir: "feature".into(),
+                kind: Some("lib".into()),
+                detekt: vec![DetektModel {
+                    task: "extension".into(),
+                    config: vec!["feature/feature-detekt.yml".into()],
+                    build_upon_default_config: Some(false),
+                    ..DetektModel::default()
+                }],
+                ..Module::default()
+            },
+        ],
+        ..Model::default()
+    });
+
+    let mut cfg = Config::new(dir.clone());
+    cfg.ktlint_enabled = false;
+    cfg.model = Some(model);
+    let engine = Engine::new(cfg);
+    assert!(engine.needs_types(), "model-synthesized module sets must not disable semantic checks");
+    let run = engine.run();
+    let got: Vec<(&str, &str)> = run.findings.iter().map(|f| (run.metas[f.rule as usize].id, run.files[f.file as usize].rel.as_str())).collect();
+
+    assert!(got.contains(&("ForbiddenComment", "src/main/kotlin/RootMain.kt")), "got {got:?}");
+    assert!(!got.iter().any(|(_, rel)| rel.contains("GenExcluded.kt")), "excluded file must not report, got {got:?}");
+    assert!(got.contains(&("EmptyFunctionBlock", "build.gradle.kts")), "detektBuildScripts kts set must report EmptyFunctionBlock, got {got:?}");
+    assert!(got.contains(&("EmptyClassBlock", "feature/src/main/kotlin/Feat.kt")), "submodule distinct detekt config must apply, got {got:?}");
+    assert!(!got.contains(&("ForbiddenComment", "feature/src/main/kotlin/Feat.kt")), "submodule config has buildUponDefaultConfig=false without ForbiddenComment, got {got:?}");
+    assert!(got.contains(&("HardcodedText", "feature/src/main/res/layout/feat.xml")), "lint must remain active alongside model detekt sets, got {got:?}");
+
+    let _ = std::fs::remove_dir_all(&dir);
+}

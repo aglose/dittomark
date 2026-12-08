@@ -526,8 +526,13 @@ impl<'s, 'a> Typed<'s, 'a> {
 
     /// Whether the file is in a test source set (`JavaContext.isTestSource`).
     pub fn is_test_source(&mut self) -> bool {
-        let (shared, path) = (self.shared, self.f.path);
-        *self.test_source.get_or_insert_with(|| shared.gradle && crate::config::LINT_TEST_SOURCES.iter().any(|g| crate::glob::glob_match(g.as_bytes(), path.as_bytes())))
+        let (shared, path, cfg) = (self.shared, self.f.path, self.cfg);
+        *self.test_source.get_or_insert_with(|| {
+            if let Some((_, sd)) = cfg.model.as_deref().and_then(|m| m.source_dir_for_file(path)) {
+                return sd.set.starts_with("test") || sd.set.starts_with("androidTest") || sd.set.ends_with("Test");
+            }
+            shared.gradle && crate::config::LINT_TEST_SOURCES.iter().any(|g| crate::glob::glob_match(g.as_bytes(), path.as_bytes()))
+        })
     }
 
     /// Whether the root is a Gradle build (else lint's command-line layout).
