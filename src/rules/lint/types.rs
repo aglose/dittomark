@@ -885,6 +885,15 @@ impl<'s, 'a> Typed<'s, 'a> {
         Some(out.into_iter().map(|(a, _)| a).collect())
     }
 
+    /// The annotations written on a project declaration itself (a function, class or object),
+    /// with their classes resolved where they are written: `JavaEvaluator.getAnnotations(owner,
+    /// inHierarchy = false)` for a source declaration. `None`: an annotation's class is unknown.
+    pub fn own_decl_anns(&mut self, id: DeclId) -> Option<Vec<Arc<Ann>>> {
+        let mut out = Vec::new();
+        self.decl_anns(id, None, false, &mut out)?;
+        Some(out.into_iter().map(|(a, _)| a).collect())
+    }
+
     /// Annotations on `sig` and any methods `sig` overrides (`JavaEvaluator.getAnnotations(method, inHierarchy = true)`).
     pub fn inherited_method_anns(&mut self, sig: &Sig) -> Option<Vec<Arc<Ann>>> {
         let mut out = Vec::new();

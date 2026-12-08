@@ -1,0 +1,970 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;callee_shapes&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="callee_shapes"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread override fun bu() { super.bu(); bw(); super.bw() }"
+        errorLine2="                                                          ~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="23"
+            column="59"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    fun f(l: Lib) { l.wx() }"
+        errorLine2="                      ~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="48"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    fun k(l: Lib) { l.wx() }"
+        errorLine2="                      ~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="55"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    private fun pk(l: Lib) { l.wx() }"
+        errorLine2="                               ~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="56"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    fun dm(l: Lib) { l.wx() }"
+        errorLine2="                       ~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="61"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    open fun om(l: Lib) { l.wx() }"
+        errorLine2="                            ~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="66"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun f1() { a.iw() }"
+        errorLine2="                           ~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="70"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun f2() { a.dw() }"
+        errorLine2="                           ~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="71"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun f3() { b.aw(); b.bw() }"
+        errorLine2="                           ~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="72"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun f3() { b.aw(); b.bw() }"
+        errorLine2="                                   ~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="72"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun f4() { l.wl { } }"
+        errorLine2="                           ~~~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="73"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Argument must run from `@WorkerThread`, but is requiring `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun f5() { l.wl(::f1) }"
+        errorLine2="                              ~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="74"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun f5() { l.wl(::f1) }"
+        errorLine2="                           ~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="74"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun f6() { l.wx(y = 2) }"
+        errorLine2="                           ~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="75"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun f7() { l.il() }"
+        errorLine2="                           ~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="76"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread suspend fun f8() { l.sp() }"
+        errorLine2="                                   ~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="77"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun f9() { l.gen(&quot;x&quot;) }"
+        errorLine2="                           ~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="78"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun f12() { l() }"
+        errorLine2="                          ~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="81"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun f13() { l.ext() }"
+        errorLine2="                            ~~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="82"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun f14() { Single.ow() }"
+        errorLine2="                                 ~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="83"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun f15() { Lib() }"
+        errorLine2="                          ~~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="84"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun f16() { l.self().self() }"
+        errorLine2="                            ~~~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="85"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun f16() { l.self().self() }"
+        errorLine2="                                   ~~~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="85"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Argument must run from `@WorkerThread`, but is requiring `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun f17() { l.wl { l.u() } }"
+        errorLine2="                               ~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="86"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun f17() { l.wl { l.u() } }"
+        errorLine2="                            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="86"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @MainThread fun f18() { l.wx() }"
+        errorLine2="                              ~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="87"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@{Main,Ui}Thread`, but context is allowing `@AnyThread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @AnyThread fun f19() { l.u() }"
+        errorLine2="                             ~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="88"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@{Main,Ui}Thread`, but context is allowing `@BinderThread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @BinderThread fun f20() { l.u() }"
+        errorLine2="                                ~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="89"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@{Main,Ui}Thread`, but context is allowing `@WorkerThread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @androidx.annotation.WorkerThread fun f21() { l.u() }"
+        errorLine2="                                                    ~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="90"
+            column="53"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun f22() { l.wx(l.wx()) }"
+        errorLine2="                            ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="91"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun f22() { l.wx(l.wx()) }"
+        errorLine2="                                 ~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="91"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread private fun f23() { l.wx() }"
+        errorLine2="                                    ~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="92"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun f24() { return l.wx().let { } }"
+        errorLine2="                                   ~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="93"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun f25() { val r = Runnable { }; r.run(); l.wx() }"
+        errorLine2="                                                           ~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="94"
+            column="60"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun f26() { for (i in 0..1) l.wx() }"
+        errorLine2="                                            ~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="95"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun f27() { while (false) { l.wx() } }"
+        errorLine2="                                            ~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="96"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun f28() { l.wx(); throw Exception() }"
+        errorLine2="                            ~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="97"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun f29() { (l).wx() }"
+        errorLine2="                              ~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="98"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun f30() { l.wx()!!.toString() }"
+        errorLine2="                            ~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="99"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="StaticInitializerThreadConstraint"
+        severity="Warning"
+        message="`companion object` initialization has a call that must be from `@WorkerThread`"
+        category="Correctness"
+        priority="4"
+        summary="Static initializer with thread requirement"
+        explanation="A static initializer runs on whichever thread first triggers it, so a call there that requires a specific thread may run on the wrong one. Consider initializing such state lazily (or triggering the initialization eagerly and suppressing this report) on the required thread."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="        val s1 = Lib().u()"
+        errorLine2="                 ~~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="104"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="StaticInitializerThreadConstraint"
+        severity="Warning"
+        message="`companion object` initialization has a call that must be from `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="4"
+        summary="Static initializer with thread requirement"
+        explanation="A static initializer runs on whichever thread first triggers it, so a call there that requires a specific thread may run on the wrong one. Consider initializing such state lazily (or triggering the initialization eagerly and suppressing this report) on the required thread."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="        val s1 = Lib().u()"
+        errorLine2="                       ~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="104"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="StaticInitializerThreadConstraint"
+        severity="Warning"
+        message="`companion object` initialization has a call that must be from `@WorkerThread`"
+        category="Correctness"
+        priority="4"
+        summary="Static initializer with thread requirement"
+        explanation="A static initializer runs on whichever thread first triggers it, so a call there that requires a specific thread may run on the wrong one. Consider initializing such state lazily (or triggering the initialization eagerly and suppressing this report) on the required thread."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="        val s2 = Lib().self().wx()"
+        errorLine2="                 ~~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="105"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="StaticInitializerThreadConstraint"
+        severity="Warning"
+        message="`companion object` initialization has a call that must be from `@WorkerThread`"
+        category="Correctness"
+        priority="4"
+        summary="Static initializer with thread requirement"
+        explanation="A static initializer runs on whichever thread first triggers it, so a call there that requires a specific thread may run on the wrong one. Consider initializing such state lazily (or triggering the initialization eagerly and suppressing this report) on the required thread."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="        val s2 = Lib().self().wx()"
+        errorLine2="                       ~~~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="105"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="StaticInitializerThreadConstraint"
+        severity="Warning"
+        message="`companion object` initialization has a call that must be from `@WorkerThread`"
+        category="Correctness"
+        priority="4"
+        summary="Static initializer with thread requirement"
+        explanation="A static initializer runs on whichever thread first triggers it, so a call there that requires a specific thread may run on the wrong one. Consider initializing such state lazily (or triggering the initialization eagerly and suppressing this report) on the required thread."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="        val s2 = Lib().self().wx()"
+        errorLine2="                              ~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="105"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="StaticInitializerThreadConstraint"
+        severity="Warning"
+        message="`companion object` initialization has a call that must be from `@WorkerThread`"
+        category="Correctness"
+        priority="4"
+        summary="Static initializer with thread requirement"
+        explanation="A static initializer runs on whichever thread first triggers it, so a call there that requires a specific thread may run on the wrong one. Consider initializing such state lazily (or triggering the initialization eagerly and suppressing this report) on the required thread."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="        @JvmStatic val s5 = Lib().self().wx()"
+        errorLine2="                            ~~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="109"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="StaticInitializerThreadConstraint"
+        severity="Warning"
+        message="`companion object` initialization has a call that must be from `@WorkerThread`"
+        category="Correctness"
+        priority="4"
+        summary="Static initializer with thread requirement"
+        explanation="A static initializer runs on whichever thread first triggers it, so a call there that requires a specific thread may run on the wrong one. Consider initializing such state lazily (or triggering the initialization eagerly and suppressing this report) on the required thread."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="        @JvmStatic val s5 = Lib().self().wx()"
+        errorLine2="                                  ~~~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="109"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="StaticInitializerThreadConstraint"
+        severity="Warning"
+        message="`companion object` initialization has a call that must be from `@WorkerThread`"
+        category="Correctness"
+        priority="4"
+        summary="Static initializer with thread requirement"
+        explanation="A static initializer runs on whichever thread first triggers it, so a call there that requires a specific thread may run on the wrong one. Consider initializing such state lazily (or triggering the initialization eagerly and suppressing this report) on the required thread."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="        @JvmStatic val s5 = Lib().self().wx()"
+        errorLine2="                                         ~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="109"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="StaticInitializerThreadConstraint"
+        severity="Warning"
+        message="`companion object` initialization has a call that must be from `@WorkerThread`"
+        category="Correctness"
+        priority="4"
+        summary="Static initializer with thread requirement"
+        explanation="A static initializer runs on whichever thread first triggers it, so a call there that requires a specific thread may run on the wrong one. Consider initializing such state lazily (or triggering the initialization eagerly and suppressing this report) on the required thread."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="        val s6 = Single.ow()"
+        errorLine2="                        ~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="111"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="StaticInitializerThreadConstraint"
+        severity="Warning"
+        message="`companion object` initialization has a call that must be from `@WorkerThread`"
+        category="Correctness"
+        priority="4"
+        summary="Static initializer with thread requirement"
+        explanation="A static initializer runs on whichever thread first triggers it, so a call there that requires a specific thread may run on the wrong one. Consider initializing such state lazily (or triggering the initialization eagerly and suppressing this report) on the required thread."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="        val s7 = listOf(1).map { Lib().self().wx() }"
+        errorLine2="                           ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="112"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="StaticInitializerThreadConstraint"
+        severity="Warning"
+        message="`object` initialization has a call that must be from `@WorkerThread`"
+        category="Correctness"
+        priority="4"
+        summary="Static initializer with thread requirement"
+        explanation="A static initializer runs on whichever thread first triggers it, so a call there that requires a specific thread may run on the wrong one. Consider initializing such state lazily (or triggering the initialization eagerly and suppressing this report) on the required thread."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    val o1 = Single.ow()"
+        errorLine2="                    ~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="118"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="StaticInitializerThreadConstraint"
+        severity="Warning"
+        message="`object` initialization has a call that must be from `@WorkerThread`"
+        category="Correctness"
+        priority="4"
+        summary="Static initializer with thread requirement"
+        explanation="A static initializer runs on whichever thread first triggers it, so a call there that requires a specific thread may run on the wrong one. Consider initializing such state lazily (or triggering the initialization eagerly and suppressing this report) on the required thread."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    val o2 = Single.ow()"
+        errorLine2="                    ~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="119"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="StaticInitializerThreadConstraint"
+        severity="Warning"
+        message="Top-level initialization has a call that must be from `@WorkerThread`"
+        category="Correctness"
+        priority="4"
+        summary="Static initializer with thread requirement"
+        explanation="A static initializer runs on whichever thread first triggers it, so a call there that requires a specific thread may run on the wrong one. Consider initializing such state lazily (or triggering the initialization eagerly and suppressing this report) on the required thread."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="val t1 = Single.ow()"
+        errorLine2="                ~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="122"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="StaticInitializerThreadConstraint"
+        severity="Warning"
+        message="Top-level initialization has a call that must be from `@WorkerThread`"
+        category="Correctness"
+        priority="4"
+        summary="Static initializer with thread requirement"
+        explanation="A static initializer runs on whichever thread first triggers it, so a call there that requires a specific thread may run on the wrong one. Consider initializing such state lazily (or triggering the initialization eagerly and suppressing this report) on the required thread."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="val t2 = run { Single.ow() }"
+        errorLine2="         ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes2.kt"
+            line="123"
+            column="10"/>
+    </issue>
+
+</issues>
