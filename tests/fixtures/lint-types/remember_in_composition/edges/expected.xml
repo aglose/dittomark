@@ -1,0 +1,704 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;edges&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="edges"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    counter.count"
+        errorLine2="            ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="53"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    counter.count += 1"
+        errorLine2="            ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="55"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    counter.count++"
+        errorLine2="            ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="56"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    val c = counter.count + 1"
+        errorLine2="                    ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="58"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    nullable?.count"
+        errorLine2="              ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="59"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    Registry.instance"
+        errorLine2="             ~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="60"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    Registry.create()"
+        errorLine2="             ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="61"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    ctor.held"
+        errorLine2="         ~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="62"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    Hidden(1)"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="63"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    factory.create()"
+        errorLine2="            ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="64"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    impl.create()"
+        errorLine2="         ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="65"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    generic(1)"
+        errorLine2="    ~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="66"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    generic&lt;String>(&quot;a&quot;)"
+        errorLine2="    ~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="67"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    &quot;a&quot;.ext()"
+        errorLine2="        ~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="68"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    &quot;a&quot;.let { it.ext() }"
+        errorLine2="                 ~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="69"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    key(1) { FocusRequester() }"
+        errorLine2="             ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="70"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    val m = MutableInteractionSource()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="74"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    val m3 = MutableInteractionSource() //noinspection UnrememberedMutableInteractionSource"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="77"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    val h = @Composable fun() { FocusRequester() }"
+        errorLine2="                                ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="81"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    when (counter.count) {"
+        errorLine2="                  ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="83"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="        1 -> FocusRequester()"
+        errorLine2="             ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="84"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    try { FocusRequester() } finally { }"
+        errorLine2="          ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="87"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    remember(FocusRequester()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="88"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    listOf(FocusRequester())"
+        errorLine2="           ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="89"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    FocusRequester()"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="96"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="        fun Inner() { FocusRequester() }"
+        errorLine2="                      ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="112"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="        count"
+        errorLine2="        ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="124"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    counter.apply { count }"
+        errorLine2="                    ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="127"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    counter.run { this.count }"
+        errorLine2="                       ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="128"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    counter.count -= 1"
+        errorLine2="            ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="133"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    counter.count *= 2"
+        errorLine2="            ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="134"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    counter.count--"
+        errorLine2="            ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="135"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    -counter.count"
+        errorLine2="             ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="137"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    !(counter.count > 1)"
+        errorLine2="              ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="138"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="        count += 1"
+        errorLine2="        ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="140"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="        count++"
+        errorLine2="        ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="141"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="        ++count"
+        errorLine2="          ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="142"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="        count = count"
+        errorLine2="                ~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="143"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    Registry.apply { instance }"
+        errorLine2="                     ~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="145"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    test.pkg.Registry.instance"
+        errorLine2="                      ~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="146"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="        shared"
+        errorLine2="        ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="157"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="        WithCompanion.shared"
+        errorLine2="                      ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="158"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="        Companion.shared"
+        errorLine2="                  ~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="159"
+            column="19"/>
+    </issue>
+
+</issues>

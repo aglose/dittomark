@@ -1,0 +1,8 @@
+runtime-android
+runtime-annotation-android
+runtime-retain-android
+collection-jvm
+kotlinx-coroutines-core-jvm
+fragment
+lifecycle-livedata-core
+core-1

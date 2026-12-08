@@ -22,7 +22,8 @@
 //! reason). A check reports only on a yes or a no it can stand behind; on unknown it says
 //! nothing, exactly as the detekt rules of the second pass do. What is unknown here: a callee
 //! the resolver cannot name, a declaration in Java source, an annotation whose class cannot be
-//! resolved, a supertype that is missing, a property (its accessors' annotations are not read).
+//! resolved, a supertype that is missing, a property in `context` (its getter's annotations are
+//! read only by `getter_anns`).
 //!
 //! Nothing here is read or built unless a check asks: a run whose lint checks ask for neither
 //! second-pass hook never constructs a `Typed`.
@@ -131,6 +132,8 @@ struct FileAnns {
     decls: FxMap<u32, Vec<SrcAnn>>,
     /// By declaration and value parameter.
     params: FxMap<(u32, u32), Vec<SrcAnn>>,
+    /// By property: the annotations on its `get()` accessor.
+    getters: FxMap<u32, Vec<SrcAnn>>,
 }
 
 /// What the checks of the second pass share for a run. Everything is read when first asked.
@@ -457,6 +460,24 @@ fn file_anns(world: &World, fi: u32) -> FileAnns {
         if !anns.is_empty() {
             out.decls.insert(i as u32, anns);
         }
+        if d.kind == DeclKind::Prop {
+            let getter = tree.children(d.node).find(|&c| {
+                if tree.k(c) != K::PropertyAccessor {
+                    return false;
+                }
+                let at = match tree.child(c, K::ModifierList) {
+                    Some(l) => tree.tok_end[l as usize],
+                    None => tree.tok_start[c as usize],
+                };
+                f.tok(at).soft() == crate::kotlin::Soft::Get
+            });
+            if let Some(g) = getter {
+                let anns: Vec<SrcAnn> = f.annotations(g).map(|a| src_ann(&f, a)).collect();
+                if !anns.is_empty() {
+                    out.getters.insert(i as u32, anns);
+                }
+            }
+        }
         if matches!(d.kind, DeclKind::Fun | DeclKind::Ctor) {
             for (pi, p) in psi::value_params(&f, d.node).enumerate() {
                 let anns: Vec<SrcAnn> = f.annotations(p).map(|a| src_ann(&f, a)).collect();
@@ -740,6 +761,16 @@ impl<'s, 'a> Typed<'s, 'a> {
         }
     }
 
+    /// The annotations on the getter of a library property (what a Kotlin class file has for
+    /// it: `getValue()`, not its setter). `None`: a project property, a Java field, or not known.
+    pub fn lib_getter_anns(&mut self, sig: &Sig) -> Option<Vec<Ann>> {
+        if sig.kind != SigKind::Prop || sig.decl.is_some() {
+            return None;
+        }
+        let m = self.lib_member(sig)?;
+        m.is_method().then_some(m.anns)
+    }
+
     /// The annotations on a method itself.
     fn method_anns(&mut self, sig: &Sig, inherited: bool, out: &mut Vec<(Arc<Ann>, bool)>) -> Option<()> {
         match sig.decl {
@@ -854,6 +885,15 @@ impl<'s, 'a> Typed<'s, 'a> {
         Some(out.into_iter().map(|(a, _)| a).collect())
     }
 
+    /// The annotations written on a project declaration itself (a function, class or object),
+    /// with their classes resolved where they are written: `JavaEvaluator.getAnnotations(owner,
+    /// inHierarchy = false)` for a source declaration. `None`: an annotation's class is unknown.
+    pub fn own_decl_anns(&mut self, id: DeclId) -> Option<Vec<Arc<Ann>>> {
+        let mut out = Vec::new();
+        self.decl_anns(id, None, false, &mut out)?;
+        Some(out.into_iter().map(|(a, _)| a).collect())
+    }
+
     /// Annotations on `sig` and any methods `sig` overrides (`JavaEvaluator.getAnnotations(method, inHierarchy = true)`).
     pub fn inherited_method_anns(&mut self, sig: &Sig) -> Option<Vec<Arc<Ann>>> {
         let mut out = Vec::new();
@@ -862,6 +902,64 @@ impl<'s, 'a> Typed<'s, 'a> {
             self.method_anns(&s, true, &mut out)?;
         }
         Some(out.into_iter().map(|(a, _)| a).collect())
+    }
+
+    /// Annotations on `sig` and on the methods it directly overrides (`PsiMethod.annotations` of
+    /// the method and of `findSuperMethods()`, for a method that overrides).
+    pub fn direct_super_method_anns(&mut self, sig: &Sig) -> Option<Vec<Arc<Ann>>> {
+        let mut out = Vec::new();
+        self.method_anns(sig, false, &mut out)?;
+        let all = self.overridden(sig)?;
+        for s in self.filter_direct_supers(all) {
+            self.method_anns(&s, true, &mut out)?;
+        }
+        Some(out.into_iter().map(|(a, _)| a).collect())
+    }
+
+    /// The annotations on the getter of a project property: those written on the property with
+    /// the use-site target `get`, and those on its `get()` accessor. `None`: an annotation's
+    /// class is not known.
+    pub fn src_getter_anns(&mut self, id: DeclId) -> Option<Vec<Arc<Ann>>> {
+        let src = self.sources(id.0);
+        let on_prop = src.decls.get(&id.1).into_iter().flatten().filter(|a| a.target.as_deref() == Some("get"));
+        let on_getter = src.getters.get(&id.1).into_iter().flatten().filter(|a| a.target.is_none());
+        let written: Vec<&SrcAnn> = on_prop.chain(on_getter).collect();
+        if written.is_empty() {
+            return Some(Vec::new());
+        }
+        let ctx = self.sem.decl_ctx(id, false);
+        written.into_iter().map(|a| self.resolve(a, &ctx)).collect()
+    }
+
+    /// The methods `sig` overrides directly (`PsiMethod.findSuperMethods()`): of those it
+    /// overrides, the ones no other of them overrides. `None`: not known.
+    pub fn direct_overridden(&mut self, sig: &Sig) -> Option<Vec<Arc<Sig>>> {
+        let all = self.overridden(sig)?;
+        Some(self.filter_direct_supers(all))
+    }
+
+    /// The annotations of a property's getter itself (`KaPropertySymbol.getter.annotations`).
+    /// A library property: its getter method's; a project one: those written `@get:` on it and
+    /// those on its `get` accessor. `None`: not known (no getter method found, an annotation
+    /// class that does not resolve).
+    pub fn prop_getter_anns(&mut self, sig: &Sig) -> Option<Vec<Arc<Ann>>> {
+        if sig.kind != SigKind::Prop {
+            return None;
+        }
+        match sig.decl {
+            None => Some(self.lib_member(sig)?.anns.into_iter().map(Arc::new).collect()),
+            Some(id) => {
+                let src = self.sources(id.0);
+                let ctx = self.sem.decl_ctx(id, false);
+                let mut out = Vec::new();
+                let own = src.decls.get(&id.1).into_iter().flatten().filter(|a| a.target.as_deref() == Some("get"));
+                let accessor = src.getters.get(&id.1).into_iter().flatten().filter(|a| a.target.is_none());
+                for a in own.chain(accessor) {
+                    out.push(self.resolve(a, &ctx)?);
+                }
+                Some(out)
+            }
+        }
     }
 
     /// Whether class `sub` is `sup` or a subclass/subinterface of `sup`.
@@ -937,6 +1035,14 @@ impl<'s, 'a> Typed<'s, 'a> {
                 Some(())
             }
         }
+    }
+
+    /// The annotations on a class itself, not on its supertypes (`PsiClass.getAnnotation`).
+    /// `None`: not known (the class, or an annotation's class, does not resolve).
+    pub fn class_annotations(&mut self, fq: &str) -> Option<Vec<Arc<Ann>>> {
+        let mut out = Vec::new();
+        self.own_class_anns(fq, false, &mut out)?;
+        Some(out.into_iter().map(|(a, _)| a).collect())
     }
 
     /// A class's annotations and those of all its supertypes (`getAnnotations(…, inHierarchy)`).
@@ -1256,6 +1362,16 @@ impl<'s, 'a> Typed<'s, 'a> {
         let mut groups = vec![Rc::new(Group { origin: Origin::Parameter, anns: own, plain: false })];
         groups.extend(around.groups.iter().skip(1).cloned());
         self.relevant(&Context { groups }, names)
+    }
+
+    /// Whether a method `callee` overrides carries, on parameter `index`, an annotation one of
+    /// `names` names (by qualified or simple name). `None`: not known.
+    pub fn overridden_parameter_named(&mut self, callee: &Callee, index: usize, names: &[&str]) -> Option<bool> {
+        let mut anns = Vec::new();
+        for s in self.overridden(&callee.sig)? {
+            self.param_anns(&s, index, true, &mut anns)?;
+        }
+        Some(anns.iter().any(|(a, _)| named(&a.fq, names)))
     }
 
     fn param_anns(&mut self, sig: &Sig, index: usize, inherited: bool, out: &mut Vec<(Arc<Ann>, bool)>) -> Option<()> {
