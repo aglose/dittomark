@@ -134,7 +134,6 @@ pub static ISSUES: &[&RuleMeta] = &[
 /// Issues of these registries that dittomark does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
     ("AutoboxingStateValueProperty", "needs the resolved property: `value` read on a state whose declaration carries @AutoboxingStateValueProperty"),
-    ("CoroutineCreationDuringComposition", "needs resolved calls: whether the enclosing lambda's parameter is @Composable, and whether enclosing calls are inline"),
     ("FrequentlyChangingValue", "needs the resolved declaration and its overridden ones: the @FrequentlyChangingValue annotation on library declarations"),
     ("MutableCollectionMutableState", "needs the type of the `mutableStateOf(…)` expression and its supertypes"),
     ("ProduceStateDoesNotAssignValue", "needs every call in the producer lambda resolved: parameter types of the callees, and `value =` resolved to MutableState.setValue"),
