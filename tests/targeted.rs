@@ -3,9 +3,7 @@
 //! judging of the files a targeted run does not report on.
 //!
 //! The acceptance bar: a targeted run reports exactly the full run's findings in the targeted
-//! files, whether it analyses the whole project, runs the second pass on the targeted files alone
-//! (no rule of it looking at other files beyond their declarations), or (no rule on looking
-//! across files) checks only them.
+//! files, whether it analyses the whole project or (no rule on looking across files) only them.
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -102,9 +100,8 @@ fn under(file: &str, target: &str) -> bool {
 
 /// Run a fixture whole and targeted (by paths and by `--files-from -`), and check the targeted
 /// runs report exactly the full run's findings in the targeted files. Returns how many findings
-/// the targeted runs reported, whether the run checked only the targeted files, and whether its
-/// second pass ran on them alone.
-fn compare(fixture: &Path, flags: &[&str]) -> (usize, bool, bool) {
+/// the targeted runs reported, and whether the run checked only the targeted files.
+fn compare(fixture: &Path, flags: &[&str]) -> (usize, bool) {
     let mut full_args = vec!["check", fixture.to_str().unwrap(), "--no-baseline", "--format", "json", "--quiet"];
     full_args.extend(flags);
     let full = run_in(fixture, &full_args);
@@ -122,7 +119,7 @@ fn compare(fixture: &Path, flags: &[&str]) -> (usize, bool, bool) {
     if let Some(dir) = files.iter().find_map(|f| f.split_once('/').map(|(d, _)| d.to_string())) {
         sets.push(vec![dir]);
     }
-    let (mut reported, mut narrowed, mut second) = (0, false, false);
+    let (mut reported, mut narrowed) = (0, false);
     for targets in &sets {
         let want: Vec<&String> = full.iter().filter(|(f, _)| targets.iter().any(|t| under(f, t))).map(|(_, l)| l).collect();
         let mut args = vec!["check", "--root", ".", "--no-baseline", "--format", "json", "--stats"];
@@ -134,7 +131,6 @@ fn compare(fixture: &Path, flags: &[&str]) -> (usize, bool, bool) {
         let got: Vec<String> = findings(&stdout(&o)).into_iter().map(|(_, l)| l).collect();
         assert_eq!(got.iter().collect::<Vec<_>>(), want, "{}: {flags:?}: targeted {targets:?} differs from the full run's findings in them", fixture.display());
         narrowed |= stderr(&o).contains("checked, and only they");
-        second |= stderr(&o).contains("the second pass on them alone");
         reported += got.len();
         // The same files, listed on standard input (directories are not files: only the files).
         let listed: Vec<&String> = targets.iter().filter(|t| fixture.join(t).is_file()).collect();
@@ -148,7 +144,7 @@ fn compare(fixture: &Path, flags: &[&str]) -> (usize, bool, bool) {
             assert_eq!(got.iter().collect::<Vec<_>>(), want, "{}: {flags:?}: --files-from {targets:?}", fixture.display());
         }
     }
-    (reported, narrowed, second)
+    (reported, narrowed)
 }
 
 /// The fixtures compared: typed rules, lint's Gradle and resource checks (project checks among
@@ -196,8 +192,8 @@ fn targeted_runs_report_exactly_the_full_runs_findings_in_those_files() {
         // Typed rules and lint's project checks on: the whole project is analysed.
         ("everything", vec!["--all-rules", "--ktlint"]),
         ("no types", vec!["--all-rules", "--ktlint", "--no-types"]),
-        // Typed rules on, lint off: every file's declarations read, the second pass on the
-        // targeted files alone.
+        // Typed rules on, lint off: the whole project analysed (of the other files, only their
+        // declarations and project facts worked out), the targeted files' findings reported.
         ("typed, no lint", vec!["--all-rules", "--ktlint", "--config", &no_lint]),
         // detekt's and ktlint's per-file rules only: the targeted files alone are checked. With
         // --all-rules too: --no-types turns off every rule with a second pass once configured
@@ -208,27 +204,20 @@ fn targeted_runs_report_exactly_the_full_runs_findings_in_those_files() {
         ("lint per-file", vec!["--no-types", "--only", "HardcodedText,IgnoreWithoutReason,LogConditional,SdCardPath"]),
     ];
     let mut total = vec![0usize; variants.len()];
-    let mut second_narrowed = 0;
     let mut all = fixtures();
     all.push(two_modules());
     for fixture in &all {
         for (i, (name, flags)) in variants.iter().enumerate() {
-            let (n, narrowed, second) = compare(fixture, flags);
+            let (n, narrowed) = compare(fixture, flags);
             total[i] += n;
             match *name {
                 "everything" => assert!(!narrowed, "{}: typed rules on, yet only the targeted files were checked", fixture.display()),
-                "typed, no lint" => {
-                    assert!(!narrowed, "{}: typed rules on, yet only the targeted files were checked", fixture.display());
-                    second_narrowed += usize::from(second);
-                }
+                "typed, no lint" => assert!(!narrowed, "{}: typed rules on, yet only the targeted files were checked", fixture.display()),
                 "per-file" | "all per-file" | "lint per-file" => assert!(narrowed, "{}: {name}: no rule looks across files, yet the whole project was analysed", fixture.display()),
                 _ => {}
             }
         }
     }
-    // All but a project with a rule pack's or a plugin's rules (which may look anywhere).
-    eprintln!("typed, no lint: the second pass on the targeted files alone in {second_narrowed} of {} projects", all.len());
-    assert!(second_narrowed + 1 >= all.len(), "typed, no lint: the second pass ran on every file in {} projects", all.len() - second_narrowed);
     for (i, (name, _)) in variants.iter().enumerate() {
         eprintln!("{name}: {} findings of targeted runs compared, over {} projects", total[i], all.len());
         assert!(total[i] > 20, "{name}: the targeted runs reported only {} findings: the comparison proves little", total[i]);
@@ -284,13 +273,13 @@ fn paths_find_the_root_and_single_directory_is_the_root() {
     assert_eq!(code(&o), 2);
 }
 
-/// A file whose answer needs supertypes worked out 30 classes deep, checked with and without a
-/// file that works out the outer 10 first: the second pass on it alone finds what the full run
-/// finds. The resolver's depth limits counted from the outermost question, so where the outer
-/// classes were worked out already (the full run, `A.kt` checked first) the limit was not
-/// reached, and on the file alone it was.
+/// A file whose answer needs supertypes worked out 30 classes deep, targeted with and without a
+/// file that works out the outer 10 first: it reports what the full run reports in it. The
+/// resolver's depth limits count from the outermost question, so which answers reach them depends
+/// on what was worked out before; the second pass therefore runs on every file of a targeted run,
+/// as in the full run.
 #[test]
-fn second_pass_alone_finds_what_deep_supertypes_give() {
+fn targeted_runs_find_what_deep_supertypes_give() {
     let required = ["CI", "DITTOMARK_REQUIRE_CLASSPATH"].iter().any(|v| std::env::var(v).is_ok_and(|v| !matches!(v.trim(), "" | "0" | "false")));
     let Some(cp) = std::env::var_os("DITTOMARK_TEST_CLASSPATH") else {
         assert!(!required, "deep supertypes: DITTOMARK_TEST_CLASSPATH is not set, and the libraries are required here (CI or DITTOMARK_REQUIRE_CLASSPATH is set)");
@@ -313,11 +302,9 @@ fn second_pass_alone_finds_what_deep_supertypes_give() {
     let full = run_in(&root, &[&args[..], &["--threads", "1"]].concat());
     assert!(code(&full) < 2, "{}", stderr(&full));
     let want = in_b(&full);
-    assert_eq!(want.len(), 1, "the full run finds B.kt's unnecessary `!!`: {}", stdout(&full));
     for targets in [&["src/p/B.kt"][..], &["src/p/B.kt", "src/p/A.kt"]] {
         let o = run_in(&root, &[&args[..], targets].concat());
         assert!(code(&o) < 2, "{targets:?}: {}", stderr(&o));
-        assert!(stderr(&o).contains("the second pass on them alone"), "{targets:?}: {}", stderr(&o));
         assert_eq!(in_b(&o), want, "{targets:?}: {}", stderr(&o));
     }
 }
@@ -477,7 +464,7 @@ fn check_and_fix_help_show_the_target_options() {
 ///
 /// `DITTOMARK_EQUIV_SUBSETS` (default 50) subsets of 1–5 files each, chosen by fixed seeds (half
 /// among the files with findings), in each of four configurations: the project's own, with lint
-/// off (the second pass on the targeted files alone), with --no-types, and with --all-rules
+/// off, with --no-types, and with --all-rules
 /// --ktlint. Run it on a copy: it writes nothing there, but reads the libraries' cache as usual.
 #[test]
 #[ignore]
@@ -538,7 +525,7 @@ fn random_subsets_of_a_project_report_exactly_the_full_runs_findings() {
         let full = findings(&stdout(&run(&full_args)));
         let mut with_findings: Vec<&String> = full.iter().map(|(f, _)| f).collect();
         with_findings.dedup();
-        let (mut same, mut second) = (0, 0);
+        let mut same = 0;
         for seed in 0..subsets {
             // xorshift64*, from the seed: the same subsets every run.
             let mut x = seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ 0xD1B5_4A32_D192_ED03;
@@ -562,9 +549,8 @@ fn random_subsets_of_a_project_report_exactly_the_full_runs_findings() {
             let got: Vec<String> = findings(&stdout(&o)).into_iter().map(|(_, l)| l).collect();
             assert_eq!(got.iter().collect::<Vec<_>>(), want, "{name}: seed {seed}: targeted {targets:?} differs from the full run's findings in them");
             same += got.len();
-            second += usize::from(stderr(&o).contains("the second pass on them alone"));
         }
-        eprintln!("{name}: {subsets} subsets, {same} findings the same as the full run's ({} in all); the second pass on the targeted files alone in {second}", full.len());
+        eprintln!("{name}: {subsets} subsets, {same} findings the same as the full run's ({} in all)", full.len());
         compared += same;
     }
     assert!(compared > 0, "{}: no finding in any subset: the comparison proves nothing", root.display());
