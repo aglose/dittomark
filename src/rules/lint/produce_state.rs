@@ -23,6 +23,10 @@
 //!   `componentN` calls of a destructuring declaration are not calls to lint and are not looked
 //!   at; an `invoke` operator call (`h(this)`) is.
 //!
+//! A `value` qualified with a package is a top-level property; with a project `object`, that
+//! object's. A call to a function with context receivers (parameters to lint, not to
+//! dittomark's signature) is not known.
+//!
 //! Unknown is silent: a call that does not resolve (lint skips the calls it cannot resolve, and
 //! reports), a parameter type that is not known, a `value` target whose declaration is not
 //! known, leave the `produceState` call unreported. Known gaps (lint reports, dittomark does not):
@@ -36,7 +40,7 @@ use crate::rules::android::imports;
 use crate::rules::prelude::*;
 use crate::rules::psi;
 use crate::sem::infer::{Qual, Val};
-use crate::sem::stub::flag;
+use crate::sem::stub::{flag, DeclKind};
 use crate::sem::ty::{self, Ty};
 use crate::sem::{Cls, Mem, Sig, SigKind};
 
@@ -100,14 +104,29 @@ fn check_call(cx: &mut Typed, call: u32, out: &mut Sink) {
     let f = cx.f;
     let Some(callee) = f.tree.first_child(call) else { return };
     // The expression passed for `producer`, the same for every declaration the call can mean.
-    let producer = cx.for_all_callees(call, |cx, c| {
+    // The resolver's candidates can include an overload the arguments do not fit: a
+    // `produceState` with a parameter no argument is passed for (`produceState(0, { })` is not
+    // `produceState(initialValue, key1, producer)`) is not the one called.
+    let Ok(callees) = cx.callees(call) else { return };
+    let mut producer: Option<Option<u32>> = None;
+    for c in &callees {
         let sig = &c.sig;
-        if sig.kind != SigKind::Fun || sig.member || &*sig.owner != RUNTIME || &*sig.name != "produceState" {
-            return Some(None);
+        let x = if sig.kind != SigKind::Fun || sig.member || &*sig.owner != RUNTIME || &*sig.name != "produceState" {
+            None
+        } else {
+            let Some(args) = cx.arguments(call, c) else { return };
+            let fits = sig.params.iter().enumerate().all(|(i, p)| p.vararg || p.has_default || args.iter().any(|&(_, j)| j == i));
+            if !fits {
+                continue;
+            }
+            args.iter().find(|&&(_, i)| sig.params.get(i).is_some_and(|p| &*p.name == "producer")).map(|&(e, _)| e)
+        };
+        match producer {
+            None => producer = Some(x),
+            Some(o) if o == x => {}
+            Some(_) => return,
         }
-        let args = cx.arguments(call, c)?;
-        Some(args.iter().find(|&&(_, i)| sig.params.get(i).is_some_and(|p| &*p.name == "producer")).map(|&(e, _)| e))
-    });
+    }
     let Some(Some(producer)) = producer else { return };
     if assigns(cx, producer) != Some(false) {
         return;
@@ -177,10 +196,17 @@ fn sets_mutable_state(cx: &mut Typed, n: u32) -> Option<bool> {
     let mems: Vec<Mem> = match tree.k(parent) {
         K::DotQualified | K::SafeQualified if tree.last_child(parent) == Some(n) => {
             let recv = tree.first_child(parent).filter(|&r| r != n)?;
-            if !matches!(cx.sem.qualifier(recv), Qual::Value) {
-                return None;
-            }
-            let t = cx.sem.type_of(recv);
+            let t = match cx.sem.qualifier(recv) {
+                Qual::Value => cx.sem.type_of(recv),
+                // `pkg.value`: a top-level property.
+                Qual::Package(_) => return Some(false),
+                // `Obj.value`, of a project `object`.
+                Qual::Class(c) => match cx.sem.class(&c)? {
+                    Cls::Proj(id) if cx.sem.w.decl(id).kind == DeclKind::Object => ty::cls(&c),
+                    _ => return None,
+                },
+                Qual::Unknown(_) => return None,
+            };
             let Ty::Class { fq, .. } = &t else { return None };
             let fq = fq.clone();
             let (mems, complete) = cx.sem.members(&t, "value");
@@ -232,6 +258,10 @@ fn call_takes_scope(cx: &mut Typed, call: u32) -> Option<bool> {
         // A value of function type called: `FunctionN.invoke(p1: P1, …)`.
         if sig.flags & flag::FN_INVOKE != 0 {
             return Some(false);
+        }
+        // Its context receivers are parameters to lint, and not among `params`.
+        if sig.flags & flag::CONTEXT != 0 {
+            return None;
         }
         match sig.kind {
             SigKind::Fun | SigKind::Ctor => {}
