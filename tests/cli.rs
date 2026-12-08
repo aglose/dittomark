@@ -784,3 +784,63 @@ fn parity_accepts_repeatable_and_glob_reports() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+#[test]
+fn model_print_key_if_stale_and_lint_jars_work_without_gradle() {
+    use dittomark::model::{Artifact, Module};
+    let dir = temp_dir("model-cli-ergonomics");
+    write_file(&dir.join("settings.gradle.kts"), "include(\":app\")\n");
+    write_file(&dir.join("app/build.gradle.kts"), "plugins { id(\"com.android.application\") }\n");
+    let fake_jar = dir.join("libs/sample.jar");
+    write_file(&fake_jar, "dummy");
+
+    // --help documents all Batch 2 options.
+    let help = run(&["model", "--help"]);
+    assert_eq!(code(&help), 0);
+    for flag in ["--build-type", "--variant", "--no-manifests", "--detekt-only", "--print-key", "--if-stale", "--lint-jars"] {
+        assert!(stdout(&help).contains(flag), "model --help missing {flag}:\n{}", stdout(&help));
+    }
+
+    // --print-key outputs the 32-hex staleness key without needing a Gradle wrapper.
+    let k1 = run(&["model", s(&dir), "--print-key"]);
+    assert_eq!(code(&k1), 0, "{}", stderr(&k1));
+    let key_str = stdout(&k1).trim().to_string();
+    assert_eq!(key_str, key::staleness_key(&dir));
+    assert_eq!(key_str.len(), 32);
+
+    // Write a fresh, complete model pointing to existing files on disk (no gradlew exists).
+    let model = Model {
+        key: key_str.clone(),
+        artifacts: vec![Artifact { coordinates: "com.example:lib:1.0".into(), path: fake_jar.clone() }],
+        lint_jars: vec![Artifact { coordinates: "androidx.compose.runtime:runtime:1.7.0".into(), path: fake_jar.clone() }],
+        modules: vec![Module {
+            path: ":app".into(),
+            dir: "app".into(),
+            classpaths: vec![("debugCompileClasspath".into(), vec![0])],
+            ..Module::default()
+        }],
+        ..Model::default()
+    };
+    write_file(&dir.join(MODEL_FILE), &model.write());
+
+    // --if-stale skips Gradle and exits 0 when the model is already fresh and complete.
+    let fresh = run(&["model", s(&dir), "--if-stale"]);
+    assert_eq!(code(&fresh), 0, "stderr:\n{}", stderr(&fresh));
+    assert!(stderr(&fresh).contains("is up to date"), "{}", stderr(&fresh));
+
+    // --lint-jars lists the recorded library lint.jars without invoking Gradle.
+    let jars = run(&["model", s(&dir), "--lint-jars"]);
+    assert_eq!(code(&jars), 0, "{}", stderr(&jars));
+    assert!(stdout(&jars).contains("androidx.compose.runtime:runtime:1.7.0"), "{}", stdout(&jars));
+    assert!(stderr(&jars).contains("1 library lint.jars"), "{}", stderr(&jars));
+
+    // Mutating a build file invalidates the staleness key so --if-stale attempts to run Gradle.
+    write_file(&dir.join("app/build.gradle.kts"), "plugins { id(\"com.android.application\") }\n// changed\n");
+    let k2 = run(&["model", s(&dir), "--print-key"]);
+    assert_ne!(stdout(&k2).trim(), key_str);
+    let stale = run(&["model", s(&dir), "--if-stale"]);
+    assert_eq!(code(&stale), 2, "stale model without gradlew should try Gradle and fail");
+    assert!(stderr(&stale).contains("no Gradle wrapper"), "{}", stderr(&stale));
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+

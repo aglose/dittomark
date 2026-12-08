@@ -39,7 +39,7 @@ mod cached;
 mod store;
 #[cfg(test)]
 mod tests;
-mod zip;
+pub(crate) mod zip;
 
 pub(crate) use annotations::contains;
 pub use annotations::{annotation_named, Ann, AnnSource, AnnValue, AnnotatedNames, ClassAnns, Const, MemberAnns, TopAnns};

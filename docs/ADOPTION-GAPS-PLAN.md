@@ -28,20 +28,21 @@ Immediate fixes that unblock accurate shadow-mode verification and eliminate kno
 
 Removes the primary Detekt CI adoption blocker: making model generation fast, scoped to what CI actually runs, and 0 s on build-file cache hits.
 
-- [ ] **2.1 Variant & scope filtering on `dittomark model` (`src/model/classpath.init.gradle`, `src/model/gradle.rs`)**
-  - Add `--build-type <name>` / `--variant <name>` (repeatable) so `classpath.init.gradle` only resolves matching `*CompileClasspath` / `*RuntimeClasspath` configurations (e.g. `debug`), instead of every build type and product flavor (`release`, `benchmark`, etc.).
-  - Add `--no-manifests` (or `--detekt-only`) to skip `*RuntimeClasspath` resolution and AAR `android-manifest` transforms when only Detekt type resolution is needed.
-- [ ] **2.2 CI cache ergonomics (`src/model/gradle.rs`, `src/model/key.rs`, `action.yml`)**
-  - Add `dittomark model --print-key [ROOT]` to output the exact 32-hex staleness key for CI cache keys (`actions/cache`).
-  - Add `dittomark model --if-stale [ROOT]` to exit `0` immediately without invoking Gradle when `.dittomark/model` already exists and matches `staleness_key(root)` (with all referenced artifacts present).
-  - Document the cached-model CI workflow pattern and optionally wire model caching into `action.yml`.
-- [ ] **2.3 Faithful Gradle `detekt` task export (`src/model/classpath.init.gradle`, `src/model/mod.rs`, `src/engine.rs`)**
-  - Emit `detekt-enabled <project> <task> <true|false>` and task `source` roots / `ignoredBuildTypes` so disabled tasks (e.g. `:m:detekt` with `enabled = false`) are skipped and active variant tasks (e.g. `detektDebug`) drive configuration and source-set inclusion automatically.
-- [ ] **2.4 Third-party AAR `lint.jar` inventory (`src/model/classpath.init.gradle`, `src/model/mod.rs`, `src/cli.rs`)**
-  - Query `artifactType = "android-lint"` (or inspect resolved AARs) in `classpath.init.gradle` to record which external dependencies ship a `lint.jar` (`lint-jar <coord> <path>`).
-  - Surface this inventory (e.g. via `dittomark rules --model` or a `model` summary line) so adopters immediately know which library lint checks exist in each composite and which need `[import] lint`.
-- [ ] **2.5 Configuration-cache-compatible model extraction (`src/model/classpath.init.gradle`, `src/model/gradle.rs`)**
-  - Investigate replacing `--no-configuration-cache` / `doLast` project access with configuration-time provider capture (or a Gradle `BuildService` / `FlowAction`) so `dittomark model` can reuse Gradle's configuration cache on large monorepos.
+- [x] **2.1 Variant & scope filtering on `dittomark model` (`src/model/classpath.init.gradle`, `src/model/gradle.rs`)**
+  - Added `--build-type <name>` and `--variant <name>` (repeatable / comma-separated) so `classpath.init.gradle` only resolves matching `*CompileClasspath` / `*RuntimeClasspath` configurations (e.g. `debug`, `freeDebug`), skipping unused build types and flavors (`release`, `benchmark`, etc.) while keeping pure JVM configurations intact.
+  - Added `--no-manifests` (and alias `--detekt-only`) to skip `*RuntimeClasspath` resolution, AAR `android-manifest` transforms, and `lint.jar` discovery when only Detekt type resolution is needed.
+- [x] **2.2 CI cache ergonomics (`src/model/gradle.rs`, `src/model/key.rs`)**
+  - Added `dittomark model --print-key [ROOT]` to print the 32-hex staleness key for CI cache keys (`actions/cache`) without invoking Gradle.
+  - Added `dittomark model --if-stale [ROOT]` to exit `0` immediately without invoking Gradle when `.dittomark/model` already exists, matches `staleness_key(root)`, has no `failed` entries or JDK mismatch, and all referenced classpath files exist on disk.
+- [x] **2.3 Faithful Gradle `detekt` task export (`src/model/classpath.init.gradle`, `src/model/mod.rs`, `src/engine.rs`)**
+  - Emits `detekt-flag <project> <task> enabled <true|false>` plus `detekt-ignored-build-type`, `detekt-ignored-flavor`, and `detekt-ignored-variant`.
+  - `Engine::new` skips disabled tasks (e.g. `:m:detekt` with `enabled = false` or disabled `detektBuildScripts`), prefers enabled variant tasks (`detektDebug`), and automatically translates `ignoredBuildTypes` / `ignoredFlavors` / `ignoredVariants` into detekt excludes (`src/<bt>/**`, `src/*<Bt>/**`).
+- [x] **2.4 Third-party AAR `lint.jar` inventory (`src/model/classpath.init.gradle`, `src/model/mod.rs`, `src/model/gradle.rs`)**
+  - Queries `artifactType = "android-lint"` in `classpath.init.gradle` to record external AAR `lint.jar`s (`lint-jar <coord> <path>` with portable paths).
+  - Added `dittomark model --lint-jars [ROOT]` (using pure-Rust ZIP inspection of `META-INF/services/...IssueRegistry` and `META-INF/MANIFEST.MF` `Lint-Registry-v2` / `Lint-Registry`) and summary counts on `dittomark model`.
+- [x] **2.5 Configuration-cache-compatible model extraction (`src/model/classpath.init.gradle`, `src/model/gradle.rs`)**
+  - Rewrote `classpath.init.gradle` around `DittomarkModelTask extends DefaultTask` with configuration-time capture, lazy `Provider`s + static `Transformer`/`Spec` classes (zero Groovy closure/project capture), per-module `.tsv` files, and stable `.dittomark/init.gradle` + `.dittomark/model.out` paths.
+  - Verified live on Gradle 8.8 `--configuration-cache` (cold store + 1 s warm reuse). `dittomark model` now honors the build's own configuration-cache setting by default and automatically retries once with `--no-configuration-cache` if a repo's own plugin fails CC (`--no-configuration-cache` flag also available).
 
 ---
 
