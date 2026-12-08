@@ -24,7 +24,7 @@ This document maps every gap blocking full CI replacement of `Detekt`, `ktlintCh
 | `detekt-rules-ktlint-wrapper` (`ktlint:` section in `detekt.yml`) | **Done (Phase 2 / A5.2, #134)** (`src/rules/detekt/ktlint_wrapper.rs` maps `ktlint:` section in `detekt.yml` to 101 ktlint rules) | Done |
 | `compose-rules` 0.6.2 vs 0.6.8 (`ModifierNotUsedAtRoot` +1, `ModifierReused` +2) | **Done (Phase 2 / A5.3, #134)** (`Modifier.then` / partial-shadowing parity tests) | Done |
 | Custom rules: 11 detekt (`shared/detekt-rules`), 22 lint (`jars/lint-checks-core.jar`), custom ktlint (`jars/ktlint-ruleset.jar`) | **Done for platform (Phase 2 / A6, #134)** (YAML block scalars & declaration name-hole binding, `dittomark::api::ktlint::KtlintRule`, `--import-ktlint` / `[import] ktlint`, zero-double-parse `PluginExtV1` v2 hooks + project-level `after_check_project`/`record_fact`; `#pending` baseline matching for `[import]` tracked in **B3**) | **B** (`B3`) |
-| Android lint parity vs `lint-baseline.xml` (`home`: 104 matched / 544 missed / 16 extra = 16.1%; `callisto`: 70 / 580 / 11 = 10.8% at `30b3f77f`) | **`B0` fixed (Phase 1)** (`aux_include` preserves `Asset`/`Dir`/`Text`/`Blob` & Gradle facts under extension `include` globs; `README.md` updated). Remaining recall gap: unported checks fell **232 → 66**, 7 newly counted checks (`SetTextI18n` 39, `MissingPermission` 21, `AppCompatCustomView` 12, `ResourceType` 6, `UnspecifiedRegisterReceiverFlag` 6, `NewApi` 3, `AppBundleLocaleChanges` 1) still require `.dittomark/model` | **B** |
+| Android lint parity vs `lint-baseline.xml` (`home`: 104 matched / 544 missed / 16 extra = 16.1%; `callisto`: 70 / 580 / 11 = 10.8% at `30b3f77f`) | **`B0` fixed (Phase 1)** (`aux_include` preserves `Asset`/`Dir`/`Text`/`Blob` & Gradle facts under extension `include` globs; `README.md` updated). Remaining recall gap: unported checks fell **232 → 66 → 50** (`#144`), 7 newly counted checks (`SetTextI18n` 39, `MissingPermission` 21, `AppCompatCustomView` 12, `ResourceType` 6, `UnspecifiedRegisterReceiverFlag` 6, `NewApi` 3, `AppBundleLocaleChanges` 1) still require `.dittomark/model` | **B** |
 | Remaining lint parity extras (16 on `home`, 11 on `callisto`) | **Uninvestigated** (triage stale `lint-baseline.xml` entries vs real lint over-reports) | **B** |
 | Manual mirroring of `LinterPlugin.kt` & module `detekt` settings into `*/dittomark.toml` | **Missing** (`dittomark model` doesn't export `android.lint {}`, `vectorDrawables`, custom source sets, or `detekt` task config) | **B** |
 | `dittomark fix` (ktlint auto-format; Gap 8) | **Done (Phase 2 / A7, #134)** (`standard:indent` + `standard:wrapping` autofixers + parallel `cmd_fix`; 29/29 `ktlint_fix` fixtures exact) | Done |
@@ -162,8 +162,30 @@ Remaining work to reach real parity on `callisto`/`home`:
    | **Total** | **56** | **1,659** | **1,493 (90%)** | **166** |
 
    Every finding dittomark makes is at lint's line, column and message; the misses are calls whose types the resolver cannot settle (generic receivers, unresolved receivers, typealiased function types, members of library classes), where the checks stay silent.
-2. **Triage the remaining 66 unported lint checks:**
-   - Separate the 45 hard-blocked checks (Java-only, Groovy-only, IDE-only, `.class`/`.jar`-only like `InvalidPackage`/`TrulyRandom`/`Aligned16KB`, network-only like `AppLinksAutoVerify`) from the ~10 feasible remaining checks (`WrongSdkInt` once API 36 `android.jar` is wired, plus any lint-9.6-only checks relevant to Android apps).
+2. ~~**Triage the remaining 66 unported lint checks.**~~ **Done (`#144`).** With B1.1's 11 checks ported, the feasible ones were ported against the lint 9.6 oracle and adversarially reviewed:
+
+   | Check (module) | Fixture cases | lint findings | dittomark | Left to lint | Notes |
+   |---|---|---|---|---|---|
+   | `WrongSdkInt` (`api`) | 3 | 64 | exact on `wrong_sdk_int`; gaps recorded in `gap-*` | | The old blocker was wrong: lint 9.6 reports it from `ApiDetector.checkObsoleteSdkVersion`, and the `SDK_INT` half needs no API 36 constants. The `SDK_INT_FULL` half stays silent (it resolves only with compileSdk 36). The review also fixed a nested-class scoping over-report in `resolve_name_scoped` and `ObsoleteSdkInt`'s message for full SDK ints. |
+   | `MissingExplicitUriGrant` (`implicit_uri_grant`) | 4 | 98 | 87 | 11 | `DataFlowAnalyzer` escape tracking; the review fixed two over-reports in the shared `dataflow.rs` (branch values, scopes). |
+   | `ThreadConstraint`, `StaticInitializerThreadConstraint` (`thread_constraint`) | 6 | 281 | 228 | 53 | The certain subset of lint's whole-project thread inference (`InferredThreadDetector`): calls directly in a named function's body, and top-level/object/companion initializers. |
+   | `CompileTimeConstant` (`compile_time_constant`) | 5 | 338 | 270 | 68 | Arguments to `@CompileTimeConstant` parameters that are certainly not constant, and the declaration-shape messages. |
+
+   The remaining **50** unported lint checks, by what blocks them (`dittomark rules --unported` gives each one's exact reason; all are covered by `[import] lint`):
+
+   | Blocker | Count | Checks |
+   |---|---|---|
+   | Network or external data (Maven, Play SDK Index, Google Play policy dates, `assetlinks.json`) | 14 | `AndroidGradlePluginVersion`, `AppLinksAutoVerify`, `BomWithoutPlatform`, `ExpiredTargetSdkVersion`, `ExpiringTargetSdkVersion`, `GradleDependency`, `KtxExtensionAvailable`, `NewerVersionAvailable`, `OutdatedLibrary`, `PlaySdkIndexDeprecated`, `PlaySdkIndexGenericIssues`, `PlaySdkIndexNonCompliant`, `PlaySdkIndexVulnerability`, `RiskyLibrary` |
+   | AGP build state or build-script-only checks | 10 | `CoreLibDesugaringV1`, `FragmentGradleConfiguration`, `GlobalOptionInConsumerRules`, `GradleDeprecatedConfiguration`, `GradlePluginVersion`, `LifecycleAnnotationProcessorWithJava8`, `MipmapIcons`, `R8GradualApi`, `SimilarGradleDependency`, `TestManifestGradleConfiguration` |
+   | Java sources only (out of scope per `AGENTS.md`) | 6 | `FindViewByIdCast`, `KotlinPropertyAccess`, `LambdaLast`, `LintImplUseKotlin`, `NoHardKeywords`, `NotificationTrampoline` |
+   | Off-by-default lint-9.6-only type checks, not attempted | 5 | `GuardedBy`, `Immutable`, `MemberExtensionConflict`, `ReflectionAnnotation`, `UElementAsPsi` (lint-implementation code only) |
+   | Compiled bytecode or library jars only | 4 | `Aligned16KB`, `BadPeriodicWorkRequestEnqueue`, `InvalidPackage`, `TrulyRandom` |
+   | IDE-only or lint's own history | 3 | `DevModeObsolete`, `EditedTargetSdkVersion`, `GradleIdeError` |
+   | Groovy build scripts only | 3 | `AccidentalOctal`, `GradleGetter`, `NotInterpolated` |
+   | SDK platform data dittomark does not read (`permission-versions.xml`) | 2 | `InvalidPurposeString`, `MissingPurpose` |
+   | Measured silent in lint 9.6 / removed from lint / needs overload resolution beyond the resolver | 3 | `ContextCastToActivity`, `InstantAppCall`, `CoilErrorFunction` |
+
+   Possibly worth a later look: `CoreLibDesugaringV1` and `GlobalOptionInConsumerRules` were set aside as absent from lint 8.9 (both exist in 9.6, but need the resolved dependency graph), and the four off-by-default type checks above.
 3. **Run a real `./gradlew lint` parity comparison on one composite with `.dittomark/model` (after B0):**
    - Compare dittomark's findings on `30b3f77f` + `.dittomark/model` against an actual Gradle lint XML report (not stale/variant-duplicated `lint-baseline.xml`) to distinguish:
      - **Config/model misses** (e.g. `Autofill` missing `targetSdk >= 26`, `VectorRaster` missing `vectorDrawables.useSupportLibrary`, `ObsoleteSdkInt` missing per-module `minSdk` from `LinterPlugin.kt`, `UseKtx` needing classpath) — fixed by **B0** + **B2**.
@@ -237,7 +259,7 @@ Already specified in detail in [PRODUCTIONIZATION.md](PRODUCTIONIZATION.md); sum
 - [x] **B2.3:** Export module-level `detekt` extension/task configuration (`config`, `excludes`, `buildUponDefaultConfig`, `baseline`, `detektBuildScripts`)
 - [x] **B2.4:** Composite-build `dittomark model` ergonomics: ancestor `gradlew` discovery / `--gradlew PATH` and `includeBuild(...)` composite dependencies (portable paths already merged in `#136`)
 - [x] **B1.1:** Port remaining 11 `compose_runtime.rs` checks (`CoroutineCreationDuringComposition`, `UnrememberedMutableState`, `MutableCollectionMutableState`, `AutoboxingStateValueProperty`, `RememberInComposition`, `FrequentlyChangingValue`, `OpaqueUnitKey`, `ProduceStateDoesNotAssignValue`, and 3 `retain` checks) (#144: 9 typed-pass modules, 56 lint 9.6 oracle fixture cases, 1,493 of 1,659 lint findings reproduced, 0 extras)
-- [ ] **B1.2:** Triage remaining 66 unported lint checks (~45 hard-blocked vs ~10 feasible checks such as `WrongSdkInt` / lint-9.6-only checks)
+- [x] **B1.2:** Triage remaining 66 unported lint checks (~45 hard-blocked vs ~10 feasible checks such as `WrongSdkInt` / lint-9.6-only checks) (#144: `WrongSdkInt`, `MissingExplicitUriGrant`, `ThreadConstraint`, `StaticInitializerThreadConstraint`, `CompileTimeConstant` ported; remaining 50 triaged by blocker)
 - [x] **B1.3:** Run real `./gradlew lint` parity audit with `.dittomark/model` and triage remaining 16 (`home`) / 11 (`callisto`) extras
 - [x] **B1.4:** Improve `lint-baseline.xml` import matching (`sameMessage` quote normalization & variant deduplication in `src/baseline_import.rs`)
 - [x] **B3:** Match imported `[import]` findings against `#pending` baseline entries (`docs/KNOWN-GAPS.md:174-175`; outside-root path fix already merged in `#134`)
