@@ -165,9 +165,38 @@ Each phase is scoped to be independently reviewable, tested with `tools/ci/test.
 
 ## Verification Checklist Before Calling Production-Ready
 
-- [ ] `tools/ci/test.sh` passes on Linux (`x86_64`, `aarch64`), macOS (`arm64`), and Windows (`x86_64`).
-- [ ] Linux release binary runs inside a clean `ubuntu:22.04` and `debian:12` container (`ldd` / glibc check), and musl binary runs inside `alpine:latest`.
-- [ ] `scripts/install.sh` installs and runs `dittomark --version` in a fresh container with no Rust toolchain installed.
+- [x] `tools/ci/test.sh` passes on Linux (`x86_64`, `aarch64`), macOS (`arm64`), and Windows (`x86_64`).
+  - CI runs it on `ubuntu-latest`, `ubuntu-24.04-arm` and `windows-latest`; macOS `arm64` (Apple M4 Pro) is run locally before each merge, as there is no macOS job.
+- [x] Linux release binary runs inside a clean `ubuntu:22.04` and `debian:12` container (`ldd` / glibc check), and musl binary runs inside `alpine:latest`.
+  - Checked by the release workflow on every tag (v0.1.0, v0.1.1): gnu binaries built against glibc 2.28, run in `ubuntu:22.04` and `debian:12`; musl binaries in `alpine:latest`.
+- [x] `scripts/install.sh` installs and runs `dittomark --version` in a fresh container with no Rust toolchain installed.
+  - The release's `verify-install` job, after publishing (also the Homebrew cask from `aglose/homebrew-tap`).
 - [ ] `dittomark check --changed-since origin/main` completes in `< 150 ms` on HomeSafe and `< 500 ms` on Element X for a 1–5 file edit.
-  - Status (release build, median of 9, Apple M-series): on HomeSafe without `.dittomark/model`, 145 ms for a 1-file edit (was 183 ms; full run 151 ms). With the model, 520–530 ms (was 600 ms; full run 540 ms): lint's typed project checks (Wakelock, the navigation and fragment call graphs, NotificationTrampoline and others) gather facts in the second pass from every file, so that pass still runs on all of them. With lint off (or no lint project check among the typed rules) the second pass runs on the targeted files alone: 73 ms for 1 file, 78 ms for 5 (was 150–187 ms). git's own share of `--changed-since` is about 22 ms (its calls run concurrently).
-- [ ] `aglose/dittomark@v0.1.0` runs as a green PR check in HomeSafe with cached `DITTOMARK_CACHE_DIR` and posts inline PR annotations.
+  - Status (2026-12-07, release build at `d2f547e2`, median of 9 after a warm-up, Apple M4 Pro, 12 cores, under a load average of 5 from other apps; no `.dittomark/model`, each project with the `dittomark.toml` `init` writes): HomeSafe **met**, 95 ms for 1 file and 91 ms for 5 (full run 97 ms). Element X **not met**: 649 ms for 1 file and 653 ms for 5, more than its full run (526 ms).
+  - Why: since #142 a targeted run analyses the whole project whenever a rule that looks across files is on (it reports only the targeted files' findings), so it costs a full run plus git; on Element X `git ls-files --others --exclude-standard` alone takes about 190 ms. Narrowing the second pass (#140) was reverted for correctness (order-dependent resolver caches). Next: a narrowed second pass that keeps the caches' order, and the untracked-file listing off the critical path (or `core.untrackedCache`).
+- [x] `aglose/dittomark@v0.1.0` runs as a green PR check in HomeSafe with cached `DITTOMARK_CACHE_DIR` and posts inline PR annotations.
+  - HomeSafe runs `aglose/dittomark@v0.1.1` (codeAbode87/HomeSafe#387, merged): green, the second run restores the binary and `DITTOMARK_CACHE_DIR` from cache, and findings appear as inline annotations. The action itself is tested end to end on Linux x64, Linux ARM64, macOS and Windows (`action-test.yml`).
+
+## Sign-off (2026-12-07)
+
+| PR | State |
+|---|---|
+| PR 1: CLI polish & agent ergonomics | Done (#129, #139) |
+| PR 2: Targeted & diff checking | Done (#135, #140, #142); speed on Element X open (above) |
+| PR 3: Portability & releases | Done (#132, #137): 7 archives, checksums, provenance attestations, glibc 2.28 + musl, Linux ARM64, Windows, `install.sh`, Homebrew cask |
+| PR 4: GitHub Action v1 | Done (#130, #145): caching, `latest`, SARIF, outputs, Linux ARM64 + Windows |
+| PR 5: Onboarding & `v0.1.0` | Done: `init` (#136, #145), `v0.1.0` and `v0.1.1` published, HomeSafe consumes the action |
+
+`dittomark init` on the two projects:
+
+- **HomeSafe**: the file it writes gives 0 new findings against HomeSafe's baseline (3,464 entries; 4 stale ones for `dittomark baseline` to drop). It writes `type-resolution = "off"`, as HomeSafe's CI runs plain `detekt`.
+- **Element X**: everything is in an included build of convention plugins, which `init` reads (#145): type resolution on (CI runs `detektFull`, which depends on the variants' detekt tasks), `buildUponDefaultConfig = true`, detekt applied to the modules' source sets, the convention's detekt and ktlint excludes, minSdk 24, and the build logic itself not checked. That took a first run from 5,495 new findings to 392 (48 errors). What remains is not `init`'s: Element X uses detekt 2.0.0-alpha.6, which dittomark does not follow (`docs/KNOWN-GAPS.md`; its configuration keeps 15 rules in the rule sets alpha.6 had them in, so their settings are not read under alpha.7), and the model here was stale (its libraries were no longer on disk). Not compared with a fresh run of Element X's own Gradle tasks.
+
+Open follow-ups:
+
+- `--changed-since` on large projects (Element X above).
+- Resolver slowness on pathological inputs (cyclic type ladders, deep nesting; present in 0.1.0 and 0.1.1).
+- Four stale entries in HomeSafe's lint baseline.
+- `init`'s reading of the build is heuristic: a task over typed detekt tasks is found when the file that registers it names them; minSdk from build logic is the lowest it states; settings made through variables or other plugins are not seen. Its comments say what it inferred and from where, and every key can be edited.
+- detekt 2.0.0-alpha.6 (Element X's release): not followed.
+- `dittomark check --stats` reports 377 syntax errors in 10 of Element X's files; not yet looked into.
