@@ -221,6 +221,7 @@ checks! {
     object_animator,
     obsolete_layout_params,
     on_click,
+    opaque_unit_key,
     open_for_testing,
     overdraw,
     override_concrete,
