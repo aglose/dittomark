@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;edges&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="edges"/>
+    </issue>
+
+    <issue
+        id="MissingExplicitUriGrant"
+        severity="Warning"
+        message="This intent attaches a URI but is missing `FLAG_GRANT_READ_URI_PERMISSION`; the receiving app will not be granted access to the URI on Android 18 and higher"
+        category="Correctness"
+        priority="6"
+        summary="Explicit URI grant flags required for Intent actions"
+        explanation="Starting from Android 18 onwards, the system will no longer automatically grant URI read/write permissions for send or media capture intents (such as `ACTION_SEND` or `ACTION_IMAGE_CAPTURE`) with URI payloads. Sender applications must explicitly set `FLAG_GRANT_READ_URI_PERMISSION` or `FLAG_GRANT_WRITE_URI_PERMISSION` on the intent."
+        url="https://goo.gle/implicit-uri-grants"
+        urls="https://goo.gle/implicit-uri-grants"
+        errorLine1="        val intent = Intent(a)"
+        errorLine2="                     ~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="37"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="MissingExplicitUriGrant"
+        severity="Warning"
+        message="This intent attaches a URI but is missing `FLAG_GRANT_READ_URI_PERMISSION`; the receiving app will not be granted access to the URI on Android 18 and higher"
+        category="Correctness"
+        priority="6"
+        summary="Explicit URI grant flags required for Intent actions"
+        explanation="Starting from Android 18 onwards, the system will no longer automatically grant URI read/write permissions for send or media capture intents (such as `ACTION_SEND` or `ACTION_IMAGE_CAPTURE`) with URI payloads. Sender applications must explicitly set `FLAG_GRANT_READ_URI_PERMISSION` or `FLAG_GRANT_WRITE_URI_PERMISSION` on the intent."
+        url="https://goo.gle/implicit-uri-grants"
+        urls="https://goo.gle/implicit-uri-grants"
+        errorLine1="        val intent = Intent(ACTION_SEND)"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="43"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="MissingExplicitUriGrant"
+        severity="Warning"
+        message="This intent attaches a URI but is missing `FLAG_GRANT_READ_URI_PERMISSION`; the receiving app will not be granted access to the URI on Android 18 and higher"
+        category="Correctness"
+        priority="6"
+        summary="Explicit URI grant flags required for Intent actions"
+        explanation="Starting from Android 18 onwards, the system will no longer automatically grant URI read/write permissions for send or media capture intents (such as `ACTION_SEND` or `ACTION_IMAGE_CAPTURE`) with URI payloads. Sender applications must explicitly set `FLAG_GRANT_READ_URI_PERMISSION` or `FLAG_GRANT_WRITE_URI_PERMISSION` on the intent."
+        url="https://goo.gle/implicit-uri-grants"
+        urls="https://goo.gle/implicit-uri-grants"
+        errorLine1="        val intent = Intent(Intent.ACTION_SEND)"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="49"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="MissingExplicitUriGrant"
+        severity="Warning"
+        message="This intent attaches a URI but is missing `FLAG_GRANT_READ_URI_PERMISSION`; the receiving app will not be granted access to the URI on Android 18 and higher"
+        category="Correctness"
+        priority="6"
+        summary="Explicit URI grant flags required for Intent actions"
+        explanation="Starting from Android 18 onwards, the system will no longer automatically grant URI read/write permissions for send or media capture intents (such as `ACTION_SEND` or `ACTION_IMAGE_CAPTURE`) with URI payloads. Sender applications must explicitly set `FLAG_GRANT_READ_URI_PERMISSION` or `FLAG_GRANT_WRITE_URI_PERMISSION` on the intent."
+        url="https://goo.gle/implicit-uri-grants"
+        urls="https://goo.gle/implicit-uri-grants"
+        errorLine1="        val intent = Intent(Intent.ACTION_SEND)"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="78"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="MissingExplicitUriGrant"
+        severity="Warning"
+        message="This intent attaches a URI but is missing `FLAG_GRANT_READ_URI_PERMISSION`; the receiving app will not be granted access to the URI on Android 18 and higher"
+        category="Correctness"
+        priority="6"
+        summary="Explicit URI grant flags required for Intent actions"
+        explanation="Starting from Android 18 onwards, the system will no longer automatically grant URI read/write permissions for send or media capture intents (such as `ACTION_SEND` or `ACTION_IMAGE_CAPTURE`) with URI payloads. Sender applications must explicitly set `FLAG_GRANT_READ_URI_PERMISSION` or `FLAG_GRANT_WRITE_URI_PERMISSION` on the intent."
+        url="https://goo.gle/implicit-uri-grants"
+        urls="https://goo.gle/implicit-uri-grants"
+        errorLine1="        val intent = Intent(Intent.ACTION_SEND)"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="85"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="MissingExplicitUriGrant"
+        severity="Warning"
+        message="This intent attaches a URI but is missing `FLAG_GRANT_READ_URI_PERMISSION`; the receiving app will not be granted access to the URI on Android 18 and higher"
+        category="Correctness"
+        priority="6"
+        summary="Explicit URI grant flags required for Intent actions"
+        explanation="Starting from Android 18 onwards, the system will no longer automatically grant URI read/write permissions for send or media capture intents (such as `ACTION_SEND` or `ACTION_IMAGE_CAPTURE`) with URI payloads. Sender applications must explicitly set `FLAG_GRANT_READ_URI_PERMISSION` or `FLAG_GRANT_WRITE_URI_PERMISSION` on the intent."
+        url="https://goo.gle/implicit-uri-grants"
+        urls="https://goo.gle/implicit-uri-grants"
+        errorLine1="        val intent = Intent(Intent.ACTION_SEND)"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="91"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="MissingExplicitUriGrant"
+        severity="Warning"
+        message="This intent attaches a URI but is missing `FLAG_GRANT_READ_URI_PERMISSION`; the receiving app will not be granted access to the URI on Android 18 and higher"
+        category="Correctness"
+        priority="6"
+        summary="Explicit URI grant flags required for Intent actions"
+        explanation="Starting from Android 18 onwards, the system will no longer automatically grant URI read/write permissions for send or media capture intents (such as `ACTION_SEND` or `ACTION_IMAGE_CAPTURE`) with URI payloads. Sender applications must explicitly set `FLAG_GRANT_READ_URI_PERMISSION` or `FLAG_GRANT_WRITE_URI_PERMISSION` on the intent."
+        url="https://goo.gle/implicit-uri-grants"
+        urls="https://goo.gle/implicit-uri-grants"
+        errorLine1="        val intent = Intent(Intent.ACTION_SEND)"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="97"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="MissingExplicitUriGrant"
+        severity="Warning"
+        message="This intent attaches a URI but is missing `FLAG_GRANT_READ_URI_PERMISSION`; the receiving app will not be granted access to the URI on Android 18 and higher"
+        category="Correctness"
+        priority="6"
+        summary="Explicit URI grant flags required for Intent actions"
+        explanation="Starting from Android 18 onwards, the system will no longer automatically grant URI read/write permissions for send or media capture intents (such as `ACTION_SEND` or `ACTION_IMAGE_CAPTURE`) with URI payloads. Sender applications must explicitly set `FLAG_GRANT_READ_URI_PERMISSION` or `FLAG_GRANT_WRITE_URI_PERMISSION` on the intent."
+        url="https://goo.gle/implicit-uri-grants"
+        urls="https://goo.gle/implicit-uri-grants"
+        errorLine1="        val intent = Intent(Intent.ACTION_SEND)"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="103"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="MissingExplicitUriGrant"
+        severity="Warning"
+        message="This intent attaches a URI but is missing `FLAG_GRANT_READ_URI_PERMISSION`; the receiving app will not be granted access to the URI on Android 18 and higher"
+        category="Correctness"
+        priority="6"
+        summary="Explicit URI grant flags required for Intent actions"
+        explanation="Starting from Android 18 onwards, the system will no longer automatically grant URI read/write permissions for send or media capture intents (such as `ACTION_SEND` or `ACTION_IMAGE_CAPTURE`) with URI payloads. Sender applications must explicitly set `FLAG_GRANT_READ_URI_PERMISSION` or `FLAG_GRANT_WRITE_URI_PERMISSION` on the intent."
+        url="https://goo.gle/implicit-uri-grants"
+        urls="https://goo.gle/implicit-uri-grants"
+        errorLine1="        val intent = if (b) Intent(Intent.ACTION_SEND) else Intent(Intent.ACTION_VIEW)"
+        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="116"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="MissingExplicitUriGrant"
+        severity="Warning"
+        message="This intent attaches a URI but is missing `FLAG_GRANT_READ_URI_PERMISSION`; the receiving app will not be granted access to the URI on Android 18 and higher"
+        category="Correctness"
+        priority="6"
+        summary="Explicit URI grant flags required for Intent actions"
+        explanation="Starting from Android 18 onwards, the system will no longer automatically grant URI read/write permissions for send or media capture intents (such as `ACTION_SEND` or `ACTION_IMAGE_CAPTURE`) with URI payloads. Sender applications must explicitly set `FLAG_GRANT_READ_URI_PERMISSION` or `FLAG_GRANT_WRITE_URI_PERMISSION` on the intent."
+        url="https://goo.gle/implicit-uri-grants"
+        urls="https://goo.gle/implicit-uri-grants"
+        errorLine1="        val intent = Intent(Intent.ACTION_SEND)"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="131"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="MissingExplicitUriGrant"
+        severity="Warning"
+        message="This intent attaches a URI but is missing `FLAG_GRANT_READ_URI_PERMISSION`; the receiving app will not be granted access to the URI on Android 18 and higher"
+        category="Correctness"
+        priority="6"
+        summary="Explicit URI grant flags required for Intent actions"
+        explanation="Starting from Android 18 onwards, the system will no longer automatically grant URI read/write permissions for send or media capture intents (such as `ACTION_SEND` or `ACTION_IMAGE_CAPTURE`) with URI payloads. Sender applications must explicitly set `FLAG_GRANT_READ_URI_PERMISSION` or `FLAG_GRANT_WRITE_URI_PERMISSION` on the intent."
+        url="https://goo.gle/implicit-uri-grants"
+        urls="https://goo.gle/implicit-uri-grants"
+        errorLine1="        val outer = Intent(Intent.ACTION_SEND).apply {"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="139"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="MissingExplicitUriGrant"
+        severity="Warning"
+        message="This intent attaches a URI but is missing `FLAG_GRANT_READ_URI_PERMISSION`; the receiving app will not be granted access to the URI on Android 18 and higher"
+        category="Correctness"
+        priority="6"
+        summary="Explicit URI grant flags required for Intent actions"
+        explanation="Starting from Android 18 onwards, the system will no longer automatically grant URI read/write permissions for send or media capture intents (such as `ACTION_SEND` or `ACTION_IMAGE_CAPTURE`) with URI payloads. Sender applications must explicitly set `FLAG_GRANT_READ_URI_PERMISSION` or `FLAG_GRANT_WRITE_URI_PERMISSION` on the intent."
+        url="https://goo.gle/implicit-uri-grants"
+        urls="https://goo.gle/implicit-uri-grants"
+        errorLine1="        val intent = Intent(Intent.ACTION_SEND)"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="158"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="MissingExplicitUriGrant"
+        severity="Warning"
+        message="This intent attaches a URI but is missing `FLAG_GRANT_READ_URI_PERMISSION`; the receiving app will not be granted access to the URI on Android 18 and higher"
+        category="Correctness"
+        priority="6"
+        summary="Explicit URI grant flags required for Intent actions"
+        explanation="Starting from Android 18 onwards, the system will no longer automatically grant URI read/write permissions for send or media capture intents (such as `ACTION_SEND` or `ACTION_IMAGE_CAPTURE`) with URI payloads. Sender applications must explicitly set `FLAG_GRANT_READ_URI_PERMISSION` or `FLAG_GRANT_WRITE_URI_PERMISSION` on the intent."
+        url="https://goo.gle/implicit-uri-grants"
+        urls="https://goo.gle/implicit-uri-grants"
+        errorLine1="        val intent = Intent(Intent.ACTION_SEND)"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="167"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="MissingExplicitUriGrant"
+        severity="Warning"
+        message="This intent attaches a URI but is missing `FLAG_GRANT_READ_URI_PERMISSION`; the receiving app will not be granted access to the URI on Android 18 and higher"
+        category="Correctness"
+        priority="6"
+        summary="Explicit URI grant flags required for Intent actions"
+        explanation="Starting from Android 18 onwards, the system will no longer automatically grant URI read/write permissions for send or media capture intents (such as `ACTION_SEND` or `ACTION_IMAGE_CAPTURE`) with URI payloads. Sender applications must explicitly set `FLAG_GRANT_READ_URI_PERMISSION` or `FLAG_GRANT_WRITE_URI_PERMISSION` on the intent."
+        url="https://goo.gle/implicit-uri-grants"
+        urls="https://goo.gle/implicit-uri-grants"
+        errorLine1="        val intent = Intent(Intent.ACTION_SEND_MULTIPLE)"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="174"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="MissingExplicitUriGrant"
+        severity="Warning"
+        message="This intent attaches a URI but is missing `FLAG_GRANT_READ_URI_PERMISSION`; the receiving app will not be granted access to the URI on Android 18 and higher"
+        category="Correctness"
+        priority="6"
+        summary="Explicit URI grant flags required for Intent actions"
+        explanation="Starting from Android 18 onwards, the system will no longer automatically grant URI read/write permissions for send or media capture intents (such as `ACTION_SEND` or `ACTION_IMAGE_CAPTURE`) with URI payloads. Sender applications must explicitly set `FLAG_GRANT_READ_URI_PERMISSION` or `FLAG_GRANT_WRITE_URI_PERMISSION` on the intent."
+        url="https://goo.gle/implicit-uri-grants"
+        urls="https://goo.gle/implicit-uri-grants"
+        errorLine1="        val intent = Intent(MediaStore.ACTION_VIDEO_CAPTURE).apply {"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="180"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="MissingExplicitUriGrant"
+        severity="Warning"
+        message="This intent attaches a URI but is missing `FLAG_GRANT_READ_URI_PERMISSION`; the receiving app will not be granted access to the URI on Android 18 and higher"
+        category="Correctness"
+        priority="6"
+        summary="Explicit URI grant flags required for Intent actions"
+        explanation="Starting from Android 18 onwards, the system will no longer automatically grant URI read/write permissions for send or media capture intents (such as `ACTION_SEND` or `ACTION_IMAGE_CAPTURE`) with URI payloads. Sender applications must explicitly set `FLAG_GRANT_READ_URI_PERMISSION` or `FLAG_GRANT_WRITE_URI_PERMISSION` on the intent."
+        url="https://goo.gle/implicit-uri-grants"
+        urls="https://goo.gle/implicit-uri-grants"
+        errorLine1="            val intent = Intent(Intent.ACTION_SEND)"
+        errorLine2="                         ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="189"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="MissingExplicitUriGrant"
+        severity="Warning"
+        message="This intent attaches a URI but is missing `FLAG_GRANT_READ_URI_PERMISSION`; the receiving app will not be granted access to the URI on Android 18 and higher"
+        category="Correctness"
+        priority="6"
+        summary="Explicit URI grant flags required for Intent actions"
+        explanation="Starting from Android 18 onwards, the system will no longer automatically grant URI read/write permissions for send or media capture intents (such as `ACTION_SEND` or `ACTION_IMAGE_CAPTURE`) with URI payloads. Sender applications must explicitly set `FLAG_GRANT_READ_URI_PERMISSION` or `FLAG_GRANT_WRITE_URI_PERMISSION` on the intent."
+        url="https://goo.gle/implicit-uri-grants"
+        urls="https://goo.gle/implicit-uri-grants"
+        errorLine1="        val intent = Intent(Intent.ACTION_SEND)"
+        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="197"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="MissingExplicitUriGrant"
+        severity="Warning"
+        message="This intent attaches a URI but is missing `FLAG_GRANT_READ_URI_PERMISSION`; the receiving app will not be granted access to the URI on Android 18 and higher"
+        category="Correctness"
+        priority="6"
+        summary="Explicit URI grant flags required for Intent actions"
+        explanation="Starting from Android 18 onwards, the system will no longer automatically grant URI read/write permissions for send or media capture intents (such as `ACTION_SEND` or `ACTION_IMAGE_CAPTURE`) with URI payloads. Sender applications must explicitly set `FLAG_GRANT_READ_URI_PERMISSION` or `FLAG_GRANT_WRITE_URI_PERMISSION` on the intent."
+        url="https://goo.gle/implicit-uri-grants"
+        urls="https://goo.gle/implicit-uri-grants"
+        errorLine1="            val intent = Intent(Intent.ACTION_SEND)"
+        errorLine2="                         ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Edges.kt"
+            line="204"
+            column="26"/>
+    </issue>
+
+</issues>

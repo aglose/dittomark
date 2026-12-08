@@ -14,8 +14,8 @@ Measured on this branch, release build, 12 cores:
 | Element X | 4,462 Kotlin, 2,538 XML, 281 Gradle | 501k | 0.38 to 0.51 s | 1.2 s | 262 MB |
 | Large app (from #27) | about 12k Kotlin | | about 2 s | | |
 
-What is missing (`dittomark rules --unported`, 77 entries after #80–#125 and #64; it was 377 when
-this plan was written; 953 rules are ported: 574 lint, 277 detekt, 102 ktlint):
+What is missing (`dittomark rules --unported`, 61 entries after #80–#125, #64 and #144; it was 377 when
+this plan was written; 969 rules are ported: 590 lint, 277 detekt, 102 ktlint):
 
 - **ktlint**: nothing in check mode (102 rules ported). In fix mode (#23), steps 1–6 (80 of 101
   standard fixers + `dittomark fix` CLI, 25 byte-exact fixtures) are merged (#68, #71, #75, #77,
@@ -24,16 +24,13 @@ this plan was written; 953 rules are ported: 574 lint, 277 detekt, 102 ktlint):
   default, and `Deprecation`) and the 9 compose-rules placeholders (which detekt runs only in full
   analysis mode). 100 of 102 detekt type rules are ported (58 through #72 plus all 42 feasible
   `#41`–`#44` type rules across #121, #123, #124, #125).
-- **lint**: 66 issues (down from 68 after Wave 5 PR #120 ported `GetLocales` and
-  `VulnerableCordovaVersion`, and from 99/123 across Waves 3–4; 574 ported):
-  only the 9 lint-9.6-only checks + `UElementAsPsi` + 11 claimed `compose_runtime.rs` checks +
-  45 hard-blocked checks remain (`CompileTimeConstant`, `GuardedBy`, `Immutable`,
-  `MemberExtensionConflict`, `MissingExplicitUriGrant`, `ReflectionAnnotation`, `ThreadConstraint`,
-  `StaticInitializerThreadConstraint`, `Aligned16KB`, `InvalidPackage` `.jar`-only, `TrulyRandom`
-  `.class`-only, `ContextCastToActivity`, `BadPeriodicWorkRequestEnqueue`, `KtxExtensionAvailable`,
-  `CoreLibDesugaringV1`, `GlobalOptionInConsumerRules`, `SimilarGradleDependency`,
-  `NotificationTrampoline`, `FindViewByIdCast`, `InstantAppCall`, `WrongSdkInt`, Java-only,
-  Groovy-only, IDE-only, and Play SDK Index / Maven network checks). All feasible lint-8.9-verifiable
+- **lint**: 50 issues (down from 66 after #144 ported the 11 typed compose runtime checks,
+  `WrongSdkInt`, `MissingExplicitUriGrant`, `ThreadConstraint`, `StaticInitializerThreadConstraint`
+  and `CompileTimeConstant` against the lint 9.6 oracle; 590 ported). The 50 are triaged by blocker in
+  `docs/CI-PARITY-PLAN.md` (B1.2): 14 need network or external data, 10 AGP build state or
+  build-script-only, 6 Java-only, 5 off-by-default lint-9.6-only type checks not attempted
+  (`GuardedBy`, `Immutable`, `MemberExtensionConflict`, `ReflectionAnnotation`, `UElementAsPsi`),
+  4 bytecode/library-only, 3 IDE-only, 3 Groovy-only, 2 SDK-data, 3 other. All feasible lint-8.9-verifiable
   type checks from
   `CheckResult`, `UseCheckPermission`, `Range`, `WrongConstant`, `RestrictedApi`, `VisibleForTests`,
   `SetTextI18n`, `UnspecifiedRegisterReceiverFlag`, `UnusedAttribute`, `InlinedApi`, `NewApi`, `ResourceType`,

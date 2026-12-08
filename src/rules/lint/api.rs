@@ -4,6 +4,7 @@
 //! are lint-api's `VersionChecks.kt`, `ApiConstraint.kt`, `Intervals.kt` and `ApiLevel.kt`.
 //! Issues:
 //! - ObsoleteSdkInt: Obsolete SDK_INT Version Check (kotlin-syntactic)
+//! - WrongSdkInt: Mismatched SDK_INT or SDK_INT_FULL (kotlin-syntactic)
 //!
 //! Ported: `ObsoleteSdkInt` for `SDK_INT` comparisons in Kotlin (`checkObsoleteSdkVersion`). A
 //! reference to `android.os.Build.VERSION.SDK_INT` (by the file's imports, or written out) in a
@@ -36,6 +37,12 @@
 //!   file with an integer literal; `SDK_INT_FULL`, minor versions and codes newer than API 35 are
 //!   not decided.
 //!
+//! `WrongSdkInt` (the same `checkObsoleteSdkVersion`): an `SDK_INT` comparison lint reads as a
+//! version check whose right operand evaluates to a full SDK int (above 100000), with the same
+//! walk and the same deferral of names declared elsewhere; see `wrong_sdk_int`. Its
+//! `SDK_INT_FULL` half is not ported: the field exists only from API 36, so lint reports it only
+//! when compiling against API 36 or newer, which dittomark cannot tell.
+//!
 //! Not ported: the XML side (`-vNN` folders and `tools:targetApi` made obsolete by minSdkVersion):
 //! `ObsoleteSdkInt`'s scope is Java/Kotlin only, so lint reports those only while one of the
 //! detector's API-database issues (NewApi, InlinedApi, UnusedAttribute) is on, which dittomark does
@@ -56,6 +63,16 @@ pub static OBSOLETE_SDK_INT: RuleMeta = RuleMeta {
     set: "Performance",
     default_active: true,
     severity: Severity::Warning,
+    default_excludes: &[],
+    aliases: &[],
+};
+
+pub static WRONG_SDK_INT: RuleMeta = RuleMeta {
+    id: "WrongSdkInt",
+    origin: Origin::Lint,
+    set: "Correctness",
+    default_active: true,
+    severity: Severity::Error,
     default_excludes: &[],
     aliases: &[],
 };
@@ -100,12 +117,10 @@ pub static NIO_DESUGARING: RuleMeta = RuleMeta {
     aliases: &[],
 };
 
-pub static ISSUES: &[&RuleMeta] = &[&OBSOLETE_SDK_INT, &NEW_API, &INLINED_API, &UNUSED_ATTRIBUTE, &NIO_DESUGARING];
+pub static ISSUES: &[&RuleMeta] = &[&OBSOLETE_SDK_INT, &WRONG_SDK_INT, &NEW_API, &INLINED_API, &UNUSED_ATTRIBUTE, &NIO_DESUGARING];
 
 /// Issues of this detector that dittomark does not report, with the reason for each.
-pub static UNPORTED: &[(&str, &str)] = &[
-    ("WrongSdkInt", "needs the values of Build.VERSION_CODES_FULL constants (API 36) and SDK_INT_FULL's minor-version arithmetic"),
-];
+pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A comparison lint would test: `a` the comparison's constraint, the outer one and the
 /// annotation's level, `|`-separated; `b` its source text; `c` names whose declarations in other
@@ -117,6 +132,9 @@ const NIO_FINDING: u16 = 2;
 /// A `NewApi` finding on a `java.nio.*` call deferred to `finish` so it is suppressed when the
 /// module enables NIO core library desugaring: `a` = message.
 const NIO_NEW_API: u16 = 3;
+/// A `WrongSdkInt` finding (an `SDK_INT` comparison with a full SDK int): `a` = message, `c` =
+/// names whose declarations in other files could change the answer (as for `CHECK`).
+const WRONG: u16 = 4;
 
 #[derive(Default)]
 pub struct Check {
@@ -241,13 +259,16 @@ impl LintCheck for Check {
             b = tree.parent_of(x);
         }
         let Some(binary) = b else { return };
-        let mut cx = Cx { f, names: Vec::new() };
+        let mut cx = Cx { f, names: Vec::new(), full: false };
         // A plain `SDK_INT` that is the file's own (lint resolves it to no field).
         let plain = !tree.parent_of(n).is_some_and(|q| matches!(tree.k(q), K::DotQualified | K::SafeQualified) && tree.last_child(q) == Some(n));
         if plain && cx.unqualified_sdk_int(n) != Ok(true) {
             return;
         }
         let Ok(Some(constraint)) = cx.conditional(binary) else { return };
+        if out.is_enabled(&WRONG_SDK_INT) {
+            wrong_sdk_int(&mut cx, binary, out);
+        }
         let Ok(outer) = cx.within(binary) else { return };
         let Ok(target) = target_annotation(&mut cx, binary) else { return };
         let mut a = constraint.serialize();
@@ -258,6 +279,10 @@ impl LintCheck for Check {
         a.push(b'|');
         if let Some(t) = target {
             a.extend(t.to_string().bytes());
+        }
+        if cx.full {
+            // lint decodes the full SDK int into a major and minor version; dittomark does not.
+            return;
         }
         let mut c = Vec::new();
         for (kind, name) in &cx.names {
@@ -273,13 +298,15 @@ impl LintCheck for Check {
     }
 
     fn finish(&self, p: &Project, out: &mut ProjectSink) {
+        for fact in p.own(WRONG) {
+            if unsure_names(p, p.s(fact.c)) {
+                continue;
+            }
+            out.report(&WRONG_SDK_INT, fact, p.str(fact.a).to_string());
+        }
         for fact in p.own(CHECK) {
             // A function or property of the project that lint would have looked into.
-            let unsure = p.s(fact.c).split(|&b| b == b',').filter(|s| !s.is_empty()).any(|s| match s[0] {
-                b'f' => p.declares_function(&s[1..]),
-                _ => p.declares(&s[1..]),
-            });
-            if unsure {
+            if unsure_names(p, p.s(fact.c)) {
                 continue;
             }
             let mut parts = p.s(fact.a).split(|&b| b == b'|');
@@ -355,6 +382,72 @@ impl LintCheck for Check {
                 out.report_with(&NIO_DESUGARING, fact, sev, p.str(fact.a).to_string());
             }
         }
+    }
+}
+
+/// Whether the project declares one of the `,`-separated names a fact notes (`f` + a function,
+/// `p` + a property): lint would have looked into that declaration.
+fn unsure_names(p: &Project, names: &[u8]) -> bool {
+    names.split(|&b| b == b',').filter(|s| !s.is_empty()).any(|s| match s[0] {
+        b'f' => p.declares_function(&s[1..]),
+        _ => p.declares(&s[1..]),
+    })
+}
+
+/// `WrongSdkInt` for `SDK_INT` (`checkObsoleteSdkVersion` with `isFull = false`): once
+/// `getVersionCheckConditional` gives a constraint, lint evaluates the comparison's right operand
+/// and reports a number above 100000 (`ApiLevel.isFullSdkInt`; `Int.MAX_VALUE` is infinity) at
+/// the comparison. dittomark evaluates only a literal `Int` and a name of this file's `val`s whose
+/// initializer is one (or another such name); anything else is not reported. The `SDK_INT_FULL`
+/// half needs API 36, which dittomark does not compile against.
+fn wrong_sdk_int(cx: &mut Cx, binary: u32, out: &mut Sink) {
+    let f = cx.f;
+    let tree = f.tree;
+    let Some(right) = tree.last_child(binary) else { return };
+    // `skipParenthesizedExprDown`.
+    let mut r = right;
+    while tree.k(r) == K::Parenthesized {
+        match tree.last_child(r) {
+            Some(c) => r = c,
+            None => return,
+        }
+    }
+    let Some(v) = full_value(cx, r, 0) else { return };
+    if v <= 100_000 || v == i32::MAX as i64 {
+        return;
+    }
+    let msg = format!(
+        "The API level (`{}`) appears to be a full SDK int (encoding major and minor versions), so it should be compared with `SDK_INT_FULL`, not `SDK_INT`",
+        f.text_str(r)
+    );
+    let mut c = Vec::new();
+    for (kind, name) in &cx.names {
+        c.push(*kind);
+        c.extend_from_slice(name);
+        c.push(b',');
+    }
+    out.fact(WRONG, binary, f.span(binary).0, msg.as_bytes(), b"", &c, 0);
+}
+
+/// `UExpression.evaluate()` of an `Int` literal, or of a name of this file's `val` whose
+/// initializer evaluates; `None` for anything dittomark cannot be sure of.
+fn full_value(cx: &Cx, e: u32, depth: u32) -> Option<i64> {
+    let f = cx.f;
+    let tree = f.tree;
+    if depth > 4 {
+        return None;
+    }
+    match tree.k(e) {
+        K::Parenthesized => full_value(cx, tree.last_child(e)?, depth + 1),
+        K::IntConst => int_literal(f.text(e)),
+        K::NameRef => {
+            let d = cx.resolve(e, f.text(e))?;
+            if tree.k(d) != K::Property || f.own_token(d, T::Var).is_some() || tree.child(d, K::PropertyAccessor).is_some() {
+                return None;
+            }
+            full_value(cx, initializer(f, d)?, depth + 1)
+        }
+        _ => None,
     }
 }
 
@@ -693,6 +786,10 @@ struct Cx<'f, 'a> {
     /// Names whose declarations elsewhere in the project could change the answer: `f` + a
     /// function, `p` + a property.
     names: Vec<(u8, Vec<u8>)>,
+    /// An API level of 100000 or more was read: lint takes it for a full SDK int (major and minor
+    /// version, `ApiLevel.isFullSdkInt`), which dittomark does not decode, so the constraints
+    /// built from it are not lint's.
+    full: bool,
 }
 
 impl<'f, 'a> Cx<'f, 'a> {
@@ -807,7 +904,7 @@ impl<'f, 'a> Cx<'f, 'a> {
                 Some(c) => self.api_level(c, depth + 1),
                 None => Ok(None),
             },
-            K::IntConst => Ok(int_literal(f.text(e)).filter(|&v| v != 0).map(|v| v as u32)),
+            K::IntConst => Ok(self.level(int_literal(f.text(e)))),
             K::NameRef | K::DotQualified | K::SafeQualified => {
                 let name_node = match tree.k(e) {
                     K::NameRef => e,
@@ -839,6 +936,15 @@ impl<'f, 'a> Cx<'f, 'a> {
         }
     }
 
+    /// A literal's value as an API level (`None` for 0 or no value), noting a full SDK int.
+    fn level(&mut self, v: Option<i64>) -> Option<u32> {
+        let v = v.filter(|&v| v != 0)?;
+        if v >= 100_000 {
+            self.full = true;
+        }
+        Some(v as u32)
+    }
+
     /// `ConstantEvaluator.evaluate` of a name, as an API level.
     fn constant(&mut self, e: u32, name_node: u32, depth: u32) -> Result<Option<u32>, ()> {
         let f = self.f;
@@ -849,7 +955,7 @@ impl<'f, 'a> Cx<'f, 'a> {
         match self.resolve(e, f.text(name_node)) {
             Some(d) if tree.k(d) == K::Property && f.own_token(d, T::Var).is_none() => match initializer(f, d) {
                 Some(i) if tree.k(deparenthesize(f, i)) == K::IntConst => {
-                    Ok(int_literal(f.text(deparenthesize(f, i))).filter(|&v| v != 0).map(|v| v as u32))
+                    Ok(self.level(int_literal(f.text(deparenthesize(f, i)))))
                 }
                 Some(i) if depth < 4 && matches!(tree.k(deparenthesize(f, i)), K::NameRef) => self.api_level(deparenthesize(f, i), depth + 1),
                 _ => Err(()),
@@ -1476,10 +1582,10 @@ fn unconditionally_exits(f: &KtFile, node: u32) -> bool {
 /// enclosing `if`/`when`/`&&`/`||` version checks, early-return `if` guards, and
 /// `@RequiresApi`/`@TargetApi`. Returns `None` if an unmodelled guard is present (stay silent).
 pub(super) fn effective_min_at(f: &KtFile, node: u32, min_sdk: u32) -> Option<u32> {
-    let mut cx = Cx { f, names: Vec::new() };
+    let mut cx = Cx { f, names: Vec::new(), full: false };
     let outer = cx.within(node).ok()?;
     let target = target_annotation(&mut cx, node).ok()?;
-    if !cx.names.is_empty() {
+    if !cx.names.is_empty() || cx.full {
         return None;
     }
     let mut env = C::at_least(min_sdk.max(1));
@@ -1522,7 +1628,7 @@ pub(super) fn effective_min_at(f: &KtFile, node: u32, min_sdk: u32) -> Option<u3
         child = p;
         cur = tree.parent_of(p);
     }
-    if !cx.names.is_empty() || env.is_empty() {
+    if !cx.names.is_empty() || cx.full || env.is_empty() {
         return None;
     }
     let min_val = env.iv.from_inclusive();
@@ -1533,7 +1639,7 @@ pub(super) fn effective_min_at(f: &KtFile, node: u32, min_sdk: u32) -> Option<u3
 /// version checks around `node` (`VersionChecks.getOuterVersionCheckConstraint`), or `None` if
 /// unbounded or an unmodelled guard is present.
 pub(super) fn outer_max_at(f: &KtFile, node: u32) -> Option<u32> {
-    let mut cx = Cx { f, names: Vec::new() };
+    let mut cx = Cx { f, names: Vec::new(), full: false };
     let outer = cx.within(node).ok()?;
     let target = target_annotation(&mut cx, node).ok()?;
     let mut env = C::at_least(1);
@@ -1575,7 +1681,7 @@ pub(super) fn outer_max_at(f: &KtFile, node: u32) -> Option<u32> {
         child = p;
         cur = tree.parent_of(p);
     }
-    if !cx.names.is_empty() || env.is_empty() || env.is_open_ended() {
+    if !cx.names.is_empty() || cx.full || env.is_empty() || env.is_open_ended() {
         return None;
     }
     env.iv.to_exclusive().checked_sub(1)

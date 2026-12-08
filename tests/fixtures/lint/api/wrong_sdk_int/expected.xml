@@ -1,0 +1,352 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;wrong_sdk_int&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="wrong_sdk_int"/>
+    </issue>
+
+    <issue
+        id="WrongSdkInt"
+        severity="Error"
+        message="The API level (`3_600_000`) appears to be a full SDK int (encoding major and minor versions), so it should be compared with `SDK_INT_FULL`, not `SDK_INT`"
+        category="Correctness"
+        priority="6"
+        summary="Mismatched SDK_INT or SDK_INT_FULL"
+        explanation="The `SDK_INT` constant can be used to check what the current API level is. The `SDK_INT_FULL` constant also contains this information, but it also carries additional information about minor versions between major releases, and cannot be compared directly with the normal API levels.&#xA;&#xA;You should typically compare `SDK_INT` with the constants in `Build.VERSION_CODES`, and `SDK_INT_FULL` with the constants in `Build.VERSION_CODES_FULL`. This lint check flags suspicious combinations of these comparisons."
+        errorLine1="        if (Build.VERSION.SDK_INT >= 3_600_000) println()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/FullSdkInt.kt"
+            line="23"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="WrongSdkInt"
+        severity="Error"
+        message="The API level (`3600001`) appears to be a full SDK int (encoding major and minor versions), so it should be compared with `SDK_INT_FULL`, not `SDK_INT`"
+        category="Correctness"
+        priority="6"
+        summary="Mismatched SDK_INT or SDK_INT_FULL"
+        explanation="The `SDK_INT` constant can be used to check what the current API level is. The `SDK_INT_FULL` constant also contains this information, but it also carries additional information about minor versions between major releases, and cannot be compared directly with the normal API levels.&#xA;&#xA;You should typically compare `SDK_INT` with the constants in `Build.VERSION_CODES`, and `SDK_INT_FULL` with the constants in `Build.VERSION_CODES_FULL`. This lint check flags suspicious combinations of these comparisons."
+        errorLine1="        if (SDK_INT &lt; 3600001) println()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/FullSdkInt.kt"
+            line="24"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="WrongSdkInt"
+        severity="Error"
+        message="The API level (`0x36EE80`) appears to be a full SDK int (encoding major and minor versions), so it should be compared with `SDK_INT_FULL`, not `SDK_INT`"
+        category="Correctness"
+        priority="6"
+        summary="Mismatched SDK_INT or SDK_INT_FULL"
+        explanation="The `SDK_INT` constant can be used to check what the current API level is. The `SDK_INT_FULL` constant also contains this information, but it also carries additional information about minor versions between major releases, and cannot be compared directly with the normal API levels.&#xA;&#xA;You should typically compare `SDK_INT` with the constants in `Build.VERSION_CODES`, and `SDK_INT_FULL` with the constants in `Build.VERSION_CODES_FULL`. This lint check flags suspicious combinations of these comparisons."
+        errorLine1="        if (SDK_INT >= 0x36EE80) println()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/FullSdkInt.kt"
+            line="25"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="WrongSdkInt"
+        severity="Error"
+        message="The API level (`3_600_000`) appears to be a full SDK int (encoding major and minor versions), so it should be compared with `SDK_INT_FULL`, not `SDK_INT`"
+        category="Correctness"
+        priority="6"
+        summary="Mismatched SDK_INT or SDK_INT_FULL"
+        explanation="The `SDK_INT` constant can be used to check what the current API level is. The `SDK_INT_FULL` constant also contains this information, but it also carries additional information about minor versions between major releases, and cannot be compared directly with the normal API levels.&#xA;&#xA;You should typically compare `SDK_INT` with the constants in `Build.VERSION_CODES`, and `SDK_INT_FULL` with the constants in `Build.VERSION_CODES_FULL`. This lint check flags suspicious combinations of these comparisons."
+        errorLine1="        if (SDK_INT >= ((3_600_000))) println()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/FullSdkInt.kt"
+            line="26"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="WrongSdkInt"
+        severity="Error"
+        message="The API level (`3_600_000`) appears to be a full SDK int (encoding major and minor versions), so it should be compared with `SDK_INT_FULL`, not `SDK_INT`"
+        category="Correctness"
+        priority="6"
+        summary="Mismatched SDK_INT or SDK_INT_FULL"
+        explanation="The `SDK_INT` constant can be used to check what the current API level is. The `SDK_INT_FULL` constant also contains this information, but it also carries additional information about minor versions between major releases, and cannot be compared directly with the normal API levels.&#xA;&#xA;You should typically compare `SDK_INT` with the constants in `Build.VERSION_CODES`, and `SDK_INT_FULL` with the constants in `Build.VERSION_CODES_FULL`. This lint check flags suspicious combinations of these comparisons."
+        errorLine1="        if (SDK_INT != 3_600_000) println()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/FullSdkInt.kt"
+            line="27"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="WrongSdkInt"
+        severity="Error"
+        message="The API level (`2147483646`) appears to be a full SDK int (encoding major and minor versions), so it should be compared with `SDK_INT_FULL`, not `SDK_INT`"
+        category="Correctness"
+        priority="6"
+        summary="Mismatched SDK_INT or SDK_INT_FULL"
+        explanation="The `SDK_INT` constant can be used to check what the current API level is. The `SDK_INT_FULL` constant also contains this information, but it also carries additional information about minor versions between major releases, and cannot be compared directly with the normal API levels.&#xA;&#xA;You should typically compare `SDK_INT` with the constants in `Build.VERSION_CODES`, and `SDK_INT_FULL` with the constants in `Build.VERSION_CODES_FULL`. This lint check flags suspicious combinations of these comparisons."
+        errorLine1="        if (SDK_INT >= 2147483646) println()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/FullSdkInt.kt"
+            line="28"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="WrongSdkInt"
+        severity="Error"
+        message="The API level (`3_600_000`) appears to be a full SDK int (encoding major and minor versions), so it should be compared with `SDK_INT_FULL`, not `SDK_INT`"
+        category="Correctness"
+        priority="6"
+        summary="Mismatched SDK_INT or SDK_INT_FULL"
+        explanation="The `SDK_INT` constant can be used to check what the current API level is. The `SDK_INT_FULL` constant also contains this information, but it also carries additional information about minor versions between major releases, and cannot be compared directly with the normal API levels.&#xA;&#xA;You should typically compare `SDK_INT` with the constants in `Build.VERSION_CODES`, and `SDK_INT_FULL` with the constants in `Build.VERSION_CODES_FULL`. This lint check flags suspicious combinations of these comparisons."
+        errorLine1="        if (SDK_INT >= 21 &amp;&amp; SDK_INT >= 3_600_000) println()"
+        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/FullSdkInt.kt"
+            line="29"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="WrongSdkInt"
+        severity="Error"
+        message="The API level (`3_600_000`) appears to be a full SDK int (encoding major and minor versions), so it should be compared with `SDK_INT_FULL`, not `SDK_INT`"
+        category="Correctness"
+        priority="6"
+        summary="Mismatched SDK_INT or SDK_INT_FULL"
+        explanation="The `SDK_INT` constant can be used to check what the current API level is. The `SDK_INT_FULL` constant also contains this information, but it also carries additional information about minor versions between major releases, and cannot be compared directly with the normal API levels.&#xA;&#xA;You should typically compare `SDK_INT` with the constants in `Build.VERSION_CODES`, and `SDK_INT_FULL` with the constants in `Build.VERSION_CODES_FULL`. This lint check flags suspicious combinations of these comparisons."
+        errorLine1="        if (!(SDK_INT >= 3_600_000)) println()"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/FullSdkInt.kt"
+            line="30"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="WrongSdkInt"
+        severity="Error"
+        message="The API level (`3_600_000`) appears to be a full SDK int (encoding major and minor versions), so it should be compared with `SDK_INT_FULL`, not `SDK_INT`"
+        category="Correctness"
+        priority="6"
+        summary="Mismatched SDK_INT or SDK_INT_FULL"
+        explanation="The `SDK_INT` constant can be used to check what the current API level is. The `SDK_INT_FULL` constant also contains this information, but it also carries additional information about minor versions between major releases, and cannot be compared directly with the normal API levels.&#xA;&#xA;You should typically compare `SDK_INT` with the constants in `Build.VERSION_CODES`, and `SDK_INT_FULL` with the constants in `Build.VERSION_CODES_FULL`. This lint check flags suspicious combinations of these comparisons."
+        errorLine1="        if (SDK_INT >= 3_600_000 == true) println()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/FullSdkInt.kt"
+            line="31"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="WrongSdkInt"
+        severity="Error"
+        message="The API level (`3_600_000`) appears to be a full SDK int (encoding major and minor versions), so it should be compared with `SDK_INT_FULL`, not `SDK_INT`"
+        category="Correctness"
+        priority="6"
+        summary="Mismatched SDK_INT or SDK_INT_FULL"
+        explanation="The `SDK_INT` constant can be used to check what the current API level is. The `SDK_INT_FULL` constant also contains this information, but it also carries additional information about minor versions between major releases, and cannot be compared directly with the normal API levels.&#xA;&#xA;You should typically compare `SDK_INT` with the constants in `Build.VERSION_CODES`, and `SDK_INT_FULL` with the constants in `Build.VERSION_CODES_FULL`. This lint check flags suspicious combinations of these comparisons."
+        errorLine1="        val b = SDK_INT >= 3_600_000"
+        errorLine2="                ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/FullSdkInt.kt"
+            line="32"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="WrongSdkInt"
+        severity="Error"
+        message="The API level (`3_600_000`) appears to be a full SDK int (encoding major and minor versions), so it should be compared with `SDK_INT_FULL`, not `SDK_INT`"
+        category="Correctness"
+        priority="6"
+        summary="Mismatched SDK_INT or SDK_INT_FULL"
+        explanation="The `SDK_INT` constant can be used to check what the current API level is. The `SDK_INT_FULL` constant also contains this information, but it also carries additional information about minor versions between major releases, and cannot be compared directly with the normal API levels.&#xA;&#xA;You should typically compare `SDK_INT` with the constants in `Build.VERSION_CODES`, and `SDK_INT_FULL` with the constants in `Build.VERSION_CODES_FULL`. This lint check flags suspicious combinations of these comparisons."
+        errorLine1="            SDK_INT >= 3_600_000 -> println()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/FullSdkInt.kt"
+            line="34"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="WrongSdkInt"
+        severity="Error"
+        message="The API level (`FULL`) appears to be a full SDK int (encoding major and minor versions), so it should be compared with `SDK_INT_FULL`, not `SDK_INT`"
+        category="Correctness"
+        priority="6"
+        summary="Mismatched SDK_INT or SDK_INT_FULL"
+        explanation="The `SDK_INT` constant can be used to check what the current API level is. The `SDK_INT_FULL` constant also contains this information, but it also carries additional information about minor versions between major releases, and cannot be compared directly with the normal API levels.&#xA;&#xA;You should typically compare `SDK_INT` with the constants in `Build.VERSION_CODES`, and `SDK_INT_FULL` with the constants in `Build.VERSION_CODES_FULL`. This lint check flags suspicious combinations of these comparisons."
+        errorLine1="        if (SDK_INT == FULL) println()"
+        errorLine2="            ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/FullSdkInt.kt"
+            line="42"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="WrongSdkInt"
+        severity="Error"
+        message="The API level (`FULL`) appears to be a full SDK int (encoding major and minor versions), so it should be compared with `SDK_INT_FULL`, not `SDK_INT`"
+        category="Correctness"
+        priority="6"
+        summary="Mismatched SDK_INT or SDK_INT_FULL"
+        explanation="The `SDK_INT` constant can be used to check what the current API level is. The `SDK_INT_FULL` constant also contains this information, but it also carries additional information about minor versions between major releases, and cannot be compared directly with the normal API levels.&#xA;&#xA;You should typically compare `SDK_INT` with the constants in `Build.VERSION_CODES`, and `SDK_INT_FULL` with the constants in `Build.VERSION_CODES_FULL`. This lint check flags suspicious combinations of these comparisons."
+        errorLine1="        if (SDK_INT >= (FULL)) println()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/FullSdkInt.kt"
+            line="43"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="WrongSdkInt"
+        severity="Error"
+        message="The API level (`nonConst`) appears to be a full SDK int (encoding major and minor versions), so it should be compared with `SDK_INT_FULL`, not `SDK_INT`"
+        category="Correctness"
+        priority="6"
+        summary="Mismatched SDK_INT or SDK_INT_FULL"
+        explanation="The `SDK_INT` constant can be used to check what the current API level is. The `SDK_INT_FULL` constant also contains this information, but it also carries additional information about minor versions between major releases, and cannot be compared directly with the normal API levels.&#xA;&#xA;You should typically compare `SDK_INT` with the constants in `Build.VERSION_CODES`, and `SDK_INT_FULL` with the constants in `Build.VERSION_CODES_FULL`. This lint check flags suspicious combinations of these comparisons."
+        errorLine1="        if (SDK_INT >= nonConst) println()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/FullSdkInt.kt"
+            line="44"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="WrongSdkInt"
+        severity="Error"
+        message="The API level (`local`) appears to be a full SDK int (encoding major and minor versions), so it should be compared with `SDK_INT_FULL`, not `SDK_INT`"
+        category="Correctness"
+        priority="6"
+        summary="Mismatched SDK_INT or SDK_INT_FULL"
+        explanation="The `SDK_INT` constant can be used to check what the current API level is. The `SDK_INT_FULL` constant also contains this information, but it also carries additional information about minor versions between major releases, and cannot be compared directly with the normal API levels.&#xA;&#xA;You should typically compare `SDK_INT` with the constants in `Build.VERSION_CODES`, and `SDK_INT_FULL` with the constants in `Build.VERSION_CODES_FULL`. This lint check flags suspicious combinations of these comparisons."
+        errorLine1="        if (SDK_INT >= local) println()"
+        errorLine2="            ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/FullSdkInt.kt"
+            line="45"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="WrongSdkInt"
+        severity="Error"
+        message="The API level (`member`) appears to be a full SDK int (encoding major and minor versions), so it should be compared with `SDK_INT_FULL`, not `SDK_INT`"
+        category="Correctness"
+        priority="6"
+        summary="Mismatched SDK_INT or SDK_INT_FULL"
+        explanation="The `SDK_INT` constant can be used to check what the current API level is. The `SDK_INT_FULL` constant also contains this information, but it also carries additional information about minor versions between major releases, and cannot be compared directly with the normal API levels.&#xA;&#xA;You should typically compare `SDK_INT` with the constants in `Build.VERSION_CODES`, and `SDK_INT_FULL` with the constants in `Build.VERSION_CODES_FULL`. This lint check flags suspicious combinations of these comparisons."
+        errorLine1="        if (SDK_INT >= member) println()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/FullSdkInt.kt"
+            line="46"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="WrongSdkInt"
+        severity="Error"
+        message="The API level (`COMP`) appears to be a full SDK int (encoding major and minor versions), so it should be compared with `SDK_INT_FULL`, not `SDK_INT`"
+        category="Correctness"
+        priority="6"
+        summary="Mismatched SDK_INT or SDK_INT_FULL"
+        explanation="The `SDK_INT` constant can be used to check what the current API level is. The `SDK_INT_FULL` constant also contains this information, but it also carries additional information about minor versions between major releases, and cannot be compared directly with the normal API levels.&#xA;&#xA;You should typically compare `SDK_INT` with the constants in `Build.VERSION_CODES`, and `SDK_INT_FULL` with the constants in `Build.VERSION_CODES_FULL`. This lint check flags suspicious combinations of these comparisons."
+        errorLine1="        if (SDK_INT >= COMP) println()"
+        errorLine2="            ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/FullSdkInt.kt"
+            line="47"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="WrongSdkInt"
+        severity="Error"
+        message="The API level (`CHAIN`) appears to be a full SDK int (encoding major and minor versions), so it should be compared with `SDK_INT_FULL`, not `SDK_INT`"
+        category="Correctness"
+        priority="6"
+        summary="Mismatched SDK_INT or SDK_INT_FULL"
+        explanation="The `SDK_INT` constant can be used to check what the current API level is. The `SDK_INT_FULL` constant also contains this information, but it also carries additional information about minor versions between major releases, and cannot be compared directly with the normal API levels.&#xA;&#xA;You should typically compare `SDK_INT` with the constants in `Build.VERSION_CODES`, and `SDK_INT_FULL` with the constants in `Build.VERSION_CODES_FULL`. This lint check flags suspicious combinations of these comparisons."
+        errorLine1="        if (SDK_INT >= CHAIN) println()"
+        errorLine2="            ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/FullSdkInt.kt"
+            line="48"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="WrongSdkInt"
+        severity="Error"
+        message="The API level (`R`) appears to be a full SDK int (encoding major and minor versions), so it should be compared with `SDK_INT_FULL`, not `SDK_INT`"
+        category="Correctness"
+        priority="6"
+        summary="Mismatched SDK_INT or SDK_INT_FULL"
+        explanation="The `SDK_INT` constant can be used to check what the current API level is. The `SDK_INT_FULL` constant also contains this information, but it also carries additional information about minor versions between major releases, and cannot be compared directly with the normal API levels.&#xA;&#xA;You should typically compare `SDK_INT` with the constants in `Build.VERSION_CODES`, and `SDK_INT_FULL` with the constants in `Build.VERSION_CODES_FULL`. This lint check flags suspicious combinations of these comparisons."
+        errorLine1="        if (SDK_INT >= R) println()"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/FullSdkInt.kt"
+            line="49"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ObsoleteSdkInt"
+        severity="Warning"
+        message="Unnecessary; `SDK_INT` is always >= 24"
+        category="Performance"
+        priority="6"
+        summary="Obsolete SDK_INT Version Check"
+        explanation="This check flags version checks that are not necessary, because the `minSdkVersion` (or surrounding known API level) is already at least as high as the version checked for.&#xA;&#xA;Similarly, it also looks for resources in `-vNN` folders, such as `values-v14` where the version qualifier is less than or equal to the `minSdkVersion`, where the contents should be merged into the best folder."
+        errorLine1="        if (SDK_INT >= 21 &amp;&amp; SDK_INT >= 3_600_000) println()"
+        errorLine2="            ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/FullSdkInt.kt"
+            line="29"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ObsoleteSdkInt"
+        severity="Warning"
+        message="Unnecessary; `SDK_INT` is always >= 24"
+        category="Performance"
+        priority="6"
+        summary="Obsolete SDK_INT Version Check"
+        explanation="This check flags version checks that are not necessary, because the `minSdkVersion` (or surrounding known API level) is already at least as high as the version checked for.&#xA;&#xA;Similarly, it also looks for resources in `-vNN` folders, such as `values-v14` where the version qualifier is less than or equal to the `minSdkVersion`, where the contents should be merged into the best folder."
+        errorLine1="        if (SDK_INT >= 10 || x > 3_600_000) println()"
+        errorLine2="            ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/FullSdkInt.kt"
+            line="66"
+            column="13"/>
+    </issue>
+
+</issues>

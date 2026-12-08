@@ -115,6 +115,16 @@ impl FlowState {
         self.references.insert(var)
     }
 
+    /// Whether `node` is in lint's `instances`: a tracked expression other than a bare reference
+    /// (`x`, `this`) to a tracked variable. lint's `if`-block, `when`-branch and `try` handling
+    /// look the value up there only.
+    pub fn is_tracked_instance(&mut self, cx: &mut Typed, node: u32) -> bool {
+        if matches!(cx.f.tree.k(node), K::NameRef | K::This) {
+            return self.instances.contains(&node);
+        }
+        self.is_tracked_expr(cx, node)
+    }
+
     pub fn is_tracked_expr(&mut self, cx: &mut Typed, node: u32) -> bool {
         if self.instances.contains(&node) {
             return true;
@@ -168,6 +178,18 @@ pub trait DataFlowHandler {
     /// Invoked when a property access (`recv.prop`) occurs on a tracked receiver (e.g. a
     /// synthetic Java getter).
     fn property_access(&mut self, _cx: &mut Typed, _qual: u32, _recv: u32, _sel: u32, _state: &mut FlowState) {}
+
+    /// Invoked (after the children are visited) for every assignment `lhs = rhs` or compound
+    /// assignment (`lhs += rhs`, ...) in the walk, so a handler can see Kotlin property setters
+    /// (`tracked.prop = v`, or `prop = v` inside a scope-function lambda) that UAST models as
+    /// synthetic setter calls.
+    fn assignment(&mut self, _cx: &mut Typed, _bin: u32, _lhs: u32, _rhs: u32, _state: &mut FlowState) {}
+
+    /// Whether passing tracked `arg` to `call` makes the call's result tracked instead of being
+    /// an `argument` (lint's `track(call, reference)` from an overridden `argument`).
+    fn argument_tracks(&mut self, _cx: &mut Typed, _call: u32, _arg: u32) -> bool {
+        false
+    }
 
     /// Whether passing `arg` to `call` should be ignored rather than triggering `argument`.
     fn ignore_argument(&mut self, cx: &mut Typed, call: u32, _arg: u32) -> bool {
@@ -685,6 +707,10 @@ fn after_call(cx: &mut Typed, call: u32, h: &mut impl DataFlowHandler, st: &mut 
     for va in psi::value_args(cx.f, call) {
         if let Some(arg) = psi::arg_expression(cx.f, va) {
             if st.is_tracked_expr(cx, arg) && !h.ignore_argument(cx, call, arg) {
+                if h.argument_tracks(cx, call, arg) {
+                    st.track_instance(call);
+                    continue;
+                }
                 h.argument(cx, call, arg);
                 if h.stop() {
                     return;
@@ -715,6 +741,11 @@ fn after_binary(cx: &mut Typed, bin: u32, h: &mut impl DataFlowHandler, st: &mut
             }
         }
         return;
+    }
+    if matches!(op, T::Eq | T::PlusEq | T::MinusEq | T::MulEq | T::DivEq | T::PercEq) {
+        if let (Some(lhs), Some(rhs)) = (cx.f.tree.first_child(bin), cx.f.tree.last_child(bin)) {
+            h.assignment(cx, bin, lhs, rhs, st);
+        }
     }
     if op != T::Eq {
         return;
@@ -797,8 +828,12 @@ fn after_if(cx: &mut Typed, if_node: u32, st: &mut FlowState) {
     for kind in [K::Then, K::Else] {
         let Some(branch) = cx.f.tree.child(if_node, kind) else { continue };
         let Some(expr) = cx.f.tree.last_child(branch) else { continue };
+        // lint's `afterVisitIfExpression`: a bare branch may be a tracked instance or a simple name
+        // referencing a tracked variable (not `this`); a block's last expression must be an instance.
         let tracked = if cx.f.tree.k(expr) == K::Block {
-            cx.f.tree.last_child(expr).is_some_and(|last| st.is_tracked_expr(cx, last))
+            cx.f.tree.last_child(expr).is_some_and(|last| st.is_tracked_instance(cx, last))
+        } else if cx.f.tree.k(expr) == K::This {
+            st.is_tracked_instance(cx, expr)
         } else {
             st.is_tracked_expr(cx, expr)
         };
@@ -812,11 +847,10 @@ fn after_if(cx: &mut Typed, if_node: u32, st: &mut FlowState) {
 fn after_when(cx: &mut Typed, when_node: u32, st: &mut FlowState) {
     for entry in cx.f.tree.children(when_node).filter(|&c| cx.f.tree.k(c) == K::WhenEntry) {
         let Some(body) = when_body(cx.f, entry) else { continue };
-        let tracked = if cx.f.tree.k(body) == K::Block {
-            cx.f.tree.last_child(body).is_some_and(|last| st.is_tracked_expr(cx, last))
-        } else {
-            st.is_tracked_expr(cx, body)
-        };
+        let value = if cx.f.tree.k(body) == K::Block { cx.f.tree.last_child(body) } else { Some(body) };
+        // lint's `afterVisitYieldExpression` / `afterVisitSwitchClauseExpression` look the branch
+        // value up in `instances` only (see `is_tracked_instance`).
+        let tracked = value.is_some_and(|v| st.is_tracked_instance(cx, v));
         if tracked {
             st.track_instance(when_node);
             return;
@@ -826,7 +860,7 @@ fn after_when(cx: &mut Typed, when_node: u32, st: &mut FlowState) {
 
 fn after_try(cx: &mut Typed, try_node: u32, st: &mut FlowState) {
     let check_block = |cx: &mut Typed, b: u32, st: &mut FlowState| {
-        cx.f.tree.last_child(b).is_some_and(|last| st.is_tracked_expr(cx, last))
+        cx.f.tree.last_child(b).is_some_and(|last| st.is_tracked_instance(cx, last))
     };
     if let Some(try_block) = cx.f.tree.child(try_node, K::Block) {
         if check_block(cx, try_block, st) {
@@ -1032,9 +1066,23 @@ fn handle_scope_function_call(cx: &mut Typed, call: u32, h: &mut impl DataFlowHa
                 }
             }
         }
-    } else if cx.sem.call_receiver(call).is_none() && name == b"run" {
+    } else if cx.sem.call_receiver(call).is_none() && name == b"run" && is_extension_call(cx, call) == Some(false) {
         // Top-level `run { ... }`: no receiver, only `returns_lambda_result`.
     } else {
+        // No explicit receiver and an implicit receiver that is not a lambda's (a class's or an
+        // extension function's `this`, as for `run { }` / `let { }` in a method): lint's
+        // `getTrackedReceiver` is null, so the call is not handled as a scope function.
+        if cx.sem.call_receiver(call).is_none() {
+            let lambda_recv = if name == b"run" && is_extension_call(cx, call) != Some(true) { None } else { implicit_receiver_is_lambda(cx, call) };
+            match lambda_recv {
+                Some(true) => {}
+                Some(false) => return false,
+                None => {
+                    st.uncertain = true;
+                    return false;
+                }
+            }
+        }
         match tracked_receiver(cx, call, st) {
             TrackedRecv::Tracked(explicit_recv) => {
                 if is_this {
@@ -1189,6 +1237,30 @@ fn tracked_receiver(cx: &mut Typed, call: u32, st: &mut FlowState) -> TrackedRec
         cur = cx.f.tree.parent_of(a);
     }
     TrackedRecv::None
+}
+
+/// Whether the innermost implicit receiver around `call` (the one a generic `T.scope { }` call
+/// binds) is a receiver lambda's `this`; `None` where dittomark cannot tell.
+fn implicit_receiver_is_lambda(cx: &mut Typed, call: u32) -> Option<bool> {
+    let mut cur = cx.f.tree.parent_of(call);
+    while let Some(a) = cur {
+        match cx.f.tree.k(a) {
+            K::Lambda => {
+                let sig = cx.sem.lambda_sig(a);
+                if !sig.known {
+                    return None;
+                }
+                if sig.recv.is_some() {
+                    return Some(true);
+                }
+            }
+            K::Fun if psi::receiver_type(cx.f, a).is_some() => return Some(false),
+            K::Class | K::ObjectDeclaration | K::ObjectLiteral | K::EnumEntry => return Some(false),
+            _ => {}
+        }
+        cur = cx.f.tree.parent_of(a);
+    }
+    None
 }
 
 fn is_extension_call(cx: &mut Typed, call: u32) -> Option<bool> {
@@ -1653,11 +1725,16 @@ fun Builder.customExt() {}
             ("fun f(): Builder { return make() }", false),
             ("fun f() { val r = MyRun { make() } }", true),
             ("fun f(cond: Boolean) { val b = if (cond) make() else Builder(); b.commit() }", false),
-            ("fun f(cond: Boolean) { val b = if (cond) { val x = make(); x } else Builder(); b.commit() }", false),
+            // lint looks an `if` block's, a `when` branch's and a `try` block's value up in its
+            // `instances` only: a bare reference to a tracked variable does not carry it
+            // (lint 9.6 oracle: cleanup/branch_refs, implicit_uri_grant/adversarial).
+            ("fun f(cond: Boolean) { val b = if (cond) { val x = make(); x } else Builder(); b.commit() }", true),
+            ("fun f(cond: Boolean) { val x = make(); val b = if (cond) x else Builder(); b.commit() }", false),
             ("fun f(cond: Boolean) { val b = when (cond) { true -> make(); false -> Builder() }; b.commit() }", false),
-            ("fun f(cond: Boolean) { val x = make(); val b = when (cond) { true -> x; false -> Builder() }; b.commit() }", false),
+            ("fun f(cond: Boolean) { val x = make(); val b = when (cond) { true -> x; false -> Builder() }; b.commit() }", true),
+            ("fun f(cond: Boolean) { val x = make(); val b = when (cond) { true -> (x); false -> Builder() }; b.commit() }", false),
             ("fun f() { val b = try { make() } catch (e: Throwable) { Builder() }; b.commit() }", false),
-            ("fun f() { val b = try { val x = make(); x } catch (e: Throwable) { Builder() }; b.commit() }", false),
+            ("fun f() { val b = try { val x = make(); x } catch (e: Throwable) { Builder() }; b.commit() }", true),
             ("fun f(a: Builder?) { val b = a ?: make(); b.commit() }", false),
             ("fun f() { make().customExt() }", false),
             ("fun f() { val b = make(); val fnRef = b::commit; fnRef() }", false),

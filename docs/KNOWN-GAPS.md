@@ -10,6 +10,12 @@ tools, run off the pull request path) still catches.
 
 ## Over-report risks
 
+- **`WrongThread` and `WrongThreadInterprocedural` against lint 9.6.** On
+  `thread_constraint/adversarial` (#144), whose oracle reports all four thread issues side by side,
+  `WrongThread` makes 13 findings lint 9.6 does not (and most matched columns differ) and
+  `WrongThreadInterprocedural` 5: same-named fake thread annotations from another package,
+  meta-annotations, and a local annotation class shadowing `UiThread`. Fix: oracle those shapes into
+  the two checks' own fixtures and stay silent where the annotation is not androidx's.
 - **Java sources.** dittomark does not parse Java. Three lint checks can report where a Java file
   holds the answer: DefaultUncaughtExceptionDelegation (`uncaught_exception_handler.rs`),
   CredentialManagerMisuse (`credential_manager_misuse.rs`) and MissingClass for classes
@@ -84,6 +90,33 @@ tools, run off the pull request path) still catches.
   reports (`compose_material/conflicting_on_color`: 3 missed).
 - **FragmentLiveDataObserve** with the receiver lint 9.6 names `null.onViewCreated`
   (`androidx_activity_fragment/unsafe_observer`: 1 missed).
+
+## Misses of the checks ported in #144 (Phase 3, B1.1–B1.2)
+
+Each was ported fixtures-first against lint 9.6 and adversarially reviewed; none reports a finding
+lint does not. What each leaves to lint (`missed.txt` in its `tests/fixtures/lint-types/<module>/`
+cases) is where the resolver cannot settle a type or callee, so the check stays silent:
+
+- **Compose runtime (`compose_coroutine_creation`, `unremembered_state`,
+  `mutable_collection_mutable_state`, `autoboxing_state_value_property`,
+  `remember_in_composition`, `frequently_changing_value`, `opaque_unit_key`, `produce_state`,
+  `compose_retain`):** 166 of 1,659 lint findings. The common causes: calls on a receiver typed by a
+  generic parameter (`T : CoroutineScope`), receivers that do not resolve (lint's K2 still picks a
+  candidate), lambda parameters whose type is a typealias of a `@Composable` function type
+  (`in_composition` does not expand source typealiases), members of library classes, and
+  `retain` keys whose types need generic substitution (`compose_retain` leaves the most: 59 of 308).
+- **`MissingExplicitUriGrant` (`implicit_uri_grant`):** 11 of 98 — compound assignments
+  (`intent.flags += …`), and unqualified `flags =`/`action =` inside a scope lambda when another
+  implicit receiver sits in between.
+- **`ThreadConstraint`, `StaticInitializerThreadConstraint` (`thread_constraint`):** 53 of 281.
+  Only the certain subset of lint's whole-project thread inference is ported: calls directly in
+  a named function's body or parameter defaults, and top-level/object/companion initializers.
+  Lint's other messages ("Property call must be from …", "Statement / Branch / Condition must run
+  from …", "Argument must run from …", "Constructor body …", super-method restrictions) are not.
+- **`CompileTimeConstant` (`compile_time_constant`):** 68 of 338 — arguments whose constancy needs
+  values that flow through other declarations.
+- **`WrongSdkInt` (`api`):** the `SDK_INT_FULL` half (resolves only with compileSdk 36), qualified
+  or cross-file constants, and levels of exactly `100_000`/`100_001` (`gap-wrong_sdk_int*`).
 
 ## Findings lost coming from an earlier alpha
 

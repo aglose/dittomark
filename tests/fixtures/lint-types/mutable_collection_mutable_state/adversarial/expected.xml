@@ -1,0 +1,1328 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;adversarial&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="adversarial"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="val p2 = mutableStateOf(mutableListOf(1), neverEqualPolicy())"
+        errorLine2="         ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="17"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="val p3 = mutableStateOf(policy = structuralEqualityPolicy(), value = mutableListOf(1))"
+        errorLine2="         ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="18"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="fun p6(pol: SnapshotMutationPolicy&lt;MutableList&lt;Int>>) = mutableStateOf(mutableListOf(1), pol)"
+        errorLine2="                                                        ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="21"
+            column="57"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    mutableStateOf(when { c -> mutableListOf(1); else -> arrayListOf(1) })"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="29"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    mutableStateOf(try { mutableListOf(1) } catch (e: Exception) { arrayListOf(1) })"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="31"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    mutableStateOf(listOf(1) as? MutableList&lt;Int>)"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="34"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    mutableStateOf(ArrayDeque&lt;Int>())"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="36"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    mutableStateOf(java.util.Collections.unmodifiableList(listOf(1)))"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="38"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    mutableStateOf(mutableListOf(1).asReversed())"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="39"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    mutableStateOf(mutableListOf(1).subList(0, 0))"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="40"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    mutableStateOf(mutableMapOf(1 to 1).entries)"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="41"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    mutableStateOf(mutableMapOf(1 to 1).keys)"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="42"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    mutableStateOf(java.util.PriorityQueue&lt;Int>())"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="45"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    mutableStateOf(java.util.TreeMap&lt;Int, Int>())"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="46"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    mutableStateOf(java.util.Properties())"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="47"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    if (x is MutableList&lt;*>) mutableStateOf(x)"
+        errorLine2="                             ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="51"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    if (y is MutableList&lt;Int>) mutableStateOf(y)"
+        errorLine2="                               ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="52"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    if (y is ArrayList&lt;Int>) mutableStateOf(y)"
+        errorLine2="                             ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="53"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    val a = if (c) mutableStateOf(mutableListOf(1)) else mutableStateOf(listOf(1))"
+        errorLine2="                   ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="57"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    val b = st ?: mutableStateOf(mutableListOf(1))"
+        errorLine2="                  ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="58"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    val d = if (c) mutableStateOf(mutableListOf(1)) else null"
+        errorLine2="                   ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="59"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    as1 = mutableStateOf(mutableListOf(1))"
+        errorLine2="          ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="66"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="val t1: MutableState&lt;out List&lt;Int>> = mutableStateOf(mutableListOf(1))"
+        errorLine2="                                      ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="70"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="val t2: State&lt;*> = mutableStateOf(mutableListOf(1))"
+        errorLine2="                   ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="71"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="val t3: MutableState&lt;*> = mutableStateOf(mutableListOf(1))"
+        errorLine2="                          ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="72"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="val t4: MutableState&lt;in MutableList&lt;Int>> = mutableStateOf(mutableListOf(1))"
+        errorLine2="                                            ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="73"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="val t5: State&lt;out Any> = mutableStateOf(mutableListOf(1))"
+        errorLine2="                         ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="74"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="val t6 = listOf&lt;State&lt;List&lt;Int>>>(mutableStateOf(mutableListOf(1)))"
+        errorLine2="                                  ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="75"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="val t7: State&lt;List&lt;Int>>? = null ?: mutableStateOf(mutableListOf(1))"
+        errorLine2="                                    ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="76"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="val t8: java.io.Serializable = mutableStateOf(mutableListOf(1))"
+        errorLine2="                               ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="77"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="val t9: State&lt;List&lt;Int>> = (mutableStateOf(mutableListOf(1)))"
+        errorLine2="                            ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="78"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    val f = fun() = mutableStateOf(mutableListOf(1))"
+        errorLine2="                    ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="81"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    val g = fun(): State&lt;List&lt;Int>> = mutableStateOf(mutableListOf(1))"
+        errorLine2="                                      ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="82"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    inl { mutableStateOf(mutableListOf(1)) }"
+        errorLine2="          ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="89"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="        mutableStateOf(mutableListOf(1))"
+        errorLine2="        ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="91"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    listOf(1).forEach { mutableStateOf(mutableListOf(it)) }"
+        errorLine2="                        ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="94"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="fun MutableList&lt;Int>.ext() = mutableStateOf(this)"
+        errorLine2="                             ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="107"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    val a = remember { mutableStateOf(mutableListOf(1)) }"
+        errorLine2="                       ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="124"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    val b: State&lt;List&lt;Int>> = remember { mutableStateOf(mutableListOf(1)) }"
+        errorLine2="                                         ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="125"
+            column="42"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    val d = remember(1) { mutableStateOf(mutableListOf(1)) }"
+        errorLine2="                          ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="127"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    var e by remember { mutableStateOf(mutableListOf(1)) }"
+        errorLine2="                        ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="128"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    val g by remember { mutableStateOf(java.util.ArrayList&lt;Int>()) }"
+        errorLine2="                        ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="129"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    val c: List&lt;Int> by remember { mutableStateOf(mutableListOf(1)) }"
+        errorLine2="                                   ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="25"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    val d: Any = remember { mutableStateOf(mutableListOf(1)) }"
+        errorLine2="                            ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="26"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="            return mutableStateOf(mutableListOf(1))"
+        errorLine2="                   ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="37"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    val s get() = (mutableStateOf(hashSetOf(1)))"
+        errorLine2="                   ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="39"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    var t: MutableList&lt;Int> by mutableStateOf(mutableListOf(1))"
+        errorLine2="                               ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="40"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    val u: MutableList&lt;Int> by mutableStateOf(mutableListOf())"
+        errorLine2="                               ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="41"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    takeS(mutableStateOf(mutableListOf(1)))"
+        errorLine2="          ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="48"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    takeS&lt;List&lt;Int>>(mutableStateOf(mutableListOf(1)))"
+        errorLine2="                     ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="49"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    both(mutableStateOf(mutableListOf(1)), mutableStateOf(listOf(1)))"
+        errorLine2="         ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="50"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="fun q11(c: Boolean): Any = if (c) mutableStateOf(mutableListOf(1)) else 1"
+        errorLine2="                                  ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="53"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    c -> mutableStateOf(mutableListOf(1))"
+        errorLine2="         ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="55"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="val q14: State&lt;List&lt;Int>> = mutableStateOf(value = mutableListOf(1), policy = referentialEqualityPolicy())"
+        errorLine2="                            ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="61"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="val q15: Any = mutableStateOf(value = mutableListOf(1), policy = referentialEqualityPolicy())"
+        errorLine2="               ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="62"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="fun q16(x: MutableList&lt;out Number>) = mutableStateOf(x)"
+        errorLine2="                                      ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="63"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="fun q17(x: Map&lt;Int, Int>) = mutableStateOf(x as MutableMap)"
+        errorLine2="                            ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="64"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="val q18 = mutableStateOf&lt;MutableList&lt;Int>>(mutableListOf()).value"
+        errorLine2="          ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="65"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="val q19: () -> Any = { mutableStateOf(mutableListOf(1)) }"
+        errorLine2="                       ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="66"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="val q20 = mutableStateOf(mutableListOf(1)) as State&lt;List&lt;Int>>"
+        errorLine2="          ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="67"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="val q21 = mutableStateOf(mutableListOf(1))!!"
+        errorLine2="          ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="68"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="val q22 = mutableStateOf(mutableListOf(1))?.value"
+        errorLine2="          ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="69"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="val q23: MutableState&lt;List&lt;Int>> = mutableStateOf(mutableListOf(1)).apply { }"
+        errorLine2="                                   ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="70"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="val q24 = mutableStateOf(mutableListOf(1)) as MutableState&lt;List&lt;Int>>"
+        errorLine2="          ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="71"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="val q26 = (mutableStateOf(mutableListOf(1)))!!"
+        errorLine2="           ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="73"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="val q27 = mutableStateOf(mutableListOf(1)) as? State&lt;List&lt;Int>>"
+        errorLine2="          ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="74"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="val q28: Any = mutableStateOf(mutableListOf(1))!!"
+        errorLine2="               ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="75"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="val q29: State&lt;List&lt;Int>> = (mutableStateOf(mutableListOf(1)))!!"
+        errorLine2="                             ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="76"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    val b: Any = remember { mutableStateOf(mutableListOf(1)) }!!"
+        errorLine2="                            ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="83"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    val c: State&lt;List&lt;Int>> = remember { (mutableStateOf(mutableListOf(1))) }"
+        errorLine2="                                          ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="84"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    val e: MutableList&lt;Int> by remember { mutableStateOf(mutableListOf(1)) }"
+        errorLine2="                                          ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="86"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    val j: Any = remember { println(); mutableStateOf(mutableListOf(1)) }"
+        errorLine2="                                       ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="90"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    val k: Any = remember { mutableStateOf(mutableListOf(1)) }.value"
+        errorLine2="                            ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="91"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    mutableStateOf(mutableListOf(1), myPolicy())"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="111"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    mutableStateOf(mutableListOf(1), unresolvedPolicy())"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="112"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    val b by lazy { mutableStateOf(mutableListOf(1)) }"
+        errorLine2="                    ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv3.kt"
+            line="13"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    val a: State&lt;List&lt;Int>> = remember(k) { remember { mutableStateOf(mutableListOf(1)) } }"
+        errorLine2="                                                       ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv3.kt"
+            line="18"
+            column="56"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    val c: Any = rememberSaveable { mutableStateOf(arrayListOf(1)) }"
+        errorLine2="                                    ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv3.kt"
+            line="20"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="    val h: Any = remember { return@remember mutableStateOf(mutableListOf(1)) }"
+        errorLine2="                                            ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv3.kt"
+            line="24"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="val ov2 = mutableStateOf(mutableListOf(1))"
+        errorLine2="          ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv3.kt"
+            line="30"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="val al1 = mutableStateOfAlias(mutableListOf(1))"
+        errorLine2="          ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Alias.kt"
+            line="7"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="MutableCollectionMutableState"
+        severity="Warning"
+        message="Creating a MutableState object with a mutable collection type"
+        category="Correctness"
+        priority="3"
+        summary="Creating a MutableState object with a mutable collection type"
+        explanation="Writes to mutable collections inside a MutableState will not cause a recomposition - only writes to the MutableState itself will. In most cases you should either use a read-only collection (such as List or Map) and assign a new instance to the MutableState when your data changes, or you can use an snapshot-backed collection such as SnapshotStateList or SnapshotStateMap which will correctly cause a recomposition when their contents are modified."
+        errorLine1="val s1 = mutableStateOf(mutableListOf(1))"
+        errorLine2="         ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/star/Star.kt"
+            line="6"
+            column="10"/>
+    </issue>
+
+</issues>

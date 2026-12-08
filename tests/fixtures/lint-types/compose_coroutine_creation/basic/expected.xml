@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;basic&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="basic"/>
+    </issue>
+
+    <issue
+        id="CoroutineCreationDuringComposition"
+        severity="Error"
+        message="Calls to launch should happen inside a LaunchedEffect and not composition"
+        category="Correctness"
+        priority="3"
+        summary="Calls to `async` or `launch` should happen inside a LaunchedEffect and not composition"
+        explanation="Creating a coroutine with `async` or `launch` during composition is often incorrect - this means that a coroutine will be created even if the composition fails / is rolled back, and it also means that multiple coroutines could end up mutating the same state, causing inconsistent results. Instead, use `LaunchedEffect` and create coroutines inside the suspending block. The block will only run after a successful composition, and will cancel existing coroutines when `key` changes, allowing correct cleanup."
+        errorLine1="    scope.launch { }"
+        errorLine2="          ~~~~~~">
+        <location
+            file="src/test/pkg/Basic.kt"
+            line="17"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="CoroutineCreationDuringComposition"
+        severity="Error"
+        message="Calls to async should happen inside a LaunchedEffect and not composition"
+        category="Correctness"
+        priority="3"
+        summary="Calls to `async` or `launch` should happen inside a LaunchedEffect and not composition"
+        explanation="Creating a coroutine with `async` or `launch` during composition is often incorrect - this means that a coroutine will be created even if the composition fails / is rolled back, and it also means that multiple coroutines could end up mutating the same state, causing inconsistent results. Instead, use `LaunchedEffect` and create coroutines inside the suspending block. The block will only run after a successful composition, and will cancel existing coroutines when `key` changes, allowing correct cleanup."
+        errorLine1="    scope.async { 1 }"
+        errorLine2="          ~~~~~">
+        <location
+            file="src/test/pkg/Basic.kt"
+            line="18"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="CoroutineCreationDuringComposition"
+        severity="Error"
+        message="Calls to launchIn should happen inside a LaunchedEffect and not composition"
+        category="Correctness"
+        priority="3"
+        summary="Calls to `async` or `launch` should happen inside a LaunchedEffect and not composition"
+        explanation="Creating a coroutine with `async` or `launch` during composition is often incorrect - this means that a coroutine will be created even if the composition fails / is rolled back, and it also means that multiple coroutines could end up mutating the same state, causing inconsistent results. Instead, use `LaunchedEffect` and create coroutines inside the suspending block. The block will only run after a successful composition, and will cancel existing coroutines when `key` changes, allowing correct cleanup."
+        errorLine1="    flow.launchIn(scope)"
+        errorLine2="         ~~~~~~~~">
+        <location
+            file="src/test/pkg/Basic.kt"
+            line="19"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="CoroutineCreationDuringComposition"
+        severity="Error"
+        message="Calls to launch should happen inside a LaunchedEffect and not composition"
+        category="Correctness"
+        priority="3"
+        summary="Calls to `async` or `launch` should happen inside a LaunchedEffect and not composition"
+        explanation="Creating a coroutine with `async` or `launch` during composition is often incorrect - this means that a coroutine will be created even if the composition fails / is rolled back, and it also means that multiple coroutines could end up mutating the same state, causing inconsistent results. Instead, use `LaunchedEffect` and create coroutines inside the suspending block. The block will only run after a successful composition, and will cancel existing coroutines when `key` changes, allowing correct cleanup."
+        errorLine1="    GlobalScope.launch { }"
+        errorLine2="                ~~~~~~">
+        <location
+            file="src/test/pkg/Basic.kt"
+            line="20"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="CoroutineCreationDuringComposition"
+        severity="Error"
+        message="Calls to launch should happen inside a LaunchedEffect and not composition"
+        category="Correctness"
+        priority="3"
+        summary="Calls to `async` or `launch` should happen inside a LaunchedEffect and not composition"
+        explanation="Creating a coroutine with `async` or `launch` during composition is often incorrect - this means that a coroutine will be created even if the composition fails / is rolled back, and it also means that multiple coroutines could end up mutating the same state, causing inconsistent results. Instead, use `LaunchedEffect` and create coroutines inside the suspending block. The block will only run after a successful composition, and will cancel existing coroutines when `key` changes, allowing correct cleanup."
+        errorLine1="    scope.launch(start = kotlinx.coroutines.CoroutineStart.LAZY) { }"
+        errorLine2="          ~~~~~~">
+        <location
+            file="src/test/pkg/Basic.kt"
+            line="21"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="CoroutineCreationDuringComposition"
+        severity="Error"
+        message="Calls to launch should happen inside a LaunchedEffect and not composition"
+        category="Correctness"
+        priority="3"
+        summary="Calls to `async` or `launch` should happen inside a LaunchedEffect and not composition"
+        explanation="Creating a coroutine with `async` or `launch` during composition is often incorrect - this means that a coroutine will be created even if the composition fails / is rolled back, and it also means that multiple coroutines could end up mutating the same state, causing inconsistent results. Instead, use `LaunchedEffect` and create coroutines inside the suspending block. The block will only run after a successful composition, and will cancel existing coroutines when `key` changes, allowing correct cleanup."
+        errorLine1="        launch { }"
+        errorLine2="        ~~~~~~">
+        <location
+            file="src/test/pkg/Basic.kt"
+            line="23"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="CoroutineCreationDuringComposition"
+        severity="Error"
+        message="Calls to async should happen inside a LaunchedEffect and not composition"
+        category="Correctness"
+        priority="3"
+        summary="Calls to `async` or `launch` should happen inside a LaunchedEffect and not composition"
+        explanation="Creating a coroutine with `async` or `launch` during composition is often incorrect - this means that a coroutine will be created even if the composition fails / is rolled back, and it also means that multiple coroutines could end up mutating the same state, causing inconsistent results. Instead, use `LaunchedEffect` and create coroutines inside the suspending block. The block will only run after a successful composition, and will cancel existing coroutines when `key` changes, allowing correct cleanup."
+        errorLine1="        async { }"
+        errorLine2="        ~~~~~">
+        <location
+            file="src/test/pkg/Basic.kt"
+            line="24"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="CoroutineCreationDuringComposition"
+        severity="Error"
+        message="Calls to launch should happen inside a LaunchedEffect and not composition"
+        category="Correctness"
+        priority="3"
+        summary="Calls to `async` or `launch` should happen inside a LaunchedEffect and not composition"
+        explanation="Creating a coroutine with `async` or `launch` during composition is often incorrect - this means that a coroutine will be created even if the composition fails / is rolled back, and it also means that multiple coroutines could end up mutating the same state, causing inconsistent results. Instead, use `LaunchedEffect` and create coroutines inside the suspending block. The block will only run after a successful composition, and will cancel existing coroutines when `key` changes, allowing correct cleanup."
+        errorLine1="    scope.run { launch { } }"
+        errorLine2="                ~~~~~~">
+        <location
+            file="src/test/pkg/Basic.kt"
+            line="26"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="CoroutineCreationDuringComposition"
+        severity="Error"
+        message="Calls to launch should happen inside a LaunchedEffect and not composition"
+        category="Correctness"
+        priority="3"
+        summary="Calls to `async` or `launch` should happen inside a LaunchedEffect and not composition"
+        explanation="Creating a coroutine with `async` or `launch` during composition is often incorrect - this means that a coroutine will be created even if the composition fails / is rolled back, and it also means that multiple coroutines could end up mutating the same state, causing inconsistent results. Instead, use `LaunchedEffect` and create coroutines inside the suspending block. The block will only run after a successful composition, and will cancel existing coroutines when `key` changes, allowing correct cleanup."
+        errorLine1="    listOf(1, 2).forEach { scope.launch { } }"
+        errorLine2="                                 ~~~~~~">
+        <location
+            file="src/test/pkg/Basic.kt"
+            line="27"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="CoroutineCreationDuringComposition"
+        severity="Error"
+        message="Calls to async should happen inside a LaunchedEffect and not composition"
+        category="Correctness"
+        priority="3"
+        summary="Calls to `async` or `launch` should happen inside a LaunchedEffect and not composition"
+        explanation="Creating a coroutine with `async` or `launch` during composition is often incorrect - this means that a coroutine will be created even if the composition fails / is rolled back, and it also means that multiple coroutines could end up mutating the same state, causing inconsistent results. Instead, use `LaunchedEffect` and create coroutines inside the suspending block. The block will only run after a successful composition, and will cancel existing coroutines when `key` changes, allowing correct cleanup."
+        errorLine1="        scope.async { }"
+        errorLine2="              ~~~~~">
+        <location
+            file="src/test/pkg/Basic.kt"
+            line="29"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="CoroutineCreationDuringComposition"
+        severity="Error"
+        message="Calls to launch should happen inside a LaunchedEffect and not composition"
+        category="Correctness"
+        priority="3"
+        summary="Calls to `async` or `launch` should happen inside a LaunchedEffect and not composition"
+        explanation="Creating a coroutine with `async` or `launch` during composition is often incorrect - this means that a coroutine will be created even if the composition fails / is rolled back, and it also means that multiple coroutines could end up mutating the same state, causing inconsistent results. Instead, use `LaunchedEffect` and create coroutines inside the suspending block. The block will only run after a successful composition, and will cancel existing coroutines when `key` changes, allowing correct cleanup."
+        errorLine1="    scope?.launch { }"
+        errorLine2="           ~~~~~~">
+        <location
+            file="src/test/pkg/Basic.kt"
+            line="31"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="CoroutineCreationDuringComposition"
+        severity="Error"
+        message="Calls to launch should happen inside a LaunchedEffect and not composition"
+        category="Correctness"
+        priority="3"
+        summary="Calls to `async` or `launch` should happen inside a LaunchedEffect and not composition"
+        explanation="Creating a coroutine with `async` or `launch` during composition is often incorrect - this means that a coroutine will be created even if the composition fails / is rolled back, and it also means that multiple coroutines could end up mutating the same state, causing inconsistent results. Instead, use `LaunchedEffect` and create coroutines inside the suspending block. The block will only run after a successful composition, and will cancel existing coroutines when `key` changes, allowing correct cleanup."
+        errorLine1="    scope.launch(block = { })"
+        errorLine2="          ~~~~~~">
+        <location
+            file="src/test/pkg/Basic.kt"
+            line="32"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="CoroutineCreationDuringComposition"
+        severity="Error"
+        message="Calls to launch should happen inside a LaunchedEffect and not composition"
+        category="Correctness"
+        priority="3"
+        summary="Calls to `async` or `launch` should happen inside a LaunchedEffect and not composition"
+        explanation="Creating a coroutine with `async` or `launch` during composition is often incorrect - this means that a coroutine will be created even if the composition fails / is rolled back, and it also means that multiple coroutines could end up mutating the same state, causing inconsistent results. Instead, use `LaunchedEffect` and create coroutines inside the suspending block. The block will only run after a successful composition, and will cancel existing coroutines when `key` changes, allowing correct cleanup."
+        errorLine1="    scope.launch { launch { } ; async { } }"
+        errorLine2="          ~~~~~~">
+        <location
+            file="src/test/pkg/Basic.kt"
+            line="46"
+            column="11"/>
+    </issue>
+
+</issues>

@@ -897,6 +897,8 @@ pub const LINT_TEST_SCOPE: &[&str] = &[
     "CompositionLocalNaming",
     "RememberReturnType",
     "RetainUnitType",
+    "UnrememberedMutableState",
+    "FrequentlyChangingValue",
     "RememberSaveableSaverParameter",
     "UsingMaterialAndMaterial3Libraries",
     "UnusedMaterial3ScaffoldPaddingParameter",
@@ -921,6 +923,7 @@ pub const LINT_TEST_SCOPE: &[&str] = &[
     "UseOfNonLambdaOffsetOverload",
     "NoCollectCallFound",
     "PermissionLaunchedDuringComposition",
+    "ProduceStateDoesNotAssignValue",
 ];
 
 /// Test source sets, which lint does not check unless `checkTestSources` is on.
