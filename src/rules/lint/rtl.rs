@@ -73,6 +73,7 @@
 use crate::rules::prelude::*;
 
 use super::chrome_os_source::{resolve_local, type_name};
+use super::foreground_service_permission::{depends_on, mains, target_of};
 use super::locale_folder::folder_config;
 use super::security::main_target_sdk;
 
@@ -135,8 +136,8 @@ const CANDIDATE: u16 = 1;
 const USES_RTL: u16 = 2;
 /// The file has an `android:supportsRtl` attribute.
 const SPECIFIES_RTL: u16 = 3;
-/// A manifest: `a` is its `<application>`'s `android:supportsRtl`; `n` bit 0 says whether it has
-/// one.
+/// A manifest: `a` is its `<application>`'s `android:supportsRtl`; `n` bit 0 says whether
+/// `android:supportsRtl` is set, bit 1 whether an `<application>` element is present.
 const MANIFEST: u16 = 4;
 
 // Kinds of candidate.
@@ -344,6 +345,7 @@ impl LintCheck for Check {
         let mut supports = std::borrow::Cow::Borrowed(&b""[..]);
         // `getFirstSubTagByName(root, "application")`, `getAttributeNS(ANDROID_URI, …)`.
         if let Some(app) = f.children(e).find(|&c| f.name(c) == b"application") {
+            n |= 2;
             if let Some(v) = f.attr_uri(app, ANDROID_URI, b"supportsRtl") {
                 n |= 1;
                 supports = f.value(v);
@@ -420,14 +422,40 @@ impl LintCheck for Check {
                 None => modules.push((module, rank, m)),
             }
         }
-        // The app's merged manifest, as far as dittomark can tell: any manifest at all, and the
-        // first `<application>` that says something about `supportsRtl`.
+        let specifies = p.own(SPECIFIES_RTL);
+        let gradle = !p.modules.is_empty();
+        // Per-main-project merged manifest RTL state (memoized for Gradle builds).
+        let merged_cache: std::cell::RefCell<std::collections::HashMap<u32, MergedRtl>> = std::cell::RefCell::new(std::collections::HashMap::new());
+        let merged_rtl = |main: u32| -> MergedRtl {
+            *merged_cache.borrow_mut().entry(main).or_insert_with(|| compute_merged_rtl(p, main, &modules, specifies))
+        };
+
+        // Command-line fallback: any manifest at all, and the first `<application>` that sets
+        // `supportsRtl`.
         let any_manifest = !modules.is_empty();
-        let says_false = modules.iter().map(|m| m.2).find(|f| f.n & 1 != 0).is_some_and(|f| p.s(f.a) == b"false");
+        let global_says_false = modules.iter().map(|m| m.2).find(|f| f.n & 1 != 0).is_some_and(|f| p.s(f.a) == b"false");
         // `mainProject.targetSdk >= 17`; a level dittomark cannot read is taken to be (see the head
         // of the file).
         let target_17 = |file: u32| main_target_sdk(p, file).map_or(true, |t| t >= RTL_API as i64);
-        let rtl = |file: u32| any_manifest && !says_false && target_17(file);
+        let rtl = |file: u32| {
+            if !target_17(file) {
+                return false;
+            }
+            if !gradle {
+                return any_manifest && !global_says_false;
+            }
+            let ms = mains(p, file);
+            if ms.iter().any(|&m| {
+                let info = merged_rtl(m);
+                info.any_manifest && info.specifies_rtl && !info.says_false
+            }) {
+                return true;
+            }
+            if ms.iter().all(|&m| merged_rtl(m).says_false) {
+                return false;
+            }
+            any_manifest && !global_says_false
+        };
 
         for c in candidates {
             let kind = c.n & KIND_MASK;
@@ -518,26 +546,140 @@ impl LintCheck for Check {
             }
         }
 
-        // A module that uses right-to-left attributes and nowhere says `supportsRtl`: at its
-        // manifest, if it has one.
-        let specifies = p.own(SPECIFIES_RTL);
-        let mut seen: Vec<u32> = Vec::new();
-        for u in uses {
-            let module = p.module(u.file);
-            if seen.contains(&module) {
-                continue;
+        if !gradle {
+            // Command-line layout: one project, reported at its manifest if it uses RTL
+            // attributes and nowhere specifies `supportsRtl`.
+            let mut seen: Vec<u32> = Vec::new();
+            for u in uses {
+                let module = p.module(u.file);
+                if seen.contains(&module) {
+                    continue;
+                }
+                seen.push(module);
+                if !rtl(u.file) || specifies.iter().any(|s| p.module(s.file) == module) {
+                    continue;
+                }
+                let Some(manifest) = modules.iter().find(|x| x.0 == module).map(|x| x.2) else { continue };
+                out.report_file(
+                    &RTL_ENABLED,
+                    manifest.file,
+                    "The project references RTL attributes, but does not explicitly enable or disable RTL support with `android:supportsRtl` in the manifest",
+                );
             }
-            seen.push(module);
-            if !rtl(u.file) || specifies.iter().any(|s| p.module(s.file) == module) {
-                continue;
+        } else {
+            // Gradle builds: `RtlDetector.afterCheckRootProject` reports `RtlEnabled` once on the
+            // main project's manifest when its merged manifest has an `<application>` element,
+            // does not specify `android:supportsRtl` anywhere in the merged manifest (main module,
+            // transitive project dependencies, or external AAR manifests), and targets API >= 17.
+            let has_any_app = p.module_info.iter().any(|info| info.kind == crate::project::ModuleKind::Application);
+            let mut seen_mains: Vec<u32> = Vec::new();
+            for u in uses {
+                for main in mains(p, u.file) {
+                    if seen_mains.contains(&main) {
+                        continue;
+                    }
+                    seen_mains.push(main);
+                    // In a multi-module build with an application module, library modules do not
+                    // own the app's `android:supportsRtl` setting (even if a convention plugin
+                    // hid the app -> library edge when running without a model).
+                    if has_any_app && p.module_info.get(main as usize).is_some_and(|i| i.kind == crate::project::ModuleKind::Library) {
+                        continue;
+                    }
+                    if target_of(p, main).is_some_and(|t| t < RTL_API) {
+                        continue;
+                    }
+                    let info = merged_rtl(main);
+                    // `getMergedManifestRtlSetting` returns null (so `rtlApplies` is false) when
+                    // the merged manifest has no `<application>` element.
+                    if !info.has_app || info.specifies_rtl || info.says_false {
+                        continue;
+                    }
+                    let Some(manifest) = modules.iter().find(|x| x.0 == main).map(|x| x.2) else { continue };
+                    out.report_file(
+                        &RTL_ENABLED,
+                        manifest.file,
+                        "The project references RTL attributes, but does not explicitly enable or disable RTL support with `android:supportsRtl` in the manifest",
+                    );
+                }
             }
-            let Some(manifest) = modules.iter().find(|x| x.0 == module).map(|x| x.2) else { continue };
-            out.report_file(
-                &RTL_ENABLED,
-                manifest.file,
-                "The project references RTL attributes, but does not explicitly enable or disable RTL support with `android:supportsRtl` in the manifest",
-            );
         }
+    }
+}
+
+#[derive(Clone, Copy, Default)]
+struct MergedRtl {
+    any_manifest: bool,
+    has_app: bool,
+    specifies_rtl: bool,
+    says_false: bool,
+}
+
+fn compute_merged_rtl(p: &Project, main: u32, modules: &[(u32, u8, &Fact)], specifies: &[Fact]) -> MergedRtl {
+    let mut out = MergedRtl::default();
+    let in_merged = |m: u32| m == main || (m != u32::MAX && main != u32::MAX && depends_on(p, main, m));
+    // Highest priority first: `main`'s own manifest before dependency modules' manifests.
+    let mut decided = false;
+    let mut consider = |f: &Fact| {
+        out.any_manifest = true;
+        if f.n & 2 != 0 {
+            out.has_app = true;
+        }
+        if f.n & 1 != 0 {
+            out.specifies_rtl = true;
+            if !decided {
+                out.says_false = p.s(f.a) == b"false";
+                decided = true;
+            }
+        }
+    };
+    if let Some((_, _, m)) = modules.iter().find(|x| x.0 == main) {
+        consider(m);
+    }
+    for &(m, _, f) in modules {
+        if m != main && in_merged(m) {
+            consider(f);
+        }
+    }
+    if specifies.iter().any(|s| in_merged(p.module(s.file))) {
+        out.specifies_rtl = true;
+    }
+    if let Some(model) = p.model.as_deref() {
+        if let Some(dir) = p.modules.get(main as usize) {
+            if let Some(lib_manifests) = model.module_manifests(dir) {
+                for path in lib_manifests {
+                    if let Ok(src) = std::fs::read(path) {
+                        let (app, sup) = lib_manifest_rtl(&src);
+                        if app {
+                            out.has_app = true;
+                        }
+                        if let Some(is_false) = sup {
+                            out.specifies_rtl = true;
+                            if !decided {
+                                out.says_false = is_false;
+                                decided = true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
+/// Reads `<application>` presence and `android:supportsRtl` from a raw manifest XML (used for
+/// external AAR manifests from `.dittomark/model`). Returns `(has_app, Option<is_false>)`.
+fn lib_manifest_rtl(src: &[u8]) -> (bool, Option<bool>) {
+    let mut doc = crate::xml::XmlDoc::default();
+    doc.parse(src);
+    let f = XmlFile { path: "AndroidManifest.xml", src, doc: &doc, kind: XmlKind::Manifest };
+    let Some(root) = f.root() else { return (false, None) };
+    let Some(app) = f.children(root).find(|&c| f.name(c) == b"application") else {
+        return (false, None);
+    };
+    match f.attr_uri(app, ANDROID_URI, b"supportsRtl") {
+        Some(v) => (true, Some(f.value(v).as_ref() == b"false")),
+        None => (true, None),
     }
 }
 

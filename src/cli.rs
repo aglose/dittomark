@@ -103,9 +103,9 @@ macro_rules! init_options {
 
 macro_rules! parity_options {
     () => {
-        "  --detekt-report FILE   detekt's checkstyle (XML) report
-  --lint-report FILE     A lint XML report or lint baseline (may repeat, one per module)
-  --ktlint-report FILE   ktlint's checkstyle (XML) report (ktlint --reporter=checkstyle)
+        "  --detekt-report FILE   detekt's checkstyle (XML) report, or a glob under ROOT (may repeat)
+  --lint-report FILE     A lint XML report, lint baseline, or glob under ROOT (may repeat)
+  --ktlint-report FILE   ktlint's checkstyle/SARIF report, or a glob under ROOT (may repeat)
   --lint-base DIR        The directory every lint report's relative paths start from (default:
                          a baseline's own directory, the root for other reports)
   --all                  List rules dittomark doesn't implement too
@@ -383,9 +383,9 @@ struct Args {
     stats: bool,
     no_cache: bool,
     quiet: bool,
-    detekt_report: Option<PathBuf>,
-    lint_reports: Vec<PathBuf>,
-    ktlint_report: Option<PathBuf>,
+    detekt_reports: Vec<String>,
+    lint_reports: Vec<String>,
+    ktlint_reports: Vec<String>,
     ktlint: bool,
     lint_base: Option<String>,
     all: bool,
@@ -447,9 +447,9 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         stats: false,
         no_cache: false,
         quiet: false,
-        detekt_report: None,
+        detekt_reports: Vec::new(),
         lint_reports: Vec::new(),
-        ktlint_report: None,
+        ktlint_reports: Vec::new(),
         ktlint: false,
         lint_base: None,
         all: false,
@@ -508,9 +508,9 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--stats" => a.stats = true,
             "--no-cache" => a.no_cache = true,
             "--quiet" => a.quiet = true,
-            "--detekt-report" => a.detekt_report = Some(PathBuf::from(value()?)),
-            "--lint-report" => a.lint_reports.push(PathBuf::from(value()?)),
-            "--ktlint-report" => a.ktlint_report = Some(PathBuf::from(value()?)),
+            "--detekt-report" => a.detekt_reports.push(value()?),
+            "--lint-report" => a.lint_reports.push(value()?),
+            "--ktlint-report" => a.ktlint_reports.push(value()?),
             "--ktlint" => a.ktlint = true,
             "--lint-base" => a.lint_base = Some(value()?),
             "--all" => a.all = true,
@@ -574,7 +574,7 @@ fn build_config(a: &Args, root: &Path) -> Result<Config, String> {
     if a.all_rules {
         cfg.detekt_all_rules = true;
     }
-    if a.ktlint || a.ktlint_report.is_some() {
+    if a.ktlint || !a.ktlint_reports.is_empty() {
         cfg.ktlint_enabled = true;
     }
     if let Some(p) = &a.lint_config {
@@ -1220,6 +1220,58 @@ fn cmd_test_rules(a: &Args) -> Result<i32, String> {
     Ok(if failed == 0 { 0 } else { 1 })
 }
 
+fn expand_report_paths(patterns: &[String], root: &Path) -> Result<Vec<PathBuf>, String> {
+    let mut out: Vec<PathBuf> = Vec::new();
+    let mut walked: Option<Vec<String>> = None;
+    let root_prefix = format!("{}/", root.to_string_lossy().replace('\\', "/").trim_end_matches('/'));
+    for p in patterns {
+        if !p.contains(['*', '?', '{']) {
+            let pb = PathBuf::from(p);
+            if !out.contains(&pb) {
+                out.push(pb);
+            }
+            continue;
+        }
+        let norm = p.replace('\\', "/");
+        let pat = norm.strip_prefix(&root_prefix).or_else(|| norm.strip_prefix("./")).unwrap_or(&norm);
+        let all = walked.get_or_insert_with(|| {
+            let mut v = Vec::new();
+            walk_reports(root, "", &mut v);
+            v
+        });
+        let mut matched = 0usize;
+        for rel in all.iter().filter(|r| crate::glob::glob_match(pat.as_bytes(), r.as_bytes())) {
+            let pb = root.join(rel);
+            if !out.contains(&pb) {
+                out.push(pb);
+            }
+            matched += 1;
+        }
+        if matched == 0 {
+            return Err(format!("no report files matched `{p}` under {}", root.display()));
+        }
+    }
+    Ok(out)
+}
+
+fn walk_reports(dir: &Path, rel: &str, out: &mut Vec<String>) {
+    let Ok(rd) = std::fs::read_dir(dir) else { return };
+    let mut entries: Vec<_> = rd.flatten().collect();
+    entries.sort_by_key(|e| e.file_name());
+    for e in entries {
+        let name = e.file_name().to_string_lossy().into_owned();
+        let path = if rel.is_empty() { name.clone() } else { format!("{rel}/{name}") };
+        let Ok(ty) = e.file_type() else { continue };
+        if ty.is_dir() {
+            if !matches!(name.as_str(), ".git" | ".gradle" | "node_modules" | ".idea" | ".dittomark") {
+                walk_reports(&e.path(), &path, out);
+            }
+        } else if ty.is_file() {
+            out.push(path);
+        }
+    }
+}
+
 fn cmd_parity(a: &Args) -> Result<i32, String> {
     let mut cfg = build_config(a, &a.root)?;
     if a.custom {
@@ -1230,8 +1282,8 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
         // (detekt-style rules, packs, plugins' rules) with detekt's; those the run has on.
         let compared = |o: Origin| match o {
             Origin::Lint => !a.lint_reports.is_empty(),
-            Origin::Custom | Origin::Detekt => a.detekt_report.is_some(),
-            Origin::Ktlint => a.ktlint_report.is_some(),
+            Origin::Custom | Origin::Detekt => !a.detekt_reports.is_empty(),
+            Origin::Ktlint => !a.ktlint_reports.is_empty(),
         };
         let custom: Vec<String> = probe
             .metas
@@ -1249,37 +1301,64 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
         cfg.only = custom;
     }
     // Compare only the rules of the tool whose report is given.
-    if a.detekt_report.is_none() {
+    if a.detekt_reports.is_empty() {
         cfg.detekt_enabled = false;
     }
     if a.lint_reports.is_empty() {
         cfg.lint_enabled = false;
     }
-    if a.ktlint_report.is_none() {
+    if a.ktlint_reports.is_empty() {
         cfg.ktlint_enabled = false;
     }
     let root = cfg.root.clone();
+    // Match `cmd_check`: read `.dittomark/model` before `Engine::new` so Gradle lint options,
+    // custom source sets, vectorDrawable flags, and detekt configs apply during parity runs.
+    let model_read = root.join(crate::model::MODEL_FILE).is_file().then(|| crate::model::read_now(&root));
+    if let Some((_, Some(m), _)) = &model_read {
+        if cfg.model.is_none() {
+            cfg.model = Some(m.clone());
+        }
+    }
     let mut engine = Engine::new(cfg);
     for e in &engine.config_errors {
         eprintln!("dittomark: invalid configuration: {e}");
     }
     if engine.needs_types() {
-        crate::model::apply(&mut engine.cfg);
+        if let Some((cp, _, warnings)) = model_read {
+            if !engine.cfg.classpath_given && engine.cfg.classpath.is_empty() {
+                engine.cfg.warnings.extend(warnings);
+                if let Some(cp) = cp {
+                    engine.cfg.classpath = cp;
+                }
+            }
+        } else {
+            crate::model::apply(&mut engine.cfg);
+        }
     } else if engine.needs_model() {
-        crate::model::apply_model_only(&mut engine.cfg, None);
+        if let Some((_, _, warnings)) = model_read {
+            engine.cfg.warnings.extend(warnings);
+        } else {
+            crate::model::apply_model_only(&mut engine.cfg, None);
+        }
+    }
+    if engine.cfg.require_model && engine.cfg.model.is_none() {
+        return Err(format!("--require-model: {}", crate::model::problem(&engine.cfg.root)));
     }
     for w in &engine.cfg.warnings {
         eprintln!("dittomark: warning: {w}");
     }
+    let detekt_files = expand_report_paths(&a.detekt_reports, &root)?;
+    let lint_files = expand_report_paths(&a.lint_reports, &root)?;
+    let ktlint_files = expand_report_paths(&a.ktlint_reports, &root)?;
     let run = engine.run();
     let mut expected = Vec::new();
-    if let Some(p) = &a.detekt_report {
+    for p in &detekt_files {
         expected.extend(oracle::read_detekt(p, &root)?);
     }
-    for p in &a.lint_reports {
+    for p in &lint_files {
         expected.extend(oracle::read_lint(p, &root, a.lint_base.as_deref())?);
     }
-    if let Some(p) = &a.ktlint_report {
+    for p in &ktlint_files {
         expected.extend(oracle::read_ktlint(p, &root)?);
     }
     oracle::place_by_text(&mut expected, &run, &root);

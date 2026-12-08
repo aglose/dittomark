@@ -2236,3 +2236,164 @@ fn model_detekt_synthesis_honors_configs_excludes_and_sets_keeping_lint_on() {
 
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn rtl_enabled_uses_merged_manifest_in_gradle_builds() {
+    let layout_rtl = "<TextView xmlns:android=\"http://schemas.android.com/apk/res/android\" android:textAlignment=\"viewStart\" android:gravity=\"start\"/>\n";
+    let layout_left = "<TextView xmlns:android=\"http://schemas.android.com/apk/res/android\" android:paddingLeft=\"8dp\"/>\n";
+
+    // Case 1: App sets android:supportsRtl="true"; library dependencies use RTL attributes
+    // (one with no <application>, one with <application><activity/></application>). Neither
+    // library nor app should get RtlEnabled.
+    let dir1 = temp_dir("rtl-app-sets-true");
+    write_file(&dir1, "settings.gradle.kts", "include(\":app\", \":lib1\", \":lib2\")\n");
+    write_file(
+        &dir1,
+        "app/build.gradle.kts",
+        "plugins { id(\"com.android.application\") }\nandroid { defaultConfig { minSdk = 21; targetSdk = 34 } }\ndependencies { implementation(project(\":lib1\")); implementation(project(\":lib2\")) }\n",
+    );
+    write_file(
+        &dir1,
+        "app/src/main/AndroidManifest.xml",
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><application android:supportsRtl=\"true\"/></manifest>\n",
+    );
+    write_file(&dir1, "lib1/build.gradle.kts", "plugins { id(\"com.android.library\") }\n");
+    write_file(&dir1, "lib1/src/main/AndroidManifest.xml", "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"/>\n");
+    write_file(&dir1, "lib1/src/main/res/layout/a.xml", layout_rtl);
+    write_file(&dir1, "lib2/build.gradle.kts", "plugins { id(\"com.android.library\") }\n");
+    write_file(
+        &dir1,
+        "lib2/src/main/AndroidManifest.xml",
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><application><activity android:name=\".A\"/></application></manifest>\n",
+    );
+    write_file(&dir1, "lib2/src/main/res/layout/b.xml", layout_rtl);
+
+    let mut cfg1 = Config::new(dir1.clone());
+    cfg1.detekt_enabled = false;
+    cfg1.only = vec!["RtlEnabled".into()];
+    let run1 = Engine::new(cfg1).run();
+    assert!(run1.findings.is_empty(), "expected 0 RtlEnabled when app sets supportsRtl, got {:?}", run1.findings);
+    let _ = std::fs::remove_dir_all(&dir1);
+
+    // Case 2: App has <application> WITHOUT android:supportsRtl, and library uses RTL attributes.
+    // RtlEnabled must report ONCE on app's manifest, NOT on the library's manifest.
+    let dir2 = temp_dir("rtl-app-omits");
+    write_file(&dir2, "settings.gradle.kts", "include(\":app\", \":lib\")\n");
+    write_file(
+        &dir2,
+        "app/build.gradle.kts",
+        "plugins { id(\"com.android.application\") }\nandroid { defaultConfig { minSdk = 21; targetSdk = 34 } }\ndependencies { implementation(project(\":lib\")) }\n",
+    );
+    write_file(
+        &dir2,
+        "app/src/main/AndroidManifest.xml",
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><application/></manifest>\n",
+    );
+    write_file(&dir2, "lib/build.gradle.kts", "plugins { id(\"com.android.library\") }\n");
+    write_file(&dir2, "lib/src/main/AndroidManifest.xml", "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"/>\n");
+    write_file(&dir2, "lib/src/main/res/layout/a.xml", layout_rtl);
+
+    let mut cfg2 = Config::new(dir2.clone());
+    cfg2.detekt_enabled = false;
+    cfg2.only = vec!["RtlEnabled".into()];
+    let run2 = Engine::new(cfg2).run();
+    let files2: Vec<&str> = run2.findings.iter().map(|f| run2.files[f.file as usize].rel.as_str()).collect();
+    assert_eq!(files2, vec!["app/src/main/AndroidManifest.xml"], "expected RtlEnabled only on app manifest");
+    let _ = std::fs::remove_dir_all(&dir2);
+
+    // Case 3: App omits supportsRtl in source, but external AAR manifest in .dittomark/model
+    // sets android:supportsRtl="true" -> 0 RtlEnabled.
+    let dir3 = temp_dir("rtl-aar-manifest");
+    let aar_dir = temp_dir("rtl-aar-ext");
+    write_file(&dir3, "settings.gradle.kts", "include(\":app\")\n");
+    write_file(&dir3, "app/build.gradle.kts", "plugins { id(\"com.android.application\") }\nandroid { defaultConfig { minSdk = 21; targetSdk = 34 } }\n");
+    write_file(
+        &dir3,
+        "app/src/main/AndroidManifest.xml",
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><application/></manifest>\n",
+    );
+    write_file(&dir3, "app/src/main/res/layout/a.xml", layout_rtl);
+    let aar_manifest = write_file(
+        &aar_dir,
+        "AndroidManifest.xml",
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><application android:supportsRtl=\"true\"/></manifest>\n",
+    );
+    let model3 = Arc::new(Model {
+        key: key::staleness_key(&dir3),
+        lib_manifests: vec![Artifact { coordinates: "com.example:rtl:1.0".into(), path: aar_manifest }],
+        modules: vec![Module {
+            path: ":app".into(),
+            dir: "app".into(),
+            kind: Some("app".into()),
+            min_sdk: Some(21),
+            target_sdk: Some(34),
+            manifests: vec![("debugRuntimeClasspath".into(), vec![0])],
+            ..Module::default()
+        }],
+        ..Model::default()
+    });
+    let mut cfg3 = Config::new(dir3.clone());
+    cfg3.detekt_enabled = false;
+    cfg3.only = vec!["RtlEnabled".into()];
+    cfg3.model = Some(model3);
+    let run3 = Engine::new(cfg3).run();
+    assert!(run3.findings.is_empty(), "expected 0 RtlEnabled when AAR manifest sets supportsRtl, got {:?}", run3.findings);
+    let _ = std::fs::remove_dir_all(&dir3);
+    let _ = std::fs::remove_dir_all(&aar_dir);
+
+    // Case 4: Unlinked module (convention plugin -> ModuleKind::Unknown) with no <application>
+    // element must not report RtlEnabled (mirrors RtlDetector.getMergedManifestRtlSetting == null).
+    let dir4 = temp_dir("rtl-lib-no-app-tag");
+    write_file(&dir4, "settings.gradle.kts", "include(\":lib\")\n");
+    write_file(&dir4, "lib/build.gradle.kts", "plugins { id(\"my.custom.android.library\") }\n");
+    write_file(&dir4, "lib/src/main/AndroidManifest.xml", "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"/>\n");
+    write_file(&dir4, "lib/src/main/res/layout/a.xml", layout_rtl);
+    let mut cfg4 = Config::new(dir4.clone());
+    cfg4.detekt_enabled = false;
+    cfg4.only = vec!["RtlEnabled".into()];
+    let run4 = Engine::new(cfg4).run();
+    assert!(run4.findings.is_empty(), "expected 0 RtlEnabled on manifest without <application>, got {:?}", run4.findings);
+    let _ = std::fs::remove_dir_all(&dir4);
+
+    // Case 5: Two apps in one build — app_off sets supportsRtl="false" (dep lib_off), app_on sets
+    // supportsRtl="true" (dep lib_on). RtlHardcoded fires only on lib_on, not lib_off.
+    let dir5 = temp_dir("rtl-two-apps");
+    write_file(&dir5, "settings.gradle.kts", "include(\":app_off\", \":app_on\", \":lib_off\", \":lib_on\")\n");
+    write_file(
+        &dir5,
+        "app_off/build.gradle.kts",
+        "plugins { id(\"com.android.application\") }\nandroid { defaultConfig { minSdk = 21; targetSdk = 34 } }\ndependencies { implementation(project(\":lib_off\")) }\n",
+    );
+    write_file(
+        &dir5,
+        "app_off/src/main/AndroidManifest.xml",
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><application android:supportsRtl=\"false\"/></manifest>\n",
+    );
+    write_file(
+        &dir5,
+        "app_on/build.gradle.kts",
+        "plugins { id(\"com.android.application\") }\nandroid { defaultConfig { minSdk = 21; targetSdk = 34 } }\ndependencies { implementation(project(\":lib_on\")) }\n",
+    );
+    write_file(
+        &dir5,
+        "app_on/src/main/AndroidManifest.xml",
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><application android:supportsRtl=\"true\"/></manifest>\n",
+    );
+    write_file(&dir5, "lib_off/build.gradle.kts", "plugins { id(\"com.android.library\") }\n");
+    write_file(&dir5, "lib_off/src/main/AndroidManifest.xml", "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"/>\n");
+    write_file(&dir5, "lib_off/src/main/res/layout/a.xml", layout_left);
+    write_file(&dir5, "lib_on/build.gradle.kts", "plugins { id(\"com.android.library\") }\n");
+    write_file(&dir5, "lib_on/src/main/AndroidManifest.xml", "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"/>\n");
+    write_file(&dir5, "lib_on/src/main/res/layout/b.xml", layout_left);
+
+    let mut cfg5 = Config::new(dir5.clone());
+    cfg5.detekt_enabled = false;
+    cfg5.min_sdk = 21;
+    cfg5.min_sdk_known = true;
+    cfg5.only = vec!["RtlHardcoded".into(), "RtlEnabled".into()];
+    let run5 = Engine::new(cfg5).run();
+    let got5: Vec<(&str, &str)> = run5.findings.iter().map(|f| (run5.metas[f.rule as usize].id, run5.files[f.file as usize].rel.as_str())).collect();
+    assert_eq!(got5, vec![("RtlHardcoded", "lib_on/src/main/res/layout/b.xml")], "got {got5:?}");
+    let _ = std::fs::remove_dir_all(&dir5);
+}
+
