@@ -54,6 +54,9 @@ pub mod flag {
     pub const NULL_EXACT: u32 = 1 << 25;
     /// A class one of whose super types is delegated (`: I by x`).
     pub const DELEGATES: u32 = 1 << 26;
+    /// A function with context receivers or parameters (`context(…)`), which its parameters
+    /// leave out (project declarations only).
+    pub const CONTEXT: u32 = 1 << 27;
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -346,7 +349,9 @@ pub fn has_contract(f: &KtFile, fun: u32) -> bool {
 
 /// The receiver type (before the name) and the declared type (after it) of a function or property.
 pub fn receiver_and_type(f: &KtFile, d: u32) -> (Option<u32>, Option<u32>) {
-    let name = f.name_node(d);
+    // An anonymous function has no name: its receiver comes before its parameters
+    // (`fun Foo.() {}`).
+    let name = f.name_node(d).or_else(|| f.tree.child(d, K::ValueParameterList).filter(|_| f.tree.k(d) == K::Fun));
     let mut recv = None;
     let mut ty = None;
     for c in f.tree.children(d) {
@@ -501,6 +506,9 @@ fn members(f: &KtFile, container: u32, parent: u32, s: &mut FileStub) {
                 d.receiver = recv.map(|t| text(f, t));
                 if has_contract(f, c) {
                     d.flags |= flag::CONTRACT;
+                }
+                if f.tree.child(c, K::ModifierList).is_some_and(|m| f.tree.child(m, K::ContextReceiverList).is_some()) {
+                    d.flags |= flag::CONTEXT;
                 }
                 if f.has_modifier(c, Soft::Inline) {
                     d.flags |= flag::INLINE;

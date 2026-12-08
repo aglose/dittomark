@@ -916,6 +916,7 @@ pub const LINT_TEST_SCOPE: &[&str] = &[
     "UseOfNonLambdaOffsetOverload",
     "NoCollectCallFound",
     "PermissionLaunchedDuringComposition",
+    "ProduceStateDoesNotAssignValue",
 ];
 
 /// Test source sets, which lint does not check unless `checkTestSources` is on.
