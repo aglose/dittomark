@@ -118,7 +118,10 @@ from what the repository already has, with a comment on each choice: the detekt 
 passes to detekt (else one where it is usually kept: `config/detekt/detekt.yml`, `detekt.yml`,
 `tools/detekt/*.yml`, ...), the detekt release its build names, and `buildUponDefaultConfig` as the
 build sets it (`false`, detekt's default, when it does not); `[detekt] include = ["**/src/**"]` when
-a module applies detekt's Gradle plugin, which checks source sets and not build scripts; a
+a module applies detekt's Gradle plugin, which checks source sets and not build scripts;
+`[detekt] type-resolution = "off"` unless CI, a script or a build script runs one of detekt's tasks
+with type resolution (`detektMain`, `detektDebug`, ...: plain `detekt` runs without it,
+and skips every rule detekt marks as needing it); a
 `lint.xml` that would not otherwise be read (one in the directory of a module with a
 `build.gradle.kts`, or one such a script names as `lintConfig`, is read without a key; those of a
 Groovy `build.gradle` build are not); `[ktlint] enabled = true` when the build runs ktlint on every
@@ -142,6 +145,8 @@ config = "config/detekt/detekt.yml"   # the project's existing detekt configurat
 # config = ["../detekt.yml", "detekt.yml"]   # or several, merged in order: later files win
 build-upon-default-config = true
 config-version = "2.0.0-alpha.7"      # or "2.0.0-alpha.5": the detekt release the config is for
+type-resolution = "off"               # as `./gradlew detekt`: no rule detekt runs only with type resolution
+                                      # (default "full": as detektMain; "auto": only with a model or classpath)
 
 [lint]
 config = "lint.xml"                   # the project's existing lint.xml

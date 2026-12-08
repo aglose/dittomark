@@ -1,7 +1,7 @@
 //! `dittomark init`: what it finds in a repository, the `dittomark.toml` it writes (which must
 //! load), and that it never replaces one without `--force`.
 
-use dittomark::config::Config;
+use dittomark::config::{Config, DetektTypeResolution};
 use dittomark::rules::detekt_versions::DetektVersion;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -382,5 +382,59 @@ fn init_takes_only_its_own_options() {
         assert_eq!(code(&o), 2, "{cmd}");
         assert!(text(&o.stderr).contains(&format!("`--force` is an option of `init`, not of `{cmd}`")), "{}", text(&o.stderr));
     }
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+/// A build that runs detekt, with a function `LongParameterList` reports only with type resolution.
+fn detekt_repo(tag: &str) -> PathBuf {
+    let root = temp_dir(tag);
+    write(&root, "settings.gradle.kts", "include(\":app\")\n");
+    write(&root, "app/build.gradle.kts", "plugins { id(\"dev.detekt\") version \"2.0.0-alpha.7\" }\n\ndetekt { buildUponDefaultConfig = true }\n");
+    write(&root, "app/src/main/kotlin/app/A.kt", "package app\n\nfun many(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int): Int = a + b + c + d + e + f + g\n");
+    root
+}
+
+#[test]
+fn detekt_runs_without_type_resolution_unless_something_runs_a_source_sets_task() {
+    // Nothing runs detektMain: `./gradlew detekt` skips the rules that need type resolution, and
+    // so does the file written.
+    let root = detekt_repo("plain-detekt");
+    // Named only in comments, and as one of the plugin's other tasks: not run.
+    write(&root, ".github/workflows/ci.yml", "jobs:\n  check:\n    steps:\n      # not detektMain: it compiles everything\n      - run: ./gradlew detekt detektBaselineMain # detektTest later\n");
+    write(&root, "build.gradle.kts", "// tasks.named(\"check\") { dependsOn(\"detektMain\") }\n");
+    let o = run(&["init", s(&root)]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    assert!(toml.contains("\ntype-resolution = \"off\"\n"), "{toml}");
+    assert!(text(&o.stdout).contains("detekt type resolution: off"), "{}", text(&o.stdout));
+    let cfg = Config::load(root.clone(), &root.join("dittomark.toml")).unwrap();
+    assert_eq!(cfg.detekt_type_resolution, DetektTypeResolution::Off);
+    let o = run(&["check", s(&root), "--no-baseline"]);
+    assert_eq!(code(&o), 0, "{}\n{}", text(&o.stdout), text(&o.stderr));
+    let _ = std::fs::remove_dir_all(&root);
+
+    // CI runs a source set's task: detekt runs them, and so does dittomark.
+    let root = detekt_repo("typed-detekt");
+    write(&root, ".github/workflows/ci.yml", "jobs:\n  check:\n    steps:\n      - run: ./gradlew :app:detektMain --continue\n");
+    let o = run(&["init", s(&root)]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    assert!(toml.contains("# .github/workflows/ci.yml runs detektMain, which runs detekt with type resolution"), "{toml}");
+    assert!(!toml.contains("\ntype-resolution ="), "{toml}");
+    assert!(text(&o.stdout).contains("detekt type resolution: on (.github/workflows/ci.yml runs"), "{}", text(&o.stdout));
+    let cfg = Config::load(root.clone(), &root.join("dittomark.toml")).unwrap();
+    assert_eq!(cfg.detekt_type_resolution, DetektTypeResolution::Full);
+    let o = run(&["check", s(&root), "--no-baseline"]);
+    assert_eq!(code(&o), 1, "{}\n{}", text(&o.stdout), text(&o.stderr));
+    assert!(text(&o.stdout).contains("[LongParameterList]"), "{}", text(&o.stdout));
+    let _ = std::fs::remove_dir_all(&root);
+
+    // A build script that has `check` depend on one, or a shell script that runs one, counts too.
+    let root = detekt_repo("typed-script");
+    write(&root, "scripts/verify.sh", "#!/bin/sh\n./gradlew detektDebugUnitTest\n");
+    let o = run(&["init", s(&root), "--quiet"]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    assert!(toml.contains("# scripts/verify.sh runs detektDebugUnitTest"), "{toml}");
     let _ = std::fs::remove_dir_all(&root);
 }

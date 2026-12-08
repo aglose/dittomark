@@ -10,7 +10,10 @@
 //!   catalog, or the plugin's `version`), for `[detekt] config-version`; `buildUponDefaultConfig`,
 //!   written `false` (detekt's default) when a configuration is found and no script sets it; and
 //!   whether a module script applies detekt's Gradle plugin, which checks source sets only (so
-//!   `[detekt] include = ["**/src/**"]`);
+//!   `[detekt] include = ["**/src/**"]`); and whether anything runs a detekt task with type
+//!   resolution (`detektMain`, `detektDebug`, …: CI's configuration in `.github/workflows/` and the
+//!   like, shell scripts, task runners, build scripts), without which `[detekt] type-resolution =
+//!   "off"`, as `./gradlew detekt` never runs the rules detekt marks as needing it;
 //! - `lint.xml` files: one in the directory of a module whose script is `build.gradle.kts` (or the
 //!   root's, when every module's is) is read without being named, as lint reads it, and so is one a
 //!   `build.gradle.kts` names with `lintConfig`; any other (`tools/lint/lint.xml`, or any lint.xml
@@ -46,6 +49,9 @@ pub struct Found {
     pub detekt_version: Option<(String, String)>,
     /// The first module script that applies detekt's Gradle plugin.
     pub detekt_plugin: Option<String>,
+    /// A detekt task with type resolution that CI, a script or a build script runs (`detektMain`,
+    /// `:app:detektDebug`), and the file that names it.
+    pub detekt_typed: Option<(String, String)>,
     /// `buildUponDefaultConfig` as a build script sets it, and which script.
     pub build_upon_default: Option<(bool, String)>,
     pub lint_xmls: Vec<LintXml>,
@@ -172,6 +178,7 @@ pub fn detect(root: &Path) -> Found {
     found.build_upon_default = scripts.iter().find_map(|(f, text)| build_upon_default(text).map(|b| (b, f.to_string())));
     let detekt_accessors = accessors(DETEKT_IDS);
     found.detekt_plugin = module_scripts().find(|(_, text)| applies(text, DETEKT_IDS, &detekt_accessors).is_some()).map(|(f, _)| f.to_string());
+    found.detekt_typed = typed_detekt_task(root, &files, &scripts);
 
     // lint.xml: read for the modules dittomark reads lint's options of, the build.gradle.kts ones.
     let groovy: Vec<String> = modules.iter().filter(|(_, kts)| !kts).map(|(d, _)| if d.is_empty() { "build.gradle".to_string() } else { format!("{d}/build.gradle") }).collect();
@@ -263,6 +270,80 @@ pub fn detect(root: &Path) -> Found {
     }
     found.min_sdks = sdks;
     found
+}
+
+/// CI configuration directories, which `walk` skips (they are hidden).
+const CI_DIRS: &[&str] = &[".github/workflows", ".gitea/workflows", ".forgejo/workflows", ".circleci", ".buildkite"];
+/// CI configuration and task-runner files elsewhere, by name.
+const CI_FILES: &[&str] = &[".gitlab-ci.yml", "bitrise.yml", "azure-pipelines.yml", "codemagic.yaml", "Makefile", "justfile", "Taskfile.yml", ".pre-commit-config.yaml", "Jenkinsfile"];
+
+/// A detekt task with type resolution the repository runs, and the file that names it: CI's
+/// configuration, shell scripts and task runners first, then the build scripts (a task that
+/// `dependsOn` one). detekt's Gradle plugin gives each source set (and each Android variant) such
+/// a task, `detektMain`, `detektTest`, `detektDebug`, …, while plain `detekt` runs without type
+/// resolution, and so never runs the rules detekt marks as needing it.
+fn typed_detekt_task(root: &Path, files: &[String], scripts: &[(&String, String)]) -> Option<(String, String)> {
+    let mut ci: Vec<String> = Vec::new();
+    for d in CI_DIRS {
+        let Ok(entries) = std::fs::read_dir(root.join(d)) else { continue };
+        let mut names: Vec<String> = entries.flatten().filter(|e| e.file_type().is_ok_and(|t| t.is_file())).filter_map(|e| e.file_name().into_string().ok()).collect();
+        names.sort();
+        ci.extend(names.into_iter().map(|n| format!("{d}/{n}")));
+    }
+    ci.extend(files.iter().filter(|f| CI_FILES.contains(&f.rsplit('/').next().unwrap_or(f)) || f.ends_with(".sh")).cloned());
+    let read = |f: &String| {
+        let text = std::fs::read_to_string(root.join(f)).ok()?;
+        // Jenkinsfiles are Groovy (`//` comments); the rest, YAML, shell and make (`#`).
+        Some(if f.ends_with("Jenkinsfile") { strip_line_comments(&text) } else { strip_hash_comments(&text) })
+    };
+    ci.iter()
+        .filter_map(|f| Some((f, read(f)?)))
+        .chain(scripts.iter().map(|(f, text)| (*f, text.clone())))
+        .find_map(|(f, text)| typed_detekt_task_in(&text).map(|task| (task, f.clone())))
+}
+
+/// The first detekt task with type resolution `text` names: `detekt` then a source set's or a
+/// variant's name (`detektMain`, `:app:detektDebugUnitTest`, `detektJvmMain`), not one of the
+/// plugin's other tasks (`detektBaselineMain`, `detektGenerateConfig`, `detektReportMerge`).
+fn typed_detekt_task_in(text: &str) -> Option<String> {
+    let b = text.as_bytes();
+    let mut from = 0;
+    while let Some(i) = text[from..].find("detekt") {
+        let start = from + i;
+        let after = start + "detekt".len();
+        from = after;
+        if start > 0 && (b[start - 1].is_ascii_alphanumeric() || b[start - 1] == b'_') || !b.get(after).is_some_and(u8::is_ascii_uppercase) {
+            continue;
+        }
+        let end = after + b[after..].iter().take_while(|c| c.is_ascii_alphanumeric()).count();
+        let name = &text[after..end];
+        let other = ["Baseline", "Create", "Generate", "Report", "Plugins", "Formatting"].iter().any(|p| name.starts_with(p));
+        if !other && ["Main", "Test", "Debug", "Release"].iter().any(|s| name.ends_with(s)) {
+            return Some(text[start..end].to_string());
+        }
+    }
+    None
+}
+
+/// A YAML, shell or make file with its `#` comments blanked (one that starts a line or follows a
+/// space, not inside quotes).
+fn strip_hash_comments(text: &str) -> String {
+    text.lines()
+        .map(|l| {
+            let (mut single, mut double) = (false, false);
+            let b = l.as_bytes();
+            for i in 0..b.len() {
+                match b[i] {
+                    b'\'' if !double => single = !single,
+                    b'"' if !single => double = !double,
+                    b'#' if !single && !double && (i == 0 || b[i - 1].is_ascii_whitespace()) => return &l[..i],
+                    _ => {}
+                }
+            }
+            l
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 /// The directory of a script, relative to the root (`` for the root's).
@@ -661,6 +742,15 @@ pub fn render(found: &Found) -> String {
             "# {f} applies detekt's Gradle plugin, which checks the modules' source sets (src/), not their\n# build scripts:\ninclude = [\"**/src/**\"]\n"
         ));
     }
+    match &found.detekt_typed {
+        Some((task, f)) => s.push_str(&format!(
+            "# {f} runs {task}, which runs detekt with type resolution: the rules that need it run here\n# too, with the library types of .dittomark/model (see [types]).\n"
+        )),
+        None if uses_detekt(found) => s.push_str(
+            "# Nothing here runs detekt with type resolution (a source set's task, such as detektMain):\n# `./gradlew detekt` runs without it, which skips every rule detekt marks as needing it, and so\n# does this. If your CI runs detektMain or the like, delete this line.\ntype-resolution = \"off\"\n",
+        ),
+        None => {}
+    }
 
     s.push_str("\n[lint]\n");
     let mut wrote_config = false;
@@ -734,6 +824,12 @@ pub fn render(found: &Found) -> String {
     s
 }
 
+/// Whether the repository runs detekt: its Gradle plugin, a configuration, a release named, or a
+/// baseline.
+fn uses_detekt(found: &Found) -> bool {
+    found.detekt_plugin.is_some() || !found.detekt_configs.is_empty() || found.detekt_version.is_some() || found.baselines.iter().any(|(t, _)| *t == "detekt")
+}
+
 fn list(items: &[&str]) -> String {
     match items {
         [] => String::new(),
@@ -779,6 +875,11 @@ pub fn command(root: &Path, shown_root: Option<&str>, force: bool, quiet: bool) 
     }
     if let Some((v, _)) = &found.detekt_version {
         said(format!("detekt version: {v}"));
+    }
+    match &found.detekt_typed {
+        Some((task, f)) => said(format!("detekt type resolution: on ({f} runs {task})")),
+        None if uses_detekt(&found) => said("detekt type resolution: off (nothing runs detektMain or the like; see the file)".to_string()),
+        None => {}
     }
     for x in &found.lint_xmls {
         said(format!("lint.xml: {}{}", x.path, if x.read.is_some() { " (read without a key)" } else { "" }));
@@ -836,6 +937,25 @@ mod tests {
         assert_eq!(build_upon_default("detekt {\n    buildUponDefaultConfig = true\n}"), Some(true));
         assert_eq!(build_upon_default("detekt {\n    buildUponDefaultConfig.set(false)\n}"), Some(false));
         assert_eq!(build_upon_default("detekt {\n    buildUponDefaultConfig true\n}"), Some(true));
+    }
+
+    #[test]
+    fn typed_detekt_tasks_are_a_source_sets_or_a_variants() {
+        for (text, task) in [
+            ("./gradlew detektMain", Some("detektMain")),
+            ("./gradlew :app:detektDebugUnitTest --continue", Some("detektDebugUnitTest")),
+            ("tasks: detektJvmMain detektTest", Some("detektJvmMain")),
+            ("dependsOn(\"detektRelease\")", Some("detektRelease")),
+            ("./gradlew detekt", None),
+            ("./gradlew detektAll", None),
+            ("./gradlew detektBaselineMain detektGenerateConfig detektReportMergeTest", None),
+            ("detektPlugins(libs.detekt.formatting)", None),
+            ("io.gitlab.arturbosch.detekt.DetektMain", None),
+            ("mydetektMain", None),
+        ] {
+            assert_eq!(typed_detekt_task_in(text).as_deref(), task, "{text}");
+        }
+        assert_eq!(strip_hash_comments("run: ./gradlew detekt # not detektMain\n# detektTest\nname: \"a # b\" x#y"), "run: ./gradlew detekt \n\nname: \"a # b\" x#y");
     }
 
     #[test]
