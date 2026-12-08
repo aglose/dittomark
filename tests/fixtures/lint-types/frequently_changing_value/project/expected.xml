@@ -1,0 +1,736 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;project&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="project"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    s.a"
+        errorLine2="      ~">
+        <location
+            file="src/test/pkg/Aliased.kt"
+            line="18"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    s.b"
+        errorLine2="      ~">
+        <location
+            file="src/test/pkg/Aliased.kt"
+            line="19"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    s.c"
+        errorLine2="      ~">
+        <location
+            file="src/test/pkg/Aliased.kt"
+            line="20"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    s.d()"
+        errorLine2="      ~">
+        <location
+            file="src/test/pkg/Aliased.kt"
+            line="21"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    s.`f g`"
+        errorLine2="      ~~~~~">
+        <location
+            file="src/test/pkg/Aliased.kt"
+            line="23"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="        a + b"
+        errorLine2="        ~">
+        <location
+            file="src/test/pkg/Aliased.kt"
+            line="25"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="        a + b"
+        errorLine2="            ~">
+        <location
+            file="src/test/pkg/Aliased.kt"
+            line="25"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    s.apply { c }"
+        errorLine2="              ~">
+        <location
+            file="src/test/pkg/Aliased.kt"
+            line="27"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    s.also { it.d() }"
+        errorLine2="                ~">
+        <location
+            file="src/test/pkg/Aliased.kt"
+            line="28"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    s.a"
+        errorLine2="      ~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="9"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    s.b"
+        errorLine2="      ~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="10"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    s.c()"
+        errorLine2="      ~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="11"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    s.d"
+        errorLine2="      ~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="12"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    s.e"
+        errorLine2="      ~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="14"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    s.e += 1"
+        errorLine2="      ~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="16"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    s.e++"
+        errorLine2="      ~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="17"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    s.withArgs(1)"
+        errorLine2="      ~~~~~~~~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="22"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    s.withArgs(x = 1, y = &quot;&quot;)"
+        errorLine2="      ~~~~~~~~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="23"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    s.get(0)"
+        errorLine2="      ~~~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="25"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    s()"
+        errorLine2="    ~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="26"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    s.invoke()"
+        errorLine2="      ~~~~~~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="27"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    s.plus(s)"
+        errorLine2="      ~~~~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="29"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    mid.f()"
+        errorLine2="        ~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="31"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    base.f()"
+        errorLine2="         ~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="32"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    leaf.g"
+        errorLine2="         ~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="33"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    mid.g"
+        errorLine2="        ~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="34"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    base.g"
+        errorLine2="         ~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="35"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    impl.i()"
+        errorLine2="         ~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="37"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    impl.j"
+        errorLine2="         ~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="38"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    iface.i()"
+        errorLine2="          ~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="39"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    iface.j"
+        errorLine2="          ~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="40"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    aliasedTop"
+        errorLine2="    ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="43"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    aliasedTopFun()"
+        errorLine2="    ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="44"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    test.pkg.topFun()"
+        errorLine2="             ~~~~~~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="45"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    s.extFun()"
+        errorLine2="      ~~~~~~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="46"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    s.extProp"
+        errorLine2="      ~~~~~~~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="47"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    Obj.o"
+        errorLine2="        ~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="48"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    Obj.of()"
+        errorLine2="        ~~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="49"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    WithCompanion.co"
+        errorLine2="                  ~~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="50"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    a"
+        errorLine2="    ~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="57"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    c()"
+        errorLine2="    ~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="58"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    extFun()"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="59"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="    extProp"
+        errorLine2="    ~~~~~~~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="60"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="        q"
+        errorLine2="        ~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="68"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="FrequentlyChangingValue"
+        severity="Warning"
+        message="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        category="Performance"
+        priority="5"
+        summary="Reading a value annotated with @FrequentlyChangingValue inside composition"
+        explanation="Reading a value annotated with @FrequentlyChangingValue inside composition can cause performance issues due to frequent recompositions. To avoid frequent recompositions, instead consider:&#xA;&#xA;- Using derivedStateOf to filter state changes based on a provided calculation. For example, rather than recomposing on every scroll position change, only recomposing if the scroll position changes from 0 (at the top of the list) to greater than 0 (not at the top of the list), and vice versa.&#xA;- Using snapshotFlow to create a flow of changes from a provided state. This can then be collected inside a LaunchedEffect, and used to make changes without needing to recompose.&#xA;- If using Compose UI, read this value inside measure / layout / draw, depending on where it is needed. This will cause invalidation of the corresponding phase, instead of a recomposition. See developer.android.com for more information on Jetpack Compose phases."
+        errorLine1="        this.q"
+        errorLine2="             ~">
+        <location
+            file="src/test/pkg/Uses.kt"
+            line="69"
+            column="14"/>
+    </issue>
+
+</issues>

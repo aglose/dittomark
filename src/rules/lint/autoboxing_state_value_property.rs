@@ -203,7 +203,7 @@ fn preferred(cx: &mut Typed, sig: &Sig, access: Access) -> Option<Box<str>> {
             // A project declaration: what it overrides decides.
             continue;
         }
-        let anns = cx.getter_anns(s)?;
+        let anns = cx.lib_getter_anns(s)?;
         let Some(ann) = anns.iter().find(|a| NAMES.contains(&&*a.fq)) else { continue };
         if access == Access::Write && (s.flags & flag::VAR == 0 || !s.owner.starts_with("androidx.compose.runtime.")) {
             // Its setter's annotations are not read (see the module's notes).

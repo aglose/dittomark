@@ -1078,6 +1078,73 @@ impl<'a> Sem<'a> {
         }
     }
 
+    /// The Kotlin properties `recv.name` reads (as `selector_type` finds them): the members of
+    /// the receiver's type of that name, the one read first and those it overrides after it; or
+    /// the top-level or extension properties it can mean. Empty: not a Kotlin property (a Java
+    /// field or getter, a class, an enum entry). `Err`: not known.
+    pub fn selector_props(&mut self, recv: u32, sel: u32) -> Result<Vec<Arc<Sig>>, Why> {
+        let f = self.f;
+        let name = f.text(sel);
+        let n = name_str(name);
+        let t = match self.qualifier(recv) {
+            Qual::Unknown(w) => return Err(w),
+            Qual::Package(p) => {
+                let mut sigs: Vec<Arc<Sig>> = Vec::new();
+                self.package_callables(self.fs, &p, n, &mut sigs);
+                sigs.retain(|s| s.kind == SigKind::Prop && s.recv.is_none());
+                return Ok(sigs);
+            }
+            Qual::Class(c) => {
+                if self.static_value(&c, n).is_some() || self.is_java(&c) {
+                    return Ok(Vec::new());
+                }
+                self.object_type(&c)
+            }
+            Qual::Value => self.type_of(recv),
+        };
+        if matches!(t, Ty::Unknown) {
+            return Err(self.why(Why::Receiver));
+        }
+        let (mems, complete) = self.members(&t, n);
+        let props: Vec<Arc<Sig>> = mems.iter().filter(|m| m.sig.kind == SigKind::Prop && m.sig.recv.is_none() && m.sig.flags & flag::STATIC == 0).map(|m| m.sig.clone()).collect();
+        if !props.is_empty() {
+            if !complete {
+                return Err(self.why(Why::Supertype));
+            }
+            return Ok(props);
+        }
+        if !complete {
+            return Err(self.why(Why::Supertype));
+        }
+        if mems.iter().any(|m| m.sig.kind == SigKind::Prop) {
+            return Err(self.why(Why::Unsupported));
+        }
+        // A Java getter read as a property.
+        if let Some(c) = name.first().filter(|c| c.is_ascii_lowercase()) {
+            let getter = format!("get{}{}", (*c as char).to_ascii_uppercase(), &n[1..]);
+            let (gm, _) = self.members(&t, &getter);
+            if gm.iter().any(|m| m.sig.kind == SigKind::Fun && m.sig.params.is_empty() && m.sig.decl.is_none() && m.sig.flags & flag::STATIC == 0) {
+                return Err(self.why(Why::Unsupported));
+            }
+        }
+        let (exts, known) = self.exts(name);
+        if !known {
+            return Err(self.why(Why::Import));
+        }
+        let mut out = Vec::new();
+        for e in exts.iter().filter(|e| e.kind == SigKind::Prop) {
+            match self.ext_applies(e, &t) {
+                Tri::Yes(_) => out.push(e.clone()),
+                Tri::Maybe => return Err(self.why(Why::Unsupported)),
+                Tri::No => {}
+            }
+        }
+        if !out.is_empty() && !self.member_exts(sel, name).is_ok_and(|v| v.is_empty()) {
+            return Err(self.why(Why::Unsupported));
+        }
+        Ok(out)
+    }
+
     pub(crate) fn is_java(&mut self, fq: &str) -> bool {
         matches!(self.class(fq), Some(Cls::Lib(l)) if l.origin == cp::Origin::Java)
     }

@@ -127,7 +127,7 @@ fn call_annotated(cx: &mut Typed, sig: &Sig) -> Option<Option<bool>> {
 /// Whether a property's getter, or that of a property it overrides, is certainly annotated.
 fn getter_annotated(cx: &mut Typed, sig: &Sig) -> bool {
     let Some(id) = sig.decl else { return false };
-    if cx.getter_anns(id).is_some_and(|anns| anns.iter().any(|a| &*a.fq == ANN)) {
+    if cx.src_getter_anns(id).is_some_and(|anns| anns.iter().any(|a| &*a.fq == ANN)) {
         return true;
     }
     if !sig.member || cx.sem.w.decl(id).flags & flag::OVERRIDE == 0 {
@@ -141,7 +141,7 @@ fn getter_annotated(cx: &mut Typed, sig: &Sig) -> bool {
             // A private property is overridden by none.
             && m.sig.flags & flag::PRIVATE == 0
             && m.sig.recv.is_none()
-            && m.sig.decl.is_some_and(|d| cx.getter_anns(d).is_some_and(|anns| anns.iter().any(|a| &*a.fq == ANN)))
+            && m.sig.decl.is_some_and(|d| cx.src_getter_anns(d).is_some_and(|anns| anns.iter().any(|a| &*a.fq == ANN)))
     })
 }
 

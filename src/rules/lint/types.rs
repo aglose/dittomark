@@ -22,7 +22,8 @@
 //! reason). A check reports only on a yes or a no it can stand behind; on unknown it says
 //! nothing, exactly as the detekt rules of the second pass do. What is unknown here: a callee
 //! the resolver cannot name, a declaration in Java source, an annotation whose class cannot be
-//! resolved, a supertype that is missing, a property (its accessors' annotations are not read).
+//! resolved, a supertype that is missing, a property in `context` (its getter's annotations are
+//! read only by `getter_anns`).
 //!
 //! Nothing here is read or built unless a check asks: a run whose lint checks ask for neither
 //! second-pass hook never constructs a `Typed`.
@@ -762,7 +763,7 @@ impl<'s, 'a> Typed<'s, 'a> {
 
     /// The annotations on the getter of a library property (what a Kotlin class file has for
     /// it: `getValue()`, not its setter). `None`: a project property, a Java field, or not known.
-    pub fn getter_anns(&mut self, sig: &Sig) -> Option<Vec<Ann>> {
+    pub fn lib_getter_anns(&mut self, sig: &Sig) -> Option<Vec<Ann>> {
         if sig.kind != SigKind::Prop || sig.decl.is_some() {
             return None;
         }
@@ -909,7 +910,7 @@ impl<'s, 'a> Typed<'s, 'a> {
     /// The annotations on the getter of a project property: those written on the property with
     /// the use-site target `get`, and those on its `get()` accessor. `None`: an annotation's
     /// class is not known.
-    pub fn getter_anns(&mut self, id: DeclId) -> Option<Vec<Arc<Ann>>> {
+    pub fn src_getter_anns(&mut self, id: DeclId) -> Option<Vec<Arc<Ann>>> {
         let src = self.sources(id.0);
         let on_prop = src.decls.get(&id.1).into_iter().flatten().filter(|a| a.target.as_deref() == Some("get"));
         let on_getter = src.getters.get(&id.1).into_iter().flatten().filter(|a| a.target.is_none());
@@ -919,6 +920,35 @@ impl<'s, 'a> Typed<'s, 'a> {
         }
         let ctx = self.sem.decl_ctx(id, false);
         written.into_iter().map(|a| self.resolve(a, &ctx)).collect()
+    /// The methods `sig` overrides directly (`PsiMethod.findSuperMethods()`): of those it
+    /// overrides, the ones no other of them overrides. `None`: not known.
+    pub fn direct_overridden(&mut self, sig: &Sig) -> Option<Vec<Arc<Sig>>> {
+        let all = self.overridden(sig)?;
+        Some(self.filter_direct_supers(all))
+    }
+
+    /// The annotations of a property's getter itself (`KaPropertySymbol.getter.annotations`).
+    /// A library property: its getter method's; a project one: those written `@get:` on it and
+    /// those on its `get` accessor. `None`: not known (no getter method found, an annotation
+    /// class that does not resolve).
+    pub fn prop_getter_anns(&mut self, sig: &Sig) -> Option<Vec<Arc<Ann>>> {
+        if sig.kind != SigKind::Prop {
+            return None;
+        }
+        match sig.decl {
+            None => Some(self.lib_member(sig)?.anns.into_iter().map(Arc::new).collect()),
+            Some(id) => {
+                let src = self.sources(id.0);
+                let ctx = self.sem.decl_ctx(id, false);
+                let mut out = Vec::new();
+                let own = src.decls.get(&id.1).into_iter().flatten().filter(|a| a.target.as_deref() == Some("get"));
+                let accessor = src.getters.get(&id.1).into_iter().flatten().filter(|a| a.target.is_none());
+                for a in own.chain(accessor) {
+                    out.push(self.resolve(a, &ctx)?);
+                }
+                Some(out)
+            }
+        }
     }
 
     /// Whether class `sub` is `sup` or a subclass/subinterface of `sup`.
