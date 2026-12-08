@@ -259,7 +259,7 @@ impl LintCheck for Check {
             b = tree.parent_of(x);
         }
         let Some(binary) = b else { return };
-        let mut cx = Cx { f, names: Vec::new() };
+        let mut cx = Cx { f, names: Vec::new(), full: false };
         // A plain `SDK_INT` that is the file's own (lint resolves it to no field).
         let plain = !tree.parent_of(n).is_some_and(|q| matches!(tree.k(q), K::DotQualified | K::SafeQualified) && tree.last_child(q) == Some(n));
         if plain && cx.unqualified_sdk_int(n) != Ok(true) {
@@ -279,6 +279,10 @@ impl LintCheck for Check {
         a.push(b'|');
         if let Some(t) = target {
             a.extend(t.to_string().bytes());
+        }
+        if cx.full {
+            // lint decodes the full SDK int into a major and minor version; dittomark does not.
+            return;
         }
         let mut c = Vec::new();
         for (kind, name) in &cx.names {
@@ -782,6 +786,10 @@ struct Cx<'f, 'a> {
     /// Names whose declarations elsewhere in the project could change the answer: `f` + a
     /// function, `p` + a property.
     names: Vec<(u8, Vec<u8>)>,
+    /// An API level of 100000 or more was read: lint takes it for a full SDK int (major and minor
+    /// version, `ApiLevel.isFullSdkInt`), which dittomark does not decode, so the constraints
+    /// built from it are not lint's.
+    full: bool,
 }
 
 impl<'f, 'a> Cx<'f, 'a> {
@@ -896,7 +904,7 @@ impl<'f, 'a> Cx<'f, 'a> {
                 Some(c) => self.api_level(c, depth + 1),
                 None => Ok(None),
             },
-            K::IntConst => Ok(int_literal(f.text(e)).filter(|&v| v != 0).map(|v| v as u32)),
+            K::IntConst => Ok(self.level(int_literal(f.text(e)))),
             K::NameRef | K::DotQualified | K::SafeQualified => {
                 let name_node = match tree.k(e) {
                     K::NameRef => e,
@@ -928,6 +936,15 @@ impl<'f, 'a> Cx<'f, 'a> {
         }
     }
 
+    /// A literal's value as an API level (`None` for 0 or no value), noting a full SDK int.
+    fn level(&mut self, v: Option<i64>) -> Option<u32> {
+        let v = v.filter(|&v| v != 0)?;
+        if v >= 100_000 {
+            self.full = true;
+        }
+        Some(v as u32)
+    }
+
     /// `ConstantEvaluator.evaluate` of a name, as an API level.
     fn constant(&mut self, e: u32, name_node: u32, depth: u32) -> Result<Option<u32>, ()> {
         let f = self.f;
@@ -938,7 +955,7 @@ impl<'f, 'a> Cx<'f, 'a> {
         match self.resolve(e, f.text(name_node)) {
             Some(d) if tree.k(d) == K::Property && f.own_token(d, T::Var).is_none() => match initializer(f, d) {
                 Some(i) if tree.k(deparenthesize(f, i)) == K::IntConst => {
-                    Ok(int_literal(f.text(deparenthesize(f, i))).filter(|&v| v != 0).map(|v| v as u32))
+                    Ok(self.level(int_literal(f.text(deparenthesize(f, i)))))
                 }
                 Some(i) if depth < 4 && matches!(tree.k(deparenthesize(f, i)), K::NameRef) => self.api_level(deparenthesize(f, i), depth + 1),
                 _ => Err(()),
@@ -1565,10 +1582,10 @@ fn unconditionally_exits(f: &KtFile, node: u32) -> bool {
 /// enclosing `if`/`when`/`&&`/`||` version checks, early-return `if` guards, and
 /// `@RequiresApi`/`@TargetApi`. Returns `None` if an unmodelled guard is present (stay silent).
 pub(super) fn effective_min_at(f: &KtFile, node: u32, min_sdk: u32) -> Option<u32> {
-    let mut cx = Cx { f, names: Vec::new() };
+    let mut cx = Cx { f, names: Vec::new(), full: false };
     let outer = cx.within(node).ok()?;
     let target = target_annotation(&mut cx, node).ok()?;
-    if !cx.names.is_empty() {
+    if !cx.names.is_empty() || cx.full {
         return None;
     }
     let mut env = C::at_least(min_sdk.max(1));
@@ -1611,7 +1628,7 @@ pub(super) fn effective_min_at(f: &KtFile, node: u32, min_sdk: u32) -> Option<u3
         child = p;
         cur = tree.parent_of(p);
     }
-    if !cx.names.is_empty() || env.is_empty() {
+    if !cx.names.is_empty() || cx.full || env.is_empty() {
         return None;
     }
     let min_val = env.iv.from_inclusive();
@@ -1622,7 +1639,7 @@ pub(super) fn effective_min_at(f: &KtFile, node: u32, min_sdk: u32) -> Option<u3
 /// version checks around `node` (`VersionChecks.getOuterVersionCheckConstraint`), or `None` if
 /// unbounded or an unmodelled guard is present.
 pub(super) fn outer_max_at(f: &KtFile, node: u32) -> Option<u32> {
-    let mut cx = Cx { f, names: Vec::new() };
+    let mut cx = Cx { f, names: Vec::new(), full: false };
     let outer = cx.within(node).ok()?;
     let target = target_annotation(&mut cx, node).ok()?;
     let mut env = C::at_least(1);
@@ -1664,7 +1681,7 @@ pub(super) fn outer_max_at(f: &KtFile, node: u32) -> Option<u32> {
         child = p;
         cur = tree.parent_of(p);
     }
-    if !cx.names.is_empty() || env.is_empty() || env.is_open_ended() {
+    if !cx.names.is_empty() || cx.full || env.is_empty() || env.is_open_ended() {
         return None;
     }
     env.iv.to_exclusive().checked_sub(1)
