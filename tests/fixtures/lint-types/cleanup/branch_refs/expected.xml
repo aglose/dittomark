@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;branch_refs&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="branch_refs"/>
+    </issue>
+
+    <issue
+        id="CommitTransaction"
+        severity="Warning"
+        message="This transaction should be completed with a `commit()` call"
+        category="Correctness"
+        priority="7"
+        summary="Missing `commit()` calls"
+        explanation="After creating a `FragmentTransaction`, you typically need to commit it as well"
+        errorLine1="        val x = fm.beginTransaction()"
+        errorLine2="                   ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/BranchRefs.kt"
+            line="62"
+            column="20"/>
+    </issue>
+
+    <issue
+        id="CommitPrefEdits"
+        severity="Warning"
+        message="`SharedPreferences.edit()` without a corresponding `commit()` or `apply()` call"
+        category="Correctness"
+        priority="6"
+        summary="Missing `commit()` on `SharedPreference` editor"
+        explanation="After calling `edit()` on a `SharedPreference`, you must call `commit()` or `apply()` on the editor to save the results."
+        errorLine1="        val e = if (c) { val x = prefs.edit(); x } else null"
+        errorLine2="                                 ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/BranchRefs.kt"
+            line="16"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="CommitPrefEdits"
+        severity="Warning"
+        message="`SharedPreferences.edit()` without a corresponding `commit()` or `apply()` call"
+        category="Correctness"
+        priority="6"
+        summary="Missing `commit()` on `SharedPreference` editor"
+        explanation="After calling `edit()` on a `SharedPreference`, you must call `commit()` or `apply()` on the editor to save the results."
+        errorLine1="        val x = prefs.edit()"
+        errorLine2="                ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/BranchRefs.kt"
+            line="26"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="CommitPrefEdits"
+        severity="Warning"
+        message="`SharedPreferences.edit()` without a corresponding `commit()` or `apply()` call"
+        category="Correctness"
+        priority="6"
+        summary="Missing `commit()` on `SharedPreference` editor"
+        explanation="After calling `edit()` on a `SharedPreference`, you must call `commit()` or `apply()` on the editor to save the results."
+        errorLine1="        val e = try { val x = prefs.edit(); x } catch (t: Throwable) { null }"
+        errorLine2="                              ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/BranchRefs.kt"
+            line="52"
+            column="31"/>
+    </issue>
+
+</issues>

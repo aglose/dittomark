@@ -13,7 +13,6 @@ pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Lint, "Correctness", "Immutable", false, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "InvalidPackage", false, "ClassScanner on Scope.JAVA_LIBRARY_SCOPE only (reports on external .jar libraries, 0 findings on source files)"),
     (Origin::Lint, "Correctness", "MemberExtensionConflict", false, "needs resolved types or calls"),
-    (Origin::Lint, "Correctness", "MissingExplicitUriGrant", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "ReflectionAnnotation", false, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "StaticInitializerThreadConstraint", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "ThreadConstraint", true, "needs resolved types or calls"),
