@@ -122,8 +122,8 @@ a module applies detekt's Gradle plugin, which checks source sets and not build 
 `[detekt] type-resolution = "off"` unless something runs detekt with type resolution: a
 compilation's or a variant's task (`detektMain`, `detektDebug`, `detektMainJvm`, ...) that CI, a git
 hook, a script or a task runner runs or one of the build's tasks depends on, or a Detekt task the
-build gives a classpath (plain `detekt` runs without it, and skips every rule detekt marks as
-needing it); a
+build gives a classpath and runs so (or every one: `withType<Detekt>`); plain `detekt` runs without
+it, and skips every rule detekt marks as needing it; a
 `lint.xml` that would not otherwise be read (one in the directory of a module with a
 `build.gradle.kts`, or one such a script names as `lintConfig`, is read without a key; those of a
 Groovy `build.gradle` build are not); `[ktlint] enabled = true` when the build runs ktlint on every
