@@ -22,7 +22,8 @@
 //! reason). A check reports only on a yes or a no it can stand behind; on unknown it says
 //! nothing, exactly as the detekt rules of the second pass do. What is unknown here: a callee
 //! the resolver cannot name, a declaration in Java source, an annotation whose class cannot be
-//! resolved, a supertype that is missing, a property (its accessors' annotations are not read).
+//! resolved, a supertype that is missing, a property in `context` (its getter's annotations are
+//! read only by `getter_anns`).
 //!
 //! Nothing here is read or built unless a check asks: a run whose lint checks ask for neither
 //! second-pass hook never constructs a `Typed`.
@@ -131,6 +132,8 @@ struct FileAnns {
     decls: FxMap<u32, Vec<SrcAnn>>,
     /// By declaration and value parameter.
     params: FxMap<(u32, u32), Vec<SrcAnn>>,
+    /// A property's by the declaration's index: those on its `get` accessor.
+    getters: FxMap<u32, Vec<SrcAnn>>,
 }
 
 /// What the checks of the second pass share for a run. Everything is read when first asked.
@@ -456,6 +459,18 @@ fn file_anns(world: &World, fi: u32) -> FileAnns {
         let anns: Vec<SrcAnn> = f.annotations(d.node).map(|a| src_ann(&f, a)).collect();
         if !anns.is_empty() {
             out.decls.insert(i as u32, anns);
+        }
+        if d.kind == DeclKind::Prop && tree.k(d.node) == K::Property {
+            for acc in tree.children(d.node).filter(|&a| tree.k(a) == K::PropertyAccessor) {
+                let after = tree.child(acc, K::ModifierList).map_or(f.span(acc).0, |m| f.span(m).1) as usize;
+                let rest = fs.src.get(after..).unwrap_or_default().trim_ascii_start();
+                if rest.starts_with(b"get") && !rest.get(3).is_some_and(|c| c.is_ascii_alphanumeric() || *c == b'_') {
+                    let anns: Vec<SrcAnn> = f.annotations(acc).map(|a| src_ann(&f, a)).collect();
+                    if !anns.is_empty() {
+                        out.getters.insert(i as u32, anns);
+                    }
+                }
+            }
         }
         if matches!(d.kind, DeclKind::Fun | DeclKind::Ctor) {
             for (pi, p) in psi::value_params(&f, d.node).enumerate() {
@@ -862,6 +877,37 @@ impl<'s, 'a> Typed<'s, 'a> {
             self.method_anns(&s, true, &mut out)?;
         }
         Some(out.into_iter().map(|(a, _)| a).collect())
+    }
+
+    /// The methods `sig` overrides directly (`PsiMethod.findSuperMethods()`): of those it
+    /// overrides, the ones no other of them overrides. `None`: not known.
+    pub fn direct_overridden(&mut self, sig: &Sig) -> Option<Vec<Arc<Sig>>> {
+        let all = self.overridden(sig)?;
+        Some(self.filter_direct_supers(all))
+    }
+
+    /// The annotations of a property's getter itself (`KaPropertySymbol.getter.annotations`).
+    /// A library property: its getter method's; a project one: those written `@get:` on it and
+    /// those on its `get` accessor. `None`: not known (no getter method found, an annotation
+    /// class that does not resolve).
+    pub fn getter_anns(&mut self, sig: &Sig) -> Option<Vec<Arc<Ann>>> {
+        if sig.kind != SigKind::Prop {
+            return None;
+        }
+        match sig.decl {
+            None => Some(self.lib_member(sig)?.anns.into_iter().map(Arc::new).collect()),
+            Some(id) => {
+                let src = self.sources(id.0);
+                let ctx = self.sem.decl_ctx(id, false);
+                let mut out = Vec::new();
+                let own = src.decls.get(&id.1).into_iter().flatten().filter(|a| a.target.as_deref() == Some("get"));
+                let accessor = src.getters.get(&id.1).into_iter().flatten().filter(|a| a.target.is_none());
+                for a in own.chain(accessor) {
+                    out.push(self.resolve(a, &ctx)?);
+                }
+                Some(out)
+            }
+        }
     }
 
     /// Whether class `sub` is `sup` or a subclass/subinterface of `sup`.

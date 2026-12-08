@@ -150,6 +150,7 @@ checks! {
     font,
     foreground_service_permission,
     foreground_service_types,
+    frequently_changing_value,
     full_backup_content,
     gesture_back_nav,
     get_content_description_override,
