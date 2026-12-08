@@ -1349,10 +1349,12 @@ classpath\tdebugCompileClasspath\t1
 
     #[test]
     fn lint_vector_source_dirs_and_detekt_round_trip_and_lookup() {
+        let repo_root = if cfg!(windows) { r"C:\repo" } else { "/repo" };
+        let extra_lint = if cfg!(windows) { r"C:\repo\app\extra-lint.xml" } else { "/repo/app/extra-lint.xml" };
         let mut lint = crate::lintopts::LintOptions::default();
         lint.warnings_as_errors = Some(true);
         lint.disable = vec!["HardcodedText".into()];
-        lint.lint_config = vec!["app/lint.xml".into(), "/repo/app/extra-lint.xml".into()];
+        lint.lint_config = vec!["app/lint.xml".into(), extra_lint.into()];
         lint.baseline = Some("app/lint-baseline.xml".into());
 
         let m = Model {
@@ -1382,7 +1384,7 @@ classpath\tdebugCompileClasspath\t1
             ..Model::default()
         };
 
-        let homes = portable::Homes::none().with_root(Path::new("/repo"));
+        let homes = portable::Homes::none().with_root(Path::new(repo_root));
         let text = m.write_with(&homes);
         assert!(text.contains("lint-flag\twarningsAsErrors\ttrue\n"));
         assert!(text.contains("lint-file\tlintConfig\tapp/lint.xml\n"));
