@@ -573,6 +573,22 @@ impl Engine {
                 }
             }
         }
+        // detekt without type resolution (`off`, or `auto` with no libraries to resolve against)
+        // also never runs the rules it marks as needing it that run here without a second pass
+        // (`LongParameterList` with no `ignoreAnnotatedParameter`).
+        let no_detekt_types = match cfg.detekt_type_resolution {
+            DetektTypeResolution::Full => false,
+            DetektTypeResolution::Auto => cfg.classpath.is_empty() && cfg.model.is_none(),
+            DetektTypeResolution::Off => true,
+        };
+        if no_detekt_types {
+            for i in 0..registry.kt.len() {
+                if states[i].active && metas[i].origin == Origin::Detekt && cfg.detekt_version.runs_only_with_types(metas[i].id) {
+                    states[i].active = false;
+                    enabled[i] = false;
+                }
+            }
+        }
         let mut dispatch: Vec<Vec<u16>> = (0..256).map(|_| Vec::new()).collect();
         let mut gradle_dispatch: Vec<Vec<u16>> = (0..256).map(|_| Vec::new()).collect();
         let mut kt_active = Vec::new();
@@ -3172,6 +3188,26 @@ mod tests {
         let r_auto = e_auto.run();
         assert!(r_auto.findings.is_empty());
         assert_eq!(r_auto.stats.sem_files, 0);
+
+        // detekt marks LongParameterList as needing type resolution, though with no annotations
+        // to ignore it runs here without a second pass: off without it, as in `./gradlew detekt`.
+        write("B.kt", "package a\nfun g(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int) {}\n");
+        let long = |mode: DetektTypeResolution, classpath: bool| {
+            let mut cfg = Config::new(root.clone());
+            cfg.lint_enabled = false;
+            cfg.ktlint_enabled = false;
+            cfg.only = vec!["LongParameterList".into()];
+            cfg.detekt_type_resolution = mode;
+            if classpath {
+                cfg.classpath.push(root.join("lib.jar"));
+            }
+            Engine::new(cfg).run().findings.len()
+        };
+        assert_eq!(long(DetektTypeResolution::Full, false), 1);
+        assert_eq!(long(DetektTypeResolution::Off, false), 0);
+        assert_eq!(long(DetektTypeResolution::Off, true), 0);
+        assert_eq!(long(DetektTypeResolution::Auto, false), 0);
+        assert_eq!(long(DetektTypeResolution::Auto, true), 1);
 
         // Library-only semantic lint checks without a classpath skip pass 2 completely.
         let mut lint_no_cp = Config::new(root.clone());
