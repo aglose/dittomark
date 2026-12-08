@@ -21,9 +21,16 @@
 //! above: the delegate of a `val` with a written type (only `getValue` constrains `T`), or a
 //! written expected type `Any` or `State<X>` (`out`). The compiler then picks the value's type
 //! (measured: `val s: State<List<Int>> = mutableStateOf(mutableListOf())` is reported, a `var`
-//! delegate with a written type is not).
+//! delegate with a written type is not). The place is looked for through parentheses, `!!` and
+//! the lambda of `remember { }` and the like (`val s: Any = remember { mutableStateOf(…) }`), and
+//! the value decides only when the call has no other argument than a `policy` that leaves `T` free
+//! (`neverEqualPolicy()`); a policy the resolver cannot type may bind it.
 //!
 //! Not reported (lint does report them; unknown is silent):
+//! - a call whose result is cast (`mutableStateOf(…) as State<List<Int>>`), in an elvis or a
+//!   branch of `if` / `when` with an expected type, returned from a block body, an inline
+//!   lambda's or a `() -> Unit` lambda's last statement, the delegate of a `var` with a written
+//!   mutable type, or with a policy whose type is unknown;
 //! - a `T` that is a type parameter bounded by a mutable collection (`fun <T : MutableList<Int>>
 //!   f(x: T) = mutableStateOf(x)`): lint reads the bound among the supertypes;
 //! - a call whose `T` a generic callee's parameter, or a lambda's result, decides
@@ -31,7 +38,7 @@
 //!   `val l = { mutableStateOf(…) }`, `by lazy { mutableStateOf(…) }`, a lambda whose function type
 //!   is written) where the resolver cannot tell.
 
-use super::compose_runtime::{call_expression, unconstrained};
+use super::compose_runtime::{call_expression, lambda_result_of, unconstrained};
 use super::types::Typed;
 use crate::rules::prelude::*;
 use crate::sem::ty::{self, Ty};
@@ -98,19 +105,85 @@ fn is_mutable_collection(cx: &mut Typed, fq: &str) -> Option<bool> {
     Some(supers.iter().any(|q| JAVA_MUTABLE.contains(q)))
 }
 
-/// The expression of the `value` argument (the first positional one, or the one so named).
-fn value_arg(f: &KtFile, call: u32) -> Option<u32> {
+/// The expression of the `value` argument (the first positional one, or the one so named), when
+/// the call's other argument, if any, leaves `T` to it: a `policy` that is a call of a function
+/// whose result `SnapshotMutationPolicy<X>` its own type parameter `X` is free in
+/// (`neverEqualPolicy()`, `structuralEqualityPolicy()`). Any other policy may bind `T` where the
+/// resolver could not tell (measured: `mutableStateOf(mutableListOf(1), ps.first())` with
+/// `ps: List<SnapshotMutationPolicy<List<Int>>>` is not reported).
+fn value_arg(cx: &mut Typed, call: u32) -> Option<u32> {
+    let f = cx.f;
+    if f.tree.child(call, K::LambdaArgument).is_some() {
+        return None;
+    }
     let mut named = false;
-    for a in value_args(f, call) {
-        match f.tree.child(a, K::ValueArgumentName) {
-            Some(n) if f.text(n) == b"value" => return arg_expression(f, a),
-            Some(_) => named = true,
+    let mut value = None;
+    for (i, a) in value_args(f, call).enumerate() {
+        let is_value = match f.tree.child(a, K::ValueArgumentName) {
+            Some(n) => {
+                named = true;
+                f.text(n) == b"value"
+            }
             // A positional argument after a named one: its place is not its index.
             None if named => return None,
-            None => return arg_expression(f, a),
+            None => i == 0,
+        };
+        let e = arg_expression(f, a)?;
+        if is_value {
+            value = Some(e);
+        } else if !free_policy(cx, e) {
+            return None;
         }
     }
-    None
+    value
+}
+
+/// Whether the expression is a call, without type or value arguments, of a function whose
+/// result is `SnapshotMutationPolicy<X>` for its own (and only) type parameter `X`.
+fn free_policy(cx: &mut Typed, e: u32) -> bool {
+    let f = cx.f;
+    let call = match f.tree.k(e) {
+        K::Call => e,
+        K::DotQualified => match qualified_parts(f, e) {
+            Some((_, s)) if f.tree.k(s) == K::Call => s,
+            _ => return false,
+        },
+        _ => return false,
+    };
+    if f.tree.child(call, K::TypeArgumentList).is_some() || f.tree.child(call, K::LambdaArgument).is_some() || value_args(f, call).next().is_some() {
+        return false;
+    }
+    let Ok(cands) = cx.sem.call_cands(call) else { return false };
+    !cands.is_empty()
+        && cands.iter().all(|c| {
+            let [tp] = &c.sig.tparams[..] else { return false };
+            match &c.sig.ret {
+                Ty::Class { fq, args, .. } if &**fq == "androidx.compose.runtime.SnapshotMutationPolicy" => {
+                    matches!(&args[..], [a] if matches!(&a.ty, Ty::Param { name, .. } if **name == **tp))
+                }
+                _ => false,
+            }
+        })
+}
+
+/// The expression whose place decides `T`: the call's, or what holds it through parentheses,
+/// `!!` (the compiler's synthetic call passes the expected type on) and the lambda of a
+/// `remember { }`, `retain { }` or `rememberSaveable { }` call whose result it is (the lambda's
+/// result takes the call's expected type). Measured: `val s: Any = remember { mutableStateOf(…) }!!`
+/// and `val s: List<Int> by remember { mutableStateOf(mutableListOf(1)) }` are reported.
+fn outer(f: &KtFile, mut e: u32) -> u32 {
+    loop {
+        let Some(p) = f.tree.parent_of(e) else { return e };
+        e = match f.tree.k(p) {
+            K::Parenthesized => p,
+            K::Postfix if f.op_kind(p) == T::ExclExcl => p,
+            K::Block if f.tree.last_child(p) == Some(e) && f.tree.parent_of(p).is_some_and(|g| f.tree.k(g) == K::FunctionLiteral) => match lambda_result_of(f, p) {
+                Some(c) => c,
+                None => return e,
+            },
+            _ => return e,
+        };
+    }
 }
 
 /// Whether the call's expression is the delegate of a `val` whose type is written.
@@ -195,11 +268,14 @@ impl LintCheck for Check {
         let t = match t {
             Some(t) => t,
             None => {
-                let e = call_expression(f, call);
-                if f.tree.child(call, K::TypeArgumentList).is_some() || !(unconstrained(f, e) || typed_val_delegate(f, e) || untyped_getter_body(f, e) || upper_bound_only(cx, e)) {
+                if f.tree.child(call, K::TypeArgumentList).is_some() {
                     return;
                 }
-                let Some(v) = value_arg(f, call) else { return };
+                let e = outer(f, call_expression(f, call));
+                if !(unconstrained(f, e) || typed_val_delegate(f, e) || untyped_getter_body(f, e) || upper_bound_only(cx, e)) {
+                    return;
+                }
+                let Some(v) = value_arg(cx, call) else { return };
                 cx.sem.type_of(v)
             }
         };

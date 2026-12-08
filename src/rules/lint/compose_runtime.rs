@@ -1027,7 +1027,7 @@ pub(super) fn unconstrained(f: &KtFile, mut e: u32) -> bool {
 
 /// When a lambda's block is the calculation of a `remember`, `retain` or `rememberSaveable` call
 /// whose type is what the lambda returns (no type argument, no saver), that call's expression.
-fn lambda_result_of(f: &KtFile, block: u32) -> Option<u32> {
+pub(super) fn lambda_result_of(f: &KtFile, block: u32) -> Option<u32> {
     let mut lambda = f.tree.parent_of(f.tree.parent_of(block)?)?;
     // `l@{ … }`, `@A { … }`, `({ … })`: still the argument.
     while let Some(p) = f.tree.parent_of(lambda).filter(|&p| matches!(f.tree.k(p), K::Labeled | K::Annotated | K::Parenthesized)) {
