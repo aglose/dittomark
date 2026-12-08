@@ -1,0 +1,912 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;adversarial&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="adversarial"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(n) { 1 }"
+        errorLine2="             ~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="44"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(delegated) { 1 }"
+        errorLine2="             ~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="56"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(Unit) { 1 }"
+        errorLine2="             ~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="62"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    with(kotlin.Unit) { remember(this) { 1 } }"
+        errorLine2="                                 ~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="67"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    kotlin.Unit.run { remember(this) { 1 } }"
+        errorLine2="                               ~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="68"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(System.gc()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="74"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(ArrayList&lt;Int>().clear()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="75"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember((fun() {})()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="80"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember((::doSomething)()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="81"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember({ doSomething() }()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="82"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    val v by remember(doSomething()) { mutableStateOf(1) }"
+        errorLine2="                      ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="87"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="        doSomething()"
+        errorLine2="        ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="94"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething() /* c */, 1) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="96"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="        if (true) {"
+        errorLine2="        ^">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="98"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(kotlin.Unit.apply { }) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="114"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember&lt;kotlin.Unit>(doSomething()) { kotlin.Unit }"
+        errorLine2="                          ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="115"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething(), calculation = { 1 })"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="116"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key2"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(key2 = doSomething(), key1 = 1) { 1 }"
+        errorLine2="                    ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="117"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(key1 = run { doSomething() }) { 1 }"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="118"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething(), unresolved()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="122"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    androidx.compose.runtime.LaunchedEffect(doSomething()) {}"
+        errorLine2="                                            ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="124"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    DisposableEffect(doSomething(), doSomething(), doSomething()) { onDispose {} }"
+        errorLine2="                     ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="125"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key2"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    DisposableEffect(doSomething(), doSomething(), doSomething()) { onDispose {} }"
+        errorLine2="                                    ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="125"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key3"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    DisposableEffect(doSomething(), doSomething(), doSomething()) { onDispose {} }"
+        errorLine2="                                                   ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="125"
+            column="52"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to keys"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    DisposableEffect(*arrayOf(Unit), doSomething()) { onDispose {} }"
+        errorLine2="                                     ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="127"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    ReusableContent(doSomething()) {}"
+        errorLine2="                    ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="128"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to keys"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    key(test.other.doOther()) {}"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="129"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    listOf(1).forEach { remember(doSomething()) { it } }"
+        errorLine2="                                 ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="134"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    val f = @Composable { remember(doSomething()) { 1 } }"
+        errorLine2="                                   ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="135"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(g()) { 1 }"
+        errorLine2="             ~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="138"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="            return remember(doSomething()) { 1 }"
+        errorLine2="                            ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="144"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(act()) { 1 }"
+        errorLine2="             ~~~~~">
+        <location
+            file="src/test/aliasunit/AliasUnit.kt"
+            line="16"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(println()) { 1 }"
+        errorLine2="             ~~~~~~~~~">
+        <location
+            file="src/test/aliasunit/AliasUnit.kt"
+            line="19"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(topTyped) { 1 }"
+        errorLine2="             ~~~~~~~~">
+        <location
+            file="src/test/delegates/Delegated.kt"
+            line="25"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(topInferred) { 1 }"
+        errorLine2="             ~~~~~~~~~~~">
+        <location
+            file="src/test/delegates/Delegated.kt"
+            line="26"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(topObs) { 1 }"
+        errorLine2="             ~~~~~~">
+        <location
+            file="src/test/delegates/Delegated.kt"
+            line="27"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(topCustom) { 1 }"
+        errorLine2="             ~~~~~~~~~">
+        <location
+            file="src/test/delegates/Delegated.kt"
+            line="28"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(topCustomInferred) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/delegates/Delegated.kt"
+            line="29"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(m.memTyped) { 1 }"
+        errorLine2="             ~~~~~~~~~~">
+        <location
+            file="src/test/delegates/Delegated.kt"
+            line="30"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(m.memPlain) { 1 }"
+        errorLine2="             ~~~~~~~~~~">
+        <location
+            file="src/test/delegates/Delegated.kt"
+            line="31"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(locTyped) { 1 }"
+        errorLine2="             ~~~~~~~~">
+        <location
+            file="src/test/delegates/Delegated.kt"
+            line="33"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(locInferred) { 1 }"
+        errorLine2="             ~~~~~~~~~~~">
+        <location
+            file="src/test/delegates/Delegated.kt"
+            line="35"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(locCustom) { 1 }"
+        errorLine2="             ~~~~~~~~~">
+        <location
+            file="src/test/delegates/Delegated.kt"
+            line="37"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(stv) { 1 }"
+        errorLine2="             ~~~">
+        <location
+            file="src/test/delegates/Delegated.kt"
+            line="40"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    r(doSomething()) { 1 }"
+        errorLine2="      ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shadow2.kt"
+            line="9"
+            column="7"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="        r(doSomething()) { 1 }"
+        errorLine2="          ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shadow2.kt"
+            line="18"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(realUnit()) { 1 }"
+        errorLine2="             ~~~~~~~~~~">
+        <location
+            file="src/test/shadowunit/ShadowUnit.kt"
+            line="18"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(implicitUnit()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/shadowunit/ShadowUnit.kt"
+            line="19"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(kotlin.Unit) { 1 }"
+        errorLine2="             ~~~~~~~~~~~">
+        <location
+            file="src/test/shadowunit/ShadowUnit.kt"
+            line="20"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(if (c) implicitUnit()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/shadowunit/ShadowUnit.kt"
+            line="21"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(when (n) { 1 -> implicitUnit() }) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/shadowunit/ShadowUnit.kt"
+            line="22"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(listOf(1).forEach { }) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/shadowunit/ShadowUnit.kt"
+            line="23"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(implicitUnit().run { }) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/shadowunit/ShadowUnit.kt"
+            line="24"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to keys"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    key&lt;Int>(implicitUnit()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/shadowunit/ShadowUnit.kt"
+            line="25"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    androidx.compose.runtime.remember&lt;Int>(implicitUnit()) { 1 }"
+        errorLine2="                                           ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/shadowunit/ShadowUnit.kt"
+            line="26"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(n.takeIf { c }?.let { implicitUnit() }) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/shadowunit/ShadowUnit.kt"
+            line="28"
+            column="14"/>
+    </issue>
+
+</issues>

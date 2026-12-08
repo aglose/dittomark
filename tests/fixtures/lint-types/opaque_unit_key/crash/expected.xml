@@ -1,0 +1,884 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="Unexpected failure during lint analysis of C01.kt (this is a bug in lint or one of the libraries it depends on)&#xA;&#xA;Message: class org.jetbrains.uast.kotlin.KotlinUClass cannot be cast to class org.jetbrains.uast.UDeclarationsExpression (org.jetbrains.uast.kotlin.KotlinUClass and org.jetbrains.uast.UDeclarationsExpression are in unnamed module of loader &apos;app&apos;)&#xA;&#xA;The crash seems to involve the detector `androidx.compose.runtime.lint.OpaqueUnitKeyDetector`.&#xA;You can try disabling it with something like this:&#xA;    android {&#xA;        lint {&#xA;            disable &quot;OpaqueUnitKey&quot;&#xA;        }&#xA;    }&#xA;&#xA;Stack: `ClassCastException:OpaqueUnitKeyDetector.getParentExpression(OpaqueUnitKeyDetector.kt:203)←OpaqueUnitKeyDetector.resolveRootExpression(OpaqueUnitKeyDetector.kt:177)←OpaqueUnitKeyDetector.reportOpaqueUnitArgKey(OpaqueUnitKeyDetector.kt:110)←OpaqueUnitKeyDetector.visitMethodCall(OpaqueUnitKeyDetector.kt:90)←UElementVisitor$DelegatingUastVisitor.visitMethodCallExpression(UElementVisitor.kt:762)←UElementVisitor$DelegatingUastVisitor.visitCallExpression(UElementVisitor.kt:743)←UCallExpression.accept(UCallExpression.kt:94)←KotlinUField.accept(KotlinUField.kt:79)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←AbstractKotlinUClass.accept(AbstractKotlinUClass.kt:239)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←UFile.accept(UFile.kt:89)←UastLintUtilsKt.acceptSourceFile(UastLintUtils.kt:956)←UElementVisitor$visitFile$3.run(UElementVisitor.kt:205)←LintClient.runReadAction(LintClient.kt:1655)←LintCliClient.runReadAction(LintCliClient.kt:231)←LintDriver$LintClientWrapper.runReadAction(LintDriver.kt:2731)←UElementVisitor.visitFile(UElementVisitor.kt:202)←LintDriver$visitUastDetectors$1.run(LintDriver.kt:2032)←LintClient.runReadAction(LintClient.kt:1655)←LintCliClient.runReadAction(LintCliClient.kt:231)←LintDriver$LintClientWrapper.runReadAction(LintDriver.kt:2731)←LintDriver.visitUastDetectors(LintDriver.kt:2030)←LintDriver.visitUast(LintDriver.kt:1977)←LintDriver.runFileDetectors(LintDriver.kt:1234)←LintDriver.checkProject(LintDriver.kt:1041)←LintDriver.checkProjectRoot(LintDriver.kt:607)←LintDriver.analyze$lambda$0(LintDriver.kt:413)←LintDriver.doAnalyze(LintDriver.kt:490)←LintDriver.doAnalyze$default(LintDriver.kt:466)←LintDriver.analyze(LintDriver.kt:410)←LintCliClient.run$lambda$0(LintCliClient.kt:238)←LintCliClient.run(LintCliClient.kt:311)←LintCliClient.run(LintCliClient.kt:238)←Main.run(Main.java:1786)←Main.run(Main.java:287)←Main.main(Main.java:225)`&#xA;&#xA;You can run with --stacktrace or set environment variable `LINT_PRINT_STACKTRACE=true` to dump a full stacktrace to stdout."
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="src/test/pkg/C01.kt"/>
+    </issue>
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="Unexpected failure during lint analysis of C02.kt (this is a bug in lint or one of the libraries it depends on)&#xA;&#xA;Message: class org.jetbrains.uast.kotlin.KotlinUMethod cannot be cast to class org.jetbrains.uast.UDeclarationsExpression (org.jetbrains.uast.kotlin.KotlinUMethod and org.jetbrains.uast.UDeclarationsExpression are in unnamed module of loader &apos;app&apos;)&#xA;&#xA;The crash seems to involve the detector `androidx.compose.runtime.lint.OpaqueUnitKeyDetector`.&#xA;You can try disabling it with something like this:&#xA;    android {&#xA;        lint {&#xA;            disable &quot;OpaqueUnitKey&quot;&#xA;        }&#xA;    }&#xA;&#xA;Stack: `ClassCastException:OpaqueUnitKeyDetector.getParentExpression(OpaqueUnitKeyDetector.kt:203)←OpaqueUnitKeyDetector.resolveRootExpression(OpaqueUnitKeyDetector.kt:177)←OpaqueUnitKeyDetector.reportOpaqueUnitArgKey(OpaqueUnitKeyDetector.kt:110)←OpaqueUnitKeyDetector.visitMethodCall(OpaqueUnitKeyDetector.kt:79)←UElementVisitor$DelegatingUastVisitor.visitMethodCallExpression(UElementVisitor.kt:762)←UElementVisitor$DelegatingUastVisitor.visitCallExpression(UElementVisitor.kt:743)←UCallExpression.accept(UCallExpression.kt:94)←UVariableKt.visitContents(UVariable.kt:74)←UVariableKt.access$visitContents(UVariable.kt:1)←UParameter.accept(UVariable.kt:87)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←UMethod.accept(UMethod.kt:48)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←AbstractKotlinUClass.accept(AbstractKotlinUClass.kt:239)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←UFile.accept(UFile.kt:89)←UastLintUtilsKt.acceptSourceFile(UastLintUtils.kt:956)←UElementVisitor$visitFile$3.run(UElementVisitor.kt:205)←LintClient.runReadAction(LintClient.kt:1655)←LintCliClient.runReadAction(LintCliClient.kt:231)←LintDriver$LintClientWrapper.runReadAction(LintDriver.kt:2731)←UElementVisitor.visitFile(UElementVisitor.kt:202)←LintDriver$visitUastDetectors$1.run(LintDriver.kt:2032)←LintClient.runReadAction(LintClient.kt:1655)←LintCliClient.runReadAction(LintCliClient.kt:231)←LintDriver$LintClientWrapper.runReadAction(LintDriver.kt:2731)←LintDriver.visitUastDetectors(LintDriver.kt:2030)←LintDriver.visitUast(LintDriver.kt:1977)←LintDriver.runFileDetectors(LintDriver.kt:1234)←LintDriver.checkProject(LintDriver.kt:1041)←LintDriver.checkProjectRoot(LintDriver.kt:607)←LintDriver.analyze$lambda$0(LintDriver.kt:413)←LintDriver.doAnalyze(LintDriver.kt:490)←LintDriver.doAnalyze$default(LintDriver.kt:466)←LintDriver.analyze(LintDriver.kt:410)←LintCliClient.run$lambda$0(LintCliClient.kt:238)←LintCliClient.run(LintCliClient.kt:311)←LintCliClient.run(LintCliClient.kt:238)←Main.run(Main.java:1786)←Main.run(Main.java:287)←Main.main(Main.java:225)`&#xA;&#xA;You can run with --stacktrace or set environment variable `LINT_PRINT_STACKTRACE=true` to dump a full stacktrace to stdout."
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="src/test/pkg/C02.kt"/>
+    </issue>
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="Unexpected failure during lint analysis of C03.kt (this is a bug in lint or one of the libraries it depends on)&#xA;&#xA;Message: class org.jetbrains.uast.kotlin.KotlinLocalFunctionULambdaExpression cannot be cast to class org.jetbrains.uast.UDeclarationsExpression (org.jetbrains.uast.kotlin.KotlinLocalFunctionULambdaExpression and org.jetbrains.uast.UDeclarationsExpression are in unnamed module of loader &apos;app&apos;)&#xA;&#xA;The crash seems to involve the detector `androidx.compose.runtime.lint.OpaqueUnitKeyDetector`.&#xA;You can try disabling it with something like this:&#xA;    android {&#xA;        lint {&#xA;            disable &quot;OpaqueUnitKey&quot;&#xA;        }&#xA;    }&#xA;&#xA;Stack: `ClassCastException:OpaqueUnitKeyDetector.getParentExpression(OpaqueUnitKeyDetector.kt:203)←OpaqueUnitKeyDetector.resolveRootExpression(OpaqueUnitKeyDetector.kt:177)←OpaqueUnitKeyDetector.reportOpaqueUnitArgKey(OpaqueUnitKeyDetector.kt:110)←OpaqueUnitKeyDetector.visitMethodCall(OpaqueUnitKeyDetector.kt:79)←UElementVisitor$DelegatingUastVisitor.visitMethodCallExpression(UElementVisitor.kt:762)←UElementVisitor$DelegatingUastVisitor.visitCallExpression(UElementVisitor.kt:743)←UCallExpression.accept(UCallExpression.kt:94)←UVariableKt.visitContents(UVariable.kt:74)←UVariableKt.access$visitContents(UVariable.kt:1)←UParameter.accept(UVariable.kt:87)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←ULambdaExpression.accept(ULambdaExpression.kt:39)←UVariableKt.visitContents(UVariable.kt:74)←UVariableKt.access$visitContents(UVariable.kt:1)←UVariable.accept(UVariable.kt:46)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←UDeclarationsExpression.accept(UDeclarationsExpression.kt:22)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←UBlockExpression.accept(UBlockExpression.kt:21)←UMethod.accept(UMethod.kt:49)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←AbstractKotlinUClass.accept(AbstractKotlinUClass.kt:239)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←UFile.accept(UFile.kt:89)←UastLintUtilsKt.acceptSourceFile(UastLintUtils.kt:956)←UElementVisitor$visitFile$3.run(UElementVisitor.kt:205)←LintClient.runReadAction(LintClient.kt:1655)←LintCliClient.runReadAction(LintCliClient.kt:231)←LintDriver$LintClientWrapper.runReadAction(LintDriver.kt:2731)←UElementVisitor.visitFile(UElementVisitor.kt:202)←LintDriver$visitUastDetectors$1.run(LintDriver.kt:2032)←LintClient.runReadAction(LintClient.kt:1655)←LintCliClient.runReadAction(LintCliClient.kt:231)←LintDriver$LintClientWrapper.runReadAction(LintDriver.kt:2731)←LintDriver.visitUastDetectors(LintDriver.kt:2030)←LintDriver.visitUast(LintDriver.kt:1977)←LintDriver.runFileDetectors(LintDriver.kt:1234)←LintDriver.checkProject(LintDriver.kt:1041)←LintDriver.checkProjectRoot(LintDriver.kt:607)←LintDriver.analyze$lambda$0(LintDriver.kt:413)←LintDriver.doAnalyze(LintDriver.kt:490)←LintDriver.doAnalyze$default(LintDriver.kt:466)←LintDriver.analyze(LintDriver.kt:410)←LintCliClient.run$lambda$0(LintCliClient.kt:238)←LintCliClient.run(LintCliClient.kt:311)←LintCliClient.run(LintCliClient.kt:238)←Main.run(Main.java:1786)←Main.run(Main.java:287)←Main.main(Main.java:225)`&#xA;&#xA;You can run with --stacktrace or set environment variable `LINT_PRINT_STACKTRACE=true` to dump a full stacktrace to stdout."
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="src/test/pkg/C03.kt"/>
+    </issue>
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="Unexpected failure during lint analysis of C06.kt (this is a bug in lint or one of the libraries it depends on)&#xA;&#xA;Message: class org.jetbrains.uast.kotlin.KotlinUClass cannot be cast to class org.jetbrains.uast.UDeclarationsExpression (org.jetbrains.uast.kotlin.KotlinUClass and org.jetbrains.uast.UDeclarationsExpression are in unnamed module of loader &apos;app&apos;)&#xA;&#xA;The crash seems to involve the detector `androidx.compose.runtime.lint.OpaqueUnitKeyDetector`.&#xA;You can try disabling it with something like this:&#xA;    android {&#xA;        lint {&#xA;            disable &quot;OpaqueUnitKey&quot;&#xA;        }&#xA;    }&#xA;&#xA;Stack: `ClassCastException:OpaqueUnitKeyDetector.getParentExpression(OpaqueUnitKeyDetector.kt:203)←OpaqueUnitKeyDetector.resolveRootExpression(OpaqueUnitKeyDetector.kt:177)←OpaqueUnitKeyDetector.reportOpaqueUnitArgKey(OpaqueUnitKeyDetector.kt:110)←OpaqueUnitKeyDetector.visitMethodCall(OpaqueUnitKeyDetector.kt:79)←UElementVisitor$DelegatingUastVisitor.visitMethodCallExpression(UElementVisitor.kt:762)←UElementVisitor$DelegatingUastVisitor.visitCallExpression(UElementVisitor.kt:743)←UCallExpression.accept(UCallExpression.kt:94)←KotlinUField.accept(KotlinUField.kt:79)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←AbstractKotlinUClass.accept(AbstractKotlinUClass.kt:239)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←UFile.accept(UFile.kt:89)←UastLintUtilsKt.acceptSourceFile(UastLintUtils.kt:956)←UElementVisitor$visitFile$3.run(UElementVisitor.kt:205)←LintClient.runReadAction(LintClient.kt:1655)←LintCliClient.runReadAction(LintCliClient.kt:231)←LintDriver$LintClientWrapper.runReadAction(LintDriver.kt:2731)←UElementVisitor.visitFile(UElementVisitor.kt:202)←LintDriver$visitUastDetectors$1.run(LintDriver.kt:2032)←LintClient.runReadAction(LintClient.kt:1655)←LintCliClient.runReadAction(LintCliClient.kt:231)←LintDriver$LintClientWrapper.runReadAction(LintDriver.kt:2731)←LintDriver.visitUastDetectors(LintDriver.kt:2030)←LintDriver.visitUast(LintDriver.kt:1977)←LintDriver.runFileDetectors(LintDriver.kt:1234)←LintDriver.checkProject(LintDriver.kt:1041)←LintDriver.checkProjectRoot(LintDriver.kt:607)←LintDriver.analyze$lambda$0(LintDriver.kt:413)←LintDriver.doAnalyze(LintDriver.kt:490)←LintDriver.doAnalyze$default(LintDriver.kt:466)←LintDriver.analyze(LintDriver.kt:410)←LintCliClient.run$lambda$0(LintCliClient.kt:238)←LintCliClient.run(LintCliClient.kt:311)←LintCliClient.run(LintCliClient.kt:238)←Main.run(Main.java:1786)←Main.run(Main.java:287)←Main.main(Main.java:225)`&#xA;&#xA;You can run with --stacktrace or set environment variable `LINT_PRINT_STACKTRACE=true` to dump a full stacktrace to stdout."
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="src/test/pkg/C06.kt"/>
+    </issue>
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="Unexpected failure during lint analysis of C07.kt (this is a bug in lint or one of the libraries it depends on)&#xA;&#xA;Message: class org.jetbrains.uast.kotlin.KotlinUClass cannot be cast to class org.jetbrains.uast.UDeclarationsExpression (org.jetbrains.uast.kotlin.KotlinUClass and org.jetbrains.uast.UDeclarationsExpression are in unnamed module of loader &apos;app&apos;)&#xA;&#xA;The crash seems to involve the detector `androidx.compose.runtime.lint.OpaqueUnitKeyDetector`.&#xA;You can try disabling it with something like this:&#xA;    android {&#xA;        lint {&#xA;            disable &quot;OpaqueUnitKey&quot;&#xA;        }&#xA;    }&#xA;&#xA;Stack: `ClassCastException:OpaqueUnitKeyDetector.getParentExpression(OpaqueUnitKeyDetector.kt:203)←OpaqueUnitKeyDetector.resolveRootExpression(OpaqueUnitKeyDetector.kt:177)←OpaqueUnitKeyDetector.reportOpaqueUnitArgKey(OpaqueUnitKeyDetector.kt:110)←OpaqueUnitKeyDetector.visitMethodCall(OpaqueUnitKeyDetector.kt:79)←UElementVisitor$DelegatingUastVisitor.visitMethodCallExpression(UElementVisitor.kt:762)←UElementVisitor$DelegatingUastVisitor.visitCallExpression(UElementVisitor.kt:743)←UCallExpression.accept(UCallExpression.kt:94)←KotlinUField.accept(KotlinUField.kt:79)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←AbstractKotlinUClass.accept(AbstractKotlinUClass.kt:239)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←UFile.accept(UFile.kt:89)←UastLintUtilsKt.acceptSourceFile(UastLintUtils.kt:956)←UElementVisitor$visitFile$3.run(UElementVisitor.kt:205)←LintClient.runReadAction(LintClient.kt:1655)←LintCliClient.runReadAction(LintCliClient.kt:231)←LintDriver$LintClientWrapper.runReadAction(LintDriver.kt:2731)←UElementVisitor.visitFile(UElementVisitor.kt:202)←LintDriver$visitUastDetectors$1.run(LintDriver.kt:2032)←LintClient.runReadAction(LintClient.kt:1655)←LintCliClient.runReadAction(LintCliClient.kt:231)←LintDriver$LintClientWrapper.runReadAction(LintDriver.kt:2731)←LintDriver.visitUastDetectors(LintDriver.kt:2030)←LintDriver.visitUast(LintDriver.kt:1977)←LintDriver.runFileDetectors(LintDriver.kt:1234)←LintDriver.checkProject(LintDriver.kt:1041)←LintDriver.checkProjectRoot(LintDriver.kt:607)←LintDriver.analyze$lambda$0(LintDriver.kt:413)←LintDriver.doAnalyze(LintDriver.kt:490)←LintDriver.doAnalyze$default(LintDriver.kt:466)←LintDriver.analyze(LintDriver.kt:410)←LintCliClient.run$lambda$0(LintCliClient.kt:238)←LintCliClient.run(LintCliClient.kt:311)←LintCliClient.run(LintCliClient.kt:238)←Main.run(Main.java:1786)←Main.run(Main.java:287)←Main.main(Main.java:225)`&#xA;&#xA;You can run with --stacktrace or set environment variable `LINT_PRINT_STACKTRACE=true` to dump a full stacktrace to stdout."
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="src/test/pkg/C07.kt"/>
+    </issue>
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="Unexpected failure during lint analysis of C08.kt (this is a bug in lint or one of the libraries it depends on)&#xA;&#xA;Message: class org.jetbrains.uast.kotlin.KotlinUClass cannot be cast to class org.jetbrains.uast.UDeclarationsExpression (org.jetbrains.uast.kotlin.KotlinUClass and org.jetbrains.uast.UDeclarationsExpression are in unnamed module of loader &apos;app&apos;)&#xA;&#xA;The crash seems to involve the detector `androidx.compose.runtime.lint.OpaqueUnitKeyDetector`.&#xA;You can try disabling it with something like this:&#xA;    android {&#xA;        lint {&#xA;            disable &quot;OpaqueUnitKey&quot;&#xA;        }&#xA;    }&#xA;&#xA;Stack: `ClassCastException:OpaqueUnitKeyDetector.getParentExpression(OpaqueUnitKeyDetector.kt:203)←OpaqueUnitKeyDetector.resolveRootExpression(OpaqueUnitKeyDetector.kt:182)←OpaqueUnitKeyDetector.reportOpaqueUnitArgKey(OpaqueUnitKeyDetector.kt:110)←OpaqueUnitKeyDetector.visitMethodCall(OpaqueUnitKeyDetector.kt:79)←UElementVisitor$DelegatingUastVisitor.visitMethodCallExpression(UElementVisitor.kt:762)←UElementVisitor$DelegatingUastVisitor.visitCallExpression(UElementVisitor.kt:743)←UCallExpression.accept(UCallExpression.kt:94)←UBinaryExpression.accept(UBinaryExpression.kt:43)←KotlinUField.accept(KotlinUField.kt:79)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←AbstractKotlinUClass.accept(AbstractKotlinUClass.kt:239)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←UFile.accept(UFile.kt:89)←UastLintUtilsKt.acceptSourceFile(UastLintUtils.kt:956)←UElementVisitor$visitFile$3.run(UElementVisitor.kt:205)←LintClient.runReadAction(LintClient.kt:1655)←LintCliClient.runReadAction(LintCliClient.kt:231)←LintDriver$LintClientWrapper.runReadAction(LintDriver.kt:2731)←UElementVisitor.visitFile(UElementVisitor.kt:202)←LintDriver$visitUastDetectors$1.run(LintDriver.kt:2032)←LintClient.runReadAction(LintClient.kt:1655)←LintCliClient.runReadAction(LintCliClient.kt:231)←LintDriver$LintClientWrapper.runReadAction(LintDriver.kt:2731)←LintDriver.visitUastDetectors(LintDriver.kt:2030)←LintDriver.visitUast(LintDriver.kt:1977)←LintDriver.runFileDetectors(LintDriver.kt:1234)←LintDriver.checkProject(LintDriver.kt:1041)←LintDriver.checkProjectRoot(LintDriver.kt:607)←LintDriver.analyze$lambda$0(LintDriver.kt:413)←LintDriver.doAnalyze(LintDriver.kt:490)←LintDriver.doAnalyze$default(LintDriver.kt:466)←LintDriver.analyze(LintDriver.kt:410)←LintCliClient.run$lambda$0(LintCliClient.kt:238)←LintCliClient.run(LintCliClient.kt:311)←LintCliClient.run(LintCliClient.kt:238)←Main.run(Main.java:1786)←Main.run(Main.java:287)←Main.main(Main.java:225)`&#xA;&#xA;You can run with --stacktrace or set environment variable `LINT_PRINT_STACKTRACE=true` to dump a full stacktrace to stdout."
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="src/test/pkg/C08.kt"/>
+    </issue>
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="Unexpected failure during lint analysis of C14.kt (this is a bug in lint or one of the libraries it depends on)&#xA;&#xA;Message: class org.jetbrains.uast.kotlin.KotlinUClass cannot be cast to class org.jetbrains.uast.UDeclarationsExpression (org.jetbrains.uast.kotlin.KotlinUClass and org.jetbrains.uast.UDeclarationsExpression are in unnamed module of loader &apos;app&apos;)&#xA;&#xA;The crash seems to involve the detector `androidx.compose.runtime.lint.OpaqueUnitKeyDetector`.&#xA;You can try disabling it with something like this:&#xA;    android {&#xA;        lint {&#xA;            disable &quot;OpaqueUnitKey&quot;&#xA;        }&#xA;    }&#xA;&#xA;Stack: `ClassCastException:OpaqueUnitKeyDetector.getParentExpression(OpaqueUnitKeyDetector.kt:203)←OpaqueUnitKeyDetector.resolveRootExpression(OpaqueUnitKeyDetector.kt:177)←OpaqueUnitKeyDetector.reportOpaqueUnitArgKey(OpaqueUnitKeyDetector.kt:110)←OpaqueUnitKeyDetector.visitMethodCall(OpaqueUnitKeyDetector.kt:79)←UElementVisitor$DelegatingUastVisitor.visitMethodCallExpression(UElementVisitor.kt:762)←UElementVisitor$DelegatingUastVisitor.visitCallExpression(UElementVisitor.kt:743)←UCallExpression.accept(UCallExpression.kt:94)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←UEnumConstant.accept(UVariable.kt:190)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←AbstractKotlinUClass.accept(AbstractKotlinUClass.kt:239)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←UFile.accept(UFile.kt:89)←UastLintUtilsKt.acceptSourceFile(UastLintUtils.kt:956)←UElementVisitor$visitFile$3.run(UElementVisitor.kt:205)←LintClient.runReadAction(LintClient.kt:1655)←LintCliClient.runReadAction(LintCliClient.kt:231)←LintDriver$LintClientWrapper.runReadAction(LintDriver.kt:2731)←UElementVisitor.visitFile(UElementVisitor.kt:202)←LintDriver$visitUastDetectors$1.run(LintDriver.kt:2032)←LintClient.runReadAction(LintClient.kt:1655)←LintCliClient.runReadAction(LintCliClient.kt:231)←LintDriver$LintClientWrapper.runReadAction(LintDriver.kt:2731)←LintDriver.visitUastDetectors(LintDriver.kt:2030)←LintDriver.visitUast(LintDriver.kt:1977)←LintDriver.runFileDetectors(LintDriver.kt:1234)←LintDriver.checkProject(LintDriver.kt:1041)←LintDriver.checkProjectRoot(LintDriver.kt:607)←LintDriver.analyze$lambda$0(LintDriver.kt:413)←LintDriver.doAnalyze(LintDriver.kt:490)←LintDriver.doAnalyze$default(LintDriver.kt:466)←LintDriver.analyze(LintDriver.kt:410)←LintCliClient.run$lambda$0(LintCliClient.kt:238)←LintCliClient.run(LintCliClient.kt:311)←LintCliClient.run(LintCliClient.kt:238)←Main.run(Main.java:1786)←Main.run(Main.java:287)←Main.main(Main.java:225)`&#xA;&#xA;You can run with --stacktrace or set environment variable `LINT_PRINT_STACKTRACE=true` to dump a full stacktrace to stdout."
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="src/test/pkg/C14.kt"/>
+    </issue>
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="Unexpected failure during lint analysis of C16.kt (this is a bug in lint or one of the libraries it depends on)&#xA;&#xA;Message: class org.jetbrains.uast.kotlin.KotlinUClass cannot be cast to class org.jetbrains.uast.UDeclarationsExpression (org.jetbrains.uast.kotlin.KotlinUClass and org.jetbrains.uast.UDeclarationsExpression are in unnamed module of loader &apos;app&apos;)&#xA;&#xA;The crash seems to involve the detector `androidx.compose.runtime.lint.OpaqueUnitKeyDetector`.&#xA;You can try disabling it with something like this:&#xA;    android {&#xA;        lint {&#xA;            disable &quot;OpaqueUnitKey&quot;&#xA;        }&#xA;    }&#xA;&#xA;Stack: `ClassCastException:OpaqueUnitKeyDetector.getParentExpression(OpaqueUnitKeyDetector.kt:203)←OpaqueUnitKeyDetector.resolveRootExpression(OpaqueUnitKeyDetector.kt:177)←OpaqueUnitKeyDetector.reportOpaqueUnitArgKey(OpaqueUnitKeyDetector.kt:110)←OpaqueUnitKeyDetector.visitMethodCall(OpaqueUnitKeyDetector.kt:79)←UElementVisitor$DelegatingUastVisitor.visitMethodCallExpression(UElementVisitor.kt:762)←UElementVisitor$DelegatingUastVisitor.visitCallExpression(UElementVisitor.kt:743)←UCallExpression.accept(UCallExpression.kt:94)←KotlinUField.accept(KotlinUField.kt:80)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←AbstractKotlinUClass.accept(AbstractKotlinUClass.kt:239)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←UFile.accept(UFile.kt:89)←UastLintUtilsKt.acceptSourceFile(UastLintUtils.kt:956)←UElementVisitor$visitFile$3.run(UElementVisitor.kt:205)←LintClient.runReadAction(LintClient.kt:1655)←LintCliClient.runReadAction(LintCliClient.kt:231)←LintDriver$LintClientWrapper.runReadAction(LintDriver.kt:2731)←UElementVisitor.visitFile(UElementVisitor.kt:202)←LintDriver$visitUastDetectors$1.run(LintDriver.kt:2032)←LintClient.runReadAction(LintClient.kt:1655)←LintCliClient.runReadAction(LintCliClient.kt:231)←LintDriver$LintClientWrapper.runReadAction(LintDriver.kt:2731)←LintDriver.visitUastDetectors(LintDriver.kt:2030)←LintDriver.visitUast(LintDriver.kt:1977)←LintDriver.runFileDetectors(LintDriver.kt:1234)←LintDriver.checkProject(LintDriver.kt:1041)←LintDriver.checkProjectRoot(LintDriver.kt:607)←LintDriver.analyze$lambda$0(LintDriver.kt:413)←LintDriver.doAnalyze(LintDriver.kt:490)←LintDriver.doAnalyze$default(LintDriver.kt:466)←LintDriver.analyze(LintDriver.kt:410)←LintCliClient.run$lambda$0(LintCliClient.kt:238)←LintCliClient.run(LintCliClient.kt:311)←LintCliClient.run(LintCliClient.kt:238)←Main.run(Main.java:1786)←Main.run(Main.java:287)←Main.main(Main.java:225)`&#xA;&#xA;You can run with --stacktrace or set environment variable `LINT_PRINT_STACKTRACE=true` to dump a full stacktrace to stdout."
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="src/test/pkg/C16.kt"/>
+    </issue>
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="Unexpected failure during lint analysis of C19.kt (this is a bug in lint or one of the libraries it depends on)&#xA;&#xA;Message: class org.jetbrains.uast.kotlin.KotlinUClass cannot be cast to class org.jetbrains.uast.UDeclarationsExpression (org.jetbrains.uast.kotlin.KotlinUClass and org.jetbrains.uast.UDeclarationsExpression are in unnamed module of loader &apos;app&apos;)&#xA;&#xA;The crash seems to involve the detector `androidx.compose.runtime.lint.OpaqueUnitKeyDetector`.&#xA;You can try disabling it with something like this:&#xA;    android {&#xA;        lint {&#xA;            disable &quot;OpaqueUnitKey&quot;&#xA;        }&#xA;    }&#xA;&#xA;Stack: `ClassCastException:OpaqueUnitKeyDetector.getParentExpression(OpaqueUnitKeyDetector.kt:203)←OpaqueUnitKeyDetector.resolveRootExpression(OpaqueUnitKeyDetector.kt:182)←OpaqueUnitKeyDetector.reportOpaqueUnitArgKey(OpaqueUnitKeyDetector.kt:110)←OpaqueUnitKeyDetector.visitMethodCall(OpaqueUnitKeyDetector.kt:79)←UElementVisitor$DelegatingUastVisitor.visitMethodCallExpression(UElementVisitor.kt:762)←UElementVisitor$DelegatingUastVisitor.visitCallExpression(UElementVisitor.kt:743)←UCallExpression.accept(UCallExpression.kt:94)←UIfExpression.accept(UIfExpression.kt:59)←KotlinUField.accept(KotlinUField.kt:79)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←AbstractKotlinUClass.accept(AbstractKotlinUClass.kt:239)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←UFile.accept(UFile.kt:89)←UastLintUtilsKt.acceptSourceFile(UastLintUtils.kt:956)←UElementVisitor$visitFile$3.run(UElementVisitor.kt:205)←LintClient.runReadAction(LintClient.kt:1655)←LintCliClient.runReadAction(LintCliClient.kt:231)←LintDriver$LintClientWrapper.runReadAction(LintDriver.kt:2731)←UElementVisitor.visitFile(UElementVisitor.kt:202)←LintDriver$visitUastDetectors$1.run(LintDriver.kt:2032)←LintClient.runReadAction(LintClient.kt:1655)←LintCliClient.runReadAction(LintCliClient.kt:231)←LintDriver$LintClientWrapper.runReadAction(LintDriver.kt:2731)←LintDriver.visitUastDetectors(LintDriver.kt:2030)←LintDriver.visitUast(LintDriver.kt:1977)←LintDriver.runFileDetectors(LintDriver.kt:1234)←LintDriver.checkProject(LintDriver.kt:1041)←LintDriver.checkProjectRoot(LintDriver.kt:607)←LintDriver.analyze$lambda$0(LintDriver.kt:413)←LintDriver.doAnalyze(LintDriver.kt:490)←LintDriver.doAnalyze$default(LintDriver.kt:466)←LintDriver.analyze(LintDriver.kt:410)←LintCliClient.run$lambda$0(LintCliClient.kt:238)←LintCliClient.run(LintCliClient.kt:311)←LintCliClient.run(LintCliClient.kt:238)←Main.run(Main.java:1786)←Main.run(Main.java:287)←Main.main(Main.java:225)`&#xA;&#xA;You can run with --stacktrace or set environment variable `LINT_PRINT_STACKTRACE=true` to dump a full stacktrace to stdout."
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="src/test/pkg/C19.kt"/>
+    </issue>
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="Unexpected failure during lint analysis of O1.kt (this is a bug in lint or one of the libraries it depends on)&#xA;&#xA;Message: class org.jetbrains.uast.kotlin.KotlinUMethod cannot be cast to class org.jetbrains.uast.UDeclarationsExpression (org.jetbrains.uast.kotlin.KotlinUMethod and org.jetbrains.uast.UDeclarationsExpression are in unnamed module of loader &apos;app&apos;)&#xA;&#xA;The crash seems to involve the detector `androidx.compose.runtime.lint.OpaqueUnitKeyDetector`.&#xA;You can try disabling it with something like this:&#xA;    android {&#xA;        lint {&#xA;            disable &quot;OpaqueUnitKey&quot;&#xA;        }&#xA;    }&#xA;&#xA;Stack: `ClassCastException:OpaqueUnitKeyDetector.getParentExpression(OpaqueUnitKeyDetector.kt:203)←OpaqueUnitKeyDetector.resolveRootExpression(OpaqueUnitKeyDetector.kt:177)←OpaqueUnitKeyDetector.reportOpaqueUnitArgKey(OpaqueUnitKeyDetector.kt:110)←OpaqueUnitKeyDetector.visitMethodCall(OpaqueUnitKeyDetector.kt:79)←UElementVisitor$DelegatingUastVisitor.visitMethodCallExpression(UElementVisitor.kt:762)←UElementVisitor$DelegatingUastVisitor.visitCallExpression(UElementVisitor.kt:743)←UCallExpression.accept(UCallExpression.kt:94)←UVariableKt.visitContents(UVariable.kt:74)←UVariableKt.access$visitContents(UVariable.kt:1)←UParameter.accept(UVariable.kt:87)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←UMethod.accept(UMethod.kt:48)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←AbstractKotlinUClass.accept(AbstractKotlinUClass.kt:239)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←UFile.accept(UFile.kt:89)←UastLintUtilsKt.acceptSourceFile(UastLintUtils.kt:956)←UElementVisitor$visitFile$3.run(UElementVisitor.kt:205)←LintClient.runReadAction(LintClient.kt:1655)←LintCliClient.runReadAction(LintCliClient.kt:231)←LintDriver$LintClientWrapper.runReadAction(LintDriver.kt:2731)←UElementVisitor.visitFile(UElementVisitor.kt:202)←LintDriver$visitUastDetectors$1.run(LintDriver.kt:2032)←LintClient.runReadAction(LintClient.kt:1655)←LintCliClient.runReadAction(LintCliClient.kt:231)←LintDriver$LintClientWrapper.runReadAction(LintDriver.kt:2731)←LintDriver.visitUastDetectors(LintDriver.kt:2030)←LintDriver.visitUast(LintDriver.kt:1977)←LintDriver.runFileDetectors(LintDriver.kt:1234)←LintDriver.checkProject(LintDriver.kt:1041)←LintDriver.checkProjectRoot(LintDriver.kt:607)←LintDriver.analyze$lambda$0(LintDriver.kt:413)←LintDriver.doAnalyze(LintDriver.kt:490)←LintDriver.doAnalyze$default(LintDriver.kt:466)←LintDriver.analyze(LintDriver.kt:410)←LintCliClient.run$lambda$0(LintCliClient.kt:238)←LintCliClient.run(LintCliClient.kt:311)←LintCliClient.run(LintCliClient.kt:238)←Main.run(Main.java:1786)←Main.run(Main.java:287)←Main.main(Main.java:225)`&#xA;&#xA;You can run with --stacktrace or set environment variable `LINT_PRINT_STACKTRACE=true` to dump a full stacktrace to stdout."
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="src/test/pkg/O1.kt"/>
+    </issue>
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="Unexpected failure during lint analysis of O2.kt (this is a bug in lint or one of the libraries it depends on)&#xA;&#xA;Message: class org.jetbrains.uast.kotlin.KotlinUClass cannot be cast to class org.jetbrains.uast.UDeclarationsExpression (org.jetbrains.uast.kotlin.KotlinUClass and org.jetbrains.uast.UDeclarationsExpression are in unnamed module of loader &apos;app&apos;)&#xA;&#xA;The crash seems to involve the detector `androidx.compose.runtime.lint.OpaqueUnitKeyDetector`.&#xA;You can try disabling it with something like this:&#xA;    android {&#xA;        lint {&#xA;            disable &quot;OpaqueUnitKey&quot;&#xA;        }&#xA;    }&#xA;&#xA;Stack: `ClassCastException:OpaqueUnitKeyDetector.getParentExpression(OpaqueUnitKeyDetector.kt:203)←OpaqueUnitKeyDetector.resolveRootExpression(OpaqueUnitKeyDetector.kt:177)←OpaqueUnitKeyDetector.reportOpaqueUnitArgKey(OpaqueUnitKeyDetector.kt:110)←OpaqueUnitKeyDetector.visitMethodCall(OpaqueUnitKeyDetector.kt:79)←UElementVisitor$DelegatingUastVisitor.visitMethodCallExpression(UElementVisitor.kt:762)←UElementVisitor$DelegatingUastVisitor.visitCallExpression(UElementVisitor.kt:743)←UCallExpression.accept(UCallExpression.kt:94)←KotlinUField.accept(KotlinUField.kt:79)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←AbstractKotlinUClass.accept(AbstractKotlinUClass.kt:239)←ImplementationUtilsKt.acceptList(implementationUtils.kt:15)←UFile.accept(UFile.kt:89)←UastLintUtilsKt.acceptSourceFile(UastLintUtils.kt:956)←UElementVisitor$visitFile$3.run(UElementVisitor.kt:205)←LintClient.runReadAction(LintClient.kt:1655)←LintCliClient.runReadAction(LintCliClient.kt:231)←LintDriver$LintClientWrapper.runReadAction(LintDriver.kt:2731)←UElementVisitor.visitFile(UElementVisitor.kt:202)←LintDriver$visitUastDetectors$1.run(LintDriver.kt:2032)←LintClient.runReadAction(LintClient.kt:1655)←LintCliClient.runReadAction(LintCliClient.kt:231)←LintDriver$LintClientWrapper.runReadAction(LintDriver.kt:2731)←LintDriver.visitUastDetectors(LintDriver.kt:2030)←LintDriver.visitUast(LintDriver.kt:1977)←LintDriver.runFileDetectors(LintDriver.kt:1234)←LintDriver.checkProject(LintDriver.kt:1041)←LintDriver.checkProjectRoot(LintDriver.kt:607)←LintDriver.analyze$lambda$0(LintDriver.kt:413)←LintDriver.doAnalyze(LintDriver.kt:490)←LintDriver.doAnalyze$default(LintDriver.kt:466)←LintDriver.analyze(LintDriver.kt:410)←LintCliClient.run$lambda$0(LintCliClient.kt:238)←LintCliClient.run(LintCliClient.kt:311)←LintCliClient.run(LintCliClient.kt:238)←Main.run(Main.java:1786)←Main.run(Main.java:287)←Main.main(Main.java:225)`&#xA;&#xA;You can run with --stacktrace or set environment variable `LINT_PRINT_STACKTRACE=true` to dump a full stacktrace to stdout."
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="src/test/pkg/O2.kt"/>
+    </issue>
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;crash&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="crash"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C02.kt"
+            line="7"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C03.kt"
+            line="7"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C04.kt"
+            line="7"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    when (val s = remember(doSomething()) { 1 }) { 1 -> println(s) }"
+        errorLine2="                           ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C04.kt"
+            line="12"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C04.kt"
+            line="17"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C05.kt"
+            line="7"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    val (a, b) = remember(doSomething()) { Pair(1, 2) }"
+        errorLine2="                          ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C05.kt"
+            line="12"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C05.kt"
+            line="18"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C06.kt"
+            line="7"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C06.kt"
+            line="16"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C07.kt"
+            line="7"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C07.kt"
+            line="14"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C09.kt"
+            line="7"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="val lam = @Composable { remember(doSomething()) { 1 } }"
+        errorLine2="                                 ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C09.kt"
+            line="10"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C09.kt"
+            line="14"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C10.kt"
+            line="7"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="fun exprBody() = remember(doSomething()) { 1 }"
+        errorLine2="                          ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C10.kt"
+            line="11"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C10.kt"
+            line="15"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C11.kt"
+            line="7"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    val v by remember(doSomething()) { mutableStateOf(1) }"
+        errorLine2="                      ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C11.kt"
+            line="12"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C11.kt"
+            line="18"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C12.kt"
+            line="7"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C12.kt"
+            line="14"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C13.kt"
+            line="7"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    for (i in remember(doSomething()) { listOf(1) }) println(i)"
+        errorLine2="                       ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C13.kt"
+            line="12"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C13.kt"
+            line="17"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C14.kt"
+            line="7"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C14.kt"
+            line="16"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C15.kt"
+            line="7"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="class Derived : Base(remember(doSomething()) { 1 })"
+        errorLine2="                              ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C15.kt"
+            line="11"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C15.kt"
+            line="15"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C17.kt"
+            line="7"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    val p = run { remember(doSomething()) { 1 } }"
+        errorLine2="                           ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C17.kt"
+            line="11"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C17.kt"
+            line="16"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C18.kt"
+            line="7"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="        p = remember(doSomething()) { 1 }"
+        errorLine2="                     ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C18.kt"
+            line="13"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C18.kt"
+            line="19"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C20.kt"
+            line="7"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    val x = remember(doSomething()) { 1 }"
+        errorLine2="                     ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C20.kt"
+            line="12"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    y += remember(doSomething()) { 1 }"
+        errorLine2="                  ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C20.kt"
+            line="14"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/C20.kt"
+            line="20"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/O1.kt"
+            line="15"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="val lam = @Composable { remember(doSomething()) { 1 } }"
+        errorLine2="                                 ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/O1.kt"
+            line="31"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="        remember(doSomething()) { 1 }"
+        errorLine2="                 ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/O2.kt"
+            line="8"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/O2.kt"
+            line="14"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/O2.kt"
+            line="30"
+            column="14"/>
+    </issue>
+
+</issues>
