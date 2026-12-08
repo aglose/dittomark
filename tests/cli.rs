@@ -844,3 +844,217 @@ fn model_print_key_if_stale_and_lint_jars_work_without_gradle() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+#[test]
+fn parity_shadow_mode_targets_baseline_and_json() {
+    let dir = temp_dir("parity-shadow-mode");
+    write_file(&dir.join("detekt.yml"), "style:\n  ForbiddenComment:\n    active: true\n");
+    write_file(
+        &dir.join("m1/src/main/kotlin/A.kt"),
+        "fun a() {\n    // TODO: legacy baselined\n}\n",
+    );
+    write_file(
+        &dir.join("m2/src/main/kotlin/B.kt"),
+        "fun b() {\n    // TODO: only in dittomark\n}\n",
+    );
+
+    // Record baseline when m1/A.kt has only the legacy TODO (m2/B.kt not yet touched or excluded via only m1).
+    let bl = dir.join("dittomark-baseline.txt");
+    let mk_bl = run(&[
+        "baseline",
+        s(&dir),
+        "--detekt-config",
+        s(&dir.join("detekt.yml")),
+        "--no-default-config",
+        "--baseline",
+        s(&bl),
+        "--exclude",
+        "m2/**",
+    ]);
+    assert_eq!(code(&mk_bl), 0, "stderr:\n{}", stderr(&mk_bl));
+
+    // Now add a NEW TODO in m1/A.kt.
+    write_file(
+        &dir.join("m1/src/main/kotlin/A.kt"),
+        "fun a() {\n    // TODO: legacy baselined\n    // TODO: newly added\n}\n",
+    );
+
+    // Report lists BOTH m1/A.kt TODOs, and does NOT list m2/B.kt (so whole-repo parity would differ on m2/B.kt).
+    let report = dir.join("detekt.xml");
+    write_file(
+        &report,
+        &format!(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<checkstyle version=\"4.3\">\n  <file name=\"{}\">\n    <error line=\"2\" column=\"5\" severity=\"error\" message=\"Forbidden TODO todo marker in comment, please do the changes.\" source=\"detekt.ForbiddenComment\"/>\n    <error line=\"3\" column=\"5\" severity=\"error\" message=\"Forbidden TODO todo marker in comment, please do the changes.\" source=\"detekt.ForbiddenComment\"/>\n  </file>\n</checkstyle>\n",
+            dir.join("m1/src/main/kotlin/A.kt").display()
+        ),
+    );
+
+    // Whole-repo parity fails because m2/B.kt has 1 extra finding.
+    let whole = run(&[
+        "parity",
+        s(&dir),
+        "--detekt-config",
+        s(&dir.join("detekt.yml")),
+        "--no-default-config",
+        "--detekt-report",
+        s(&report),
+    ]);
+    assert_eq!(code(&whole), 1, "stdout:\n{}", stdout(&whole));
+
+    // Targeted parity via --files-from focuses only on m1/A.kt and passes (2 matched, 0 missed, 0 extra).
+    let files_list = dir.join("changed.txt");
+    write_file(&files_list, &format!("{}\n", dir.join("m1/src/main/kotlin/A.kt").display()));
+    let targeted = run(&[
+        "parity",
+        s(&dir),
+        "--files-from",
+        s(&files_list),
+        "--detekt-config",
+        s(&dir.join("detekt.yml")),
+        "--no-default-config",
+        "--detekt-report",
+        s(&report),
+    ]);
+    assert_eq!(code(&targeted), 0, "stdout:\n{}\nstderr:\n{}", stdout(&targeted), stderr(&targeted));
+    assert!(stdout(&targeted).contains("2 matched, 0 missed, 0 extra"), "{}", stdout(&targeted));
+
+    // Adding --baseline + --json drops the baselined line from BOTH sides, comparing only the 1 new finding!
+    let shadow = run(&[
+        "parity",
+        s(&dir),
+        "--files-from",
+        s(&files_list),
+        "--baseline",
+        s(&bl),
+        "--json",
+        "--examples",
+        "--detekt-config",
+        s(&dir.join("detekt.yml")),
+        "--no-default-config",
+        "--detekt-report",
+        s(&report),
+    ]);
+    assert_eq!(code(&shadow), 0, "stdout:\n{}\nstderr:\n{}", stdout(&shadow), stderr(&shadow));
+    let js = stdout(&shadow);
+    assert!(js.contains("\"matched\": 1, \"missed\": 0, \"extra\": 0"), "{js}");
+    assert!(js.contains("\"rule\":\"ForbiddenComment\""), "{js}");
+    assert!(js.contains("\"status\":\"exact\""), "{js}");
+    assert!(js.contains("\"missed_examples\":[]"), "{js}");
+
+    // `parity --help` documents the new shadow-mode options.
+    let help = run(&["parity", "--help"]);
+    assert_eq!(code(&help), 0);
+    for flag in ["--baseline", "--json", "--changed-since", "--staged", "--files-from"] {
+        assert!(stdout(&help).contains(flag), "parity --help missing {flag}:\n{}", stdout(&help));
+    }
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn baseline_prune_and_incremental_update() {
+    let dir = temp_dir("baseline-incremental");
+    write_file(&dir.join("detekt.yml"), "style:\n  ForbiddenComment:\n    active: true\n");
+    write_file(
+        &dir.join("m1/A.kt"),
+        "fun a() {\n    // TODO: stay\n    // TODO: will be fixed\n}\n",
+    );
+    write_file(
+        &dir.join("m2/B.kt"),
+        "fun b() {\n    // TODO: untouched module\n}\n",
+    );
+    let bl = dir.join("dittomark-baseline.txt");
+
+    // 1. Write initial whole-project baseline (3 findings).
+    let init = run(&[
+        "baseline",
+        s(&dir),
+        "--detekt-config",
+        s(&dir.join("detekt.yml")),
+        "--no-default-config",
+        "--baseline",
+        s(&bl),
+    ]);
+    assert_eq!(code(&init), 0, "stderr:\n{}", stderr(&init));
+    assert!(stderr(&init).contains("wrote 3 findings"), "{}", stderr(&init));
+
+    // 2. Fix one TODO in m1/A.kt AND introduce a brand-new TODO in m1/A.kt, plus a new TODO in m2/B.kt.
+    write_file(
+        &dir.join("m1/A.kt"),
+        "fun a() {\n    // TODO: stay\n    // TODO: brand new in m1\n}\n",
+    );
+    write_file(
+        &dir.join("m2/B.kt"),
+        "fun b() {\n    // TODO: untouched module\n    // TODO: brand new in m2\n}\n",
+    );
+
+    // 3. `baseline --prune` drops ONLY the fixed TODO (1 stale removed, 2 remaining) and does NOT baseline either new TODO!
+    let pruned = run(&[
+        "baseline",
+        s(&dir),
+        "--prune",
+        "--detekt-config",
+        s(&dir.join("detekt.yml")),
+        "--no-default-config",
+        "--baseline",
+        s(&bl),
+    ]);
+    assert_eq!(code(&pruned), 0, "stderr:\n{}", stderr(&pruned));
+    assert!(stderr(&pruned).contains("pruned 1 stale baseline entries (2 remaining)"), "{}", stderr(&pruned));
+
+    // `check --strict` must report 2 new findings and 0 stale baseline entries.
+    let chk1 = run(&[
+        "check",
+        s(&dir),
+        "--strict",
+        "--detekt-config",
+        s(&dir.join("detekt.yml")),
+        "--no-default-config",
+        "--baseline",
+        s(&bl),
+    ]);
+    assert_eq!(code(&chk1), 1, "stdout:\n{}\nstderr:\n{}", stdout(&chk1), stderr(&chk1));
+    assert!(stderr(&chk1).contains("2 new findings"), "{}", stderr(&chk1));
+    assert!(!stderr(&chk1).contains("no longer found"), "{}", stderr(&chk1));
+
+    // 4. `baseline --update` targeting ONLY `m1`: refreshes `m1/A.kt` (baselining its new TODO) while leaving `m2/B.kt` untouched!
+    let updated = run(&[
+        "baseline",
+        "--update",
+        "--root",
+        s(&dir),
+        s(&dir.join("m1")),
+        "--detekt-config",
+        s(&dir.join("detekt.yml")),
+        "--no-default-config",
+        "--baseline",
+        s(&bl),
+    ]);
+    assert_eq!(code(&updated), 0, "stderr:\n{}", stderr(&updated));
+    assert!(stderr(&updated).contains("updated 2 findings in targeted files (3 total)"), "{}", stderr(&updated));
+
+    // `check` now reports ONLY the 1 new finding in `m2/B.kt`; `m1/A.kt` is clean!
+    let chk2 = run(&[
+        "check",
+        s(&dir),
+        "--detekt-config",
+        s(&dir.join("detekt.yml")),
+        "--no-default-config",
+        "--baseline",
+        s(&bl),
+    ]);
+    assert_eq!(code(&chk2), 1, "stdout:\n{}\nstderr:\n{}", stdout(&chk2), stderr(&chk2));
+    assert!(stderr(&chk2).contains("1 new finding"), "{}", stderr(&chk2));
+    assert!(stdout(&chk2).contains("m2/B.kt") && !stdout(&chk2).contains("m1/A.kt"), "{}", stdout(&chk2));
+
+    // 5. Usage errors and help text.
+    let both = run(&["baseline", s(&dir), "--prune", "--update", "--baseline", s(&bl)]);
+    assert_eq!(code(&both), 2);
+    let missing_bl = run(&["baseline", s(&dir), "--prune", "--baseline", s(&dir.join("does-not-exist.txt"))]);
+    assert_eq!(code(&missing_bl), 2);
+    let help = run(&["baseline", "--help"]);
+    assert_eq!(code(&help), 0);
+    assert!(stdout(&help).contains("--prune") && stdout(&help).contains("--update"), "{}", stdout(&help));
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+

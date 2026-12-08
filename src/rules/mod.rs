@@ -169,6 +169,10 @@ pub trait KtRule: Send + Sync {
         false
     }
     fn sem_file(&self, _cx: &mut crate::sem::Sem, _out: &mut Sink) {}
+    /// Whether `sem_node` / `sem_file` should also run on Kotlin scripts (`*.kts`, `*.gradle.kts`).
+    fn wants_scripts(&self) -> bool {
+        false
+    }
 
     /// The rule as `crate::api` runs it, for a plugin to run it with dittomark answering its
     /// type queries. Only `api::detekt::rule` makes one.
@@ -219,6 +223,10 @@ pub trait LintCheck: Send + Sync {
         false
     }
     fn sem_file(&self, _cx: &mut lint::types::Typed, _out: &mut Sink) {}
+    /// Whether `sem_node` / `sem_file` should also run on Kotlin scripts (`*.kts`, `*.gradle.kts`).
+    fn wants_scripts(&self) -> bool {
+        false
+    }
     /// Whether `sem_node` / `sem_file` require external library classes on the classpath
     /// (Android SDK, AndroidX, Compose, JDK) and can be skipped when `cfg.classpath.is_empty()`.
     /// Override to `false` only for checks that resolve purely project-local Kotlin declarations.

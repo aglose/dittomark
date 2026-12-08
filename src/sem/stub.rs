@@ -158,11 +158,14 @@ pub struct FileStub {
     /// The file's text as the first pass parsed it, kept for the second: reading a file again
     /// costs several times what parsing it does.
     pub src: Vec<u8>,
+    /// True for `.kts` / `build.gradle.kts` scripts: kept in `World::file_stub` for script-aware
+    /// custom rules, but not registered in global class/top-level lookup tables.
+    pub script: bool,
 }
 
 impl Default for FileStub {
     fn default() -> Self {
-        Self { file: 0, module: NONE, package: Box::default(), imports: Vec::new(), decls: Vec::new(), src: Vec::new() }
+        Self { file: 0, module: NONE, package: Box::default(), imports: Vec::new(), decls: Vec::new(), src: Vec::new(), script: false }
     }
 }
 
@@ -372,7 +375,7 @@ pub fn receiver_and_type(f: &KtFile, d: u32) -> (Option<u32>, Option<u32>) {
 }
 
 pub fn extract(f: &KtFile, file: u32) -> FileStub {
-    let mut s = FileStub { file, module: NONE, package: ident(package_name(f)), imports: Vec::new(), decls: Vec::new(), src: Vec::new() };
+    let mut s = FileStub { file, module: NONE, package: ident(package_name(f)), imports: Vec::new(), decls: Vec::new(), src: Vec::new(), script: f.script };
     for i in imports(f) {
         let path = std::str::from_utf8(i.path).unwrap_or("").replace('`', "");
         // `a . b` with spaces or comments inside is not worth reading exactly: such an import
@@ -627,6 +630,9 @@ impl World {
         let mut w = World { files, by_file: FxMap::default(), classifiers: FxMap::default(), ambiguous: FxSet::default(), top: FxMap::default(), packages: FxSet::default(), cp, has_cp, default_names: FxSet::default(), sigs: Vec::new(), nothing: std::sync::OnceLock::new() };
         for (fi, f) in w.files.iter().enumerate() {
             w.by_file.insert(f.file, fi as u32);
+            if f.script {
+                continue;
+            }
             if !f.decls.is_empty() {
                 let mut p: &str = &f.package;
                 while !p.is_empty() && w.packages.insert(p.into()) {

@@ -114,6 +114,8 @@ macro_rules! parity_options {
                          --rules packs, --plugin libraries and a rule crate's `cli::run_with`; lint
                          issues with --lint-report, the others with --detekt-report (with --only,
                          those of them it names)
+  --baseline FILE        Filter out findings already held by FILE before comparing (shadow-mode PRs)
+  --json                 Print the parity comparison as JSON
 "
     };
 }
@@ -206,16 +208,24 @@ Options:
         "baseline" => concat!(
             "\
 Usage: dittomark baseline [ROOT] [options]
+       dittomark baseline --prune [ROOT|PATH...] [options]
+       dittomark baseline --update [ROOT|PATH...] [options]
 
 Write the baseline (--baseline FILE, or `baseline` in dittomark.toml) from the current findings,
 keeping the entries of rules that do not run. With --import, build it from the baselines of
-detekt, lint and ktlint instead. Exits 0 once written, 2 on an error.
+detekt, lint and ktlint instead. With --prune, drop only stale entries whose findings are gone
+(never adding new findings). With --update, refresh entries only for the targeted paths/files
+while preserving all other files' entries. Exits 0 once written, 2 on an error.
 
 Options:
+  --prune                Remove only stale entries whose findings no longer exist (never add new ones)
+  --update               Refresh baseline entries only for the targeted PATHs / changed files
 ",
             run_options!(),
             baseline_options!(),
             import_options!(),
+            "Targeted runs (with --prune or --update):\n",
+            target_options!(),
         ),
         "fix" => concat!(
             "\
@@ -295,7 +305,7 @@ Options:
 ",
         "parity" => concat!(
             "\
-Usage: dittomark parity [ROOT] [options]
+Usage: dittomark parity [ROOT|PATH...] [options]
 
 Run the rules of the tools whose reports are given and compare the findings with those reports,
 rule by rule. Exits 1 if any finding differs.
@@ -303,7 +313,9 @@ rule by rule. Exits 1 if any finding differs.
 Parity options:
 ",
             parity_options!(),
-            "  --output FILE          Write the table there instead of to standard output\n",
+            "  --output FILE          Write the table or JSON there instead of to standard output\n",
+            "Targeted runs:\n",
+            target_options!(),
             "Options:\n",
             run_options!(),
         ),
@@ -405,11 +417,15 @@ struct Args {
     no_types: bool,
     /// `--require-model`: a missing or out-of-date `.dittomark/model` is an error.
     require_model: bool,
-    /// `rules --json`, `explain --json`: print JSON.
+    /// `baseline --prune`: drop only stale entries whose findings are gone, without adding new ones.
+    prune: bool,
+    /// `baseline --update`: refresh entries only for targeted paths/files, keeping other files untouched.
+    update: bool,
+    /// `rules --json`, `explain --json`, `parity --json`: print JSON.
     json: bool,
     /// `init --force`: replace an existing `dittomark.toml`.
     force: bool,
-    /// `--root DIR`: the root of a targeted `check` / `fix`, every path given then a target.
+    /// `--root DIR`: the root of a targeted `check` / `fix` / `parity` / `baseline`, every path given then a target.
     explicit_root: Option<PathBuf>,
     /// `--changed-since`, `--staged`, `--files-from`.
     sources: crate::targets::Sources,
@@ -462,6 +478,8 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         exit_zero: false,
         no_types: false,
         require_model: false,
+        prune: false,
+        update: false,
         json: false,
         force: false,
         explicit_root: None,
@@ -523,6 +541,8 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--exit-zero" => a.exit_zero = true,
             "--no-types" => a.no_types = true,
             "--require-model" => a.require_model = true,
+            "--prune" => a.prune = true,
+            "--update" => a.update = true,
             "--json" => a.json = true,
             "--force" => a.force = true,
             "--root" => a.explicit_root = Some(PathBuf::from(value()?)),
@@ -765,10 +785,18 @@ fn report_format(a: &Args) -> Format {
 
 fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     let t0 = Instant::now();
-    let scope = if write_baseline {
-        // A baseline is the whole project's: one written from some files would drop the others'.
+    if write_baseline {
+        if a.prune && a.update {
+            return Err("baseline: --prune and --update cannot be used together".into());
+        }
+        if (a.prune || a.update) && !a.import.is_empty() {
+            return Err("baseline: --import cannot be combined with --prune or --update".into());
+        }
+    }
+    let scope = if write_baseline && !a.prune && !a.update {
+        // A full baseline is the whole project's: one written from some files would drop the others'.
         if a.rest.len() > 1 || a.explicit_root.is_some() || a.sources.any() || a.rest.first().is_some_and(|p| !Path::new(p).is_dir()) {
-            return Err("baseline takes the whole project: give at most a ROOT directory, no files, --root, --changed-since, --staged or --files-from".into());
+            return Err("baseline takes the whole project: give at most a ROOT directory, no files, --root, --changed-since, --staged or --files-from (or pass --update / --prune)".into());
         }
         crate::targets::Scope { root: a.root.clone(), targets: None }
     } else {
@@ -777,6 +805,12 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     // Targeting the whole root is no targeting.
     let targets = scope.targets.filter(|t| !t.everything());
     if targets.as_ref().is_some_and(|t| t.is_empty()) {
+        if write_baseline {
+            if !a.quiet {
+                eprintln!("dittomark: no targeted files; baseline unchanged");
+            }
+            return Ok(0);
+        }
         return nothing_to_check(a);
     }
     let mut cfg = build_config(a, &scope.root)?;
@@ -865,6 +899,33 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     let typed_off = |file: &str, rule: &str| engine.types_off_for(file, rule);
     if write_baseline {
         let path = baseline_path.ok_or("no baseline file: pass --baseline FILE or set `baseline` in dittomark.toml")?;
+        if a.prune {
+            if !path.exists() {
+                return Err(format!("{}: baseline file does not exist (cannot --prune)", path.display()));
+            }
+            let mut b = Baseline::load(&path)?;
+            let targeted = |file: &str| targets.as_ref().is_none_or(|t| t.contains(file));
+            let removed = b.prune(&run, &root, &active, &|file, rule| !typed_off(file, rule) && targeted(file), targets.as_ref().map(|_| &targeted as &dyn Fn(&str) -> bool));
+            b.save(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+            if !a.quiet {
+                eprintln!("dittomark: pruned {removed} stale baseline entries ({} remaining) in {}", b.count + b.pending.len(), path.display());
+            }
+            return Ok(0);
+        }
+        if a.update {
+            if let Some(t) = &targets {
+                let mut b = if path.exists() { Baseline::load(&path)? } else { Baseline::default() };
+                if engine.any_types_off() && b.holds_any(&|f, r| t.contains(f) && typed_off(f, r)) {
+                    return Err(format!("{}: holds findings of rules that need types in targeted files, which are off (--no-types or [types] enabled = false); update the baseline with types on", path.display()));
+                }
+                let (written, total) = b.update_targeted(&run, &root, &active, &|f| t.contains(f));
+                b.save(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+                if !a.quiet {
+                    eprintln!("dittomark: updated {written} findings in targeted files ({total} total) in {}", path.display());
+                }
+                return Ok(0);
+            }
+        }
         if engine.any_types_off() && path.exists() && Baseline::load(&path)?.holds_any(&typed_off) {
             // Writing it from this run would drop them.
             return Err(format!("{}: holds findings of rules that need types, which are off (--no-types or [types] enabled = false); write the baseline with types on", path.display()));
@@ -1272,8 +1333,82 @@ fn walk_reports(dir: &Path, rel: &str, out: &mut Vec<String>) {
     }
 }
 
+fn parity_json(table: &std::collections::BTreeMap<String, oracle::RuleParity>, active: &dyn Fn(&str) -> bool, examples: bool) -> (String, u32, u32) {
+    let (mut both, mut missed, mut extra) = (0u32, 0u32, 0u32);
+    let (mut compared, mut exact) = (0u32, 0u32);
+    let mut rules_json = String::from("[");
+    let mut first = true;
+    for (rule, p) in table {
+        let implemented = active(rule);
+        if implemented {
+            both += p.both;
+            missed += p.missed;
+            extra += p.extra;
+            compared += 1;
+            if p.exact() {
+                exact += 1;
+            }
+        }
+        let status = if !implemented {
+            "not_implemented"
+        } else if p.exact() {
+            "exact"
+        } else if p.missed == 0 && p.extra == 0 {
+            if p.same_sev != p.both && p.same_col == p.both && p.same_msg == p.both { "differs_severity" } else { "differs_col_msg" }
+        } else {
+            "differs"
+        };
+        if !first {
+            rules_json.push(',');
+        }
+        first = false;
+        rules_json.push_str("\n    {\"rule\":");
+        json_str(rule, &mut rules_json);
+        rules_json.push_str(&format!(
+            ",\"implemented\":{implemented},\"exact\":{},\"status\":",
+            implemented && p.exact()
+        ));
+        json_str(status, &mut rules_json);
+        rules_json.push_str(&format!(
+            ",\"both\":{},\"missed\":{},\"extra\":{},\"col_ok\":{},\"msg_ok\":{},\"sev_ok\":{}",
+            p.both, p.missed, p.extra, p.same_col, p.same_msg, p.same_sev
+        ));
+        if examples {
+            let push_list = |name: &str, items: &[String], out: &mut String| {
+                out.push_str(",\"");
+                out.push_str(name);
+                out.push_str("\":[");
+                for (i, s) in items.iter().enumerate() {
+                    if i > 0 {
+                        out.push(',');
+                    }
+                    json_str(s, out);
+                }
+                out.push(']');
+            };
+            push_list("missed_examples", &p.missed_examples, &mut rules_json);
+            push_list("extra_examples", &p.extra_examples, &mut rules_json);
+            push_list("msg_examples", &p.msg_examples, &mut rules_json);
+            push_list("sev_examples", &p.sev_examples, &mut rules_json);
+        }
+        rules_json.push('}');
+    }
+    if !first {
+        rules_json.push_str("\n  ");
+    }
+    rules_json.push(']');
+    let pct = if both + missed > 0 { 100.0 * both as f64 / (both + missed) as f64 } else { 100.0 };
+    let out = format!(
+        "{{\n  \"summary\": {{\"rules_compared\": {compared}, \"rules_exact\": {exact}, \"matched\": {both}, \"missed\": {missed}, \"extra\": {extra}, \"reproduced_pct\": {pct:.2}}},\n  \"rules\": {rules_json}\n}}\n"
+    );
+    (out, missed, extra)
+}
+
 fn cmd_parity(a: &Args) -> Result<i32, String> {
-    let mut cfg = build_config(a, &a.root)?;
+    let scope = crate::targets::resolve(a.explicit_root.as_deref(), &a.rest, &a.sources)?;
+    let targets = scope.targets.filter(|t| !t.everything());
+    let mut cfg = build_config(a, &scope.root)?;
+    cfg.targets = targets.clone().map(std::sync::Arc::new);
     if a.custom {
         // The rules of this run that dittomark does not have built in, by id.
         let builtin: std::collections::HashSet<&str> = crate::rules::Registry::builtin().metas().iter().map(|m| m.id).collect();
@@ -1297,7 +1432,8 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
         if custom.is_empty() {
             return Err("parity --custom: no rules of your own in this run (give --rules, --plugin, or run the dittomark your rule crate builds)".into());
         }
-        cfg = build_config(a, &a.root)?;
+        cfg = build_config(a, &scope.root)?;
+        cfg.targets = targets.clone().map(std::sync::Arc::new);
         cfg.only = custom;
     }
     // Compare only the rules of the tool whose report is given.
@@ -1350,7 +1486,17 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
     let detekt_files = expand_report_paths(&a.detekt_reports, &root)?;
     let lint_files = expand_report_paths(&a.lint_reports, &root)?;
     let ktlint_files = expand_report_paths(&a.ktlint_reports, &root)?;
-    let run = engine.run();
+    let mut run = if targets.as_ref().is_some_and(|t| t.is_empty()) {
+        crate::engine::Run {
+            files: Vec::new(),
+            metas: engine.metas.clone(),
+            severities: engine.metas.iter().zip(&engine.states).map(|(m, s)| s.severity.unwrap_or(m.severity)).collect(),
+            findings: Vec::new(),
+            stats: Default::default(),
+        }
+    } else {
+        engine.run()
+    };
     let mut expected = Vec::new();
     for p in &detekt_files {
         expected.extend(oracle::read_detekt(p, &root)?);
@@ -1362,8 +1508,46 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
         expected.extend(oracle::read_ktlint(p, &root)?);
     }
     oracle::place_by_text(&mut expected, &run, &root);
+    if let Some(t) = &targets {
+        let files = &run.files;
+        run.findings.retain(|f| t.contains(&files[f.file as usize].rel));
+        expected.retain(|e| t.contains(&e.file));
+    }
+    // Shadow-mode baseline filtering: only applied when `--baseline FILE` is explicitly passed.
+    if a.baseline.is_some() && !a.no_baseline {
+        if let Some(bl_path) = &engine.cfg.baseline {
+            let b = Baseline::load(bl_path)?;
+            let active_origin = |o: Origin, id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.origin == o && m.id == id && st.active);
+            let typed_off = |file: &str, rule: &str| engine.types_off_for(file, rule);
+            let targeted = |file: &str| targets.as_ref().is_none_or(|t| t.contains(file));
+            let (fresh, stale) = b.diff_judging(&run, &|file, rule| !typed_off(file, rule) && targeted(file));
+            let (fresh, _) = b.diff_pending(&run, &root, &active_origin, fresh, stale, targets.as_ref().map(|_| &targeted as &dyn Fn(&str) -> bool));
+            let mut is_fresh = vec![false; run.findings.len()];
+            for &i in &fresh {
+                is_fresh[i] = true;
+            }
+            let mut baselined_run: std::collections::HashMap<(String, String, u32), usize> = std::collections::HashMap::new();
+            for (i, f) in run.findings.iter().enumerate() {
+                if !is_fresh[i] {
+                    *baselined_run.entry((run.files[f.file as usize].rel.clone(), run.metas[f.rule as usize].id.to_string(), f.line)).or_insert(0) += 1;
+                }
+            }
+            let mut idx = 0usize;
+            run.findings.retain(|_| {
+                let keep = is_fresh[idx];
+                idx += 1;
+                keep
+            });
+            expected = b.filter_expected(expected, &root, &baselined_run);
+        }
+    }
     let active = |id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.id == id && st.active);
     let table = oracle::compare(&run, &expected, &active, a.all);
+    if a.json {
+        let (out, missed, extra) = parity_json(&table, &active, a.examples);
+        emit(a, &out)?;
+        return Ok(if missed + extra == 0 { 0 } else { 1 });
+    }
     let mut out = String::new();
     out.push_str(&format!("{:<44} {:>8} {:>8} {:>8} {:>8} {:>8}\n", "rule", "both", "missed", "extra", "col ok", "msg ok"));
     let (mut both, mut missed, mut extra) = (0u32, 0u32, 0u32);

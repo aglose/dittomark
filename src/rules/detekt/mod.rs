@@ -255,6 +255,7 @@ rules! {
     unreachable_catch_block,
     unreachable_code,
     unsafe_call_on_nullable_type,
+    unsafe_cast,
     useless_call_on_not_null,
     unused_parameter,
     array_primitive,
