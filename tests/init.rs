@@ -193,6 +193,50 @@ fn a_detekt_version_dittomark_does_not_follow_is_noted_not_written() {
     assert!(toml.contains("\nconfig = \"lint.xml\"\n"), "{toml}");
     let cfg = Config::load(root.clone(), &root.join("dittomark.toml")).unwrap();
     assert!(!cfg.detekt_defaults);
+
+    // A convention plugin that sets it (Element X's `extensions.configure<DetektExtension>`).
+    write(&root, "plugins/src/main/kotlin/extension/CommonConventions.kt", "fun Project.configureQuality() {\n    extensions.configure<DetektExtension> {\n        // not false\n        buildUponDefaultConfig = true\n    }\n}\n");
+    write(&root, "settings.gradle", "pluginManagement {\n    includeBuild(\"plugins\")\n}\ninclude ':app'\n");
+    let o = run(&["init", s(&root), "--force"]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    assert!(toml.contains("# plugins/src/main/kotlin/extension/CommonConventions.kt sets buildUponDefaultConfig = true:\n") && toml.contains("\nbuild-upon-default-config = true\n"), "{toml}");
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn a_convention_plugins_settings_are_read() {
+    // Element X's layout: an included build of convention plugins applies detekt and ktlint to the
+    // modules, excludes vendored files from them, and states minSdk; it checks nothing of its own.
+    let root = temp_dir("conventions");
+    write(&root, "settings.gradle.kts", "pluginManagement {\n    includeBuild(\"plugins\")\n}\ninclude(\":lib\")\n");
+    write(&root, "plugins/settings.gradle.kts", "rootProject.name = \"plugins\"\n");
+    write(&root, "plugins/build.gradle.kts", "plugins {\n    `kotlin-dsl`\n}\ndependencies {\n    implementation(libs.plugins.detekt.asDependency())\n}\n");
+    write(&root, "plugins/src/main/kotlin/app.common.gradle.kts", "plugins {\n    id(\"dev.detekt\")\n    id(\"org.jlleitschuh.gradle.ktlint\")\n}\nconfigureQuality()\n");
+    write(&root, "plugins/src/main/kotlin/Quality.kt", "fun Project.configureQuality() {\n    tasks.withType<Detekt>().configureEach {\n        exclude(\"org/vendored/**\")\n    }\n    extensions.configure<KtlintExtension> {\n        filter {\n            exclude { it.file.path.contains(\"generated\") }\n            exclude(\"**/Vendored.kt\")\n        }\n    }\n}\n\nprivate const val MIN_SDK_FOSS = 24\nprivate const val MIN_SDK_ENTERPRISE = 33\n\nfun  unchecked() {}\n");
+    write(&root, ".editorconfig", "[*.{kt,kts}]\nktlint_code_style = ktlint_official\n");
+    write(&root, "lib/build.gradle.kts", "plugins {\n    id(\"app.common\")\n}\n");
+    write(&root, "lib/src/main/kotlin/org/vendored/Vendored.kt", "package org.vendored\n\nfun  vendored() {}\n");
+    write(&root, "lib/src/main/kotlin/app/Own.kt", "package app\n\nfun  own() {}\n");
+    let o = run(&["init", s(&root)]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    for line in [
+        "# plugins holds the build's own logic (convention plugins), whose build runs none of detekt, lint\n# and ktlint: not checked.\nexclude = [\"plugins/**\"]\n",
+        "# plugins/src/main/kotlin/app.common.gradle.kts applies detekt's Gradle plugin",
+        "\ninclude = [\"**/src/**\"]\n# plugins/src/main/kotlin/Quality.kt excludes these from every Detekt task:\nexclude = [\"**/org/vendored/**\"]\n",
+        "# plugins/src/main/kotlin/Quality.kt excludes these from ktlint:\nexclude = [\"**/Vendored.kt\"]\n",
+        "the build logic does (plugins/src/main/kotlin/Quality.kt: 24, 33).\n# lint's checks compare with the lowest, for every module:\nmin-sdk = 24\n",
+    ] {
+        assert!(toml.contains(line), "{line:?} not in\n{toml}");
+    }
+    let cfg = Config::load(root.clone(), &root.join("dittomark.toml")).unwrap();
+    assert_eq!(cfg.ktlint_exclude, ["**/Vendored.kt"]);
+    // detekt's EmptyFunctionBlock and ktlint's no-multi-spaces: only on the module's own file.
+    let o = run(&["check", s(&root), "--no-baseline"]);
+    let out = text(&o.stdout);
+    assert!(out.contains("lib/src/main/kotlin/app/Own.kt") && out.contains("[EmptyFunctionBlock]") && out.contains("[standard:no-multi-spaces]"), "{out}");
+    assert!(!out.contains("Vendored.kt") && !out.contains("plugins/"), "{out}");
     let _ = std::fs::remove_dir_all(&root);
 }
 

@@ -75,6 +75,9 @@ pub struct Config {
     /// `[lint] include` / `exclude`: likewise for lint's checks.
     pub lint_include: Vec<String>,
     pub lint_exclude: Vec<String>,
+    /// `[ktlint] include` / `exclude`: likewise for ktlint's rules (its Gradle plugin's `filter`).
+    pub ktlint_include: Vec<String>,
+    pub ktlint_exclude: Vec<String>,
     pub lint_disable: Vec<String>,
     pub lint_enable: Vec<String>,
     /// What the project's `lint.xml` says about each issue it names.
@@ -160,6 +163,8 @@ impl Config {
             detekt_exclude: Vec::new(),
             lint_include: Vec::new(),
             lint_exclude: Vec::new(),
+            ktlint_include: Vec::new(),
+            ktlint_exclude: Vec::new(),
             lint_disable: Vec::new(),
             lint_enable: Vec::new(),
             lint_issues: Vec::new(),
@@ -292,6 +297,8 @@ impl Config {
                 ("detekt", "exclude") => cfg.detekt_exclude = toml_list(value),
                 ("lint", "include") => cfg.lint_include = toml_list(value),
                 ("lint", "exclude") => cfg.lint_exclude = toml_list(value),
+                ("ktlint", "include") => cfg.ktlint_include = toml_list(value),
+                ("ktlint", "exclude") => cfg.ktlint_exclude = toml_list(value),
                 ("lint", "disable") => cfg.lint_disable = toml_list(value),
                 ("lint", "enable") => cfg.lint_enable = toml_list(value),
                 ("lint", "min-sdk") => {

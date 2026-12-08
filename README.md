@@ -117,8 +117,12 @@ Configuration lives in `dittomark.toml` at the project root. `dittomark init` wr
 from what the repository already has, with a comment on each choice: the detekt YAML a build script
 passes to detekt (else one where it is usually kept: `config/detekt/detekt.yml`, `detekt.yml`,
 `tools/detekt/*.yml`, ...), the detekt release its build names, and `buildUponDefaultConfig` as the
-build sets it (`false`, detekt's default, when it does not); `[detekt] include = ["**/src/**"]` when
-a module applies detekt's Gradle plugin, which checks source sets and not build scripts;
+build (or a convention plugin) sets it (`false`, detekt's default, when it does not);
+`[detekt] include = ["**/src/**"]` when a module or a convention plugin applies detekt's Gradle
+plugin, which checks source sets and not build scripts; `[detekt] exclude` and `[ktlint] exclude`
+from what the build logic excludes from every Detekt task (`withType<Detekt> { exclude("…") }`) and
+from ktlint (its `filter { exclude("…") }`); a top-level `exclude` for build logic (an included build
+of convention plugins, `buildSrc`) whose own build runs none of detekt, lint and ktlint;
 `[detekt] type-resolution = "off"` unless something runs detekt with type resolution: a
 compilation's or a variant's task (`detektMain`, `detektDebug`, `detektMainJvm`, ...) that CI, a git
 hook, a script or a task runner runs or one of the build's tasks depends on, or a Detekt task the
@@ -129,7 +133,8 @@ it, and skips every rule detekt marks as needing it; a
 Groovy `build.gradle` build are not); `[ktlint] enabled = true` when the build runs ktlint on every
 module (a ktlint, kotlinter or spotless ktlint plugin, or `ktlint_*` properties in `.editorconfig`;
 the modules are listed when only some do); `minSdk` from the build scripts, the manifests or the
-version catalog, when they agree; and an existing dittomark baseline. It lists the detekt, lint and
+version catalog, when they agree (with none of those, the lowest the build logic states:
+`const val MIN_SDK = 24`); and an existing dittomark baseline. It lists the detekt, lint and
 ktlint baselines it found with the `dittomark baseline --import ...` command that takes them over,
 loads the file it wrote to prove it valid, and exits 2 without touching an existing
 `dittomark.toml` unless given `--force` (which keeps the baseline the old file named). A full one
@@ -153,6 +158,11 @@ type-resolution = "off"               # as `./gradlew detekt`: no rule detekt ru
 [lint]
 config = "lint.xml"                   # the project's existing lint.xml
 min-sdk = 24
+
+[ktlint]
+enabled = true                        # ktlint's rules, each file as its .editorconfig says
+exclude = ["**/org/vendored/**"]      # as the ktlint plugin's filter { exclude(...) }; [detekt] and
+                                      # [lint] take include and exclude too, for their own rules
 
 [import]                              # findings of the real tools, for checks that need types
 lint = ["build/reports/lint-results-debug.xml"]
