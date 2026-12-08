@@ -30,7 +30,9 @@
 //!   write;
 //! - a `retain` call whose type an expected type may decide: the last statement of a lambda
 //!   whose result is `Unit` or not known (lint then sees `Unit`, measured: `forEach { retain {
-//!   context } }` is not reported), a `return`ed call, a function body declared `Unit`;
+//!   context } }` is not reported), a `return`ed call, a function body declared `Unit`, the
+//!   last statement or the expression body of an anonymous function (measured: `fun() { retain
+//!   { view } }` is not reported), the value assigned to a `Unit` (or unknown) variable;
 //! - a `@DoNotRetain` explanation that is not a plain string literal (a constant, a
 //!   concatenation, an escape), which lint evaluates.
 
@@ -250,6 +252,16 @@ fn type_is_inferred(cx: &mut Typed, call: u32, depth: u32) -> bool {
             // A branch: its value is the `if`'s, `when`'s or `try`'s.
             K::Then | K::Else | K::WhenEntry | K::Try | K::Catch | K::Finally | K::Body | K::If | K::When => e = p,
             K::Return => return false,
+            // `u = retain { … }`: the assigned variable's type is the expected one (measured: a
+            // `Unit` one is not reported).
+            K::Binary if f.op_kind(p) == T::Eq && tree.first_child(p) != Some(e) => {
+                let Some(target) = tree.first_child(p) else { return false };
+                return match cx.sem.type_of(target) {
+                    Ty::Class { fq, .. } => &*fq != "kotlin.Unit",
+                    Ty::Param { .. } => true,
+                    Ty::Unknown => false,
+                };
+            }
             // `val u: Unit = retain { … }`: the declared type is the expected one.
             K::Property => {
                 return match psi::declared_type(f, p) {
@@ -265,7 +277,8 @@ fn type_is_inferred(cx: &mut Typed, call: u32, depth: u32) -> bool {
                 };
                 return match declared {
                     Some(t) => !may_be_unit(cx, t),
-                    None => tree.k(p) == K::Fun,
+                    // An anonymous function's result may come from an expected function type.
+                    None => tree.k(p) == K::Fun && f.name(p).is_some(),
                 };
             }
             K::Block => {
@@ -275,6 +288,10 @@ fn type_is_inferred(cx: &mut Typed, call: u32, depth: u32) -> bool {
                 }
                 let Some(gp) = tree.parent_of(p) else { return true };
                 match tree.k(gp) {
+                    // An anonymous function's last statement is its result, as a lambda's is
+                    // (measured: `fun() { retain { view } }` is not reported, with `: Unit` too);
+                    // a named function's is a statement.
+                    K::Fun if f.name(gp).is_none() => return false,
                     K::FunctionLiteral => {
                         let Some(lambda) = tree.parent_of(gp) else { return false };
                         return match cx.lambda_result(lambda) {
