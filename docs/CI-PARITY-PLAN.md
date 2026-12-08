@@ -224,6 +224,6 @@ Already specified in detail in [PRODUCTIONIZATION.md](PRODUCTIONIZATION.md); sum
 - [x] **B2.4:** Composite-build `dittomark model` ergonomics: ancestor `gradlew` discovery / `--gradlew PATH` and `includeBuild(...)` composite dependencies (portable paths already merged in `#136`)
 - [ ] **B1.1:** Port remaining 11 `compose_runtime.rs` checks (`CoroutineCreationDuringComposition`, `UnrememberedState`, `MutableCollectionMutableState`, `AutoboxingStateValueProperty`, `RememberInComposition`, `FrequentlyChangingValue`, `OpaqueUnitKey`, `ProduceStateDoesNotAssignValue`, and 3 `retain` checks)
 - [ ] **B1.2:** Triage remaining 66 unported lint checks (~45 hard-blocked vs ~10 feasible checks such as `WrongSdkInt` / lint-9.6-only checks)
-- [ ] **B1.3:** Run real `./gradlew lint` parity audit with `.dittomark/model` and triage remaining 16 (`home`) / 11 (`callisto`) extras
+- [x] **B1.3:** Run real `./gradlew lint` parity audit with `.dittomark/model` and triage remaining 16 (`home`) / 11 (`callisto`) extras
 - [x] **B1.4:** Improve `lint-baseline.xml` import matching (`sameMessage` quote normalization & variant deduplication in `src/baseline_import.rs`)
 - [x] **B3:** Match imported `[import]` findings against `#pending` baseline entries (`docs/KNOWN-GAPS.md:174-175`; outside-root path fix already merged in `#134`)
