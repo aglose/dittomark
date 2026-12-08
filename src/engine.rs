@@ -219,6 +219,10 @@ pub struct Engine {
     sem_active: Vec<u16>,
     sem_file_rules: Vec<u16>,
     sem_dispatch: Vec<Vec<u16>>,
+    /// Per `KtRule`: whether its second-pass hooks also visit Kotlin scripts (`*.kts`, `*.gradle.kts`).
+    sem_scripts: Vec<bool>,
+    /// Whether any active `sem_active` rule is a custom rule (`Origin::Custom`).
+    any_custom_sem: bool,
     /// The lint checks of the second pass (`LintCheck::sem_node`, `sem_file`), as check indices:
     /// the active ones, those of them with a per-file hook, and who wants each node kind.
     lint_sem_active: Vec<u16>,
@@ -228,6 +232,10 @@ pub struct Engine {
     lint_sem_no_cp: Vec<bool>,
     /// Whether any active `lint_sem_active` check can run without an external classpath.
     any_lint_sem_no_cp: bool,
+    /// Per lint check: whether its second-pass hooks also visit Kotlin scripts (`*.kts`, `*.gradle.kts`).
+    lint_sem_scripts: Vec<bool>,
+    /// Whether any active second-pass rule or check visits Kotlin scripts.
+    any_sem_scripts: bool,
     /// Auxiliary-file include globs derived from `cfg.include` (directory prefixes preserved,
     /// file-extension suffixes stripped) so `Asset`/`Dir`/`Text`/`Blob` lint inputs still run.
     aux_include: Vec<String>,
@@ -698,6 +706,9 @@ impl Engine {
         let mut gap_rules = Vec::new();
         let (mut sem_active, mut sem_file_rules) = (Vec::new(), Vec::new());
         let mut sem_dispatch: Vec<Vec<u16>> = (0..256).map(|_| Vec::new()).collect();
+        let mut sem_scripts = vec![false; registry.kt.len()];
+        let mut any_custom_sem = false;
+        let mut any_sem_scripts = false;
         for (i, r) in registry.kt.iter().enumerate() {
             if !states[i].active {
                 continue;
@@ -717,6 +728,13 @@ impl Engine {
             }
             if !r.sem_kinds().is_empty() || r.wants_sem_file() {
                 sem_active.push(i as u16);
+                if metas[i].origin == Origin::Custom {
+                    any_custom_sem = true;
+                }
+                if r.wants_scripts() {
+                    sem_scripts[i] = true;
+                    any_sem_scripts = true;
+                }
                 if r.wants_sem_file() {
                     sem_file_rules.push(i as u16);
                 }
@@ -739,6 +757,7 @@ impl Engine {
         let mut lint_sem_dispatch: Vec<Vec<u16>> = (0..256).map(|_| Vec::new()).collect();
         let mut lint_sem_no_cp = vec![false; registry.checks.len()];
         let mut any_lint_sem_no_cp = false;
+        let mut lint_sem_scripts = vec![false; registry.checks.len()];
         for (i, c) in registry.checks.iter().enumerate() {
             if !check_active[i] {
                 continue;
@@ -760,6 +779,10 @@ impl Engine {
                 let no_cp = !c.sem_needs_classpath();
                 lint_sem_no_cp[i] = no_cp;
                 any_lint_sem_no_cp |= no_cp;
+                if c.wants_scripts() {
+                    lint_sem_scripts[i] = true;
+                    any_sem_scripts = true;
+                }
                 lint_sem_active.push(ci);
                 if c.wants_sem_file() {
                     lint_sem_file.push(ci);
@@ -842,11 +865,15 @@ impl Engine {
             sem_active,
             sem_file_rules,
             sem_dispatch,
+            sem_scripts,
+            any_custom_sem,
             lint_sem_active,
             lint_sem_file,
             lint_sem_dispatch,
             lint_sem_no_cp,
             any_lint_sem_no_cp,
+            lint_sem_scripts,
+            any_sem_scripts,
             aux_include,
             include_mentions_gradle,
             // In lint's command-line layout no source folder is a test folder.
@@ -955,11 +982,12 @@ impl Engine {
         }
         let has_cp = self.has_libraries();
         let run_detekt = !self.sem_active.is_empty()
-            && match self.cfg.detekt_type_resolution {
-                DetektTypeResolution::Full => true,
-                DetektTypeResolution::Auto => has_cp,
-                DetektTypeResolution::Off => false,
-            };
+            && (self.any_custom_sem
+                || match self.cfg.detekt_type_resolution {
+                    DetektTypeResolution::Full => true,
+                    DetektTypeResolution::Auto => has_cp,
+                    DetektTypeResolution::Off => false,
+                });
         let run_lint = !self.lint_sem_active.is_empty() && (has_cp || self.any_lint_sem_no_cp);
         (run_detekt, run_lint)
     }
@@ -1374,7 +1402,7 @@ impl Engine {
                                 break;
                             }
                             for i in start..(start + CHUNK).min(files.len()) {
-                                if files[i].kind == FileKind::Kotlin {
+                                if files[i].kind == FileKind::Kotlin || (self.any_sem_scripts && matches!(files[i].kind, FileKind::Script | FileKind::Gradle)) {
                                     w.sem_check(i as u32, &files[i], world, parsed.get(i).and_then(|p| p.as_ref()));
                                 }
                             }
@@ -1874,11 +1902,18 @@ impl<'e> Worker<'e> {
         for (i, (ex, inc, within)) in e.scopes.iter().enumerate() {
             self.scope_on[i] = in_scope(ex, inc, within, rel);
         }
+        let is_script = file.kind != FileKind::Kotlin;
+        let detekt_types_ok = match e.cfg.detekt_type_resolution {
+            DetektTypeResolution::Full => true,
+            DetektTypeResolution::Auto => has_cp,
+            DetektTypeResolution::Off => false,
+        };
         let mut any = false;
         if run_detekt_sem {
             for &r in &e.sem_active {
                 let st = &e.states[r as usize];
-                self.on[r as usize] = st.active && self.scope_on[e.rule_scope[r as usize] as usize];
+                let allowed = detekt_types_ok || e.metas[r as usize].origin == Origin::Custom;
+                self.on[r as usize] = st.active && allowed && (!is_script || e.sem_scripts[r as usize]) && self.scope_on[e.rule_scope[r as usize] as usize];
                 any |= self.on[r as usize];
             }
         }
@@ -1886,7 +1921,7 @@ impl<'e> Worker<'e> {
         let mut any_lint = false;
         if run_lint_sem && !e.lint_sem_active.is_empty() && e.lint_sees(&file.rel, &mut self.projects) {
             for &ci in &e.lint_sem_active {
-                if !has_cp && !e.lint_sem_no_cp[ci as usize] {
+                if (!has_cp && !e.lint_sem_no_cp[ci as usize]) || (is_script && !e.lint_sem_scripts[ci as usize]) {
                     self.check_on[ci as usize] = false;
                     continue;
                 }
@@ -1910,14 +1945,18 @@ impl<'e> Worker<'e> {
             Some(pk) => (&pk.lexed, &pk.tree),
             None => {
                 let t0 = std::time::Instant::now();
-                self.kt.parse(src);
+                if is_script {
+                    self.kt.parse_script(src);
+                } else {
+                    self.kt.parse(src);
+                }
                 self.stats.sem_parse_us += t0.elapsed().as_micros() as u64;
                 (&self.kt.lexed, &self.kt.tree)
             }
         };
         self.stats.sem_files += 1;
         let t1 = std::time::Instant::now();
-        let kf = KtFile { path: &file.rel, src, lexed, tree, root: &e.root_str, script: false };
+        let kf = KtFile { path: &file.rel, src, lexed, tree, root: &e.root_str, script: is_script };
         self.sink.raw.clear();
         let first_fact = self.sink.facts.facts.len();
         {
@@ -2179,17 +2218,18 @@ impl<'e> Worker<'e> {
                 // A file a `[[detekt.sets]]` run checks is not in the main run's world.
                 let (run_detekt_sem, run_lint_sem) = e.active_sem_passes();
                 let mut retain_for_sem = false;
-                if (run_detekt_sem || run_lint_sem) && file.kind == FileKind::Kotlin && !e.in_detekt_set(&file.rel) {
+                let is_script = file.kind != FileKind::Kotlin;
+                if (run_detekt_sem || run_lint_sem) && (!is_script || e.any_sem_scripts) && !e.in_detekt_set(&file.rel) {
                     let t = std::time::Instant::now();
                     let mut stub = crate::sem::stub::extract(&kf, id);
                     stub.src = self.buf.clone();
                     self.stubs.push(stub);
                     self.stats.sem_stub_us += t.elapsed().as_micros() as u64;
                     let has_cp = e.has_libraries();
-                    let detekt_sem = run_detekt_sem && e.sem_active.iter().any(|&r| self.on[r as usize]);
+                    let detekt_sem = run_detekt_sem && e.sem_active.iter().any(|&r| self.on[r as usize] && (!is_script || e.sem_scripts[r as usize]));
                     let lint_sem = run_lint_sem
                         && !hidden
-                        && e.lint_sem_active.iter().any(|&ci| self.check_on[ci as usize] && (has_cp || e.lint_sem_no_cp[ci as usize]));
+                        && e.lint_sem_active.iter().any(|&ci| self.check_on[ci as usize] && (has_cp || e.lint_sem_no_cp[ci as usize]) && (!is_script || e.lint_sem_scripts[ci as usize]));
                     retain_for_sem = detekt_sem || lint_sem;
                 }
                 if quiet {
@@ -2609,15 +2649,7 @@ fn enter(sink: &mut Sink, e: &Engine, ci: u16) {
 fn anchor_hash(src: &[u8], line_starts: &[u32], line: u32) -> u32 {
     let start = line_starts[(line - 1) as usize] as usize;
     let end = line_starts.get(line as usize).map(|&e| e as usize).unwrap_or(src.len());
-    let mut h: u32 = 0x811c9dc5;
-    for &b in &src[start..end] {
-        if b == b' ' || b == b'\t' || b == b'\r' || b == b'\n' {
-            continue;
-        }
-        h ^= b as u32;
-        h = h.wrapping_mul(0x01000193);
-    }
-    h
+    crate::baseline::hash_line(&src[start..end])
 }
 
 /// Whether a Kotlin file mentions suppression at all; most don't, and then no finding needs its

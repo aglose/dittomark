@@ -50,18 +50,18 @@ Removes the primary Detekt CI adoption blocker: making model generation fast, sc
 
 Closes the remaining Detekt rule gap, makes porting custom Detekt/Lint rules straightforward, and streamlines shadow-mode PR verification and baseline maintenance.
 
-- [ ] **3.1 Port `UnsafeCast` (`src/rules/detekt/unsafe_cast.rs`, `src/rules/inventory.rs`)**
-  - Implement `UnsafeCast` on the typed second pass (reusing `flow_type`, `type_of_ref`, and subtype queries from `cast_to_nullable_type.rs`), staying silent on `Unknown`.
-  - Verify 0 extra / 0 missed against `detekt 2.0.0-alpha.7` fixtures.
-- [ ] **3.2 Expand the public custom-rule API (`src/api/mod.rs`, `src/api/detekt.rs`, `src/api/lint.rs`, `src/plugin.rs`)**
-  - Extend `Resolver` with `type_of_expr(node)`, `type_of_ref(type_ref)`, `receiver_type(call)`, class property/member inspection by FQ name, and `is_in_composable(node)`.
-  - Extend `api::lint::Uast` with `Property`, `ValueParameter`, `Import`, `File`, and `ReferenceExpression` hooks.
-  - Ensure custom `api::detekt::Rule` and `api::lint::Detector` can visit Gradle Kotlin scripts (`build.gradle.kts`) when configured.
-  - Add worked tests covering typed custom detekt + custom lint rules (e.g. boolean parameter naming, Compose parameter/call checks, transitive `@Serializable` property checks, Gradle script checks).
-- [ ] **3.3 Shadow-mode `dittomark parity` (`src/cli.rs`, `src/oracle.rs`)**
-  - Support `--changed-since <ref>` / `--staged` / `--files-from`, `--baseline <file>`, and `--json` output on `dittomark parity` so shadow-mode PR jobs can diff only newly introduced findings between `dittomark` and the original tool.
-- [ ] **3.4 Incremental baseline maintenance (`src/baseline.rs`, `src/cli.rs`)**
-  - Add `dittomark baseline --prune` (remove only entries whose findings no longer exist, without adding new findings) and `dittomark baseline --update [PATH...]` (refresh entries only for the targeted paths/modules) to reduce merge conflicts and master-drift friction.
+- [x] **3.1 Port `UnsafeCast` (`src/rules/detekt/unsafe_cast.rs`, `src/rules/inventory.rs`)**
+  - Implemented `UnsafeCast` on the typed second pass matching Kotlin FIR's `FirCastOperatorsChecker` / `shouldReportAsPerRules1` (with smart-cast flow types, `Nothing`/`Nothing?`, numeric-cast and both-nullable exclusions, JVM builtin interface guards, and `@Suppress("CAST_NEVER_SUCCEEDS")`), staying silent on `Unknown` or incomplete hierarchies.
+  - Added unit tests and `tests/fixtures/types/UnsafeCast` verified with 0 extra / 0 missed.
+- [x] **3.2 Expand the public custom-rule API (`src/api/mod.rs`, `src/api/detekt.rs`, `src/api/lint.rs`, `src/plugin.rs`)**
+  - Extended `Resolver`, `RuleContext`, `JavaContext`, and plugin `QueryFn` opcodes with `type_of_expr`, `type_of_ref`, `receiver_type`, `class_properties`, `class_annotations`, `class_has_annotation`, and `is_in_composable`.
+  - Extended `api::lint::Uast` with `File`, `Import`, `Property`, `ValueParameter`, and `ReferenceExpression` hooks, and added `visit_value_parameter` to `api::detekt::Rule`.
+  - Added `visits_scripts()` (`wants_scripts()`) so custom `api::detekt::Rule` and `api::lint::Detector` can visit Kotlin scripts (`*.kts`, `build.gradle.kts`) without polluting global `.kt` resolution.
+  - Added worked tests in `tests/ported_rules.rs` covering boolean parameter naming, transitive `@Serializable` property checks, expanded UAST/Compose/receiver queries, and Gradle script checks.
+- [x] **3.3 Shadow-mode `dittomark parity` (`src/cli.rs`, `src/baseline.rs`)**
+  - Added `--changed-since <ref>` / `--staged` / `--files-from` / path targeting, `--baseline <file>` (filtering baselined findings from both `dittomark` and external reports), and `--json` output on `dittomark parity`.
+- [x] **3.4 Incremental baseline maintenance (`src/baseline.rs`, `src/cli.rs`)**
+  - Added `dittomark baseline --prune [PATH...]` (drop only stale entries whose findings are gone, without adding new findings) and `dittomark baseline --update [PATH...]` (refresh entries only for targeted paths/changed files while preserving all other files' entries).
 
 ---
 

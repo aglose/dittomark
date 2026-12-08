@@ -48,7 +48,7 @@ use super::{Portable, Resolver, SemResolver, Types};
 use crate::rules::{KtRule, Origin, RuleMeta, Sink};
 use crate::sem::Sem;
 
-pub use super::{Method, MethodKind};
+pub use super::{ClassProperty, Method, MethodKind, Nullability, ResolvedType};
 /// A rule's options, as `configure` reads them (`cfg.int`, `cfg.bool`, `cfg.str`, `cfg.list`).
 pub use crate::config::RuleConfig;
 pub use crate::kotlin::{KtFile, K};
@@ -130,6 +130,10 @@ pub trait Rule: Send + Sync {
     /// Read the rule's options (`config.valueOrDefault(key, default)` is `cfg.int/bool/str/list`).
     /// Called once, before any file, when the rule is on.
     fn configure(&mut self, cfg: &RuleConfig) {}
+    /// Whether this rule also visits Kotlin scripts (`*.kts`, `build.gradle.kts`). Default: `false`.
+    fn visits_scripts(&self) -> bool {
+        false
+    }
 
     /// `visitKtFile(file)`: once per file; the file is node 0.
     fn visit_kt_file(&self, cx: &mut RuleContext, file: u32) {}
@@ -144,6 +148,8 @@ pub trait Rule: Send + Sync {
     fn visit_class_initializer(&self, cx: &mut RuleContext, initializer: u32) {}
     /// `visitNamedFunction(function)`.
     fn visit_named_function(&self, cx: &mut RuleContext, function: u32) {}
+    /// `visitParameter(parameter)`: a function or constructor value parameter.
+    fn visit_value_parameter(&self, cx: &mut RuleContext, parameter: u32) {}
     fn visit_property(&self, cx: &mut RuleContext, property: u32) {}
     fn visit_annotation_entry(&self, cx: &mut RuleContext, entry: u32) {}
     /// `visitCallExpression(expression)`: `foo(…)`, also as the selector of `a.foo(…)`.
@@ -218,6 +224,41 @@ impl<'c, 'f> RuleContext<'c, 'f> {
     pub fn annotation_name(&mut self, entry: u32) -> Option<String> {
         self.types.r.annotation(entry)
     }
+
+    /// The resolved type of an expression node (with smart casts); `None` when unknown.
+    pub fn type_of_expr(&mut self, expr: u32) -> Option<ResolvedType> {
+        self.types.type_of_expr(expr)
+    }
+
+    /// The resolved type of a `TypeReference` node; `None` when unknown.
+    pub fn type_of_ref(&mut self, type_ref: u32) -> Option<ResolvedType> {
+        self.types.type_of_ref(type_ref)
+    }
+
+    /// The resolved receiver type of a call expression (explicit or implicit); `None` when unknown.
+    pub fn receiver_type(&mut self, call: u32) -> Option<ResolvedType> {
+        self.types.receiver_type(call)
+    }
+
+    /// Properties and Java fields declared directly on class `fq`; `None` when `fq` is unknown.
+    pub fn class_properties(&mut self, fq: &str) -> Option<Vec<ClassProperty>> {
+        self.types.class_properties(fq)
+    }
+
+    /// Qualified names of annotations on class `fq`; `None` when the class or an annotation is unknown.
+    pub fn class_annotations(&mut self, fq: &str) -> Option<Vec<String>> {
+        self.types.class_annotations(fq)
+    }
+
+    /// Whether class `fq` carries the annotation `ann_fq`.
+    pub fn class_has_annotation(&mut self, fq: &str, ann_fq: &str) -> Option<bool> {
+        self.types.class_has_annotation(fq, ann_fq)
+    }
+
+    /// Whether `node` is inside a `@Composable` function or composable lambda; `None` when unknown.
+    pub fn is_in_composable(&mut self, node: u32) -> Option<bool> {
+        self.types.is_in_composable(node)
+    }
 }
 
 const KINDS: &[K] = &[
@@ -229,6 +270,7 @@ const KINDS: &[K] = &[
     K::SecondaryConstructor,
     K::ClassInitializer,
     K::Fun,
+    K::ValueParameter,
     K::Property,
     K::AnnotationEntry,
     K::Call,
@@ -255,6 +297,7 @@ impl<R: Rule> RuleAdapter<R> {
             K::SecondaryConstructor => rule.visit_secondary_constructor(&mut cx, n),
             K::ClassInitializer => rule.visit_class_initializer(&mut cx, n),
             K::Fun => rule.visit_named_function(&mut cx, n),
+            K::ValueParameter => rule.visit_value_parameter(&mut cx, n),
             K::Property => rule.visit_property(&mut cx, n),
             K::AnnotationEntry => rule.visit_annotation_entry(&mut cx, n),
             K::Call => rule.visit_call_expression(&mut cx, n),
@@ -291,6 +334,10 @@ impl<R: Rule + 'static> KtRule for RuleAdapter<R> {
         let f = cx.f;
         let mut r = SemResolver { sem: cx };
         self.visit(f, n, &mut r, out);
+    }
+
+    fn wants_scripts(&self) -> bool {
+        self.0.visits_scripts()
     }
 
     fn portable(&self) -> Option<&dyn Portable> {

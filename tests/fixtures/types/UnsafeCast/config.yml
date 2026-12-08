@@ -1,0 +1,3 @@
+potential-bugs:
+  UnsafeCast:
+    active: true

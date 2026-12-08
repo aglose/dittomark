@@ -42,7 +42,7 @@
 //!   the plugin runs as one without the extension. A `None` (null) function pointer turns its hook
 //!   off.
 
-use crate::api::{Method, MethodKind, Resolver, SemResolver};
+use crate::api::{ClassProperty, Method, MethodKind, ResolvedType, Resolver, SemResolver};
 use crate::editorconfig::Props;
 use crate::engine::{FileKind, SourceFile};
 use crate::kotlin::token::{Comment, Tok};
@@ -333,6 +333,19 @@ pub const Q_SUPERTYPES: u32 = 2;
 pub const Q_SUPERTYPES_OF: u32 = 3;
 /// The qualified name of an annotation entry's class.
 pub const Q_ANNOTATION: u32 = 4;
+/// The resolved type of an expression node (`ResolvedType::encode`).
+pub const Q_TYPE_OF_EXPR: u32 = 5;
+/// The resolved type of a `TypeReference` node (`ResolvedType::encode`).
+pub const Q_TYPE_OF_REF: u32 = 6;
+/// Properties declared directly on class `arg`: one answer each, `name\nty\nflags` (flags bits:
+/// 1 = var, 2 = const, 4 = ctor_param; `ty` is empty when unknown).
+pub const Q_CLASS_PROPERTIES: u32 = 7;
+/// Qualified names of annotations on class `arg`.
+pub const Q_CLASS_ANNOTATIONS: u32 = 8;
+/// Whether the node is inside a `@Composable` scope (returns 0 = unknown, 1 = false, 2 = true).
+pub const Q_IS_IN_COMPOSABLE: u32 = 9;
+/// The resolved receiver type of a call expression (`ResolvedType::encode`).
+pub const Q_RECEIVER_TYPE: u32 = 10;
 
 // SAFETY: the pointers in these structs point at data the plugin leaks for the life of the
 // process and never changes after building it.
@@ -776,6 +789,66 @@ extern "C" fn host_query(qctx: *mut c_void, op: u32, start: u32, end: u32, arg: 
                 None => 0,
             }
         }
+        Q_TYPE_OF_EXPR => {
+            let kind_u8 = arg.parse::<u8>().ok();
+            let Some(n) = (0..f.tree.len()).find(|&n| f.span(n) == (start, end) && kind_u8.is_none_or(|k| f.tree.k(n) as u8 == k)) else {
+                return 0;
+            };
+            match q.r.type_of_expr(n) {
+                Some(t) => {
+                    say(&t.encode());
+                    1
+                }
+                None => 0,
+            }
+        }
+        Q_TYPE_OF_REF => {
+            let Some(n) = node_with_span(f, start, end, &[K::TypeReference]) else { return 0 };
+            match q.r.type_of_ref(n) {
+                Some(t) => {
+                    say(&t.encode());
+                    1
+                }
+                None => 0,
+            }
+        }
+        Q_RECEIVER_TYPE => {
+            let Some(n) = node_with_span(f, start, end, &[K::Call]) else { return 0 };
+            match q.r.receiver_type(n) {
+                Some(t) => {
+                    say(&t.encode());
+                    1
+                }
+                None => 0,
+            }
+        }
+        Q_CLASS_PROPERTIES => {
+            let Some(props) = q.r.class_properties(arg) else { return 0 };
+            for p in props {
+                let flags = (p.is_var as u8) | ((p.is_const as u8) << 1) | ((p.is_ctor_param as u8) << 2);
+                let ty = p.ty.as_ref().map_or_else(String::new, ResolvedType::encode);
+                say(&format!("{}\n{ty}\n{flags}", p.name));
+            }
+            1
+        }
+        Q_CLASS_ANNOTATIONS => {
+            let Some(anns) = q.r.class_annotations(arg) else { return 0 };
+            for a in anns {
+                say(&a);
+            }
+            1
+        }
+        Q_IS_IN_COMPOSABLE => {
+            let kind_u8 = arg.parse::<u8>().ok();
+            let Some(n) = (0..f.tree.len()).find(|&n| f.span(n) == (start, end) && kind_u8.is_none_or(|k| f.tree.k(n) as u8 == k)) else {
+                return 0;
+            };
+            match q.r.is_in_composable(n) {
+                None => 0,
+                Some(false) => 1,
+                Some(true) => 2,
+            }
+        }
         _ => 0,
     }
 }
@@ -1169,6 +1242,72 @@ impl Resolver for PluginResolver<'_> {
         match self.ask(Q_ANNOTATION, Some(entry), "") {
             (0, _) => None,
             (_, mut a) => a.pop(),
+        }
+    }
+
+    fn type_of_expr(&mut self, expr: u32) -> Option<ResolvedType> {
+        let kind = (self.f.tree.k(expr) as u8).to_string();
+        let (status, mut a) = self.ask(Q_TYPE_OF_EXPR, Some(expr), &kind);
+        if status == 0 {
+            return None;
+        }
+        ResolvedType::decode(&a.pop()?)
+    }
+
+    fn type_of_ref(&mut self, type_ref: u32) -> Option<ResolvedType> {
+        let (status, mut a) = self.ask(Q_TYPE_OF_REF, Some(type_ref), "");
+        if status == 0 {
+            return None;
+        }
+        ResolvedType::decode(&a.pop()?)
+    }
+
+    fn receiver_type(&mut self, call: u32) -> Option<ResolvedType> {
+        let (status, mut a) = self.ask(Q_RECEIVER_TYPE, Some(call), "");
+        if status == 0 {
+            return None;
+        }
+        ResolvedType::decode(&a.pop()?)
+    }
+
+    fn class_properties(&mut self, fq: &str) -> Option<Vec<ClassProperty>> {
+        let (status, answers) = self.ask(Q_CLASS_PROPERTIES, None, fq);
+        if status == 0 {
+            return None;
+        }
+        answers
+            .iter()
+            .map(|a| {
+                let mut parts = a.split('\n');
+                let name = parts.next()?.to_string();
+                let ty_s = parts.next()?;
+                let flags: u8 = parts.next()?.parse().ok()?;
+                let ty = if ty_s.is_empty() { None } else { ResolvedType::decode(ty_s) };
+                Some(ClassProperty {
+                    name,
+                    ty,
+                    is_var: flags & 1 != 0,
+                    is_const: flags & 2 != 0,
+                    is_ctor_param: flags & 4 != 0,
+                })
+            })
+            .collect()
+    }
+
+    fn class_annotations(&mut self, fq: &str) -> Option<Vec<String>> {
+        let (status, answers) = self.ask(Q_CLASS_ANNOTATIONS, None, fq);
+        if status == 0 {
+            return None;
+        }
+        Some(answers)
+    }
+
+    fn is_in_composable(&mut self, node: u32) -> Option<bool> {
+        let kind = (self.f.tree.k(node) as u8).to_string();
+        match self.ask(Q_IS_IN_COMPOSABLE, Some(node), &kind).0 {
+            1 => Some(false),
+            2 => Some(true),
+            _ => None,
         }
     }
 }
