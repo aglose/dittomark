@@ -1,0 +1,1384 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;adversarial&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="adversarial"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Callers#a1 -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @androidx.annotation.UiThread fun a1() { l.w() }"
+        errorLine2="                                               ~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="15"
+            column="48"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (WorkerThread to UiThread):&#xA;Callers#a2 -> L#u"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @WT fun a2() { l.u() }"
+        errorLine2="                     ~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="17"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Callers#a5 -> FakeKt#realW"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun a5() { realW() }"
+        errorLine2="                         ~~~~~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="22"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Callers#a6 -> L#ov"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun a6() { l.ov(&quot;s&quot;); l.ov(1) }"
+        errorLine2="                                      ~~~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="24"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Callers#a7 -> L#gen"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun a7() { l.gen(&quot;x&quot;); l.gen&lt;Int>(1) }"
+        errorLine2="                           ~~~~~~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="26"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Callers#a8 -> L#inl"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun a8() { l.inl { l.u() } }"
+        errorLine2="                           ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="28"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Callers#a9 -> L#plus"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun a9() { l inf 1; l + 1; l[0]; l.plus(2) }"
+        errorLine2="                                                 ~~~~~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="30"
+            column="50"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Callers#a10 -> L#susp"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread suspend fun a10() { l.susp() }"
+        errorLine2="                                    ~~~~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="32"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Callers#a11 -> L#named"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun a11() { l.named(b = 2); l.trailing { } ; l.trailing() { } }"
+        errorLine2="                            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="34"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Callers#a13 -> L#mixed"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun a13() { l.mixed(); l.sameSet() }"
+        errorLine2="                            ~~~~~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="38"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (WorkerThread to UiThread):&#xA;Callers#a14 -> L#sameSet"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @WT fun a14() { l.sameSet() }"
+        errorLine2="                      ~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="39"
+            column="23"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Callers#a15 -> LeavesKt#extW"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun a15(n: L?) { l.extW(); n?.extW(); n?.w() }"
+        errorLine2="                                            ~~~~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="41"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Callers#a17 -> LeavesKt#sameName"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun a17() { sameName(); test.other.sameName() }"
+        errorLine2="                          ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="44"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Callers#a18 -> Derived#bw"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun a18(r: Repo, d: Derived, b: Base) { r.load(); d.bw(); b.bw() }"
+        errorLine2="                                                                  ~~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="46"
+            column="67"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Callers#a19 -> WorkerClass#implicitW"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun a19(c: WorkerClass) { c.implicitW() }"
+        errorLine2="                                          ~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="48"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Callers#a20 -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiAlias fun a20() { l.w() }"
+        errorLine2="                           ~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="50"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Callers#a21 -> AliasLeaves#aw"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun a21(a: AliasLeaves) { a.aw() }"
+        errorLine2="                                          ~~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="51"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Callers#a24 -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @Suppress(&quot;WrongThread&quot;) @UiThread fun a24() { l.w() }"
+        errorLine2="                                                     ~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="56"
+            column="54"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Callers#a25 -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @SuppressLint(&quot;ThreadConstraint&quot;) @UiThread fun a25() { l.w() }"
+        errorLine2="                                                              ~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="57"
+            column="63"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Callers#a26 -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @Suppress(&quot;StaticInitializerThreadConstraint&quot;) @UiThread fun a26() { l.w() }"
+        errorLine2="                                                                           ~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="58"
+            column="76"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Callers#a28 -> L#ov"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun a28() { l.ov(l.w()) }"
+        errorLine2="                            ~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="62"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Callers#a29 -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun a29() { when (l.w()) { 1 -> {} } ; while (l.w() > 5) {} ; do { } while (l.w() > 9) }"
+        errorLine2="                                                              ~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="64"
+            column="63"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Callers#a30 -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun a30() { val f = fun() { l.w() }; f(); val r = l::w; r() }"
+        errorLine2="                                                                      ~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="66"
+            column="71"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Callers#a34 -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun a34(): Int { return l.w().takeIf { it > 0 } ?: throw IllegalStateException(&quot;${l.w()}&quot;) }"
+        errorLine2="                                        ~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="74"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Callers#a35 -> Loc#g -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun a35() { class Loc { fun g() { l.w() } }; Loc().g() }"
+        errorLine2="                                                                 ~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="76"
+            column="66"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Callers#a36 -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun a36() { try { l.w() } catch (e: Exception) { l.w() } }"
+        errorLine2="                                  ~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="78"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Callers#a38 -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun L.a38() { this.w(); w() }"
+        errorLine2="                                      ~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="82"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;OuterUi#p -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    private fun p() { l.w() }"
+        errorLine2="                        ~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="89"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;OuterUi#ext -> LeavesKt#extW"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    fun ext() { l.extW() }"
+        errorLine2="                  ~~~~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="90"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;OuterUi#js -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="        @JvmStatic fun js(l: L) { l.w() }"
+        errorLine2="                                    ~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="95"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;SuppressedClass#s -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun s() { l.w() }"
+        errorLine2="                          ~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="102"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;UiIface#dflt -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    fun dflt(l: L) { l.w() }"
+        errorLine2="                       ~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="107"
+            column="24"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;AbsUi#op -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    open fun op(l: L) { l.w() }"
+        errorLine2="                          ~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="114"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Sub#ab -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    override fun ab() { l.w() }"
+        errorLine2="                          ~~~">
+        <location
+            file="src/test/pkg/Adversarial.kt"
+            line="118"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;B2#b1 -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread inline fun b1() { l.w() }"
+        errorLine2="                                  ~~~">
+        <location
+            file="src/test/pkg/Adversarial2.kt"
+            line="23"
+            column="35"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;B2#b2 -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun b2() { for (i in 0 until l.w()) { println(i) } }"
+        errorLine2="                                             ~~~">
+        <location
+            file="src/test/pkg/Adversarial2.kt"
+            line="24"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;B2#b3 -> SBase#sb"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun b3() { super.sb(); this.sb(); sb() }"
+        errorLine2="                               ~~~~">
+        <location
+            file="src/test/pkg/Adversarial2.kt"
+            line="25"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;B2#b4 -> M#supp"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun b4() { m.supp() }"
+        errorLine2="                           ~~~~~~">
+        <location
+            file="src/test/pkg/Adversarial2.kt"
+            line="26"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;B2#b7 -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun &lt;T : L> b7(t: T) { t.w() }"
+        errorLine2="                                       ~~~">
+        <location
+            file="src/test/pkg/Adversarial2.kt"
+            line="29"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;B2#b8 -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun b8(x: Any) { if (x is L) x.w() }"
+        errorLine2="                                             ~~~">
+        <location
+            file="src/test/pkg/Adversarial2.kt"
+            line="30"
+            column="46"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;B2#b9 -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun b9(x: Any) { (x as L).w() }"
+        errorLine2="                                        ~~~">
+        <location
+            file="src/test/pkg/Adversarial2.kt"
+            line="31"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;B2#b10 -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @[UiThread] fun b10() { l.w() }"
+        errorLine2="                              ~~~">
+        <location
+            file="src/test/pkg/Adversarial2.kt"
+            line="32"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;B2#b11 -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    public @UiThread fun b11() { l.w() }"
+        errorLine2="                                   ~~~">
+        <location
+            file="src/test/pkg/Adversarial2.kt"
+            line="33"
+            column="36"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;B2#b12 -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="        l.w()"
+        errorLine2="          ~~~">
+        <location
+            file="src/test/pkg/Adversarial2.kt"
+            line="37"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;B2#invoke -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread operator fun invoke() { l.w() }"
+        errorLine2="                                        ~~~">
+        <location
+            file="src/test/pkg/Adversarial2.kt"
+            line="39"
+            column="41"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;B2#b13 -> Adversarial2Kt#cw"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun b13() { cw(); M.cw() }"
+        errorLine2="                          ~~~~">
+        <location
+            file="src/test/pkg/Adversarial2.kt"
+            line="40"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;B2#b14 -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun b14() { this@B2.l.w() }"
+        errorLine2="                                    ~~~">
+        <location
+            file="src/test/pkg/Adversarial2.kt"
+            line="41"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;B2#b15 -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread tailrec fun b15(n: Int): Int = if (n == 0) l.w() else b15(n - 1)"
+        errorLine2="                                                           ~~~">
+        <location
+            file="src/test/pkg/Adversarial2.kt"
+            line="42"
+            column="60"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;B2#b18 -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun b18() { l.apply { w() }.w() }"
+        errorLine2="                                          ~~~">
+        <location
+            file="src/test/pkg/Adversarial2.kt"
+            line="45"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;B2#b20 -> B2#b20#lambda -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun b20(f: (Int) -> Unit = { l.w() }) { f(1) }"
+        errorLine2="                                                      ~~~~">
+        <location
+            file="src/test/pkg/Adversarial2.kt"
+            line="47"
+            column="55"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Gen#g -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun g(t: T) { l.w() }"
+        errorLine2="                              ~~~">
+        <location
+            file="src/test/pkg/Adversarial2.kt"
+            line="51"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Sealed#s -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    fun s() { l.w() }"
+        errorLine2="                ~~~">
+        <location
+            file="src/test/pkg/Adversarial2.kt"
+            line="56"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Leaf#leaf -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    class Leaf(l: L) : Sealed(l) { fun leaf() { l.w() } }"
+        errorLine2="                                                  ~~~">
+        <location
+            file="src/test/pkg/Adversarial2.kt"
+            line="57"
+            column="51"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;VC#v -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    fun v() { l.w() }"
+        errorLine2="                ~~~">
+        <location
+            file="src/test/pkg/Adversarial2.kt"
+            line="68"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;DelegCalls#dc1 -> Repo#load"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun dc1() { d.load() }"
+        errorLine2="                            ~~~~~~">
+        <location
+            file="src/test/pkg/Adversarial3.kt"
+            line="15"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;DelegCalls#dc2 -> Repo2#load2"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun dc2() { i.load2() }"
+        errorLine2="                            ~~~~~~~">
+        <location
+            file="src/test/pkg/Adversarial3.kt"
+            line="16"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;MetaCtx#f -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @MyWork fun f() { l.w() }"
+        errorLine2="                        ~~~">
+        <location
+            file="src/test/pkg/Adversarial3.kt"
+            line="21"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;StaticObj#js -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @JvmStatic fun js(l: L) { l.w() }"
+        errorLine2="                                ~~~">
+        <location
+            file="src/test/pkg/Adversarial3.kt"
+            line="27"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;StaticObj#js2 -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @kotlin.jvm.JvmStatic fun js2(l: L) { l.w() }"
+        errorLine2="                                            ~~~">
+        <location
+            file="src/test/pkg/Adversarial3.kt"
+            line="28"
+            column="45"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;StaticObj#plain -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    fun plain(l: L) { l.w() }"
+        errorLine2="                        ~~~">
+        <location
+            file="src/test/pkg/Adversarial3.kt"
+            line="29"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Props#p2 -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun p2() { l.`w`() }"
+        errorLine2="                           ~~~~~">
+        <location
+            file="src/test/pkg/Adversarial3.kt"
+            line="35"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;LocalVals#v1 -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="        b = if (a > 0) l.w() else 0"
+        errorLine2="                         ~~~">
+        <location
+            file="src/test/pkg/Adversarial3.kt"
+            line="42"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Shadows#h1 -> Adversarial4Kt#q"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun h1() { q(&quot;s&quot;); q(1) }"
+        errorLine2="                                 ~~~~">
+        <location
+            file="src/test/pkg/Adversarial4.kt"
+            line="22"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Shadows#h5 -> OpenL#ow"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun h5() { ow() }"
+        errorLine2="                         ~~~~">
+        <location
+            file="src/test/pkg/Adversarial4.kt"
+            line="26"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Shadows#h6 -> Adversarial4Kt#gx"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun h6() { 1.gx(); l.gx() }"
+        errorLine2="                           ~~~~">
+        <location
+            file="src/test/pkg/Adversarial4.kt"
+            line="27"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Shadows#h7 -> Adversarial4Kt#nx"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun h7(n: L?) { n.nx(); null.nx() }"
+        errorLine2="                                ~~~~">
+        <location
+            file="src/test/pkg/Adversarial4.kt"
+            line="28"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Shadows#h8 -> Adversarial4Kt#va"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun h8() { va(); va(1, 2); va(*intArrayOf(1)) }"
+        errorLine2="                         ~~~~">
+        <location
+            file="src/test/pkg/Adversarial4.kt"
+            line="29"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Shadows#h9 -> Adversarial4Kt#jo"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun h9() { jo(); jo(b = 3) }"
+        errorLine2="                         ~~~~">
+        <location
+            file="src/test/pkg/Adversarial4.kt"
+            line="30"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;In#i1 -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="        @UiThread fun i1() { ow(); l.w() }"
+        errorLine2="                                     ~~~">
+        <location
+            file="src/test/pkg/Adversarial4.kt"
+            line="32"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Shadows#h11 -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="            .w()"
+        errorLine2="             ~~~">
+        <location
+            file="src/test/pkg/Adversarial4.kt"
+            line="37"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Shadows#h12 -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun h12() { l.w(); l.w(); l.w() }"
+        errorLine2="                                          ~~~">
+        <location
+            file="src/test/pkg/Adversarial4.kt"
+            line="39"
+            column="43"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;JavaCalls#j1 -> JLeaves#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun j1() { j.w(); JLeaves.sw() }"
+        errorLine2="                           ~~~">
+        <location
+            file="src/test/pkg/JavaCalls.kt"
+            line="7"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (WorkerThread to UiThread):&#xA;L#inl -> Callers#a8#lambda -> L#u"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @WorkerThread inline fun inl(f: () -> Unit) { f() }"
+        errorLine2="                                                  ~~~">
+        <location
+            file="src/test/pkg/Leaves.kt"
+            line="14"
+            column="51"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Star#s1 -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun s1() { l.w() }"
+        errorLine2="                           ~~~">
+        <location
+            file="src/test/pkg/StarImport.kt"
+            line="6"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;Shadow2#localShadow -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="        l.w()"
+        errorLine2="          ~~~">
+        <location
+            file="src/test/pkg/StarImport.kt"
+            line="19"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="WrongThreadInterprocedural"
+        severity="Error"
+        message="Interprocedural thread annotation violation (UiThread to WorkerThread):&#xA;FileSuppressed#f -> L#w"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (Interprocedural)"
+        explanation="Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun f() { l.w() }"
+        errorLine2="                          ~~~">
+        <location
+            file="src/test/pkg/Suppressed.kt"
+            line="7"
+            column="27"/>
+    </issue>
+
+</issues>
