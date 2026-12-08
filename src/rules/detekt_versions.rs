@@ -31,6 +31,18 @@ impl DetektVersion {
         DetektVersion::ALL.iter().copied().find(|v| v.name() == s)
     }
 
+    /// Whether this release runs the detekt rule `id` only with type resolution (its class is
+    /// `RequiresAnalysisApi`), though dittomark can run it without: with its configuration, it
+    /// asks the resolver nothing. A run without type resolution (`./gradlew detekt` rather than
+    /// `detektMain`) never runs such a rule, so neither does `[detekt] type-resolution = "off"`,
+    /// nor `"auto"` without libraries. The rest of detekt's analysis rules have a second pass
+    /// here, which those runs skip already. From both releases' rule classes.
+    pub fn runs_only_with_types(self, id: &str) -> bool {
+        match self {
+            DetektVersion::Alpha5 | DetektVersion::Alpha7 => matches!(id, "ForbiddenNamedParam" | "ForbiddenOptIn" | "LongParameterList"),
+        }
+    }
+
     fn earlier(self) -> &'static [Earlier] {
         match self {
             DetektVersion::Alpha5 => ALPHA5,

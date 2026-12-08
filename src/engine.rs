@@ -288,6 +288,9 @@ pub struct Engine {
     sets_types_off: Vec<Vec<&'static str>>,
     /// Whether a lint check is on (then the build scripts' places matter to every file).
     lint_on: bool,
+    /// With `[detekt] type-resolution = "auto"`: the detekt rules on that detekt runs only with
+    /// type resolution though they need no second pass here; off in a run with no libraries.
+    detekt_types_only: Vec<u16>,
 }
 
 /// What lint's Gradle model knows of the build at the root.
@@ -573,6 +576,23 @@ impl Engine {
                 }
             }
         }
+        // detekt without type resolution also never runs the rules it marks as needing it that
+        // run here without a second pass (`LongParameterList` with no `ignoreAnnotatedParameter`):
+        // off with `off`; with `auto`, off in a run that finds no libraries (`Worker`: a model or
+        // classpath may be given after configuration, as `parity` does).
+        let mut detekt_types_only = Vec::new();
+        for i in 0..registry.kt.len() {
+            if states[i].active && metas[i].origin == Origin::Detekt && cfg.detekt_version.runs_only_with_types(metas[i].id) {
+                match cfg.detekt_type_resolution {
+                    DetektTypeResolution::Full => {}
+                    DetektTypeResolution::Auto => detekt_types_only.push(i as u16),
+                    DetektTypeResolution::Off => {
+                        states[i].active = false;
+                        enabled[i] = false;
+                    }
+                }
+            }
+        }
         let mut dispatch: Vec<Vec<u16>> = (0..256).map(|_| Vec::new()).collect();
         let mut gradle_dispatch: Vec<Vec<u16>> = (0..256).map(|_| Vec::new()).collect();
         let mut kt_active = Vec::new();
@@ -763,6 +783,7 @@ impl Engine {
             sets_types_off,
             narrow: false,
             lint_on,
+            detekt_types_only,
         };
         engine.narrow = engine.cfg.targets.as_ref().is_some_and(|t| !t.everything()) && engine.files_independent();
         engine
@@ -2080,6 +2101,11 @@ impl<'e> Worker<'e> {
                         self.check_on[ci] = self.check_on[ci] && check.wants_project();
                     }
                 }
+                if !e.detekt_types_only.is_empty() && !e.has_libraries() {
+                    for &r in &e.detekt_types_only {
+                        self.on[r as usize] = false;
+                    }
+                }
                 // detekt analyses every Kotlin file, scripts (`*.kts`, Gradle's included) too.
                 for &r in &e.kt_active {
                     if self.on[r as usize] {
@@ -3172,6 +3198,36 @@ mod tests {
         let r_auto = e_auto.run();
         assert!(r_auto.findings.is_empty());
         assert_eq!(r_auto.stats.sem_files, 0);
+
+        // detekt marks LongParameterList as needing type resolution, though with no annotations
+        // to ignore it runs here without a second pass: off without it, as in `./gradlew detekt`.
+        write("B.kt", "package a\nfun g(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int) {}\n");
+        let long = |mode: DetektTypeResolution, classpath: bool| {
+            let mut cfg = Config::new(root.clone());
+            cfg.lint_enabled = false;
+            cfg.ktlint_enabled = false;
+            cfg.only = vec!["LongParameterList".into()];
+            cfg.detekt_type_resolution = mode;
+            if classpath {
+                cfg.classpath.push(root.join("lib.jar"));
+            }
+            Engine::new(cfg).run().findings.len()
+        };
+        assert_eq!(long(DetektTypeResolution::Full, false), 1);
+        assert_eq!(long(DetektTypeResolution::Off, false), 0);
+        assert_eq!(long(DetektTypeResolution::Off, true), 0);
+        assert_eq!(long(DetektTypeResolution::Auto, false), 0);
+        assert_eq!(long(DetektTypeResolution::Auto, true), 1);
+        // `auto` decides when the run starts: libraries given after configuration (as `parity`
+        // gives the model's) count.
+        let mut late = Config::new(root.clone());
+        late.lint_enabled = false;
+        late.ktlint_enabled = false;
+        late.only = vec!["LongParameterList".into()];
+        late.detekt_type_resolution = DetektTypeResolution::Auto;
+        let mut late = Engine::new(late);
+        late.cfg.classpath.push(root.join("lib.jar"));
+        assert_eq!(late.run().findings.len(), 1);
 
         // Library-only semantic lint checks without a classpath skip pass 2 completely.
         let mut lint_no_cp = Config::new(root.clone());

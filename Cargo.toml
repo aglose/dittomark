@@ -1,6 +1,6 @@
 [package]
 name = "dittomark"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 # The oldest toolchain CI builds and tests with (the MSRV job): `<[T]>::as_chunks` is 1.88.
 rust-version = "1.88"
