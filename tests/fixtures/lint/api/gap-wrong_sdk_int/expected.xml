@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;gap-wrong_sdk_int&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="gap-wrong_sdk_int"/>
+    </issue>
+
+    <issue
+        id="WrongSdkInt"
+        severity="Error"
+        message="The API level (`Levels.OBJ`) appears to be a full SDK int (encoding major and minor versions), so it should be compared with `SDK_INT_FULL`, not `SDK_INT`"
+        category="Correctness"
+        priority="6"
+        summary="Mismatched SDK_INT or SDK_INT_FULL"
+        explanation="The `SDK_INT` constant can be used to check what the current API level is. The `SDK_INT_FULL` constant also contains this information, but it also carries additional information about minor versions between major releases, and cannot be compared directly with the normal API levels.&#xA;&#xA;You should typically compare `SDK_INT` with the constants in `Build.VERSION_CODES`, and `SDK_INT_FULL` with the constants in `Build.VERSION_CODES_FULL`. This lint check flags suspicious combinations of these comparisons."
+        errorLine1="        if (SDK_INT >= Levels.OBJ) println()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Gaps.kt"
+            line="12"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="WrongSdkInt"
+        severity="Error"
+        message="The API level (`OTHER_FILE`) appears to be a full SDK int (encoding major and minor versions), so it should be compared with `SDK_INT_FULL`, not `SDK_INT`"
+        category="Correctness"
+        priority="6"
+        summary="Mismatched SDK_INT or SDK_INT_FULL"
+        explanation="The `SDK_INT` constant can be used to check what the current API level is. The `SDK_INT_FULL` constant also contains this information, but it also carries additional information about minor versions between major releases, and cannot be compared directly with the normal API levels.&#xA;&#xA;You should typically compare `SDK_INT` with the constants in `Build.VERSION_CODES`, and `SDK_INT_FULL` with the constants in `Build.VERSION_CODES_FULL`. This lint check flags suspicious combinations of these comparisons."
+        errorLine1="        if (SDK_INT >= OTHER_FILE) println()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Gaps.kt"
+            line="13"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="WrongSdkInt"
+        severity="Error"
+        message="The API level (`100_001`) appears to be a full SDK int (encoding major and minor versions), so it should be compared with `SDK_INT_FULL`, not `SDK_INT`"
+        category="Correctness"
+        priority="6"
+        summary="Mismatched SDK_INT or SDK_INT_FULL"
+        explanation="The `SDK_INT` constant can be used to check what the current API level is. The `SDK_INT_FULL` constant also contains this information, but it also carries additional information about minor versions between major releases, and cannot be compared directly with the normal API levels.&#xA;&#xA;You should typically compare `SDK_INT` with the constants in `Build.VERSION_CODES`, and `SDK_INT_FULL` with the constants in `Build.VERSION_CODES_FULL`. This lint check flags suspicious combinations of these comparisons."
+        errorLine1="        if (SDK_INT > 100_001) println()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Gaps.kt"
+            line="16"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="WrongSdkInt"
+        severity="Error"
+        message="The API level (`100_001`) appears to be a full SDK int (encoding major and minor versions), so it should be compared with `SDK_INT_FULL`, not `SDK_INT`"
+        category="Correctness"
+        priority="6"
+        summary="Mismatched SDK_INT or SDK_INT_FULL"
+        explanation="The `SDK_INT` constant can be used to check what the current API level is. The `SDK_INT_FULL` constant also contains this information, but it also carries additional information about minor versions between major releases, and cannot be compared directly with the normal API levels.&#xA;&#xA;You should typically compare `SDK_INT` with the constants in `Build.VERSION_CODES`, and `SDK_INT_FULL` with the constants in `Build.VERSION_CODES_FULL`. This lint check flags suspicious combinations of these comparisons."
+        errorLine1="        if (SDK_INT &lt;= 100_001) println()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Gaps.kt"
+            line="17"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ObsoleteSdkInt"
+        severity="Warning"
+        message="Unnecessary; `SDK_INT` is always >= 24"
+        category="Performance"
+        priority="6"
+        summary="Obsolete SDK_INT Version Check"
+        explanation="This check flags version checks that are not necessary, because the `minSdkVersion` (or surrounding known API level) is already at least as high as the version checked for.&#xA;&#xA;Similarly, it also looks for resources in `-vNN` folders, such as `values-v14` where the version qualifier is less than or equal to the `minSdkVersion`, where the contents should be merged into the best folder."
+        errorLine1="        if (SDK_INT > 100_001) println()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Gaps.kt"
+            line="16"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ObsoleteSdkInt"
+        severity="Warning"
+        message="Unnecessary; `SDK_INT` is never &lt; 24"
+        category="Performance"
+        priority="6"
+        summary="Obsolete SDK_INT Version Check"
+        explanation="This check flags version checks that are not necessary, because the `minSdkVersion` (or surrounding known API level) is already at least as high as the version checked for.&#xA;&#xA;Similarly, it also looks for resources in `-vNN` folders, such as `values-v14` where the version qualifier is less than or equal to the `minSdkVersion`, where the contents should be merged into the best folder."
+        errorLine1="        if (SDK_INT &lt;= 100_001) println()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Gaps.kt"
+            line="17"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ObsoleteSdkInt"
+        severity="Warning"
+        message="Unnecessary; `SDK_INT` is always >= 24"
+        category="Performance"
+        priority="6"
+        summary="Obsolete SDK_INT Version Check"
+        explanation="This check flags version checks that are not necessary, because the `minSdkVersion` (or surrounding known API level) is already at least as high as the version checked for.&#xA;&#xA;Similarly, it also looks for resources in `-vNN` folders, such as `values-v14` where the version qualifier is less than or equal to the `minSdkVersion`, where the contents should be merged into the best folder."
+        errorLine1="        if (SDK_INT >= 100_000) println()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Gaps.kt"
+            line="18"
+            column="13"/>
+    </issue>
+
+</issues>
