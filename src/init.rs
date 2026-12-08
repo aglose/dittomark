@@ -98,6 +98,17 @@ impl Excludes {
     }
 }
 
+/// A separate detekt run detected from the build (e.g. `detektBuildScripts` over Gradle Kotlin
+/// scripts), emitted as a `[[detekt.sets]]` table.
+#[derive(Debug, Default, PartialEq)]
+pub struct DetectedDetektSet {
+    pub name: String,
+    pub include: Vec<String>,
+    pub config: Vec<String>,
+    pub build_upon_default: Option<bool>,
+    pub source: String,
+}
+
 /// What `init` found in a repository. Paths are relative to the root, with `/`.
 #[derive(Debug, Default, PartialEq)]
 pub struct Found {
@@ -109,6 +120,8 @@ pub struct Found {
     pub detekt_configs: Vec<String>,
     /// The configuration files a build script passes to detekt (in its order), and that script.
     pub detekt_named: Option<(Vec<String>, String)>,
+    /// Separate detekt sets detected from the build (such as `detektBuildScripts`).
+    pub detekt_sets: Vec<DetectedDetektSet>,
     /// The detekt release the build uses, and where that is said.
     pub detekt_version: Option<(String, String)>,
     /// The first module script (or else convention plugin) that applies detekt's Gradle plugin.
@@ -264,13 +277,27 @@ pub fn detect(root: &Path) -> Found {
             logic.push(segments[..=i].join("/"));
         }
     }
+    let mut ext_logic: Vec<(String, std::path::PathBuf)> = Vec::new();
     for (f, text) in scripts.iter().filter(|(f, _)| f.ends_with("settings.gradle.kts") || f.ends_with("settings.gradle")) {
         for (i, _) in text.match_indices("includeBuild") {
             if let Some(d) = quoted(text[i..].lines().next().unwrap_or("")).first() {
                 let d = d.trim_start_matches("./").trim_end_matches('/');
                 let base = script_dir(f);
-                if !d.is_empty() && !d.contains("..") && !d.starts_with('/') {
-                    logic.push(if base.is_empty() { d.to_string() } else { format!("{base}/{d}") });
+                if d.is_empty() || d.starts_with('/') {
+                    continue;
+                }
+                let joined = if base.is_empty() { d.to_string() } else { format!("{base}/{d}") };
+                if !d.contains("..") {
+                    logic.push(joined);
+                } else {
+                    let abs = root.join(&joined);
+                    if abs.is_dir() {
+                        if let Ok(canon) = crate::paths::canonical(&abs) {
+                            if !ext_logic.iter().any(|(_, p)| *p == canon) {
+                                ext_logic.push((joined, canon));
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -278,7 +305,8 @@ pub fn detect(root: &Path) -> Found {
     logic.sort();
     logic.dedup();
     let detekt_major = found.detekt_version.as_ref().and_then(|(v, _)| v.split('.').next()?.parse::<u32>().ok());
-    let build_texts = typed::build_texts(root, &scripts, &logic);
+    let mut build_texts = typed::build_texts(root, &scripts, &logic);
+    typed::append_external_logic_texts(&ext_logic, &mut build_texts);
     // A convention plugin's `extensions.configure<DetektExtension> { buildUponDefaultConfig = true }`
     // counts as much as a script's.
     found.build_upon_default = build_texts.iter().find_map(|(f, text)| build_upon_default(text).map(|b| (b, f.clone())));
@@ -297,7 +325,20 @@ pub fn detect(root: &Path) -> Found {
             name == "buildSrc" || name == "build-logic" || scripts.iter().any(|(f, t)| in_dir(f, d) && !nested(f) && own_script(f) && (t.contains("kotlin-dsl") || t.contains("java-gradle-plugin") || t.contains("gradlePlugin")))
         })
         .collect();
-    let conventions: Vec<&(String, String)> = build_texts.iter().filter(|(f, _)| plugin_dirs.iter().any(|d| in_dir(f, d)) && !own_script(f)).collect();
+    let ext_plugin_dirs: Vec<&String> = ext_logic
+        .iter()
+        .map(|(p, _)| p)
+        .filter(|d| {
+            let name = d.rsplit('/').next().unwrap_or(d);
+            name == "buildSrc"
+                || name == "build-logic"
+                || build_texts.iter().any(|(f, t)| in_dir(f, d) && own_script(f) && (t.contains("kotlin-dsl") || t.contains("java-gradle-plugin") || t.contains("gradlePlugin")))
+        })
+        .collect();
+    let conventions: Vec<&(String, String)> = build_texts
+        .iter()
+        .filter(|(f, _)| (plugin_dirs.iter().any(|d| in_dir(f, d)) || ext_plugin_dirs.iter().any(|d| in_dir(f, d))) && !own_script(f))
+        .collect();
     if found.detekt_plugin.is_none() {
         found.detekt_plugin = conventions.iter().find(|(_, t)| applies_detekt(t)).map(|(f, _)| f.clone());
     }
@@ -371,6 +412,73 @@ pub fn detect(root: &Path) -> Found {
     };
     found.detekt_excludes = read_excludes(|(d, _)| d, &applies_detekt, &detekt_needles, &["detekt"]);
     found.ktlint_excludes = read_excludes(|(_, k)| k, &applies_ktlint, &ktlint_needles, &["ktlint", "kotlinter"]);
+    // `ignoredBuildTypes` / `ignoredFlavors` / `ignoredVariants` in detekt extensions.
+    for (f, text) in conventions.iter().map(|(f, t)| (f.as_str(), t.as_str())).chain(module_scripts().map(|(f, t)| (f.as_str(), t.as_str()))) {
+        for (sure, globs) in typed::detekt_ignored_variant_globs(text) {
+            found.detekt_excludes.add(sure, globs, f);
+        }
+    }
+    // `detektBuildScripts` (or any Detekt task targeting `*.gradle.kts`): emit `[[detekt.sets]]`.
+    let mut script_task_cfgs: Vec<String> = Vec::new();
+    for (f, text) in &build_texts {
+        let dir = if f.starts_with("..") { "" } else { script_dir(f) };
+        for task in typed::detekt_build_script_tasks(text) {
+            let mut configs = detekt_configs_named(&task.block, dir, root, false);
+            if configs.is_empty() {
+                configs = detekt_configs_named(&task.block, "", root, false);
+            }
+            if configs.is_empty() {
+                for s in quoted(&task.block) {
+                    if s.ends_with(".yml") || s.ends_with(".yaml") {
+                        let base_name = s.rsplit('/').next().unwrap_or(s);
+                        if let Some(hit) = found.detekt_configs.iter().find(|c| c.ends_with(&format!("/{base_name}")) || c.as_str() == base_name) {
+                            if !configs.contains(hit) {
+                                configs.push(hit.clone());
+                            }
+                        }
+                    }
+                }
+            }
+            if configs.is_empty() && task.name == "detektBuildScripts" {
+                if let Some(hit) = found.detekt_configs.iter().find(|c| {
+                    let name = c.rsplit('/').next().unwrap_or(c).to_ascii_lowercase();
+                    name.contains("kts") || name.contains("build-script") || name.contains("gradle")
+                }) {
+                    configs.push(hit.clone());
+                }
+            }
+            for c in &configs {
+                if !script_task_cfgs.contains(c) {
+                    script_task_cfgs.push(c.clone());
+                }
+            }
+            if task.disabled || configs.is_empty() {
+                continue;
+            }
+            if !found.detekt_sets.iter().any(|s| s.config == configs) {
+                found.detekt_sets.push(DetectedDetektSet {
+                    name: task.name,
+                    include: vec!["**/*.gradle.kts".to_string()],
+                    config: configs,
+                    build_upon_default: build_upon_default(&task.block),
+                    source: f.clone(),
+                });
+            }
+        }
+    }
+    // Keep build-script-set configs out of the main `config = ...` selection when another config exists.
+    if !script_task_cfgs.is_empty() {
+        let has_other = found.detekt_configs.iter().any(|c| !script_task_cfgs.contains(c));
+        if has_other {
+            if let Some((named, _)) = &mut found.detekt_named {
+                named.retain(|c| !script_task_cfgs.contains(c));
+                if named.is_empty() {
+                    found.detekt_named = None;
+                }
+            }
+            found.detekt_configs.sort_by_key(|c| script_task_cfgs.contains(c));
+        }
+    }
 
     // Build logic no tool checks: a plugin build whose own scripts apply none of the tools (in
     // `plugins { }` or by `apply`), when nothing at the root reaches it either (spotless over
@@ -1027,16 +1135,17 @@ pub fn render(found: &Found) -> String {
             format!("[{}]", files.iter().map(|f| format!("\"{f}\"")).collect::<Vec<_>>().join(", "))
         }
     };
+    let set_configs: Vec<&String> = found.detekt_sets.iter().flat_map(|set| set.config.iter()).collect();
     let others: Vec<&String> = match &found.detekt_named {
         Some((named, script)) => {
             let what = if named.len() == 1 { "it" } else { "them, in order (later files win)" };
             s.push_str(&format!("# {script} passes {} to detekt: detekt's rules read their settings from {what}, unchanged.\nconfig = {}\n", list(&named.iter().map(String::as_str).collect::<Vec<_>>()), toml_list(named)));
-            found.detekt_configs.iter().filter(|f| !named.contains(f)).collect()
+            found.detekt_configs.iter().filter(|f| !named.contains(f) && !set_configs.contains(f)).collect()
         }
         None => match found.detekt_configs.split_first() {
             Some((first, rest)) => {
                 s.push_str(&format!("# Found {first}: detekt's rules read their settings from it, unchanged.\nconfig = \"{first}\"\n"));
-                rest.iter().collect()
+                rest.iter().filter(|f| !set_configs.contains(f)).collect()
             }
             None => {
                 s.push_str("# No detekt configuration found: detekt's rules run with detekt's defaults. To use one:\n# config = \"config/detekt/detekt.yml\"\n");
@@ -1087,6 +1196,18 @@ pub fn render(found: &Found) -> String {
             "# Nothing here runs detekt with type resolution (a compilation's or a variant's task, such as\n# detektMain, detektDebug or detektMainJvm, or a Detekt task given a classpath): `./gradlew detekt`\n# runs without it, which skips every rule detekt marks as needing it, and so does this. If your CI\n# runs one of those tasks, delete this line.\ntype-resolution = \"off\"\n",
         ),
         None => {}
+    }
+    for set in &found.detekt_sets {
+        s.push_str(&format!(
+            "\n# {} configures `{}` for Gradle Kotlin build scripts:\n[[detekt.sets]]\ninclude = [{}]\nconfig = {}\n",
+            set.source,
+            set.name,
+            quoted_list(&set.include),
+            toml_list(&set.config),
+        ));
+        if let Some(b) = set.build_upon_default {
+            s.push_str(&format!("build-upon-default-config = {b}\n"));
+        }
     }
 
     s.push_str("\n[lint]\n");
@@ -1243,6 +1364,9 @@ pub fn command(root: &Path, shown_root: Option<&str>, force: bool, quiet: bool) 
     }
     if let Some(c) = found.detekt_configs.first() {
         said(format!("detekt configuration: {c}"));
+    }
+    for set in &found.detekt_sets {
+        said(format!("detekt set ({}): {}", set.name, set.config.join(", ")));
     }
     if let Some((v, _)) = &found.detekt_version {
         said(format!("detekt version: {v}"));

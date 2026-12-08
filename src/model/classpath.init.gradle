@@ -409,8 +409,38 @@ gradle.projectsEvaluated { g ->
                     def dc = android.defaultConfig
                     def minSdk = dc?.minSdk ?: dc?.minSdkVersion?.apiLevel
                     def targetSdk = dc?.targetSdk ?: dc?.targetSdkVersion?.apiLevel
-                    if (minSdk != null || targetSdk != null) {
-                        emit("sdk", projPath, minSdk != null ? minSdk : "", targetSdk != null ? targetSdk : "")
+                    def compileSdk = prop(android, "compileSdk")
+                    if (compileSdk == null) {
+                        def csv = prop(android, "compileSdkVersion")?.toString()
+                        if (csv != null) {
+                            def m = (csv =~ /(\d+)$/)
+                            if (m.find()) { compileSdk = m.group(1) }
+                        }
+                    }
+                    if (minSdk != null || targetSdk != null || compileSdk != null) {
+                        emit("sdk", projPath, minSdk != null ? minSdk : "", targetSdk != null ? targetSdk : "", compileSdk != null ? compileSdk : "")
+                    }
+                    def rc = new LinkedHashSet<String>()
+                    rc.addAll(asStrings(prop(dc, "resourceConfigurations")))
+                    prop(android, "productFlavors")?.each { fl ->
+                        def fName = prop(fl, "name")?.toString()
+                        def fMin = prop(fl, "minSdk") ?: prop(prop(fl, "minSdkVersion"), "apiLevel")
+                        def fTarget = prop(fl, "targetSdk") ?: prop(prop(fl, "targetSdkVersion"), "apiLevel")
+                        if (fName != null && (fMin != null || fTarget != null)) {
+                            emit("variant-sdk", projPath, "flavor:${fName}", fMin != null ? fMin : "", fTarget != null ? fTarget : "")
+                        }
+                        rc.addAll(asStrings(prop(fl, "resourceConfigurations")))
+                    }
+                    prop(android, "buildTypes")?.each { bt ->
+                        def bName = prop(bt, "name")?.toString()
+                        def bMin = prop(bt, "minSdk") ?: prop(prop(bt, "minSdkVersion"), "apiLevel")
+                        def bTarget = prop(bt, "targetSdk") ?: prop(prop(bt, "targetSdkVersion"), "apiLevel")
+                        if (bName != null && (bMin != null || bTarget != null)) {
+                            emit("variant-sdk", projPath, "buildType:${bName}", bMin != null ? bMin : "", bTarget != null ? bTarget : "")
+                        }
+                    }
+                    if (!rc.isEmpty()) {
+                        emit("res-config", projPath, rc.sort().join(" "))
                     }
                 } catch (Throwable ignored) {}
                 try {

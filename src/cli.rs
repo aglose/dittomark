@@ -28,6 +28,8 @@ macro_rules! run_options {
   --min-sdk N            minSdkVersion, for the lint checks that need it (default: the manifest's)
   --target-sdk N         targetSdkVersion, likewise
   --lint-config FILE     A lint.xml to read issues' severities and ignored paths from
+  --app-modules MOD,...  Scope lint findings to these app modules and their transitive project
+                         dependencies (`*` = all app modules; dittomark.toml: [lint] app-modules)
   --rules PACK           A custom rule pack (YAML) to run as well (may repeat)
   --plugin LIB           A rule plugin (shared library) to run as well (may repeat)
   --threads N            Worker threads (default: one per core)
@@ -429,6 +431,8 @@ struct Args {
     explicit_root: Option<PathBuf>,
     /// `--changed-since`, `--staged`, `--files-from`.
     sources: crate::targets::Sources,
+    /// `--app-modules`: scope lint findings to these app modules and their transitive dependencies.
+    app_modules: Vec<String>,
     rest: Vec<String>,
 }
 
@@ -484,6 +488,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         force: false,
         explicit_root: None,
         sources: Default::default(),
+        app_modules: Vec::new(),
         rest: Vec::new(),
     };
     let mut i = 0;
@@ -510,6 +515,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--min-sdk" => a.min_sdk = Some(value()?.parse().map_err(|_| "--min-sdk needs a number".to_string())?),
             "--target-sdk" => a.target_sdk = Some(value()?.parse().map_err(|_| "--target-sdk needs a number".to_string())?),
             "--lint-config" => a.lint_config = Some(PathBuf::from(value()?)),
+            "--app-modules" => a.app_modules.extend(value()?.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty())),
             "--rules" => a.rule_packs.push(PathBuf::from(value()?)),
             "--plugin" => a.plugins.push(PathBuf::from(value()?)),
             "--import-lint" => a.import_lint.push(PathBuf::from(value()?)),
@@ -621,6 +627,9 @@ fn build_config(a: &Args, root: &Path) -> Result<Config, String> {
     }
     if let Some(t) = a.target_sdk {
         cfg.target_sdk = Some(t);
+    }
+    if !a.app_modules.is_empty() {
+        cfg.lint_app_modules = a.app_modules.clone();
     }
     for p in &a.classpath {
         cfg.read_classpath_file(p);

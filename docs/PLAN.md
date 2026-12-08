@@ -14,17 +14,17 @@ Measured on this branch, release build, 12 cores:
 | Element X | 4,462 Kotlin, 2,538 XML, 281 Gradle | 501k | 0.38 to 0.51 s | 1.2 s | 262 MB |
 | Large app (from #27) | about 12k Kotlin | | about 2 s | | |
 
-What is missing (`dittomark rules --unported`, 61 entries after #80–#125, #64 and #144; it was 377 when
-this plan was written; 969 rules are ported: 590 lint, 277 detekt, 102 ktlint):
+What is missing (`dittomark rules --unported`, 60 entries after #80–#125, #64, #144 and Batch 3; it was 377 when
+this plan was written; 970 rules are ported: 590 lint, 278 detekt, 102 ktlint):
 
 - **ktlint**: nothing in check mode (102 rules ported). In fix mode (#23), 82 of 101 standard
   rules have autofixers (`dittomark fix` CLI, 29 byte-exact fixtures across #68, #71, #75, #77,
   #117, and #134 which added `standard:indent` and `standard:wrapping`); all 19 remaining standard
   rules are report-only or no-ops in ktlint 1.8.0 itself.
-- **detekt**: 11 entries unported — only the 2 Layer-7 compiler diagnostics (`UnsafeCast`, on by
-  default, and `Deprecation`) and the 9 compose-rules placeholders (which detekt runs only in full
-  analysis mode). 100 of 102 detekt type rules are ported (58 through #72 plus all 42 feasible
-  `#41`–`#44` type rules across #121, #123, #124, #125).
+- **detekt**: 10 entries unported — only the 1 remaining Layer-7 compiler diagnostic (`Deprecation`)
+  and the 9 compose-rules placeholders (which detekt runs only in full analysis mode). 101 of 102
+  detekt type rules are ported (58 through #72, 42 feasible `#41`–`#44` type rules across #121,
+  #123, #124, #125, and `UnsafeCast` in Batch 3).
 - **lint**: 50 issues (down from 66 after #144 ported the 11 typed compose runtime checks,
   `WrongSdkInt`, `MissingExplicitUriGrant`, `ThreadConstraint`, `StaticInitializerThreadConstraint`
   and `CompileTimeConstant` against the lint 9.6 oracle; 590 ported). The 50 are triaged by blocker in

@@ -18,7 +18,7 @@
 //! this file with that name (the only one), not for one elsewhere.
 
 use crate::rules::lint::bidirectional_text::uast_visits;
-use crate::rules::lint::hardware_id::{call_args, call_start, const_string, is_extension, names_class, receiver, receiver_has_type, surrounding_method};
+use crate::rules::lint::hardware_id::{call_args, call_start, const_string, is_extension, names_class, receiver, receiver_has_type, resolve, surrounding_method};
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;
@@ -63,7 +63,7 @@ impl LintCheck for Check {
             return;
         }
         let args = call_args(f, call);
-        if args.len() < 2 {
+        if args.len() != 2 {
             return;
         }
         let Some(value) = const_string(f, args[0]) else { return };
@@ -112,11 +112,12 @@ fn find_modifications(f: &KtFile, reference: u32, keys: &mut Vec<String>, depth:
     }
     let Some(method) = surrounding_method(f, reference) else { return };
     let text = f.text(reference);
+    let ref_decl = (f.tree.k(reference) == K::NameRef).then(|| resolve(f, reference)).flatten();
     for n in f.tree.descendants(method) {
         match f.tree.k(n) {
             // A local variable of that name initialized by a call: what the called function
             // returns.
-            K::Property if is_local(f, n) && f.name(n) == Some(text) => {
+            K::Property if is_local(f, n) && f.name(n) == Some(text) && ref_decl.is_none_or(|d| d == n) => {
                 let Some(init) = initializer(f, n) else { continue };
                 let init = deparenthesize(f, init);
                 let callee = match f.tree.k(init) {
@@ -137,10 +138,19 @@ fn find_modifications(f: &KtFile, reference: u32, keys: &mut Vec<String>, depth:
                     continue;
                 }
                 let Some(r) = receiver(f, n) else { continue };
-                if f.text(deparenthesize(f, r)) != text {
+                let r = deparenthesize(f, r);
+                if f.text(r) != text {
                     continue;
                 }
+                if let Some(rd) = ref_decl {
+                    if f.tree.k(r) == K::NameRef && resolve(f, r) != Some(rd) {
+                        continue;
+                    }
+                }
                 let args = call_args(f, n);
+                if args.len() != 2 {
+                    continue;
+                }
                 if let Some(key) = args.first().and_then(|&a| const_string(f, a)) {
                     keys.push(key);
                 }

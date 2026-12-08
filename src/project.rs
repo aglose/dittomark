@@ -272,6 +272,12 @@ impl<'a> Project<'a> {
                 if let Some(v) = mm.target_sdk {
                     mi.target_sdk = Some(v);
                 }
+                if let Some(v) = mm.compile_sdk {
+                    mi.compile_sdk = Some(v);
+                }
+                if !mm.res_configs.is_empty() {
+                    mi.res_configs = mm.res_configs.clone();
+                }
                 if mm.vector_support_lib.is_some() {
                     mi.vector_support_lib = mm.vector_support_lib;
                 }
@@ -573,6 +579,147 @@ pub struct ModuleInfo {
     pub proguard_files: Vec<String>,
     /// `android.defaultConfig.vectorDrawables.useSupportLibrary` from `.dittomark/model`, if known.
     pub vector_support_lib: Option<bool>,
+    /// `defaultConfig.resourceConfigurations` (`resConfigs`) from `.dittomark/model`.
+    pub res_configs: Vec<String>,
+}
+
+/// The project and external AAR manifests that form a main module's merged manifest.
+#[derive(Clone, Debug, Default)]
+pub struct MergedManifests {
+    /// File indices into `Project::files` for the main module and its transitive project dependencies.
+    pub project_files: Vec<u32>,
+    /// External AAR `AndroidManifest.xml` paths from `.dittomark/model`.
+    pub external_paths: Vec<std::path::PathBuf>,
+}
+
+impl Project<'_> {
+    /// `main_mod` followed by all transitive local project dependencies (breadth-first, deduplicated).
+    pub fn transitive_deps(&self, main_mod: u32) -> Vec<u32> {
+        let mut out = Vec::new();
+        if (main_mod as usize) >= self.module_info.len() {
+            return out;
+        }
+        out.push(main_mod);
+        let mut head = 0;
+        while head < out.len() {
+            let cur = out[head];
+            head += 1;
+            if let Some(mi) = self.module_info.get(cur as usize) {
+                for &dep in &mi.dependencies {
+                    if (dep as usize) < self.module_info.len() && !out.contains(&dep) {
+                        out.push(dep);
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    /// Substitute `${placeholder}` occurrences in `text` using `.dittomark/model`'s
+    /// `manifestPlaceholders` for `module` (preferring `buildType:debug`, then `defaultConfig`,
+    /// then a unique value across scopes). Unknown placeholders are preserved as written.
+    pub fn substitute_placeholders(&self, module: u32, text: &str) -> String {
+        if !text.contains("${") {
+            return text.to_string();
+        }
+        let Some(model) = self.model.as_deref() else { return text.to_string() };
+        let Some(dir) = self.modules.get(module as usize) else { return text.to_string() };
+        let Some(mm) = model.find_module(dir) else { return text.to_string() };
+        if mm.placeholders.is_empty() {
+            return text.to_string();
+        }
+        fn lookup<'m>(mm: &'m crate::model::Module, name: &str) -> Option<&'m str> {
+            if let Some(p) = mm.placeholders.iter().find(|p| p.name == name && p.scope == "buildType:debug") {
+                return Some(p.value.as_str());
+            }
+            if let Some(v) = mm.placeholder(name) {
+                return Some(v);
+            }
+            let mut first: Option<&'m str> = None;
+            for p in &mm.placeholders {
+                if p.name == name {
+                    match first {
+                        None => first = Some(p.value.as_str()),
+                        Some(v) if v != p.value.as_str() => return None,
+                        Some(_) => {}
+                    }
+                }
+            }
+            first
+        }
+        let mut out = String::with_capacity(text.len());
+        let mut rest = text;
+        while let Some(i) = rest.find("${") {
+            out.push_str(&rest[..i]);
+            let after = &rest[i + 2..];
+            if let Some(end) = after.find('}') {
+                let name = &after[..end];
+                if let Some(val) = lookup(mm, name) {
+                    out.push_str(val);
+                } else {
+                    out.push_str(&rest[i..i + 2 + end + 1]);
+                }
+                rest = &after[end + 1..];
+            } else {
+                out.push_str(&rest[i..]);
+                rest = "";
+                break;
+            }
+        }
+        out.push_str(rest);
+        out
+    }
+
+    /// Collect all non-test manifest files belonging to `main_mod` and its transitive local
+    /// project dependencies, plus any external AAR manifests recorded for `main_mod` in
+    /// `.dittomark/model`.
+    pub fn merged_manifests(&self, main_mod: u32) -> MergedManifests {
+        let mut out = MergedManifests::default();
+        let mods = self.transitive_deps(main_mod);
+        for (idx, sf) in self.files.iter().enumerate() {
+            let f = idx as u32;
+            if sf.kind == FileKind::Xml(crate::rules::XmlKind::Manifest) && !self.in_test_sources(f) && mods.contains(&self.module(f)) {
+                out.project_files.push(f);
+            }
+        }
+        if let (Some(model), Some(dir)) = (self.model.as_deref(), self.modules.get(main_mod as usize)) {
+            let lookup_dir = if dir.is_empty() { "." } else { dir.as_str() };
+            if let Some(paths) = model.module_manifests(lookup_dir) {
+                out.external_paths.extend(paths.into_iter().map(std::path::Path::to_path_buf));
+            }
+        }
+        out
+    }
+
+    /// Parse and visit every manifest in `main_mod`'s merged manifest view (in-project manifests
+    /// first, then external AAR manifests). The callback receives `(xml_file, is_external_aar)`.
+    pub fn visit_merged_manifests(&self, main_mod: u32, mut visit: impl FnMut(&crate::xml::XmlFile, bool)) {
+        let merged = self.merged_manifests(main_mod);
+        let mut doc = crate::xml::XmlDoc::default();
+        for f in merged.project_files {
+            let cached = self.file_bytes.lock().unwrap().get(&f).cloned();
+            let bytes = match cached {
+                Some(b) => b,
+                None => {
+                    let b: Option<std::sync::Arc<[u8]>> = std::fs::read(self.root.join(self.path(f))).ok().map(Into::into);
+                    self.file_bytes.lock().unwrap().entry(f).or_insert(b).clone()
+                }
+            };
+            if let Some(bytes) = bytes.as_deref() {
+                doc.parse(bytes);
+                let xf = crate::xml::XmlFile { path: self.path(f), src: bytes, doc: &doc, kind: crate::rules::XmlKind::Manifest };
+                visit(&xf, false);
+            }
+        }
+        for path in merged.external_paths {
+            if let Ok(bytes) = std::fs::read(&path) {
+                doc.parse(&bytes);
+                let name = path.to_string_lossy();
+                let xf = crate::xml::XmlFile { path: &name, src: &bytes, doc: &doc, kind: crate::rules::XmlKind::Manifest };
+                visit(&xf, true);
+            }
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
