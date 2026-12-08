@@ -1,7 +1,7 @@
 //! `dittomark init`: what it finds in a repository, the `dittomark.toml` it writes (which must
 //! load), and that it never replaces one without `--force`.
 
-use dittomark::config::Config;
+use dittomark::config::{Config, DetektTypeResolution};
 use dittomark::rules::detekt_versions::DetektVersion;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -193,6 +193,124 @@ fn a_detekt_version_dittomark_does_not_follow_is_noted_not_written() {
     assert!(toml.contains("\nconfig = \"lint.xml\"\n"), "{toml}");
     let cfg = Config::load(root.clone(), &root.join("dittomark.toml")).unwrap();
     assert!(!cfg.detekt_defaults);
+
+    // A convention plugin that sets it (Element X's `extensions.configure<DetektExtension>`).
+    write(&root, "plugins/src/main/kotlin/extension/CommonConventions.kt", "fun Project.configureQuality() {\n    extensions.configure<DetektExtension> {\n        // not false\n        buildUponDefaultConfig = true\n    }\n}\n");
+    write(&root, "settings.gradle", "pluginManagement {\n    includeBuild(\"plugins\")\n}\ninclude ':app'\n");
+    let o = run(&["init", s(&root), "--force"]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    assert!(toml.contains("# plugins/src/main/kotlin/extension/CommonConventions.kt sets buildUponDefaultConfig = true:\n") && toml.contains("\nbuild-upon-default-config = true\n"), "{toml}");
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn a_convention_plugins_settings_are_read() {
+    // Element X's layout: an included build of convention plugins applies detekt and ktlint to the
+    // modules, excludes vendored files from them, and states minSdk; it checks nothing of its own.
+    let root = temp_dir("conventions");
+    // (A settings script that names the build logic and mentions detekt does not run detekt on it.)
+    write(&root, "settings.gradle.kts", "pluginManagement {\n    includeBuild(\"plugins\")\n}\nrootProject.name = \"detekt-sample\"\ninclude(\":lib\")\n");
+    write(&root, "plugins/settings.gradle.kts", "rootProject.name = \"plugins\"\n");
+    write(&root, "plugins/build.gradle.kts", "plugins {\n    `kotlin-dsl`\n}\ndependencies {\n    implementation(libs.plugins.detekt.asDependency())\n}\n");
+    write(&root, "plugins/src/main/kotlin/app.common.gradle.kts", "plugins {\n    id(\"dev.detekt\")\n    id(\"org.jlleitschuh.gradle.ktlint\")\n}\nconfigureQuality()\n");
+    write(&root, "plugins/src/main/kotlin/Quality.kt", "fun Project.configureQuality() {\n    tasks.withType<Detekt>().configureEach {\n        exclude(\"org/vendored/**\")\n    }\n    extensions.configure<KtlintExtension> {\n        filter {\n            exclude { it.file.path.contains(\"generated\") }\n            exclude(\"**/Vendored.kt\")\n        }\n    }\n}\n\nprivate const val MIN_SDK_FOSS = 24\nprivate const val MIN_SDK_ENTERPRISE = 33\nfun minSdk(enterprise: Boolean) = if (enterprise) MIN_SDK_ENTERPRISE else MIN_SDK_FOSS\n\nfun  unchecked() {}\n");
+    // A test fixture of the plugins says otherwise: not read.
+    write(&root, "plugins/src/functionalTest/kotlin/QualityTest.kt", "val fixture = \"\"\"\ndetekt { buildUponDefaultConfig = true }\nandroid { defaultConfig { minSdk = 21 } }\n\"\"\"\n");
+    write(&root, ".editorconfig", "[*.{kt,kts}]\nktlint_code_style = ktlint_official\n");
+    write(&root, "lib/build.gradle.kts", "plugins {\n    id(\"app.common\")\n}\n");
+    write(&root, "lib/src/main/kotlin/org/vendored/Vendored.kt", "package org.vendored\n\nfun  vendored() {}\n");
+    write(&root, "lib/src/main/kotlin/app/Own.kt", "package app\n\nfun  own() {}\n");
+    let o = run(&["init", s(&root)]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    for line in [
+        "# plugins holds the build's own logic (convention plugins), whose build runs none of detekt, lint\n# and ktlint: not checked.\nexclude = [\"plugins/**\"]\n",
+        "# plugins/src/main/kotlin/app.common.gradle.kts applies detekt's Gradle plugin",
+        "\ninclude = [\"**/src/**\"]\n# plugins/src/main/kotlin/Quality.kt excludes these from detekt (Gradle matches them in each source directory):\nexclude = [\"**/src/*/{kotlin,java}/org/vendored/**\"]\n",
+        "# plugins/src/main/kotlin/Quality.kt excludes these from ktlint (Gradle matches them in each source directory):\nexclude = [\"**/src/*/{kotlin,java}/**/Vendored.kt\"]\n",
+        "the build logic sets it (plugins/src/main/kotlin/Quality.kt, choosing among 24, 33 (a build option; the lowest is the default build's in most builds)):\nmin-sdk = 24\n",
+    ] {
+        assert!(toml.contains(line), "{line:?} not in\n{toml}");
+    }
+    assert!(!toml.contains("build-upon-default-config = true"), "{toml}");
+    let cfg = Config::load(root.clone(), &root.join("dittomark.toml")).unwrap();
+    assert_eq!(cfg.ktlint_exclude, ["**/src/*/{kotlin,java}/**/Vendored.kt"]);
+    // detekt's EmptyFunctionBlock and ktlint's no-multi-spaces: only on the module's own file.
+    let o = run(&["check", s(&root), "--no-baseline"]);
+    let out = text(&o.stdout);
+    assert!(out.contains("lib/src/main/kotlin/app/Own.kt") && out.contains("[EmptyFunctionBlock]") && out.contains("[standard:no-multi-spaces]"), "{out}");
+    assert!(!out.contains("Vendored.kt") && !out.contains("plugins/"), "{out}");
+
+    // spotless at the root over every Kotlin file reaches the build logic: it stays checked.
+    write(&root, "build.gradle.kts", "plugins { id(\"com.diffplug.spotless\") }\nspotless { kotlin { target(\"**/*.kt\"); ktlint() } }\n");
+    let o = run(&["init", s(&root), "--force"]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    assert!(!toml.contains("exclude = [\"plugins/**\"]"), "{toml}");
+    let _ = std::fs::remove_dir_all(&root);
+
+    // alkaa's: `apply<DetektPlugin>()` in a precompiled convention, which names the configuration
+    // from the root.
+    let root = temp_dir("conventions-alkaa");
+    write(&root, "settings.gradle.kts", "includeBuild(\"plugins\")\ninclude(\":lib\")\n");
+    write(&root, "plugins/build.gradle.kts", "plugins {\n    `kotlin-dsl`\n}\ndependencies {\n    implementation(libs.detekt)\n}\n");
+    write(&root, "plugins/src/main/java/quality/detekt.gradle.kts", "apply<DetektPlugin>()\n\nconfigure<DetektExtension> {\n    config.setFrom(\"$rootDir/config/filters/detekt.yml\")\n}\n");
+    write(&root, "config/filters/detekt.yml", "naming:\n  FunctionNaming:\n    ignoreAnnotated: [ 'Composable' ]\n");
+    write(&root, "lib/build.gradle.kts", "plugins {\n    id(\"quality.detekt\")\n}\n");
+    let o = run(&["init", s(&root)]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    for line in ["passes config/filters/detekt.yml to detekt", "\nconfig = \"config/filters/detekt.yml\"\n", "plugins/src/main/java/quality/detekt.gradle.kts applies detekt's Gradle plugin", "\nexclude = [\"plugins/**\"]\n"] {
+        assert!(toml.contains(line), "{line:?} not in\n{toml}");
+    }
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn a_convention_plugins_settings_init_cannot_be_sure_of_are_commented_out() {
+    // nowinandroid's layout: binary convention plugins, registered in build-logic's own
+    // `gradlePlugin { plugins { … } }` (which applies nothing to build-logic itself). One applies
+    // detekt; another, for some modules only, excludes a directory in its `override fun apply`.
+    // Its minSdk is a constant of another file, and a test plugin sets another level.
+    let root = temp_dir("conventions-binary");
+    write(&root, "settings.gradle.kts", "pluginManagement {\n    includeBuild(\"build-logic\")\n}\ninclude(\":lib\", \":legacy\")\n");
+    write(&root, "build-logic/settings.gradle.kts", "include(\":convention\")\n");
+    write(&root, "build-logic/convention/build.gradle.kts", "plugins {\n    `kotlin-dsl`\n}\ndependencies {\n    compileOnly(libs.android.gradlePlugin)\n}\ngradlePlugin {\n    plugins {\n        register(\"androidLibrary\") {\n            id = \"app.android.library\"\n            implementationClass = \"AndroidLibraryConventionPlugin\"\n        }\n    }\n}\n");
+    write(&root, "build-logic/convention/src/main/kotlin/DetektConventionPlugin.kt", "class DetektConventionPlugin : Plugin<Project> {\n    override fun apply(target: Project) {\n        with(target) {\n            pluginManager.apply(\"io.gitlab.arturbosch.detekt\")\n        }\n    }\n}\n");
+    write(&root, "build-logic/convention/src/main/kotlin/LegacyConventionPlugin.kt", "class LegacyConventionPlugin : Plugin<Project> {\n    override fun apply(target: Project) {\n        target.tasks.withType<Detekt>().configureEach { exclude(\"**/ui/**\") }\n    }\n}\n");
+    write(&root, "build-logic/convention/src/main/kotlin/Config.kt", "object Config {\n    const val MIN_SDK = 21\n}\n");
+    write(&root, "build-logic/convention/src/main/kotlin/KotlinAndroid.kt", "fun configureKotlinAndroid(ext: CommonExtension) {\n    ext.defaultConfig { minSdk = Config.MIN_SDK }\n}\n");
+    write(&root, "build-logic/convention/src/main/kotlin/AndroidTestConventionPlugin.kt", "fun configureTest(ext: CommonExtension) {\n    ext.defaultConfig { minSdk = 28 }\n}\n");
+    write(&root, "lib/build.gradle.kts", "plugins {\n    id(\"app.detekt\")\n}\n");
+    write(&root, "legacy/build.gradle.kts", "plugins {\n    id(\"app.detekt\")\n    id(\"app.legacy\")\n}\n");
+    let o = run(&["init", s(&root)]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    for line in [
+        "\nexclude = [\"build-logic/**\"]\n",
+        "# build-logic/convention/src/main/kotlin/LegacyConventionPlugin.kt excludes these from detekt for some modules",
+        "\n# exclude = [\"**/src/*/{kotlin,java}/**/ui/**\"]\n",
+        "the build logic sets different levels for\n# different modules (build-logic/convention/src/main/kotlin/AndroidTestConventionPlugin.kt, build-logic/convention/src/main/kotlin/KotlinAndroid.kt: 21, 28)",
+    ] {
+        assert!(toml.contains(line), "{line:?} not in\n{toml}");
+    }
+    assert!(!toml.contains("\nexclude = [\"**/src/*/{kotlin,java}/**/ui/**\"]") && !toml.contains("\nmin-sdk ="), "{toml}");
+    let _ = std::fs::remove_dir_all(&root);
+
+    // Two conventions apply detekt, one with an exclude: not every module's.
+    let root = temp_dir("conventions-two");
+    write(&root, "settings.gradle.kts", "includeBuild(\"build-logic\")\ninclude(\":a\", \":b\")\n");
+    write(&root, "build-logic/build.gradle.kts", "plugins {\n    `kotlin-dsl`\n}\n");
+    write(&root, "build-logic/src/main/kotlin/acme.android-library.gradle.kts", "plugins {\n    id(\"io.gitlab.arturbosch.detekt\")\n}\n");
+    write(&root, "build-logic/src/main/kotlin/acme.jvm-library.gradle.kts", "plugins {\n    id(\"io.gitlab.arturbosch.detekt\")\n}\ntasks.withType<Detekt>().configureEach {\n    exclude(\"**/generated/**\")\n}\n");
+    write(&root, "a/build.gradle.kts", "plugins {\n    id(\"acme.android-library\")\n}\n");
+    write(&root, "b/build.gradle.kts", "plugins {\n    id(\"acme.jvm-library\")\n}\n");
+    let o = run(&["init", s(&root)]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    assert!(toml.contains("\n# exclude = [\"**/src/*/{kotlin,java}/**/generated/**\"]\n"), "{toml}");
+    assert!(!toml.contains("\nexclude = [\"**/src/*/{kotlin,java}/**/generated/**\"]"), "{toml}");
     let _ = std::fs::remove_dir_all(&root);
 }
 
@@ -383,4 +501,157 @@ fn init_takes_only_its_own_options() {
         assert!(text(&o.stderr).contains(&format!("`--force` is an option of `init`, not of `{cmd}`")), "{}", text(&o.stderr));
     }
     let _ = std::fs::remove_dir_all(&root);
+}
+
+/// A build that runs detekt, with a function `LongParameterList` reports only with type resolution.
+fn detekt_repo(tag: &str) -> PathBuf {
+    let root = temp_dir(tag);
+    write(&root, "settings.gradle.kts", "include(\":app\")\n");
+    write(&root, "app/build.gradle.kts", "plugins { id(\"dev.detekt\") version \"2.0.0-alpha.7\" }\n\ndetekt { buildUponDefaultConfig = true }\n");
+    write(&root, "app/src/main/kotlin/app/A.kt", "package app\n\nfun many(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int): Int = a + b + c + d + e + f + g\n");
+    root
+}
+
+#[test]
+fn detekt_runs_without_type_resolution_unless_something_runs_a_source_sets_task() {
+    // Nothing runs detektMain: `./gradlew detekt` skips the rules that need type resolution, and
+    // so does the file written.
+    let root = detekt_repo("plain-detekt");
+    // Named only in comments, and as one of the plugin's other tasks: not run.
+    write(&root, ".github/workflows/ci.yml", "jobs:\n  check:\n    steps:\n      # not detektMain: it compiles everything\n      - run: ./gradlew detekt detektBaselineMain # detektTest later\n");
+    write(&root, "build.gradle.kts", "// tasks.named(\"check\") { dependsOn(\"detektMain\") }\ntasks.named(\"detektMain\") { enabled = false }\n");
+    // A label, an apostrophe before a comment, 1.23's non-JVM KMP task, 2.0's source-set task.
+    write(&root, ".github/workflows/kmp.yml", "name: detektMain is too slow\njobs:\n  k:\n    steps:\n      - name: Run detekt's checks # detektMain later\n        run: ./gradlew detektMetadataMain detektCommonMainSourceSet\n");
+    // Documentation, an echo, an excluded task, a block comment: none of them runs one.
+    write(&root, ".github/PULL_REQUEST_TEMPLATE.md", "- [ ] I ran `./gradlew detektMain` locally\n");
+    write(&root, "scripts/check.sh", "#!/bin/sh\n./gradlew detekt -x detektMain || { echo \"try ./gradlew detektMain\"; exit 1; }\n");
+    write(&root, "core/build.gradle.kts", "/*\ntasks.named(\"check\") {\n    dependsOn(\"detektMain\")\n}\n*/\ntasks.withType<Detekt>().configureEach { exclude(\"**/libraries/**\") }\n");
+    // An issue form, help text, a bare reference before another task's classpath, baseline tasks.
+    write(&root, ".github/ISSUE_TEMPLATE/bug.yml", "body:\n  - type: textarea\n    attributes:\n      placeholder: |\n        run ./gradlew detektMain on :core\n");
+    write(&root, ".githooks/pre-commit", "#!/bin/sh\n./gradlew detekt || {\n  cat <<MSG\nFor the type-resolved rules, run ./gradlew detektMain\nMSG\n  exit 1\n}\n");
+    write(&root, "lib/build.gradle", "check.dependsOn tasks.detekt\ntasks.register('runTool', JavaExec) {\n    classpath = sourceSets.main.runtimeClasspath\n}\ntasks.register('baselines') { dependsOn(tasks.withType(DetektCreateBaselineTask)) }\n");
+    let o = run(&["init", s(&root)]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    assert!(toml.contains("\ntype-resolution = \"off\"\n"), "{toml}");
+    assert!(text(&o.stdout).contains("detekt type resolution: off"), "{}", text(&o.stdout));
+    let cfg = Config::load(root.clone(), &root.join("dittomark.toml")).unwrap();
+    assert_eq!(cfg.detekt_type_resolution, DetektTypeResolution::Off);
+    let o = run(&["check", s(&root), "--no-baseline"]);
+    assert_eq!(code(&o), 0, "{}\n{}", text(&o.stdout), text(&o.stderr));
+    let _ = std::fs::remove_dir_all(&root);
+
+    // CI runs a source set's task: detekt runs them, and so does dittomark.
+    let root = detekt_repo("typed-detekt");
+    write(&root, ".github/workflows/ci.yml", "jobs:\n  check:\n    steps:\n      - run: ./gradlew :app:detektMain --continue\n");
+    let o = run(&["init", s(&root)]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    assert!(toml.contains("# .github/workflows/ci.yml runs :app:detektMain, which runs detekt with type resolution"), "{toml}");
+    assert!(!toml.contains("\ntype-resolution ="), "{toml}");
+    assert!(text(&o.stdout).contains("detekt type resolution: on (.github/workflows/ci.yml runs"), "{}", text(&o.stdout));
+    let cfg = Config::load(root.clone(), &root.join("dittomark.toml")).unwrap();
+    assert_eq!(cfg.detekt_type_resolution, DetektTypeResolution::Full);
+    let o = run(&["check", s(&root), "--no-baseline"]);
+    assert_eq!(code(&o), 1, "{}\n{}", text(&o.stdout), text(&o.stderr));
+    assert!(text(&o.stdout).contains("[LongParameterList]"), "{}", text(&o.stdout));
+    let _ = std::fs::remove_dir_all(&root);
+
+    // Wherever it is run from: a script, a git hook, a composite action, a convention plugin that
+    // has `check` depend on it, or a Detekt task the build gives a classpath.
+    for (tag, file, content, said) in [
+        ("typed-script", "scripts/verify.sh", "#!/bin/sh\n./gradlew detektDebugUnitTest\n", "# scripts/verify.sh runs detektDebugUnitTest,"),
+        ("typed-hook", ".githooks/pre-push", "#!/bin/sh\nexec ./gradlew detektMainJvm\n", "# .githooks/pre-push runs detektMainJvm,"),
+        ("typed-action", ".github/actions/lint/action.yml", "runs:\n  using: composite\n  steps:\n    - run: ./gradlew detektMain\n      shell: bash\n", "# .github/actions/lint/action.yml runs detektMain,"),
+        ("typed-logic", "build-logic/convention/src/main/kotlin/Detekt.kt", "fun Project.detekt() {\n    tasks.named(\"check\") { dependsOn(\"detektMain\") }\n}\n", "# build-logic/convention/src/main/kotlin/Detekt.kt makes a task depend on detektMain,"),
+        ("typed-classpath", "build.gradle.kts", "tasks.withType<Detekt>().configureEach {\n    libraries.setFrom(configurations.getByName(\"compileClasspath\"))\n}\n", "# build.gradle.kts gives every Detekt task a classpath,"),
+        ("typed-jenkins", "Jenkinsfile.pr", "pipeline { stages { stage('x') { steps { sh 'curl -s https://example.com/ping; ./gradlew detektMain' } } } }\n", "# Jenkinsfile.pr runs detektMain,"),
+        ("typed-gitlab", ".gitlab-ci.yml", "include:\n  - local: ci/quality.yml\n", "# ci/quality.yml runs detektMain,"),
+        ("typed-matrix", ".github/workflows/ci.yml", "jobs:\n  c:\n    strategy:\n      matrix:\n        include:\n          - name: detektMain\n    steps:\n      - run: ./gradlew ${{ matrix.name }}\n", "# .github/workflows/ci.yml runs detektMain,"),
+        ("typed-deep-logic", "build-logic/convention/src/main/kotlin/com/google/samples/apps/nowinandroid/Detekt.kt", "internal fun Project.detekt() {\n    tasks.named(\"check\") { dependsOn(tasks.detektMain) }\n}\n", "makes a task depend on detektMain,"),
+        ("typed-named", ".github/workflows/ci.yml", "jobs:\n  c:\n    steps:\n      - run: ./gradlew detektMain\n", "# .github/workflows/ci.yml runs detektMain,"),
+        ("typed-npm", "package.json", "{\n  \"description\": \"x\",\n  \"scripts\": { \"lint:kotlin\": \"./gradlew detektMain\" }\n}\n", "# package.json runs detektMain,"),
+        ("typed-gitlab-flow", ".gitlab-ci.yml", "include: [ci/quality.yml]\n", "# ci/quality.yml runs detektMain,"),
+        ("typed-cli", ".github/workflows/ci.yml", "jobs:\n  c:\n    steps:\n      - run: java -jar detekt-cli-1.23.8-all.jar --input src --classpath \"$(cat cp.txt)\"\n", "# .github/workflows/ci.yml runs detekt's command line with a classpath,"),
+        ("typed-matrix-key", ".github/workflows/ci.yml", "jobs:\n  c:\n    strategy:\n      matrix:\n        check: [{ name: detektMain }]\n    steps:\n      - run: ./gradlew ${{ matrix.check.name }}\n", "# .github/workflows/ci.yml runs detektMain,"),
+        ("typed-output", ".github/workflows/ci.yml", "jobs:\n  c:\n    steps:\n      - id: a\n        run: echo \"tasks=$(ls | sed 's/$/:detektMain/')\" >> \"$GITHUB_OUTPUT\"\n      - run: ./gradlew ${{ steps.a.outputs.tasks }}\n", "# .github/workflows/ci.yml runs :detektMain,"),
+    ] {
+        let root = detekt_repo(tag);
+        write(&root, file, content);
+        // The file GitLab includes; a plugin task configured without a classpath keeps its own.
+        write(&root, "ci/quality.yml", "quality:\n  script:\n    - ./gradlew detektMain\n");
+        write(&root, "core/build.gradle.kts", "tasks.named<Detekt>(\"detektMain\") { exclude(\"**/generated/**\") }\n");
+        let o = run(&["init", s(&root), "--quiet"]);
+        assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+        let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+        assert!(toml.contains(said) && !toml.contains("\ntype-resolution ="), "{said:?} not in\n{toml}");
+        let _ = std::fs::remove_dir_all(&root);
+    }
+}
+
+/// `dittomark init` over a repository of `files` (path, text): the dittomark.toml it writes.
+fn init_of(tag: &str, files: &[(&str, &str)]) -> String {
+    let root = temp_dir(tag);
+    for (rel, content) in files {
+        write(&root, rel, content);
+    }
+    let o = run(&["init", s(&root)]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    let _ = std::fs::remove_dir_all(&root);
+    toml
+}
+
+#[test]
+fn what_init_cannot_tell_holds_for_every_module_is_not_written_as_a_key() {
+    let settings = ("settings.gradle.kts", "pluginManagement {\n    includeBuild(\"build-logic\")\n}\ninclude(\":app\", \":lib\")\n");
+    let logic = ("build-logic/convention/build.gradle.kts", "plugins {\n    `kotlin-dsl`\n}\n");
+    let app = ("app/build.gradle.kts", "plugins {\n    id(\"app.android\")\n}\n");
+    let lib = ("lib/build.gradle.kts", "plugins {\n    id(\"app.jvm\")\n}\n");
+    let generated_active = "\nexclude = [\"**/src/*/{kotlin,java}/**/generated/**\"]";
+    // One file applies detekt in two functions, and only one of them calls the helper that excludes.
+    let toml = init_of("unsure-helper", &[settings, logic, app, lib, (
+        "build-logic/convention/src/main/kotlin/Detekt.kt",
+        "fun Project.configureDetektAndroid() {\n    pluginManager.apply(\"io.gitlab.arturbosch.detekt\")\n    excludeGenerated()\n}\nfun Project.configureDetektJvm() {\n    pluginManager.apply(\"io.gitlab.arturbosch.detekt\")\n}\nprivate fun Project.excludeGenerated() {\n    tasks.withType<Detekt>().configureEach { exclude(\"**/generated/**\") }\n}\n",
+    )]);
+    assert!(!toml.contains(generated_active) && toml.contains("\n# exclude = [\"**/src/*/{kotlin,java}/**/generated/**\"]"), "{toml}");
+    // Another convention applies detekt through a catalog lookup init does not read.
+    let toml = init_of("unsure-lookup", &[settings, logic, app, lib,
+        ("build-logic/convention/src/main/kotlin/AndroidConventionPlugin.kt", "class AndroidConventionPlugin : Plugin<Project> {\n    override fun apply(target: Project) {\n        target.pluginManager.apply(\"io.gitlab.arturbosch.detekt\")\n        target.tasks.withType<Detekt>().configureEach { exclude(\"**/generated/**\") }\n    }\n}\n"),
+        ("build-logic/convention/src/main/kotlin/JvmConventionPlugin.kt", "class JvmConventionPlugin : Plugin<Project> {\n    override fun apply(target: Project) {\n        target.pluginManager.apply(libs.findPlugin(\"detekt\").get().get().pluginId)\n    }\n}\n"),
+    ]);
+    assert!(!toml.contains(generated_active), "{toml}");
+    // Some subprojects; a guard before the exclude; one in a comment.
+    for (tag, script) in [
+        ("unsure-minus", "configure(subprojects - project(\":app\")) {\n    apply(plugin = \"io.gitlab.arturbosch.detekt\")\n    tasks.withType<Detekt>().configureEach { exclude(\"**/generated/**\") }\n}\n"),
+        ("unsure-guard", "subprojects {\n    apply(plugin = \"io.gitlab.arturbosch.detekt\")\n    tasks.withType<Detekt>().configureEach {\n        if (!name.contains(\"Main\")) return@configureEach\n        exclude(\"**/generated/**\")\n    }\n}\n"),
+        ("unsure-comment", "subprojects {\n    apply(plugin = \"io.gitlab.arturbosch.detekt\")\n    tasks.withType<Detekt>().configureEach {\n        jvmTarget = \"17\"\n        /* exclude(\"**/generated/**\") */\n    }\n}\n"),
+    ] {
+        let toml = init_of(tag, &[("settings.gradle.kts", "include(\":app\")\n"), ("build.gradle.kts", script)]);
+        assert!(!toml.contains("\nexclude = [\"*/**/src/*/{kotlin,java}/**/generated/**\"]"), "{tag}: {toml}");
+    }
+    // A module's own minSdk, a constant of the build logic, differs from the convention's.
+    let toml = init_of("unsure-min-sdk", &[settings, logic,
+        ("build-logic/convention/src/main/kotlin/AndroidConfig.kt", "object AndroidConfig {\n    const val MIN_SDK = 23\n    const val WEAR_MIN_SDK = 26\n}\n"),
+        ("build-logic/convention/src/main/kotlin/KotlinAndroid.kt", "fun configure(ext: CommonExtension) {\n    ext.defaultConfig { minSdk = AndroidConfig.MIN_SDK }\n}\n"),
+        app, ("lib/build.gradle.kts", "plugins {\n    id(\"app.android\")\n}\nandroid { defaultConfig { minSdk = AndroidConfig.WEAR_MIN_SDK } }\n"),
+    ]);
+    assert!(!toml.contains("\nmin-sdk ="), "{toml}");
+    // The build logic is checked: by a convention the root applies (spotless over every Kotlin
+    // file), by a detekt task given it by name, by a script it applies.
+    let root_convention = init_of("checked-root-convention", &[settings, app,
+        ("build-logic/convention/build.gradle.kts", "plugins {\n    `kotlin-dsl`\n}\ngradlePlugin {\n    plugins {\n        register(\"root\") {\n            id = \"app.root\"\n            implementationClass = \"RootConventionPlugin\"\n        }\n    }\n}\n"),
+        ("build-logic/convention/src/main/kotlin/RootConventionPlugin.kt", "class RootConventionPlugin : Plugin<Project> {\n    override fun apply(target: Project) {\n        target.pluginManager.apply(\"com.diffplug.spotless\")\n        target.extensions.configure<SpotlessExtension> { kotlin { target(\"**/*.kt\"); ktlint() } }\n    }\n}\n"),
+        ("build.gradle.kts", "plugins {\n    id(\"app.root\")\n}\n"),
+    ]);
+    let named = init_of("checked-named", &[("settings.gradle", "include ':app'\n"),
+        ("build.gradle", "apply plugin: 'io.gitlab.arturbosch.detekt'\ndetekt {\n    input = files(\"$projectDir/app\", \"$projectDir/buildSrc\")\n}\n"),
+        ("buildSrc/build.gradle", "plugins {\n    id 'org.gradle.kotlin.kotlin-dsl' version '2.4.1'\n}\n"), ("buildSrc/src/main/kotlin/Deps.kt", "object Deps\n"),
+    ]);
+    let applied = init_of("checked-apply-from", &[("settings.gradle", "include ':app'\n"),
+        ("buildSrc/build.gradle", "plugins {\n    id 'org.jetbrains.kotlin.jvm' version '1.9.0'\n}\napply from: \"../gradle/ktlint.gradle\"\n"), ("buildSrc/src/main/kotlin/Deps.kt", "object Deps\n"),
+    ]);
+    for toml in [root_convention, named, applied] {
+        assert!(!toml.contains("\nexclude = [\"build-logic/**\"]") && !toml.contains("\nexclude = [\"buildSrc/**\"]"), "{toml}");
+    }
 }
