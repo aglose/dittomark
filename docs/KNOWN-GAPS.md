@@ -125,9 +125,10 @@ them); the fixture test allows misses there and nothing else.
 - The Gradle-path main target SDK has no command-line lint oracle (lint's CLI refuses Gradle
   layouts); it was checked against `./gradlew lint` on HomeSafe only.
 - MergeMarker scans manifest and resource XML; lint also scans Gradle scripts and .properties.
-- lint's source sets are taken to be `<project>/src/<set>/`: a source folder a build adds from
-  elsewhere (`java.srcDir("../shared/src/main/java")`, `res.srcDirs("legacy/src/res")`) is not
-  seen by lint checks (detekt rules still see it).
+- Without a `.dittomark/model`, lint's source sets are taken to be `<project>/src/<set>/`; when
+  `.dittomark/model` is present (`dittomark model`), custom Android `sourceSets` directories and
+  manifests (`java.srcDirs`, `kotlin.srcDirs`, `res.srcDirs`, `assets.srcDirs`, `manifest.srcFile`)
+  inside the project root are discovered and mapped to their owning module and source set.
 
 ## Parser
 
@@ -161,18 +162,21 @@ them); the fixture test allows misses there and nothing else.
 
 - **detekt signatures** come from the node a rule reports about (`Finding::node`), or the leaf or
   other node it names with `Sink::sig_span` / `sig_node` (`tok()` names its token), matching both
-  detekt `2.0.0-alpha.7` and `2.0.0-alpha.5` / `1.x` signatures when importing baselines. Findings
-  imported from a detekt report have no node: their entries stay unmatched.
+  detekt `2.0.0-alpha.7` and `2.0.0-alpha.5` / `1.x` signatures when importing baselines. Imported
+  detekt findings (`[import]`) resolve entity signatures from source line/column so `#pending`
+  entries match them too.
 - **detekt** looks a finding up by file *name* in the module's baseline, so does dittomark; a
   module is the nearest directory with a `build.gradle[.kts]` from the baseline's, else the
   baseline's own.
-- **lint** is matched on id, exact message and path only. lint's tolerance for messages that
-  changed between versions (`sameMessage`) and an issue's second and later locations are not
-  modelled.
+- **lint** prefers an exact id, message and path match, and falls back to lint's normalized
+  `sameMessage` comparison (stripping quotes/backticks, collapsing whitespace, trimming trailing
+  periods); an issue's second and later locations are not modelled. Positioned (`line > 0`)
+  duplicates within one file are deduplicated on read and multiple variant baselines in the same
+  module scope take the per-scope multiset union.
 - **ktlint** paths are read relative to the module, then to the root; an absolute path is
   reduced against the root.
-- Entries for rules found only in a deep-tier report (`[import]`) are kept pending, not matched
-  to the imported findings.
+- `#pending` entries match findings imported from a deep-tier report (`[import]`), and
+  unmatched entries for rules only covered by an imported report stay pending rather than stale.
 
 ## Code to consolidate
 
@@ -187,9 +191,12 @@ KDoc code spans differently from detekt; 7 in 30,000 random comments still diffe
 
 Measured against `./gradlew lintDebug` (AGP 9.6.0-alpha02); fixtures in `tests/fixtures/lint/gradle_options`.
 
-- Options set anywhere but the literal statements of a module's `lint { }` block in its
-  `build.gradle.kts` are not seen: a convention plugin, `buildSrc`, `subprojects { }`, a Groovy
-  script, a value from a variable (dittomark warns about the last). State them under `[lint]`.
+- Without a `.dittomark/model`, options set anywhere but the literal statements of a module's
+  `lint { }` block in its `build.gradle.kts` are not seen: a convention plugin, `buildSrc`,
+  `subprojects { }`, a Groovy script, a value from a variable (dittomark warns about the last).
+  Running `dittomark model` exports effective AGP `android.lint { ... }` options per module (along
+  with `vectorDrawables.useSupportLibrary` and module `detekt` configs/excludes) so convention
+  plugins and Groovy scripts apply automatically without duplicating them under `[lint]`.
 - A module that is not covered by `checkDependencies` is judged by its own options, as its own lint
   task does. A module covered by one (its `project(":x")` dependencies, transitively) is judged by
   its own options with that module's flags laid over them, as that module's task does; the module's
@@ -199,8 +206,9 @@ Measured against `./gradlew lintDebug` (AGP 9.6.0-alpha02); fixtures in `tests/f
   checked for `lint.xml`, `warningsAsErrors` and the baseline.
 - `lintConfig` is read as a `lint.xml` after the module's own; where lint puts it relative to the
   `lint.xml` of the directories above is not known.
-- The baseline matches on issue, file and message; lint also normalises some quotes in messages,
-  which dittomark does not. Entries that match nothing (lint's `LintBaselineFixed`) are not reported.
+- The baseline matches on issue, file and message (preferring exact message and falling back to
+  `sameMessage` quote/whitespace normalization). Entries that match nothing (lint's
+  `LintBaselineFixed`) are not reported.
 - `checkOnly` was checked with severity lists only; with a `lint.xml` severity it is untested.
 - A finding a check reports with its own severity (`Incident.overrideSeverity`) and no option
   naming the issue keeps it; whether lint lets `lint.xml` override it was not measured.

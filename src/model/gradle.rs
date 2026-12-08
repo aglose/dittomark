@@ -23,13 +23,14 @@ const GRADLE_ARGS: &[&str] = &[
 ];
 
 const USAGE: &str = "\
-Usage: dittomark model [ROOT] [--java-home DIR] [--quiet] [-- GRADLE_ARGS…]
+Usage: dittomark model [ROOT] [--gradlew PATH] [--java-home DIR] [--quiet] [-- GRADLE_ARGS…]
 
 Runs ROOT's Gradle wrapper and writes ROOT/.dittomark/model: each module's compile classpaths,
-android.jar and the JDK, for the rules of `check` that need types. Run it again when the build
-files change (`check` says when). No project code is compiled; Gradle may download what the
-build's dependencies need.
+android.jar, the JDK, lint/detekt configuration, and source sets, for `check`. Run it again
+when the build files change (`check` says when). No project code is compiled; Gradle may download
+what the build's dependencies need.
 
+  --gradlew PATH    Path to the Gradle wrapper (`gradlew` / `gradlew.bat`), else searched in ROOT and ancestors
   --java-home DIR   JAVA_HOME for Gradle, if the build wants another JDK than the environment's
   --quiet           Print only warnings and errors
   -- GRADLE_ARGS    Passed to Gradle as they are (`-- --offline --stacktrace`)
@@ -37,6 +38,7 @@ build's dependencies need.
 
 struct Args {
     root: PathBuf,
+    gradlew: Option<PathBuf>,
     java_home: Option<PathBuf>,
     quiet: bool,
     gradle: Vec<String>,
@@ -45,12 +47,13 @@ struct Args {
 /// The command line after `model`. Returns the exit code: 0 for a complete model, 1 for one
 /// written with parts missing; an error when none was written.
 pub fn command(args: &[String]) -> Result<i32, String> {
-    let mut a = Args { root: PathBuf::from("."), java_home: None, quiet: false, gradle: Vec::new() };
+    let mut a = Args { root: PathBuf::from("."), gradlew: None, java_home: None, quiet: false, gradle: Vec::new() };
     let mut it = args.iter();
     let mut root_set = false;
     while let Some(arg) = it.next() {
         match arg.as_str() {
             "--" => a.gradle.extend(it.by_ref().cloned()),
+            "--gradlew" => a.gradlew = Some(PathBuf::from(it.next().ok_or("--gradlew needs a value")?)),
             "--java-home" => a.java_home = Some(PathBuf::from(it.next().ok_or("--java-home needs a value")?)),
             "--quiet" => a.quiet = true,
             "--help" | "-h" => {
@@ -68,12 +71,32 @@ pub fn command(args: &[String]) -> Result<i32, String> {
     generate(&a)
 }
 
+fn find_wrapper(root: &Path, explicit: Option<&Path>) -> Result<PathBuf, String> {
+    let name = if cfg!(windows) { "gradlew.bat" } else { "gradlew" };
+    if let Some(p) = explicit {
+        let cand = if p.is_file() { p.to_path_buf() } else { root.join(p) };
+        if !cand.is_file() {
+            return Err(format!("{}: Gradle wrapper not found", p.display()));
+        }
+        return Ok(cand.canonicalize().map(crate::paths::plain).unwrap_or(cand));
+    }
+    let mut dir = Some(root);
+    while let Some(d) = dir {
+        let cand = d.join(name);
+        if cand.is_file() {
+            return Ok(cand);
+        }
+        dir = d.parent();
+    }
+    Err(format!(
+        "{}: no Gradle wrapper in this directory or its ancestors; pass --gradlew PATH or run `dittomark model` on the directory of the Gradle build",
+        root.join(name).display()
+    ))
+}
+
 fn generate(a: &Args) -> Result<i32, String> {
     let root = crate::paths::plain(a.root.canonicalize().map_err(|e| format!("{}: {e}", a.root.display()))?);
-    let wrapper = root.join(if cfg!(windows) { "gradlew.bat" } else { "gradlew" });
-    if !wrapper.is_file() {
-        return Err(format!("{}: no Gradle wrapper there; run `dittomark model` on the directory of the Gradle build", wrapper.display()));
-    }
+    let wrapper = find_wrapper(&root, a.gradlew.as_deref())?;
     if let Some(j) = &a.java_home {
         if !j.join("bin").is_dir() {
             return Err(format!("{}: not a JDK (no bin/ in it)", j.display()));
@@ -107,7 +130,8 @@ fn generate(a: &Args) -> Result<i32, String> {
     let (mut model, java_home) = read_raw(&raw, &root);
     let rerun = || {
         let env = a.java_home.as_ref().map(|j| format!("JAVA_HOME={} ", quote(&j.display().to_string()))).unwrap_or_default();
-        let mut line = format!("cd {} && {env}./gradlew", quote(&root.display().to_string()));
+        let w = if wrapper.parent() == Some(root.as_path()) { "./gradlew".to_string() } else { quote(&wrapper.display().to_string()) };
+        let mut line = format!("cd {} && {env}{w}", quote(&root.display().to_string()));
         for arg in args.iter().filter(|a| *a != "--quiet") {
             line.push(' ');
             line.push_str(&quote(arg));
@@ -257,6 +281,19 @@ struct RawModule {
     placeholders: Vec<Placeholder>,
     res_values: Vec<GeneratedField>,
     build_config_fields: Vec<GeneratedField>,
+    lint: crate::lintopts::LintOptions,
+    vector_support_lib: Option<bool>,
+    source_dirs: Vec<super::SourceDir>,
+    detekt: Vec<super::DetektModel>,
+}
+
+fn rel_path(raw: &str, root: &Path) -> String {
+    let p = Path::new(raw);
+    match p.strip_prefix(root) {
+        Ok(r) if r.as_os_str().is_empty() => ".".into(),
+        Ok(r) => r.to_string_lossy().replace('\\', "/"),
+        Err(_) => raw.replace('\\', "/"),
+    }
 }
 
 /// What the init script wrote (its header says what), as a model without a key or JDK, and the
@@ -270,17 +307,20 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
     let mut manifest_ids: HashMap<(&str, &str), usize> = HashMap::new();
     let mut lib_manifests: Vec<(&str, &str)> = Vec::new();
     let mut model = Model::default();
+    let detekt_of = |m: &mut RawModule, task: &str| -> usize {
+        if let Some(i) = m.detekt.iter().position(|d| d.task == task) {
+            i
+        } else {
+            m.detekt.push(super::DetektModel { task: task.to_string(), ..Default::default() });
+            m.detekt.len() - 1
+        }
+    };
     for line in raw.lines() {
         let f: Vec<&str> = line.split('\t').collect();
         match (f.first().copied(), f.len()) {
             (Some("jdk"), 2) => java_home = Some(PathBuf::from(f[1])),
             (Some("module"), 3) => {
-                let dir = Path::new(f[2]);
-                modules.entry(f[1]).or_default().dir = match dir.strip_prefix(root) {
-                    Ok(r) if r.as_os_str().is_empty() => ".".into(),
-                    Ok(r) => r.display().to_string(),
-                    Err(_) => f[2].into(),
-                };
+                modules.entry(f[1]).or_default().dir = rel_path(f[2], root);
             }
             (Some("kind"), 3) => {
                 modules.entry(f[1]).or_default().kind = Some(f[2].into());
@@ -308,6 +348,92 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
                 if !list.contains(&g) {
                     list.push(g);
                 }
+            }
+            (Some("lint-flag"), 4) => {
+                if let Ok(v) = f[3].parse::<bool>() {
+                    let lint = &mut modules.entry(f[1]).or_default().lint;
+                    match f[2] {
+                        "warningsAsErrors" => lint.warnings_as_errors = Some(v),
+                        "ignoreWarnings" => lint.ignore_warnings = Some(v),
+                        "checkAllWarnings" => lint.check_all_warnings = Some(v),
+                        "ignoreTestSources" => lint.ignore_test_sources = Some(v),
+                        "ignoreTestFixturesSources" => lint.ignore_test_fixtures_sources = Some(v),
+                        "checkTestSources" => lint.check_test_sources = Some(v),
+                        "checkDependencies" => lint.check_dependencies = Some(v),
+                        "abortOnError" => lint.abort_on_error = Some(v),
+                        "checkReleaseBuilds" => lint.check_release_builds = Some(v),
+                        _ => {}
+                    }
+                }
+            }
+            (Some("lint-list"), n) if n >= 3 => {
+                let ids: Vec<String> = f.get(3).copied().unwrap_or("").split(' ').filter(|s| !s.is_empty()).map(str::to_string).collect();
+                let lint = &mut modules.entry(f[1]).or_default().lint;
+                match f[2] {
+                    "disable" => lint.disable.extend(ids),
+                    "enable" => lint.enable.extend(ids),
+                    name => lint.add(name, &ids),
+                }
+            }
+            (Some("lint-file"), 4) => {
+                let path = rel_path(f[3], root);
+                let lint = &mut modules.entry(f[1]).or_default().lint;
+                match f[2] {
+                    "lintConfig" if !lint.lint_config.contains(&path) => lint.lint_config.push(path),
+                    "baseline" => lint.baseline = Some(path),
+                    _ => {}
+                }
+            }
+            (Some("vector-support"), 3) => {
+                if let Ok(v) = f[2].parse::<bool>() {
+                    modules.entry(f[1]).or_default().vector_support_lib = Some(v);
+                }
+            }
+            (Some("src-dir"), 5) => {
+                let sd = super::SourceDir { set: f[2].into(), kind: f[3].into(), path: rel_path(f[4], root) };
+                let list = &mut modules.entry(f[1]).or_default().source_dirs;
+                if !list.contains(&sd) {
+                    list.push(sd);
+                }
+            }
+            (Some("detekt-config"), 4) => {
+                let path = rel_path(f[3], root);
+                let m = modules.entry(f[1]).or_default();
+                let i = detekt_of(m, f[2]);
+                if !m.detekt[i].config.contains(&path) {
+                    m.detekt[i].config.push(path);
+                }
+            }
+            (Some("detekt-include"), 4) => {
+                let m = modules.entry(f[1]).or_default();
+                let i = detekt_of(m, f[2]);
+                if !m.detekt[i].includes.iter().any(|s| s == f[3]) {
+                    m.detekt[i].includes.push(f[3].into());
+                }
+            }
+            (Some("detekt-exclude"), 4) => {
+                let m = modules.entry(f[1]).or_default();
+                let i = detekt_of(m, f[2]);
+                if !m.detekt[i].excludes.iter().any(|s| s == f[3]) {
+                    m.detekt[i].excludes.push(f[3].into());
+                }
+            }
+            (Some("detekt-flag"), 5) => {
+                if let Ok(v) = f[4].parse::<bool>() {
+                    let m = modules.entry(f[1]).or_default();
+                    let i = detekt_of(m, f[2]);
+                    match f[3] {
+                        "buildUponDefaultConfig" => m.detekt[i].build_upon_default_config = Some(v),
+                        "allRules" => m.detekt[i].all_rules = Some(v),
+                        _ => {}
+                    }
+                }
+            }
+            (Some("detekt-baseline"), 4) => {
+                let path = rel_path(f[3], root);
+                let m = modules.entry(f[1]).or_default();
+                let i = detekt_of(m, f[2]);
+                m.detekt[i].baseline = Some(path);
             }
             (Some("boot"), 3) => modules.entry(f[1]).or_default().boot.push(f[2].into()),
             (Some("project-dep"), 3) => {
@@ -374,6 +500,10 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
                 placeholders: m.placeholders,
                 res_values: m.res_values,
                 build_config_fields: m.build_config_fields,
+                lint: m.lint,
+                vector_support_lib: m.vector_support_lib,
+                source_dirs: m.source_dirs,
+                detekt: m.detekt,
             }
         })
         .collect();
@@ -479,5 +609,72 @@ mod tests {
     fn rerun_words_are_quoted_for_a_shell() {
         assert_eq!(quote("-Ddittomark.out=/tmp/a.tsv"), "-Ddittomark.out=/tmp/a.tsv");
         assert_eq!(quote("/My Projects/it's"), "'/My Projects/it'\\''s'");
+    }
+
+    #[test]
+    fn find_wrapper_walks_ancestors_and_honors_explicit_path() {
+        let base = std::env::temp_dir().join(format!("dittomark-gradlew-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let name = if cfg!(windows) { "gradlew.bat" } else { "gradlew" };
+        let sub = base.join("composite/sub");
+        let other = base.join("other");
+        std::fs::create_dir_all(&sub).unwrap();
+        std::fs::create_dir_all(&other).unwrap();
+        let root_gw = base.join(name);
+        let custom_gw = other.join("custom-gw");
+        std::fs::write(&root_gw, "#!/bin/sh\n").unwrap();
+        std::fs::write(&custom_gw, "#!/bin/sh\n").unwrap();
+
+        assert_eq!(find_wrapper(&sub, None).unwrap(), root_gw);
+        assert_eq!(find_wrapper(&sub, Some(&custom_gw)).unwrap(), custom_gw.canonicalize().map(crate::paths::plain).unwrap());
+        let err = find_wrapper(&sub, Some(Path::new("missing-gw"))).unwrap_err();
+        assert!(err.contains("Gradle wrapper not found"), "{err}");
+
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn read_raw_parses_lint_vector_source_dirs_and_detekt_records() {
+        let raw = "\
+module\t:app\t/p/app
+lint-flag\t:app\twarningsAsErrors\ttrue
+lint-flag\t:app\tcheckDependencies\ttrue
+lint-list\t:app\tdisable\tHardcodedText IconLocation
+lint-list\t:app\tfatal\tMissingPermission
+lint-file\t:app\tlintConfig\t/p/app/lint.xml
+lint-file\t:app\tbaseline\t/p/app/lint-baseline.xml
+vector-support\t:app\ttrue
+src-dir\t:app\tmain\tres\t/p/app/custom-res
+src-dir\t:app\tmain\tmanifest\t/p/app/CustomManifest.xml
+src-dir\t:app\ttest\tjava\t/p/app/custom-tests
+detekt-config\t:app\textension\t/p/config/detekt.yml
+detekt-include\t:app\textension\t**/*.kt
+detekt-exclude\t:app\textension\t**/generated/**
+detekt-flag\t:app\textension\tbuildUponDefaultConfig\ttrue
+detekt-flag\t:app\textension\tallRules\tfalse
+detekt-baseline\t:app\textension\t/p/app/detekt-baseline.xml
+project-dep\t:app\t:shared:core
+";
+        let (m, _) = read_raw(raw, Path::new("/p"));
+        let app = &m.modules[0];
+        assert_eq!(app.lint.warnings_as_errors, Some(true));
+        assert_eq!(app.lint.check_dependencies, Some(true));
+        assert_eq!(app.lint.disable, vec!["HardcodedText", "IconLocation"]);
+        assert_eq!(app.lint.fatal, vec!["MissingPermission"]);
+        assert_eq!(app.lint.lint_config, vec!["app/lint.xml"]);
+        assert_eq!(app.lint.baseline.as_deref(), Some("app/lint-baseline.xml"));
+        assert_eq!(app.vector_support_lib, Some(true));
+        assert_eq!(app.source_dirs.len(), 3);
+        assert_eq!(app.source_dirs[0], super::super::SourceDir { set: "main".into(), kind: "res".into(), path: "app/custom-res".into() });
+        assert_eq!(app.source_dirs[1], super::super::SourceDir { set: "main".into(), kind: "manifest".into(), path: "app/CustomManifest.xml".into() });
+        assert_eq!(app.source_dirs[2], super::super::SourceDir { set: "test".into(), kind: "java".into(), path: "app/custom-tests".into() });
+        assert_eq!(app.detekt.len(), 1);
+        assert_eq!(app.detekt[0].config, vec!["config/detekt.yml"]);
+        assert_eq!(app.detekt[0].includes, vec!["**/*.kt"]);
+        assert_eq!(app.detekt[0].excludes, vec!["**/generated/**"]);
+        assert_eq!(app.detekt[0].build_upon_default_config, Some(true));
+        assert_eq!(app.detekt[0].all_rules, Some(false));
+        assert_eq!(app.detekt[0].baseline.as_deref(), Some("app/detekt-baseline.xml"));
+        assert_eq!(app.project_deps, vec![":shared:core"]);
     }
 }

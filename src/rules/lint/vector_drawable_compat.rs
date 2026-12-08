@@ -138,6 +138,10 @@ impl LintCheck for Check {
         true
     }
 
+    fn wants_model(&self) -> bool {
+        true
+    }
+
     fn finish(&self, p: &Project, out: &mut ProjectSink) {
         let uses = p.own(USE);
         let vectors = p.own(VECTOR);
@@ -151,8 +155,13 @@ impl LintCheck for Check {
                 continue;
             }
             let dir = p.modules[module as usize].as_str();
-            let Some(script) = scripts.iter().find(|s| script_dir(p.path(s.file)) == dir) else { continue };
-            let use_support_library = script.n == 1;
+            let use_support_library = match p.module_info.get(module as usize).and_then(|i| i.vector_support_lib) {
+                Some(v) => v,
+                None => {
+                    let Some(script) = scripts.iter().find(|s| script_dir(p.path(s.file)) == dir) else { continue };
+                    script.n == 1
+                }
+            };
             let compat = fact.n == 1;
             // Only these two combinations are wrong; skip the search for the others.
             if use_support_library == compat {

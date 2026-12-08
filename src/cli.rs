@@ -786,9 +786,15 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
         cfg.ktlint_enabled = true;
     }
     let baseline_path = cfg.baseline.clone();
-    // The model's check against the build files walks the build: on another thread, while the
-    // engine is set up (which walks it too, for lint's options).
-    let model = crate::model::read_ahead(&cfg);
+    // When `.dittomark/model` is on disk, read it before `Engine::new` so Gradle lint options,
+    // custom source sets, vectorDrawable flags, and detekt configs apply (while keeping
+    // classpath/warnings deferred until `engine.needs_types()`).
+    let model_read = cfg.root.join(crate::model::MODEL_FILE).is_file().then(|| crate::model::read_now(&cfg.root));
+    if let Some((_, Some(m), _)) = &model_read {
+        if cfg.model.is_none() {
+            cfg.model = Some(m.clone());
+        }
+    }
     let mut engine = Engine::new(cfg);
     if !engine.config_errors.is_empty() {
         // detekt fails the run on an invalid configuration, before analysing anything.
@@ -798,9 +804,16 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
         return Ok(2);
     }
     if engine.needs_types() {
-        crate::model::apply_read(&mut engine.cfg, model);
-    } else if engine.needs_model() || engine.cfg.require_model {
-        crate::model::apply_model_only(&mut engine.cfg, model);
+        if let Some((cp, _, warnings)) = model_read {
+            if !engine.cfg.classpath_given && engine.cfg.classpath.is_empty() {
+                engine.cfg.warnings.extend(warnings);
+                if let Some(cp) = cp {
+                    engine.cfg.classpath = cp;
+                }
+            }
+        } else {
+            crate::model::apply(&mut engine.cfg);
+        }
     }
     if engine.cfg.require_model && engine.cfg.model.is_none() {
         // A model that is absent, unreadable or older than the build files is never attached.

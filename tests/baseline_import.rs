@@ -413,3 +413,134 @@ class `Backtick Class` : Runnable {
     assert_eq!((report1.read, report1.matched, report1.pending, report1.unmatched), (2, 2, 0, 0), "{}", report1.text);
     let _ = std::fs::remove_dir_all(&root);
 }
+
+#[test]
+fn lint_import_dedups_variants_normalizes_quotes_and_lintopts_baseline_matches() {
+    let root = std::env::temp_dir().join(format!("dittomark-lint-b14-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(root.join("app/src/main/res/layout")).unwrap();
+    let root = dittomark::paths::canonical(&root).unwrap();
+
+    std::fs::write(root.join("settings.gradle.kts"), "include(\":app\")\n").unwrap();
+    std::fs::write(
+        root.join("app/build.gradle.kts"),
+        "plugins { id(\"com.android.application\") }\nandroid {\n  lint {\n    baseline = file(\"lint-baseline-debug.xml\")\n  }\n}\n",
+    )
+    .unwrap();
+    std::fs::write(root.join("app/src/main/AndroidManifest.xml"), "<manifest package=\"com.example\"><application/></manifest>\n").unwrap();
+    std::fs::write(
+        root.join("app/src/main/res/layout/one.xml"),
+        "<TextView xmlns:android=\"http://schemas.android.com/apk/res/android\" android:text=\"Hello\"/>\n",
+    )
+    .unwrap();
+    std::fs::write(
+        root.join("app/src/main/res/layout/two.xml"),
+        "<TextView xmlns:android=\"http://schemas.android.com/apk/res/android\" android:text=\"World\"/>\n",
+    )
+    .unwrap();
+
+    // First discover the exact HardcodedText messages emitted natively.
+    let mut probe_cfg = Config::new(root.clone());
+    probe_cfg.detekt_enabled = false;
+    probe_cfg.ktlint_enabled = false;
+    probe_cfg.lint_gradle = false;
+    probe_cfg.only = vec!["HardcodedText".into()];
+    let probe_run = Engine::new(probe_cfg).run();
+    assert_eq!(probe_run.findings.len(), 2, "expected 2 HardcodedText findings");
+    let msg_one = probe_run.findings.iter().find(|f| probe_run.files[f.file as usize].rel.ends_with("one.xml")).unwrap().msg.clone();
+    let msg_two = probe_run.findings.iter().find(|f| probe_run.files[f.file as usize].rel.ends_with("two.xml")).unwrap().msg.clone();
+
+    let norm_variant_one = msg_one.replace('"', "`") + ".";
+    let xml_escape = |s: &str| s.replace('&', "&amp;").replace('<', "&lt;").replace('"', "&quot;");
+
+    std::fs::write(
+        root.join("app/lint-baseline-debug.xml"),
+        format!(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<issues format=\"6\">\n  <issue id=\"HardcodedText\" message=\"{}\">\n    <location file=\"src/main/res/layout/one.xml\"/>\n  </issue>\n  <issue id=\"HardcodedText\" message=\"{}\">\n    <location file=\"src/main/res/layout/two.xml\"/>\n  </issue>\n</issues>\n",
+            xml_escape(&norm_variant_one),
+            xml_escape(&msg_two),
+        ),
+    )
+    .unwrap();
+    std::fs::write(
+        root.join("app/lint-baseline-release.xml"),
+        format!(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<issues format=\"6\">\n  <issue id=\"HardcodedText\" message=\"{}\">\n    <location file=\"src/main/res/layout/one.xml\"/>\n  </issue>\n</issues>\n",
+            xml_escape(&msg_one),
+        ),
+    )
+    .unwrap();
+
+    // Variant union during `baseline --import` keeps 2 distinct entries, not 3, and matches both.
+    let out = root.join("db.txt");
+    let report = import(&root, &Engine::new(Config::new(root.clone())), &probe_run, &["app/lint-baseline-*.xml"], &out);
+    assert_eq!((report.read, report.matched, report.unmatched), (2, 2, 0), "{}", report.text);
+
+    // Module `android.lint.baseline` also matches quote-normalized messages when running native checks.
+    let mut cfg = Config::new(root.clone());
+    cfg.detekt_enabled = false;
+    cfg.ktlint_enabled = false;
+    let engine = Engine::new(cfg);
+    let run = engine.run();
+    let remaining: Vec<_> = run.findings.iter().filter(|f| run.metas[f.rule as usize].id == "HardcodedText").collect();
+    assert!(remaining.is_empty(), "expected module baseline to hold normalized messages, remaining: {:?}", remaining);
+
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn imported_findings_hold_pending_entries_across_detekt_lint_and_ktlint() {
+    use dittomark::oracle::Expected;
+
+    let root = std::env::temp_dir().join(format!("dittomark-b3-pending-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(root.join("src/demo")).unwrap();
+    let root = dittomark::paths::canonical(&root).unwrap();
+
+    std::fs::write(root.join("src/demo/Sample.kt"), "package demo\nfun badFunc() {\n    println(1)\n}\n").unwrap();
+    let out = root.join("db.txt");
+    let mut baseline = Baseline::default();
+    baseline.add_pending(Foreign::Detekt { scope: String::new(), rule: "DeepDetektRule".into(), file: "Sample.kt".into(), sig: "fun badFunc()".into() });
+    baseline.add_pending(Foreign::Lint { scope: String::new(), id: "DeepLintRule".into(), path: "src/demo/Sample.kt".into(), message: "Deep lint issue".into(), text: String::new() });
+    baseline.add_pending(Foreign::Ktlint { scope: String::new(), rule: "custom:deep-ktlint".into(), path: "src/demo/Sample.kt".into(), line: 3, col: 5 });
+    // An extra unmatched entry on a non-native rule that has imported findings stays pending (not stale).
+    baseline.add_pending(Foreign::Lint { scope: String::new(), id: "DeepLintRule".into(), path: "src/demo/Sample.kt".into(), message: "Other variant deep lint issue".into(), text: String::new() });
+    baseline.save(&out).unwrap();
+
+    let mut cfg = Config::new(root.clone());
+    cfg.lint_enabled = false;
+    cfg.ktlint_enabled = false;
+    cfg.only = vec!["EmptyKotlinFile".into()];
+    let engine = Engine::new(cfg);
+    let mut run = engine.run();
+
+    dittomark::import::merge(
+        &mut run,
+        &root,
+        vec![Expected { rule: "DeepDetektRule".into(), file: "src/demo/Sample.kt".into(), line: 2, col: 5, msg: "detekt deep".into(), severity: "warning".into(), text: None }],
+        Origin::Detekt,
+        &|_| false,
+    );
+    dittomark::import::merge(
+        &mut run,
+        &root,
+        vec![Expected { rule: "DeepLintRule".into(), file: "src/demo/Sample.kt".into(), line: 2, col: 1, msg: "Deep lint issue".into(), severity: "warning".into(), text: None }],
+        Origin::Lint,
+        &|_| false,
+    );
+    dittomark::import::merge(
+        &mut run,
+        &root,
+        vec![Expected { rule: "custom:deep-ktlint".into(), file: "src/demo/Sample.kt".into(), line: 3, col: 5, msg: "ktlint deep".into(), severity: "error".into(), text: None }],
+        Origin::Ktlint,
+        &|_| false,
+    );
+
+    let loaded = Baseline::load(&out).unwrap();
+    let (new, stale) = loaded.diff(&run);
+    let (new, stale) = loaded.diff_pending(&run, &root, &active(&engine), new, stale, None);
+    assert!(new.is_empty(), "expected all imported findings to be held by #pending, new: {new:?}");
+    assert_eq!(stale, 0, "expected unmatched #pending entry on non-native imported rule not to be stale");
+
+    let _ = std::fs::remove_dir_all(&root);
+}

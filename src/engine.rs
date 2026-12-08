@@ -315,9 +315,6 @@ impl Engine {
         }
         cfg.read_manifest_sdk();
         crate::lintopts::scan(&mut cfg);
-        if cfg.detekt_enabled {
-            cfg.check_detekt_rule_sets();
-        }
         // lint's command-line layout (a manifest at the root, no Gradle build): its projects have
         // no test source folders, so `src/test/…` is an ordinary source folder there (the
         // package `test.pkg` of lint's own tests lives in it).
@@ -328,28 +325,160 @@ impl Engine {
         // `[[detekt.sets]]`: each set is a run of its own (an `Engine` over its files, under its
         // configuration), built here once to find what is wrong with it; `run` builds them again
         // when the libraries are known. The main run's detekt rules skip the files the sets take.
+        if cfg.detekt_enabled && cfg.detekt_sets.is_empty() && cfg.files_within.is_empty() {
+            if let Some(model) = cfg.model.clone() {
+                let load_yaml = |configs: &[String]| -> (crate::yaml::Yaml, String) {
+                    let mut y = crate::yaml::Yaml::Null;
+                    let mut text = String::new();
+                    for c in configs {
+                        let p = Path::new(c);
+                        let p = if p.is_absolute() { p.to_path_buf() } else { cfg.root.join(p) };
+                        if let Ok(s) = std::fs::read_to_string(&p) {
+                            let parsed = crate::yaml::parse(&s);
+                            y = if matches!(y, crate::yaml::Yaml::Null) { parsed } else { crate::yaml::merge(y, parsed) };
+                            if !text.is_empty() {
+                                text.push('\n');
+                            }
+                            text.push_str(&s);
+                        }
+                    }
+                    (y, text)
+                };
+                let root_mod = model.modules.iter().find(|m| m.dir == "." || m.dir.is_empty());
+                let root_dm = root_mod.and_then(|m| m.detekt.iter().find(|d| d.task == "extension").or_else(|| m.detekt.iter().find(|d| d.task == "detekt")));
+                let root_cfg: &[String] = root_dm.map_or(&[], |d| d.config.as_slice());
+                if let Some(rd) = root_dm {
+                    for ex in &rd.excludes {
+                        if !cfg.detekt_exclude.contains(ex) {
+                            cfg.detekt_exclude.push(ex.clone());
+                        }
+                    }
+                    if cfg.detekt_text.is_empty() {
+                        if !rd.config.is_empty() {
+                            let (yaml, text) = load_yaml(&rd.config);
+                            if !text.is_empty() {
+                                cfg.detekt = yaml;
+                                cfg.detekt_text = text;
+                            }
+                        }
+                        if let Some(d) = rd.build_upon_default_config {
+                            cfg.detekt_defaults = d;
+                        }
+                        if let Some(a) = rd.all_rules {
+                            cfg.detekt_all_rules = a;
+                        }
+                    }
+                }
+                let mut sub_kts_sets = Vec::new();
+                let mut root_kts_sets = Vec::new();
+                let mut sub_sets = Vec::new();
+                for mm in &model.modules {
+                    let mod_dir = if mm.dir == "." { "" } else { mm.dir.as_str() };
+                    let is_root = mod_dir.is_empty();
+                    for dm in &mm.detekt {
+                        if dm.task == "detektBuildScripts" || dm.task.contains("Kts") {
+                            let pat = if is_root { "**/*.gradle.kts".to_string() } else { format!("{mod_dir}/**/*.gradle.kts") };
+                            let (yaml, text) = load_yaml(&dm.config);
+                            if !text.is_empty() || dm.build_upon_default_config.is_some() {
+                                let set = crate::config::DetektSet {
+                                    line: 0,
+                                    include: vec![pat],
+                                    yaml,
+                                    defaults: dm.build_upon_default_config,
+                                    inherit: false,
+                                };
+                                if is_root {
+                                    root_kts_sets.push(set);
+                                } else {
+                                    sub_kts_sets.push(set);
+                                }
+                            }
+                        }
+                    }
+                    if !is_root {
+                        let sub_dm = mm.detekt.iter().find(|d| d.task == "extension").or_else(|| mm.detekt.iter().find(|d| d.task == "detekt"));
+                        if let Some(dm) = sub_dm {
+                            for ex in &dm.excludes {
+                                let ex = ex.trim_start_matches('/');
+                                let scoped = if ex == mod_dir || ex.starts_with(&format!("{mod_dir}/")) {
+                                    ex.to_string()
+                                } else {
+                                    format!("{mod_dir}/{ex}")
+                                };
+                                if !cfg.detekt_exclude.contains(&scoped) {
+                                    cfg.detekt_exclude.push(scoped);
+                                }
+                            }
+                            if !dm.config.is_empty() && dm.config.as_slice() != root_cfg {
+                                let (yaml, text) = load_yaml(&dm.config);
+                                if !text.is_empty() {
+                                    sub_sets.push(crate::config::DetektSet {
+                                        line: 0,
+                                        include: vec![format!("{mod_dir}/**/*.kt"), format!("{mod_dir}/**/*.kts")],
+                                        yaml,
+                                        defaults: dm.build_upon_default_config,
+                                        inherit: false,
+                                    });
+                                }
+                            }
+                        }
+                    }
+                }
+                cfg.detekt_sets.extend(sub_kts_sets);
+                cfg.detekt_sets.extend(root_kts_sets);
+                cfg.detekt_sets.extend(sub_sets);
+            }
+        }
+        if cfg.detekt_enabled {
+            cfg.check_detekt_rule_sets();
+        }
         let (mut set_errors, mut set_warnings, mut sets_need_types, mut sets_take_kotlin) = (Vec::new(), Vec::new(), false, false);
         // The detekt rules `--no-types` turned off in each set's run.
         let mut sets_types_off: Vec<Vec<&'static str>> = Vec::new();
         if cfg.detekt_enabled && !cfg.detekt_sets.is_empty() {
+            let mut keep = vec![true; cfg.detekt_sets.len()];
             for i in 0..cfg.detekt_sets.len() {
+                let line = cfg.detekt_sets[i].line;
                 let sub = Engine::new(cfg.detekt_set_config(i));
-                let which = format!("[[detekt.sets]] number {} (line {} of dittomark.toml)", i + 1, cfg.detekt_sets[i].line);
-                set_errors.extend(sub.config_errors.iter().map(|e| format!("{which}: {e}")));
-                set_warnings.extend(sub.cfg.warnings.iter().map(|w| format!("{which}: {w}")));
+                let sub_files = sub.discover().files;
+                let any = sub_files.iter().any(|f| matches!(f.kind, FileKind::Kotlin | FileKind::Script | FileKind::Gradle));
+                if line == 0 && !any {
+                    keep[i] = false;
+                    sets_types_off.push(Vec::new());
+                    continue;
+                }
+                if line > 0 {
+                    let which = format!("[[detekt.sets]] number {} (line {line} of dittomark.toml)", i + 1);
+                    set_errors.extend(sub.config_errors.iter().map(|e| format!("{which}: {e}")));
+                    set_warnings.extend(sub.cfg.warnings.iter().map(|w| format!("{which}: {w}")));
+                    if !any {
+                        set_errors.push(format!(
+                            "{which} takes no file: no Kotlin file or script matches {:?} (files an earlier set took, or `include` / `exclude`, leave out are not counted)",
+                            cfg.detekt_sets[i].include
+                        ));
+                    }
+                } else {
+                    set_warnings.extend(sub.cfg.warnings.iter().map(|w| format!("detekt model set: {w}")));
+                }
                 sets_need_types |= sub.needs_types();
                 sets_types_off.push(sub.metas.iter().zip(&sub.types_off).filter(|(m, &off)| off && m.origin == Origin::Detekt).map(|(m, _)| m.id).collect());
-                let sub_files = sub.discover().files;
-                if sub_files.iter().any(|f| f.kind == FileKind::Kotlin) {
+                if line > 0 && sub_files.iter().any(|f| f.kind == FileKind::Kotlin) {
                     sets_take_kotlin = true;
                 }
-                let any = sub_files.iter().any(|f| matches!(f.kind, FileKind::Kotlin | FileKind::Script | FileKind::Gradle));
-                if !any {
-                    set_errors.push(format!(
-                        "{which} takes no file: no Kotlin file or script matches {:?} (files an earlier set took, or `include` / `exclude`, leave out are not counted)",
-                        cfg.detekt_sets[i].include
-                    ));
-                }
+            }
+            if keep.iter().any(|&k| !k) {
+                let mut idx = 0;
+                cfg.detekt_sets.retain(|_| {
+                    let k = keep[idx];
+                    idx += 1;
+                    k
+                });
+                let mut idx = 0;
+                sets_types_off.retain(|_| {
+                    let k = keep[idx];
+                    idx += 1;
+                    k
+                });
             }
             let taken: Vec<String> = cfg.detekt_sets.iter().flat_map(|s| s.include.iter().cloned()).collect();
             cfg.detekt_exclude.extend(taken);
@@ -646,9 +775,9 @@ impl Engine {
         engine
     }
 
-    /// Whether a `[[detekt.sets]]` run takes this file.
+    /// Whether an explicit `[[detekt.sets]]` run takes this file.
     fn in_detekt_set(&self, rel: &str) -> bool {
-        self.cfg.detekt_sets.iter().any(|s| s.include.iter().any(|g| glob_match(g.as_bytes(), rel.as_bytes())))
+        self.cfg.detekt_sets.iter().any(|s| s.line > 0 && s.include.iter().any(|g| glob_match(g.as_bytes(), rel.as_bytes())))
     }
 
     /// Whether what this run reports in a file depends on that file alone (and on the
@@ -754,6 +883,9 @@ impl Engine {
     /// that belongs to no project (a left-over `old/src/main/res`). `projects` caches, per
     /// directory, whether it is a project.
     fn lint_sees(&self, rel: &str, projects: &mut HashMap<String, bool>) -> bool {
+        if self.cfg.model.as_deref().is_some_and(|m| m.source_dir_for_file(rel).is_some()) {
+            return true;
+        }
         let Some(g) = &self.gradle else { return true };
         let Some((dir, _)) = rel.rsplit_once('/') else { return true };
         // Directory names compare as a case-insensitive file system (macOS's) would: a mismatch
@@ -808,9 +940,10 @@ impl Engine {
                 rel.push('/');
             }
             rel.push_str(name);
+            let model = self.cfg.model.as_deref();
             if ft.is_dir() {
                 if !(name.starts_with('.') || SKIP_DIRS.contains(&name)) {
-                    if want_assets && is_res_folder(rel) && self.wanted_aux(rel) {
+                    if want_assets && is_res_folder_for(rel, model) && self.wanted_aux(rel) {
                         d.files.push(SourceFile { rel: rel.clone(), kind: FileKind::Dir });
                     }
                     self.walk(&e.path(), rel, d, want_assets);
@@ -819,7 +952,7 @@ impl Engine {
                 if name == "build.gradle.kts" || name == "build.gradle" {
                     d.modules.push(rel[..len].to_string());
                 }
-                if let Some(kind) = classify(rel, name) {
+                if let Some(kind) = classify_for(rel, name, model) {
                     let take = match kind {
                         FileKind::Java => want_assets && !self.excluded(rel),
                         FileKind::Asset | FileKind::Text | FileKind::Blob => want_assets && self.wanted_aux(rel),
@@ -1003,9 +1136,10 @@ impl Engine {
                 rel.push('/');
             }
             rel.push_str(name);
+            let model = self.cfg.model.as_deref();
             if ft.is_dir() {
                 if !(name.starts_with('.') || SKIP_DIRS.contains(&name)) {
-                    if want_assets && is_res_folder(&rel) && self.wanted_aux(&rel) {
+                    if want_assets && is_res_folder_for(&rel, model) && self.wanted_aux(&rel) {
                         batch.push((next_id.fetch_add(1, Ordering::Relaxed), SourceFile { rel: rel.clone(), kind: FileKind::Dir }));
                         if batch.len() == BATCH {
                             found.push(Task::Files(std::mem::take(&mut batch)));
@@ -1023,7 +1157,7 @@ impl Engine {
             if name == "build.gradle.kts" || name == "build.gradle" {
                 modules.push(dir.to_string());
             }
-            if let Some(kind) = classify(&rel, name) {
+            if let Some(kind) = classify_for(&rel, name, model) {
                 let take = match kind {
                     FileKind::Java => want_assets && !self.excluded(&rel),
                     FileKind::Asset | FileKind::Text | FileKind::Blob => want_assets && self.wanted_aux(&rel),
@@ -1418,6 +1552,19 @@ fn in_scope(ex: &[String], inc: &[String], within: &[String], rel: &[u8]) -> boo
 /// Whether a directory is a resource folder: a directory directly inside a `res` directory.
 /// A resource folder (`…/res/values-fr`), or a `res` directory itself (lint reports some
 /// findings, such as IconMissingDensityFolder, at the `res` directory).
+fn is_res_folder_for(rel: &str, model: Option<&crate::model::Model>) -> bool {
+    if is_res_folder(rel) {
+        return true;
+    }
+    if let Some((_, sd)) = model.and_then(|m| m.source_dir_for_file(rel)) {
+        if sd.kind == "res" {
+            let p = sd.path.trim_matches('/');
+            return rel == p || rel.strip_prefix(p).and_then(|r| r.strip_prefix('/')).is_some_and(|rest| !rest.is_empty() && !rest.contains('/'));
+        }
+    }
+    false
+}
+
 fn is_res_folder(rel: &str) -> bool {
     if rel == "res" || rel.ends_with("/res") {
         return res_dir_counts(&rel[..rel.len() - 3]);
@@ -1444,6 +1591,39 @@ fn is_text_file(rel: &str, name: &str) -> bool {
     }
     let proguard = name == "proguard.cfg" || name.ends_with(".pro") || name.ends_with(".txt") || name.ends_with(".cfg");
     proguard && rel.rsplit('/').nth(2) != Some("res")
+}
+
+fn classify_for(rel: &str, name: &str, model: Option<&crate::model::Model>) -> Option<FileKind> {
+    if let Some((_, sd)) = model.and_then(|m| m.source_dir_for_file(rel)) {
+        match sd.kind.as_str() {
+            "manifest" => return Some(FileKind::Xml(XmlKind::Manifest)),
+            "res" => {
+                let p = sd.path.trim_matches('/');
+                if let Some(rest) = rel.strip_prefix(p).and_then(|r| r.strip_prefix('/')) {
+                    if let Some((dir, _file)) = rest.split_once('/').filter(|(_, f)| !f.contains('/')) {
+                        if name.len() > 4 && name.as_bytes()[name.len() - 4..].eq_ignore_ascii_case(b".xml") {
+                            return Some(FileKind::Xml(android::xml_kind_of(android::split_folder(dir).0)));
+                        }
+                        return Some(FileKind::Asset);
+                    } else if name.len() >= 3 && (name.as_bytes()[name.len() - 3..].eq_ignore_ascii_case(b"pem") || name.as_bytes()[name.len() - 3..].eq_ignore_ascii_case(b"key")) {
+                        return Some(FileKind::Blob);
+                    }
+                }
+            }
+            "assets" => {
+                let p = sd.path.trim_matches('/');
+                if let Some(rest) = rel.strip_prefix(p).and_then(|r| r.strip_prefix('/')) {
+                    let depth = rest.matches('/').count() + 1;
+                    let key = name.len() >= 3 && (name.as_bytes()[name.len() - 3..].eq_ignore_ascii_case(b"pem") || name.as_bytes()[name.len() - 3..].eq_ignore_ascii_case(b"key"));
+                    if depth == 1 || key {
+                        return Some(FileKind::Blob);
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    classify(rel, name)
 }
 
 fn classify(rel: &str, name: &str) -> Option<FileKind> {

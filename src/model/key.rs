@@ -32,9 +32,12 @@ pub fn staleness_key(root: &Path) -> String {
 pub fn key_files(root: &Path) -> BTreeMap<String, PathBuf> {
     let mut out = BTreeMap::new();
     let mut logic: Vec<String> = vec!["buildSrc".into()];
+    let mut ext: Vec<String> = Vec::new();
     for settings in ["settings.gradle.kts", "settings.gradle"] {
         if let Ok(text) = std::fs::read_to_string(root.join(settings)) {
-            logic.extend(plugin_builds(&text));
+            let (l, e) = include_builds(&text);
+            logic.extend(l);
+            ext.extend(e);
         }
     }
     walk(root, "", false, &mut out);
@@ -42,6 +45,14 @@ pub fn key_files(root: &Path) -> BTreeMap<String, PathBuf> {
         let path = root.join(&dir);
         if path.is_dir() {
             walk(&path, &dir, true, &mut out);
+        }
+    }
+    for dir in ext {
+        if dir.starts_with("..") {
+            let path = root.join(&dir);
+            if path.is_dir() {
+                walk(&path, &dir, false, &mut out);
+            }
         }
     }
     out
@@ -87,11 +98,12 @@ fn is_source(name: &str) -> bool {
     [".kt", ".kts", ".java", ".groovy"].iter().any(|x| name.ends_with(x))
 }
 
-/// The directories `pluginManagement { includeBuild("…") }` names in a settings script: the
-/// builds that are build logic. (A build included elsewhere is a library; only its build files
-/// matter, and the walk finds those.)
-fn plugin_builds(settings: &str) -> Vec<String> {
-    let mut out = Vec::new();
+/// Returns `(plugin_management_builds, top_level_included_builds)`.
+/// `pluginManagement { includeBuild("…") }` builds are build logic; top-level `includeBuild("…")`
+/// builds starting with `..` live outside the root and need their build files walked explicitly.
+fn include_builds(settings: &str) -> (Vec<String>, Vec<String>) {
+    let mut logic = Vec::new();
+    let mut ext = Vec::new();
     let b = settings.as_bytes();
     let mut i = 0;
     let mut depth = 0u32;
@@ -134,14 +146,18 @@ fn plugin_builds(settings: &str) -> Vec<String> {
                 let end = i + rest.iter().position(|c| !(c.is_ascii_alphanumeric() || *c == b'_')).unwrap_or(rest.len());
                 match &b[i..end] {
                     b"pluginManagement" => pending = true,
-                    b"includeBuild" if inside.is_some() => {
+                    b"includeBuild" => {
                         // `includeBuild("x")` or Groovy's `includeBuild 'x'`.
                         let after = settings[end..].trim_start().trim_start_matches('(').trim_start();
                         if let Some(q) = after.chars().next().filter(|&c| c == '"' || c == '\'') {
                             if let Some(close) = after[1..].find(q) {
                                 let dir = after[1..1 + close].trim_start_matches("./").trim_end_matches('/');
                                 if !dir.is_empty() && !dir.contains('$') && !Path::new(dir).is_absolute() {
-                                    out.push(dir.to_string());
+                                    if inside.is_some() {
+                                        logic.push(dir.to_string());
+                                    } else if depth == 0 {
+                                        ext.push(dir.to_string());
+                                    }
                                 }
                             }
                         }
@@ -155,7 +171,7 @@ fn plugin_builds(settings: &str) -> Vec<String> {
         }
         i += 1;
     }
-    out
+    (logic, ext)
 }
 
 /// FNV-1a, 128 bits: stable across versions and machines, and enough to notice a change.
@@ -261,7 +277,29 @@ mod tests {
     #[test]
     fn plugin_builds_are_those_plugin_management_includes() {
         let s = "// includeBuild(\"no\")\npluginManagement {\n  includeBuild('./build-logic/')\n  repositories { google() }\n}\n/* includeBuild(\"no\") */\nincludeBuild(\"lib\")\n";
-        assert_eq!(plugin_builds(s), ["build-logic"]);
-        assert_eq!(plugin_builds("pluginManagement { repositories { includeBuild \"p\" } }"), ["p"]);
+        assert_eq!(include_builds(s), (vec!["build-logic".into()], vec!["lib".into()]));
+        assert_eq!(include_builds("pluginManagement { repositories { includeBuild \"p\" } }"), (vec!["p".into()], vec![]));
+    }
+
+    #[test]
+    fn external_include_build_hashes_build_scripts_only() {
+        let root = std::env::temp_dir().join(format!("dittomark-ext-key-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let app = root.join("app");
+        let shared = root.join("shared");
+        std::fs::create_dir_all(shared.join("src/main/kotlin")).unwrap();
+        std::fs::create_dir_all(&app).unwrap();
+        std::fs::write(app.join("settings.gradle.kts"), "includeBuild(\"../shared\")\n").unwrap();
+        std::fs::write(shared.join("build.gradle.kts"), "plugins { kotlin(\"jvm\") }\n").unwrap();
+        std::fs::write(shared.join("src/main/kotlin/Foo.kt"), "class Foo\n").unwrap();
+
+        let k0 = staleness_key(&app);
+        std::fs::write(shared.join("src/main/kotlin/Foo.kt"), "class Bar\n").unwrap();
+        assert_eq!(staleness_key(&app), k0, "external non-plugin Kotlin source changes must not invalidate key");
+
+        std::fs::write(shared.join("build.gradle.kts"), "plugins { kotlin(\"android\") }\n").unwrap();
+        assert_ne!(staleness_key(&app), k0, "external build script change must invalidate key");
+
+        let _ = std::fs::remove_dir_all(&root);
     }
 }

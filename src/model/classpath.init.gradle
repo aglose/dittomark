@@ -12,6 +12,16 @@
 //   res-value       <project path> <scope> <type> <name> <value>   (resValue)
 //   build-config-field <project path> <scope> <type> <name> <value>   (buildConfigField)
 //                   <scope> is `defaultConfig`, `buildType:<name>` or `flavor:<name>`
+//   lint-flag       <project path> <name> <true|false>             (android.lint)
+//   lint-list       <project path> <name> <space-separated ids>    (disable/enable/checkOnly/...)
+//   lint-file       <project path> <lintConfig|baseline> <file>
+//   vector-support  <project path> <true|false>                    (vectorDrawables.useSupportLibrary)
+//   src-dir         <project path> <set> <java|kotlin|res|assets|manifest> <path>
+//   detekt-config   <project path> <task> <file>
+//   detekt-include  <project path> <task> <glob>
+//   detekt-exclude  <project path> <task> <glob>
+//   detekt-flag     <project path> <task> <buildUponDefaultConfig|allRules> <true|false>
+//   detekt-baseline <project path> <task> <file>
 //   config          <project path> <configuration>
 //   artifact        <project path> <configuration> <group:name:version> <file>
 //   project-dep     <project path> <dep project path>
@@ -29,6 +39,41 @@ def outFile = new File(System.getProperty("dittomark.out"))
 // Projects run in parallel, and one project's lines are appended in one piece.
 def lock = new Object()
 
+def projectPathOf = { proj ->
+    try {
+        if (proj.hasProperty("identityPath")) {
+            def ip = String.valueOf(proj.identityPath.path)
+            if (ip.startsWith(":")) { return ip }
+        }
+    } catch (Throwable ignored) {}
+    def g = proj.gradle
+    if (g.parent != null) {
+        return ":" + g.rootProject.name + (proj.path == ":" ? "" : proj.path)
+    }
+    return proj.path
+}
+
+gradle.projectsEvaluated { g ->
+    try {
+        def rootTask = g.rootProject.tasks.findByName("dittomarkModel")
+        if (rootTask != null) {
+            if (g.parent == null) {
+                g.includedBuilds.each { inc ->
+                    try {
+                        rootTask.dependsOn(inc.task(":dittomarkModel"))
+                    } catch (Throwable ignored) {}
+                }
+            } else {
+                g.rootProject.subprojects.each { sub ->
+                    try {
+                        rootTask.dependsOn(sub.path + ":dittomarkModel")
+                    } catch (Throwable ignored) {}
+                }
+            }
+        }
+    } catch (Throwable ignored) {}
+}
+
 allprojects { p ->
     p.tasks.register("dittomarkModel") {
         doLast {
@@ -38,9 +83,64 @@ allprojects { p ->
             def emit = { Object... fields -> lines.add(fields.collect { clean(it) }.join("\t")) }
             // Gradle's own message names what failed; its cause says why.
             def reason = { Throwable t -> t.cause == null ? t.message : "${t.message} ${t.cause.message}" }
+            def projPath = projectPathOf(p)
             def attributeOf = { c, String name ->
                 def key = c.attributes.keySet().find { it.name == name }
                 key == null ? null : String.valueOf(c.attributes.getAttribute(key))
+            }
+            def prop = { o, String n ->
+                try { o != null && o.hasProperty(n) ? o."$n" : null } catch (Throwable ignored) { null }
+            }
+            def unwrapVal = { v ->
+                try {
+                    if (v != null && v.metaClass.respondsTo(v, "isPresent") && !v.isPresent()) { return null }
+                    if (v != null && v.metaClass.respondsTo(v, "getOrNull")) { v = v.getOrNull() }
+                    if (v != null && v.metaClass.respondsTo(v, "getAsFile")) { v = v.getAsFile() }
+                } catch (Throwable ignored) {}
+                v
+            }
+            def asBool = { Object o, String name ->
+                def v = unwrapVal(prop(o, name))
+                if (v == null) {
+                    def isName = "is" + name.substring(0, 1).toUpperCase(Locale.ROOT) + name.substring(1)
+                    v = unwrapVal(prop(o, isName))
+                }
+                v instanceof Boolean ? (Boolean) v : null
+            }
+            def asFile = { Object v ->
+                def u = unwrapVal(v)
+                if (u instanceof File) { return (File) u }
+                try { if (u != null && u.metaClass.respondsTo(u, "getAsFile")) { def f = u.getAsFile(); if (f instanceof File) return (File) f } } catch (Throwable ignored) {}
+                if (u instanceof CharSequence) { try { return p.file(u.toString()) } catch (Throwable ignored) {} }
+                null
+            }
+            def asFiles = { Object v ->
+                def out = new ArrayList<File>()
+                try {
+                    if (v == null) { return out }
+                    if (v.metaClass.respondsTo(v, "getFiles")) {
+                        v.getFiles().each { f -> if (f instanceof File) out.add((File) f) }
+                    } else if (v instanceof Iterable) {
+                        v.each { item -> def f = asFile(item); if (f != null) out.add(f) }
+                    } else {
+                        def f = asFile(v)
+                        if (f != null) out.add(f)
+                    }
+                } catch (Throwable ignored) {}
+                out
+            }
+            def asStrings = { Object v ->
+                def out = new ArrayList<String>()
+                try {
+                    def u = unwrapVal(v)
+                    if (u instanceof Iterable) {
+                        u.each { item ->
+                            def s = clean(item)
+                            if (!s.isEmpty()) out.add(s)
+                        }
+                    }
+                } catch (Throwable ignored) {}
+                out
             }
 
             // A copy: resolving a configuration may add configurations.
@@ -51,21 +151,32 @@ allprojects { p ->
                     !(attributeOf(c, "org.jetbrains.kotlin.platform.type") in ["js", "wasm", "native", "common"])
             }.sort { it.name }
 
-            if (!wanted.isEmpty()) {
+            def components = p.extensions.findByName("androidComponents")
+            def android = p.extensions.findByName("android")
+            def detektExt = p.extensions.findByName("detekt")
+            def detektTasks = new ArrayList()
+            try {
+                detektTasks = p.tasks.matching {
+                    it.class.name.contains("Detekt") &&
+                        !it.name.contains("Baseline") &&
+                        !it.name.contains("Generate") &&
+                        !it.name.contains("Create")
+                }.toList().sort { it.name }
+            } catch (Throwable ignored) {}
+
+            if (!wanted.isEmpty() || android != null || detektExt != null || !detektTasks.isEmpty()) {
                 emit("jdk", System.getProperty("java.home"))
-                emit("module", p.path, p.projectDir.absolutePath)
+                emit("module", projPath, p.projectDir.absolutePath)
             }
 
             // android.jar of the compile SDK is on none of these classpaths.
-            def components = p.extensions.findByName("androidComponents")
-            def android = p.extensions.findByName("android")
             if (!wanted.isEmpty() && (components != null || android != null)) {
                 def kind = p.plugins.hasPlugin("com.android.application") ? "app" :
                            p.plugins.hasPlugin("com.android.library") ? "lib" :
                            p.plugins.hasPlugin("com.android.dynamic-feature") ? "feature" :
                            p.plugins.hasPlugin("com.android.test") ? "test" : null
                 if (kind != null) {
-                    emit("kind", p.path, kind)
+                    emit("kind", projPath, kind)
                 }
                 if (android != null) {
                     try {
@@ -73,17 +184,73 @@ allprojects { p ->
                         def minSdk = dc?.minSdk ?: dc?.minSdkVersion?.apiLevel
                         def targetSdk = dc?.targetSdk ?: dc?.targetSdkVersion?.apiLevel
                         if (minSdk != null || targetSdk != null) {
-                            emit("sdk", p.path, minSdk != null ? minSdk : "", targetSdk != null ? targetSdk : "")
+                            emit("sdk", projPath, minSdk != null ? minSdk : "", targetSdk != null ? targetSdk : "")
+                        }
+                    } catch (Throwable ignored) {}
+                    try {
+                        def vs = prop(prop(android.defaultConfig, "vectorDrawables"), "useSupportLibrary")
+                        if (vs instanceof Boolean) {
+                            emit("vector-support", projPath, vs)
+                        }
+                    } catch (Throwable ignored) {}
+                    try {
+                        def lintObj = prop(android, "lint") ?: prop(android, "lintOptions")
+                        if (lintObj != null) {
+                            [
+                                ["warningsAsErrors", false],
+                                ["ignoreWarnings", false],
+                                ["checkAllWarnings", false],
+                                ["ignoreTestSources", false],
+                                ["ignoreTestFixturesSources", false],
+                                ["checkTestSources", false],
+                                ["checkDependencies", false],
+                                ["abortOnError", true],
+                                ["checkReleaseBuilds", true],
+                            ].each { pair ->
+                                def b = asBool(lintObj, pair[0])
+                                if (b != null && b != pair[1]) {
+                                    emit("lint-flag", projPath, pair[0], b)
+                                }
+                            }
+                            ["disable", "enable", "checkOnly", "informational", "warning", "error", "fatal"].each { listName ->
+                                def vals = asStrings(prop(lintObj, listName))
+                                if (!vals.isEmpty()) {
+                                    emit("lint-list", projPath, listName, vals.unique().sort().join(" "))
+                                }
+                            }
+                            def lc = asFile(prop(lintObj, "lintConfig"))
+                            if (lc != null) { emit("lint-file", projPath, "lintConfig", lc.absolutePath) }
+                            def bl = asFile(prop(lintObj, "baseline"))
+                            if (bl != null) { emit("lint-file", projPath, "baseline", bl.absolutePath) }
+                        }
+                    } catch (Throwable ignored) {}
+                    try {
+                        android.sourceSets?.each { ss ->
+                            def setName = ss.name
+                            def emitDirs = { String skind, Object dirSet ->
+                                try {
+                                    dirSet?.srcDirs?.each { File f ->
+                                        if (f != null && f.exists()) {
+                                            emit("src-dir", projPath, setName, skind, f.absolutePath)
+                                        }
+                                    }
+                                } catch (Throwable ignored) {}
+                            }
+                            emitDirs("java", prop(ss, "java"))
+                            emitDirs("kotlin", prop(ss, "kotlin"))
+                            emitDirs("res", prop(ss, "res"))
+                            emitDirs("assets", prop(ss, "assets"))
+                            try {
+                                def mf = asFile(prop(prop(ss, "manifest"), "srcFile"))
+                                if (mf != null && mf.exists()) {
+                                    emit("src-dir", projPath, setName, "manifest", mf.absolutePath)
+                                }
+                            } catch (Throwable ignored) {}
                         }
                     } catch (Throwable ignored) {}
                     // What the build sets for the manifest and for generated resources and BuildConfig
-                    // fields, as written in each scope; nothing is merged into a variant here. This
-                    // is read from the DSL objects, whose shapes differ between AGP versions, so each
-                    // piece is optional: one that cannot be read is left out.
+                    // fields, as written in each scope; nothing is merged into a variant here.
                     try {
-                        def prop = { o, String n ->
-                            try { o != null && o.hasProperty(n) ? o."$n" : null } catch (Throwable ignored) { null }
-                        }
                         def scopes = [["defaultConfig", android.defaultConfig]]
                         try { android.buildTypes.each { b -> scopes << ["buildType:" + b.name, b] } } catch (Throwable ignored) {}
                         try { android.productFlavors.each { fl -> scopes << ["flavor:" + fl.name, fl] } } catch (Throwable ignored) {}
@@ -92,17 +259,15 @@ allprojects { p ->
                             def cfg = sc[1]
                             if (cfg == null) { return }
                             try {
-                                prop(cfg, "manifestPlaceholders")?.each { k, v -> emit("placeholder", p.path, scope, k, v) }
+                                prop(cfg, "manifestPlaceholders")?.each { k, v -> emit("placeholder", projPath, scope, k, v) }
                             } catch (Throwable ignored) {}
-                            // A generated field: `type`, `name` and `value` are on the value (the DSL's
-                            // ClassField) or, for the newer classes, `type` and `name` on its key.
                             def field = { String record, m ->
                                 m?.each { k, v ->
                                     def type = prop(v, "type") ?: prop(k, "type")
                                     def name = prop(v, "name") ?: prop(k, "name") ?: (k instanceof CharSequence ? k.toString() : null)
                                     def value = prop(v, "value")
                                     if (type != null && name != null && value != null) {
-                                        emit(record, p.path, scope, type, name, value)
+                                        emit(record, projPath, scope, type, name, value)
                                     }
                                 }
                             }
@@ -126,29 +291,57 @@ allprojects { p ->
                     }
                 }
                 if (boot == null || boot.isEmpty()) {
-                    emit("error", p.path, "android.jar", why)
+                    emit("error", projPath, "android.jar", why)
                 } else {
-                    boot.each { emit("boot", p.path, it.absolutePath) }
+                    boot.each { emit("boot", projPath, it.absolutePath) }
                 }
+            }
+
+            def emitDetekt = { String taskName, Object obj ->
+                if (obj == null) { return }
+                asFiles(prop(obj, "config")).each { File f ->
+                    emit("detekt-config", projPath, taskName, f.absolutePath)
+                }
+                asStrings(prop(obj, "includes")).each { String s ->
+                    emit("detekt-include", projPath, taskName, s)
+                }
+                asStrings(prop(obj, "excludes")).each { String s ->
+                    emit("detekt-exclude", projPath, taskName, s)
+                }
+                def buildUpon = asBool(obj, "buildUponDefaultConfig")
+                if (buildUpon != null) { emit("detekt-flag", projPath, taskName, "buildUponDefaultConfig", buildUpon) }
+                def allRules = asBool(obj, "allRules")
+                if (allRules != null) { emit("detekt-flag", projPath, taskName, "allRules", allRules) }
+                def base = asFile(prop(obj, "baseline"))
+                if (base != null) { emit("detekt-baseline", projPath, taskName, base.absolutePath) }
+            }
+            try { emitDetekt("extension", detektExt) } catch (Throwable ignored) {}
+            detektTasks.each { t ->
+                try { emitDetekt(t.name, t) } catch (Throwable ignored) {}
             }
 
             wanted.each { c ->
                 def n = c.name
                 try {
-                    emit("config", p.path, n)
+                    emit("config", projPath, n)
                     def unresolved = false
                     def res = c.incoming.resolutionResult
                     res.allDependencies.each { d ->
                         if (d instanceof UnresolvedDependencyResult) {
                             unresolved = true
-                            emit("error", p.path, n + ": " + d.attempted.displayName, reason(d.failure))
+                            emit("error", projPath, n + ": " + d.attempted.displayName, reason(d.failure))
                         }
                     }
                     if (!n.toLowerCase().contains("test")) {
                         res.allComponents.each { comp ->
                             def id = comp.id
-                            if (id instanceof ProjectComponentIdentifier && id.projectPath != p.path) {
-                                emit("project-dep", p.path, id.projectPath)
+                            if (id instanceof ProjectComponentIdentifier) {
+                                def depPath = null
+                                try { if (id.hasProperty("buildTreePath")) { depPath = String.valueOf(id.buildTreePath) } } catch (Throwable ignored) {}
+                                if (depPath == null) { depPath = id.projectPath }
+                                if (depPath != projPath) {
+                                    emit("project-dep", projPath, depPath)
+                                }
                             }
                         }
                     }
@@ -171,15 +364,15 @@ allprojects { p ->
                         def id = art.id.componentIdentifier
                         def name = id instanceof ModuleComponentIdentifier ? "${id.group}:${id.module}:${id.version}" : "file:${art.file.name}"
                         if (art.file.isFile()) {
-                            emit("artifact", p.path, n, name, art.file.absolutePath)
+                            emit("artifact", projPath, n, name, art.file.absolutePath)
                         }
                     }
                     // A dependency that did not resolve fails the artifacts too; said once.
                     if (!unresolved) {
-                        found.failures.each { f -> emit("error", p.path, n, reason(f)) }
+                        found.failures.each { f -> emit("error", projPath, n, reason(f)) }
                     }
                 } catch (Throwable t) {
-                    emit("error", p.path, n, t.message)
+                    emit("error", projPath, n, t.message)
                 }
             }
 
@@ -194,19 +387,24 @@ allprojects { p ->
                 runtimeWanted.each { c ->
                     def n = c.name
                     try {
-                        emit("manifest-config", p.path, n)
+                        emit("manifest-config", projPath, n)
                         def unresolved = false
                         def res = c.incoming.resolutionResult
                         res.allDependencies.each { d ->
                             if (d instanceof UnresolvedDependencyResult) {
                                 unresolved = true
-                                emit("error", p.path, n + ": " + d.attempted.displayName, reason(d.failure))
+                                emit("error", projPath, n + ": " + d.attempted.displayName, reason(d.failure))
                             }
                         }
                         res.allComponents.each { comp ->
                             def id = comp.id
-                            if (id instanceof ProjectComponentIdentifier && id.projectPath != p.path) {
-                                emit("project-dep", p.path, id.projectPath)
+                            if (id instanceof ProjectComponentIdentifier) {
+                                def depPath = null
+                                try { if (id.hasProperty("buildTreePath")) { depPath = String.valueOf(id.buildTreePath) } } catch (Throwable ignored) {}
+                                if (depPath == null) { depPath = id.projectPath }
+                                if (depPath != projPath) {
+                                    emit("project-dep", projPath, depPath)
+                                }
                             }
                         }
                         def found = c.incoming.artifactView { v ->
@@ -218,14 +416,14 @@ allprojects { p ->
                             def id = art.id.componentIdentifier
                             def name = id instanceof ModuleComponentIdentifier ? "${id.group}:${id.module}:${id.version}" : "file:${art.file.name}"
                             if (art.file.isFile()) {
-                                emit("manifest", p.path, n, name, art.file.absolutePath)
+                                emit("manifest", projPath, n, name, art.file.absolutePath)
                             }
                         }
                         if (!unresolved) {
-                            found.failures.each { f -> emit("error", p.path, n, reason(f)) }
+                            found.failures.each { f -> emit("error", projPath, n, reason(f)) }
                         }
                     } catch (Throwable t) {
-                        emit("error", p.path, n, t.message)
+                        emit("error", projPath, n, t.message)
                     }
                 }
             }
