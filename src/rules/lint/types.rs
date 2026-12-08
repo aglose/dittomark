@@ -131,6 +131,8 @@ struct FileAnns {
     decls: FxMap<u32, Vec<SrcAnn>>,
     /// By declaration and value parameter.
     params: FxMap<(u32, u32), Vec<SrcAnn>>,
+    /// By property: the annotations on its `get()` accessor.
+    getters: FxMap<u32, Vec<SrcAnn>>,
 }
 
 /// What the checks of the second pass share for a run. Everything is read when first asked.
@@ -456,6 +458,24 @@ fn file_anns(world: &World, fi: u32) -> FileAnns {
         let anns: Vec<SrcAnn> = f.annotations(d.node).map(|a| src_ann(&f, a)).collect();
         if !anns.is_empty() {
             out.decls.insert(i as u32, anns);
+        }
+        if d.kind == DeclKind::Prop {
+            let getter = tree.children(d.node).find(|&c| {
+                if tree.k(c) != K::PropertyAccessor {
+                    return false;
+                }
+                let at = match tree.child(c, K::ModifierList) {
+                    Some(l) => tree.tok_end[l as usize],
+                    None => tree.tok_start[c as usize],
+                };
+                f.tok(at).soft() == crate::kotlin::Soft::Get
+            });
+            if let Some(g) = getter {
+                let anns: Vec<SrcAnn> = f.annotations(g).map(|a| src_ann(&f, a)).collect();
+                if !anns.is_empty() {
+                    out.getters.insert(i as u32, anns);
+                }
+            }
         }
         if matches!(d.kind, DeclKind::Fun | DeclKind::Ctor) {
             for (pi, p) in psi::value_params(&f, d.node).enumerate() {
@@ -862,6 +882,33 @@ impl<'s, 'a> Typed<'s, 'a> {
             self.method_anns(&s, true, &mut out)?;
         }
         Some(out.into_iter().map(|(a, _)| a).collect())
+    }
+
+    /// Annotations on `sig` and on the methods it directly overrides (`PsiMethod.annotations` of
+    /// the method and of `findSuperMethods()`, for a method that overrides).
+    pub fn direct_super_method_anns(&mut self, sig: &Sig) -> Option<Vec<Arc<Ann>>> {
+        let mut out = Vec::new();
+        self.method_anns(sig, false, &mut out)?;
+        let all = self.overridden(sig)?;
+        for s in self.filter_direct_supers(all) {
+            self.method_anns(&s, true, &mut out)?;
+        }
+        Some(out.into_iter().map(|(a, _)| a).collect())
+    }
+
+    /// The annotations on the getter of a project property: those written on the property with
+    /// the use-site target `get`, and those on its `get()` accessor. `None`: an annotation's
+    /// class is not known.
+    pub fn getter_anns(&mut self, id: DeclId) -> Option<Vec<Arc<Ann>>> {
+        let src = self.sources(id.0);
+        let on_prop = src.decls.get(&id.1).into_iter().flatten().filter(|a| a.target.as_deref() == Some("get"));
+        let on_getter = src.getters.get(&id.1).into_iter().flatten().filter(|a| a.target.is_none());
+        let written: Vec<&SrcAnn> = on_prop.chain(on_getter).collect();
+        if written.is_empty() {
+            return Some(Vec::new());
+        }
+        let ctx = self.sem.decl_ctx(id, false);
+        written.into_iter().map(|a| self.resolve(a, &ctx)).collect()
     }
 
     /// Whether class `sub` is `sup` or a subclass/subinterface of `sup`.

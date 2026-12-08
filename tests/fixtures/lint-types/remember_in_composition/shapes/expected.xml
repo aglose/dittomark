@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;shapes&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="shapes"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    &quot;${box.value}&quot;"
+        errorLine2="           ~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="39"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    box.value.toString()"
+        errorLine2="        ~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="41"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    box()"
+        errorLine2="    ~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="44"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    box.extension()"
+        errorLine2="        ~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="48"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    run { box.value }"
+        errorLine2="              ~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="55"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    if (box.value > 0) Unit"
+        errorLine2="            ~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="56"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    box.also { it.value }"
+        errorLine2="                  ~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="58"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="        build()"
+        errorLine2="        ~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="71"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="        this.build()"
+        errorLine2="             ~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="72"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="        super.build()"
+        errorLine2="              ~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="73"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="            box.value"
+        errorLine2="                ~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="81"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    val x = other?.value ?: box.value"
+        errorLine2="                                ~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="94"
+            column="33"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    when (val v = makePair()) {"
+        errorLine2="                  ~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="97"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    when (makePair()) {"
+        errorLine2="          ~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="100"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    for (i in 0..box.value) {}"
+        errorLine2="                     ~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="103"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    val z = (other ?: box).value"
+        errorLine2="                           ~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="104"
+            column="28"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    val q = null ?: makePair()"
+        errorLine2="                    ~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="106"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    makePair() to makePair()"
+        errorLine2="    ~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="107"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    makePair() to makePair()"
+        errorLine2="                  ~~~~~~~~">
+        <location
+            file="src/test/pkg/Shapes.kt"
+            line="107"
+            column="19"/>
+    </issue>
+
+</issues>

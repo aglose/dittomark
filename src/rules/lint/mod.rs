@@ -255,6 +255,7 @@ checks! {
     registered,
     relative_class_attribute,
     relative_overlap,
+    remember_in_composition,
     remote_view,
     required_attribute,
     required_feature,

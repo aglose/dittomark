@@ -1,0 +1,400 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;library&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="library"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    val a = Animatable(0f)"
+        errorLine2="            ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Library.kt"
+            line="19"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    val b = MutableInteractionSource()"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Library.kt"
+            line="20"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    val c = FocusRequester()"
+        errorLine2="            ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Library.kt"
+            line="21"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    val d = androidx.compose.ui.focus.FocusRequester()"
+        errorLine2="                                      ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Library.kt"
+            line="22"
+            column="39"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    val e = MIS()"
+        errorLine2="            ~~~">
+        <location
+            file="src/test/pkg/Library.kt"
+            line="23"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    val f = ColorAnimatable(Color.Red)"
+        errorLine2="            ~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Library.kt"
+            line="24"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    val i = movableContentOf { Text(&quot;&quot;) }"
+        errorLine2="            ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Library.kt"
+            line="27"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    val j = Animatable(0f, Float.VectorConverter)"
+        errorLine2="            ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Library.kt"
+            line="28"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    val list = listOf(1).map { FocusRequester() }"
+        errorLine2="                               ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Library.kt"
+            line="48"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    val r = run { FocusRequester() }"
+        errorLine2="                  ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Library.kt"
+            line="49"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    val cl: @Composable () -> Unit = { FocusRequester() }"
+        errorLine2="                                       ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Library.kt"
+            line="51"
+            column="40"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    val cl2 = @Composable { FocusRequester() }"
+        errorLine2="                            ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Library.kt"
+            line="52"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    Wrap { FocusRequester() }"
+        errorLine2="           ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Library.kt"
+            line="53"
+            column="12"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    InlinePlain { FocusRequester() }"
+        errorLine2="                  ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Library.kt"
+            line="55"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    @Composable fun localC() { FocusRequester() }"
+        errorLine2="                               ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Library.kt"
+            line="57"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    val o = object { val x = FocusRequester() }"
+        errorLine2="                             ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Library.kt"
+            line="58"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    if (true) { FocusRequester() }"
+        errorLine2="                ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Library.kt"
+            line="59"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    FocusRequester().requestFocus()"
+        errorLine2="    ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Library.kt"
+            line="60"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="        val b = FocusRequester()"
+        errorLine2="                ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Library.kt"
+            line="79"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="        @Composable get() = FocusRequester()"
+        errorLine2="                            ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Library.kt"
+            line="82"
+            column="29"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="fun Expr() = FocusRequester()"
+        errorLine2="             ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Library.kt"
+            line="89"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    val b = FocusRequester()"
+        errorLine2="            ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Library.kt"
+            line="101"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    val b = FocusRequester()"
+        errorLine2="            ~~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Library.kt"
+            line="108"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="RememberInComposition"
+        severity="Error"
+        message="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        category="Correctness"
+        priority="5"
+        summary="Calling a @RememberInComposition annotated declaration inside composition without using `remember`"
+        explanation="APIs annotated with @RememberInComposition must not be called inside composition. This can lead to correctness issues and / or performance issues. Instead, use `remember` to cache the value across compositions, or hoist this call outside of composition."
+        errorLine1="    val c = Animatable(0f)"
+        errorLine2="            ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Library.kt"
+            line="109"
+            column="13"/>
+    </issue>
+
+</issues>
