@@ -722,4 +722,54 @@ rules:
         let e = load(&p).err().unwrap();
         assert!(e.contains("`$F` is not a hole"), "{e}");
     }
+
+    #[test]
+    fn declaration_name_where_and_multiline_pack_tests_work() {
+        let dir = std::env::temp_dir().join(format!("dittomark-pack-name-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let p = dir.join("naming.yml");
+        std::fs::write(
+            &p,
+            "\
+rules:
+  - id: BadFunName
+    message: \"Bad fun name `$F`\"
+    pattern: fun $F($$$)
+    where:
+      F:
+        not-regex: \"^[a-z].*\"
+    tests:
+      match:
+        - |
+          @Composable
+          private fun BadName() {
+              Unit
+          }
+      no-match:
+        - |
+          @Composable
+          private fun goodName() {
+              Unit
+          }
+  - id: BadClassName
+    message: \"Bad class `$C`\"
+    pattern: class $C
+    where:
+      C:
+        not-regex: \"^[A-Z].*\"
+    tests:
+      match:
+        - |
+          private class badClass
+      no-match:
+        - |
+          private class GoodClass
+",
+        )
+        .unwrap();
+        let pack = load(&p).unwrap();
+        let failures = run_tests(&pack);
+        let _ = std::fs::remove_dir_all(&dir);
+        assert!(failures.is_empty(), "unexpected pack test failures: {}", failures.join("\n"));
+    }
 }

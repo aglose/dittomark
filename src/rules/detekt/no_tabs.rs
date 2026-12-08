@@ -64,7 +64,10 @@ impl KtRule for Rule {
                 let c = comments[ci - 1];
                 if c.kind == CommentKind::KDoc {
                     let owner = gap_owner(f, c.start, c.end);
-                    kdoc_tab_whitespace(src, c.start, c.end, |at| out.at(owner, at, MSG));
+                    kdoc_tab_whitespace(src, c.start, c.end, |s, e| {
+                        out.at(owner, s, MSG);
+                        out.sig_span(s, e);
+                    });
                 }
                 i = c.end as usize;
                 continue;
@@ -82,6 +85,7 @@ impl KtRule for Rule {
                 end += 1;
             }
             out.at(gap_owner(f, start as u32, end as u32), start as u32, MSG);
+            out.sig_span(start as u32, end as u32);
             i = end;
         }
     }
@@ -161,11 +165,11 @@ fn gap_owner(f: &KtFile, start: u32, end: u32) -> u32 {
 /// line of text, or of a code block, is part of the text. Which is which depends on the lexer's
 /// state, so this asks the compiler's lexer (`crate::kotlin::kdoc`, which merges adjacent
 /// whitespace tokens as `KDocLexer` does and reads `\r\n` and a lone `\r` as one line break).
-fn kdoc_tab_whitespace(src: &[u8], start: u32, end: u32, mut each: impl FnMut(u32)) {
+fn kdoc_tab_whitespace(src: &[u8], start: u32, end: u32, mut each: impl FnMut(u32, u32)) {
     crate::kotlin::kdoc::tokens(src, start, end, |toks| {
         for t in toks {
             if t.kind == crate::kotlin::kdoc::KT::WhiteSpace && src[t.start as usize..t.end as usize].contains(&b'\t') {
-                each(t.start);
+                each(t.start, t.end);
             }
         }
     });
@@ -188,7 +192,7 @@ mod tests {
             let comment = line.replace("\\n", "\n").replace("\\t", "\t");
             let mut got = Vec::new();
             // (The compiler counts characters, not bytes.)
-            kdoc_tab_whitespace(comment.as_bytes(), 0, comment.len() as u32, |at| got.push(comment[..at as usize].chars().count().to_string()));
+            kdoc_tab_whitespace(comment.as_bytes(), 0, comment.len() as u32, |at, _| got.push(comment[..at as usize].chars().count().to_string()));
             let got = got.join(",");
             if got != expected {
                 wrong += 1;

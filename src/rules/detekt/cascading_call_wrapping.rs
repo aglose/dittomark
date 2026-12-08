@@ -86,6 +86,7 @@ fn directive(f: &KtFile, n: u32, out: &mut Sink) {
         if receiver_wrapped && !wrapped {
             let text = std::str::from_utf8(name.text(f.src)).unwrap_or("");
             out.at(n, name.start, format!("Chained call `{}` should be wrapped to a new line since preceding calls were.", text));
+            out.sig_span(name.start, name.end);
         }
         receiver_wrapped = wrapped;
         prev = name;

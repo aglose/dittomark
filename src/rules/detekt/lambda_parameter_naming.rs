@@ -79,7 +79,9 @@ impl Rule {
         // `nameIdentifier.text`: the identifier as written, backticks included.
         if !self.parameter_pattern.matches(f.text(name)) {
             // `Entity.from(nameIdentifier)`: at the identifier, about the declaration it names.
-            out.at(decl, f.span(name).0, format!("Lambda parameter names should match the pattern: {}", self.parameter_pattern.text));
+            let (ns, ne) = f.span(name);
+            out.at(decl, ns, format!("Lambda parameter names should match the pattern: {}", self.parameter_pattern.text));
+            out.sig_span(ns, ne);
         }
     }
 }

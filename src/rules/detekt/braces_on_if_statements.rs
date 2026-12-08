@@ -90,7 +90,7 @@ fn walk(f: &KtFile, first: u32, mut each: impl FnMut(u32, u32, bool)) {
 
 /// At the `if` keyword for a `then` branch, at the `else` keyword for an `else` branch.
 fn report(f: &KtFile, out: &mut Sink, iff: u32, is_else: bool, msg: &str) {
-    match if is_else { f.own_token(iff, T::Else) } else { None } {
+    match if is_else { f.own_token(iff, T::Else) } else { f.own_token(iff, T::If) } {
         Some(t) => out.tok(f, iff, t, msg),
         None => out.node(f, iff, msg),
     }

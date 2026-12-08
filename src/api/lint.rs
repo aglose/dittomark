@@ -203,6 +203,15 @@ pub trait Detector: Send + Sync {
     }
     /// `visitAttribute(context, attribute)`; `element` is the attribute's owner element.
     fn visit_attribute(&self, cx: &mut XmlContext, element: u32, attribute: &Attr) {}
+
+    // --- Project ------------------------------------------------------------------------------
+
+    /// Whether [`Detector::after_check_project`] runs after every file has been checked.
+    fn wants_project(&self) -> bool {
+        false
+    }
+    /// Called once after every file has been seen, with facts recorded via `record_fact`.
+    fn after_check_project(&self, _cx: &mut ProjectContext) {}
 }
 
 /// lint's `JavaContext`, for a Kotlin file: where to report, and what the resolver knows.
@@ -227,6 +236,12 @@ impl<'c, 'f> JavaContext<'c, 'f> {
     /// `context.report(ISSUE, location, message)`.
     pub fn report(&mut self, issue: &'static Issue, at: Location, message: impl Into<String>) {
         self.out.report(&issue.meta, at.node, at.off, message);
+    }
+
+    /// Record a project fact (`kind` in `0..=255`) at `node` / `off` for
+    /// [`Detector::after_check_project`].
+    pub fn record_fact(&mut self, kind: u8, node: u32, off: u32, a: &[u8], b: &[u8], c: &[u8], flags: u32) {
+        self.out.fact(kind as u16, node, off, a, b, c, flags as u64);
     }
 
     /// `context.isEnabled(ISSUE)`.
@@ -324,6 +339,12 @@ impl<'c, 'f> XmlContext<'c, 'f> {
         self.out.report(&issue.meta, at.node, at.off, message);
     }
 
+    /// Record a project fact (`kind` in `0..=255`) at `element` / `off` for
+    /// [`Detector::after_check_project`].
+    pub fn record_fact(&mut self, kind: u8, element: u32, off: u32, a: &[u8], b: &[u8], c: &[u8], flags: u32) {
+        self.out.fact(kind as u16, element, off, a, b, c, flags as u64);
+    }
+
     pub fn is_enabled(&self, issue: &'static Issue) -> bool {
         self.out.is_enabled(&issue.meta)
     }
@@ -348,6 +369,79 @@ impl<'c, 'f> XmlContext<'c, 'f> {
     /// else its name.
     pub fn element_name_location(&self, element: u32) -> Location {
         Location { node: element, off: self.f.element_location(element) }
+    }
+}
+
+/// One fact recorded via [`JavaContext::record_fact`] or [`XmlContext::record_fact`].
+pub struct ProjectFact<'a> {
+    pub kind: u8,
+    pub file: u32,
+    pub rel: &'a str,
+    pub line: u32,
+    pub col: u32,
+    pub a: &'a [u8],
+    pub b: &'a [u8],
+    pub c: &'a [u8],
+    pub flags: u32,
+    raw: &'a crate::rules::Fact,
+}
+
+impl<'a> ProjectFact<'a> {
+    pub fn a_str(&self) -> &'a str {
+        std::str::from_utf8(self.a).unwrap_or("")
+    }
+    pub fn b_str(&self) -> &'a str {
+        std::str::from_utf8(self.b).unwrap_or("")
+    }
+    pub fn c_str(&self) -> &'a str {
+        std::str::from_utf8(self.c).unwrap_or("")
+    }
+}
+
+/// Context passed to [`Detector::after_check_project`].
+pub struct ProjectContext<'c, 'p, 'o> {
+    p: &'c crate::project::Project<'p>,
+    out: &'c mut crate::project::ProjectSink<'o>,
+}
+
+impl<'c, 'p, 'o> ProjectContext<'c, 'p, 'o> {
+    fn wrap(&self, f: &'c crate::rules::Fact) -> ProjectFact<'c> {
+        ProjectFact {
+            kind: f.tag as u8,
+            file: f.file,
+            rel: self.p.path(f.file),
+            line: f.line,
+            col: f.col,
+            a: self.p.s(f.a),
+            b: self.p.s(f.b),
+            c: self.p.s(f.c),
+            flags: f.n as u32,
+            raw: f,
+        }
+    }
+
+    pub fn facts(&self, kind: u8) -> Vec<ProjectFact<'c>> {
+        self.p.own(kind as u16).iter().map(|f| self.wrap(f)).collect()
+    }
+
+    pub fn all_facts(&self) -> Vec<ProjectFact<'c>> {
+        self.p.all_own().iter().map(|f| self.wrap(f)).collect()
+    }
+
+    pub fn path(&self, file: u32) -> &'c str {
+        self.p.path(file)
+    }
+
+    pub fn is_enabled(&self, issue: &'static Issue) -> bool {
+        self.out.is_enabled(&issue.meta)
+    }
+
+    pub fn report(&mut self, issue: &'static Issue, file: u32, line: u32, col: u32, message: impl Into<String>) {
+        self.out.report_at(&issue.meta, file, line, col, message);
+    }
+
+    pub fn report_fact(&mut self, issue: &'static Issue, fact: &ProjectFact<'_>, message: impl Into<String>) {
+        self.out.report(&issue.meta, fact.raw, message);
     }
 }
 
@@ -476,6 +570,14 @@ impl<D: Detector + 'static> LintCheck for DetectorCheck<D> {
 
     fn attribute(&self, f: &XmlFile, e: u32, a: &Attr, out: &mut Sink) {
         self.d.visit_attribute(&mut XmlContext { f, out }, e, a);
+    }
+
+    fn wants_project(&self) -> bool {
+        self.d.wants_project()
+    }
+
+    fn finish(&self, p: &crate::project::Project, out: &mut crate::project::ProjectSink) {
+        self.d.after_check_project(&mut ProjectContext { p, out });
     }
 
     fn portable(&self) -> Option<&dyn Portable> {

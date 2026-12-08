@@ -81,6 +81,12 @@ pub fn is_known_tag(name: &[u8], known: &[u8]) -> bool {
     name.eq_ignore_ascii_case(known)
 }
 
+/// Whether `name` (without `@`) starts a `KDocSection` of its own in `KDocParser` (`@constructor`,
+/// `@property`).
+pub(crate) fn is_section_tag(name: &[u8]) -> bool {
+    known_tag(name).1
+}
+
 /// Every `KDocTag` of the comment in source order, a section's own tag (`@property`,
 /// `@constructor`) included.
 pub fn for_each_tag<'a>(src: &'a [u8], start: u32, end: u32, mut visit: impl FnMut(Tag<'a>)) {

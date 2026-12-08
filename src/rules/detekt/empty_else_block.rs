@@ -5,7 +5,7 @@
 
 use crate::rules::prelude::*;
 use super::empty_catch_block::{is_empty_block, EMPTY_BLOCK};
-use super::empty_if_block::lone_semicolon_follows;
+use super::empty_if_block::{empty_semi_sig, lone_semicolon_follows};
 
 pub const IMPLEMENTED: bool = true;
 
@@ -48,6 +48,9 @@ impl KtRule for Rule {
             None => {
                 if lone_semicolon_follows(f, n) {
                     out.node(f, n, "This else block is empty and can be removed.");
+                    if let Some((s, e)) = empty_semi_sig(f, n) {
+                        out.sig_span(s, e);
+                    }
                 }
             }
         }

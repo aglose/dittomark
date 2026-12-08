@@ -45,11 +45,15 @@ impl Props {
         self.map.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str())
     }
 
-    fn set(&mut self, key: &str, value: &str) {
+    pub fn set(&mut self, key: &str, value: &str) {
         match self.map.iter_mut().find(|(k, _)| k == key) {
             Some(e) => e.1 = value.to_string(),
             None => self.map.push((key.to_string(), value.to_string())),
         }
+    }
+
+    pub fn iter(&self) -> impl Iterator<Item = (&str, &str)> {
+        self.map.iter().map(|(k, v)| (k.as_str(), v.as_str()))
     }
 }
 

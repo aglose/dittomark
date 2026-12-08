@@ -409,6 +409,12 @@ impl<'a> Project<'a> {
         &self.facts[lo..hi]
     }
 
+    pub fn all_own(&self) -> &[Fact] {
+        let lo = self.facts.partition_point(|f| f.owner < self.owner);
+        let hi = self.facts.partition_point(|f| f.owner <= self.owner);
+        &self.facts[lo..hi]
+    }
+
     /// The facts the running check recorded under a tag, ordered by file and position.
     pub fn own(&self, tag: u16) -> &[Fact] {
         self.range(self.owner, tag)
