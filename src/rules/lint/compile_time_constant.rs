@@ -16,7 +16,9 @@
 //!   an operator expression or string template over such a parameter (UAST's evaluator knows
 //!   nothing of a parameter's value, so the expression evaluates to nothing). Locals that are
 //!   `val`, `when`, `?:`, blocks, Java members and the collection factories stay silent: whether
-//!   UAST's evaluator folds them is not modelled.
+//!   UAST's evaluator folds them is not modelled. A callee that overrides a method whose
+//!   parameter carries the annotation too is never reported: lint takes the annotation for the
+//!   inherited one.
 //! - A Kotlin property, or a primary constructor's `val`/`var` parameter, annotated
 //!   `@CompileTimeConstant` (without use-site target or with `@field:`): a `var` is reported as a
 //!   non-final field, a `@field:` on a constructor property as unnecessary, and a non-private one
@@ -298,6 +300,11 @@ fn check_callee(cx: &mut Typed, call: u32, callee: &Callee) -> Option<Vec<u32>> 
         if !infos.iter().any(|i| i.origin == From::Parameter && !i.inherited) {
             continue;
         }
+        // An override whose overridden method has the annotation too: lint takes the annotation
+        // for the inherited one, and reports nothing.
+        if cx.overridden_parameter_named(callee, idx, ANNOTATIONS)? {
+            continue;
+        }
         // A spread (`*array`).
         if let Some(va) = f.tree.parent_of(arg).filter(|&p| f.tree.k(p) == K::ValueArgument) {
             if f.own_token(va, T::Mul).is_some() {
@@ -319,7 +326,11 @@ fn check_call(cx: &mut Typed, call: u32, out: &mut Sink) {
     }
     let Some(callee) = tree.first_child(call).filter(|&c| tree.k(c) == K::NameRef) else { return };
     let written = f.text_str(callee).trim_matches('`');
-    if !cx.may_be_annotated(written, ANNOTATIONS) {
+    // An import alias stands for the name it imports (the shortcut knows declarations' names,
+    // not aliases).
+    let imported = cx.sem.fs.imports.iter().find(|i| !i.star && &*i.name == written).and_then(|i| i.path.rsplit('.').next()).map(String::from);
+    let name = imported.as_deref().unwrap_or(written);
+    if !cx.may_be_annotated(name, ANNOTATIONS) {
         return;
     }
     let Some(args) = cx.for_all_callees(call, |cx, c| check_callee(cx, call, c)) else { return };

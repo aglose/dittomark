@@ -1258,6 +1258,16 @@ impl<'s, 'a> Typed<'s, 'a> {
         self.relevant(&Context { groups }, names)
     }
 
+    /// Whether a method `callee` overrides carries, on parameter `index`, an annotation one of
+    /// `names` names (by qualified or simple name). `None`: not known.
+    pub fn overridden_parameter_named(&mut self, callee: &Callee, index: usize, names: &[&str]) -> Option<bool> {
+        let mut anns = Vec::new();
+        for s in self.overridden(&callee.sig)? {
+            self.param_anns(&s, index, true, &mut anns)?;
+        }
+        Some(anns.iter().any(|(a, _)| named(&a.fq, names)))
+    }
+
     fn param_anns(&mut self, sig: &Sig, index: usize, inherited: bool, out: &mut Vec<(Arc<Ann>, bool)>) -> Option<()> {
         match sig.decl {
             Some(id) => self.decl_anns(id, Some(index as u32), inherited, out),
