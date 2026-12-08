@@ -112,6 +112,7 @@ checks! {
     comment,
     communication_device,
     compose_animation,
+    compose_coroutine_creation,
     compose_foundation,
     compose_material,
     compose_runtime,
