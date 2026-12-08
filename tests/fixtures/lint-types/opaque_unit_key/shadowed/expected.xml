@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;shadowed&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="shadowed"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to keys"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(1, 2, 3, 4, doSomething()) { 1 }"
+        errorLine2="                         ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shadowed.kt"
+            line="13"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    remember(doSomething()) { 1 }"
+        errorLine2="             ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shadowed.kt"
+            line="14"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="OpaqueUnitKey"
+        severity="Warning"
+        message="Implicitly passing `Unit` as argument to key1"
+        category="Correctness"
+        priority="3"
+        summary="Passing an expression which always returns `Unit` as a key argument"
+        explanation="Certain Compose functions including `remember`, `LaunchedEffect`, and `DisposableEffect` declare (and sometimes require) one or more key parameters. When a key parameter changes, it is a signal that the previous invocation is now invalid. In certain cases, it may be required to pass `Unit` as a key to one of these functions, indicating that the invocation never becomes invalid. Using `Unit` as a key should be done infrequently, and should always be done explicitly by passing the `Unit` literal. This inspection checks for invocations where `Unit` is being passed as a key argument in any form other than the `Unit` literal. This is usually done by mistake, and can harm readability. If a Unit expression is being passed as a key, it is always equivalent to move the expression before the function invocation and pass the `Unit` literal instead."
+        errorLine1="    LaunchedEffect(doSomething()) {}"
+        errorLine2="                   ~~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Shadowed.kt"
+            line="15"
+            column="20"/>
+    </issue>
+
+</issues>
