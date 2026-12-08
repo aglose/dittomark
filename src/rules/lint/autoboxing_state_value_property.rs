@@ -26,6 +26,9 @@
 //! only an annotated `val` (`IntState.value`) is not reported for an assignment, as in lint.
 //! Not ported (silent): an annotation on a project declaration itself (it is `internal` to the
 //! runtime); a receiver whose type the resolver does not know (`super.value`, some smart casts).
+//! A reference through a project class that delegates a super type (`: MutableIntState by s`,
+//! or a subclass of one) is not reported by lint; this stays silent for any delegating class in
+//! the receiver's hierarchy (lint does report when the delegated interface is unrelated).
 
 use super::types::Typed;
 use crate::classpath::{AnnValue, ClassKind};
@@ -33,7 +36,7 @@ use crate::rules::prelude::*;
 use crate::sem::infer::{Qual, Val};
 use crate::sem::stub::{flag, DeclKind};
 use crate::sem::ty::Ty;
-use crate::sem::{Cls, Sig, SigKind};
+use crate::sem::{Cls, Level, Sig, SigKind};
 use std::sync::Arc;
 
 pub const IMPLEMENTED: bool = true;
@@ -86,6 +89,52 @@ fn access(f: &KtFile, n: u32) -> Option<Access> {
     }
 }
 
+/// Whether a project class among `t` and its supertypes delegates a super type (`: I by x`):
+/// lint reports no member reached through such a class (its delegated `value` carries no
+/// annotation), so this stays silent.
+fn delegates(cx: &mut Typed, t: &Ty) -> bool {
+    let Ty::Class { fq, .. } = t else { return false };
+    let lin = cx.sem.lin(fq);
+    lin.items.iter().any(|i| match i {
+        Ty::Class { fq, .. } => matches!(cx.sem.class(fq), Some(Cls::Proj(id)) if cx.sem.w.decl(id).flags & flag::DELEGATES != 0),
+        _ => false,
+    })
+}
+
+/// Whether the implicit receiver the unqualified property `n` is a member of delegates a super
+/// type (see `delegates`), or is not known.
+fn implicit_delegates(cx: &mut Typed, n: u32, name: &[u8]) -> bool {
+    let mut cur = cx.sem.cursor(n);
+    while let Some(l) = cx.sem.next_level(&mut cur, name) {
+        let r = match l {
+            Level::Recv(r) => r,
+            Level::Locals(_) => continue,
+            Level::Unknown(_) | Level::File => return true,
+        };
+        let (mems, _, _) = cx.sem.recv_members(&r, name);
+        if !mems.iter().any(|m| m.sig.kind == SigKind::Prop && m.sig.recv.is_none()) {
+            continue;
+        }
+        let tree = cx.f.tree;
+        if let Some(node) = r.node {
+            if tree.child(node, K::SuperTypeList).is_some_and(|l| tree.children(l).any(|e| tree.k(e) == K::DelegatedSuperTypeEntry)) {
+                return true;
+            }
+        }
+        return match &r.ty {
+            Ty::Class { .. } => delegates(cx, &r.ty),
+            _ => match r.node {
+                Some(node) => {
+                    let (supers, _) = cx.sem.node_supers(node);
+                    supers.iter().any(|t| delegates(cx, t))
+                }
+                None => true,
+            },
+        };
+    }
+    true
+}
+
 /// The property the reference `n` (named `name`) means; `None`: not a property, or not known.
 fn property(cx: &mut Typed, n: u32, name: &[u8]) -> Option<Arc<Sig>> {
     let tree = cx.f.tree;
@@ -95,20 +144,31 @@ fn property(cx: &mut Typed, n: u32, name: &[u8]) -> Option<Arc<Sig>> {
             let recv = tree.first_child(parent).filter(|&r| r != n)?;
             let t = match cx.sem.qualifier(recv) {
                 Qual::Value => cx.sem.type_of(recv),
-                // An object's name is the object (a class's name would mean its companion's).
+                // An object's name is the object; a class's, an interface's or an enum's, its
+                // companion. (Not a project enum one of whose entries has the name, nor a library
+                // enum, nor a Java class's statics; and not when `C.value` names a nested
+                // classifier.)
                 Qual::Class(c) => {
-                    let object = match cx.sem.class(&c)? {
-                        Cls::Proj(id) => cx.sem.w.decl(id).kind == DeclKind::Object,
-                        Cls::Lib(l) => l.kind == ClassKind::Object,
+                    let plain = match cx.sem.class(&c)? {
+                        Cls::Proj(id) => {
+                            let fsd = &cx.sem.w.files[id.0 as usize];
+                            let d = &fsd.decls[id.1 as usize];
+                            match d.kind {
+                                DeclKind::Object | DeclKind::Companion | DeclKind::Class | DeclKind::Interface => true,
+                                DeclKind::EnumClass => !d.children.iter().any(|&k| fsd.decls[k as usize].kind == DeclKind::EnumEntry && fsd.decls[k as usize].name.as_bytes() == name),
+                                _ => false,
+                            }
+                        }
+                        Cls::Lib(l) => l.origin == crate::classpath::Origin::Kotlin && matches!(l.kind, ClassKind::Object | ClassKind::CompanionObject | ClassKind::Class | ClassKind::Interface),
                     };
-                    if !object {
+                    if !plain || !matches!(cx.sem.qualifier(parent), Qual::Value) {
                         return None;
                     }
-                    cx.sem.self_type(&c)
+                    cx.sem.object_type(&c)
                 }
                 _ => return None,
             };
-            if !matches!(t, Ty::Class { .. }) {
+            if !matches!(t, Ty::Class { .. }) || delegates(cx, &t) {
                 return None;
             }
             let (mems, complete) = cx.sem.members(&t, std::str::from_utf8(name).ok()?);
@@ -119,7 +179,7 @@ fn property(cx: &mut Typed, n: u32, name: &[u8]) -> Option<Arc<Sig>> {
         }
         K::DotQualified | K::SafeQualified | K::Call | K::CallableRef | K::ValueArgumentName => return None,
         _ => match cx.sem.resolve_value(n, name) {
-            Val::Member(m) if m.sig.kind == SigKind::Prop => m.sig,
+            Val::Member(m) if m.sig.kind == SigKind::Prop && !implicit_delegates(cx, n, name) => m.sig,
             _ => return None,
         },
     };
