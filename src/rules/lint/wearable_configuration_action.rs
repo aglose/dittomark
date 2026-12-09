@@ -5,7 +5,7 @@
 //! - WearableActionDuplicate: Duplicate watch face configuration activities found (manifest + project model)
 //! - WearableConfigurationAction: Wear configuration action metadata must match an activity (manifest + project model)
 //!
-//! Runs in Gradle builds when `.dittomark/model` shows the application module depends (directly
+//! Runs in Gradle builds when `.greenlight/model` shows the application module depends (directly
 //! or transitively) on `androidx.wear.watchface:watchface` and its library manifests are
 //! available. Walks the merged manifest (main module, local project dependencies, and AAR
 //! library manifests) to check that `<meta-data>` for `wearableConfigurationAction` with value
@@ -40,7 +40,7 @@ pub static WEARABLE_CONFIGURATION_ACTION: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&WEARABLE_ACTION_DUPLICATE, &WEARABLE_CONFIGURATION_ACTION];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const WEARABLE_CONFIGURATION_ACTION_META: &[u8] = b"com.google.android.wearable.watchface.wearableConfigurationAction";

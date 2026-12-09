@@ -11,11 +11,11 @@
 //! UseCompatTextViewDrawableApis, UseSwitchCompatOrMaterialCode, UseSupportActionBar.
 //!
 //! lint runs these checks in a module whose dependencies include appcompat (often only
-//! transitively: HomeSafe imports nothing from it, and lint ran them there). dittomark cannot see the
+//! transitively: HomeSafe imports nothing from it, and lint ran them there). greenlight cannot see the
 //! dependency graph and runs them everywhere.
 //!
 //! The Kotlin issues are about a call's resolved method (`Context.getDrawable(int)`, …), so they
-//! depend on the receiver's type. dittomark reports a call only where the source spells that type
+//! depend on the receiver's type. greenlight reports a call only where the source spells that type
 //! out: the receiver is a name (behind parentheses or `!!`) declared in the file with one of the
 //! classes below as its type (see `typed_receiver`). Calls on an implicit `this`, on an
 //! expression (`context.resources.getDrawable(…)`) or on a name whose type is inferred are not
@@ -142,7 +142,7 @@ pub static ISSUES: &[&RuleMeta] = &[
     &USE_SUPPORT_ACTION_BAR,
 ];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const SWITCH_MSG: &str = "Use `SwitchCompat` from AppCompat or `MaterialSwitch` from Material library";
@@ -161,7 +161,7 @@ const ATTRS_MAP: &[(&str, &str)] = &[
 ];
 
 /// Classes whose `getDrawable(int)` is `android.content.Context`'s (a final method there): the
-/// receiver types dittomark accepts for `MethodLocation("android.content.Context", "getDrawable")`.
+/// receiver types greenlight accepts for `MethodLocation("android.content.Context", "getDrawable")`.
 const CONTEXTS: &[&str] = &[
     "android.content.Context",
     "android.content.ContextWrapper",
@@ -537,7 +537,7 @@ fn psi_receiver(f: &KtFile, prop: u32) -> bool {
 // `private`, `lateinit`, `@JvmField`; a `for` loop's variable and a function type's parameter
 // are not visited. Where the count is not known (written accessors, `@JvmStatic`, delegation,
 // abstract or `expect` properties, a `var` constructor parameter, destructuring, an implicit
-// `it`, inferred types other than a constructor call) dittomark reports nothing.
+// `it`, inferred types other than a constructor call) greenlight reports nothing.
 
 fn switch_parameter(f: &KtFile, n: u32, out: &mut Sink) {
     let Some(list) = f.tree.parent_of(n) else { return };

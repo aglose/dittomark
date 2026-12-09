@@ -101,11 +101,11 @@ fn webp_headers() {
     assert_eq!(webp_header(b"RIFF\0\0\0\0WEBPVP8Z"), None);
 }
 
-/// `DITTOMARK_IMAGE_DUMP=<dir>`: prints, for each file of the directory (sorted), what the
+/// `GREENLIGHT_IMAGE_DUMP=<dir>`: prints, for each file of the directory (sorted), what the
 /// Java harness prints, to compare with ImageIO.
 #[test]
 fn dump() {
-    let Some(dir) = std::env::var_os("DITTOMARK_IMAGE_DUMP") else { return };
+    let Some(dir) = std::env::var_os("GREENLIGHT_IMAGE_DUMP") else { return };
     let mut names: Vec<_> = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.path()).collect();
     names.sort();
     let mut out = String::new();
@@ -147,6 +147,6 @@ fn dump() {
             }
         }
     }
-    let to = std::env::var("DITTOMARK_IMAGE_DUMP_OUT").unwrap_or_else(|_| "/dev/stdout".into());
+    let to = std::env::var("GREENLIGHT_IMAGE_DUMP_OUT").unwrap_or_else(|_| "/dev/stdout".into());
     std::fs::write(to, out).unwrap();
 }

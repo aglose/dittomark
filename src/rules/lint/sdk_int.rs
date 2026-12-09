@@ -36,7 +36,7 @@ pub static ANNOTATE_VERSION_CHECK: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&ANNOTATE_VERSION_CHECK];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// Candidate finding emitted in Pass 2 (`sem_node`), filtered by Android library module in `finish`:
@@ -889,7 +889,7 @@ mod tests {
     use std::sync::Arc;
 
     fn lint_cp() -> Vec<PathBuf> {
-        let Some(list) = std::env::var_os("DITTOMARK_TEST_LINT_CLASSPATH") else {
+        let Some(list) = std::env::var_os("GREENLIGHT_TEST_LINT_CLASSPATH") else {
             return Vec::new();
         };
         std::fs::read_to_string(list)
@@ -907,7 +907,7 @@ mod tests {
         if cp.is_empty() {
             return;
         }
-        let dir = std::env::temp_dir().join(format!("dittomark-sdkint-model-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("greenlight-sdkint-model-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("lib/src/main/kotlin/test")).unwrap();
         std::fs::create_dir_all(dir.join("app/src/main/kotlin/test")).unwrap();

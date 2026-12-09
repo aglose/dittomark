@@ -8,7 +8,7 @@
 //! `androidx.core.app.NotificationManagerCompat` when the main project is an application targeting
 //! API 33+, the call is not guarded by `areNotificationsEnabled()` or an enclosing
 //! `@RequiresPermission` covering `POST_NOTIFICATIONS`, and the merged manifest (including
-//! `.dittomark/model` AAR library manifests in Gradle builds) does not declare
+//! `.greenlight/model` AAR library manifests in Gradle builds) does not declare
 //! `android.permission.POST_NOTIFICATIONS`. Stays silent in Gradle builds when library manifests
 //! are unavailable. (The bytecode `ClassScanner` half over library dependencies is not ported.)
 
@@ -31,7 +31,7 @@ pub static NOTIFICATION_PERMISSION: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&NOTIFICATION_PERMISSION];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const NOTIFICATION_MANAGER: &str = "android.app.NotificationManager";

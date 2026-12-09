@@ -10,7 +10,12 @@
 //!
 //! Ported: ComposableNaming, ComposableLambdaParameterNaming, ComposableLambdaParameterPosition,
 //! CompositionLocalNaming, AutoboxingStateCreation, RememberReturnType (runtime) and
-//! RetainUnitType (retain); the others are in `UNPORTED`. Kotlin only (dittomark does not read Java).
+//! RetainUnitType (retain). The registries' checks that need resolved types have modules of their
+//! own on the typed pass: `compose_coroutine_creation`, `unremembered_state`,
+//! `mutable_collection_mutable_state`, `autoboxing_state_value_property`,
+//! `remember_in_composition`, `frequently_changing_value`, `opaque_unit_key`, `produce_state`,
+//! `compose_retain`, `composable_flow_operator` and `composable_state_flow_value`. Kotlin only
+//! (greenlight does not read Java).
 //!
 //! The four naming issues are about declarations, and names and imports decide them:
 //!
@@ -22,7 +27,7 @@
 //! - `CompositionLocalNamingDetector` visits every `UVariable` that is neither a parameter nor a
 //!   local property, which leaves the fields: the properties that have a backing field.
 //!
-//! What they need from the compiler, and dittomark does not have:
+//! What they need from the compiler, and greenlight does not have:
 //!
 //! - the return type of a function whose body is an expression and whose return type is not
 //!   written (`@Composable fun Foo() = Column { … }`), and of a getter of a property whose type
@@ -131,19 +136,8 @@ pub static ISSUES: &[&RuleMeta] = &[
     &RETAIN_UNIT_TYPE,
 ];
 
-/// Issues of these registries that dittomark does not report, with the reason for each.
+/// Issues of these registries that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
-    ("AutoboxingStateValueProperty", "needs the resolved property: `value` read on a state whose declaration carries @AutoboxingStateValueProperty"),
-    ("CoroutineCreationDuringComposition", "needs resolved calls: whether the enclosing lambda's parameter is @Composable, and whether enclosing calls are inline"),
-    ("FrequentlyChangingValue", "needs the resolved declaration and its overridden ones: the @FrequentlyChangingValue annotation on library declarations"),
-    ("MutableCollectionMutableState", "needs the type of the `mutableStateOf(…)` expression and its supertypes"),
-    ("ProduceStateDoesNotAssignValue", "needs every call in the producer lambda resolved: parameter types of the callees, and `value =` resolved to MutableState.setValue"),
-    ("RememberInComposition", "needs the resolved declaration: the @RememberInComposition annotation on library declarations, and whether enclosing lambdas are composable"),
-    ("OpaqueUnitKey", "needs the type of each argument expression and of the resolved parameter"),
-    ("UnrememberedState", "needs resolved calls: @StateFactoryMarker on the callee, State subtypes, and whether enclosing lambdas are composable or inline"),
-    ("RetainRememberObserver", "needs the type of the `retain` call and its supertypes (RememberObserver, RetainObserver)"),
-    ("RetainLeaksContext", "needs the types of the `retain` call and of its key arguments, and their supertypes (Context, View, … and generic containers of them)"),
-    ("RetainingDoNotRetainType", "needs the types of the `retain` call and of its key arguments, and the @DoNotRetain annotation on their declarations and supertypes"),
 ];
 
 const RUNTIME: &[u8] = b"androidx.compose.runtime";
@@ -809,7 +803,7 @@ fn has_backing_field(f: &KtFile, prop: u32) -> bool {
 //
 // `mutableStateOf(value, policy)` is reported when the policy is the default or a call of
 // `structuralEqualityPolicy()`, and the `T` the compiler infers is non-null `Int`, `Long`, `Float`
-// or `Double`. dittomark knows `T` in two cases:
+// or `Double`. greenlight knows `T` in two cases:
 //
 // - a type argument is written: `mutableStateOf<Int>(…)` (`Int?`, an alias of `Int`, `Number`
 //   are not reported; an alias is the gap);
@@ -912,7 +906,7 @@ fn autoboxing(f: &KtFile, call: u32, out: &mut Sink) {
 }
 
 /// The expression a call is: the call, or the qualified expression whose selector it is.
-fn call_expression(f: &KtFile, call: u32) -> u32 {
+pub(super) fn call_expression(f: &KtFile, call: u32) -> u32 {
     match f.tree.parent_of(call) {
         Some(p) if f.tree.k(p) == K::DotQualified && qualified_parts(f, p).is_some_and(|(_, s)| s == call) => p,
         _ => call,
@@ -996,7 +990,7 @@ fn int_literal(t: &[u8], negated: bool) -> Option<(Prim, Option<u128>)> {
 
 /// Whether nothing outside an expression gives it an expected type that could change what the
 /// compiler infers for it (see the section's comment for the places).
-fn unconstrained(f: &KtFile, mut e: u32) -> bool {
+pub(super) fn unconstrained(f: &KtFile, mut e: u32) -> bool {
     loop {
         let Some(p) = f.tree.parent_of(e) else { return false };
         match f.tree.k(p) {
@@ -1028,7 +1022,7 @@ fn unconstrained(f: &KtFile, mut e: u32) -> bool {
 
 /// When a lambda's block is the calculation of a `remember`, `retain` or `rememberSaveable` call
 /// whose type is what the lambda returns (no type argument, no saver), that call's expression.
-fn lambda_result_of(f: &KtFile, block: u32) -> Option<u32> {
+pub(super) fn lambda_result_of(f: &KtFile, block: u32) -> Option<u32> {
     let mut lambda = f.tree.parent_of(f.tree.parent_of(block)?)?;
     // `l@{ … }`, `@A { … }`, `({ … })`: still the argument.
     while let Some(p) = f.tree.parent_of(lambda).filter(|&p| matches!(f.tree.k(p), K::Labeled | K::Annotated | K::Parenthesized)) {
@@ -1057,7 +1051,7 @@ fn lambda_result_of(f: &KtFile, block: u32) -> Option<u32> {
 
 // --- RememberReturnType, RetainUnitType ---------------------------------------------------------
 //
-// Both report a call whose type is `Unit` when `isReallyRememberingUnit` agrees. dittomark knows the
+// Both report a call whose type is `Unit` when `isReallyRememberingUnit` agrees. greenlight knows the
 // type is `Unit` when the type argument is (`remember<Unit> { … }`), or when the calculation is a
 // lambda whose result is a statement or of type `Unit` as written: no statement, an assignment,
 // a loop, a declaration, an `if` without `else`, an `if` or `when` whose branches all are such, `Unit`.

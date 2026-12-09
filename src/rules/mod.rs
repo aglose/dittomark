@@ -15,7 +15,7 @@ pub mod android;
 pub mod prelude;
 pub mod psi;
 
-// The built-in rules themselves: public for dittomark's own tests and tools, not for rule crates.
+// The built-in rules themselves: public for greenlight's own tests and tools, not for rule crates.
 #[doc(hidden)] // internal, not semver-stable
 #[allow(rustdoc::all)] // hidden: their docs (upstream URLs, regexes) are for readers of the source
 pub mod detekt;
@@ -157,7 +157,7 @@ pub trait KtRule: Send + Sync {
     /// The node kinds `sem_node` should be called for.
     ///
     /// The second-pass hooks (`sem_kinds`, `sem_node`, `wants_sem_file`, `sem_file`) are how
-    /// dittomark's built-in rules are written, and are not part of the crate's stable surface:
+    /// greenlight's built-in rules are written, and are not part of the crate's stable surface:
     /// their context, `Sem`, is the engine's own resolver. A rule crate's rule that needs types
     /// is written with [`crate::api::detekt`], whose type queries are.
     fn sem_kinds(&self) -> &'static [K] {
@@ -169,8 +169,12 @@ pub trait KtRule: Send + Sync {
         false
     }
     fn sem_file(&self, _cx: &mut crate::sem::Sem, _out: &mut Sink) {}
+    /// Whether `sem_node` / `sem_file` should also run on Kotlin scripts (`*.kts`, `*.gradle.kts`).
+    fn wants_scripts(&self) -> bool {
+        false
+    }
 
-    /// The rule as `crate::api` runs it, for a plugin to run it with dittomark answering its
+    /// The rule as `crate::api` runs it, for a plugin to run it with greenlight answering its
     /// type queries. Only `api::detekt::rule` makes one.
     #[doc(hidden)]
     fn portable(&self) -> Option<&dyn crate::api::Portable> {
@@ -207,7 +211,7 @@ pub trait LintCheck: Send + Sync {
     /// The node kinds `sem_node` should be called for, in `.kt` files.
     ///
     /// The second-pass hooks (`sem_kinds`, `sem_node`, `wants_sem_file`, `sem_file`) are how
-    /// dittomark's built-in checks are written, and are not part of the crate's stable surface:
+    /// greenlight's built-in checks are written, and are not part of the crate's stable surface:
     /// their context, `Typed`, is the engine's own resolver. A rule crate's check that needs types
     /// is written with [`crate::api::lint`], whose type queries are.
     fn sem_kinds(&self) -> &'static [K] {
@@ -219,6 +223,10 @@ pub trait LintCheck: Send + Sync {
         false
     }
     fn sem_file(&self, _cx: &mut lint::types::Typed, _out: &mut Sink) {}
+    /// Whether `sem_node` / `sem_file` should also run on Kotlin scripts (`*.kts`, `*.gradle.kts`).
+    fn wants_scripts(&self) -> bool {
+        false
+    }
     /// Whether `sem_node` / `sem_file` require external library classes on the classpath
     /// (Android SDK, AndroidX, Compose, JDK) and can be skipped when `cfg.classpath.is_empty()`.
     /// Override to `false` only for checks that resolve purely project-local Kotlin declarations.
@@ -267,7 +275,7 @@ pub trait LintCheck: Send + Sync {
     fn wants_project(&self) -> bool {
         false
     }
-    /// Whether this check reads `.dittomark/model` (`Project::model`) even without semantic types.
+    /// Whether this check reads `.greenlight/model` (`Project::model`) even without semantic types.
     fn wants_model(&self) -> bool {
         false
     }
@@ -280,7 +288,7 @@ pub trait LintCheck: Send + Sync {
     fn finish(&self, _p: &Project, _out: &mut ProjectSink) {}
 
     /// The Kotlin hooks of the check as `crate::api` runs them, for a plugin to run them with
-    /// dittomark answering their type queries. Only `api::lint::detector` makes one.
+    /// greenlight answering their type queries. Only `api::lint::detector` makes one.
     #[doc(hidden)]
     fn portable(&self) -> Option<&dyn crate::api::Portable> {
         None
@@ -395,7 +403,7 @@ impl std::hash::Hasher for IdHasher {
     }
 }
 
-/// FNV-1a, 64 bits: the hash of a name wherever dittomark compares names across files.
+/// FNV-1a, 64 bits: the hash of a name wherever greenlight compares names across files.
 #[inline]
 pub fn name_hash(s: &[u8]) -> u64 {
     let mut h: u64 = 0xcbf29ce484222325;
@@ -611,7 +619,7 @@ type Extension = Box<dyn Fn(&mut Registry) + Send + Sync>;
 
 static EXTENSION: std::sync::OnceLock<Extension> = std::sync::OnceLock::new();
 
-/// Add rules of your own to every registry dittomark builds (`dittomark::cli::run_with` calls this).
+/// Add rules of your own to every registry greenlight builds (`greenlight::cli::run_with` calls this).
 /// Only the first call counts.
 pub fn extend_registry(extend: impl Fn(&mut Registry) + Send + Sync + 'static) {
     let _ = EXTENSION.set(Box::new(extend));
@@ -636,7 +644,7 @@ impl Registry {
         r
     }
 
-    /// dittomark's own rules, without those `extend_registry` adds.
+    /// greenlight's own rules, without those `extend_registry` adds.
     pub fn builtin() -> Registry {
         let mut r = Registry { kt: Vec::new(), checks: Vec::new() };
         detekt::register(&mut r);

@@ -21,7 +21,7 @@ pub mod core {
     /// A class, interface or object is declared: `a` its fully qualified name, `b` its simple
     /// name, `c` the simple names of its supertypes, comma-separated; `n` is `ClassFlags`.
     pub const CLASS: u16 = 3;
-    /// A Java source file: `a` the package it declares, `b` its name without `.java`. dittomark does
+    /// A Java source file: `a` the package it declares, `b` its name without `.java`. greenlight does
     /// not read Java; this says only that Java code is there (see `Project::java_may_declare`).
     pub const JAVA_FILE: u16 = 7;
     /// A Gradle build script applies a plugin: `a` its id (`com.android.application`), or, for
@@ -86,7 +86,7 @@ pub struct Project<'a> {
     pub module_info: Vec<ModuleInfo>,
     /// lint's command-line layout: the root's `project.properties` says `android.library=true`.
     pub android_library: bool,
-    /// The parsed project model (`.dittomark/model`), when available.
+    /// The parsed project model (`.greenlight/model`), when available.
     pub model: Option<std::sync::Arc<crate::model::Model>>,
     /// The run's library classpath, when available.
     pub classpath: Vec<std::path::PathBuf>,
@@ -272,6 +272,12 @@ impl<'a> Project<'a> {
                 if let Some(v) = mm.target_sdk {
                     mi.target_sdk = Some(v);
                 }
+                if let Some(v) = mm.compile_sdk {
+                    mi.compile_sdk = Some(v);
+                }
+                if !mm.res_configs.is_empty() {
+                    mi.res_configs = mm.res_configs.clone();
+                }
                 if mm.vector_support_lib.is_some() {
                     mi.vector_support_lib = mm.vector_support_lib;
                 }
@@ -337,7 +343,7 @@ impl<'a> Project<'a> {
 
     /// Whether Java code may declare the class with this fully qualified name (`a.b.C`, or a
     /// nested `a.b.C.D`): some Java file is in its package, or in a package it could be nested
-    /// under. dittomark does not read Java, so this is the conservative answer: a project check that
+    /// under. greenlight does not read Java, so this is the conservative answer: a project check that
     /// would report a class as missing, or conclude that nothing handles something, stays silent
     /// where it says yes. Never wrong when it says no.
     pub fn java_may_declare(&self, fq: &[u8]) -> bool {
@@ -479,7 +485,7 @@ impl<'a> Project<'a> {
                 Some(b) => b,
                 None => {
                     let b: Option<std::sync::Arc<[u8]>> = std::fs::read(self.root.join(self.path(file))).ok().map(Into::into);
-                    if std::env::var_os("DITTOMARK_TRACE_READS").is_some() {
+                    if std::env::var_os("GREENLIGHT_TRACE_READS").is_some() {
                         eprintln!("read {}", self.path(file));
                     }
                     self.file_bytes.lock().unwrap().entry(file).or_insert(b).clone()
@@ -508,7 +514,7 @@ impl<'a> Project<'a> {
             use std::io::Read;
             let mut buf = Vec::new();
             let read = std::fs::File::open(self.root.join(self.path(file))).and_then(|h| h.take(n as u64 + 1).read_to_end(&mut buf));
-            if std::env::var_os("DITTOMARK_TRACE_READS").is_some() {
+            if std::env::var_os("GREENLIGHT_TRACE_READS").is_some() {
                 eprintln!("read {} (first {n} bytes)", self.path(file));
             }
             if read.is_err() {
@@ -554,7 +560,7 @@ fn par_map<T: Send>(files: &[u32], one: impl Fn(u32) -> T + Sync) -> Vec<T> {
     out.into_iter().map(|t| t.expect("every file was read")).collect()
 }
 
-/// What a module's Gradle build script says, as far as dittomark reads it (literal values in
+/// What a module's Gradle build script says, as far as greenlight reads it (literal values in
 /// `build.gradle.kts`: no convention plugins, no Groovy scripts).
 #[derive(Clone, Debug, Default)]
 pub struct ModuleInfo {
@@ -571,8 +577,149 @@ pub struct ModuleInfo {
     /// relative to the project root: `proguardFiles(…)` in `defaultConfig` or the `debug` build
     /// type, and a library's `consumerProguardFiles(…)`.
     pub proguard_files: Vec<String>,
-    /// `android.defaultConfig.vectorDrawables.useSupportLibrary` from `.dittomark/model`, if known.
+    /// `android.defaultConfig.vectorDrawables.useSupportLibrary` from `.greenlight/model`, if known.
     pub vector_support_lib: Option<bool>,
+    /// `defaultConfig.resourceConfigurations` (`resConfigs`) from `.greenlight/model`.
+    pub res_configs: Vec<String>,
+}
+
+/// The project and external AAR manifests that form a main module's merged manifest.
+#[derive(Clone, Debug, Default)]
+pub struct MergedManifests {
+    /// File indices into `Project::files` for the main module and its transitive project dependencies.
+    pub project_files: Vec<u32>,
+    /// External AAR `AndroidManifest.xml` paths from `.greenlight/model`.
+    pub external_paths: Vec<std::path::PathBuf>,
+}
+
+impl Project<'_> {
+    /// `main_mod` followed by all transitive local project dependencies (breadth-first, deduplicated).
+    pub fn transitive_deps(&self, main_mod: u32) -> Vec<u32> {
+        let mut out = Vec::new();
+        if (main_mod as usize) >= self.module_info.len() {
+            return out;
+        }
+        out.push(main_mod);
+        let mut head = 0;
+        while head < out.len() {
+            let cur = out[head];
+            head += 1;
+            if let Some(mi) = self.module_info.get(cur as usize) {
+                for &dep in &mi.dependencies {
+                    if (dep as usize) < self.module_info.len() && !out.contains(&dep) {
+                        out.push(dep);
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    /// Substitute `${placeholder}` occurrences in `text` using `.greenlight/model`'s
+    /// `manifestPlaceholders` for `module` (preferring `buildType:debug`, then `defaultConfig`,
+    /// then a unique value across scopes). Unknown placeholders are preserved as written.
+    pub fn substitute_placeholders(&self, module: u32, text: &str) -> String {
+        if !text.contains("${") {
+            return text.to_string();
+        }
+        let Some(model) = self.model.as_deref() else { return text.to_string() };
+        let Some(dir) = self.modules.get(module as usize) else { return text.to_string() };
+        let Some(mm) = model.find_module(dir) else { return text.to_string() };
+        if mm.placeholders.is_empty() {
+            return text.to_string();
+        }
+        fn lookup<'m>(mm: &'m crate::model::Module, name: &str) -> Option<&'m str> {
+            if let Some(p) = mm.placeholders.iter().find(|p| p.name == name && p.scope == "buildType:debug") {
+                return Some(p.value.as_str());
+            }
+            if let Some(v) = mm.placeholder(name) {
+                return Some(v);
+            }
+            let mut first: Option<&'m str> = None;
+            for p in &mm.placeholders {
+                if p.name == name {
+                    match first {
+                        None => first = Some(p.value.as_str()),
+                        Some(v) if v != p.value.as_str() => return None,
+                        Some(_) => {}
+                    }
+                }
+            }
+            first
+        }
+        let mut out = String::with_capacity(text.len());
+        let mut rest = text;
+        while let Some(i) = rest.find("${") {
+            out.push_str(&rest[..i]);
+            let after = &rest[i + 2..];
+            if let Some(end) = after.find('}') {
+                let name = &after[..end];
+                if let Some(val) = lookup(mm, name) {
+                    out.push_str(val);
+                } else {
+                    out.push_str(&rest[i..i + 2 + end + 1]);
+                }
+                rest = &after[end + 1..];
+            } else {
+                out.push_str(&rest[i..]);
+                rest = "";
+                break;
+            }
+        }
+        out.push_str(rest);
+        out
+    }
+
+    /// Collect all non-test manifest files belonging to `main_mod` and its transitive local
+    /// project dependencies, plus any external AAR manifests recorded for `main_mod` in
+    /// `.greenlight/model`.
+    pub fn merged_manifests(&self, main_mod: u32) -> MergedManifests {
+        let mut out = MergedManifests::default();
+        let mods = self.transitive_deps(main_mod);
+        for (idx, sf) in self.files.iter().enumerate() {
+            let f = idx as u32;
+            if sf.kind == FileKind::Xml(crate::rules::XmlKind::Manifest) && !self.in_test_sources(f) && mods.contains(&self.module(f)) {
+                out.project_files.push(f);
+            }
+        }
+        if let (Some(model), Some(dir)) = (self.model.as_deref(), self.modules.get(main_mod as usize)) {
+            let lookup_dir = if dir.is_empty() { "." } else { dir.as_str() };
+            if let Some(paths) = model.module_manifests(lookup_dir) {
+                out.external_paths.extend(paths.into_iter().map(std::path::Path::to_path_buf));
+            }
+        }
+        out
+    }
+
+    /// Parse and visit every manifest in `main_mod`'s merged manifest view (in-project manifests
+    /// first, then external AAR manifests). The callback receives `(xml_file, is_external_aar)`.
+    pub fn visit_merged_manifests(&self, main_mod: u32, mut visit: impl FnMut(&crate::xml::XmlFile, bool)) {
+        let merged = self.merged_manifests(main_mod);
+        let mut doc = crate::xml::XmlDoc::default();
+        for f in merged.project_files {
+            let cached = self.file_bytes.lock().unwrap().get(&f).cloned();
+            let bytes = match cached {
+                Some(b) => b,
+                None => {
+                    let b: Option<std::sync::Arc<[u8]>> = std::fs::read(self.root.join(self.path(f))).ok().map(Into::into);
+                    self.file_bytes.lock().unwrap().entry(f).or_insert(b).clone()
+                }
+            };
+            if let Some(bytes) = bytes.as_deref() {
+                doc.parse(bytes);
+                let xf = crate::xml::XmlFile { path: self.path(f), src: bytes, doc: &doc, kind: crate::rules::XmlKind::Manifest };
+                visit(&xf, false);
+            }
+        }
+        for path in merged.external_paths {
+            if let Ok(bytes) = std::fs::read(&path) {
+                doc.parse(&bytes);
+                let name = path.to_string_lossy();
+                let xf = crate::xml::XmlFile { path: &name, src: &bytes, doc: &doc, kind: crate::rules::XmlKind::Manifest };
+                visit(&xf, true);
+            }
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -704,7 +851,7 @@ fn project_dir_remaps(settings: &str) -> Vec<(String, String)> {
 
 /// The directories (relative to the root, `""` for the root) of the projects a settings script
 /// includes: each `include(…)` path, the parents it implies (`:a:b` makes `:a` a project too),
-/// with literal `projectDir` remaps applied. `None` when the script says it in a way dittomark
+/// with literal `projectDir` remaps applied. `None` when the script says it in a way greenlight
 /// cannot evaluate: an `include` of anything but string literals (or called on a receiver), a
 /// `projectDir` line that is not a literal remap, a remapped project with an included child (its
 /// directory depends on the order of the two), or no included path at all (a settings plugin may
@@ -826,7 +973,7 @@ fn find(b: &[u8], from: usize, needle: &[u8]) -> Option<usize> {
 impl Project<'_> {
     /// The module a Gradle project path (`:core:ui`) names: a literal `projectDir` remap in
     /// `settings.gradle.kts`, else the directory `core/ui`, else the one module directory named
-    /// like the path's last part (a remap dittomark cannot evaluate, such as
+    /// like the path's last part (a remap greenlight cannot evaluate, such as
     /// `project(":$feature").projectDir = file("features/$feature")` in a loop).
     fn module_of_project_path(&self, path: &str, remaps: &[(String, String)]) -> Option<u32> {
         let find = |dir: &str| self.modules.binary_search_by(|x| x.as_str().cmp(dir)).ok().map(|d| d as u32);
@@ -977,7 +1124,7 @@ mod tests {
         let kts = "pluginManagement { repositories { google() } }\n// include(\":old\")\n/* include(\":gone\") */\nrootProject.name = \"x\"\ninclude(\":app\")\ninclude(\n    \":core:ui\",\n    \":feature\",\n)\nproject(\":feature\").projectDir = file(\"libs/feature\")\nincludeBuild(\"build-logic\")\n";
         assert_eq!(dirs(kts).as_deref(), Some(",app,core,core/ui,libs/feature"));
         assert_eq!(dirs("include ':app', 'lib'\ninclude ':a:b'\n").as_deref(), Some(",a,a/b,app,lib"));
-        // What dittomark cannot evaluate: every directory with a build script counts.
+        // What greenlight cannot evaluate: every directory with a build script counts.
         assert_eq!(dirs("rootProject.name = \"x\"\n"), None);
         assert_eq!(dirs("listOf(\"a\", \"b\").forEach { include(\":$it\") }\n"), None);
         assert_eq!(dirs("include(*modules.toTypedArray())\n"), None);

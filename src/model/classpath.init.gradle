@@ -1,7 +1,7 @@
-// What `dittomark model` runs the build with (it is embedded in the binary and written to a
-// temporary file). It adds a `dittomarkModel` task to every project; each appends what Gradle
-// resolved for that project to the file `-Ddittomark.out` names, as tab-separated lines that
-// `src/model/gradle.rs` reads:
+// What `greenlight model` runs the build with (it is embedded in the binary and written to a
+// temporary file). It adds a `greenlightModel` task to every project; each writes what Gradle
+// resolved for that project to its own file under `-Dgreenlight.outDir` (or appends to
+// `-Dgreenlight.out`), as tab-separated lines that `src/model/gradle.rs` reads:
 //
 //   jdk             <java.home of the Gradle daemon>
 //   module          <project path> <project directory>
@@ -20,262 +20,517 @@
 //   detekt-config   <project path> <task> <file>
 //   detekt-include  <project path> <task> <glob>
 //   detekt-exclude  <project path> <task> <glob>
-//   detekt-flag     <project path> <task> <buildUponDefaultConfig|allRules> <true|false>
+//   detekt-flag     <project path> <task> <buildUponDefaultConfig|allRules|enabled> <true|false>
+//   detekt-ignored-build-type <project path> <task> <name>
+//   detekt-ignored-flavor     <project path> <task> <name>
+//   detekt-ignored-variant    <project path> <task> <name>
 //   detekt-baseline <project path> <task> <file>
 //   config          <project path> <configuration>
 //   artifact        <project path> <configuration> <group:name:version> <file>
 //   project-dep     <project path> <dep project path>
 //   manifest-config <project path> <configuration>
 //   manifest        <project path> <configuration> <group:name:version> <file>
+//   lint-jar        <project path> <configuration> <group:name:version> <file>
 //   error           <project path> <what> <message>
 //
 // Only external artifacts are asked for, so no project code is compiled.
+// All project/extension/configuration access happens at configuration time and is wired into
+// `GreenlightModelTask` via plain serializable values and lazy `Provider`s with static
+// `Transformer`/`Spec` classes so Gradle's configuration cache can store and reuse the task.
+import java.util.function.BiFunction
+import org.gradle.api.DefaultTask
+import org.gradle.api.Transformer
+import org.gradle.api.artifacts.component.ComponentIdentifier
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 import org.gradle.api.artifacts.component.ProjectComponentIdentifier
+import org.gradle.api.artifacts.result.ResolvedArtifactResult
+import org.gradle.api.artifacts.result.ResolvedComponentResult
+import org.gradle.api.artifacts.result.ResolvedDependencyResult
 import org.gradle.api.artifacts.result.UnresolvedDependencyResult
 import org.gradle.api.attributes.Attribute
+import org.gradle.api.provider.ListProperty
+import org.gradle.api.provider.Property
+import org.gradle.api.specs.Spec
+import org.gradle.api.tasks.Internal
+import org.gradle.api.tasks.TaskAction
 
-def outFile = new File(System.getProperty("dittomark.out"))
-// Projects run in parallel, and one project's lines are appended in one piece.
-def lock = new Object()
-
-def projectPathOf = { proj ->
-    try {
-        if (proj.hasProperty("identityPath")) {
-            def ip = String.valueOf(proj.identityPath.path)
-            if (ip.startsWith(":")) { return ip }
-        }
-    } catch (Throwable ignored) {}
-    def g = proj.gradle
-    if (g.parent != null) {
-        return ":" + g.rootProject.name + (proj.path == ":" ? "" : proj.path)
+class GreenlightUtil {
+    static String clean(Object s) {
+        String.valueOf(s).replaceAll("[\t\r\n]+", " ").trim()
     }
-    return proj.path
+
+    static String line(Object... fields) {
+        fields.collect { clean(it) }.join("\t")
+    }
+
+    static String safeFileName(String projPath) {
+        def slug = projPath.replaceAll("[^A-Za-z0-9._-]", "_")
+        if (slug.length() > 80) {
+            slug = slug.substring(0, 80)
+        }
+        return String.format("%s_%08x.tsv", slug, projPath.hashCode())
+    }
+}
+
+class GreenlightExternalOnlySpec implements Spec<ComponentIdentifier> {
+    @Override
+    boolean isSatisfiedBy(ComponentIdentifier id) {
+        !(id instanceof ProjectComponentIdentifier)
+    }
+}
+
+class GreenlightArtifactMapper implements Transformer<List<String>, Set<ResolvedArtifactResult>> {
+    final String recordKind
+    final String projPath
+    final String configName
+
+    GreenlightArtifactMapper(String recordKind, String projPath, String configName) {
+        this.recordKind = recordKind
+        this.projPath = projPath
+        this.configName = configName
+    }
+
+    @Override
+    List<String> transform(Set<ResolvedArtifactResult> artifacts) {
+        def out = new ArrayList<String>()
+        for (ResolvedArtifactResult art : artifacts) {
+            def id = art.id.componentIdentifier
+            def name = id instanceof ModuleComponentIdentifier
+                ? "${id.group}:${id.module}:${id.version}"
+                : "file:${art.file.name}"
+            if (art.file.isFile()) {
+                out.add(GreenlightUtil.line(recordKind, projPath, configName, name, art.file.absolutePath))
+            }
+        }
+        return out
+    }
+}
+
+class GreenlightFallbackCombiner implements BiFunction<List<String>, List<String>, List<String>> {
+    @Override
+    List<String> apply(List<String> primary, List<String> fallback) {
+        primary.isEmpty() ? fallback : primary
+    }
+}
+
+class GreenlightDepMapper implements Transformer<List<String>, ResolvedComponentResult> {
+    final String projPath
+    final String configName
+    final boolean recordProjectDeps
+
+    GreenlightDepMapper(String projPath, String configName, boolean recordProjectDeps) {
+        this.projPath = projPath
+        this.configName = configName
+        this.recordProjectDeps = recordProjectDeps
+    }
+
+    @Override
+    List<String> transform(ResolvedComponentResult root) {
+        def out = new ArrayList<String>()
+        def visited = new HashSet<Object>()
+        def queue = new ArrayDeque<ResolvedComponentResult>()
+        visited.add(root.id)
+        queue.add(root)
+        while (!queue.isEmpty()) {
+            def cur = queue.poll()
+            for (def d : cur.dependencies) {
+                if (d instanceof UnresolvedDependencyResult) {
+                    def f = d.failure
+                    def msg = f.cause == null ? f.message : "${f.message} ${f.cause.message}"
+                    out.add(GreenlightUtil.line("error", projPath, configName + ": " + d.attempted.displayName, msg))
+                } else if (d instanceof ResolvedDependencyResult) {
+                    def sel = d.selected
+                    if (visited.add(sel.id)) {
+                        if (recordProjectDeps && sel.id instanceof ProjectComponentIdentifier) {
+                            def depPath = null
+                            try {
+                                if (sel.id.hasProperty("buildTreePath")) {
+                                    depPath = String.valueOf(sel.id.buildTreePath)
+                                }
+                            } catch (Throwable ignored) {}
+                            if (depPath == null) {
+                                depPath = sel.id.projectPath
+                            }
+                            if (depPath != projPath) {
+                                out.add(GreenlightUtil.line("project-dep", projPath, depPath))
+                            }
+                        }
+                        queue.add(sel)
+                    }
+                }
+            }
+        }
+        return out
+    }
+}
+
+abstract class GreenlightModelTask extends DefaultTask {
+    @Internal
+    abstract Property<File> getOutFile()
+
+    @Internal
+    abstract Property<Boolean> getAppendMode()
+
+    @Internal
+    abstract ListProperty<String> getStaticLines()
+
+    @Internal
+    abstract ListProperty<String> getResolvedLines()
+
+    @TaskAction
+    void writeModelLines() {
+        def lines = new ArrayList<String>()
+        lines.addAll(getStaticLines().get())
+        lines.addAll(getResolvedLines().get())
+        if (lines.isEmpty()) {
+            return
+        }
+        def target = getOutFile().get()
+        if (target.parentFile != null) {
+            target.parentFile.mkdirs()
+        }
+        def text = lines.join("\n") + "\n"
+        if (getAppendMode().getOrElse(false)) {
+            synchronized (GreenlightModelTask.class) {
+                target.append(text, "UTF-8")
+            }
+        } else {
+            target.setText(text, "UTF-8")
+        }
+    }
+}
+
+allprojects { p ->
+    p.tasks.register("greenlightModel", GreenlightModelTask)
 }
 
 gradle.projectsEvaluated { g ->
+    def sysProp = { String name ->
+        try {
+            return g.rootProject.providers.systemProperty(name).getOrNull()
+        } catch (Throwable ignored) {
+            return System.getProperty(name)
+        }
+    }
+    def outDirProp = sysProp("greenlight.outDir")
+    def outFileProp = sysProp("greenlight.out")
+    def outDir = outDirProp != null && !outDirProp.trim().isEmpty() ? new File(outDirProp) : null
+    def singleOut = outFileProp != null && !outFileProp.trim().isEmpty() ? new File(outFileProp) : null
+
+    def splitList = { String raw ->
+        raw == null || raw.trim().isEmpty()
+            ? []
+            : raw.split(",").collect { it.trim().toLowerCase(Locale.ROOT) }.findAll { !it.isEmpty() }
+    }
+    def wantedBuildTypes = splitList(sysProp("greenlight.buildTypes"))
+    def wantedVariants = splitList(sysProp("greenlight.variants"))
+    def hasScopeFilter = !wantedBuildTypes.isEmpty() || !wantedVariants.isEmpty()
+    def noManifests = Boolean.parseBoolean(sysProp("greenlight.noManifests") ?: "false")
+
+    def matchesScope = { String cfgName, boolean isAndroid ->
+        if (!hasScopeFilter || !isAndroid) { return true }
+        def base = cfgName
+        if (base.endsWith("CompileClasspath")) {
+            base = base.substring(0, base.length() - "CompileClasspath".length())
+        } else if (base.endsWith("RuntimeClasspath")) {
+            base = base.substring(0, base.length() - "RuntimeClasspath".length())
+        }
+        if (base.isEmpty() || base == "compile" || base == "testCompile" || base == "runtime") {
+            return true
+        }
+        def variant = base
+        for (String sfx : ["AndroidTest", "UnitTest", "TestFixtures", "Test"]) {
+            if (variant.endsWith(sfx) && variant.length() > sfx.length()) {
+                variant = variant.substring(0, variant.length() - sfx.length())
+                break
+            }
+        }
+        def varLower = variant.toLowerCase(Locale.ROOT)
+        if (wantedVariants.contains(varLower)) { return true }
+        for (String bt : wantedBuildTypes) {
+            if (varLower == bt) { return true }
+            if (variant.length() > bt.length() && varLower.endsWith(bt)) {
+                if (Character.isUpperCase(variant.charAt(variant.length() - bt.length()))) {
+                    return true
+                }
+            }
+        }
+        return false
+    }
+
+    def projectPathOf = { proj ->
+        try {
+            if (proj.hasProperty("identityPath")) {
+                def ip = String.valueOf(proj.identityPath.path)
+                if (ip.startsWith(":")) { return ip }
+            }
+        } catch (Throwable ignored) {}
+        def pg = proj.gradle
+        if (pg.parent != null) {
+            return ":" + pg.rootProject.name + (proj.path == ":" ? "" : proj.path)
+        }
+        return proj.path
+    }
+
     try {
-        def rootTask = g.rootProject.tasks.findByName("dittomarkModel")
+        def rootTask = g.rootProject.tasks.findByName("greenlightModel")
         if (rootTask != null) {
             if (g.parent == null) {
                 g.includedBuilds.each { inc ->
                     try {
-                        rootTask.dependsOn(inc.task(":dittomarkModel"))
+                        rootTask.dependsOn(inc.task(":greenlightModel"))
                     } catch (Throwable ignored) {}
                 }
             } else {
                 g.rootProject.subprojects.each { sub ->
                     try {
-                        rootTask.dependsOn(sub.path + ":dittomarkModel")
+                        rootTask.dependsOn(sub.path + ":greenlightModel")
                     } catch (Throwable ignored) {}
                 }
             }
         }
     } catch (Throwable ignored) {}
-}
 
-allprojects { p ->
-    p.tasks.register("dittomarkModel") {
-        doLast {
-            def artifactType = Attribute.of("artifactType", String)
-            def lines = new ArrayList<String>()
-            def clean = { Object s -> String.valueOf(s).replaceAll("[\t\r\n]+", " ").trim() }
-            def emit = { Object... fields -> lines.add(fields.collect { clean(it) }.join("\t")) }
-            // Gradle's own message names what failed; its cause says why.
-            def reason = { Throwable t -> t.cause == null ? t.message : "${t.message} ${t.cause.message}" }
-            def projPath = projectPathOf(p)
-            def attributeOf = { c, String name ->
-                def key = c.attributes.keySet().find { it.name == name }
-                key == null ? null : String.valueOf(c.attributes.getAttribute(key))
-            }
-            def prop = { o, String n ->
-                try { o != null && o.hasProperty(n) ? o."$n" : null } catch (Throwable ignored) { null }
-            }
-            def unwrapVal = { v ->
-                try {
-                    if (v != null && v.metaClass.respondsTo(v, "isPresent") && !v.isPresent()) { return null }
-                    if (v != null && v.metaClass.respondsTo(v, "getOrNull")) { v = v.getOrNull() }
-                    if (v != null && v.metaClass.respondsTo(v, "getAsFile")) { v = v.getAsFile() }
-                } catch (Throwable ignored) {}
-                v
-            }
-            def asBool = { Object o, String name ->
-                def v = unwrapVal(prop(o, name))
-                if (v == null) {
-                    def isName = "is" + name.substring(0, 1).toUpperCase(Locale.ROOT) + name.substring(1)
-                    v = unwrapVal(prop(o, isName))
-                }
-                v instanceof Boolean ? (Boolean) v : null
-            }
-            def asFile = { Object v ->
-                def u = unwrapVal(v)
-                if (u instanceof File) { return (File) u }
-                try { if (u != null && u.metaClass.respondsTo(u, "getAsFile")) { def f = u.getAsFile(); if (f instanceof File) return (File) f } } catch (Throwable ignored) {}
-                if (u instanceof CharSequence) { try { return p.file(u.toString()) } catch (Throwable ignored) {} }
-                null
-            }
-            def asFiles = { Object v ->
-                def out = new ArrayList<File>()
-                try {
-                    if (v == null) { return out }
-                    if (v.metaClass.respondsTo(v, "getFiles")) {
-                        v.getFiles().each { f -> if (f instanceof File) out.add((File) f) }
-                    } else if (v instanceof Iterable) {
-                        v.each { item -> def f = asFile(item); if (f != null) out.add(f) }
-                    } else {
-                        def f = asFile(v)
-                        if (f != null) out.add(f)
-                    }
-                } catch (Throwable ignored) {}
-                out
-            }
-            def asStrings = { Object v ->
-                def out = new ArrayList<String>()
-                try {
-                    def u = unwrapVal(v)
-                    if (u instanceof Iterable) {
-                        u.each { item ->
-                            def s = clean(item)
-                            if (!s.isEmpty()) out.add(s)
-                        }
-                    }
-                } catch (Throwable ignored) {}
-                out
-            }
+    def artifactType = Attribute.of("artifactType", String)
+    def externalOnly = new GreenlightExternalOnlySpec()
+    def fallbackCombiner = new GreenlightFallbackCombiner()
 
-            // A copy: resolving a configuration may add configurations.
-            def wanted = new ArrayList(p.configurations).findAll { c ->
-                // `compileClasspath` is a JVM project's main one; the rest are prefixed.
-                (c.name == "compileClasspath" || c.name.endsWith("CompileClasspath")) && c.canBeResolved && !c.name.toLowerCase().contains("metadata") &&
-                    // Kotlin Multiplatform's other targets compile against klibs, not jars.
-                    !(attributeOf(c, "org.jetbrains.kotlin.platform.type") in ["js", "wasm", "native", "common"])
-            }.sort { it.name }
+    g.allprojects { p ->
+        def task = p.tasks.findByName("greenlightModel")
+        if (!(task instanceof GreenlightModelTask)) { return }
 
-            def components = p.extensions.findByName("androidComponents")
-            def android = p.extensions.findByName("android")
-            def detektExt = p.extensions.findByName("detekt")
-            def detektTasks = new ArrayList()
+        def projPath = projectPathOf(p)
+        if (outDir != null) {
+            task.outFile.set(new File(outDir, GreenlightUtil.safeFileName(projPath)))
+            task.appendMode.set(false)
+        } else if (singleOut != null) {
+            task.outFile.set(singleOut)
+            task.appendMode.set(true)
+        }
+
+        def staticOut = new ArrayList<String>()
+        def emit = { Object... fields -> staticOut.add(GreenlightUtil.line(fields)) }
+        def attributeOf = { c, String name ->
+            def key = c.attributes.keySet().find { it.name == name }
+            key == null ? null : String.valueOf(c.attributes.getAttribute(key))
+        }
+        def prop = { o, String n ->
+            try { o != null && o.hasProperty(n) ? o."$n" : null } catch (Throwable ignored) { null }
+        }
+        def unwrapVal = { v ->
             try {
-                detektTasks = p.tasks.matching {
-                    it.class.name.contains("Detekt") &&
-                        !it.name.contains("Baseline") &&
-                        !it.name.contains("Generate") &&
-                        !it.name.contains("Create")
-                }.toList().sort { it.name }
+                if (v != null && v.metaClass.respondsTo(v, "isPresent") && !v.isPresent()) { return null }
+                if (v != null && v.metaClass.respondsTo(v, "getOrNull")) { v = v.getOrNull() }
+                if (v != null && v.metaClass.respondsTo(v, "getAsFile")) { v = v.getAsFile() }
             } catch (Throwable ignored) {}
-
-            if (!wanted.isEmpty() || android != null || detektExt != null || !detektTasks.isEmpty()) {
-                emit("jdk", System.getProperty("java.home"))
-                emit("module", projPath, p.projectDir.absolutePath)
+            v
+        }
+        def asBool = { Object o, String name ->
+            def v = unwrapVal(prop(o, name))
+            if (v == null) {
+                def isName = "is" + name.substring(0, 1).toUpperCase(Locale.ROOT) + name.substring(1)
+                v = unwrapVal(prop(o, isName))
             }
+            v instanceof Boolean ? (Boolean) v : null
+        }
+        def asFile = { Object v ->
+            def u = unwrapVal(v)
+            if (u instanceof File) { return (File) u }
+            try { if (u != null && u.metaClass.respondsTo(u, "getAsFile")) { def f = u.getAsFile(); if (f instanceof File) return (File) f } } catch (Throwable ignored) {}
+            if (u instanceof CharSequence) { try { return p.file(u.toString()) } catch (Throwable ignored) {} }
+            null
+        }
+        def asFiles = { Object v ->
+            def out = new ArrayList<File>()
+            try {
+                if (v == null) { return out }
+                if (v.metaClass.respondsTo(v, "getFiles")) {
+                    v.getFiles().each { f -> if (f instanceof File) out.add((File) f) }
+                } else if (v instanceof Iterable) {
+                    v.each { item -> def f = asFile(item); if (f != null) out.add(f) }
+                } else {
+                    def f = asFile(v)
+                    if (f != null) out.add(f)
+                }
+            } catch (Throwable ignored) {}
+            out
+        }
+        def asStrings = { Object v ->
+            def out = new ArrayList<String>()
+            try {
+                def u = unwrapVal(v)
+                if (u instanceof Iterable) {
+                    u.each { item ->
+                        def s = GreenlightUtil.clean(item)
+                        if (!s.isEmpty()) out.add(s)
+                    }
+                }
+            } catch (Throwable ignored) {}
+            out
+        }
 
-            // android.jar of the compile SDK is on none of these classpaths.
-            if (!wanted.isEmpty() && (components != null || android != null)) {
-                def kind = p.plugins.hasPlugin("com.android.application") ? "app" :
-                           p.plugins.hasPlugin("com.android.library") ? "lib" :
-                           p.plugins.hasPlugin("com.android.dynamic-feature") ? "feature" :
-                           p.plugins.hasPlugin("com.android.test") ? "test" : null
-                if (kind != null) {
-                    emit("kind", projPath, kind)
-                }
-                if (android != null) {
-                    try {
-                        def dc = android.defaultConfig
-                        def minSdk = dc?.minSdk ?: dc?.minSdkVersion?.apiLevel
-                        def targetSdk = dc?.targetSdk ?: dc?.targetSdkVersion?.apiLevel
-                        if (minSdk != null || targetSdk != null) {
-                            emit("sdk", projPath, minSdk != null ? minSdk : "", targetSdk != null ? targetSdk : "")
+        def components = p.extensions.findByName("androidComponents")
+        def android = p.extensions.findByName("android")
+        def isAndroid = (components != null || android != null)
+        def detektExt = p.extensions.findByName("detekt")
+        def detektTasks = new ArrayList()
+        try {
+            detektTasks = p.tasks.matching {
+                it.class.name.contains("Detekt") &&
+                    !it.name.contains("Baseline") &&
+                    !it.name.contains("Generate") &&
+                    !it.name.contains("Create")
+            }.toList().sort { it.name }
+        } catch (Throwable ignored) {}
+
+        def wanted = new ArrayList(p.configurations).findAll { c ->
+            (c.name == "compileClasspath" || c.name.endsWith("CompileClasspath")) &&
+                c.canBeResolved &&
+                !c.name.toLowerCase().contains("metadata") &&
+                !(attributeOf(c, "org.jetbrains.kotlin.platform.type") in ["js", "wasm", "native", "common"]) &&
+                matchesScope(c.name, isAndroid)
+        }.sort { it.name }
+
+        if (!wanted.isEmpty() || android != null || detektExt != null || !detektTasks.isEmpty()) {
+            emit("jdk", System.getProperty("java.home"))
+            emit("module", projPath, p.projectDir.absolutePath)
+        }
+
+        if (isAndroid && (!wanted.isEmpty() || android != null)) {
+            def kind = p.plugins.hasPlugin("com.android.application") ? "app" :
+                       p.plugins.hasPlugin("com.android.library") ? "lib" :
+                       p.plugins.hasPlugin("com.android.dynamic-feature") ? "feature" :
+                       p.plugins.hasPlugin("com.android.test") ? "test" : null
+            if (kind != null) {
+                emit("kind", projPath, kind)
+            }
+            if (android != null) {
+                try {
+                    def dc = android.defaultConfig
+                    def minSdk = dc?.minSdk ?: dc?.minSdkVersion?.apiLevel
+                    def targetSdk = dc?.targetSdk ?: dc?.targetSdkVersion?.apiLevel
+                    def compileSdk = prop(android, "compileSdk")
+                    if (compileSdk == null) {
+                        def csv = prop(android, "compileSdkVersion")?.toString()
+                        if (csv != null) {
+                            def m = (csv =~ /(\d+)$/)
+                            if (m.find()) { compileSdk = m.group(1) }
                         }
-                    } catch (Throwable ignored) {}
-                    try {
-                        def vs = prop(prop(android.defaultConfig, "vectorDrawables"), "useSupportLibrary")
-                        if (vs instanceof Boolean) {
-                            emit("vector-support", projPath, vs)
+                    }
+                    if (minSdk != null || targetSdk != null || compileSdk != null) {
+                        emit("sdk", projPath, minSdk != null ? minSdk : "", targetSdk != null ? targetSdk : "", compileSdk != null ? compileSdk : "")
+                    }
+                    def rc = new LinkedHashSet<String>()
+                    rc.addAll(asStrings(prop(dc, "resourceConfigurations")))
+                    prop(android, "productFlavors")?.each { fl ->
+                        def fName = prop(fl, "name")?.toString()
+                        def fMin = prop(fl, "minSdk") ?: prop(prop(fl, "minSdkVersion"), "apiLevel")
+                        def fTarget = prop(fl, "targetSdk") ?: prop(prop(fl, "targetSdkVersion"), "apiLevel")
+                        if (fName != null && (fMin != null || fTarget != null)) {
+                            emit("variant-sdk", projPath, "flavor:${fName}", fMin != null ? fMin : "", fTarget != null ? fTarget : "")
                         }
-                    } catch (Throwable ignored) {}
-                    try {
-                        def lintObj = prop(android, "lint") ?: prop(android, "lintOptions")
-                        if (lintObj != null) {
-                            [
-                                ["warningsAsErrors", false],
-                                ["ignoreWarnings", false],
-                                ["checkAllWarnings", false],
-                                ["ignoreTestSources", false],
-                                ["ignoreTestFixturesSources", false],
-                                ["checkTestSources", false],
-                                ["checkDependencies", false],
-                                ["abortOnError", true],
-                                ["checkReleaseBuilds", true],
-                            ].each { pair ->
-                                def b = asBool(lintObj, pair[0])
-                                if (b != null && b != pair[1]) {
-                                    emit("lint-flag", projPath, pair[0], b)
-                                }
-                            }
-                            ["disable", "enable", "checkOnly", "informational", "warning", "error", "fatal"].each { listName ->
-                                def vals = asStrings(prop(lintObj, listName))
-                                if (!vals.isEmpty()) {
-                                    emit("lint-list", projPath, listName, vals.unique().sort().join(" "))
-                                }
-                            }
-                            def lc = asFile(prop(lintObj, "lintConfig"))
-                            if (lc != null) { emit("lint-file", projPath, "lintConfig", lc.absolutePath) }
-                            def bl = asFile(prop(lintObj, "baseline"))
-                            if (bl != null) { emit("lint-file", projPath, "baseline", bl.absolutePath) }
+                        rc.addAll(asStrings(prop(fl, "resourceConfigurations")))
+                    }
+                    prop(android, "buildTypes")?.each { bt ->
+                        def bName = prop(bt, "name")?.toString()
+                        def bMin = prop(bt, "minSdk") ?: prop(prop(bt, "minSdkVersion"), "apiLevel")
+                        def bTarget = prop(bt, "targetSdk") ?: prop(prop(bt, "targetSdkVersion"), "apiLevel")
+                        if (bName != null && (bMin != null || bTarget != null)) {
+                            emit("variant-sdk", projPath, "buildType:${bName}", bMin != null ? bMin : "", bTarget != null ? bTarget : "")
                         }
-                    } catch (Throwable ignored) {}
-                    try {
-                        android.sourceSets?.each { ss ->
-                            def setName = ss.name
-                            def emitDirs = { String skind, Object dirSet ->
-                                try {
-                                    dirSet?.srcDirs?.each { File f ->
-                                        if (f != null && f.exists()) {
-                                            emit("src-dir", projPath, setName, skind, f.absolutePath)
-                                        }
-                                    }
-                                } catch (Throwable ignored) {}
+                    }
+                    if (!rc.isEmpty()) {
+                        emit("res-config", projPath, rc.sort().join(" "))
+                    }
+                } catch (Throwable ignored) {}
+                try {
+                    def vs = prop(prop(android.defaultConfig, "vectorDrawables"), "useSupportLibrary")
+                    if (vs instanceof Boolean) {
+                        emit("vector-support", projPath, vs)
+                    }
+                } catch (Throwable ignored) {}
+                try {
+                    def lintObj = prop(android, "lint") ?: prop(android, "lintOptions")
+                    if (lintObj != null) {
+                        [
+                            ["warningsAsErrors", false],
+                            ["ignoreWarnings", false],
+                            ["checkAllWarnings", false],
+                            ["ignoreTestSources", false],
+                            ["ignoreTestFixturesSources", false],
+                            ["checkTestSources", false],
+                            ["checkDependencies", false],
+                            ["abortOnError", true],
+                            ["checkReleaseBuilds", true],
+                        ].each { pair ->
+                            def b = asBool(lintObj, pair[0])
+                            if (b != null && b != pair[1]) {
+                                emit("lint-flag", projPath, pair[0], b)
                             }
-                            emitDirs("java", prop(ss, "java"))
-                            emitDirs("kotlin", prop(ss, "kotlin"))
-                            emitDirs("res", prop(ss, "res"))
-                            emitDirs("assets", prop(ss, "assets"))
+                        }
+                        ["disable", "enable", "checkOnly", "informational", "warning", "error", "fatal"].each { listName ->
+                            def vals = asStrings(prop(lintObj, listName))
+                            if (!vals.isEmpty()) {
+                                emit("lint-list", projPath, listName, vals.unique().sort().join(" "))
+                            }
+                        }
+                        def lc = asFile(prop(lintObj, "lintConfig"))
+                        if (lc != null) { emit("lint-file", projPath, "lintConfig", lc.absolutePath) }
+                        def bl = asFile(prop(lintObj, "baseline"))
+                        if (bl != null) { emit("lint-file", projPath, "baseline", bl.absolutePath) }
+                    }
+                } catch (Throwable ignored) {}
+                try {
+                    android.sourceSets?.each { ss ->
+                        def setName = ss.name
+                        def emitDirs = { String skind, Object dirSet ->
                             try {
-                                def mf = asFile(prop(prop(ss, "manifest"), "srcFile"))
-                                if (mf != null && mf.exists()) {
-                                    emit("src-dir", projPath, setName, "manifest", mf.absolutePath)
+                                dirSet?.srcDirs?.each { File f ->
+                                    if (f != null && f.exists()) {
+                                        emit("src-dir", projPath, setName, skind, f.absolutePath)
+                                    }
                                 }
                             } catch (Throwable ignored) {}
                         }
-                    } catch (Throwable ignored) {}
-                    // What the build sets for the manifest and for generated resources and BuildConfig
-                    // fields, as written in each scope; nothing is merged into a variant here.
-                    try {
-                        def scopes = [["defaultConfig", android.defaultConfig]]
-                        try { android.buildTypes.each { b -> scopes << ["buildType:" + b.name, b] } } catch (Throwable ignored) {}
-                        try { android.productFlavors.each { fl -> scopes << ["flavor:" + fl.name, fl] } } catch (Throwable ignored) {}
-                        scopes.each { sc ->
-                            def scope = sc[0]
-                            def cfg = sc[1]
-                            if (cfg == null) { return }
-                            try {
-                                prop(cfg, "manifestPlaceholders")?.each { k, v -> emit("placeholder", projPath, scope, k, v) }
-                            } catch (Throwable ignored) {}
-                            def field = { String record, m ->
-                                m?.each { k, v ->
-                                    def type = prop(v, "type") ?: prop(k, "type")
-                                    def name = prop(v, "name") ?: prop(k, "name") ?: (k instanceof CharSequence ? k.toString() : null)
-                                    def value = prop(v, "value")
-                                    if (type != null && name != null && value != null) {
-                                        emit(record, projPath, scope, type, name, value)
-                                    }
+                        emitDirs("java", prop(ss, "java"))
+                        emitDirs("kotlin", prop(ss, "kotlin"))
+                        emitDirs("res", prop(ss, "res"))
+                        emitDirs("assets", prop(ss, "assets"))
+                        try {
+                            def mf = asFile(prop(prop(ss, "manifest"), "srcFile"))
+                            if (mf != null && mf.exists()) {
+                                emit("src-dir", projPath, setName, "manifest", mf.absolutePath)
+                            }
+                        } catch (Throwable ignored) {}
+                    }
+                } catch (Throwable ignored) {}
+                try {
+                    def scopes = [["defaultConfig", android.defaultConfig]]
+                    try { android.buildTypes.each { b -> scopes << ["buildType:" + b.name, b] } } catch (Throwable ignored) {}
+                    try { android.productFlavors.each { fl -> scopes << ["flavor:" + fl.name, fl] } } catch (Throwable ignored) {}
+                    scopes.each { sc ->
+                        def scope = sc[0]
+                        def cfg = sc[1]
+                        if (cfg == null) { return }
+                        try {
+                            prop(cfg, "manifestPlaceholders")?.each { k, v -> emit("placeholder", projPath, scope, k, v) }
+                        } catch (Throwable ignored) {}
+                        def field = { String record, m ->
+                            m?.each { k, v ->
+                                def type = prop(v, "type") ?: prop(k, "type")
+                                def name = prop(v, "name") ?: prop(k, "name") ?: (k instanceof CharSequence ? k.toString() : null)
+                                def value = prop(v, "value")
+                                if (type != null && name != null && value != null) {
+                                    emit(record, projPath, scope, type, name, value)
                                 }
                             }
-                            try { field("res-value", prop(cfg, "resValues")) } catch (Throwable ignored) {}
-                            try { field("build-config-field", prop(cfg, "buildConfigFields")) } catch (Throwable ignored) {}
                         }
-                    } catch (Throwable ignored) {}
-                }
+                        try { field("res-value", prop(cfg, "resValues")) } catch (Throwable ignored) {}
+                        try { field("build-config-field", prop(cfg, "buildConfigFields")) } catch (Throwable ignored) {}
+                    }
+                } catch (Throwable ignored) {}
+            }
+            if (!wanted.isEmpty()) {
                 def boot = null
                 def why = "no Android extension gave a bootClasspath"
                 try {
@@ -296,143 +551,105 @@ allprojects { p ->
                     boot.each { emit("boot", projPath, it.absolutePath) }
                 }
             }
+        }
 
-            def emitDetekt = { String taskName, Object obj ->
-                if (obj == null) { return }
-                asFiles(prop(obj, "config")).each { File f ->
-                    emit("detekt-config", projPath, taskName, f.absolutePath)
-                }
-                asStrings(prop(obj, "includes")).each { String s ->
-                    emit("detekt-include", projPath, taskName, s)
-                }
-                asStrings(prop(obj, "excludes")).each { String s ->
-                    emit("detekt-exclude", projPath, taskName, s)
-                }
-                def buildUpon = asBool(obj, "buildUponDefaultConfig")
-                if (buildUpon != null) { emit("detekt-flag", projPath, taskName, "buildUponDefaultConfig", buildUpon) }
-                def allRules = asBool(obj, "allRules")
-                if (allRules != null) { emit("detekt-flag", projPath, taskName, "allRules", allRules) }
-                def base = asFile(prop(obj, "baseline"))
-                if (base != null) { emit("detekt-baseline", projPath, taskName, base.absolutePath) }
+        def emitDetekt = { String taskName, Object obj, Boolean taskEnabled ->
+            if (obj == null) { return }
+            if (taskEnabled != null) {
+                emit("detekt-flag", projPath, taskName, "enabled", taskEnabled)
             }
-            try { emitDetekt("extension", detektExt) } catch (Throwable ignored) {}
-            detektTasks.each { t ->
-                try { emitDetekt(t.name, t) } catch (Throwable ignored) {}
+            asFiles(prop(obj, "config")).each { File f ->
+                emit("detekt-config", projPath, taskName, f.absolutePath)
             }
+            asStrings(prop(obj, "includes")).each { String s ->
+                emit("detekt-include", projPath, taskName, s)
+            }
+            asStrings(prop(obj, "excludes")).each { String s ->
+                emit("detekt-exclude", projPath, taskName, s)
+            }
+            def buildUpon = asBool(obj, "buildUponDefaultConfig")
+            if (buildUpon != null) { emit("detekt-flag", projPath, taskName, "buildUponDefaultConfig", buildUpon) }
+            def allRules = asBool(obj, "allRules")
+            if (allRules != null) { emit("detekt-flag", projPath, taskName, "allRules", allRules) }
+            asStrings(prop(obj, "ignoredBuildTypes")).each { String bt ->
+                emit("detekt-ignored-build-type", projPath, taskName, bt)
+            }
+            asStrings(prop(obj, "ignoredFlavors")).each { String fl ->
+                emit("detekt-ignored-flavor", projPath, taskName, fl)
+            }
+            asStrings(prop(obj, "ignoredVariants")).each { String vr ->
+                emit("detekt-ignored-variant", projPath, taskName, vr)
+            }
+            def base = asFile(prop(obj, "baseline"))
+            if (base != null) { emit("detekt-baseline", projPath, taskName, base.absolutePath) }
+        }
+        try { emitDetekt("extension", detektExt, null) } catch (Throwable ignored) {}
+        detektTasks.each { t ->
+            try { emitDetekt(t.name, t, Boolean.valueOf(t.enabled)) } catch (Throwable ignored) {}
+        }
 
-            wanted.each { c ->
+        wanted.each { c ->
+            def n = c.name
+            try {
+                emit("config", projPath, n)
+                def recordDeps = !n.toLowerCase(Locale.ROOT).contains("test")
+                task.resolvedLines.addAll(
+                    c.incoming.resolutionResult.rootComponent.map(new GreenlightDepMapper(projPath, n, recordDeps))
+                )
+                def makeView = { String type ->
+                    c.incoming.artifactView { v ->
+                        v.lenient(true)
+                        v.attributes { a -> a.attribute(artifactType, type) }
+                        v.componentFilter(externalOnly)
+                    }.artifacts.resolvedArtifacts.map(new GreenlightArtifactMapper("artifact", projPath, n))
+                }
+                if (isAndroid) {
+                    def aarJars = makeView("android-classes-jar")
+                    def plainJars = makeView("jar")
+                    task.resolvedLines.addAll(aarJars.zip(plainJars, fallbackCombiner))
+                } else {
+                    task.resolvedLines.addAll(makeView("jar"))
+                }
+            } catch (Throwable t) {
+                emit("error", projPath, n, t.message)
+            }
+        }
+
+        if (!noManifests && isAndroid && !wanted.isEmpty()) {
+            def runtimeWanted = new ArrayList(p.configurations).findAll { c ->
+                c.name.endsWith("RuntimeClasspath") &&
+                    c.canBeResolved &&
+                    !c.name.toLowerCase().contains("metadata") &&
+                    !c.name.toLowerCase().contains("test") &&
+                    matchesScope(c.name, true)
+            }.sort { it.name }
+            runtimeWanted.each { c ->
                 def n = c.name
                 try {
-                    emit("config", projPath, n)
-                    def unresolved = false
-                    def res = c.incoming.resolutionResult
-                    res.allDependencies.each { d ->
-                        if (d instanceof UnresolvedDependencyResult) {
-                            unresolved = true
-                            emit("error", projPath, n + ": " + d.attempted.displayName, reason(d.failure))
-                        }
-                    }
-                    if (!n.toLowerCase().contains("test")) {
-                        res.allComponents.each { comp ->
-                            def id = comp.id
-                            if (id instanceof ProjectComponentIdentifier) {
-                                def depPath = null
-                                try { if (id.hasProperty("buildTreePath")) { depPath = String.valueOf(id.buildTreePath) } } catch (Throwable ignored) {}
-                                if (depPath == null) { depPath = id.projectPath }
-                                if (depPath != projPath) {
-                                    emit("project-dep", projPath, depPath)
-                                }
-                            }
-                        }
-                    }
-                    def view = { String type ->
+                    emit("manifest-config", projPath, n)
+                    task.resolvedLines.addAll(
+                        c.incoming.resolutionResult.rootComponent.map(new GreenlightDepMapper(projPath, n, true))
+                    )
+                    task.resolvedLines.addAll(
                         c.incoming.artifactView { v ->
                             v.lenient(true)
-                            v.attributes { a -> a.attribute(artifactType, type) }
-                            v.componentFilter { id -> !(id instanceof ProjectComponentIdentifier) }
-                        }.artifacts
-                    }
-                    // AGP's transforms give a jar for every library, AARs included, as
-                    // `android-classes-jar`; a JVM classpath has no such transform.
-                    def found = view("android-classes-jar")
-                    def artifacts = found.artifacts
-                    if (artifacts.isEmpty()) {
-                        found = view("jar")
-                        artifacts = found.artifacts
-                    }
-                    artifacts.each { art ->
-                        def id = art.id.componentIdentifier
-                        def name = id instanceof ModuleComponentIdentifier ? "${id.group}:${id.module}:${id.version}" : "file:${art.file.name}"
-                        if (art.file.isFile()) {
-                            emit("artifact", projPath, n, name, art.file.absolutePath)
-                        }
-                    }
-                    // A dependency that did not resolve fails the artifacts too; said once.
-                    if (!unresolved) {
-                        found.failures.each { f -> emit("error", projPath, n, reason(f)) }
-                    }
+                            v.attributes { a -> a.attribute(artifactType, "android-manifest") }
+                            v.componentFilter(externalOnly)
+                        }.artifacts.resolvedArtifacts.map(new GreenlightArtifactMapper("manifest", projPath, n))
+                    )
+                    task.resolvedLines.addAll(
+                        c.incoming.artifactView { v ->
+                            v.lenient(true)
+                            v.attributes { a -> a.attribute(artifactType, "android-lint") }
+                            v.componentFilter(externalOnly)
+                        }.artifacts.resolvedArtifacts.map(new GreenlightArtifactMapper("lint-jar", projPath, n))
+                    )
                 } catch (Throwable t) {
                     emit("error", projPath, n, t.message)
                 }
             }
-
-            // Library AAR manifests for Android modules, from non-test runtime classpaths
-            // (which include transitive `implementation` AARs merged into the APK manifest).
-            if (!wanted.isEmpty() && (components != null || android != null)) {
-                def runtimeWanted = new ArrayList(p.configurations).findAll { c ->
-                    c.name.endsWith("RuntimeClasspath") && c.canBeResolved &&
-                        !c.name.toLowerCase().contains("metadata") &&
-                        !c.name.toLowerCase().contains("test")
-                }.sort { it.name }
-                runtimeWanted.each { c ->
-                    def n = c.name
-                    try {
-                        emit("manifest-config", projPath, n)
-                        def unresolved = false
-                        def res = c.incoming.resolutionResult
-                        res.allDependencies.each { d ->
-                            if (d instanceof UnresolvedDependencyResult) {
-                                unresolved = true
-                                emit("error", projPath, n + ": " + d.attempted.displayName, reason(d.failure))
-                            }
-                        }
-                        res.allComponents.each { comp ->
-                            def id = comp.id
-                            if (id instanceof ProjectComponentIdentifier) {
-                                def depPath = null
-                                try { if (id.hasProperty("buildTreePath")) { depPath = String.valueOf(id.buildTreePath) } } catch (Throwable ignored) {}
-                                if (depPath == null) { depPath = id.projectPath }
-                                if (depPath != projPath) {
-                                    emit("project-dep", projPath, depPath)
-                                }
-                            }
-                        }
-                        def found = c.incoming.artifactView { v ->
-                            v.lenient(true)
-                            v.attributes { a -> a.attribute(artifactType, "android-manifest") }
-                            v.componentFilter { id -> !(id instanceof ProjectComponentIdentifier) }
-                        }.artifacts
-                        found.artifacts.each { art ->
-                            def id = art.id.componentIdentifier
-                            def name = id instanceof ModuleComponentIdentifier ? "${id.group}:${id.module}:${id.version}" : "file:${art.file.name}"
-                            if (art.file.isFile()) {
-                                emit("manifest", projPath, n, name, art.file.absolutePath)
-                            }
-                        }
-                        if (!unresolved) {
-                            found.failures.each { f -> emit("error", projPath, n, reason(f)) }
-                        }
-                    } catch (Throwable t) {
-                        emit("error", projPath, n, t.message)
-                    }
-                }
-            }
-
-            if (!lines.isEmpty()) {
-                synchronized (lock) {
-                    outFile.append(lines.join("\n") + "\n", "UTF-8")
-                }
-            }
         }
+
+        task.staticLines.set(staticOut)
     }
 }

@@ -6,8 +6,8 @@
 //!
 //! Reports `<meta-data android:name="com.google.android.wearable.watchface.wearableConfigurationAction">`
 //! whose `android:value` is not `androidx.wear.watchface.editor.action.WATCH_FACE_EDITOR` when the
-//! module's resolved compile classpath (`.dittomark/model` `Model::depends_on`) includes
-//! `androidx.wear.watchface:watchface`. Stays silent without `.dittomark/model` or in CLI layout.
+//! module's resolved compile classpath (`.greenlight/model` `Model::depends_on`) includes
+//! `androidx.wear.watchface:watchface`. Stays silent without `.greenlight/model` or in CLI layout.
 
 use crate::rules::prelude::*;
 
@@ -25,7 +25,7 @@ pub static WATCH_FACE_FOR_ANDROID_X: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&WATCH_FACE_FOR_ANDROID_X];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const WATCH_FACE_META_NAME: &[u8] = b"com.google.android.wearable.watchface.wearableConfigurationAction";

@@ -1,20 +1,27 @@
-name: dittomark
-description: detekt's and Android lint's rules as one fast check, with one baseline.
+# GitHub Marketplace lists this action from this file at the repository's root: `name` must be
+# unique on Marketplace (not a user, organization or other action), `description` is the listing's
+# summary, and `branding` its icon (a Feather icon) and color. docs/RELEASING.md says how a release
+# is published to Marketplace.
+name: Greenlight for Kotlin and Android
+description: detekt, Android lint, compose-rules and ktlint as one fast check with one baseline, annotated on pull requests.
+author: aglose
 branding:
-  icon: zap
-  color: yellow
+  icon: check-circle
+  color: green
 
 inputs:
   version:
     description: >
-      The dittomark release to run: a tag of the dittomark repository (such as v0.1.0; `0.1.0` is
-      read as `v0.1.0`), or `latest` for the newest release. Pin a tag for reproducible runs:
-      `latest` costs an API call on every run, and a new release can change the findings.
-    default: latest
+      The greenlight release to run: a tag of the greenlight repository (such as v0.1.0; `0.1.0` is
+      read as `v0.1.0`), or `latest` for the newest release. Empty (the default): the release the
+      action itself was pinned to (`uses: aglose/greenlight@v0.1.0` runs v0.1.0; `@v0` runs the
+      newest v0.x release), else `latest`. `latest` costs an API call on every run, and a new
+      release can change the findings.
+    default: ''
   args:
     description: >
-      Arguments for `dittomark` (default `check`), split as the shell splits them. Empty: only
-      install dittomark (put it on PATH and set the `binary-path` and `version` outputs).
+      Arguments for `greenlight` (default `check`), split as the shell splits them. Empty: only
+      install greenlight (put it on PATH and set the `binary-path` and `version` outputs).
     default: check
   working-directory:
     description: >
@@ -24,21 +31,21 @@ inputs:
   token:
     description: >
       The token the release is looked up and downloaded with. The default, the workflow's own
-      GITHUB_TOKEN, reads the public dittomark repository's releases; pass another to read a fork's
+      GITHUB_TOKEN, reads the public greenlight repository's releases; pass another to read a fork's
       private releases (`repository`), or one with its own rate limit.
     default: ${{ github.token }}
   repository:
-    description: The repository dittomark is released from.
-    default: aglose/dittomark
+    description: The repository greenlight is released from.
+    default: aglose/greenlight
   cache:
     description: >
-      Keep what dittomark reads from the project's libraries (its type index, DITTOMARK_CACHE_DIR)
-      between runs with actions/cache, keyed on the Gradle files and `.dittomark/model`. The
+      Keep what greenlight reads from the project's libraries (its type index, GREENLIGHT_CACHE_DIR)
+      between runs with actions/cache, keyed on the Gradle files and `.greenlight/model`. The
       binary itself is always cached.
     default: 'true'
   cache-key-prefix:
     description: The start of every cache key the action saves (change it to start the caches afresh).
-    default: dittomark
+    default: greenlight
   sarif-file:
     description: >
       Write the findings as SARIF to this file (relative to the workspace) instead of as
@@ -48,7 +55,7 @@ inputs:
 
 outputs:
   binary-path:
-    description: The absolute path of the dittomark binary, for later steps of the job.
+    description: The absolute path of the greenlight binary, for later steps of the job.
     value: ${{ steps.setup.outputs.binary-path }}
   version:
     description: The release that ran (the tag `latest` resolved to, or the pinned one).
@@ -65,21 +72,22 @@ outputs:
 runs:
   using: composite
   steps:
-    - name: Set up dittomark
+    - name: Set up greenlight
       id: setup
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.token }}
-        DITTOMARK_VERSION: ${{ inputs.version }}
-        DITTOMARK_REPO: ${{ inputs.repository }}
-        DITTOMARK_WORKDIR: ${{ inputs.working-directory }}
-        DITTOMARK_CACHE: ${{ inputs.cache }}
+        GREENLIGHT_VERSION: ${{ inputs.version }}
+        GREENLIGHT_ACTION_REF: ${{ github.action_ref }}
+        GREENLIGHT_REPO: ${{ inputs.repository }}
+        GREENLIGHT_WORKDIR: ${{ inputs.working-directory }}
+        GREENLIGHT_CACHE: ${{ inputs.cache }}
       run: |
         set -euo pipefail
-        die() { echo "::error title=dittomark::$*" >&2; exit 1; }
+        die() { echo "::error title=greenlight::$*" >&2; exit 1; }
 
         # The release asset for this runner.
-        exe=dittomark
+        exe=greenlight
         case "${RUNNER_OS}-${RUNNER_ARCH}" in
           Linux-X64 | Linux-ARM64)
             arch=x86_64
@@ -90,23 +98,37 @@ runs:
               libc=musl
             fi
             target="${arch}-unknown-linux-${libc}"
-            asset="dittomark-${target}.tar.gz"
+            asset="greenlight-${target}.tar.gz"
             ;;
-          macOS-ARM64) target=aarch64-apple-darwin; asset="dittomark-${target}.tar.gz" ;;
-          macOS-X64) target=x86_64-apple-darwin; asset="dittomark-${target}.tar.gz" ;;
+          macOS-ARM64) target=aarch64-apple-darwin; asset="greenlight-${target}.tar.gz" ;;
+          macOS-X64) target=x86_64-apple-darwin; asset="greenlight-${target}.tar.gz" ;;
           # Windows on Arm runs the x64 build under emulation.
           Windows-X64 | Windows-ARM64)
-            target=x86_64-pc-windows-msvc; asset="dittomark-${target}.zip"; exe=dittomark.exe ;;
-          *) die "dittomark has no binary for ${RUNNER_OS}-${RUNNER_ARCH}" ;;
+            target=x86_64-pc-windows-msvc; asset="greenlight-${target}.zip"; exe=greenlight.exe ;;
+          *) die "greenlight has no binary for ${RUNNER_OS}-${RUNNER_ARCH}" ;;
         esac
 
-        # The release: `latest` resolved now, so that the cache keys name a real version.
-        version="$DITTOMARK_VERSION"
+        # The release: by default the one the action was pinned to (its ref; inside a composite
+        # action `github.action_ref` can be empty, so also the last part of the action's path,
+        # .../_actions/OWNER/REPO/REF), else `latest`. `latest` and a major tag are resolved now, so
+        # that the cache keys name a real version.
+        version="$GREENLIGHT_VERSION"
+        if [ -z "$version" ]; then
+          ref="${GREENLIGHT_ACTION_REF:-$(basename "${GITHUB_ACTION_PATH:-}")}"
+          if printf '%s\n' "$ref" | grep -Eq '^v[0-9]+(\.[0-9]+\.[0-9]+.*)?$'; then version="$ref"; else version=latest; fi
+        fi
         case "$version" in
-          '' | latest)
-            version="$(gh release view --repo "$DITTOMARK_REPO" --json tagName --jq .tagName)" \
-              || die "could not find the latest release of $DITTOMARK_REPO (does the token have read access to it?)"
-            [ -n "$version" ] || die "$DITTOMARK_REPO has no release"
+          v[0-9] | v[0-9][0-9])
+            major="$version"
+            version="$(gh release list --repo "$GREENLIGHT_REPO" --exclude-drafts --exclude-pre-releases --limit 100 --json tagName \
+              --jq "[.[].tagName | select(startswith(\"$major.\"))][0] // empty")" \
+              || die "could not list the releases of $GREENLIGHT_REPO (does the token have read access to it?)"
+            [ -n "$version" ] || die "$GREENLIGHT_REPO has no $major.x release"
+            ;;
+          latest)
+            version="$(gh release view --repo "$GREENLIGHT_REPO" --json tagName --jq .tagName)" \
+              || die "could not find the latest release of $GREENLIGHT_REPO (does the token have read access to it?)"
+            [ -n "$version" ] || die "$GREENLIGHT_REPO has no release"
             ;;
           [0-9]*) version="v$version" ;;
         esac
@@ -115,28 +137,28 @@ runs:
         native() { if [ "$RUNNER_OS" = Windows ]; then cygpath -w "$1"; else printf '%s\n' "$1"; fi; }
         mixed() { if [ "$RUNNER_OS" = Windows ]; then cygpath -m "$1"; else printf '%s\n' "$1"; fi; }
         temp="$(mixed "$RUNNER_TEMP")"
-        bin_dir="${temp}/dittomark/${version}/${target}"
-        lib_dir="${temp}/dittomark/libs"
+        bin_dir="${temp}/greenlight/${version}/${target}"
+        lib_dir="${temp}/greenlight/libs"
 
         # The working directory relative to the repository root, for annotation paths and the
         # cache key's file globs ('' when it is the root, or outside the workspace).
         ws="$(cd "$GITHUB_WORKSPACE" && pwd -P)"
         rel=''
-        if wd="$(cd "$GITHUB_WORKSPACE" && cd "$DITTOMARK_WORKDIR" 2>/dev/null && pwd -P)"; then
+        if wd="$(cd "$GITHUB_WORKSPACE" && cd "$GREENLIGHT_WORKDIR" 2>/dev/null && pwd -P)"; then
           case "$wd" in
             "$ws") ;;
             "$ws"/*) rel="${wd#"$ws"/}/" ;;
-            *) echo "::warning title=dittomark::$DITTOMARK_WORKDIR is outside the workspace; annotation paths are left relative to it" ;;
+            *) echo "::warning title=greenlight::$GREENLIGHT_WORKDIR is outside the workspace; annotation paths are left relative to it" ;;
           esac
         else
-          die "working-directory $DITTOMARK_WORKDIR does not exist"
+          die "working-directory $GREENLIGHT_WORKDIR does not exist"
         fi
 
         mkdir -p "$bin_dir"
         native "$bin_dir" >> "$GITHUB_PATH"
-        if [ "$DITTOMARK_CACHE" = true ]; then
+        if [ "$GREENLIGHT_CACHE" = true ]; then
           mkdir -p "$lib_dir"
-          echo "DITTOMARK_CACHE_DIR=$(native "$lib_dir")" >> "$GITHUB_ENV"
+          echo "GREENLIGHT_CACHE_DIR=$(native "$lib_dir")" >> "$GITHUB_ENV"
         fi
         {
           echo "version=$version"
@@ -149,61 +171,61 @@ runs:
           echo "repo-prefix=$rel"
         } >> "$GITHUB_OUTPUT"
 
-    - name: Restore the dittomark binary
+    - name: Restore the greenlight binary
       id: bin-cache
       uses: actions/cache@v6
       with:
         path: ${{ steps.setup.outputs.bin-dir }}
         key: ${{ inputs.cache-key-prefix }}-bin-${{ steps.setup.outputs.target }}-${{ steps.setup.outputs.version }}
 
-    - name: Download dittomark
+    - name: Download greenlight
       if: steps.bin-cache.outputs.cache-hit != 'true'
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.token }}
-        DITTOMARK_REPO: ${{ inputs.repository }}
-        DITTOMARK_VERSION: ${{ steps.setup.outputs.version }}
-        DITTOMARK_ASSET: ${{ steps.setup.outputs.asset }}
-        DITTOMARK_EXE: ${{ steps.setup.outputs.exe }}
-        DITTOMARK_BIN_DIR: ${{ steps.setup.outputs.bin-dir }}
+        GREENLIGHT_REPO: ${{ inputs.repository }}
+        GREENLIGHT_VERSION: ${{ steps.setup.outputs.version }}
+        GREENLIGHT_ASSET: ${{ steps.setup.outputs.asset }}
+        GREENLIGHT_EXE: ${{ steps.setup.outputs.exe }}
+        GREENLIGHT_BIN_DIR: ${{ steps.setup.outputs.bin-dir }}
       run: |
         set -euo pipefail
-        die() { echo "::error title=dittomark::$*" >&2; exit 1; }
-        dl="${DITTOMARK_BIN_DIR}.download"
+        die() { echo "::error title=greenlight::$*" >&2; exit 1; }
+        dl="${GREENLIGHT_BIN_DIR}.download"
         rm -rf "$dl"
-        mkdir -p "$dl" "$DITTOMARK_BIN_DIR"
-        gh release download "$DITTOMARK_VERSION" --repo "$DITTOMARK_REPO" --dir "$dl" \
-          --pattern "$DITTOMARK_ASSET" --pattern checksums.txt \
-          || die "could not download $DITTOMARK_ASSET of $DITTOMARK_REPO $DITTOMARK_VERSION (does the release exist, and can the token read it?)"
+        mkdir -p "$dl" "$GREENLIGHT_BIN_DIR"
+        gh release download "$GREENLIGHT_VERSION" --repo "$GREENLIGHT_REPO" --dir "$dl" \
+          --pattern "$GREENLIGHT_ASSET" --pattern checksums.txt \
+          || die "could not download $GREENLIGHT_ASSET of $GREENLIGHT_REPO $GREENLIGHT_VERSION (does the release exist, and can the token read it?)"
 
         # checksums.txt is sha256sum's format: `<hash>  <name>` (or `<hash> *<name>`).
-        expected="$(awk -v n="$DITTOMARK_ASSET" '$2 == n || $2 == "*" n { print tolower($1); exit }' "$dl/checksums.txt" | tr -d '\r')"
-        [ -n "$expected" ] || die "checksums.txt has no line for $DITTOMARK_ASSET"
+        expected="$(awk -v n="$GREENLIGHT_ASSET" '$2 == n || $2 == "*" n { print tolower($1); exit }' "$dl/checksums.txt" | tr -d '\r')"
+        [ -n "$expected" ] || die "checksums.txt has no line for $GREENLIGHT_ASSET"
         if command -v sha256sum >/dev/null 2>&1; then
-          actual="$(sha256sum "$dl/$DITTOMARK_ASSET" | awk '{ print tolower($1) }')"
+          actual="$(sha256sum "$dl/$GREENLIGHT_ASSET" | awk '{ print tolower($1) }')"
         else
-          actual="$(shasum -a 256 "$dl/$DITTOMARK_ASSET" | awk '{ print tolower($1) }')"
+          actual="$(shasum -a 256 "$dl/$GREENLIGHT_ASSET" | awk '{ print tolower($1) }')"
         fi
         actual="${actual#\\}"
-        [ "$actual" = "$expected" ] || die "$DITTOMARK_ASSET: SHA-256 $actual does not match checksums.txt ($expected)"
+        [ "$actual" = "$expected" ] || die "$GREENLIGHT_ASSET: SHA-256 $actual does not match checksums.txt ($expected)"
 
-        case "$DITTOMARK_ASSET" in
+        case "$GREENLIGHT_ASSET" in
           *.zip)
             if command -v unzip >/dev/null 2>&1; then
-              unzip -oq "$dl/$DITTOMARK_ASSET" -d "$DITTOMARK_BIN_DIR"
+              unzip -oq "$dl/$GREENLIGHT_ASSET" -d "$GREENLIGHT_BIN_DIR"
             elif command -v 7z >/dev/null 2>&1; then
-              7z x -y -bd "-o$DITTOMARK_BIN_DIR" "$dl/$DITTOMARK_ASSET" >/dev/null
+              7z x -y -bd "-o$GREENLIGHT_BIN_DIR" "$dl/$GREENLIGHT_ASSET" >/dev/null
             else
-              pwsh -NoProfile -Command "Expand-Archive -Force -LiteralPath '$dl/$DITTOMARK_ASSET' -DestinationPath '$DITTOMARK_BIN_DIR'"
+              pwsh -NoProfile -Command "Expand-Archive -Force -LiteralPath '$dl/$GREENLIGHT_ASSET' -DestinationPath '$GREENLIGHT_BIN_DIR'"
             fi
             ;;
-          *) tar -xzf "$dl/$DITTOMARK_ASSET" -C "$DITTOMARK_BIN_DIR" ;;
+          *) tar -xzf "$dl/$GREENLIGHT_ASSET" -C "$GREENLIGHT_BIN_DIR" ;;
         esac
-        [ -f "$DITTOMARK_BIN_DIR/$DITTOMARK_EXE" ] || die "$DITTOMARK_ASSET has no $DITTOMARK_EXE at its root"
-        chmod +x "$DITTOMARK_BIN_DIR/$DITTOMARK_EXE"
+        [ -f "$GREENLIGHT_BIN_DIR/$GREENLIGHT_EXE" ] || die "$GREENLIGHT_ASSET has no $GREENLIGHT_EXE at its root"
+        chmod +x "$GREENLIGHT_BIN_DIR/$GREENLIGHT_EXE"
         rm -rf "$dl"
 
-    - name: Restore dittomark's library cache
+    - name: Restore greenlight's library cache
       if: inputs.cache == 'true'
       uses: actions/cache@v6
       with:
@@ -212,35 +234,35 @@ runs:
           ${{ inputs.cache-key-prefix }}-libs-${{ steps.setup.outputs.target }}-${{ steps.setup.outputs.version }}-${{ hashFiles(
             format('{0}**/*.gradle*', steps.setup.outputs.repo-prefix),
             format('{0}**/libs.versions.toml', steps.setup.outputs.repo-prefix),
-            format('{0}.dittomark/model', steps.setup.outputs.repo-prefix)) }}
+            format('{0}.greenlight/model', steps.setup.outputs.repo-prefix)) }}
         # Keyed on the target, not just the OS, and restored from the same release only: a cache
-        # file is used by the build of dittomark that wrote it alone.
+        # file is used by the build of greenlight that wrote it alone.
         restore-keys: |
           ${{ inputs.cache-key-prefix }}-libs-${{ steps.setup.outputs.target }}-${{ steps.setup.outputs.version }}-
 
-    - name: Run dittomark
+    - name: Run greenlight
       id: run
       if: inputs.args != ''
       shell: bash
       working-directory: ${{ inputs.working-directory }}
       env:
-        DITTOMARK: ${{ steps.setup.outputs.binary-path }}
-        DITTOMARK_ARGS: ${{ inputs.args }}
-        DITTOMARK_SARIF: ${{ inputs.sarif-file }}
-        DITTOMARK_PREFIX: ${{ steps.setup.outputs.repo-prefix }}
+        GREENLIGHT: ${{ steps.setup.outputs.binary-path }}
+        GREENLIGHT_ARGS: ${{ inputs.args }}
+        GREENLIGHT_SARIF: ${{ inputs.sarif-file }}
+        GREENLIGHT_PREFIX: ${{ steps.setup.outputs.repo-prefix }}
       run: |
         set -euo pipefail
         # `args` is split (and its quotes read) as the shell would.
-        eval "set -- $DITTOMARK_ARGS"
+        eval "set -- $GREENLIGHT_ARGS"
 
         user_output=false
         for a in "$@"; do [ "$a" = --output ] && user_output=true; done
 
         sarif=''
-        if [ -n "$DITTOMARK_SARIF" ]; then
-          case "$DITTOMARK_SARIF" in
-            /* | [A-Za-z]:[\\/]*) sarif="$DITTOMARK_SARIF" ;;
-            *) sarif="${GITHUB_WORKSPACE}/${DITTOMARK_SARIF}" ;;
+        if [ -n "$GREENLIGHT_SARIF" ]; then
+          case "$GREENLIGHT_SARIF" in
+            /* | [A-Za-z]:[\\/]*) sarif="$GREENLIGHT_SARIF" ;;
+            *) sarif="${GITHUB_WORKSPACE}/${GREENLIGHT_SARIF}" ;;
           esac
           if [ "$RUNNER_OS" = Windows ]; then sarif="$(cygpath -m "$sarif")"; fi
           mkdir -p "$(dirname "$sarif")"
@@ -250,22 +272,22 @@ runs:
 
         out="$(mktemp -d)"
         set +e
-        "$DITTOMARK" "$@" > "$out/stdout" 2> "$out/stderr"
+        "$GREENLIGHT" "$@" > "$out/stdout" 2> "$out/stderr"
         rc=$?
         set -e
 
-        # dittomark names files relative to its root; GitHub wants them relative to the repository.
+        # greenlight names files relative to its root; GitHub wants them relative to the repository.
         # Inserts the prefix after the first match of the regular expression $1 on each line.
         # (A message's own quotes are escaped, so it cannot hold an unescaped `"uri":"`.)
         prefix_lines() {
-          DITTOMARK_RE="$1" awk '{
-            if (match($0, ENVIRON["DITTOMARK_RE"])) {
+          GREENLIGHT_RE="$1" awk '{
+            if (match($0, ENVIRON["GREENLIGHT_RE"])) {
               end = RSTART + RLENGTH
-              print substr($0, 1, end - 1) ENVIRON["DITTOMARK_PREFIX"] substr($0, end)
+              print substr($0, 1, end - 1) ENVIRON["GREENLIGHT_PREFIX"] substr($0, end)
             } else print
           }'
         }
-        if [ -n "$DITTOMARK_PREFIX" ]; then
+        if [ -n "$GREENLIGHT_PREFIX" ]; then
           prefix_lines '^::(error|warning|notice) file=' < "$out/stdout"
           if [ -n "$sarif" ] && [ -f "$sarif" ]; then
             prefix_lines '"artifactLocation":[{]"uri":"' < "$sarif" > "$out/sarif"
@@ -276,7 +298,7 @@ runs:
         fi
         cat "$out/stderr" >&2
 
-        # The count of new findings: from the SARIF report the action asked for, else dittomark's
+        # The count of new findings: from the SARIF report the action asked for, else greenlight's
         # summary line, else the report on standard output (one line per finding in the github,
         # json and text formats).
         count=''
@@ -284,7 +306,7 @@ runs:
           if [ -n "$sarif" ] && [ -f "$sarif" ]; then
             count="$(grep -c '^{"ruleId":"' "$sarif" || true)"
           else
-            count="$(sed -n 's/^dittomark: \([0-9][0-9]*\) new finding.*/\1/p' "$out/stderr" | tail -n 1)"
+            count="$(sed -n 's/^greenlight: \([0-9][0-9]*\) new finding.*/\1/p' "$out/stderr" | tail -n 1)"
             if [ -z "$count" ] && [ "$user_output" = false ] && [ "${1:-}" = check ]; then
               count="$(grep -cE '^(::(error|warning|notice) file=|\{"rule":"|[^ ].*:[0-9]+:[0-9]+: (error|warning|info): )' "$out/stdout" || true)"
             fi

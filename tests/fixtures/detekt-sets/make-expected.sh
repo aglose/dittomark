@@ -1,7 +1,7 @@
 #!/bin/sh
 # Make `expected.xml` of a fixture here with the real detekt: one run per file set, each with its
 # own configuration, and the runs' reports put together. This is what a project does with several
-# detekt tasks, and what dittomark's single run must equal.
+# detekt tasks, and what greenlight's single run must equal.
 #
 # usage: make-expected.sh FIXTURE_DIR [CLASSPATH.txt]
 #

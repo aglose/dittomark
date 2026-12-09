@@ -30,7 +30,7 @@ pub static DONT_USE_ACCESSIBILITY_NODE_INFO_GET_TEXT: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&DONT_USE_ACCESSIBILITY_NODE_INFO_GET_TEXT];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const MSG: &str = "Do not use AccessibilityNodeInfo#getText in a UiAutomatorTestScope.";

@@ -150,7 +150,7 @@ mod tests {
     use std::path::Path;
 
     /// The rule's options, over its fixture: `config-<name>.yml` beside the real tool's
-    /// `expected-<name>.xml`. Needs `DITTOMARK_TEST_CLASSPATH`, as the fixture test does.
+    /// `expected-<name>.xml`. Needs `GREENLIGHT_TEST_CLASSPATH`, as the fixture test does.
     #[test]
     fn options_never_over_report() {
         let Some(classpath) = crate::test_support::classpath_file("named_arguments::options_never_over_report") else { return };

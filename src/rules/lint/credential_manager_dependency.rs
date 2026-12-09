@@ -7,7 +7,7 @@
 //! Reports on the main manifest's `<application>` of an Android application module targeting
 //! Android 13 or below (`minSdk <= 33`) that is not a Wear OS app (no
 //! `<uses-feature android:name="android.hardware.type.watch"/>` in its merged manifest), when
-//! `.dittomark/model` shows a transitive dependency on `androidx.credentials:credentials` without
+//! `.greenlight/model` shows a transitive dependency on `androidx.credentials:credentials` without
 //! `androidx.credentials:credentials-play-services-auth`. Stays silent when the model or its
 //! library manifests are absent or incomplete.
 
@@ -28,7 +28,7 @@ pub static CREDENTIAL_DEPENDENCY: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&CREDENTIAL_DEPENDENCY];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const MSG: &str = "This app supports Android 13 and depends on `androidx.credentials:credentials`, and so should also depend on `androidx.credentials:credentials-play-services-auth`";

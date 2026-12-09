@@ -1,14 +1,14 @@
-//! The Detector- and Rule-shaped API (`dittomark::api`): the three ported rules of
+//! The Detector- and Rule-shaped API (`greenlight::api`): the three ported rules of
 //! `examples/ported/` on `tests/fixtures/ported`, their configuration and suppression, the type
-//! queries' three answers, and `dittomark parity --custom` against the originals' reports.
+//! queries' three answers, and `greenlight parity --custom` against the originals' reports.
 
 #[path = "../examples/ported/mod.rs"]
 mod ported;
 
-use dittomark::api::lint::{detector, Category, Detector, Issue, JavaContext, Severity, Uast};
-use dittomark::config::Config;
-use dittomark::engine::Engine;
-use dittomark::rules::Registry;
+use greenlight::api::lint::{detector, Category, Detector, Issue, JavaContext, Severity, Uast};
+use greenlight::config::Config;
+use greenlight::engine::Engine;
+use greenlight::rules::Registry;
 use std::path::{Path, PathBuf};
 
 /// A detector that says, for every class, what the type queries answer about it.
@@ -46,6 +46,11 @@ impl Detector for Probe {
 fn register(r: &mut Registry) {
     ported::register(r);
     r.checks.push(detector(Probe));
+    r.kt.push(greenlight::api::detekt::rule(BooleanParamNaming));
+    r.kt.push(greenlight::api::detekt::rule(TransitiveSerializable));
+    r.kt.push(greenlight::api::detekt::rule(GradleKaptRule));
+    r.checks.push(detector(ExpandedUastDetector));
+    r.checks.push(detector(GradleKaptDetector));
 }
 
 const IDS: &[&str] = &["DesignSystemComposable", "DesignSystemDialog", "NoInitBlockWithInject", "SemanticColorToken"];
@@ -56,11 +61,11 @@ fn fixture() -> PathBuf {
 
 /// Run the registered rules named `only` on `root`, with a detekt-style configuration.
 fn run(root: &Path, only: &[&str], yaml: &str) -> Vec<String> {
-    dittomark::rules::extend_registry(register);
+    greenlight::rules::extend_registry(register);
     let mut cfg = Config::new(root.to_path_buf());
     cfg.only = only.iter().map(|s| s.to_string()).collect();
     cfg.detekt_text = yaml.to_string();
-    cfg.detekt = dittomark::yaml::parse(yaml);
+    cfg.detekt = greenlight::yaml::parse(yaml);
     let run = Engine::new(cfg).run();
     let mut out: Vec<String> = run.findings.iter().map(|f| format!("{}:{}:{} {} {}", run.files[f.file as usize].rel, f.line, f.col, run.metas[f.rule as usize].id, f.msg)).collect();
     out.sort();
@@ -90,9 +95,9 @@ fn a_detekt_shaped_rule_reads_its_options_and_switch_from_the_detekt_configurati
     let found = run(&fixture(), &["NoInitBlockWithInject"], "team-rules:\n  NoInitBlockWithInject:\n    injectAnnotations: ['com.example.ds.Inject']\n");
     assert_eq!(found, ["app/src/main/java/com/example/Injected.kt:27:5 NoInitBlockWithInject `OtherInject` has an `@Inject` constructor: move the work of its `init` block out of construction."]);
     // `active: false` turns it off (`--only` would turn it back on, as for detekt's rules).
-    dittomark::rules::extend_registry(register);
+    greenlight::rules::extend_registry(register);
     let mut cfg = Config::new(fixture());
-    cfg.detekt = dittomark::yaml::parse("team-rules:\n  NoInitBlockWithInject:\n    active: false\n");
+    cfg.detekt = greenlight::yaml::parse("team-rules:\n  NoInitBlockWithInject:\n    active: false\n");
     let engine = Engine::new(cfg);
     let i = engine.metas.iter().position(|m| m.id == "NoInitBlockWithInject").unwrap();
     assert!(!engine.states[i].active);
@@ -103,7 +108,7 @@ fn a_detekt_shaped_rule_reads_its_options_and_switch_from_the_detekt_configurati
 
 #[test]
 fn type_queries_answer_yes_no_or_unknown() {
-    let dir = std::env::temp_dir().join(format!("dittomark-api-probe-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("greenlight-api-probe-{}", std::process::id()));
     std::fs::create_dir_all(dir.join("src")).unwrap();
     std::fs::write(
         dir.join("src/P.kt"),
@@ -126,16 +131,16 @@ fn type_queries_answer_yes_no_or_unknown() {
     assert_eq!(found, expected);
 }
 
-/// `dittomark parity --custom`, as a rule crate's own `dittomark` runs it: the ports against the
+/// `greenlight parity --custom`, as a rule crate's own `greenlight` runs it: the ports against the
 /// originals' reports, every finding matched.
 #[test]
 fn parity_compares_custom_ids_with_the_originals_reports() {
     let root = fixture();
-    let out = std::env::temp_dir().join(format!("dittomark-api-parity-{}.txt", std::process::id()));
+    let out = std::env::temp_dir().join(format!("greenlight-api-parity-{}.txt", std::process::id()));
     let args = |report: &str, file: &str| -> Vec<String> {
-        ["dittomark", "parity", root.to_str().unwrap(), "--custom", report, root.join(file).to_str().unwrap(), "--output", out.to_str().unwrap(), "--quiet"].iter().map(|s| s.to_string()).collect()
+        ["greenlight", "parity", root.to_str().unwrap(), "--custom", report, root.join(file).to_str().unwrap(), "--output", out.to_str().unwrap(), "--quiet"].iter().map(|s| s.to_string()).collect()
     };
-    let lint = dittomark::cli::run_with(args("--lint-report", "lint-results.xml"), register);
+    let lint = greenlight::cli::run_with(args("--lint-report", "lint-results.xml"), register);
     let table = std::fs::read_to_string(&out).unwrap();
     assert_eq!(lint, 0, "{table}");
     for id in ["DesignSystemComposable", "DesignSystemDialog", "SemanticColorToken"] {
@@ -143,9 +148,281 @@ fn parity_compares_custom_ids_with_the_originals_reports() {
     }
     // A built-in rule is not compared, and the probe (off by default) does not run.
     assert!(!table.contains("TypeQueryProbe") && !table.contains("HardcodedText"), "{table}");
-    let detekt = dittomark::cli::run_with(args("--detekt-report", "detekt-results.xml"), register);
+    let detekt = greenlight::cli::run_with(args("--detekt-report", "detekt-results.xml"), register);
     let table = std::fs::read_to_string(&out).unwrap();
     let _ = std::fs::remove_file(&out);
     assert_eq!(detekt, 0, "{table}");
     assert!(table.lines().any(|l| l.starts_with("NoInitBlockWithInject") && l.ends_with("exact")), "{table}");
+}
+
+// --- Batch 3.2 worked custom rules ------------------------------------------------------------
+
+static BOOL_PARAM_INFO: greenlight::api::detekt::RuleInfo =
+    greenlight::api::detekt::RuleInfo::new("team", "BooleanParamNaming", "Boolean parameters must start with is/has.").inactive();
+
+struct BooleanParamNaming;
+
+impl greenlight::api::detekt::Rule for BooleanParamNaming {
+    fn info(&self) -> &'static greenlight::api::detekt::RuleInfo {
+        &BOOL_PARAM_INFO
+    }
+
+    fn visit_value_parameter(&self, cx: &mut greenlight::api::detekt::RuleContext, parameter: u32) {
+        let f = cx.file();
+        let Some(tref) = f.tree.child(parameter, greenlight::api::detekt::K::TypeReference) else { return };
+        let Some(ty) = cx.type_of_ref(tref) else { return };
+        if !ty.is("kotlin.Boolean") {
+            return;
+        }
+        let Some(name_bytes) = f.name(parameter) else { return };
+        let name = std::str::from_utf8(name_bytes).unwrap_or("");
+        if !name.starts_with("is") && !name.starts_with("has") {
+            cx.report(greenlight::api::detekt::Finding::new(
+                greenlight::api::detekt::Entity::at_name(parameter),
+                format!("Boolean parameter `{name}` (nullable={}) should start with `is` or `has`.", ty.is_nullable()),
+            ));
+        }
+    }
+}
+
+static TRANSITIVE_SER_INFO: greenlight::api::detekt::RuleInfo =
+    greenlight::api::detekt::RuleInfo::new("team", "TransitiveSerializable", "Properties of @Serializable classes must be @Serializable.").inactive();
+
+struct TransitiveSerializable;
+
+impl greenlight::api::detekt::Rule for TransitiveSerializable {
+    fn info(&self) -> &'static greenlight::api::detekt::RuleInfo {
+        &TRANSITIVE_SER_INFO
+    }
+
+    fn visit_class(&self, cx: &mut greenlight::api::detekt::RuleContext, class: u32) {
+        if cx.has_annotation(class, "p.Serializable") != Some(true) {
+            return;
+        }
+        let f = cx.file();
+        let Some(name_bytes) = f.name(class) else { return };
+        let fq = format!("p.{}", std::str::from_utf8(name_bytes).unwrap_or(""));
+        let Some(props) = cx.class_properties(&fq) else { return };
+        for prop in props {
+            let Some(ty) = &prop.ty else { continue };
+            let target_fq = if ty.is("p.Box") {
+                ty.args.first().and_then(|a| a.as_ref()).map(|t| t.fq.as_str())
+            } else {
+                Some(ty.fq.as_str())
+            };
+            let Some(tfq) = target_fq else { continue };
+            if tfq.starts_with("kotlin.") {
+                continue;
+            }
+            if cx.class_has_annotation(tfq, "p.Serializable") == Some(false) {
+                cx.report(greenlight::api::detekt::Finding::new(
+                    greenlight::api::detekt::Entity::at_name(class),
+                    format!("property `{}` references non-@Serializable `{tfq}`", prop.name),
+                ));
+            }
+        }
+    }
+}
+
+static GRADLE_KAPT_RULE_INFO: greenlight::api::detekt::RuleInfo =
+    greenlight::api::detekt::RuleInfo::new("team", "NoKaptInGradleScript", "Prefer ksp over kapt.").inactive();
+
+struct GradleKaptRule;
+
+impl greenlight::api::detekt::Rule for GradleKaptRule {
+    fn info(&self) -> &'static greenlight::api::detekt::RuleInfo {
+        &GRADLE_KAPT_RULE_INFO
+    }
+
+    fn visits_scripts(&self) -> bool {
+        true
+    }
+
+    fn visit_call_expression(&self, cx: &mut greenlight::api::detekt::RuleContext, call: u32) {
+        if cx.file().script && greenlight::api::detekt::psi::callee_name(cx.file(), call) == Some(b"kapt") {
+            cx.report(greenlight::api::detekt::Finding::new(
+                greenlight::api::detekt::Entity::from(call),
+                "Use ksp instead of kapt in Gradle scripts.",
+            ));
+        }
+    }
+}
+
+static EXPANDED_UAST_ISSUE: Issue =
+    Issue::create("ExpandedUastProbe", "Expanded UAST probe", "Exercises new UAST hooks and Resolver queries.", Category::CORRECTNESS, 5, Severity::Warning)
+        .disabled_by_default();
+static EXPANDED_UAST_ISSUES: &[&Issue] = &[&EXPANDED_UAST_ISSUE];
+
+struct ExpandedUastDetector;
+
+impl Detector for ExpandedUastDetector {
+    fn issues(&self) -> &'static [&'static Issue] {
+        EXPANDED_UAST_ISSUES
+    }
+
+    fn applicable_uast_types(&self) -> &'static [Uast] {
+        &[Uast::File, Uast::Import, Uast::Property, Uast::ValueParameter, Uast::CallExpression, Uast::ReferenceExpression]
+    }
+
+    fn visit_file(&self, cx: &mut JavaContext, file: u32) {
+        let at = cx.location(file);
+        cx.report(&EXPANDED_UAST_ISSUE, at, "visited file");
+    }
+
+    fn visit_import(&self, cx: &mut JavaContext, import: u32) {
+        if cx.text(import).contains("DeprecatedApi") {
+            let at = cx.location(import);
+            cx.report(&EXPANDED_UAST_ISSUE, at, "forbidden import");
+        }
+    }
+
+    fn visit_property(&self, cx: &mut JavaContext, property: u32) {
+        if cx.file().name(property) == Some(b"badProp") {
+            let init = greenlight::api::lint::psi::initializer(cx.file(), property);
+            let ty = init.and_then(|e| cx.type_of_expr(e)).map(|t| t.fq).unwrap_or_else(|| "unknown".into());
+            let at = cx.name_location(property);
+            cx.report(&EXPANDED_UAST_ISSUE, at, format!("prop init type={ty}"));
+        }
+    }
+
+    fn visit_value_parameter(&self, cx: &mut JavaContext, param: u32) {
+        if cx.file().name(param) == Some(b"flag") {
+            let at = cx.name_location(param);
+            cx.report(&EXPANDED_UAST_ISSUE, at, "visited value param");
+        }
+    }
+
+    fn visit_call_expression(&self, cx: &mut JavaContext, call: u32) {
+        if greenlight::api::lint::psi::callee_name(cx.file(), call) == Some(b"draw") {
+            let in_comp = cx.is_in_composable(call);
+            let recv = cx.receiver_type(call).map(|t| t.fq).unwrap_or_else(|| "none".into());
+            let at = cx.location(call);
+            cx.report(&EXPANDED_UAST_ISSUE, at, format!("draw recv={recv} composable={}", say(in_comp)));
+        }
+    }
+
+    fn visit_reference_expression(&self, cx: &mut JavaContext, reference: u32) {
+        if cx.text(reference) == "magicRef" {
+            let ty = cx.type_of_expr(reference).map(|t| t.fq).unwrap_or_else(|| "unknown".into());
+            let at = cx.location(reference);
+            cx.report(&EXPANDED_UAST_ISSUE, at, format!("ref type={ty}"));
+        }
+    }
+}
+
+static GRADLE_KAPT_LINT_ISSUE: Issue =
+    Issue::create("GradleKaptLint", "Gradle kapt detector", "Detects kapt in build.gradle.kts.", Category::CORRECTNESS, 5, Severity::Warning)
+        .disabled_by_default();
+static GRADLE_KAPT_LINT_ISSUES: &[&Issue] = &[&GRADLE_KAPT_LINT_ISSUE];
+
+struct GradleKaptDetector;
+
+impl Detector for GradleKaptDetector {
+    fn issues(&self) -> &'static [&'static Issue] {
+        GRADLE_KAPT_LINT_ISSUES
+    }
+
+    fn visits_scripts(&self) -> bool {
+        true
+    }
+
+    fn applicable_uast_types(&self) -> &'static [Uast] {
+        &[Uast::CallExpression]
+    }
+
+    fn visit_call_expression(&self, cx: &mut JavaContext, call: u32) {
+        if cx.file().script && greenlight::api::lint::psi::callee_name(cx.file(), call) == Some(b"kapt") {
+            let at = cx.location(call);
+            cx.report(&GRADLE_KAPT_LINT_ISSUE, at, "lint: avoid kapt in Gradle script");
+        }
+    }
+}
+
+#[test]
+fn expanded_resolver_queries_uast_hooks_and_gradle_scripts() {
+    let dir = std::env::temp_dir().join(format!("greenlight-api-expanded-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("app/src/main/kotlin/p")).unwrap();
+    std::fs::create_dir_all(dir.join("app/src/main/kotlin/kotlin")).unwrap();
+    std::fs::create_dir_all(dir.join("app/src/main/kotlin/androidx/compose/runtime")).unwrap();
+    std::fs::write(dir.join("settings.gradle.kts"), "include(\":app\")\n").unwrap();
+    std::fs::write(
+        dir.join("app/build.gradle.kts"),
+        "plugins { kotlin(\"jvm\") }\ndependencies {\n    kapt(\"com.example:proc:1.0\")\n}\n",
+    )
+    .unwrap();
+    std::fs::write(
+        dir.join("app/src/main/kotlin/kotlin/Boolean.kt"),
+        "package kotlin\n\nclass Boolean\nclass Int\n",
+    )
+    .unwrap();
+    std::fs::write(
+        dir.join("app/src/main/kotlin/androidx/compose/runtime/Composable.kt"),
+        "package androidx.compose.runtime\n\nannotation class Composable\n",
+    )
+    .unwrap();
+    std::fs::write(
+        dir.join("app/src/main/kotlin/p/Model.kt"),
+        "package p\n\nannotation class Serializable\nclass Box<T>(val value: T)\nclass Plain(val x: Int)\n@Serializable class GoodChild(val id: Int)\nclass Canvas { fun draw() {} }\nobject DeprecatedApi\n",
+    )
+    .unwrap();
+    std::fs::write(
+        dir.join("app/src/main/kotlin/p/Usage.kt"),
+        r#"package p
+
+import androidx.compose.runtime.Composable
+import p.DeprecatedApi
+
+@Serializable
+data class Payload(val ok: GoodChild, val bad: Plain, val boxed: Box<Plain>)
+
+fun render(flag: Boolean, isReady: Boolean, count: Int) {
+    val c = Canvas()
+    c.draw()
+    val badProp = Canvas()
+    val magicRef = c
+    magicRef.draw()
+}
+
+@Composable
+fun Screen(c: Canvas) {
+    c.draw()
+}
+"#,
+    )
+    .unwrap();
+
+    // 1. BooleanParamNaming + TransitiveSerializable (typed detekt rules).
+    let detekt_found = run(&dir, &["BooleanParamNaming", "TransitiveSerializable"], "");
+    assert_eq!(
+        detekt_found,
+        [
+            "app/src/main/kotlin/p/Usage.kt:7:12 TransitiveSerializable property `bad` references non-@Serializable `p.Plain`",
+            "app/src/main/kotlin/p/Usage.kt:7:12 TransitiveSerializable property `boxed` references non-@Serializable `p.Plain`",
+            "app/src/main/kotlin/p/Usage.kt:9:12 BooleanParamNaming Boolean parameter `flag` (nullable=false) should start with `is` or `has`.",
+        ]
+    );
+
+    // 2. Expanded UAST hooks (File, Import, Property, ValueParameter, CallExpression, ReferenceExpression)
+    //    plus type_of_expr, receiver_type, and is_in_composable.
+    let uast_found = run(&dir, &["ExpandedUastProbe"], "");
+    assert!(uast_found.iter().any(|s| s.contains("Usage.kt:1:1 ExpandedUastProbe visited file")), "{uast_found:?}");
+    assert!(uast_found.iter().any(|s| s.contains("Usage.kt:4:1 ExpandedUastProbe forbidden import")), "{uast_found:?}");
+    assert!(uast_found.iter().any(|s| s.contains("Usage.kt:9:12 ExpandedUastProbe visited value param")), "{uast_found:?}");
+    assert!(uast_found.iter().any(|s| s.contains("Usage.kt:11:7 ExpandedUastProbe draw recv=p.Canvas composable=no")), "{uast_found:?}");
+    assert!(uast_found.iter().any(|s| s.contains("Usage.kt:12:9 ExpandedUastProbe prop init type=p.Canvas")), "{uast_found:?}");
+    assert!(uast_found.iter().any(|s| s.contains("Usage.kt:14:5 ExpandedUastProbe ref type=p.Canvas")), "{uast_found:?}");
+    assert!(uast_found.iter().any(|s| s.contains("Usage.kt:19:7 ExpandedUastProbe draw recv=p.Canvas composable=yes")), "{uast_found:?}");
+
+    // 3. Gradle Kotlin script visiting for both custom detekt::Rule and custom lint::Detector.
+    let gradle_found = run(&dir, &["NoKaptInGradleScript", "GradleKaptLint"], "");
+    assert_eq!(
+        gradle_found,
+        [
+            "app/build.gradle.kts:3:5 GradleKaptLint lint: avoid kapt in Gradle script",
+            "app/build.gradle.kts:3:5 NoKaptInGradleScript Use ksp instead of kapt in Gradle scripts.",
+        ]
+    );
+
+    let _ = std::fs::remove_dir_all(&dir);
 }

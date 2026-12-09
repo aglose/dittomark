@@ -1,7 +1,7 @@
 //! The file as ktlint sees it: every leaf of the compiler's AST, white space and comments
 //! included.
 //!
-//! dittomark's tree has no white space or comment nodes, but the lexer keeps every token's offsets
+//! greenlight's tree has no white space or comment nodes, but the lexer keeps every token's offsets
 //! and every comment, so the leaves are recovered without another pass: between two tokens lie
 //! zero or more comments, and the runs of characters around them are white space (the compiler's
 //! `WHITE_SPACE`: spaces, tabs, form feeds and line breaks). A doc comment is one leaf here; in
@@ -261,7 +261,7 @@ pub fn all(f: &KtFile) -> Vec<Leaf> {
     out
 }
 
-/// The leaves as `dittomark dump --leaves` prints them, one per line: start and end offsets (in
+/// The leaves as `greenlight dump --leaves` prints them, one per line: start and end offsets (in
 /// UTF-16 units, as ktlint's AST counts them), `WHITE_SPACE`, `EOL_COMMENT`, `BLOCK_COMMENT`,
 /// `KDoc` or `TOKEN`, and the text. `tools/ktlint/run.sh leaves` prints ktlint's own the same way.
 pub fn dump(f: &KtFile) -> String {

@@ -10,7 +10,7 @@
 //! conflict in it is as local as the change that caused it.
 //!
 //! After them, a section of `#pending` lines (they are comments to a reader that does not know
-//! them): entries imported from the baselines of detekt, lint and ktlint for rules dittomark does
+//! them): entries imported from the baselines of detekt, lint and ktlint for rules greenlight does
 //! not run. They are kept as the other tool wrote them and apply, the other tool's way, once the
 //! rule runs (`crate::baseline_import`).
 
@@ -21,7 +21,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write as _;
 use std::path::Path;
 
-pub const HEADER: &str = "# dittomark baseline v1";
+pub const HEADER: &str = "# greenlight baseline v1";
 
 #[derive(Default)]
 pub struct Baseline {
@@ -238,6 +238,149 @@ impl Baseline {
         let unjudged: usize = left.iter().filter(|((file, rule), _)| !judged(file, rule)).map(|(_, v)| v.len()).sum();
         (fresh, self.count - matched - unjudged)
     }
+
+    /// Drop baseline entries (fingerprints and `#pending`) that match nothing in `run`, without
+    /// adding any new findings. Entries where `judged(file, rule)` is false (e.g. rules off via
+    /// `--no-types`, or files outside a targeted prune) are preserved untouched. Returns the
+    /// number of stale entries removed.
+    pub fn prune(
+        &mut self,
+        run: &Run,
+        root: &Path,
+        active: &dyn Fn(Origin, &str) -> bool,
+        judged: &dyn Fn(&str, &str) -> bool,
+        targeted: Option<&dyn Fn(&str) -> bool>,
+    ) -> usize {
+        let prints = fingerprints(run);
+        let mut avail: HashMap<(String, String), Vec<(usize, u32)>> = HashMap::new();
+        for (i, f) in run.findings.iter().enumerate() {
+            avail.entry((run.files[f.file as usize].rel.clone(), run.metas[f.rule as usize].id.to_string())).or_default().push((i, prints[i]));
+        }
+        let mut used = vec![false; run.findings.len()];
+        let mut removed = 0usize;
+        let mut kept_count = 0usize;
+        self.entries.retain(|(file, rule), v| {
+            if !judged(file, rule) {
+                kept_count += v.len();
+                return !v.is_empty();
+            }
+            let key = (file.clone(), rule.clone());
+            let mut kept = Vec::with_capacity(v.len());
+            for &p in v.iter() {
+                let matched = avail.get_mut(&key).and_then(|list| {
+                    let pos = list.iter().position(|&(_, fp)| fp == p)?;
+                    let (idx, _) = list.swap_remove(pos);
+                    Some(idx)
+                });
+                if let Some(idx) = matched {
+                    used[idx] = true;
+                    kept.push(p);
+                } else {
+                    removed += 1;
+                }
+            }
+            *v = kept;
+            kept_count += v.len();
+            !v.is_empty()
+        });
+        self.count = kept_count;
+
+        if !self.pending.is_empty() {
+            let avail_for_pending: Vec<bool> = used.iter().map(|&u| !u).collect();
+            let (outcomes, _) = crate::baseline_import::apply(&self.pending, run, root, active, &avail_for_pending);
+            let mut next_pending = Vec::with_capacity(self.pending.len());
+            for (o, e) in outcomes.into_iter().zip(std::mem::take(&mut self.pending)) {
+                let is_judged = targeted.is_none_or(|t| e.names_file(root, t));
+                if !o.inactive && o.hits == 0 && is_judged {
+                    removed += 1;
+                } else {
+                    next_pending.push(e);
+                }
+            }
+            self.pending = next_pending;
+        }
+        removed
+    }
+
+    /// Replace baseline entries ONLY for files where `in_scope(file)` is true with the findings of
+    /// `run` in those files, preserving all entries for other files and pending entries for
+    /// inactive rules (or out-of-scope files). Returns `(written_in_scope, total_entries)`.
+    pub fn update_targeted(&mut self, run: &Run, root: &Path, active: &dyn Fn(Origin, &str) -> bool, in_scope: &dyn Fn(&str) -> bool) -> (usize, usize) {
+        self.entries.retain(|(file, _), _| !in_scope(file));
+        self.pending.retain(|e| !active(e.origin(), e.rule()) || !e.names_file(root, in_scope));
+        let prints = fingerprints(run);
+        let mut written = 0usize;
+        for (i, f) in run.findings.iter().enumerate() {
+            let rel = &run.files[f.file as usize].rel;
+            if !in_scope(rel) {
+                continue;
+            }
+            self.entries.entry((rel.clone(), run.metas[f.rule as usize].id.to_string())).or_default().push(prints[i]);
+            written += 1;
+        }
+        self.count = self.entries.values().map(Vec::len).sum();
+        (written, self.count)
+    }
+
+    /// Filter `expected` (from an external tool's report) for `parity --baseline`, dropping every
+    /// expected finding already held by this baseline — either because it matched a baselined
+    /// finding of `run` (`baselined_run`), or because its line fingerprint is in `self.entries`.
+    pub fn filter_expected(
+        &self,
+        expected: Vec<crate::oracle::Expected>,
+        root: &Path,
+        baselined_run: &HashMap<(String, String, u32), usize>,
+    ) -> Vec<crate::oracle::Expected> {
+        let mut run_held = baselined_run.clone();
+        let mut left: HashMap<(String, String), Vec<u32>> = self.entries.clone();
+        let mut file_cache: HashMap<String, Vec<u8>> = HashMap::new();
+        let mut seen: HashMap<(String, String, u32), u32> = HashMap::new();
+        let mut out = Vec::with_capacity(expected.len());
+        for e in expected {
+            let key = (e.file.clone(), e.rule.clone(), e.line);
+            if let Some(rem) = run_held.get_mut(&key).filter(|r| **r > 0) {
+                *rem -= 1;
+                continue;
+            }
+            let fk = (e.file.clone(), e.rule.clone());
+            if e.line > 0 && left.contains_key(&fk) {
+                let bytes = file_cache
+                    .entry(e.file.clone())
+                    .or_insert_with(|| {
+                        let mut b = std::fs::read(root.join(&e.file)).unwrap_or_default();
+                        crate::engine::normalize_line_ends(&mut b);
+                        b
+                    });
+                if let Some(line_bytes) = bytes.split(|&c| c == b'\n').nth((e.line - 1) as usize) {
+                    let anchor = hash_line(line_bytes);
+                    let ord = seen.entry((e.file.clone(), e.rule.clone(), anchor)).or_insert(0);
+                    let fp = anchor ^ (*ord).wrapping_mul(0x9E3779B1);
+                    *ord += 1;
+                    if let Some(v) = left.get_mut(&fk) {
+                        if let Some(pos) = v.iter().position(|&p| p == fp) {
+                            v.swap_remove(pos);
+                            continue;
+                        }
+                    }
+                }
+            }
+            out.push(e);
+        }
+        out
+    }
+}
+
+/// FNV-1a over a source line's bytes, skipping ASCII whitespace (` `, `\t`, `\r`, `\n`).
+pub fn hash_line(line: &[u8]) -> u32 {
+    let mut h: u32 = 0x811c9dc5;
+    for &b in line {
+        if b == b' ' || b == b'\t' || b == b'\r' || b == b'\n' {
+            continue;
+        }
+        h ^= b as u32;
+        h = h.wrapping_mul(0x01000193);
+    }
+    h
 }
 
 pub fn describe(f: &Finding, run: &Run) -> String {

@@ -414,7 +414,7 @@ mod tests {
 
     #[test]
     fn alpha5_suppresses_only_used_as_ctor_param_and_checks_ctor_params() {
-        let dir = std::env::temp_dir().join(format!("dittomark-unused-prop-alpha5-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("greenlight-unused-prop-alpha5-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let src = r#"package a

@@ -1,4 +1,4 @@
-//! Byte-for-byte parity tests for ktlint fix mode (`dittomark::rules::ktlint::fix`) against
+//! Byte-for-byte parity tests for ktlint fix mode (`greenlight::rules::ktlint::fix`) against
 //! real ktlint 1.8.0 (`tools/ktlint/KtlintRun.java format`).
 //!
 //! Each directory under `tests/fixtures/ktlint-fix/<case>/` holds `Input.kt` and `Expected.kt`
@@ -6,8 +6,8 @@
 //! 1. Produce output byte-for-byte identical to `Expected.kt`.
 //! 2. Be idempotent: running `fix_source` a second time makes zero edits.
 
-use dittomark::editorconfig::EditorConfigs;
-use dittomark::rules::ktlint::fix::fix_source;
+use greenlight::editorconfig::EditorConfigs;
+use greenlight::rules::ktlint::fix::fix_source;
 use std::path::{Path, PathBuf};
 
 fn dirs(p: &Path) -> Vec<PathBuf> {
@@ -58,15 +58,15 @@ fn ktlint_fix_matches_ktlint_byte_for_byte() {
 
 #[test]
 fn ktlint_fix_cli_dry_run_and_in_place() {
-    let dir = std::env::temp_dir().join(format!("dittomark-fix-test-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("greenlight-fix-test-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("Sample.kt");
     std::fs::write(&file, "package p\n\nfun f(a :Int): Unit {\n    val x = 1;  \n}\n").unwrap();
 
     // --dry-run reports changes and exits 1 without modifying the file.
-    let code = dittomark::cli::run(vec![
-        "dittomark".into(),
+    let code = greenlight::cli::run(vec![
+        "greenlight".into(),
         "fix".into(),
         dir.to_string_lossy().into_owned(),
         "--dry-run".into(),
@@ -76,8 +76,8 @@ fn ktlint_fix_cli_dry_run_and_in_place() {
     assert!(std::fs::read_to_string(&file).unwrap().contains("val x = 1;  "));
 
     // Real fix writes the formatted file and exits 0.
-    let code = dittomark::cli::run(vec![
-        "dittomark".into(),
+    let code = greenlight::cli::run(vec![
+        "greenlight".into(),
         "fix".into(),
         dir.to_string_lossy().into_owned(),
         "--quiet".into(),
@@ -89,8 +89,8 @@ fn ktlint_fix_cli_dry_run_and_in_place() {
     );
 
     // Subsequent --dry-run exits 0 (idempotent).
-    let code = dittomark::cli::run(vec![
-        "dittomark".into(),
+    let code = greenlight::cli::run(vec![
+        "greenlight".into(),
         "fix".into(),
         dir.to_string_lossy().into_owned(),
         "--dry-run".into(),
@@ -103,11 +103,11 @@ fn ktlint_fix_cli_dry_run_and_in_place() {
 #[test]
 fn ktlint_fix_skips_syntax_errors_and_disabled() {
     let broken = "fun broken( {\n    val x = 1;  \n";
-    let res = fix_source("Broken.kt", broken, &dittomark::editorconfig::Props::default(), &[]);
+    let res = fix_source("Broken.kt", broken, &greenlight::editorconfig::Props::default(), &[]);
     assert!(!res.changed);
     assert_eq!(res.output, broken);
 
-    let dir = std::env::temp_dir().join(format!("dittomark-fix-disabled-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("greenlight-fix-disabled-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join(".editorconfig"), "root = true\n[*.kt]\nktlint = disabled\n").unwrap();
@@ -123,7 +123,7 @@ fn ktlint_fix_skips_syntax_errors_and_disabled() {
 
 #[test]
 fn ktlint_fix_respects_only_and_formatter_tags() {
-    let props = dittomark::editorconfig::Props::default();
+    let props = greenlight::editorconfig::Props::default();
     let src = "package p\n\nfun f(a :Int): Unit {\n    val x = 1;\n}\n";
     // Running only `no-semi` removes `;` but leaves `:Int` and `: Unit` intact.
     let res = fix_source("Only.kt", src, &props, &["no-semi".to_string()]);
@@ -131,7 +131,7 @@ fn ktlint_fix_respects_only_and_formatter_tags() {
     assert_eq!(res.output, "package p\n\nfun f(a :Int): Unit {\n    val x = 1\n}\n");
 
     // Formatter tags (`ij_formatter_tags_enabled = true`) preserve protected sections verbatim.
-    let dir = std::env::temp_dir().join(format!("dittomark-fix-tags-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("greenlight-fix-tags-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(

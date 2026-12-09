@@ -12,7 +12,7 @@
 //! - `Class.forName`, `ClassLoader.loadClass`, `DexFile.loadClass`, `Class.getDeclaredConstructor`
 //! - `Class.getDeclaredMethod`, `Class.getDeclaredField`
 //!
-//! Honours `targetSdk` (from `.dittomark/model` / manifest / config) and enclosing `SDK_INT`
+//! Honours `targetSdk` (from `.greenlight/model` / manifest / config) and enclosing `SDK_INT`
 //! upper-bound version checks (`VersionChecks.getOuterVersionCheckConstraint`). Stays silent
 //! when `PrivateApiDb`, `ApiDb`, `targetSdk`, or the reflected class/member name is unknown.
 
@@ -72,7 +72,7 @@ pub static ISSUES: &[&RuleMeta] = &[
     &BLOCKED_PRIVATE_API,
 ];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const MSG_PRIVATE_API: &str =

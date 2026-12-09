@@ -16,12 +16,12 @@
 //! local functions, and leaves out a member property's delegate (`by lazy { … }`). The issue's
 //! severity is fatal (an error here).
 //!
-//! dittomark decides the receiver's type only where the source spells it out (a name declared with
+//! greenlight decides the receiver's type only where the source spells it out (a name declared with
 //! the type `RecyclerView`: see `androidx_appcompat::typed_receiver`), the argument when it is
 //! the literal `true`, and a `findViewById` argument when it is `R.id.name` (any `R`, as lint's
 //! `ResourceEvaluator` takes it); a `findViewById` with any other argument, or in another
 //! delegate or a supertype's or delegating constructor's arguments, at or below the level where
-//! lint would stop makes the count unknown, and dittomark reports nothing for that call. Layout ids
+//! lint would stop makes the count unknown, and greenlight reports nothing for that call. Layout ids
 //! are matched within the module (lint keeps them per analysis). The library's presence is
 //! implied by the receiver's type. Java sources are not parsed.
 
@@ -43,7 +43,7 @@ pub static INVALID_SET_HAS_FIXED_SIZE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&INVALID_SET_HAS_FIXED_SIZE];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const RECYCLER_VIEW: &str = "androidx.recyclerview.widget.RecyclerView";
@@ -134,7 +134,7 @@ impl LintCheck for Check {
             }
             let Some(level) = chain.iter().position(|a| own.contains(a)) else { continue };
             // UAST leaves a member property's delegate out of the class (measured); elsewhere,
-            // and in a supertype's or another constructor's arguments, dittomark does not know.
+            // and in a supertype's or another constructor's arguments, greenlight does not know.
             let mut known = true;
             for &a in &own {
                 match f.tree.k(a) {

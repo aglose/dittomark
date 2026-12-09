@@ -31,7 +31,7 @@ pub static GRID_LAYOUT: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&GRID_LAYOUT];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const AUTO_URI: &[u8] = b"http://schemas.android.com/apk/res-auto";

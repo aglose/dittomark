@@ -7,7 +7,7 @@
 //! lint looks at every `ULiteralExpression` and reports one whose string value starts with an
 //! SD card path (`/sdcard`, `/mnt/sdcard/`, `/system/media/sdcard`, `file://sdcard/`,
 //! `file:///sdcard/`) or a private data path (`/data/data/`, `/data/user/`). Ported for Kotlin;
-//! Java sources are not parsed by dittomark.
+//! Java sources are not parsed by greenlight.
 //!
 //! What a literal is in Kotlin UAST (measured with lint 9.6):
 //! - Each string literal is one *token* of a string template, not the whole template: `"$a/sdcard"`
@@ -37,7 +37,7 @@ pub static SD_CARD_PATH: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&SD_CARD_PATH];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const SDCARD_MESSAGE: &str = "Do not hardcode \"/sdcard/\"; use `Environment.getExternalStorageDirectory().getPath()` instead";
@@ -88,7 +88,7 @@ impl LintCheck for Check {
                 }
                 K::ShortTemplateEntry => {
                     end_run(&mut run, cs, out);
-                    // dittomark's lexer takes every byte >= 0x80 for an identifier character; the
+                    // greenlight's lexer takes every byte >= 0x80 for an identifier character; the
                     // Kotlin lexer ends `$name` at the first character that is not a letter,
                     // digit or `_`, and what follows is literal text.
                     let rest = kotlin_template_name_end(&f.src[cs..ce]);

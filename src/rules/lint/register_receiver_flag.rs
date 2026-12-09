@@ -12,7 +12,7 @@
 //! Inspects direct `IntentFilter(...)` constructions (filtering out Android's protected system
 //! broadcasts) and uninspectable parameter `IntentFilter` references (reported as `Warning`).
 //! Local `IntentFilter` variables whose `addAction` calls require data flow stay silent so
-//! dittomark never over-reports on protected system broadcasts.
+//! greenlight never over-reports on protected system broadcasts.
 
 use super::types::{Callee, Typed};
 use crate::rules::prelude::*;

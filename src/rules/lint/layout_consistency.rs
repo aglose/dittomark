@@ -18,7 +18,7 @@
 //!
 //! Which ids code refers to comes from the shared resource-reference facts of Kotlin files
 //! (`R.id.name`; `android.R.id.name` does not count), outside test source sets, which lint does
-//! not run this detector on. References in Java sources are not seen: dittomark does not read Java.
+//! not run this detector on. References in Java sources are not seen: greenlight does not read Java.
 //! (lint also takes every unresolved name in a file that imports `kotlinx.android.synthetic.…`
 //! for an id; that is not reproduced.)
 
@@ -39,7 +39,7 @@ pub static INCONSISTENT_LAYOUT: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&INCONSISTENT_LAYOUT];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A layout file (one that has a root element).

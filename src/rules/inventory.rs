@@ -1,24 +1,19 @@
-//! Every rule of the original tools that dittomark has no port for at all (not even a stub), with
+//! Every rule of the original tools that greenlight has no port for at all (not even a stub), with
 //! the reason: generated from the tools' own inventories (detekt 2.0.0-alpha.7, lint 9.6). These
 //! are the deep tier: run the original tool for them and import its report (`[import]`).
 
 use crate::rules::Origin;
 
-/// (origin, rule set or category, id, on by default, why dittomark does not run it).
+/// (origin, rule set or category, id, on by default, why greenlight does not run it).
 pub static NOT_PORTED: &[(Origin, &str, &str, bool, &str)] = &[
     (Origin::Detekt, "potential-bugs", "Deprecation", false, "needs type resolution (detekt runs it only with a classpath)"),
-    (Origin::Detekt, "potential-bugs", "UnsafeCast", true, "needs type resolution (detekt runs it only with a classpath)"),
     (Origin::Lint, "Correctness", "Aligned16KB", true, "needs bytecode or binary files"),
     (Origin::Lint, "Correctness", "GuardedBy", false, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "Immutable", false, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "InvalidPackage", false, "ClassScanner on Scope.JAVA_LIBRARY_SCOPE only (reports on external .jar libraries, 0 findings on source files)"),
     (Origin::Lint, "Correctness", "MemberExtensionConflict", false, "needs resolved types or calls"),
-    (Origin::Lint, "Correctness", "MissingExplicitUriGrant", true, "needs resolved types or calls"),
     (Origin::Lint, "Correctness", "ReflectionAnnotation", false, "needs resolved types or calls"),
-    (Origin::Lint, "Correctness", "StaticInitializerThreadConstraint", true, "needs resolved types or calls"),
-    (Origin::Lint, "Correctness", "ThreadConstraint", true, "needs resolved types or calls"),
     (Origin::Lint, "Lint Implementation Issues", "UElementAsPsi", true, "needs resolved types or calls"),
-    (Origin::Lint, "Security", "CompileTimeConstant", true, "needs resolved types or calls"),
     (Origin::Lint, "Security", "TrulyRandom", true, "ClassScanner on Scope.CLASS_FILE_SCOPE only (reports on compiled .class bytecode, 0 findings on source files)"),
 ];
 

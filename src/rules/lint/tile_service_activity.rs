@@ -6,8 +6,8 @@
 //!
 //! lint resolves the call to `TileService#startActivityAndCollapse` (`isMemberInSubClassOf`) and
 //! asks for the type of its first argument: `android.content.Intent` is reported, a
-//! `PendingIntent` is not. dittomark has no types, so it reports only where the file itself proves
-//! both (Kotlin only; dittomark does not read Java):
+//! `PendingIntent` is not. greenlight has no types, so it reports only where the file itself proves
+//! both (Kotlin only; greenlight does not read Java):
 //!
 //! - the call is `TileService`'s: it has no receiver (or `this` / `super`) and is written inside
 //!   a class whose supertype is `android.service.quicksettings.TileService` (by the file's
@@ -22,7 +22,7 @@
 //! a call the file does not declare) needs types and is not reported.
 //!
 //! lint reports the same incident twice, as a warning while the target SDK is below 34 and as an
-//! error from 34 on (`targetSdkLessThan` / `targetSdkAtLeast`): exactly one survives. dittomark
+//! error from 34 on (`targetSdkLessThan` / `targetSdkAtLeast`): exactly one survives. greenlight
 //! notes the finding and decides its severity in `finish`, from the module's target SDK.
 
 use crate::rules::prelude::*;
@@ -41,7 +41,7 @@ pub static START_ACTIVITY_AND_COLLAPSE_DEPRECATED: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&START_ACTIVITY_AND_COLLAPSE_DEPRECATED];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A deprecated call, at its argument.
@@ -300,7 +300,7 @@ pub(super) mod types {
     /// Where the file declares the simple name used at `at`: the nearest local variable declared
     /// before it, parameter, property of an enclosing class, or top-level property. `None` when
     /// the file does not declare it (an inherited member, another file's declaration, `it`), or
-    /// when dittomark cannot be sure the declaration it finds is the one the compiler picks (see
+    /// when greenlight cannot be sure the declaration it finds is the one the compiler picks (see
     /// `resolve_name_in`). The node is a `Property`, a `ValueParameter` or a `DestructuringEntry`.
     pub fn resolve_name(f: &KtFile, at: u32, name: &[u8]) -> Option<u32> {
         match resolve_name_in(f, at, name) {
@@ -328,6 +328,8 @@ pub(super) mod types {
         let named = |d: u32| f.name(d) == Some(name);
         let entry = |c: u32| tree.children(c).find(|&e| tree.k(e) == K::DestructuringEntry && named(e));
         let mut child = at;
+        // The node `child` was reached from: a class nested in the one being looked at.
+        let mut grand = at;
         let mut cur = tree.parent_of(at);
         // A primary constructor's plain parameters are not visible in member functions.
         let mut in_member = false;
@@ -418,8 +420,13 @@ pub(super) mod types {
                 }
                 K::Class | K::ObjectDeclaration => {
                     if member.is_none() {
-                        let own = members(f, a).find(|&m| tree.k(m) == K::Property && named(m));
-                        let ctor = tree.child(a, K::PrimaryConstructor).and_then(|ctor| {
+                        // A nested (not `inner`) class or an object declared in a class's body
+                        // does not see that class's instance members, only its companion's.
+                        let static_nested = tree.k(a) == K::Class
+                            && tree.k(child) == K::ClassBody
+                            && (tree.k(grand) == K::ObjectDeclaration || tree.k(grand) == K::Class && !f.has_modifier(grand, Soft::Inner));
+                        let own = members(f, a).find(|&m| tree.k(m) == K::Property && named(m)).filter(|_| !static_nested);
+                        let ctor = tree.child(a, K::PrimaryConstructor).filter(|_| !static_nested).and_then(|ctor| {
                             value_params(f, ctor).find(|&p| named(p) && (!in_member || f.own_token(p, T::Val).is_some() || f.own_token(p, T::Var).is_some()))
                         });
                         if let Some(d) = ctor.or(own) {
@@ -447,6 +454,7 @@ pub(super) mod types {
                 }
                 _ => {}
             }
+            grand = child;
             child = a;
             cur = tree.parent_of(a);
         }
@@ -486,7 +494,7 @@ pub(super) mod types {
 
     /// The function of this file that an unqualified call at `at` names: a member of an enclosing
     /// class or a top-level function. `None` if the file has none, or more than one, by that name,
-    /// or dittomark cannot be sure it is the one called (see `resolve_fun_in`).
+    /// or greenlight cannot be sure it is the one called (see `resolve_fun_in`).
     pub fn resolve_fun(f: &KtFile, at: u32, name: &[u8]) -> Option<u32> {
         match resolve_fun_in(f, at, name) {
             Found::Decl(d) => Some(d),

@@ -1,4 +1,4 @@
-//! Siblings in the compiler's tree, over dittomark's nodes and tokens: a node's own tokens (the
+//! Siblings in the compiler's tree, over greenlight's nodes and tokens: a node's own tokens (the
 //! leaves that are its children) and the element before or after a node among its parent's
 //! children.
 

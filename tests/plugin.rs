@@ -5,13 +5,13 @@
 //! 3), on plugins built the ways `export_plugin!` never builds one (examples/abi/): for another
 //! interface version, and with an older, a newer and an empty extension.
 
-use dittomark::config::Config;
-use dittomark::engine::Engine;
-use dittomark::rules::{LintCheck, Origin};
+use greenlight::config::Config;
+use greenlight::engine::Engine;
+use greenlight::rules::{LintCheck, Origin};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-const BIN: &str = env!("CARGO_BIN_EXE_dittomark");
+const BIN: &str = env!("CARGO_BIN_EXE_greenlight");
 
 /// A directory's shared library built from the example `name`: `lib<name>.so`, `.dylib`,
 /// `<name>.dll` (Windows has no `lib` prefix), or the same with Cargo's hash after the name.
@@ -52,14 +52,14 @@ fn plugin_dirs() -> Vec<PathBuf> {
 }
 
 /// The shared library of the example `name`, which `cargo test` builds. `None` (the test is
-/// skipped) when it is not there, unless CI or DITTOMARK_REQUIRE_CLASSPATH is set: there a plugin
+/// skipped) when it is not there, unless CI or GREENLIGHT_REQUIRE_CLASSPATH is set: there a plugin
 /// that is not there is a failure rather than a skip.
 fn example_library(name: &str, test: &str) -> Option<PathBuf> {
     let found = plugin_dirs().iter().find_map(|d| library_in(d, name));
     if found.is_none() {
-        let required = ["CI", "DITTOMARK_REQUIRE_CLASSPATH"].iter().any(|v| std::env::var(v).is_ok_and(|v| !matches!(v.trim(), "" | "0" | "false")));
+        let required = ["CI", "GREENLIGHT_REQUIRE_CLASSPATH"].iter().any(|v| std::env::var(v).is_ok_and(|v| !matches!(v.trim(), "" | "0" | "false")));
         let looked: Vec<String> = plugin_dirs().iter().filter(|d| d.is_dir()).map(|d| d.display().to_string()).collect();
-        assert!(!required, "the example {name} was not found, and CI or DITTOMARK_REQUIRE_CLASSPATH is set; looked in {looked:?}");
+        assert!(!required, "the example {name} was not found, and CI or GREENLIGHT_REQUIRE_CLASSPATH is set; looked in {looked:?}");
         eprintln!("{test}: skipped (example {name} not built; run `cargo build --examples`)");
     }
     found
@@ -71,7 +71,7 @@ static PLUGIN_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 fn a_plugin_runs_in_the_same_pass() {
     let _guard = PLUGIN_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let Some(plugin) = example_library("example_plugin", "a_plugin_runs_in_the_same_pass") else { return };
-    let dir = std::env::temp_dir().join(format!("dittomark-plugin-test-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("greenlight-plugin-test-{}", std::process::id()));
     std::fs::create_dir_all(dir.join("src")).unwrap();
     std::fs::write(
         dir.join("src/Jobs.kt"),
@@ -90,9 +90,9 @@ fn a_plugin_runs_in_the_same_pass() {
     assert_eq!(run("example-plugin:\n  NoGlobalScopeLaunch:\n    allowAsync: true\n"), vec![(2, 5)]);
 }
 
-/// The rules of `examples/ported/` (`dittomark::api`), in the plugin: their type queries are
-/// answered by the dittomark that loads it, and the XML detector reads the resource files it is
-/// handed. They report what the same rules built into a `dittomark` report (`tests/ported_rules.rs`),
+/// The rules of `examples/ported/` (`greenlight::api`), in the plugin: their type queries are
+/// answered by the greenlight that loads it, and the XML detector reads the resource files it is
+/// handed. They report what the same rules built into a `greenlight` report (`tests/ported_rules.rs`),
 /// lint's issues as lint's.
 #[test]
 fn api_rules_run_in_a_plugin_with_types_and_xml() {
@@ -129,7 +129,7 @@ fn api_rules_run_in_a_plugin_with_types_and_xml() {
 fn plugin_ktlint_rule_honors_editorconfig_suppress_and_scripts() {
     let _guard = PLUGIN_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let Some(plugin) = example_library("example_plugin", "plugin_ktlint_rule_honors_editorconfig_suppress_and_scripts") else { return };
-    let dir = std::env::temp_dir().join(format!("dittomark-plugin-ktlint-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("greenlight-plugin-ktlint-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("src/disabled")).unwrap();
     std::fs::write(dir.join(".editorconfig"), "root = true\n\n[*.{kt,kts}]\nktlint_example_forbid_word = FIXME\n").unwrap();
@@ -167,7 +167,7 @@ fn plugin_ktlint_rule_honors_editorconfig_suppress_and_scripts() {
 fn plugin_project_detector_aggregates_facts_across_files_and_honors_suppress() {
     let _guard = PLUGIN_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let Some(plugin) = example_library("example_plugin", "plugin_project_detector_aggregates_facts_across_files_and_honors_suppress") else { return };
-    let dir = std::env::temp_dir().join(format!("dittomark-plugin-project-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("greenlight-plugin-project-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("src")).unwrap();
     std::fs::write(dir.join("src/A.kt"), "class Shared\n@Suppress(\"ExampleDuplicateClass\")\nclass SuppressedDup\n").unwrap();
@@ -199,10 +199,10 @@ fn plugin_project_detector_aggregates_facts_across_files_and_honors_suppress() {
 
 #[test]
 fn cli_import_ktlint_merges_sarif_and_checkstyle_into_check() {
-    let dir = std::env::temp_dir().join(format!("dittomark-import-ktlint-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("greenlight-import-ktlint-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("src")).unwrap();
-    let dir = dittomark::paths::canonical(&dir).unwrap();
+    let dir = greenlight::paths::canonical(&dir).unwrap();
     std::fs::write(dir.join("src/A.kt"), "package p\nval a = 1;\n").unwrap();
     std::fs::write(dir.join("src/B.kt"), "package p\nval b = 2\n").unwrap();
     let xml_path = dir.join("ktlint.xml");
@@ -223,8 +223,8 @@ fn cli_import_ktlint_merges_sarif_and_checkstyle_into_check() {
     )
     .unwrap();
 
-    let code = dittomark::cli::run(vec![
-        "dittomark".into(),
+    let code = greenlight::cli::run(vec![
+        "greenlight".into(),
         "check".into(),
         dir.to_string_lossy().into_owned(),
         "--only".into(),
@@ -253,7 +253,7 @@ fn cli_import_ktlint_merges_sarif_and_checkstyle_into_check() {
 /// A project of one Kotlin file, for the probes of examples/abi/, whose rule reports the start of
 /// every file it is handed.
 fn probe_project(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("dittomark-abi-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("greenlight-abi-{name}-{}", std::process::id()));
     std::fs::create_dir_all(dir.join("src")).unwrap();
     std::fs::write(dir.join("src/Probe.kt"), "fun probe() = Unit\n").unwrap();
     dir
@@ -274,10 +274,10 @@ fn probe(dir: &Path, plugin: &Path) -> Vec<(u32, u32, Origin)> {
 #[test]
 fn a_plugin_of_another_interface_version_is_refused_cleanly() {
     let Some(plugin) = example_library("abi_plugin_mismatch", "a_plugin_of_another_interface_version_is_refused_cleanly") else { return };
-    let other = dittomark::plugin::ABI + 1;
-    let this = dittomark::plugin::ABI;
-    let why = format!("a plugin for dittomark plugin interface version {other}, and this dittomark speaks version {this}: rebuild the plugin against a dittomark crate that speaks version {this}");
-    let err = dittomark::plugin::load(&plugin).err().expect("refused");
+    let other = greenlight::plugin::ABI + 1;
+    let this = greenlight::plugin::ABI;
+    let why = format!("a plugin for greenlight plugin interface version {other}, and this greenlight speaks version {this}: rebuild the plugin against a greenlight crate that speaks version {this}");
+    let err = greenlight::plugin::load(&plugin).err().expect("refused");
     assert_eq!(err, format!("{}: {why}", plugin.display()));
 
     // The command line says so and stops, as for any bad configuration: an exit code (not a
@@ -298,19 +298,19 @@ fn a_plugin_of_another_interface_version_is_refused_cleanly() {
 #[test]
 fn an_older_extension_is_read_as_far_as_it_goes() {
     let Some(plugin) = example_library("abi_plugin_ext_older", "an_older_extension_is_read_as_far_as_it_goes") else { return };
-    let p = dittomark::plugin::load(&plugin).unwrap();
+    let p = greenlight::plugin::load(&plugin).unwrap();
     assert_eq!(p.issues().iter().map(|m| (m.id, m.origin)).collect::<Vec<_>>(), [("AbiProbe", Origin::Lint)]);
     assert!(p.wants_kt_file() && !p.wants_sem_file() && p.xml_kinds().is_empty());
     assert_eq!(probe(&probe_project("older"), &plugin), [(1, 1, Origin::Lint)]);
 }
 
-/// A plugin built against a newer extension, with fields after the ones this dittomark knows and
+/// A plugin built against a newer extension, with fields after the ones this greenlight knows and
 /// a kind of XML file it does not know: the fields it knows are read, the rest ignored (every hook
 /// it must not call aborts).
 #[test]
 fn a_newer_extension_is_read_as_far_as_the_host_knows() {
     let Some(plugin) = example_library("abi_plugin_ext_newer", "a_newer_extension_is_read_as_far_as_the_host_knows") else { return };
-    let p = dittomark::plugin::load(&plugin).unwrap();
+    let p = greenlight::plugin::load(&plugin).unwrap();
     assert_eq!(p.issues().iter().map(|m| (m.id, m.origin)).collect::<Vec<_>>(), [("AbiProbe", Origin::Lint)]);
     assert!(p.wants_kt_file() && !p.wants_sem_file() && p.xml_kinds().is_empty());
     let dir = probe_project("newer");
@@ -324,7 +324,7 @@ fn a_newer_extension_is_read_as_far_as_the_host_knows() {
 #[test]
 fn an_empty_extension_is_no_extension() {
     let Some(plugin) = example_library("abi_plugin_ext_empty", "an_empty_extension_is_no_extension") else { return };
-    let p = dittomark::plugin::load(&plugin).unwrap();
+    let p = greenlight::plugin::load(&plugin).unwrap();
     assert_eq!(p.issues().iter().map(|m| (m.id, m.origin)).collect::<Vec<_>>(), [("AbiProbe", Origin::Custom)]);
     assert!(p.wants_kt_file() && !p.wants_sem_file() && p.xml_kinds().is_empty());
     assert_eq!(probe(&probe_project("empty"), &plugin), [(1, 1, Origin::Custom)]);

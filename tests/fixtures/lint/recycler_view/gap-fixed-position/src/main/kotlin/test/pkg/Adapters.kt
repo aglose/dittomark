@@ -4,7 +4,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 
-// Real lint reports both; dittomark does not follow a name declared again or a `var` copy.
+// Real lint reports both; greenlight does not follow a name declared again or a `var` copy.
 class ShadowProp : RecyclerView.Adapter<VH>() {
     var kept = 0
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH = VH(parent)

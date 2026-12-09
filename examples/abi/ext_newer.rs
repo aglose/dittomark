@@ -1,5 +1,5 @@
-//! A plugin built against a newer extension than this dittomark's: its `PluginExtV1` has fields
-//! after the ones this dittomark knows, and asks for a kind of XML file it does not know. dittomark
+//! A plugin built against a newer extension than this greenlight's: its `PluginExtV1` has fields
+//! after the ones this greenlight knows, and asks for a kind of XML file it does not know. greenlight
 //! must read the fields it knows (`AbiProbe` is a lint issue, `check` runs, no typed hooks) and
 //! nothing else: every hook it must not call aborts. `tests/plugin.rs` loads it.
 
@@ -8,7 +8,7 @@
 mod common;
 
 use common::*;
-use dittomark::plugin::{PluginExtV1, PluginV1, ABI};
+use greenlight::plugin::{PluginExtV1, PluginV1, ABI};
 
 /// `PluginExtV1` as a later build might have it: the same fields, then more.
 #[repr(C)]
@@ -19,19 +19,19 @@ pub struct ExtNewer {
 }
 
 extern "C" fn later_hook() {
-    never("a field this dittomark does not know")
+    never("a field this greenlight does not know")
 }
 
 static API: PluginV1 = plugin(ABI);
 static EXT: ExtNewer = ExtNewer {
     v1: PluginExtV1 {
-        // The end of its last field, as `PluginExtV1::SIZE` is of this dittomark's.
+        // The end of its last field, as `PluginExtV1::SIZE` is of this greenlight's.
         size: (std::mem::offset_of!(ExtNewer, later_hook) + size_of::<extern "C" fn()>()) as u32,
         rule_count: 1,
         origins: LINT.as_ptr(),
         syntactic: 1,
         typed: 0,
-        // Only a kind of XML file that this dittomark does not know.
+        // Only a kind of XML file that this greenlight does not know.
         xml_kinds: 1 << 31,
         check_typed: Some(never_check_typed),
         check_xml: Some(never_check_xml),
@@ -47,11 +47,11 @@ static EXT: ExtNewer = ExtNewer {
 };
 
 #[no_mangle]
-pub extern "C" fn dittomark_plugin_v1() -> *const PluginV1 {
+pub extern "C" fn greenlight_plugin_v1() -> *const PluginV1 {
     &API
 }
 
 #[no_mangle]
-pub extern "C" fn dittomark_plugin_v1_ext() -> *const PluginExtV1 {
+pub extern "C" fn greenlight_plugin_v1_ext() -> *const PluginExtV1 {
     &EXT as *const ExtNewer as *const PluginExtV1
 }

@@ -35,7 +35,7 @@ pub static ACCESSIBILITY_SCROLL_ACTIONS: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&ACCESSIBILITY_SCROLL_ACTIONS];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const MSG: &str = "Views that behave like `ScrollView` and support `ACTION_SCROLL_{FORWARD,BACKWARD}` should also support `ACTION_SCROLL_{LEFT,RIGHT}` and/or `ACTION_SCROLL_{UP,DOWN}`";

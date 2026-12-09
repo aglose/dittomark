@@ -1,4 +1,4 @@
-//! `dittomark model`: run the project's Gradle wrapper with an init script and write the model.
+//! `greenlight model`: run the project's Gradle wrapper with an init script and write the model.
 
 use super::{key, Artifact, GeneratedField, Model, Module, Placeholder, MODEL_FILE};
 use std::collections::{BTreeMap, HashMap};
@@ -7,15 +7,13 @@ use std::process::Command;
 use std::time::Instant;
 
 const INIT_SCRIPT: &str = include_str!("classpath.init.gradle");
-const TASK: &str = "dittomarkModel";
+const TASK: &str = "greenlightModel";
 
 /// The arguments every run needs.
 const GRADLE_ARGS: &[&str] = &[
-    // The init script reaches into every project, which isolated projects forbid, and its tasks
-    // read the project model, which the configuration cache cannot store.
+    // The init script reaches into every project, which isolated projects forbid.
     "-Dorg.gradle.unsafe.isolated-projects=false",
     "-Dorg.gradle.isolated-projects=false",
-    "--no-configuration-cache",
     // One module that fails does not keep the others out of the model.
     "--continue",
     "--quiet",
@@ -23,31 +21,67 @@ const GRADLE_ARGS: &[&str] = &[
 ];
 
 const USAGE: &str = "\
-Usage: dittomark model [ROOT] [--gradlew PATH] [--java-home DIR] [--quiet] [-- GRADLE_ARGS…]
+Usage: greenlight model [ROOT] [options] [-- GRADLE_ARGS…]
 
-Runs ROOT's Gradle wrapper and writes ROOT/.dittomark/model: each module's compile classpaths,
-android.jar, the JDK, lint/detekt configuration, and source sets, for `check`. Run it again
-when the build files change (`check` says when). No project code is compiled; Gradle may download
-what the build's dependencies need.
+Runs ROOT's Gradle wrapper and writes ROOT/.greenlight/model: each module's compile classpaths,
+android.jar, the JDK, lint/detekt configuration, library lint.jars, and source sets, for `check`.
+Run it again when the build files change (`check` says when). No project code is compiled; Gradle
+may download what the build's dependencies need.
 
-  --gradlew PATH    Path to the Gradle wrapper (`gradlew` / `gradlew.bat`), else searched in ROOT and ancestors
-  --java-home DIR   JAVA_HOME for Gradle, if the build wants another JDK than the environment's
-  --quiet           Print only warnings and errors
-  -- GRADLE_ARGS    Passed to Gradle as they are (`-- --offline --stacktrace`)
+  --build-type NAME         Only resolve Android configurations for this build type (e.g. debug; may repeat or comma-separate)
+  --variant NAME            Only resolve Android configurations for this variant (e.g. freeDebug; may repeat or comma-separate)
+  --no-manifests            Skip Android runtime classpaths, AAR manifests, and library lint.jars (faster for detekt-only runs)
+  --detekt-only             Alias for --no-manifests
+  --print-key               Print ROOT's 32-hex staleness key (for CI cache keys) and exit 0 without running Gradle
+  --if-stale                Exit 0 without running Gradle if ROOT/.greenlight/model is already fresh and complete
+  --lint-jars               List the external library AAR lint.jars recorded in ROOT/.greenlight/model and exit 0
+  --no-configuration-cache  Pass --no-configuration-cache to Gradle (default: use the build's own setting, with automatic fallback)
+  --gradlew PATH            Path to the Gradle wrapper (`gradlew` / `gradlew.bat`), else searched in ROOT and ancestors
+  --java-home DIR           JAVA_HOME for Gradle, if the build wants another JDK than the environment's
+  --quiet                   Print only warnings and errors
+  -- GRADLE_ARGS            Passed to Gradle as they are (`-- --offline --stacktrace`)
 ";
 
 struct Args {
     root: PathBuf,
     gradlew: Option<PathBuf>,
     java_home: Option<PathBuf>,
+    build_types: Vec<String>,
+    variants: Vec<String>,
+    no_manifests: bool,
+    print_key: bool,
+    if_stale: bool,
+    lint_jars: bool,
+    no_configuration_cache: bool,
     quiet: bool,
     gradle: Vec<String>,
+}
+
+fn push_csv(dst: &mut Vec<String>, val: &str) {
+    for part in val.split(',').map(str::trim).filter(|s| !s.is_empty()) {
+        if !dst.iter().any(|x| x.eq_ignore_ascii_case(part)) {
+            dst.push(part.to_string());
+        }
+    }
 }
 
 /// The command line after `model`. Returns the exit code: 0 for a complete model, 1 for one
 /// written with parts missing; an error when none was written.
 pub fn command(args: &[String]) -> Result<i32, String> {
-    let mut a = Args { root: PathBuf::from("."), gradlew: None, java_home: None, quiet: false, gradle: Vec::new() };
+    let mut a = Args {
+        root: PathBuf::from("."),
+        gradlew: None,
+        java_home: None,
+        build_types: Vec::new(),
+        variants: Vec::new(),
+        no_manifests: false,
+        print_key: false,
+        if_stale: false,
+        lint_jars: false,
+        no_configuration_cache: false,
+        quiet: false,
+        gradle: Vec::new(),
+    };
     let mut it = args.iter();
     let mut root_set = false;
     while let Some(arg) = it.next() {
@@ -55,6 +89,13 @@ pub fn command(args: &[String]) -> Result<i32, String> {
             "--" => a.gradle.extend(it.by_ref().cloned()),
             "--gradlew" => a.gradlew = Some(PathBuf::from(it.next().ok_or("--gradlew needs a value")?)),
             "--java-home" => a.java_home = Some(PathBuf::from(it.next().ok_or("--java-home needs a value")?)),
+            "--build-type" => push_csv(&mut a.build_types, it.next().ok_or("--build-type needs a value")?),
+            "--variant" => push_csv(&mut a.variants, it.next().ok_or("--variant needs a value")?),
+            "--no-manifests" | "--detekt-only" => a.no_manifests = true,
+            "--print-key" => a.print_key = true,
+            "--if-stale" => a.if_stale = true,
+            "--lint-jars" => a.lint_jars = true,
+            "--no-configuration-cache" => a.no_configuration_cache = true,
             "--quiet" => a.quiet = true,
             "--help" | "-h" => {
                 print!("{USAGE}");
@@ -68,7 +109,46 @@ pub fn command(args: &[String]) -> Result<i32, String> {
             _ => return Err(format!("unexpected argument `{arg}`")),
         }
     }
+    if a.print_key {
+        let root = crate::paths::plain(a.root.canonicalize().map_err(|e| format!("{}: {e}", a.root.display()))?);
+        println!("{}", key::staleness_key(&root));
+        return Ok(0);
+    }
+    if a.lint_jars {
+        return print_lint_jars(&a);
+    }
     generate(&a)
+}
+
+fn print_lint_jars(a: &Args) -> Result<i32, String> {
+    let root = crate::paths::plain(a.root.canonicalize().map_err(|e| format!("{}: {e}", a.root.display()))?);
+    let path = root.join(MODEL_FILE);
+    let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e} (run `greenlight model` first)", path.display()))?;
+    let homes = super::portable::Homes::from_env().with_root(&root);
+    let model = Model::parse_with(&text, &homes).map_err(|e| format!("{}: {e}", path.display()))?;
+    for art in &model.lint_jars {
+        let regs = super::lint_jar_registries(&art.path);
+        if regs.is_empty() {
+            println!("{}\t{}", art.coordinates, art.path.display());
+        } else {
+            println!("{}\t{}\t{}", art.coordinates, regs.join(","), art.path.display());
+        }
+    }
+    if !a.quiet {
+        eprintln!("greenlight: {} library lint.jars in {}", model.lint_jars.len(), path.display());
+    }
+    Ok(0)
+}
+
+fn is_fresh_complete_model(root: &Path, expected_key: &str) -> bool {
+    let path = root.join(MODEL_FILE);
+    let Ok(text) = std::fs::read_to_string(&path) else { return false };
+    let homes = super::portable::Homes::from_env().with_root(root);
+    let Ok(model) = Model::parse_with(&text, &homes) else { return false };
+    if model.key != expected_key || model.modules.is_empty() || !model.failed.is_empty() || model.jdk_mismatch().is_some() {
+        return false;
+    }
+    model.union_classpath().iter().all(|p| p.is_file())
 }
 
 fn find_wrapper(root: &Path, explicit: Option<&Path>) -> Result<PathBuf, String> {
@@ -89,45 +169,117 @@ fn find_wrapper(root: &Path, explicit: Option<&Path>) -> Result<PathBuf, String>
         dir = d.parent();
     }
     Err(format!(
-        "{}: no Gradle wrapper in this directory or its ancestors; pass --gradlew PATH or run `dittomark model` on the directory of the Gradle build",
+        "{}: no Gradle wrapper in this directory or its ancestors; pass --gradlew PATH or run `greenlight model` on the directory of the Gradle build",
         root.join(name).display()
     ))
 }
 
+fn read_out_dir(dir: &Path) -> String {
+    let Ok(rd) = std::fs::read_dir(dir) else { return String::new() };
+    let mut files: Vec<PathBuf> = rd
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| p.extension().is_some_and(|ext| ext == "tsv") && p.is_file())
+        .collect();
+    files.sort();
+    let mut raw = String::new();
+    for f in files {
+        if let Ok(text) = std::fs::read_to_string(&f) {
+            raw.push_str(&text);
+            if !raw.ends_with('\n') {
+                raw.push('\n');
+            }
+        }
+    }
+    raw
+}
+
 fn generate(a: &Args) -> Result<i32, String> {
     let root = crate::paths::plain(a.root.canonicalize().map_err(|e| format!("{}: {e}", a.root.display()))?);
+    // Taken before Gradle runs: a build file edited meanwhile makes the model stale.
+    let key = key::staleness_key(&root);
+    if a.if_stale && is_fresh_complete_model(&root, &key) {
+        if !a.quiet {
+            eprintln!("greenlight: {} is up to date (key {key})", root.join(MODEL_FILE).display());
+        }
+        return Ok(0);
+    }
+
     let wrapper = find_wrapper(&root, a.gradlew.as_deref())?;
     if let Some(j) = &a.java_home {
         if !j.join("bin").is_dir() {
             return Err(format!("{}: not a JDK (no bin/ in it)", j.display()));
         }
     }
-    let work = Work::new()?;
-    let script = work.dir.join("dittomark.init.gradle");
-    let raw_file = work.dir.join("gradle-model.tsv");
-    std::fs::write(&script, INIT_SCRIPT).map_err(|e| format!("{}: {e}", script.display()))?;
 
-    // Taken before Gradle runs: a build file edited meanwhile makes the model stale.
-    let key = key::staleness_key(&root);
-
-    let mut args: Vec<String> = vec!["--init-script".into(), script.display().to_string(), TASK.into()];
-    args.push(format!("-Ddittomark.out={}", raw_file.display()));
-    args.extend(GRADLE_ARGS.iter().map(|s| s.to_string()));
-    args.extend(a.gradle.iter().cloned());
-    let mut cmd = launch(&wrapper);
-    cmd.args(&args).current_dir(&root);
-    if let Some(j) = &a.java_home {
-        cmd.env("JAVA_HOME", j);
+    // Keep the init script and output directory at stable paths under `ROOT/.greenlight/` so
+    // Gradle's configuration cache can store and reuse the task graph across runs.
+    let meta_dir = root.join(".greenlight");
+    std::fs::create_dir_all(&meta_dir).map_err(|e| format!("{}: {e}", meta_dir.display()))?;
+    let ignore = meta_dir.join(".gitignore");
+    if !ignore.exists() {
+        std::fs::write(&ignore, "*\n").map_err(|e| format!("{}: {e}", ignore.display()))?;
     }
+    let script = meta_dir.join("init.gradle");
+    if std::fs::read_to_string(&script).ok().as_deref() != Some(INIT_SCRIPT) {
+        std::fs::write(&script, INIT_SCRIPT).map_err(|e| format!("{}: {e}", script.display()))?;
+    }
+    let out_dir = meta_dir.join("model.out");
+
+    let build_args = |force_no_cc: bool| -> Vec<String> {
+        let mut args: Vec<String> = vec!["--init-script".into(), script.display().to_string(), TASK.into()];
+        args.push(format!("-Dgreenlight.outDir={}", out_dir.display()));
+        if !a.build_types.is_empty() {
+            args.push(format!("-Dgreenlight.buildTypes={}", a.build_types.join(",")));
+        }
+        if !a.variants.is_empty() {
+            args.push(format!("-Dgreenlight.variants={}", a.variants.join(",")));
+        }
+        if a.no_manifests {
+            args.push("-Dgreenlight.noManifests=true".into());
+        }
+        args.extend(GRADLE_ARGS.iter().map(|s| s.to_string()));
+        if force_no_cc || a.no_configuration_cache {
+            args.push("--no-configuration-cache".into());
+        }
+        args.extend(a.gradle.iter().cloned());
+        args
+    };
+
+    let run_gradle = |args: &[String]| -> Result<std::process::ExitStatus, String> {
+        let _ = std::fs::remove_dir_all(&out_dir);
+        std::fs::create_dir_all(&out_dir).map_err(|e| format!("{}: {e}", out_dir.display()))?;
+        let mut cmd = launch(&wrapper);
+        cmd.args(args).current_dir(&root);
+        if let Some(j) = &a.java_home {
+            cmd.env("JAVA_HOME", j);
+        }
+        cmd.status().map_err(|e| format!("{}: {e}", wrapper.display()))
+    };
+
+    let mut args = build_args(false);
     if !a.quiet {
-        eprintln!("dittomark: running Gradle in {} (it configures every module, which can take minutes)", root.display());
+        eprintln!("greenlight: running Gradle in {} (it configures every module, which can take minutes)", root.display());
     }
     let t = Instant::now();
-    let status = cmd.status().map_err(|e| format!("{}: {e}", wrapper.display()))?;
+    let mut status = run_gradle(&args)?;
+    let mut raw = read_out_dir(&out_dir);
+    let (mut model, mut java_home) = read_raw(&raw, &root);
+
+    // If Gradle failed before writing any module and configuration cache wasn't explicitly disabled,
+    // retry once with `--no-configuration-cache` for builds whose own plugins fail CC.
+    let explicit_no_cc = a.no_configuration_cache || a.gradle.iter().any(|g| g == "--no-configuration-cache");
+    if !status.success() && model.modules.is_empty() && !explicit_no_cc {
+        if !a.quiet {
+            eprintln!("greenlight: Gradle failed; retrying with --no-configuration-cache");
+        }
+        args = build_args(true);
+        status = run_gradle(&args)?;
+        raw = read_out_dir(&out_dir);
+        (model, java_home) = read_raw(&raw, &root);
+    }
     let took = t.elapsed().as_secs_f64();
 
-    let raw = std::fs::read_to_string(&raw_file).unwrap_or_default();
-    let (mut model, java_home) = read_raw(&raw, &root);
     let rerun = || {
         let env = a.java_home.as_ref().map(|j| format!("JAVA_HOME={} ", quote(&j.display().to_string()))).unwrap_or_default();
         let w = if wrapper.parent() == Some(root.as_path()) { "./gradlew".to_string() } else { quote(&wrapper.display().to_string()) };
@@ -139,8 +291,6 @@ fn generate(a: &Args) -> Result<i32, String> {
         line
     };
     if model.modules.is_empty() {
-        // Kept, so that the command printed here can be run.
-        work.keep();
         let why = if status.success() {
             "Gradle ran, but no project has a compile classpath".to_string()
         } else {
@@ -163,12 +313,14 @@ fn generate(a: &Args) -> Result<i32, String> {
 
     let target = root.join(MODEL_FILE);
     write_model(&target, &model, &root)?;
+    let _ = std::fs::remove_dir_all(&out_dir);
 
     let complete = model.failed.is_empty();
     if !a.quiet {
         let android = model.modules.iter().filter(|m| !m.boot.is_empty()).count();
+        let lint_note = if model.lint_jars.is_empty() { String::new() } else { format!(", {} library lint.jars", model.lint_jars.len()) };
         eprintln!(
-            "dittomark: wrote {}: {} modules ({android} Android), {} compile classpaths, {} library files, in {took:.0} s",
+            "greenlight: wrote {}: {} modules ({android} Android), {} compile classpaths, {} library files{lint_note}, in {took:.0} s",
             target.display(),
             model.modules.len(),
             model.modules.iter().map(|m| m.classpaths.len()).sum::<usize>(),
@@ -176,15 +328,14 @@ fn generate(a: &Args) -> Result<i32, String> {
         );
     }
     if key::staleness_key(&root) != model.key {
-        eprintln!("dittomark: warning: build files changed while Gradle ran; `check` will call the model out of date");
+        eprintln!("greenlight: warning: build files changed while Gradle ran; `check` will call the model out of date");
     }
     if !complete {
-        work.keep();
         if !status.success() {
-            eprintln!("dittomark: warning: Gradle failed ({status}); its messages are above");
+            eprintln!("greenlight: warning: Gradle failed ({status}); its messages are above");
         }
         if !model.failed.is_empty() {
-            eprintln!("dittomark: warning: {} things could not be resolved:", model.failed.len());
+            eprintln!("greenlight: warning: {} things could not be resolved:", model.failed.len());
             for (what, why) in model.failed.iter().take(10) {
                 eprintln!("  {what}: {}", shorten(why, 200));
             }
@@ -192,7 +343,7 @@ fn generate(a: &Args) -> Result<i32, String> {
                 eprintln!("  … and {} more (the `failed` lines of the model)", model.failed.len() - 10);
             }
         }
-        eprintln!("dittomark: the model is incomplete; the libraries it lacks are unknown to `check`. To run Gradle again by hand:\n  {}", rerun());
+        eprintln!("greenlight: the model is incomplete; the libraries it lacks are unknown to `check`. To run Gradle again by hand:\n  {}", rerun());
         return Ok(1);
     }
     Ok(0)
@@ -233,34 +384,6 @@ fn launch(wrapper: &Path) -> Command {
     Command::new(wrapper)
 }
 
-/// A temporary directory of this run's own, removed unless kept.
-struct Work {
-    dir: PathBuf,
-    kept: std::cell::Cell<bool>,
-}
-
-impl Work {
-    fn new() -> Result<Work, String> {
-        let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
-        let dir = std::env::temp_dir().join(format!("dittomark-model-{}-{nanos}", std::process::id()));
-        // Not `create_dir_all`: a directory someone else made is not ours to run a script from.
-        std::fs::create_dir(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-        Ok(Work { dir, kept: std::cell::Cell::new(false) })
-    }
-
-    fn keep(&self) {
-        self.kept.set(true);
-    }
-}
-
-impl Drop for Work {
-    fn drop(&mut self) {
-        if !self.kept.get() {
-            let _ = std::fs::remove_dir_all(&self.dir);
-        }
-    }
-}
-
 /// The JDK's `java.base` in a Java home: its jmod, or a Java 8's `rt.jar`.
 fn java_base(home: &Path) -> Option<PathBuf> {
     ["jmods/java.base.jmod", "jre/lib/rt.jar", "lib/rt.jar"].iter().map(|p| home.join(p)).find(|p| p.is_file())
@@ -278,6 +401,9 @@ struct RawModule {
     classpaths: BTreeMap<String, Vec<usize>>,
     /// Configuration → its library manifests' numbers, in the order given.
     manifests: BTreeMap<String, Vec<usize>>,
+    compile_sdk: Option<u32>,
+    variant_sdks: Vec<(String, Option<u32>, Option<u32>)>,
+    res_configs: Vec<String>,
     placeholders: Vec<Placeholder>,
     res_values: Vec<GeneratedField>,
     build_config_fields: Vec<GeneratedField>,
@@ -306,6 +432,7 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
     let mut artifacts: Vec<(&str, &str)> = Vec::new();
     let mut manifest_ids: HashMap<(&str, &str), usize> = HashMap::new();
     let mut lib_manifests: Vec<(&str, &str)> = Vec::new();
+    let mut lint_jars: Vec<(&str, &str)> = Vec::new();
     let mut model = Model::default();
     let detekt_of = |m: &mut RawModule, task: &str| -> usize {
         if let Some(i) = m.detekt.iter().position(|d| d.task == task) {
@@ -325,13 +452,31 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
             (Some("kind"), 3) => {
                 modules.entry(f[1]).or_default().kind = Some(f[2].into());
             }
-            (Some("sdk"), 4) => {
+            (Some("sdk"), n) if n >= 4 => {
                 let m = modules.entry(f[1]).or_default();
-                if let Ok(n) = f[2].parse() {
-                    m.min_sdk = Some(n);
+                if let Ok(v) = f[2].parse() {
+                    m.min_sdk = Some(v);
                 }
-                if let Ok(n) = f[3].parse() {
-                    m.target_sdk = Some(n);
+                if let Ok(v) = f[3].parse() {
+                    m.target_sdk = Some(v);
+                }
+                if let Some(Ok(v)) = f.get(4).map(|s| s.parse()) {
+                    m.compile_sdk = Some(v);
+                }
+            }
+            (Some("variant-sdk"), n) if n >= 5 => {
+                let entry = (f[2].into(), f[3].parse().ok(), f[4].parse().ok());
+                let list = &mut modules.entry(f[1]).or_default().variant_sdks;
+                if !list.contains(&entry) {
+                    list.push(entry);
+                }
+            }
+            (Some("res-config"), 3) => {
+                let list = &mut modules.entry(f[1]).or_default().res_configs;
+                for v in f[2].split(' ').filter(|s| !s.is_empty()) {
+                    if !list.iter().any(|x| x == v) {
+                        list.push(v.to_string());
+                    }
                 }
             }
             (Some("placeholder"), n) if n >= 4 => {
@@ -425,8 +570,30 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
                     match f[3] {
                         "buildUponDefaultConfig" => m.detekt[i].build_upon_default_config = Some(v),
                         "allRules" => m.detekt[i].all_rules = Some(v),
+                        "enabled" => m.detekt[i].enabled = Some(v),
                         _ => {}
                     }
+                }
+            }
+            (Some("detekt-ignored-build-type"), 4) => {
+                let m = modules.entry(f[1]).or_default();
+                let i = detekt_of(m, f[2]);
+                if !m.detekt[i].ignored_build_types.iter().any(|s| s == f[3]) {
+                    m.detekt[i].ignored_build_types.push(f[3].into());
+                }
+            }
+            (Some("detekt-ignored-flavor"), 4) => {
+                let m = modules.entry(f[1]).or_default();
+                let i = detekt_of(m, f[2]);
+                if !m.detekt[i].ignored_flavors.iter().any(|s| s == f[3]) {
+                    m.detekt[i].ignored_flavors.push(f[3].into());
+                }
+            }
+            (Some("detekt-ignored-variant"), 4) => {
+                let m = modules.entry(f[1]).or_default();
+                let i = detekt_of(m, f[2]);
+                if !m.detekt[i].ignored_variants.iter().any(|s| s == f[3]) {
+                    m.detekt[i].ignored_variants.push(f[3].into());
                 }
             }
             (Some("detekt-baseline"), 4) => {
@@ -461,6 +628,9 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
                 }
                 modules.entry(f[1]).or_default().manifests.entry(f[2].into()).or_default().push(id);
             }
+            (Some("lint-jar"), 5) => {
+                lint_jars.push((f[3], f[4]));
+            }
             (Some("error"), n) if n >= 3 => model.failed.push((format!("{} {}", f[1], f[2]), f.get(3).copied().unwrap_or("").into())),
             _ => {}
         }
@@ -482,6 +652,10 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
     }
     model.lib_manifests = m_order.iter().map(|&i| Artifact { coordinates: lib_manifests[i].0.into(), path: lib_manifests[i].1.into() }).collect();
 
+    lint_jars.sort();
+    lint_jars.dedup();
+    model.lint_jars = lint_jars.into_iter().map(|(c, p)| Artifact { coordinates: c.into(), path: p.into() }).collect();
+
     model.modules = modules
         .into_iter()
         .map(|(path, mut m)| {
@@ -493,6 +667,9 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
                 kind: m.kind,
                 min_sdk: m.min_sdk,
                 target_sdk: m.target_sdk,
+                compile_sdk: m.compile_sdk,
+                variant_sdks: m.variant_sdks,
+                res_configs: m.res_configs,
                 boot: m.boot,
                 project_deps: m.project_deps,
                 classpaths: m.classpaths.into_iter().map(|(n, ids)| (n, ids.into_iter().map(|i| number[i]).collect())).collect(),
@@ -607,13 +784,13 @@ mod tests {
 
     #[test]
     fn rerun_words_are_quoted_for_a_shell() {
-        assert_eq!(quote("-Ddittomark.out=/tmp/a.tsv"), "-Ddittomark.out=/tmp/a.tsv");
+        assert_eq!(quote("-Dgreenlight.out=/tmp/a.tsv"), "-Dgreenlight.out=/tmp/a.tsv");
         assert_eq!(quote("/My Projects/it's"), "'/My Projects/it'\\''s'");
     }
 
     #[test]
     fn find_wrapper_walks_ancestors_and_honors_explicit_path() {
-        let base = std::env::temp_dir().join(format!("dittomark-gradlew-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("greenlight-gradlew-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         let name = if cfg!(windows) { "gradlew.bat" } else { "gradlew" };
         let sub = base.join("composite/sub");
@@ -676,5 +853,37 @@ project-dep\t:app\t:shared:core
         assert_eq!(app.detekt[0].all_rules, Some(false));
         assert_eq!(app.detekt[0].baseline.as_deref(), Some("app/detekt-baseline.xml"));
         assert_eq!(app.project_deps, vec![":shared:core"]);
+    }
+
+    #[test]
+    fn read_raw_parses_lint_jars_and_detekt_enabled_and_ignored_variants() {
+        let raw = "\
+module\t:app\t/p/app
+detekt-flag\t:app\tdetekt\tenabled\tfalse
+detekt-flag\t:app\tdetektDebug\tenabled\ttrue
+detekt-config\t:app\tdetektDebug\t/p/detekt.yml
+detekt-ignored-build-type\t:app\textension\trelease
+detekt-ignored-build-type\t:app\textension\tbenchmark
+detekt-ignored-flavor\t:app\textension\tdemo
+detekt-ignored-variant\t:app\textension\tdemoRelease
+lint-jar\t:app\tdebugRuntimeClasspath\tz:z:1.0\t/c/z/lint.jar
+lint-jar\t:app\tdebugRuntimeClasspath\ta:a:2.0\t/c/a/lint.jar
+lint-jar\t:app\tdebugRuntimeClasspath\ta:a:2.0\t/c/a/lint.jar
+";
+        let (m, _) = read_raw(raw, Path::new("/p"));
+        assert_eq!(
+            m.lint_jars.iter().map(|a| (a.coordinates.as_str(), a.path.to_str().unwrap())).collect::<Vec<_>>(),
+            vec![("a:a:2.0", "/c/a/lint.jar"), ("z:z:1.0", "/c/z/lint.jar")]
+        );
+        let app = &m.modules[0];
+        let detekt = app.detekt.iter().find(|d| d.task == "detekt").unwrap();
+        assert_eq!(detekt.enabled, Some(false));
+        let debug = app.detekt.iter().find(|d| d.task == "detektDebug").unwrap();
+        assert_eq!(debug.enabled, Some(true));
+        assert_eq!(debug.config, vec!["detekt.yml"]);
+        let ext = app.detekt.iter().find(|d| d.task == "extension").unwrap();
+        assert_eq!(ext.ignored_build_types, vec!["release", "benchmark"]);
+        assert_eq!(ext.ignored_flavors, vec!["demo"]);
+        assert_eq!(ext.ignored_variants, vec!["demoRelease"]);
     }
 }

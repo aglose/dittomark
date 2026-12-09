@@ -1,1 +1,1 @@
-# Empty: verify.sh compares against the tools' own runs, not the project's dittomark.toml.
+# Empty: verify.sh compares against the tools' own runs, not the project's greenlight.toml.

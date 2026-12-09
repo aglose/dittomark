@@ -10,13 +10,13 @@
 //! parent's (the `<application>`'s) theme. A `<style>` visited later whose name is one of those has
 //! its first `<item>` named `android:windowIsFloating` or `windowIsTranslucent` (sic: not
 //! `android:windowIsTranslucent`) reported, whatever its value, when the main project targets 26
-//! or more (`filterIncident`). dittomark notes each of these as a fact and replays them in lint's
+//! or more (`filterIncident`). greenlight notes each of these as a fact and replays them in lint's
 //! order in `finish`, per project (lint's command-line layout, or a Gradle module: lint analyses
 //! one at a time).
 //!
 //! Known gap: in Kotlin and Java, a `setTheme(R.style.X)` call in an activity of the manifest that
 //! declares no theme adds `X` too; lint decides it by resolving the call and the enclosing class's
-//! supertypes (`inheritsFrom(…, "android.app.Activity")`), which dittomark cannot, so those themes'
+//! supertypes (`inheritsFrom(…, "android.app.Activity")`), which greenlight cannot, so those themes'
 //! items are not reported.
 
 use crate::rules::prelude::*;
@@ -35,7 +35,7 @@ pub static TRANSLUCENT_ORIENTATION: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&TRANSLUCENT_ORIENTATION];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]

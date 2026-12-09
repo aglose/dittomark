@@ -235,7 +235,7 @@ mod tests {
 
     #[test]
     fn alpha5_skips_ctor_params_and_uses_syntactic_references() {
-        let dir = std::env::temp_dir().join(format!("dittomark-unused-param-alpha5-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("greenlight-unused-param-alpha5-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let src = r#"

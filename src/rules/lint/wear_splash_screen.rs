@@ -9,8 +9,8 @@
 //! contains `Splash`, reported when `minSdkVersion` is below 31.
 //!
 //! Known gap: lint asks a Gradle project whether it depends on the library at all, through its
-//! resolved dependency graph (`project.dependsOn`, transitive dependencies included), which dittomark
-//! does not have; so dittomark reports only in lint's command-line layout (no Gradle build), where
+//! resolved dependency graph (`project.dependsOn`, transitive dependencies included), which greenlight
+//! does not have; so greenlight reports only in lint's command-line layout (no Gradle build), where
 //! that answer is always no.
 
 use crate::rules::prelude::*;
@@ -29,7 +29,7 @@ pub static WEAR_SPLASH_SCREEN: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&WEAR_SPLASH_SCREEN];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]

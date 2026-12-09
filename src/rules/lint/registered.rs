@@ -30,7 +30,7 @@ pub static REGISTERED: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&REGISTERED];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// Presence of a parsed `AndroidManifest.xml` in a module.
@@ -279,7 +279,7 @@ mod tests {
     #[test]
     fn registered_is_opt_in_by_default() {
         assert!(!REGISTERED.default_active);
-        let dir = std::env::temp_dir().join(format!("dittomark-reg-optin-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("greenlight-reg-optin-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("src/pkg")).unwrap();
         std::fs::write(dir.join("AndroidManifest.xml"), "<manifest package=\"pkg\"><application/></manifest>\n").unwrap();
@@ -292,8 +292,8 @@ mod tests {
         let run_off = engine_off.run();
         assert!(run_off.findings.iter().all(|f| run_off.metas[f.rule as usize].id != "Registered"));
 
-        std::fs::write(dir.join("dittomark.toml"), "[lint]\nenable = [\"Registered\"]\n").unwrap();
-        let mut enabled_cfg = Config::load(dir.clone(), &dir.join("dittomark.toml")).unwrap();
+        std::fs::write(dir.join("greenlight.toml"), "[lint]\nenable = [\"Registered\"]\n").unwrap();
+        let mut enabled_cfg = Config::load(dir.clone(), &dir.join("greenlight.toml")).unwrap();
         enabled_cfg.detekt_enabled = false;
         let engine_on = Engine::new(enabled_cfg);
         assert!(engine_on.metas.iter().zip(&engine_on.states).any(|(m, s)| m.id == "Registered" && s.active));

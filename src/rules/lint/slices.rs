@@ -36,7 +36,7 @@ pub static SLICES: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&SLICES];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const SLICE_PROVIDER_1: &str = "androidx.slice.SliceProvider";

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;defaults&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="defaults"/>
+    </issue>
+
+    <issue
+        id="StateFlowValueCalledInComposition"
+        severity="Error"
+        message="StateFlow.value should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="StateFlow.value should not be called within composition"
+        explanation="Calling StateFlow.value within composition will not observe changes to the StateFlow, so changes might not be reflected within the composition. Instead you should use stateFlow.collectAsState() to observe changes to the StateFlow, and recompose when it changes."
+        errorLine1="fun FunDefault(c: @Composable () -> Unit = { flow.value }) {}"
+        errorLine2="                                                  ~~~~~">
+        <location
+            file="src/test/pkg/Defaults.kt"
+            line="9"
+            column="51"/>
+    </issue>
+
+    <issue
+        id="StateFlowValueCalledInComposition"
+        severity="Error"
+        message="StateFlow.value should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="StateFlow.value should not be called within composition"
+        explanation="Calling StateFlow.value within composition will not observe changes to the StateFlow, so changes might not be reflected within the composition. Instead you should use stateFlow.collectAsState() to observe changes to the StateFlow, and recompose when it changes."
+        errorLine1="fun AnnotatedDefault(c: () -> Unit = @Composable { flow.value }) {}"
+        errorLine2="                                                        ~~~~~">
+        <location
+            file="src/test/pkg/Defaults.kt"
+            line="13"
+            column="57"/>
+    </issue>
+
+    <issue
+        id="StateFlowValueCalledInComposition"
+        severity="Error"
+        message="StateFlow.value should not be called within composition"
+        category="Correctness"
+        priority="3"
+        summary="StateFlow.value should not be called within composition"
+        explanation="Calling StateFlow.value within composition will not observe changes to the StateFlow, so changes might not be reflected within the composition. Instead you should use stateFlow.collectAsState() to observe changes to the StateFlow, and recompose when it changes."
+        errorLine1="class CtorParam(c: @Composable () -> Unit = { flow.value })"
+        errorLine2="                                                   ~~~~~">
+        <location
+            file="src/test/pkg/Defaults.kt"
+            line="15"
+            column="52"/>
+    </issue>
+
+</issues>

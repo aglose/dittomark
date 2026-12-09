@@ -22,35 +22,35 @@ export RUSTFLAGS
 RUST_MIN_STACK="${RUST_MIN_STACK:-8388608}"
 export RUST_MIN_STACK
 
-DITTOMARK_TEST_CLASSPATH=$(tools/ci/classpath.sh)
-export DITTOMARK_TEST_CLASSPATH
-export DITTOMARK_REQUIRE_CLASSPATH=1
+GREENLIGHT_TEST_CLASSPATH=$(tools/ci/classpath.sh)
+export GREENLIGHT_TEST_CLASSPATH
+export GREENLIGHT_REQUIRE_CLASSPATH=1
 
-if [ -z "${DITTOMARK_TEST_LINT_CLASSPATH:-}" ]; then
+if [ -z "${GREENLIGHT_TEST_LINT_CLASSPATH:-}" ]; then
   _sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
   if [ -n "$_sdk" ] && [ -f "$_sdk/platforms/android-35/android.jar" ]; then
-    DITTOMARK_TEST_LINT_CLASSPATH=$(tools/ci/lint-classpath.sh)
-    export DITTOMARK_TEST_LINT_CLASSPATH
+    GREENLIGHT_TEST_LINT_CLASSPATH=$(tools/ci/lint-classpath.sh)
+    export GREENLIGHT_TEST_LINT_CLASSPATH
   fi
 fi
 
 # Nothing a test does may depend on, or touch, the user's own cache of library answers.
-DITTOMARK_CACHE_DIR=$(mktemp -d "${TMPDIR:-/tmp}/dittomark-ci-cache.XXXXXX")
-export DITTOMARK_CACHE_DIR
-trap 'rm -rf "$DITTOMARK_CACHE_DIR"' EXIT
+GREENLIGHT_CACHE_DIR=$(mktemp -d "${TMPDIR:-/tmp}/greenlight-ci-cache.XXXXXX")
+export GREENLIGHT_CACHE_DIR
+trap 'rm -rf "$GREENLIGHT_CACHE_DIR"' EXIT
 
 # Windows (Git Bash / MSYS): the scripts above write POSIX paths (/d/a/...), which a native
-# dittomark cannot open. Rewrite the lists, and the paths handed to the tests, as C:/a/... .
+# greenlight cannot open. Rewrite the lists, and the paths handed to the tests, as C:/a/... .
 if command -v cygpath >/dev/null 2>&1; then
   # Prints the native form of the list file LIST after rewriting its lines in place.
   native_list() {
     cygpath -m -f "$1" > "$1.win" && mv "$1.win" "$1" && cygpath -m "$1"
   }
-  DITTOMARK_TEST_CLASSPATH=$(native_list "$DITTOMARK_TEST_CLASSPATH")
-  if [ -n "${DITTOMARK_TEST_LINT_CLASSPATH:-}" ]; then
-    DITTOMARK_TEST_LINT_CLASSPATH=$(native_list "$DITTOMARK_TEST_LINT_CLASSPATH")
+  GREENLIGHT_TEST_CLASSPATH=$(native_list "$GREENLIGHT_TEST_CLASSPATH")
+  if [ -n "${GREENLIGHT_TEST_LINT_CLASSPATH:-}" ]; then
+    GREENLIGHT_TEST_LINT_CLASSPATH=$(native_list "$GREENLIGHT_TEST_LINT_CLASSPATH")
   fi
-  DITTOMARK_CACHE_DIR=$(cygpath -m "$DITTOMARK_CACHE_DIR")
+  GREENLIGHT_CACHE_DIR=$(cygpath -m "$GREENLIGHT_CACHE_DIR")
 fi
 
 [ "${1:-}" != -- ] || shift

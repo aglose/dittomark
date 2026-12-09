@@ -4,7 +4,7 @@
 //! - The header must be the signature and a 13-byte `IHDR` with a valid combination; else the
 //!   reader throws.
 //! - The chunks before the image: for every colour type but palette, all are skipped up to the
-//!   first `IDAT` except `tRNS`. A palette image has every chunk parsed up to `IEND`; dittomark
+//!   first `IDAT` except `tRNS`. A palette image has every chunk parsed up to `IEND`; greenlight
 //!   follows only those it parses as the JDK does (`PLTE`, `tRNS`, `IDAT`, `IEND`, the fixed-size
 //!   ones and text), and anything else is `Unknown`.
 //! - The destination image is the first of `getImageTypes`: grey through the JDK's linear-grey to

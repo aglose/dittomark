@@ -16,7 +16,7 @@
 //! fr, he, it, iw, mt and pt, so only those languages wait for `finish`, where the target is
 //! known (see `target_sdk`); every other plural is decided as it goes by.
 //!
-//! Where this can differ from lint: in a Gradle build dittomark knows a module's target only when
+//! Where this can differ from lint: in a Gradle build greenlight knows a module's target only when
 //! its build script states it with a literal (or `--target-sdk` / the configuration says it);
 //! otherwise it takes CLDR 42, which is what lint gave Element X's libraries (no `targetSdk`)
 //! and what every module targeting API 34 or later gets.
@@ -59,7 +59,7 @@ pub static MISSING_QUANTITY: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&UNUSED_QUANTITY, &IMPLIED_QUANTITY, &MISSING_QUANTITY];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// `Project.getTargetSdk()` when the project does not say.
@@ -181,7 +181,7 @@ impl LintCheck for Check {
 /// The languages whose quantities differ between the CLDR tables lint has.
 const TABLE_DEPENDENT: [&str; 8] = ["ca", "es", "fr", "he", "it", "iw", "mt", "pt"];
 
-/// lint's `project.targetSdk` for a file, as far as dittomark can know it. In lint's command-line
+/// lint's `project.targetSdk` for a file, as far as greenlight can know it. In lint's command-line
 /// layout (no Gradle build): the stated one (the configuration, `--target-sdk`, the root
 /// manifest's `targetSdkVersion`), else the `minSdkVersion`, which lint takes as the target when
 /// there is no other. In a Gradle build: the module's `targetSdk` as its build script states it,

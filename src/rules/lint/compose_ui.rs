@@ -11,9 +11,9 @@
 //! SuspiciousCompositionLocalModifierRead, NonObservableLocale, MissingColorAlphaChannel,
 //! InvalidColorHexValue, InvalidLanguageTagDelimiter. The rest are in `UNPORTED`.
 //!
-//! Kotlin only. lint resolves calls and types; dittomark goes by the names written and the file's
+//! Kotlin only. lint resolves calls and types; greenlight goes by the names written and the file's
 //! imports (`refers_to`), or fully qualified names. Where lint's answer depends on a type the
-//! source does not spell out, dittomark reports nothing (a miss, never a guess); each issue's notes
+//! source does not spell out, greenlight reports nothing (a miss, never a guess); each issue's notes
 //! say which branches those are.
 
 use super::composable::{callee_is_composable, has_composable_annotation, in_composition, COMPOSABLE};
@@ -234,7 +234,7 @@ pub static ISSUES: &[&RuleMeta] = &[
     &INVALID_LANGUAGE_TAG_DELIMITER,
 ];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
     ("TestManifestGradleConfiguration", "Gradle-only (checkDslPropertyAssignment on build scripts): lint's command line refuses a Gradle project, so no case can be measured"),
 ];
@@ -382,7 +382,7 @@ fn is_composable(f: &KtFile, decl: u32) -> bool {
 /// `ModifierParameterDetector`: the first parameter of a `@Composable` function returning `Unit`
 /// whose type is a `Modifier`.
 ///
-/// lint takes the first parameter whose type *inherits from* `Modifier`; dittomark knows a
+/// lint takes the first parameter whose type *inherits from* `Modifier`; greenlight knows a
 /// parameter's type is a `Modifier` when it is written `Modifier` (or `Modifier?`). A parameter
 /// before it whose type could be a subtype (`Modifier.Element`, `LayoutModifier`, an alias or a
 /// class of this file that could be one, a bounded type parameter: see `may_be_modifier`) would
@@ -486,7 +486,7 @@ fn returns_unit(f: &KtFile, fun: u32) -> bool {
 /// whose return type is a `Modifier` and whose receiver is not one.
 ///
 /// lint takes every function whose return type inherits from `Modifier`, declared or inferred;
-/// dittomark takes the ones declared `Modifier` (or `Modifier?`). A `suspend` function's return type
+/// greenlight takes the ones declared `Modifier` (or `Modifier?`). A `suspend` function's return type
 /// is `Object` to lint.
 fn modifier_factory_function(f: &KtFile, fun: u32, out: &mut Sink) {
     if f.has_modifier(fun, Soft::Suspend) {
@@ -567,7 +567,7 @@ fn receiver_is_modifier(f: &KtFile, typeref: u32) -> bool {
 /// declares no `fun InspectorInfo.inspectableProperties()`.
 ///
 /// lint visits every subclass, direct or not, and looks for the override up the superclasses;
-/// dittomark sees direct subclasses (whose superclass is `ModifierNodeElement` itself, so only the
+/// greenlight sees direct subclasses (whose superclass is `ModifierNodeElement` itself, so only the
 /// class's own members count). A class extending it through another class is a miss.
 fn inspectable_properties(f: &KtFile, class: u32, out: &mut Sink) {
     let Some(list) = f.tree.child(class, K::SuperTypeList) else { return };
@@ -801,7 +801,7 @@ fn local_context_reads(f: &KtFile, out: &mut Sink) {
 /// the subject variable of a `when` around it (`when (val c = …) { else -> c }`), which
 /// `resolve_local` does not see, and a primary-constructor parameter (not a property) seen from
 /// inside a function or accessor of the class, where it is not in scope. `None` then: what the
-/// name is, dittomark does not know.
+/// name is, greenlight does not know.
 pub(super) fn resolve_local_exact(f: &KtFile, at: u32, name: &[u8]) -> Option<u32> {
     let decl = resolve_local(f, at, name)?;
     let decl_end = f.tree.end[decl as usize];
@@ -872,7 +872,7 @@ fn call_start(f: &KtFile, call: u32) -> u32 {
 /// `coroutineScope` and a variable typed `suspend PointerInputScope.() -> …`).
 ///
 /// `awaitPointerEventScope` is a member of compose's `PointerInputScope`, called on an implicit
-/// receiver: dittomark goes by the name (an explicit import of another `awaitPointerEventScope` rules
+/// receiver: greenlight goes by the name (an explicit import of another `awaitPointerEventScope` rules
 /// it out). Where UAST puts the call, measured with lint:
 /// - its `uastParent` (through parentheses) must be the variable or the return itself, so
 ///   `this.awaitPointerEventScope { }` (parent: the qualified expression) never reports;
@@ -928,7 +928,7 @@ fn return_from_await(f: &KtFile, call: u32, out: &mut Sink) {
         }
         match valid_return(f, parent) {
             Some(false) => {}
-            // Valid, or it depends on a type dittomark cannot read.
+            // Valid, or it depends on a type greenlight cannot read.
             _ => return,
         }
     }
@@ -1115,7 +1115,7 @@ fn color(f: &KtFile, call: u32, out: &mut Sink) {
 
 /// `LocaleInvalidLanguageTagDetector`: the constructors `Locale(languageTag: String)` and
 /// `LocaleList(languageTags: String)` of `androidx.compose.ui.text.intl`, with a tag that
-/// evaluates to a string holding `_`. dittomark evaluates string literals and templates of constant
+/// evaluates to a string holding `_`. greenlight evaluates string literals and templates of constant
 /// parts, `+` and parentheses of them, and `const val`s of this file; lint's evaluator follows
 /// more (a constant elsewhere): those are misses.
 fn language_tag(f: &KtFile, call: u32, out: &mut Sink) {
@@ -2450,7 +2450,7 @@ mod tests {
         use crate::model::{key, Artifact, Model, Module};
         use std::sync::Arc;
 
-        let dir = std::env::temp_dir().join(format!("dittomark-compose-ui-wear-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("greenlight-compose-ui-wear-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let write = |rel: &str, text: &str| {
             let p = dir.join(rel);

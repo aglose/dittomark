@@ -38,7 +38,7 @@ pub static RESOURCE_NAME: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&RESOURCE_NAME];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// `resourcePrefix = "…"` in a build script: `a` the prefix.

@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;near_misses&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="near_misses"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@AnyThread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @AnyThread fun bad1() { n.w() }"
+        errorLine2="                              ~~~">
+        <location
+            file="src/test/pkg/NearMisses.kt"
+            line="38"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    fun bad2(b: Box&lt;String>) { b.bw() }"
+        errorLine2="                                 ~~~~">
+        <location
+            file="src/test/pkg/NearMisses.kt"
+            line="47"
+            column="34"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun bad3() { n.o(1); n.o(&quot;&quot;) }"
+        errorLine2="                             ~~~~">
+        <location
+            file="src/test/pkg/NearMisses.kt"
+            line="58"
+            column="30"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Statement must run from `@{Main,Ui}Thread`, incompatible with earlier code that must run from `@WorkerThread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    fun ok15() { n.w(); n.u() }"
+        errorLine2="                        ~~~~~">
+        <location
+            file="src/test/pkg/NearMisses.kt"
+            line="59"
+            column="25"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun ok17() { object : Runnable { override fun run() { n.w() } }.run() }"
+        errorLine2="                                                                              ~~~~~">
+        <location
+            file="src/test/pkg/NearMisses.kt"
+            line="61"
+            column="79"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun bad4() { val f = n.w(); val g by lazy { n.w() }; println(f + g) }"
+        errorLine2="                                     ~~~">
+        <location
+            file="src/test/pkg/NearMisses.kt"
+            line="66"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Call must be from `@WorkerThread`, but context is allowing `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    @UiThread fun bad4() { val f = n.w(); val g by lazy { n.w() }; println(f + g) }"
+        errorLine2="                                                                               ~">
+        <location
+            file="src/test/pkg/NearMisses.kt"
+            line="66"
+            column="80"/>
+    </issue>
+
+    <issue
+        id="ThreadConstraint"
+        severity="Error"
+        message="Constructor body must run from `@{Main,Ui}Thread`, incompatible with initializers that must run from `@WorkerThread`"
+        category="Correctness"
+        priority="6"
+        summary="Wrong Thread (with inference)"
+        explanation="Ensures that a method which expects to be called on a specific thread, is actually called from that thread. For example, calls on methods in widgets should always be made on the UI thread. This new issue subsumes `WrongThreadInterprocedural`, accompanied by a check aiming to be more reliable and scalable."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="class NotStatic(val n: N) {"
+        errorLine2="               ~~~~~~~~~~">
+        <location
+            file="src/test/pkg/NearMisses.kt"
+            line="80"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="StaticInitializerThreadConstraint"
+        severity="Warning"
+        message="`object` initialization has a call that must be from `@WorkerThread`"
+        category="Correctness"
+        priority="4"
+        summary="Static initializer with thread requirement"
+        explanation="A static initializer runs on whichever thread first triggers it, so a call there that requires a specific thread may run on the wrong one. Consider initializing such state lazily (or triggering the initialization eagerly and suppressing this report) on the required thread."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="    val s7 = N().w()"
+        errorLine2="                 ~~~">
+        <location
+            file="src/test/pkg/NearMisses.kt"
+            line="77"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="StaticInitializerThreadConstraint"
+        severity="Warning"
+        message="`companion object` initialization has a call that must be from `@{Main,Ui}Thread`"
+        category="Correctness"
+        priority="4"
+        summary="Static initializer with thread requirement"
+        explanation="A static initializer runs on whichever thread first triggers it, so a call there that requires a specific thread may run on the wrong one. Consider initializing such state lazily (or triggering the initialization eagerly and suppressing this report) on the required thread."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="        val p2 = N().u()"
+        errorLine2="                     ~~~">
+        <location
+            file="src/test/pkg/NearMisses.kt"
+            line="84"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="StaticInitializerThreadConstraint"
+        severity="Warning"
+        message="`companion object` initialization has a call that must be from `@BinderThread`"
+        category="Correctness"
+        priority="4"
+        summary="Static initializer with thread requirement"
+        explanation="A static initializer runs on whichever thread first triggers it, so a call there that requires a specific thread may run on the wrong one. Consider initializing such state lazily (or triggering the initialization eagerly and suppressing this report) on the required thread."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="        val p3 = N().b()"
+        errorLine2="                     ~~~">
+        <location
+            file="src/test/pkg/NearMisses.kt"
+            line="90"
+            column="22"/>
+    </issue>
+
+    <issue
+        id="StaticInitializerThreadConstraint"
+        severity="Warning"
+        message="`companion object` initialization has a call that must be from `@WorkerThread`"
+        category="Correctness"
+        priority="4"
+        summary="Static initializer with thread requirement"
+        explanation="A static initializer runs on whichever thread first triggers it, so a call there that requires a specific thread may run on the wrong one. Consider initializing such state lazily (or triggering the initialization eagerly and suppressing this report) on the required thread."
+        url="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        urls="https://developer.android.com/guide/components/processes-and-threads.html#Threads"
+        errorLine1="        val p4 = N().w()"
+        errorLine2="                     ~~~">
+        <location
+            file="src/test/pkg/NearMisses.kt"
+            line="97"
+            column="22"/>
+    </issue>
+
+</issues>

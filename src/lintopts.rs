@@ -1,4 +1,4 @@
-//! lint's options: what `lint { }` in an Android Gradle build (or `[lint]` in `dittomark.toml`)
+//! lint's options: what `lint { }` in an Android Gradle build (or `[lint]` in `greenlight.toml`)
 //! says about which issues are reported, with which severity, and whether the run fails.
 //!
 //! The rules were measured against `./gradlew lintDebug` on small projects (AGP 9.6.0-alpha02, lint
@@ -27,7 +27,7 @@
 //!
 //! Each module's options are read from its `build.gradle.kts` (the literal statements of its `lint`
 //! block); a value computed elsewhere (a convention plugin, a variable) is out of reach and
-//! reported as a warning. The `[lint]` keys of `dittomark.toml` apply to every module and are
+//! reported as a warning. The `[lint]` keys of `greenlight.toml` apply to every module and are
 //! layered under each module's own.
 
 use crate::config::{Config, LintIssue};
@@ -323,10 +323,123 @@ fn read_script(src: &[u8], dir: &str, file: &str) -> Script {
     s
 }
 
+/// Extract unconditional literal `lint { ... }` / `lintOptions { ... }` / `lint.apply { ... }`
+/// options from a convention plugin source (`.kt` or `.gradle.kts`) for `greenlight init`.
+/// Conditional blocks (`if` / `when`) and module-relative paths (`baseline`, `lintConfig`) are
+/// skipped so only build-wide literal settings are returned.
+pub(crate) fn read_convention_lint_options(src: &[u8], file: &str) -> LintOptions {
+    let mut ws = KtWorkspace::default();
+    if file.ends_with(".kts") {
+        ws.parse_script(src);
+    } else {
+        ws.parse(src);
+    }
+    let f = KtFile { path: file, src, lexed: &ws.lexed, tree: &ws.tree, root: "", script: file.ends_with(".kts") };
+    let tree = f.tree;
+    // Collect simple `val FOO = setOf("A", "B")` / `listOf(...)` string-list constants in the file.
+    let mut const_lists: HashMap<&[u8], Vec<String>> = HashMap::new();
+    for n in 0..tree.len() {
+        if tree.k(n) != K::Property {
+            continue;
+        }
+        let Some(name) = f.name(n) else { continue };
+        let Some(name_node) = f.name_node(n) else { continue };
+        let init = tree
+            .children(n)
+            .skip_while(|&c| c != name_node)
+            .skip(1)
+            .find(|&c| !matches!(tree.k(c), K::TypeReference | K::TypeConstraintList | K::PropertyDelegate | K::PropertyAccessor));
+        if let Some(v) = init.and_then(|e| strings_of(&f, e)) {
+            const_lists.insert(name, v);
+        }
+    }
+    let is_conditional = |mut n: u32| -> bool {
+        while let Some(p) = tree.parent_of(n) {
+            if matches!(tree.k(p), K::If | K::When) {
+                return true;
+            }
+            n = p;
+        }
+        false
+    };
+    let mut s = Script { opts: LintOptions::default(), deps: Vec::new(), warnings: Vec::new() };
+    for n in 0..tree.len() {
+        if tree.k(n) != K::Call || is_conditional(n) {
+            continue;
+        }
+        let is_lint_call = matches!(psi::callee_name(&f, n), Some(b"lint" | b"lintOptions"))
+            || (matches!(psi::callee_name(&f, n), Some(b"apply" | b"run" | b"also" | b"let"))
+                && tree.parent_of(n).is_some_and(|p| {
+                    matches!(tree.k(p), K::DotQualified | K::SafeQualified)
+                        && psi::qualified_parts(&f, p)
+                            .is_some_and(|(r, sel)| sel == n && matches!(f.text(r).rsplit(|&b| b == b'.').next(), Some(b"lint" | b"lintOptions")))
+                }));
+        if !is_lint_call {
+            continue;
+        }
+        let Some(block) = tree
+            .child(n, K::LambdaArgument)
+            .and_then(|l| tree.child(l, K::Lambda))
+            .and_then(|l| tree.child(l, K::FunctionLiteral))
+            .and_then(|l| tree.child(l, K::Block))
+        else {
+            continue;
+        };
+        for st in tree.children(block) {
+            let before = s.opts.clone();
+            statement(&f, st, "", &mut s);
+            if s.opts == before {
+                // Handle `disable += CONST_LIST` / `disable.addAll(CONST_LIST)` where `CONST_LIST`
+                // is a literal string collection in the same convention plugin file.
+                let (name, rhs, assign) = match tree.k(st) {
+                    K::Binary if matches!(f.op_kind(st), T::Eq | T::PlusEq) => {
+                        let (Some(l), Some(r)) = (tree.first_child(st), tree.last_child(st)) else { continue };
+                        if tree.k(l) != K::NameRef {
+                            continue;
+                        }
+                        let Some(name) = normalize(f.text(l)) else { continue };
+                        (name, r, f.op_kind(st) == T::Eq)
+                    }
+                    K::DotQualified => {
+                        let Some((recv, sel)) = psi::qualified_parts(&f, st) else { continue };
+                        if tree.k(recv) != K::NameRef || tree.k(sel) != K::Call || !matches!(psi::callee_name(&f, sel), Some(b"add" | b"addAll")) {
+                            continue;
+                        }
+                        let Some(name) = normalize(f.text(recv)) else { continue };
+                        let Some(e) = psi::value_args(&f, sel).next().and_then(|a| psi::arg_expression(&f, a)) else { continue };
+                        (name, e, false)
+                    }
+                    _ => continue,
+                };
+                if !matches!(name.as_str(), "disable" | "enable" | "checkOnly" | "informational" | "warning" | "error" | "fatal") {
+                    continue;
+                }
+                let r = psi::deparenthesize(&f, rhs);
+                let key = match tree.k(r) {
+                    K::NameRef => Some(f.text(r)),
+                    K::DotQualified => psi::qualified_parts(&f, r).map(|(_, sel)| f.text(sel)),
+                    _ => None,
+                };
+                if let Some(ids) = key.and_then(|k| const_lists.get(k)) {
+                    if assign {
+                        if let Some(l) = s.opts.list(&name) {
+                            l.clear();
+                        }
+                    }
+                    s.opts.add(&name, ids);
+                }
+            }
+        }
+    }
+    s.opts.baseline = None;
+    s.opts.lint_config.clear();
+    s.opts
+}
+
 fn statement(f: &KtFile, st: u32, dir: &str, s: &mut Script) {
     let tree = f.tree;
     let unread = |s: &mut Script, name: &str| {
-        s.warnings.push(format!("lint option `{name}` is not set from a literal: dittomark does not read it (set it in `[lint]` of dittomark.toml)"));
+        s.warnings.push(format!("lint option `{name}` is not set from a literal: greenlight does not read it (set it in `[lint]` of greenlight.toml)"));
     };
     match tree.k(st) {
         K::Binary => {
@@ -534,7 +647,7 @@ fn parent_dir(d: &str) -> Option<&str> {
 /// Read the build scripts of the project at the root: each module's `lint { }` options, its
 /// `lint.xml`s and the modules it depends on. Does nothing for a project that is not a Gradle build.
 pub fn scan(cfg: &mut Config) {
-    if !cfg.lint_gradle || !cfg.lint_enabled || !cfg.only.is_empty() {
+    if !cfg.lint_gradle || !cfg.lint_enabled || (!cfg.only.is_empty() && cfg.lint_app_modules.is_empty()) {
         return;
     }
     let root = cfg.root.clone();
@@ -633,7 +746,7 @@ pub fn scan(cfg: &mut Config) {
             found.scopes.push(scope);
         }
     }
-    // Layer resolved `android.lint {}` options and `project_deps` from `.dittomark/model`, covering
+    // Layer resolved `android.lint {}` options and `project_deps` from `.greenlight/model`, covering
     // convention plugins and Groovy build scripts without warning.
     let mut from_model: HashSet<String> = HashSet::new();
     if let Some(model) = model.as_deref() {
@@ -697,7 +810,7 @@ pub fn scan(cfg: &mut Config) {
     }
     // A module that checks dependencies reaches modules whose own scripts were not read for
     // dependencies (no `lint` in them): read those too, for the project(...) lines.
-    if found.scopes.iter().any(|s| s.opts.check_dependencies == Some(true)) {
+    if !cfg.lint_app_modules.is_empty() || found.scopes.iter().any(|s| s.opts.check_dependencies == Some(true)) {
         for dir in &modules {
             if parsed.contains(dir) {
                 continue;
@@ -1102,11 +1215,125 @@ fn ignored_by_path(eff: &Effective, id: &str, rel: &str) -> bool {
     false
 }
 
+fn norm_mod_dir(dir: &str) -> String {
+    if dir == "." { String::new() } else { dir.trim_matches('/').to_string() }
+}
+
+/// The set of module directories reachable from `[lint] app-modules` / `--app-modules` (each
+/// selected app module plus its transitive project dependencies). `None` when no app-module
+/// scoping is configured, or when `"*"` is requested and no app module is known yet.
+pub fn app_reachable_dirs(cfg: &Config) -> Option<HashSet<String>> {
+    if !cfg.lint_enabled || cfg.lint_app_modules.is_empty() {
+        return None;
+    }
+    let mut deps: HashMap<String, Vec<String>> = HashMap::new();
+    for s in &cfg.lint_found.scopes {
+        if !s.deps.is_empty() {
+            let entry = deps.entry(s.dir.clone()).or_default();
+            for d in &s.deps {
+                if !entry.contains(d) {
+                    entry.push(d.clone());
+                }
+            }
+        }
+    }
+    if let Some(m) = cfg.model.as_deref() {
+        let by_path: HashMap<&str, String> = m.modules.iter().map(|md| (md.path.as_str(), norm_mod_dir(&md.dir))).collect();
+        for md in &m.modules {
+            if md.dir.starts_with('/') || md.dir.starts_with("..") {
+                continue;
+            }
+            let from = norm_mod_dir(&md.dir);
+            let entry = deps.entry(from).or_default();
+            for p in &md.project_deps {
+                if let Some(to) = by_path.get(p.as_str()) {
+                    if !entry.contains(to) {
+                        entry.push(to.clone());
+                    }
+                }
+            }
+        }
+    }
+    let mut seeds: Vec<String> = Vec::new();
+    let wildcard_only = cfg.lint_app_modules.iter().all(|s| matches!(s.trim(), "*" | "all"));
+    for raw in &cfg.lint_app_modules {
+        let sel = raw.trim();
+        if sel.is_empty() {
+            continue;
+        }
+        if matches!(sel, "*" | "all") {
+            if let Some(m) = cfg.model.as_deref() {
+                for md in &m.modules {
+                    if md.kind.as_deref() == Some("app") && !md.dir.starts_with('/') && !md.dir.starts_with("..") {
+                        let d = norm_mod_dir(&md.dir);
+                        if !seeds.contains(&d) {
+                            seeds.push(d);
+                        }
+                    }
+                }
+            }
+            for s in &cfg.lint_found.scopes {
+                if s.opts.check_dependencies == Some(true) && !seeds.contains(&s.dir) {
+                    seeds.push(s.dir.clone());
+                }
+            }
+            continue;
+        }
+        let mut matched = false;
+        let sel_dir = if sel == "." || sel == ":" { String::new() } else { sel.trim_start_matches(':').replace(':', "/").trim_matches('/').to_string() };
+        if let Some(m) = cfg.model.as_deref() {
+            for md in &m.modules {
+                if md.dir.starts_with('/') || md.dir.starts_with("..") {
+                    continue;
+                }
+                let md_dir = norm_mod_dir(&md.dir);
+                if md.path == sel || md_dir == sel_dir {
+                    if !seeds.contains(&md_dir) {
+                        seeds.push(md_dir);
+                    }
+                    matched = true;
+                }
+            }
+        }
+        if !matched {
+            if let Some(d) = module_of_path(&cfg.lint_found.modules, sel) {
+                if !seeds.contains(&d) {
+                    seeds.push(d);
+                }
+                matched = true;
+            }
+        }
+        if !matched && !seeds.contains(&sel_dir) {
+            seeds.push(sel_dir);
+        }
+    }
+    if seeds.is_empty() && wildcard_only {
+        return None;
+    }
+    let mut reached: HashSet<String> = HashSet::new();
+    let mut stack = seeds;
+    while let Some(d) = stack.pop() {
+        if !reached.insert(d.clone()) {
+            continue;
+        }
+        if let Some(next) = deps.get(&d) {
+            for dep in next {
+                if !reached.contains(dep) {
+                    stack.push(dep.clone());
+                }
+            }
+        }
+    }
+    Some(reached)
+}
+
 /// Apply the options to a run's findings (sorted by file, line and column): drop what the options
 /// turn off, give each lint finding its severity, and drop what a baseline names. Findings of
 /// other tools pass through.
 pub fn apply(cfg: &Config, files: &[SourceFile], metas: &[&'static RuleMeta], findings: Vec<Finding>) -> Vec<Finding> {
-    if !in_play(cfg) {
+    let play = in_play(cfg);
+    let app_filter = app_reachable_dirs(cfg);
+    if !play && app_filter.is_none() {
         return findings;
     }
     let mut r = Resolver::new(cfg);
@@ -1121,6 +1348,16 @@ pub fn apply(cfg: &Config, files: &[SourceFile], metas: &[&'static RuleMeta], fi
             continue;
         }
         let rel = files[f.file as usize].rel.as_str();
+        if let Some(allowed) = &app_filter {
+            let dir = r.owner(rel);
+            if !allowed.contains(&dir) {
+                continue;
+            }
+        }
+        if !play {
+            out.push(f);
+            continue;
+        }
         let ei = r.effective(rel);
         let eff = &r.effs[ei];
         let res = eff.resolve(meta, f.severity);
@@ -1325,7 +1562,7 @@ android {
     // ---- `<option name="..." value="..."/>` of lint.xml ----
 
     fn xml_file(tag: &str, text: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("dittomark-lintopts-{}-{tag}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("greenlight-lintopts-{}-{tag}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let p = dir.join("lint.xml");
         std::fs::write(&p, text).unwrap();

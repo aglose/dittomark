@@ -23,7 +23,7 @@ import java.util.stream.*;
  *   lint [--experimental] [--out FILE] PATH...   check .kt and .kts files (directories walked)
  *   format [--experimental] [--out FILE] FILE    format a single file and write to stdout or --out
  *   ast FILE...                                   print ktlint's AST: every node, leaves included
- *   leaves FILE...                                print its leaves as `dittomark dump --leaves` does
+ *   leaves FILE...                                print its leaves as `greenlight dump --leaves` does
  *   rules                                         print every rule: id, experimental, official/
  *                                                 android_studio/intellij_idea defaults
  */
@@ -150,7 +150,7 @@ public class KtlintRun {
         for (ASTNode c = n.getFirstChildNode(); c != null; c = c.getTreeNext()) dump(c, depth + 1, sb);
     }
 
-    /** The leaves, as `dittomark dump --leaves` prints them: a doc comment is one leaf. */
+    /** The leaves, as `greenlight dump --leaves` prints them: a doc comment is one leaf. */
     static void leaves(ASTNode n, StringBuilder sb) {
         String type = n.getElementType().toString();
         boolean kdoc = type.equals("KDoc");

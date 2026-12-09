@@ -382,7 +382,7 @@ fn project_decl_has_throws(cx: &Typed, id: DeclId) -> bool {
 
 /// Whether lint's description of an exception edge out of `call` is known to carry no label: the
 /// callees are project functions without `@Throws`, or Kotlin standard-library functions. A Java
-/// method's `throws` list labels the edge with the exception types, which dittomark does not read.
+/// method's `throws` list labels the edge with the exception types, which greenlight does not read.
 fn exception_edge_unlabelled(cx: &mut Typed, call: u32) -> bool {
     let Ok(callees) = cx.callees(call) else { return false };
     !callees.is_empty()
@@ -406,7 +406,7 @@ fn is_plain_condition(f: &KtFile, e: u32) -> bool {
     }
 }
 
-/// Whether dittomark's control-flow graph is known to describe this exit path as lint's does. lint's
+/// Whether greenlight's control-flow graph is known to describe this exit path as lint's does. lint's
 /// `ControlFlowGraph` visits an `if` before its condition, shows binary operators (`==`), constructor
 /// calls (`<init>()`), the thrown or declared exception types, desugars `?:` and `?.`, and walks into
 /// lambdas and loops in ways this port does not model; a path through any of them is left to lint

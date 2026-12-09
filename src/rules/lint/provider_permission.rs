@@ -5,14 +5,14 @@
 //! - ProviderReadPermissionOnly: Provider with readPermission only and implemented write APIs (xml-cross)
 //!
 //! lint notes, for every subclass of `ContentProvider`, the write methods it implements, and then
-//! walks the providers of the merged manifest. dittomark notes the same for every class (it cannot
+//! walks the providers of the merged manifest. greenlight notes the same for every class (it cannot
 //! tell a provider by its supertypes) and joins by the class the manifest names: see `node` and
-//! `finish`. Java providers are not seen: dittomark does not parse Java.
+//! `finish`. Java providers are not seen: greenlight does not parse Java.
 //!
 //! The providers are those of the main project's merged manifest, read from the project's own
 //! manifests. Not decided as the merger would: a provider declared in more than one manifest of
-//! a Gradle build (dittomark reports each), and a command-line manifest with more than one
-//! `<application>` (the merger joins them when it accepts the manifest; dittomark reads the first).
+//! a Gradle build (greenlight reports each), and a command-line manifest with more than one
+//! `<application>` (the merger joins them when it accepts the manifest; greenlight reads the first).
 
 use crate::rules::prelude::*;
 
@@ -30,7 +30,7 @@ pub static PROVIDER_READ_PERMISSION_ONLY: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&PROVIDER_READ_PERMISSION_ONLY];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 use super::foreground_service_permission::{mains, CLI};
@@ -159,7 +159,7 @@ impl LintCheck for Check {
             // The merged manifest of an app (`mainProject`): lint's command line reads the root
             // manifest, and reports nothing for a library (`project.properties`); in a Gradle
             // build, a module an application module depends on (or is). A module of a kind
-            // dittomark cannot tell is left out.
+            // greenlight cannot tell is left out.
             let mut cli = false;
             let in_app = mains(p, fact.file).into_iter().any(|main| match main {
                 CLI => {

@@ -9,7 +9,7 @@
 //! `RequiresAnalysisApi`: it decides from resolved calls and symbols (Kotlin Analysis API), not
 //! from syntax. detekt runs such rules only in `--analysis-mode full` (with the project's
 //! classpath); in its default light mode, which is how the detekt CLI, the Gradle `detekt` task
-//! and the oracles run, the rule is never run and reports nothing. dittomark has no type
+//! and the oracles run, the rule is never run and reports nothing. greenlight has no type
 //! resolution, so it reproduces light mode: the rule is known, configurable and silent.
 //! Measured: the fixture of the original's own tests (cases that report in full mode) gets no
 //! finding from detekt 2.0.0-alpha.6 in light mode.
@@ -17,7 +17,7 @@
 use crate::rules::prelude::*;
 
 /// Off: detekt runs this rule only in full analysis mode (it needs the Analysis API to resolve
-/// calls); in the default light mode it reports nothing. Its logic is kept for when dittomark can.
+/// calls); in the default light mode it reports nothing. Its logic is kept for when greenlight can.
 pub const IMPLEMENTED: bool = false;
 
 pub static META: RuleMeta = RuleMeta {

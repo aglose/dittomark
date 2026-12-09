@@ -1,17 +1,17 @@
 //! Every fixture under `tests/fixtures` is a small project with the real tool's report beside it
-//! (`expected.xml`, made by detekt's or lint's own command line). dittomark must report exactly the
+//! (`expected.xml`, made by detekt's or lint's own command line). greenlight must report exactly the
 //! same findings: same rule, file, line, column and message.
 //!
 //! - `tests/fixtures/detekt/<RuleId>[-<variant>]/`: Kotlin files, an optional `config.yml`.
 //! - `tests/fixtures/lint/<module>/<case>/`: a project in lint's command-line layout.
 //!
-//! A fixture may carry a `dittomark.toml` with the settings its real-tool run had (lint's
+//! A fixture may carry a `greenlight.toml` with the settings its real-tool run had (lint's
 //! `check-test-sources`, a `[lint] config = "lint.xml"`, SDK levels): one `expected.xml` per case,
 //! the case's options beside it.
 
-use dittomark::config::Config;
-use dittomark::engine::Engine;
-use dittomark::oracle;
+use greenlight::config::Config;
+use greenlight::engine::Engine;
+use greenlight::oracle;
 use std::path::{Path, PathBuf};
 
 fn dirs(p: &Path) -> Vec<PathBuf> {
@@ -24,14 +24,14 @@ fn dirs(p: &Path) -> Vec<PathBuf> {
 }
 
 /// Run one fixture; the differences, if any, as text. A known-gap case (its directory's name starts
-/// with `gap-`) shows what dittomark deliberately does not report (lint's answer needs types there):
+/// with `gap-`) shows what greenlight deliberately does not report (lint's answer needs types there):
 /// it may miss findings, but never report one lint does not, nor at another column or with
 /// another message.
 fn check(root: &Path, only: Vec<String>, detekt: bool, min_sdk: Option<u32>) -> Option<String> {
     let gap = root.file_name().is_some_and(|n| n.to_string_lossy().starts_with("gap-"));
-    // A case's own settings (`dittomark.toml`: lint's `check-test-sources`, a `lint.xml`, SDK levels)
+    // A case's own settings (`greenlight.toml`: lint's `check-test-sources`, a `lint.xml`, SDK levels)
     // stand for the options its real-tool command line was run with.
-    let toml = root.join("dittomark.toml");
+    let toml = root.join("greenlight.toml");
     let mut cfg = if toml.is_file() { Config::load(root.to_path_buf(), &toml).unwrap() } else { Config::new(root.to_path_buf()) };
     cfg.only = only;
     // Only the rules of the tool that made expected.xml: lint and compose-rules share some ids
@@ -42,12 +42,12 @@ fn check(root: &Path, only: Vec<String>, detekt: bool, min_sdk: Option<u32>) -> 
         cfg.detekt_enabled = false;
     }
     cfg.exclude.push("expected.xml".into());
-    cfg.exclude.push("dittomark.toml".into());
+    cfg.exclude.push("greenlight.toml".into());
     if detekt {
         cfg.detekt_all_rules = true;
         let yml = root.join("config.yml");
         if yml.is_file() {
-            cfg.detekt = dittomark::yaml::parse(&std::fs::read_to_string(yml).unwrap());
+            cfg.detekt = greenlight::yaml::parse(&std::fs::read_to_string(yml).unwrap());
             // detekt was run with `--config config.yml` and without
             // `--build-upon-default-config`: only that file's rules and settings exist.
             cfg.detekt_defaults = false;
@@ -160,8 +160,8 @@ fn custom_packs_match_their_originals() {
     let mut failures = Vec::new();
     for dir in dirs(&base) {
         let pack = dir.join("rules.yml");
-        let loaded = dittomark::custom::load(&pack).unwrap();
-        let examples = dittomark::custom::run_tests(&loaded);
+        let loaded = greenlight::custom::load(&pack).unwrap();
+        let examples = greenlight::custom::run_tests(&loaded);
         if !examples.is_empty() {
             failures.push(format!("{}: examples\n  {}", dir.display(), examples.join("\n  ")));
         }
@@ -193,7 +193,7 @@ fn manifest_min_sdk(root: &Path) -> Option<u32> {
 #[test]
 fn detekt_fixtures_match_detekt() {
     let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/detekt");
-    let known: Vec<&str> = dittomark::rules::detekt::known().iter().filter(|(_, on)| *on).map(|(m, _)| m.id).collect();
+    let known: Vec<&str> = greenlight::rules::detekt::known().iter().filter(|(_, on)| *on).map(|(m, _)| m.id).collect();
     let (mut ran, mut failures) = (0, Vec::new());
     for dir in dirs(&base) {
         if !dir.join("expected.xml").is_file() {
@@ -221,7 +221,7 @@ fn detekt_fixtures_match_detekt() {
 #[test]
 fn lint_fixtures_match_lint() {
     let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/lint");
-    let modules = dittomark::rules::lint::modules();
+    let modules = greenlight::rules::lint::modules();
     let (mut ran, mut failures) = (0, Vec::new());
     for module_dir in dirs(&base) {
         let module = module_dir.file_name().unwrap().to_string_lossy().to_string();
@@ -264,13 +264,13 @@ fn lint_fixtures_match_lint() {
 
 /// Rules that resolve names and types: `tests/fixtures/types/<RuleId>/` holds detekt's own test
 /// cases for the rule and the report of detekt run with `--analysis-mode full` against the Kotlin
-/// standard library and the JDK. dittomark may leave a finding out where it cannot resolve
+/// standard library and the JDK. greenlight may leave a finding out where it cannot resolve
 /// (`missed.txt` holds how many it is known to; more is a regression), but must never report
 /// one detekt does not, nor at another place or with another message.
 ///
-/// Needs the libraries: `DITTOMARK_TEST_CLASSPATH` names a file listing kotlin-stdlib's jar and
+/// Needs the libraries: `GREENLIGHT_TEST_CLASSPATH` names a file listing kotlin-stdlib's jar and
 /// the JDK's `java.base.jmod` (`tools/ci/classpath.sh` makes one). Skipped without it, with the
-/// reason printed, unless the libraries are required (`CI` or `DITTOMARK_REQUIRE_CLASSPATH` is
+/// reason printed, unless the libraries are required (`CI` or `GREENLIGHT_REQUIRE_CLASSPATH` is
 /// set): then a missing classpath, a missing archive or a fixture skipped for lacking a library
 /// fails the test. A fixture that needs another library says so in `requires.txt`, and is skipped
 /// when the classpath does not have it.
@@ -279,20 +279,20 @@ fn lint_fixtures_match_lint() {
 /// keeping what was read, and from what was kept. The three must find the same.
 #[test]
 fn type_fixtures_never_over_report() {
-    let required = ["CI", "DITTOMARK_REQUIRE_CLASSPATH"].iter().any(|v| std::env::var(v).is_ok_and(|v| !matches!(v.trim(), "" | "0" | "false")));
-    let Some(cp) = std::env::var_os("DITTOMARK_TEST_CLASSPATH") else {
-        assert!(!required, "types fixtures: DITTOMARK_TEST_CLASSPATH is not set, and the libraries are required here (CI or DITTOMARK_REQUIRE_CLASSPATH is set); run tools/ci/classpath.sh");
-        println!("types fixtures: skipped (DITTOMARK_TEST_CLASSPATH is not set)");
+    let required = ["CI", "GREENLIGHT_REQUIRE_CLASSPATH"].iter().any(|v| std::env::var(v).is_ok_and(|v| !matches!(v.trim(), "" | "0" | "false")));
+    let Some(cp) = std::env::var_os("GREENLIGHT_TEST_CLASSPATH") else {
+        assert!(!required, "types fixtures: GREENLIGHT_TEST_CLASSPATH is not set, and the libraries are required here (CI or GREENLIGHT_REQUIRE_CLASSPATH is set); run tools/ci/classpath.sh");
+        println!("types fixtures: skipped (GREENLIGHT_TEST_CLASSPATH is not set)");
         return;
     };
     let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/types");
     let mut failures = Vec::new();
     let (mut both, mut missed) = (0, 0);
-    let kept = std::env::temp_dir().join(format!("dittomark-test-{}-fixtures", std::process::id()));
+    let kept = std::env::temp_dir().join(format!("greenlight-test-{}-fixtures", std::process::id()));
     let _ = std::fs::remove_dir_all(&kept);
     let cp_text = std::fs::read_to_string(&cp).unwrap_or_default();
     if required {
-        let entries: Vec<&str> = dittomark::paths::classpath_entries(&cp_text);
+        let entries: Vec<&str> = greenlight::paths::classpath_entries(&cp_text);
         let gone: Vec<&&str> = entries.iter().filter(|e| !Path::new(e).is_file()).collect();
         assert!(entries.len() >= 3 && gone.is_empty(), "types fixtures: the classpath list {} must name existing archives (kotlin-stdlib, java.base.jmod, kotlinx-coroutines), missing: {gone:?}", cp.to_string_lossy());
     }
@@ -319,7 +319,7 @@ fn type_fixtures_never_over_report() {
             let run = engine.run();
             (engine, run)
         };
-        let found = |run: &dittomark::engine::Run| run.findings.iter().map(|f| (f.rule, f.file, f.line, f.col, f.msg.clone())).collect::<Vec<_>>();
+        let found = |run: &greenlight::engine::Run| run.findings.iter().map(|f| (f.rule, f.file, f.line, f.col, f.msg.clone())).collect::<Vec<_>>();
         let expected = oracle::read_detekt(&dir.join("expected.xml"), &dir).unwrap();
         let (engine, run) = run_with(None);
         let (_, cold) = run_with(Some(&kept));
@@ -363,7 +363,7 @@ fn type_fixtures_never_over_report() {
 #[test]
 fn ktlint_fixtures_match_ktlint() {
     let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/ktlint");
-    let known: Vec<&str> = dittomark::rules::ktlint::known().iter().filter(|(_, on)| *on).map(|(m, _)| m.id).collect();
+    let known: Vec<&str> = greenlight::rules::ktlint::known().iter().filter(|(_, on)| *on).map(|(m, _)| m.id).collect();
     let (mut ran, mut failures) = (0, Vec::new());
     for dir in dirs(&base) {
         if !dir.join("expected.xml").is_file() {
@@ -423,7 +423,7 @@ fn copy_dir(from: &Path, to: &Path) {
 #[test]
 fn lint_baselines_without_lines_match_as_the_report_does() {
     let case = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/lint/hardcoded_values/engine_xml");
-    let root = std::env::temp_dir().join(format!("dittomark-baseline-parity-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("greenlight-baseline-parity-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     copy_dir(&case, &root.join("core"));
     std::fs::create_dir_all(root.join("app")).unwrap();
@@ -449,7 +449,7 @@ fn lint_baselines_without_lines_match_as_the_report_does() {
     std::fs::write(root.join("app/lint-baseline.xml"), baseline(&app)).unwrap();
 
     let parity = |root: &Path, reports: &[PathBuf]| {
-        let mut cfg = Config::new(dittomark::paths::canonical(&root).unwrap());
+        let mut cfg = Config::new(greenlight::paths::canonical(&root).unwrap());
         cfg.only = vec!["HardcodedText".to_string()];
         cfg.detekt_enabled = false;
         cfg.exclude = vec!["**/expected.xml".into(), "**/lint-baseline.xml".into()];

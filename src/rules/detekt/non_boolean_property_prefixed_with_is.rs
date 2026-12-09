@@ -135,7 +135,7 @@ mod tests {
 
     /// `allowSingleTypedGenerics`, over the rule's fixture: `config-generics.yml` beside the real
     /// tool's `expected-generics.xml`. (The fixture test of every type rule runs the default
-    /// options.) Needs `DITTOMARK_TEST_CLASSPATH` with kotlinx-coroutines, as that test does.
+    /// options.) Needs `GREENLIGHT_TEST_CLASSPATH` with kotlinx-coroutines, as that test does.
     #[test]
     fn single_typed_generics_never_over_report() {
         let Some(classpath) = crate::test_support::classpath_file("non_boolean_property_prefixed_with_is::single_typed_generics_never_over_report") else { return };

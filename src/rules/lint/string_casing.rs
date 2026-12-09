@@ -45,7 +45,7 @@ pub static DUPLICATE_STRINGS: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&DUPLICATE_STRINGS];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A translatable `<string>` without markup: `a` its name, `b` its text with quotes stripped,

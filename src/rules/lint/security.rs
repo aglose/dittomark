@@ -25,7 +25,7 @@
 //! argument or the member of a callable reference (imports, packages and labels have no
 //! `NameRef`). Known gap: where a *class* has one of the two names, lint also reports calls of
 //! its constructor (`MODE_WORLD_READABLE()`, `: MODE_WORLD_READABLE()`), which it tells from
-//! other calls by resolving them; dittomark reports no call. Java sources are not read.
+//! other calls by resolving them; greenlight reports no call. Java sources are not read.
 
 use super::types::Typed;
 use crate::rules::prelude::*;
@@ -125,7 +125,7 @@ pub static ISSUES: &[&RuleMeta] = &[
     &SET_WORLD_WRITABLE,
 ];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A service (`n` = 0) or receiver (`n` = 1) exported only by its `<intent-filter>`, at its
@@ -562,11 +562,11 @@ fn provider(f: &XmlFile, e: u32, out: &mut Sink) {
 // --- the target SDK, for this check and `package_visibility` -------------------------------------
 
 /// lint's `context.mainProject.targetSdk` for a finding in `file` (-1 where lint does not know
-/// it), or `None` where dittomark cannot tell what lint would.
+/// it), or `None` where greenlight cannot tell what lint would.
 ///
 /// - lint's command-line layout (no Gradle module): what lint reads from the root manifest's
-///   `<uses-sdk>` (`cli_target_sdk`), a level configured on dittomark's command line or in
-///   `dittomark.toml` taking the place of the manifest's.
+///   `<uses-sdk>` (`cli_target_sdk`), a level configured on greenlight's command line or in
+///   `greenlight.toml` taking the place of the manifest's.
 /// - a Gradle build: the main project is the application module that depends on the file's
 ///   module (lint checks a library as part of the app), else the module itself; see
 ///   `gradle_target_sdk`.
@@ -579,7 +579,7 @@ pub(super) fn main_target_sdk(p: &Project, file: u32) -> Option<i64> {
 }
 
 /// A level lint reads from `<uses-sdk>`: `Some(n)`, `Some(-1)` for none (`AndroidVersion.DEFAULT`),
-/// or `None` where dittomark cannot tell.
+/// or `None` where greenlight cannot tell.
 type Level = Option<i64>;
 
 /// `Project.readManifest` and `getTargetSdk` in the command-line layout. lint takes the first
@@ -591,7 +591,7 @@ type Level = Option<i64>;
 ///
 /// The engine's own reading (`Config::read_manifest_sdk`) goes by the `android:` prefix and only
 /// looks among the root's children, so a level the configuration holds is taken as stated on
-/// dittomark's command line only where it differs from what that reading gives.
+/// greenlight's command line only where it differs from what that reading gives.
 fn cli_target_sdk(p: &Project) -> Option<i64> {
     let Ok(mut src) = std::fs::read(p.root.join("AndroidManifest.xml")) else {
         let level = p.target_sdk.or(p.min_sdk_known.then_some(p.min_sdk));
@@ -645,8 +645,8 @@ fn sdk_version(value: &[u8]) -> Level {
 /// `targetSdkVersion`): its build script's `targetSdk`. Without one, the Android Gradle plugin
 /// takes the `compileSdk` (measured with `./gradlew lint` on AGP 9.6: an application or library
 /// with `minSdk = 21`, `compileSdk = 35` and no `targetSdk` has 35, not its `minSdk`). Where the
-/// script sets either in a way dittomark does not read (a computed value, different values in
-/// different places, a convention plugin), the target configured for dittomark (`--target-sdk`)
+/// script sets either in a way greenlight does not read (a computed value, different values in
+/// different places, a convention plugin), the target configured for greenlight (`--target-sdk`)
 /// stands for it, else `None`.
 fn gradle_target_sdk(p: &Project, main: u32) -> Option<i64> {
     let dir = &p.modules[main as usize];

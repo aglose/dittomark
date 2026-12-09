@@ -1,16 +1,16 @@
-//! The command line's conventions, run as the `dittomark` binary: `--version`, each command's
+//! The command line's conventions, run as the `greenlight` binary: `--version`, each command's
 //! `--help`, the exit-code contract (0 clean, 1 findings, 2 errors) and `--exit-zero`,
 //! `--no-types` / `--require-model` (and their `[types]` keys), parallel `fix`, and `rules --json`
 //! / `explain`.
 
-use dittomark::model::{key, Model, MODEL_FILE};
+use greenlight::model::{key, Model, MODEL_FILE};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
-const BIN: &str = env!("CARGO_BIN_EXE_dittomark");
+const BIN: &str = env!("CARGO_BIN_EXE_greenlight");
 
 fn run(args: &[&str]) -> Output {
-    Command::new(BIN).args(args).env_remove("GITHUB_ACTIONS").env("DITTOMARK_CACHE_DIR", "").output().expect("run dittomark")
+    Command::new(BIN).args(args).env_remove("GITHUB_ACTIONS").env("GREENLIGHT_CACHE_DIR", "").output().expect("run greenlight")
 }
 
 fn code(o: &Output) -> i32 {
@@ -26,7 +26,7 @@ fn stderr(o: &Output) -> String {
 }
 
 fn temp_dir(tag: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("dittomark-cli-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("greenlight-cli-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir
@@ -56,7 +56,7 @@ fn version_prints_version_commit_and_target() {
     assert_eq!(outs[0], outs[1]);
     assert_eq!(outs[0], outs[2]);
     let line = outs[0].trim_end();
-    let prefix = format!("dittomark {} (", env!("CARGO_PKG_VERSION"));
+    let prefix = format!("greenlight {} (", env!("CARGO_PKG_VERSION"));
     assert!(line.starts_with(&prefix) && line.ends_with(')'), "{line}");
     // `(<commit> <target>)`: two words, the commit `unknown` without git.
     let inner = &line[prefix.len()..line.len() - 1];
@@ -71,7 +71,7 @@ fn every_command_has_its_own_help() {
         for flag in ["--help", "-h"] {
             let o = run(&[cmd, flag]);
             assert_eq!(code(&o), 0, "{cmd} {flag}: {}", stderr(&o));
-            assert!(stdout(&o).starts_with(&format!("Usage: dittomark {cmd}")), "{cmd} {flag}: {}", stdout(&o));
+            assert!(stdout(&o).starts_with(&format!("Usage: greenlight {cmd}")), "{cmd} {flag}: {}", stdout(&o));
         }
         // After other options too, and as `help COMMAND`.
         let o = run(&[cmd, "--quiet", "--help"]);
@@ -107,9 +107,24 @@ fn usage_errors_exit_2() {
     assert_eq!(code(&o), 2);
     let o = run(&["check", "--bogus"]);
     assert_eq!(code(&o), 2);
-    assert!(stderr(&o).contains("dittomark check --help"), "{}", stderr(&o));
+    assert!(stderr(&o).contains("greenlight check --help"), "{}", stderr(&o));
     let o = run(&["check", "--threads"]);
     assert_eq!(code(&o), 2);
+}
+
+// The configuration's name before the project was renamed from dittomark is still read, and
+// `greenlight.toml` wins when both are there.
+#[test]
+fn legacy_dittomark_toml_is_read() {
+    let dir = temp_dir("legacy-config");
+    std::fs::write(dir.join("dittomark.toml"), "[detekt]\nconfig-version = \"2.0.0-alpha.6\"\n").unwrap();
+    std::fs::write(dir.join("Clean.kt"), "package p\n").unwrap();
+    let o = run(&["check", s(&dir), "--quiet"]);
+    assert_eq!(code(&o), 2, "{}", stderr(&o));
+    assert!(stderr(&o).contains("dittomark.toml"), "{}", stderr(&o));
+    std::fs::write(dir.join("greenlight.toml"), "").unwrap();
+    let o = run(&["check", s(&dir), "--only", "EmptyFunctionBlock", "--quiet"]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
 }
 
 #[test]
@@ -129,7 +144,7 @@ fn exit_codes_clean_findings_and_errors() {
     assert_eq!(code(&shadow), 0);
     assert_eq!(stdout(&shadow), stdout(&found));
 
-    // Errors stay 2 with --exit-zero: a missing root, an invalid dittomark.toml, a bad format.
+    // Errors stay 2 with --exit-zero: a missing root, an invalid greenlight.toml, a bad format.
     let missing = dir.join("no-such-dir");
     assert_eq!(code(&run(&["check", s(&missing), "--exit-zero"])), 2);
     let toml = dir.join("bad.toml");
@@ -166,9 +181,9 @@ fn no_types_turns_typed_rules_off_and_skips_the_second_pass() {
     assert!(err.contains("type rules: off"), "{err}");
     assert!(err.contains("0 rules on"), "{err}");
 
-    // The same from dittomark.toml.
+    // The same from greenlight.toml.
     let dir = temp_dir("no-types-toml");
-    let toml = dir.join("dittomark.toml");
+    let toml = dir.join("greenlight.toml");
     std::fs::write(&toml, "[types]\nenabled = false # syntax only\n").unwrap();
     let from_toml = run(&["check", s(&fixture), "--only", TYPED_RULE, "--no-baseline", "--stats", "--config", s(&toml)]);
     assert_eq!(code(&from_toml), 0, "{}", stderr(&from_toml));
@@ -195,7 +210,7 @@ fn no_types_holds_the_baseline_entries_of_rules_typed_by_their_configuration() {
     let dir = temp_dir("no-types-sets");
     std::fs::create_dir_all(dir.join("src/main/kotlin")).unwrap();
     std::fs::create_dir_all(dir.join("src/test/kotlin")).unwrap();
-    std::fs::write(dir.join("dittomark.toml"), "[lint]\nenabled = false\n\n[[detekt.sets]]\ninclude = [\"src/test/**\"]\nconfig = \"tests.yml\"\n").unwrap();
+    std::fs::write(dir.join("greenlight.toml"), "[lint]\nenabled = false\n\n[[detekt.sets]]\ninclude = [\"src/test/**\"]\nconfig = \"tests.yml\"\n").unwrap();
     std::fs::write(dir.join("tests.yml"), "style:\n  ForbiddenSuperclass:\n    active: true\n    parentClasses:\n      - value: 'p.Base'\n").unwrap();
     std::fs::write(dir.join("src/main/kotlin/A.kt"), "package p\n\nclass A\n").unwrap();
     std::fs::write(dir.join("src/test/kotlin/T.kt"), "package p\n\nopen class Base\n\nclass T : Base()\n").unwrap();
@@ -222,7 +237,7 @@ fn no_types_holds_a_set_typed_rules_entries_only_in_that_sets_files() {
     let dir = temp_dir("no-types-set-scope");
     std::fs::create_dir_all(dir.join("src/main/kotlin")).unwrap();
     std::fs::create_dir_all(dir.join("src/test/kotlin")).unwrap();
-    std::fs::write(dir.join("dittomark.toml"), "[lint]\nenabled = false\n\n[[detekt.sets]]\ninclude = [\"src/test/**\"]\nconfig = \"tests.yml\"\n").unwrap();
+    std::fs::write(dir.join("greenlight.toml"), "[lint]\nenabled = false\n\n[[detekt.sets]]\ninclude = [\"src/test/**\"]\nconfig = \"tests.yml\"\n").unwrap();
     std::fs::write(dir.join("tests.yml"), "complexity:\n  LongParameterList:\n    active: true\n    ignoreAnnotatedParameter: ['Foo']\n").unwrap();
     let long = "fun f(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int) {}\n";
     let short = "fun f(a: Int) {}\n";
@@ -255,16 +270,16 @@ fn no_types_holds_a_set_typed_rules_entries_only_in_that_sets_files() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// `dittomark check FIXTURE ARGS…` with the fixture's own detekt configuration (`config.yml`),
-/// if it has one, and `DITTOMARK_CACHE_DIR` set to `cache`.
+/// `greenlight check FIXTURE ARGS…` with the fixture's own detekt configuration (`config.yml`),
+/// if it has one, and `GREENLIGHT_CACHE_DIR` set to `cache`.
 fn check_fixture(fixture: &Path, args: &[&str], cache: &str) -> Output {
     let mut c = Command::new(BIN);
-    c.arg("check").arg(fixture).args(args).env_remove("GITHUB_ACTIONS").env("DITTOMARK_CACHE_DIR", cache);
+    c.arg("check").arg(fixture).args(args).env_remove("GITHUB_ACTIONS").env("GREENLIGHT_CACHE_DIR", cache);
     let yml = fixture.join("config.yml");
     if yml.is_file() {
         c.arg("--detekt-config").arg(yml);
     }
-    c.output().expect("run dittomark")
+    c.output().expect("run greenlight")
 }
 
 /// The fixtures (each a directory with the real tool's `expected*.xml`) under `tests/fixtures/<kind>`.
@@ -351,9 +366,9 @@ fn no_types_never_adds_findings() {
     let classpath = |var: &str| std::env::var_os(var).map(PathBuf::from).filter(|p| p.is_file());
     // What is read from the libraries is kept for the next fixture's run.
     let cache = temp_dir("no-types-sweep");
-    let detekt_cp = classpath("DITTOMARK_TEST_CLASSPATH");
-    let lint_cp = classpath("DITTOMARK_TEST_LINT_CLASSPATH").map(|p| std::fs::read_to_string(p).unwrap());
-    let lint_modules = dittomark::rules::lint::modules();
+    let detekt_cp = classpath("GREENLIGHT_TEST_CLASSPATH");
+    let lint_cp = classpath("GREENLIGHT_TEST_LINT_CLASSPATH").map(|p| std::fs::read_to_string(p).unwrap());
+    let lint_modules = greenlight::rules::lint::modules();
     let every_rule = || vec!["--all-rules".to_string(), "--ktlint".to_string()];
     // Each fixture, with the flags of each pair of runs (with types and without) over it.
     let mut cases: Vec<(PathBuf, Vec<Vec<String>>)> = Vec::new();
@@ -468,10 +483,10 @@ fn require_model_fails_without_a_fresh_model() {
     // Missing.
     let missing = go(&["--require-model", "--exit-zero"]);
     assert_eq!(code(&missing), 2, "{}", stderr(&missing));
-    assert!(stderr(&missing).contains("--require-model: no .dittomark/model"), "{}", stderr(&missing));
+    assert!(stderr(&missing).contains("--require-model: no .greenlight/model"), "{}", stderr(&missing));
 
     // Out of date.
-    std::fs::create_dir_all(dir.join(".dittomark")).unwrap();
+    std::fs::create_dir_all(dir.join(".greenlight")).unwrap();
     let stale = Model { key: "00000000000000000000000000000000".into(), ..Model::default() };
     std::fs::write(dir.join(MODEL_FILE), stale.write()).unwrap();
     let out_of_date = go(&["--require-model"]);
@@ -488,13 +503,13 @@ fn require_model_fails_without_a_fresh_model() {
     let ok = go(&["--require-model"]);
     assert_eq!(code(&ok), 1, "{}", stderr(&ok));
 
-    // From dittomark.toml; the command line's --no-types over it; both on the command line clash.
+    // From greenlight.toml; the command line's --no-types over it; both on the command line clash.
     std::fs::remove_file(dir.join(MODEL_FILE)).unwrap();
-    std::fs::write(dir.join("dittomark.toml"), "[types]\nrequire-model = true\n").unwrap();
+    std::fs::write(dir.join("greenlight.toml"), "[types]\nrequire-model = true\n").unwrap();
     assert_eq!(code(&go(&[])), 2);
     assert_eq!(code(&go(&["--no-types"])), 0);
     assert_eq!(code(&go(&["--no-types", "--require-model"])), 2);
-    std::fs::write(dir.join("dittomark.toml"), "[types]\nrequire-model = true\nenabled = false\n").unwrap();
+    std::fs::write(dir.join("greenlight.toml"), "[types]\nrequire-model = true\nenabled = false\n").unwrap();
     assert_eq!(code(&go(&[])), 2);
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -512,7 +527,7 @@ fn fix_in_parallel_reports_in_path_order() {
             std::fs::write(&file, "package p\n\nfun f(a: Int) {\n    val x = 1\n}\n").unwrap();
         } else {
             std::fs::write(&file, "package p\n\nfun f(a :Int): Unit {\n    val x = 1;  \n}\n").unwrap();
-            expected.push(dittomark::paths::canonical(&file).unwrap());
+            expected.push(greenlight::paths::canonical(&file).unwrap());
         }
     }
     expected.sort();
@@ -601,7 +616,7 @@ fn github_actions_keeps_an_explicit_format() {
     let in_actions = |extra: &[&str]| {
         let mut args = vec!["check", s(&root), "--no-baseline"];
         args.extend_from_slice(extra);
-        let o = Command::new(BIN).args(&args).env("GITHUB_ACTIONS", "true").env("DITTOMARK_CACHE_DIR", "").output().expect("run dittomark");
+        let o = Command::new(BIN).args(&args).env("GITHUB_ACTIONS", "true").env("GREENLIGHT_CACHE_DIR", "").output().expect("run greenlight");
         assert_eq!(code(&o), 1, "{extra:?}: {}", stderr(&o));
         stdout(&o)
     };
@@ -610,3 +625,451 @@ fn github_actions_keeps_an_explicit_format() {
     let default = in_actions(&[]);
     assert!(default.contains("::error file="), "default under Actions:\n{default}");
 }
+
+fn write_file(p: &Path, text: &str) {
+    if let Some(parent) = p.parent() {
+        std::fs::create_dir_all(parent).unwrap();
+    }
+    std::fs::write(p, text).unwrap();
+}
+
+#[test]
+fn parity_loads_model_before_engine_and_honors_require_model() {
+    use greenlight::lintopts::LintOptions;
+    use greenlight::model::{DetektModel, Module};
+    let dir = temp_dir("parity-model");
+    write_file(&dir.join("settings.gradle.kts"), "include(\":app\")\n");
+    write_file(&dir.join("app/build.gradle.kts"), "plugins { id(\"com.android.application\") }\n");
+    write_file(
+        &dir.join("app/src/main/res/layout/main.xml"),
+        "<TextView xmlns:android=\"http://schemas.android.com/apk/res/android\" android:text=\"Hello\"/>\n",
+    );
+    write_file(&dir.join("app/src/main/kotlin/Keep.kt"), "fun keep() {\n    // TODO: flag me\n}\n");
+    write_file(&dir.join("app/src/main/kotlin/Skip.kt"), "fun skip() {\n    // TODO: ignored by model exclude\n}\n");
+    write_file(&dir.join("detekt.yml"), "style:\n  ForbiddenComment:\n    active: true\n");
+
+    let lint_report = dir.join("lint-results.xml");
+    write_file(&lint_report, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<issues format=\"6\"></issues>\n");
+
+    let detekt_report = dir.join("detekt-results.xml");
+    let keep_abs = dir.join("app/src/main/kotlin/Keep.kt");
+    write_file(
+        &detekt_report,
+        &format!(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<checkstyle version=\"4.3\">\n  <file name=\"{}\">\n    <error line=\"2\" column=\"5\" severity=\"warning\" message=\"This comment contains &#39;TODO:&#39; that has been defined as forbidden.\" source=\"detekt.ForbiddenComment\"/>\n  </file>\n</checkstyle>\n",
+            keep_abs.display()
+        ),
+    );
+
+    // Without a model, --require-model fails with exit 2.
+    let missing = run(&["parity", s(&dir), "--require-model", "--lint-report", s(&lint_report)]);
+    assert_eq!(code(&missing), 2, "stdout:\n{}\nstderr:\n{}", stdout(&missing), stderr(&missing));
+    assert!(stderr(&missing).contains("--require-model"), "{}", stderr(&missing));
+
+    // Write a model that disables HardcodedText & UnusedResources in app's android.lint {} and excludes Skip.kt in detekt.
+    let mut app_lint = LintOptions::default();
+    app_lint.disable.push("HardcodedText".into());
+    app_lint.disable.push("UnusedResources".into());
+    let model = Model {
+        key: key::staleness_key(&dir),
+        modules: vec![
+            Module {
+                path: ":".into(),
+                dir: ".".into(),
+                detekt: vec![DetektModel {
+                    task: "extension".into(),
+                    config: vec!["detekt.yml".into()],
+                    excludes: vec!["**/Skip.kt".into()],
+                    build_upon_default_config: Some(false),
+                    ..DetektModel::default()
+                }],
+                ..Module::default()
+            },
+            Module {
+                path: ":app".into(),
+                dir: "app".into(),
+                kind: Some("app".into()),
+                lint: app_lint,
+                ..Module::default()
+            },
+        ],
+        ..Model::default()
+    };
+    write_file(&dir.join(MODEL_FILE), &model.write());
+
+    // Lint parity must respect the model's `disable += HardcodedText` (0 extra findings).
+    let lint_out = run(&["parity", s(&dir), "--require-model", "--lint-report", s(&lint_report)]);
+    assert_eq!(code(&lint_out), 0, "stdout:\n{}\nstderr:\n{}", stdout(&lint_out), stderr(&lint_out));
+
+    // Detekt parity must respect the model's config and excludes (Keep.kt matches, Skip.kt excluded).
+    let detekt_out = run(&["parity", s(&dir), "--require-model", "--detekt-report", s(&detekt_report)]);
+    assert_eq!(code(&detekt_out), 0, "stdout:\n{}\nstderr:\n{}", stdout(&detekt_out), stderr(&detekt_out));
+    assert!(stdout(&detekt_out).contains("ForbiddenComment"), "{}", stdout(&detekt_out));
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn parity_accepts_repeatable_and_glob_reports() {
+    let dir = temp_dir("parity-globs");
+    write_file(&dir.join("detekt.yml"), "style:\n  ForbiddenComment:\n    active: true\n");
+    write_file(&dir.join(".editorconfig"), "root = true\n\n[*.kt]\nktlint_standard = disabled\nktlint_standard_no-trailing-spaces = enabled\n");
+    write_file(&dir.join("m1/src/main/kotlin/A.kt"), "fun a() {\n    // TODO: first\n}\n");
+    write_file(&dir.join("m2/src/main/kotlin/B.kt"), "fun b() {\n    // TODO: second\n}\n");
+    write_file(&dir.join("m1/src/main/kotlin/Space1.kt"), "val x = 1   \n");
+    write_file(&dir.join("m2/src/main/kotlin/Space2.kt"), "val y = 2   \n");
+
+    let r1 = dir.join("m1/build/reports/detekt/debug.xml");
+    let r2 = dir.join("m2/build/reports/detekt/debug.xml");
+    write_file(
+        &r1,
+        &format!(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<checkstyle version=\"4.3\">\n  <file name=\"{}\">\n    <error line=\"2\" column=\"5\" severity=\"warning\" message=\"This comment contains &#39;TODO:&#39; that has been defined as forbidden.\" source=\"detekt.ForbiddenComment\"/>\n  </file>\n</checkstyle>\n",
+            dir.join("m1/src/main/kotlin/A.kt").display()
+        ),
+    );
+    write_file(
+        &r2,
+        &format!(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<checkstyle version=\"4.3\">\n  <file name=\"{}\">\n    <error line=\"2\" column=\"5\" severity=\"warning\" message=\"This comment contains &#39;TODO:&#39; that has been defined as forbidden.\" source=\"detekt.ForbiddenComment\"/>\n  </file>\n</checkstyle>\n",
+            dir.join("m2/src/main/kotlin/B.kt").display()
+        ),
+    );
+
+    let k1 = dir.join("m1/build/reports/ktlint/main.xml");
+    let k2 = dir.join("m2/build/reports/ktlint/main.xml");
+    write_file(
+        &k1,
+        &format!(
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<checkstyle version=\"8.0\">\n  <file name=\"{}\">\n    <error line=\"1\" column=\"10\" severity=\"error\" message=\"Trailing space(s)\" source=\"standard:no-trailing-spaces\" />\n  </file>\n</checkstyle>\n",
+            dir.join("m1/src/main/kotlin/Space1.kt").display()
+        ),
+    );
+    write_file(
+        &k2,
+        &format!(
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<checkstyle version=\"8.0\">\n  <file name=\"{}\">\n    <error line=\"1\" column=\"10\" severity=\"error\" message=\"Trailing space(s)\" source=\"standard:no-trailing-spaces\" />\n  </file>\n</checkstyle>\n",
+            dir.join("m2/src/main/kotlin/Space2.kt").display()
+        ),
+    );
+
+    // Repeatable --detekt-report flags.
+    let rep = run(&[
+        "parity",
+        s(&dir),
+        "--detekt-config",
+        s(&dir.join("detekt.yml")),
+        "--no-default-config",
+        "--detekt-report",
+        s(&r1),
+        "--detekt-report",
+        s(&r2),
+    ]);
+    assert_eq!(code(&rep), 0, "stdout:\n{}\nstderr:\n{}", stdout(&rep), stderr(&rep));
+    assert!(stdout(&rep).contains("2 matched, 0 missed, 0 extra"), "{}", stdout(&rep));
+
+    // Glob --detekt-report matching reports inside build/.
+    let glob = run(&[
+        "parity",
+        s(&dir),
+        "--detekt-config",
+        s(&dir.join("detekt.yml")),
+        "--no-default-config",
+        "--detekt-report",
+        "**/build/reports/detekt/*.xml",
+    ]);
+    assert_eq!(code(&glob), 0, "stdout:\n{}\nstderr:\n{}", stdout(&glob), stderr(&glob));
+    assert!(stdout(&glob).contains("2 matched, 0 missed, 0 extra"), "{}", stdout(&glob));
+
+    // Glob --ktlint-report matching reports inside build/.
+    let kglob = run(&[
+        "parity",
+        s(&dir),
+        "--ktlint-report",
+        "**/build/reports/ktlint/*.xml",
+    ]);
+    assert_eq!(code(&kglob), 0, "stdout:\n{}\nstderr:\n{}", stdout(&kglob), stderr(&kglob));
+    assert!(stdout(&kglob).contains("2 matched, 0 missed, 0 extra"), "{}", stdout(&kglob));
+
+    // Unmatched glob must fail with exit 2 instead of silently comparing against empty expected.
+    let bad = run(&["parity", s(&dir), "--detekt-report", "**/no-such-report-*.xml"]);
+    assert_eq!(code(&bad), 2, "stdout:\n{}\nstderr:\n{}", stdout(&bad), stderr(&bad));
+    assert!(stderr(&bad).contains("no report files matched"), "{}", stderr(&bad));
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn model_print_key_if_stale_and_lint_jars_work_without_gradle() {
+    use greenlight::model::{Artifact, Module};
+    let dir = temp_dir("model-cli-ergonomics");
+    write_file(&dir.join("settings.gradle.kts"), "include(\":app\")\n");
+    write_file(&dir.join("app/build.gradle.kts"), "plugins { id(\"com.android.application\") }\n");
+    let fake_jar = dir.join("libs/sample.jar");
+    write_file(&fake_jar, "dummy");
+
+    // --help documents all Batch 2 options.
+    let help = run(&["model", "--help"]);
+    assert_eq!(code(&help), 0);
+    for flag in ["--build-type", "--variant", "--no-manifests", "--detekt-only", "--print-key", "--if-stale", "--lint-jars"] {
+        assert!(stdout(&help).contains(flag), "model --help missing {flag}:\n{}", stdout(&help));
+    }
+
+    // --print-key outputs the 32-hex staleness key without needing a Gradle wrapper.
+    let k1 = run(&["model", s(&dir), "--print-key"]);
+    assert_eq!(code(&k1), 0, "{}", stderr(&k1));
+    let key_str = stdout(&k1).trim().to_string();
+    assert_eq!(key_str, key::staleness_key(&dir));
+    assert_eq!(key_str.len(), 32);
+
+    // Write a fresh, complete model pointing to existing files on disk (no gradlew exists).
+    let model = Model {
+        key: key_str.clone(),
+        artifacts: vec![Artifact { coordinates: "com.example:lib:1.0".into(), path: fake_jar.clone() }],
+        lint_jars: vec![Artifact { coordinates: "androidx.compose.runtime:runtime:1.7.0".into(), path: fake_jar.clone() }],
+        modules: vec![Module {
+            path: ":app".into(),
+            dir: "app".into(),
+            classpaths: vec![("debugCompileClasspath".into(), vec![0])],
+            ..Module::default()
+        }],
+        ..Model::default()
+    };
+    write_file(&dir.join(MODEL_FILE), &model.write());
+
+    // --if-stale skips Gradle and exits 0 when the model is already fresh and complete.
+    let fresh = run(&["model", s(&dir), "--if-stale"]);
+    assert_eq!(code(&fresh), 0, "stderr:\n{}", stderr(&fresh));
+    assert!(stderr(&fresh).contains("is up to date"), "{}", stderr(&fresh));
+
+    // --lint-jars lists the recorded library lint.jars without invoking Gradle.
+    let jars = run(&["model", s(&dir), "--lint-jars"]);
+    assert_eq!(code(&jars), 0, "{}", stderr(&jars));
+    assert!(stdout(&jars).contains("androidx.compose.runtime:runtime:1.7.0"), "{}", stdout(&jars));
+    assert!(stderr(&jars).contains("1 library lint.jars"), "{}", stderr(&jars));
+
+    // Mutating a build file invalidates the staleness key so --if-stale attempts to run Gradle.
+    write_file(&dir.join("app/build.gradle.kts"), "plugins { id(\"com.android.application\") }\n// changed\n");
+    let k2 = run(&["model", s(&dir), "--print-key"]);
+    assert_ne!(stdout(&k2).trim(), key_str);
+    let stale = run(&["model", s(&dir), "--if-stale"]);
+    assert_eq!(code(&stale), 2, "stale model without gradlew should try Gradle and fail");
+    assert!(stderr(&stale).contains("no Gradle wrapper"), "{}", stderr(&stale));
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn parity_shadow_mode_targets_baseline_and_json() {
+    let dir = temp_dir("parity-shadow-mode");
+    write_file(&dir.join("detekt.yml"), "style:\n  ForbiddenComment:\n    active: true\n");
+    write_file(
+        &dir.join("m1/src/main/kotlin/A.kt"),
+        "fun a() {\n    // TODO: legacy baselined\n}\n",
+    );
+    write_file(
+        &dir.join("m2/src/main/kotlin/B.kt"),
+        "fun b() {\n    // TODO: only in greenlight\n}\n",
+    );
+
+    // Record baseline when m1/A.kt has only the legacy TODO (m2/B.kt not yet touched or excluded via only m1).
+    let bl = dir.join("greenlight-baseline.txt");
+    let mk_bl = run(&[
+        "baseline",
+        s(&dir),
+        "--detekt-config",
+        s(&dir.join("detekt.yml")),
+        "--no-default-config",
+        "--baseline",
+        s(&bl),
+        "--exclude",
+        "m2/**",
+    ]);
+    assert_eq!(code(&mk_bl), 0, "stderr:\n{}", stderr(&mk_bl));
+
+    // Now add a NEW TODO in m1/A.kt.
+    write_file(
+        &dir.join("m1/src/main/kotlin/A.kt"),
+        "fun a() {\n    // TODO: legacy baselined\n    // TODO: newly added\n}\n",
+    );
+
+    // Report lists BOTH m1/A.kt TODOs, and does NOT list m2/B.kt (so whole-repo parity would differ on m2/B.kt).
+    let report = dir.join("detekt.xml");
+    write_file(
+        &report,
+        &format!(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<checkstyle version=\"4.3\">\n  <file name=\"{}\">\n    <error line=\"2\" column=\"5\" severity=\"error\" message=\"Forbidden TODO todo marker in comment, please do the changes.\" source=\"detekt.ForbiddenComment\"/>\n    <error line=\"3\" column=\"5\" severity=\"error\" message=\"Forbidden TODO todo marker in comment, please do the changes.\" source=\"detekt.ForbiddenComment\"/>\n  </file>\n</checkstyle>\n",
+            dir.join("m1/src/main/kotlin/A.kt").display()
+        ),
+    );
+
+    // Whole-repo parity fails because m2/B.kt has 1 extra finding.
+    let whole = run(&[
+        "parity",
+        s(&dir),
+        "--detekt-config",
+        s(&dir.join("detekt.yml")),
+        "--no-default-config",
+        "--detekt-report",
+        s(&report),
+    ]);
+    assert_eq!(code(&whole), 1, "stdout:\n{}", stdout(&whole));
+
+    // Targeted parity via --files-from focuses only on m1/A.kt and passes (2 matched, 0 missed, 0 extra).
+    let files_list = dir.join("changed.txt");
+    write_file(&files_list, &format!("{}\n", dir.join("m1/src/main/kotlin/A.kt").display()));
+    let targeted = run(&[
+        "parity",
+        s(&dir),
+        "--files-from",
+        s(&files_list),
+        "--detekt-config",
+        s(&dir.join("detekt.yml")),
+        "--no-default-config",
+        "--detekt-report",
+        s(&report),
+    ]);
+    assert_eq!(code(&targeted), 0, "stdout:\n{}\nstderr:\n{}", stdout(&targeted), stderr(&targeted));
+    assert!(stdout(&targeted).contains("2 matched, 0 missed, 0 extra"), "{}", stdout(&targeted));
+
+    // Adding --baseline + --json drops the baselined line from BOTH sides, comparing only the 1 new finding!
+    let shadow = run(&[
+        "parity",
+        s(&dir),
+        "--files-from",
+        s(&files_list),
+        "--baseline",
+        s(&bl),
+        "--json",
+        "--examples",
+        "--detekt-config",
+        s(&dir.join("detekt.yml")),
+        "--no-default-config",
+        "--detekt-report",
+        s(&report),
+    ]);
+    assert_eq!(code(&shadow), 0, "stdout:\n{}\nstderr:\n{}", stdout(&shadow), stderr(&shadow));
+    let js = stdout(&shadow);
+    assert!(js.contains("\"matched\": 1, \"missed\": 0, \"extra\": 0"), "{js}");
+    assert!(js.contains("\"rule\":\"ForbiddenComment\""), "{js}");
+    assert!(js.contains("\"status\":\"exact\""), "{js}");
+    assert!(js.contains("\"missed_examples\":[]"), "{js}");
+
+    // `parity --help` documents the new shadow-mode options.
+    let help = run(&["parity", "--help"]);
+    assert_eq!(code(&help), 0);
+    for flag in ["--baseline", "--json", "--changed-since", "--staged", "--files-from"] {
+        assert!(stdout(&help).contains(flag), "parity --help missing {flag}:\n{}", stdout(&help));
+    }
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn baseline_prune_and_incremental_update() {
+    let dir = temp_dir("baseline-incremental");
+    write_file(&dir.join("detekt.yml"), "style:\n  ForbiddenComment:\n    active: true\n");
+    write_file(
+        &dir.join("m1/A.kt"),
+        "fun a() {\n    // TODO: stay\n    // TODO: will be fixed\n}\n",
+    );
+    write_file(
+        &dir.join("m2/B.kt"),
+        "fun b() {\n    // TODO: untouched module\n}\n",
+    );
+    let bl = dir.join("greenlight-baseline.txt");
+
+    // 1. Write initial whole-project baseline (3 findings).
+    let init = run(&[
+        "baseline",
+        s(&dir),
+        "--detekt-config",
+        s(&dir.join("detekt.yml")),
+        "--no-default-config",
+        "--baseline",
+        s(&bl),
+    ]);
+    assert_eq!(code(&init), 0, "stderr:\n{}", stderr(&init));
+    assert!(stderr(&init).contains("wrote 3 findings"), "{}", stderr(&init));
+
+    // 2. Fix one TODO in m1/A.kt AND introduce a brand-new TODO in m1/A.kt, plus a new TODO in m2/B.kt.
+    write_file(
+        &dir.join("m1/A.kt"),
+        "fun a() {\n    // TODO: stay\n    // TODO: brand new in m1\n}\n",
+    );
+    write_file(
+        &dir.join("m2/B.kt"),
+        "fun b() {\n    // TODO: untouched module\n    // TODO: brand new in m2\n}\n",
+    );
+
+    // 3. `baseline --prune` drops ONLY the fixed TODO (1 stale removed, 2 remaining) and does NOT baseline either new TODO!
+    let pruned = run(&[
+        "baseline",
+        s(&dir),
+        "--prune",
+        "--detekt-config",
+        s(&dir.join("detekt.yml")),
+        "--no-default-config",
+        "--baseline",
+        s(&bl),
+    ]);
+    assert_eq!(code(&pruned), 0, "stderr:\n{}", stderr(&pruned));
+    assert!(stderr(&pruned).contains("pruned 1 stale baseline entries (2 remaining)"), "{}", stderr(&pruned));
+
+    // `check --strict` must report 2 new findings and 0 stale baseline entries.
+    let chk1 = run(&[
+        "check",
+        s(&dir),
+        "--strict",
+        "--detekt-config",
+        s(&dir.join("detekt.yml")),
+        "--no-default-config",
+        "--baseline",
+        s(&bl),
+    ]);
+    assert_eq!(code(&chk1), 1, "stdout:\n{}\nstderr:\n{}", stdout(&chk1), stderr(&chk1));
+    assert!(stderr(&chk1).contains("2 new findings"), "{}", stderr(&chk1));
+    assert!(!stderr(&chk1).contains("no longer found"), "{}", stderr(&chk1));
+
+    // 4. `baseline --update` targeting ONLY `m1`: refreshes `m1/A.kt` (baselining its new TODO) while leaving `m2/B.kt` untouched!
+    let updated = run(&[
+        "baseline",
+        "--update",
+        "--root",
+        s(&dir),
+        s(&dir.join("m1")),
+        "--detekt-config",
+        s(&dir.join("detekt.yml")),
+        "--no-default-config",
+        "--baseline",
+        s(&bl),
+    ]);
+    assert_eq!(code(&updated), 0, "stderr:\n{}", stderr(&updated));
+    assert!(stderr(&updated).contains("updated 2 findings in targeted files (3 total)"), "{}", stderr(&updated));
+
+    // `check` now reports ONLY the 1 new finding in `m2/B.kt`; `m1/A.kt` is clean!
+    let chk2 = run(&[
+        "check",
+        s(&dir),
+        "--detekt-config",
+        s(&dir.join("detekt.yml")),
+        "--no-default-config",
+        "--baseline",
+        s(&bl),
+    ]);
+    assert_eq!(code(&chk2), 1, "stdout:\n{}\nstderr:\n{}", stdout(&chk2), stderr(&chk2));
+    assert!(stderr(&chk2).contains("1 new finding"), "{}", stderr(&chk2));
+    assert!(stdout(&chk2).contains("m2/B.kt") && !stdout(&chk2).contains("m1/A.kt"), "{}", stdout(&chk2));
+
+    // 5. Usage errors and help text.
+    let both = run(&["baseline", s(&dir), "--prune", "--update", "--baseline", s(&bl)]);
+    assert_eq!(code(&both), 2);
+    let missing_bl = run(&["baseline", s(&dir), "--prune", "--baseline", s(&dir.join("does-not-exist.txt"))]);
+    assert_eq!(code(&missing_bl), 2);
+    let help = run(&["baseline", "--help"]);
+    assert_eq!(code(&help), 0);
+    assert!(stdout(&help).contains("--prune") && stdout(&help).contains("--update"), "{}", stdout(&help));
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+

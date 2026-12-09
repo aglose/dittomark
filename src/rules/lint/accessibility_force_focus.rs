@@ -11,12 +11,12 @@
 //! and `AccessibilityAction.ACTION_ACCESSIBILITY_FOCUS.id` count; the name is matched as written,
 //! whatever it resolves to).
 //!
-//! Ported for Kotlin (dittomark does not parse Java). The receiver must be written with a type that
+//! Ported for Kotlin (greenlight does not parse Java). The receiver must be written with a type that
 //! is `android.view.View` or one of the platform's public subclasses of it (from the API 35
 //! `android.jar`): a cast, or the declared type of the parameter, property or variable it names.
 //! The value: an integer literal `64` (decimal, hex or binary), possibly parenthesized.
 //!
-//! Not decided (lint reports, dittomark does not): receivers whose type only resolution knows (an
+//! Not decided (lint reports, greenlight does not): receivers whose type only resolution knows (an
 //! implicit `this` in a custom view, a library or project subclass of `View`, a call's return
 //! type), and values held in other constants or computed (`1 shl 6`).
 
@@ -38,7 +38,7 @@ pub static ACCESSIBILITY_FOCUS: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&ACCESSIBILITY_FOCUS];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]

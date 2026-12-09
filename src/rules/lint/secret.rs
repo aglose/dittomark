@@ -13,7 +13,7 @@
 //! only when the field is in the same file (in another file only in a Gradle project, for fields
 //! in its main source folders).
 //!
-//! What dittomark decides from source:
+//! What greenlight decides from source:
 //! - the class by the file's imports (or written in full);
 //! - the reference, resolved by Kotlin's scoping within the file: locals and parameters of the
 //!   enclosing functions and lambdas; then properties of the enclosing classes (and their
@@ -26,7 +26,7 @@
 //!   Gradle-only branch), a field with any `@Suppress`/`@SuppressLint` on it or around it (lint
 //!   asks its driver whether that suppresses this issue).
 //!
-//! Java sources are not parsed by dittomark; this port is for Kotlin.
+//! Java sources are not parsed by greenlight; this port is for Kotlin.
 
 use crate::rules::prelude::*;
 
@@ -44,7 +44,7 @@ pub static SECRET_IN_SOURCE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&SECRET_IN_SOURCE];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const MODEL: &str = "com.google.ai.client.generativeai.GenerativeModel";

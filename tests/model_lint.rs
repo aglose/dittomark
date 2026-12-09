@@ -1,4 +1,4 @@
-//! Integration tests for `.dittomark/model`-backed lint checks:
+//! Integration tests for `.greenlight/model`-backed lint checks:
 //! - `MissingPermission` in Gradle multi-module projects (merged project + AAR library manifests,
 //!   `tools:node="remove"`, and safe fallback to silent when manifest info is absent/missing).
 //! - `AppCompatResource` per-module transitive `Model::depends_on`.
@@ -7,14 +7,14 @@
 //!   partial-analysis suppression.
 //! - `PictureInPictureIssue` detecting PiP activities merged from external AAR manifests.
 
-use dittomark::config::Config;
-use dittomark::engine::Engine;
-use dittomark::model::{key, Artifact, Model, Module, MODEL_FILE};
+use greenlight::config::Config;
+use greenlight::engine::Engine;
+use greenlight::model::{key, Artifact, Model, Module, MODEL_FILE};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 fn temp_dir(tag: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("dittomark-model-lint-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("greenlight-model-lint-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir
@@ -214,8 +214,8 @@ fn credential_dependency_uses_model_and_library_manifests() {
 
 #[test]
 fn missing_permission_and_pip_and_locale_in_gradle_with_model() {
-    let Some(cp) = std::env::var_os("DITTOMARK_TEST_LINT_CLASSPATH") else {
-        println!("model_lint gradle semantic tests: skipped (DITTOMARK_TEST_LINT_CLASSPATH is not set)");
+    let Some(cp) = std::env::var_os("GREENLIGHT_TEST_LINT_CLASSPATH") else {
+        println!("model_lint gradle semantic tests: skipped (GREENLIGHT_TEST_LINT_CLASSPATH is not set)");
         return;
     };
     let cp_path = Path::new(&cp);
@@ -400,8 +400,8 @@ class MyActivity : Activity() {
 
 #[test]
 fn query_permissions_needed_and_batch2_in_gradle_with_model() {
-    let Some(cp) = std::env::var_os("DITTOMARK_TEST_LINT_CLASSPATH") else {
-        println!("model_lint gradle batch2 tests: skipped (DITTOMARK_TEST_LINT_CLASSPATH is not set)");
+    let Some(cp) = std::env::var_os("GREENLIGHT_TEST_LINT_CLASSPATH") else {
+        println!("model_lint gradle batch2 tests: skipped (GREENLIGHT_TEST_LINT_CLASSPATH is not set)");
         return;
     };
     let cp_path = Path::new(&cp);
@@ -583,8 +583,8 @@ class FakeSplashActivity : Activity() {
 
 #[test]
 fn batch3_model_and_gradle_lint_checks() {
-    let Some(cp) = std::env::var_os("DITTOMARK_TEST_LINT_CLASSPATH") else {
-        println!("model_lint gradle batch3 tests: skipped (DITTOMARK_TEST_LINT_CLASSPATH is not set)");
+    let Some(cp) = std::env::var_os("GREENLIGHT_TEST_LINT_CLASSPATH") else {
+        println!("model_lint gradle batch3 tests: skipped (GREENLIGHT_TEST_LINT_CLASSPATH is not set)");
         return;
     };
     let cp_path = Path::new(&cp);
@@ -1036,7 +1036,7 @@ fn wearable_configuration_action_uses_model_and_aar_manifests() {
             ),
         ]
     );
-    assert!(run(false).is_empty(), "without .dittomark/model, WearableConfigurationAction/WearableActionDuplicate must stay silent");
+    assert!(run(false).is_empty(), "without .greenlight/model, WearableConfigurationAction/WearableActionDuplicate must stay silent");
 
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -1171,7 +1171,7 @@ class Caller {
         ]
     );
 
-    // Without .dittomark/model, only the explicit `api("androidx.fragment:fragment:1.2.5")` DSL module reports.
+    // Without .greenlight/model, only the explicit `api("androidx.fragment:fragment:1.2.5")` DSL module reports.
     let no_model = run(false);
     assert_eq!(
         no_model,
@@ -1649,7 +1649,7 @@ fn manifest_app_indexing_overrides_wearable_and_mock_location() {
         ]
     );
 
-    // Without .dittomark/model: MockLocation, WearableBindListener, and uses-sdk GradleOverrides stay silent.
+    // Without .greenlight/model: MockLocation, WearableBindListener, and uses-sdk GradleOverrides stay silent.
     let no_model = run(false);
     let ids: Vec<&str> = no_model.iter().map(|x| x.0.as_str()).collect();
     assert_eq!(ids, vec!["GradleOverrides", "AppIndexingService"], "{no_model:?}");
@@ -1812,7 +1812,7 @@ fun use(): Int {
             ),
         ]
     );
-    assert!(run(false).is_empty(), "without .dittomark/model, PrivateResource must stay silent");
+    assert!(run(false).is_empty(), "without .greenlight/model, PrivateResource must stay silent");
 
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -1912,14 +1912,14 @@ fn incompatible_media_browser_service_compat_version_model_and_hierarchy() {
             ("app_old/build.gradle.kts".into(), 3, 21, msg),
         ]
     );
-    assert!(run(false).is_empty(), "without .dittomark/model, IncompatibleMediaBrowserServiceCompatVersion must stay silent");
+    assert!(run(false).is_empty(), "without .greenlight/model, IncompatibleMediaBrowserServiceCompatVersion must stay silent");
 
     let _ = std::fs::remove_dir_all(&dir);
 }
 
 #[test]
 fn model_placeholders_res_values_and_build_config_fields_round_trip_and_compat() {
-    use dittomark::model::{GeneratedField, Placeholder};
+    use greenlight::model::{GeneratedField, Placeholder};
 
     let model = Model {
         key: "00112233445566778899aabbccddeeff".into(),
@@ -1968,7 +1968,7 @@ fn model_placeholders_res_values_and_build_config_fields_round_trip_and_compat()
 
     // Backward compatibility: an old v1 model without placeholder/res-value/build-config-field lines
     // still parses cleanly with empty Vecs.
-    let legacy_v1 = "dittomark-model\t1\n\
+    let legacy_v1 = "greenlight-model\t1\n\
                      key\t00112233445566778899aabbccddeeff\n\
                      module\t:app\tapp\n\
                      kind\tapp\n\
@@ -1979,7 +1979,7 @@ fn model_placeholders_res_values_and_build_config_fields_round_trip_and_compat()
     assert!(parsed_legacy.modules[0].res_values.is_empty());
     assert!(parsed_legacy.modules[0].build_config_fields.is_empty());
 
-    // Integration: `.dittomark/model` on disk is loaded by `model::apply` for a Gradle project.
+    // Integration: `.greenlight/model` on disk is loaded by `model::apply` for a Gradle project.
     let dir = temp_dir("model-build-fields");
     write_file(&dir, "settings.gradle.kts", "include(\":app\", \":lib\")\n");
     write_file(&dir, "app/build.gradle.kts", "plugins { id(\"com.android.application\") }\n");
@@ -1989,8 +1989,8 @@ fn model_placeholders_res_values_and_build_config_fields_round_trip_and_compat()
     write_file(&dir, MODEL_FILE, &disk_model.write());
 
     let mut cfg = Config::new(dir.clone());
-    dittomark::model::apply(&mut cfg);
-    let loaded = cfg.model.as_ref().expect("model loaded from .dittomark/model");
+    greenlight::model::apply(&mut cfg);
+    let loaded = cfg.model.as_ref().expect("model loaded from .greenlight/model");
     let loaded_app = loaded.module_for_file("app/src/main/kotlin/App.kt").unwrap();
     assert_eq!(loaded_app.placeholder("appAuthRedirectScheme"), Some("com.example.app"));
     assert_eq!(loaded_app.res_values.len(), 2);
@@ -2001,8 +2001,8 @@ fn model_placeholders_res_values_and_build_config_fields_round_trip_and_compat()
 
 #[test]
 fn model_lint_options_apply_to_groovy_module_without_warning() {
-    use dittomark::lintopts::LintOptions;
-    use dittomark::rules::Severity;
+    use greenlight::lintopts::LintOptions;
+    use greenlight::rules::Severity;
 
     let dir = temp_dir("model-lint-opts");
     write_file(&dir, "settings.gradle", "include ':app'\n");
@@ -2108,7 +2108,7 @@ fn model_vector_support_lib_controls_vector_checks_in_groovy_module() {
 
 #[test]
 fn model_custom_source_dirs_discover_res_manifest_and_test_sets() {
-    use dittomark::model::SourceDir;
+    use greenlight::model::SourceDir;
 
     let dir = temp_dir("model-source-dirs");
     write_file(&dir, "settings.gradle", "include ':app'\n");
@@ -2161,7 +2161,7 @@ fn model_custom_source_dirs_discover_res_manifest_and_test_sets() {
 
 #[test]
 fn model_detekt_synthesis_honors_configs_excludes_and_sets_keeping_lint_on() {
-    use dittomark::model::DetektModel;
+    use greenlight::model::DetektModel;
 
     let dir = temp_dir("model-detekt");
     write_file(&dir, "settings.gradle.kts", "include(\":feature\")\n");
@@ -2236,3 +2236,552 @@ fn model_detekt_synthesis_honors_configs_excludes_and_sets_keeping_lint_on() {
 
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn rtl_enabled_uses_merged_manifest_in_gradle_builds() {
+    let layout_rtl = "<TextView xmlns:android=\"http://schemas.android.com/apk/res/android\" android:textAlignment=\"viewStart\" android:gravity=\"start\"/>\n";
+    let layout_left = "<TextView xmlns:android=\"http://schemas.android.com/apk/res/android\" android:paddingLeft=\"8dp\"/>\n";
+
+    // Case 1: App sets android:supportsRtl="true"; library dependencies use RTL attributes
+    // (one with no <application>, one with <application><activity/></application>). Neither
+    // library nor app should get RtlEnabled.
+    let dir1 = temp_dir("rtl-app-sets-true");
+    write_file(&dir1, "settings.gradle.kts", "include(\":app\", \":lib1\", \":lib2\")\n");
+    write_file(
+        &dir1,
+        "app/build.gradle.kts",
+        "plugins { id(\"com.android.application\") }\nandroid { defaultConfig { minSdk = 21; targetSdk = 34 } }\ndependencies { implementation(project(\":lib1\")); implementation(project(\":lib2\")) }\n",
+    );
+    write_file(
+        &dir1,
+        "app/src/main/AndroidManifest.xml",
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><application android:supportsRtl=\"true\"/></manifest>\n",
+    );
+    write_file(&dir1, "lib1/build.gradle.kts", "plugins { id(\"com.android.library\") }\n");
+    write_file(&dir1, "lib1/src/main/AndroidManifest.xml", "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"/>\n");
+    write_file(&dir1, "lib1/src/main/res/layout/a.xml", layout_rtl);
+    write_file(&dir1, "lib2/build.gradle.kts", "plugins { id(\"com.android.library\") }\n");
+    write_file(
+        &dir1,
+        "lib2/src/main/AndroidManifest.xml",
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><application><activity android:name=\".A\"/></application></manifest>\n",
+    );
+    write_file(&dir1, "lib2/src/main/res/layout/b.xml", layout_rtl);
+
+    let mut cfg1 = Config::new(dir1.clone());
+    cfg1.detekt_enabled = false;
+    cfg1.only = vec!["RtlEnabled".into()];
+    let run1 = Engine::new(cfg1).run();
+    assert!(run1.findings.is_empty(), "expected 0 RtlEnabled when app sets supportsRtl, got {:?}", run1.findings);
+    let _ = std::fs::remove_dir_all(&dir1);
+
+    // Case 2: App has <application> WITHOUT android:supportsRtl, and library uses RTL attributes.
+    // RtlEnabled must report ONCE on app's manifest, NOT on the library's manifest.
+    let dir2 = temp_dir("rtl-app-omits");
+    write_file(&dir2, "settings.gradle.kts", "include(\":app\", \":lib\")\n");
+    write_file(
+        &dir2,
+        "app/build.gradle.kts",
+        "plugins { id(\"com.android.application\") }\nandroid { defaultConfig { minSdk = 21; targetSdk = 34 } }\ndependencies { implementation(project(\":lib\")) }\n",
+    );
+    write_file(
+        &dir2,
+        "app/src/main/AndroidManifest.xml",
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><application/></manifest>\n",
+    );
+    write_file(&dir2, "lib/build.gradle.kts", "plugins { id(\"com.android.library\") }\n");
+    write_file(&dir2, "lib/src/main/AndroidManifest.xml", "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"/>\n");
+    write_file(&dir2, "lib/src/main/res/layout/a.xml", layout_rtl);
+
+    let mut cfg2 = Config::new(dir2.clone());
+    cfg2.detekt_enabled = false;
+    cfg2.only = vec!["RtlEnabled".into()];
+    let run2 = Engine::new(cfg2).run();
+    let files2: Vec<&str> = run2.findings.iter().map(|f| run2.files[f.file as usize].rel.as_str()).collect();
+    assert_eq!(files2, vec!["app/src/main/AndroidManifest.xml"], "expected RtlEnabled only on app manifest");
+    let _ = std::fs::remove_dir_all(&dir2);
+
+    // Case 3: App omits supportsRtl in source, but external AAR manifest in .greenlight/model
+    // sets android:supportsRtl="true" -> 0 RtlEnabled.
+    let dir3 = temp_dir("rtl-aar-manifest");
+    let aar_dir = temp_dir("rtl-aar-ext");
+    write_file(&dir3, "settings.gradle.kts", "include(\":app\")\n");
+    write_file(&dir3, "app/build.gradle.kts", "plugins { id(\"com.android.application\") }\nandroid { defaultConfig { minSdk = 21; targetSdk = 34 } }\n");
+    write_file(
+        &dir3,
+        "app/src/main/AndroidManifest.xml",
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><application/></manifest>\n",
+    );
+    write_file(&dir3, "app/src/main/res/layout/a.xml", layout_rtl);
+    let aar_manifest = write_file(
+        &aar_dir,
+        "AndroidManifest.xml",
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><application android:supportsRtl=\"true\"/></manifest>\n",
+    );
+    let model3 = Arc::new(Model {
+        key: key::staleness_key(&dir3),
+        lib_manifests: vec![Artifact { coordinates: "com.example:rtl:1.0".into(), path: aar_manifest }],
+        modules: vec![Module {
+            path: ":app".into(),
+            dir: "app".into(),
+            kind: Some("app".into()),
+            min_sdk: Some(21),
+            target_sdk: Some(34),
+            manifests: vec![("debugRuntimeClasspath".into(), vec![0])],
+            ..Module::default()
+        }],
+        ..Model::default()
+    });
+    let mut cfg3 = Config::new(dir3.clone());
+    cfg3.detekt_enabled = false;
+    cfg3.only = vec!["RtlEnabled".into()];
+    cfg3.model = Some(model3);
+    let run3 = Engine::new(cfg3).run();
+    assert!(run3.findings.is_empty(), "expected 0 RtlEnabled when AAR manifest sets supportsRtl, got {:?}", run3.findings);
+    let _ = std::fs::remove_dir_all(&dir3);
+    let _ = std::fs::remove_dir_all(&aar_dir);
+
+    // Case 4: Unlinked module (convention plugin -> ModuleKind::Unknown) with no <application>
+    // element must not report RtlEnabled (mirrors RtlDetector.getMergedManifestRtlSetting == null).
+    let dir4 = temp_dir("rtl-lib-no-app-tag");
+    write_file(&dir4, "settings.gradle.kts", "include(\":lib\")\n");
+    write_file(&dir4, "lib/build.gradle.kts", "plugins { id(\"my.custom.android.library\") }\n");
+    write_file(&dir4, "lib/src/main/AndroidManifest.xml", "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"/>\n");
+    write_file(&dir4, "lib/src/main/res/layout/a.xml", layout_rtl);
+    let mut cfg4 = Config::new(dir4.clone());
+    cfg4.detekt_enabled = false;
+    cfg4.only = vec!["RtlEnabled".into()];
+    let run4 = Engine::new(cfg4).run();
+    assert!(run4.findings.is_empty(), "expected 0 RtlEnabled on manifest without <application>, got {:?}", run4.findings);
+    let _ = std::fs::remove_dir_all(&dir4);
+
+    // Case 5: Two apps in one build — app_off sets supportsRtl="false" (dep lib_off), app_on sets
+    // supportsRtl="true" (dep lib_on). RtlHardcoded fires only on lib_on, not lib_off.
+    let dir5 = temp_dir("rtl-two-apps");
+    write_file(&dir5, "settings.gradle.kts", "include(\":app_off\", \":app_on\", \":lib_off\", \":lib_on\")\n");
+    write_file(
+        &dir5,
+        "app_off/build.gradle.kts",
+        "plugins { id(\"com.android.application\") }\nandroid { defaultConfig { minSdk = 21; targetSdk = 34 } }\ndependencies { implementation(project(\":lib_off\")) }\n",
+    );
+    write_file(
+        &dir5,
+        "app_off/src/main/AndroidManifest.xml",
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><application android:supportsRtl=\"false\"/></manifest>\n",
+    );
+    write_file(
+        &dir5,
+        "app_on/build.gradle.kts",
+        "plugins { id(\"com.android.application\") }\nandroid { defaultConfig { minSdk = 21; targetSdk = 34 } }\ndependencies { implementation(project(\":lib_on\")) }\n",
+    );
+    write_file(
+        &dir5,
+        "app_on/src/main/AndroidManifest.xml",
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><application android:supportsRtl=\"true\"/></manifest>\n",
+    );
+    write_file(&dir5, "lib_off/build.gradle.kts", "plugins { id(\"com.android.library\") }\n");
+    write_file(&dir5, "lib_off/src/main/AndroidManifest.xml", "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"/>\n");
+    write_file(&dir5, "lib_off/src/main/res/layout/a.xml", layout_left);
+    write_file(&dir5, "lib_on/build.gradle.kts", "plugins { id(\"com.android.library\") }\n");
+    write_file(&dir5, "lib_on/src/main/AndroidManifest.xml", "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"/>\n");
+    write_file(&dir5, "lib_on/src/main/res/layout/b.xml", layout_left);
+
+    let mut cfg5 = Config::new(dir5.clone());
+    cfg5.detekt_enabled = false;
+    cfg5.min_sdk = 21;
+    cfg5.min_sdk_known = true;
+    cfg5.only = vec!["RtlHardcoded".into(), "RtlEnabled".into()];
+    let run5 = Engine::new(cfg5).run();
+    let got5: Vec<(&str, &str)> = run5.findings.iter().map(|f| (run5.metas[f.rule as usize].id, run5.files[f.file as usize].rel.as_str())).collect();
+    assert_eq!(got5, vec![("RtlHardcoded", "lib_on/src/main/res/layout/b.xml")], "got {got5:?}");
+    let _ = std::fs::remove_dir_all(&dir5);
+}
+
+#[test]
+fn model_detekt_prefers_enabled_variant_task_and_excludes_ignored_build_types() {
+    use greenlight::model::DetektModel;
+    let dir = temp_dir("model-detekt-enabled-bt");
+    write_file(&dir, "settings.gradle.kts", "include(\":app\")\n");
+    write_file(&dir, "build.gradle.kts", "fun emptyRoot() {}\n");
+    write_file(&dir, "app/build.gradle.kts", "plugins { id(\"com.android.application\") }\n");
+    write_file(&dir, "disabled-detekt.yml", "empty-blocks:\n  EmptyClassBlock:\n    active: true\n");
+    write_file(&dir, "debug-detekt.yml", "style:\n  ForbiddenComment:\n    active: true\n");
+    write_file(&dir, "kts-detekt.yml", "empty-blocks:\n  EmptyFunctionBlock:\n    active: true\n");
+    write_file(&dir, "app/src/main/kotlin/Main.kt", "class EmptyMain {}\nfun m() {\n    // TODO: main\n}\n");
+    write_file(&dir, "app/src/debug/kotlin/Dbg.kt", "fun d() {\n    // TODO: debug\n}\n");
+    write_file(&dir, "app/src/release/kotlin/Rel.kt", "fun r() {\n    // TODO: release ignored\n}\n");
+    write_file(&dir, "app/src/freeRelease/kotlin/FreeRel.kt", "fun fr() {\n    // TODO: flavor+release ignored\n}\n");
+    write_file(&dir, "app/src/benchmark/kotlin/Bench.kt", "fun b() {\n    // TODO: benchmark ignored\n}\n");
+
+    let model = Arc::new(Model {
+        key: key::staleness_key(&dir),
+        modules: vec![
+            Module {
+                path: ":".into(),
+                dir: ".".into(),
+                detekt: vec![DetektModel {
+                    task: "detektBuildScripts".into(),
+                    config: vec!["kts-detekt.yml".into()],
+                    build_upon_default_config: Some(false),
+                    enabled: Some(false),
+                    ..DetektModel::default()
+                }],
+                ..Module::default()
+            },
+            Module {
+                path: ":app".into(),
+                dir: "app".into(),
+                kind: Some("app".into()),
+                detekt: vec![
+                    DetektModel {
+                        task: "extension".into(),
+                        ignored_build_types: vec!["release".into(), "benchmark".into()],
+                        build_upon_default_config: Some(false),
+                        ..DetektModel::default()
+                    },
+                    DetektModel {
+                        task: "detekt".into(),
+                        config: vec!["disabled-detekt.yml".into()],
+                        build_upon_default_config: Some(false),
+                        enabled: Some(false),
+                        ..DetektModel::default()
+                    },
+                    DetektModel {
+                        task: "detektDebug".into(),
+                        config: vec!["debug-detekt.yml".into()],
+                        build_upon_default_config: Some(false),
+                        enabled: Some(true),
+                        ..DetektModel::default()
+                    },
+                ],
+                ..Module::default()
+            },
+        ],
+        ..Model::default()
+    });
+
+    let mut cfg = Config::new(dir.clone());
+    cfg.detekt_defaults = false;
+    cfg.lint_enabled = false;
+    cfg.ktlint_enabled = false;
+    cfg.model = Some(model);
+    let run = Engine::new(cfg).run();
+    let got: Vec<(&str, &str)> = run.findings.iter().map(|f| (run.metas[f.rule as usize].id, run.files[f.file as usize].rel.as_str())).collect();
+
+    assert!(got.contains(&("ForbiddenComment", "app/src/main/kotlin/Main.kt")), "enabled detektDebug config must apply: {got:?}");
+    assert!(got.contains(&("ForbiddenComment", "app/src/debug/kotlin/Dbg.kt")), "debug source set must be checked: {got:?}");
+    assert!(!got.iter().any(|(r, _)| *r == "EmptyClassBlock"), "disabled :app:detekt config must not apply: {got:?}");
+    assert!(!got.iter().any(|(_, rel)| rel.contains("src/release/") || rel.contains("src/freeRelease/") || rel.contains("src/benchmark/")), "ignoredBuildTypes must be excluded: {got:?}");
+    assert!(!got.iter().any(|(r, rel)| *r == "EmptyFunctionBlock" && *rel == "build.gradle.kts"), "disabled detektBuildScripts must not run: {got:?}");
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn merged_manifest_placeholders_res_configs_and_app_modules() {
+    use greenlight::model::Placeholder;
+
+    // 1. Manifest placeholder substitution in merged RTL evaluation.
+    let dir = temp_dir("merged-placeholder-rtl");
+    write_file(&dir, "settings.gradle.kts", "include(\":app\", \":lib\")\n");
+    write_file(&dir, "app/build.gradle.kts", "plugins { id(\"com.android.application\") }\ndependencies { implementation(project(\":lib\")) }\n");
+    write_file(&dir, "lib/build.gradle.kts", "plugins { id(\"com.android.library\") }\n");
+    write_file(
+        &dir,
+        "app/src/main/AndroidManifest.xml",
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><application android:supportsRtl=\"${enableRtl}\"/></manifest>\n",
+    );
+    write_file(&dir, "lib/src/main/AndroidManifest.xml", "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"/>\n");
+    write_file(
+        &dir,
+        "lib/src/main/res/layout/item.xml",
+        "<LinearLayout xmlns:android=\"http://schemas.android.com/apk/res/android\" android:paddingLeft=\"8dp\"/>\n",
+    );
+
+    let make_model = |rtl_val: &str| {
+        Arc::new(Model {
+            key: key::staleness_key(&dir),
+            modules: vec![
+                Module {
+                    path: ":app".into(),
+                    dir: "app".into(),
+                    kind: Some("app".into()),
+                    min_sdk: Some(24),
+                    target_sdk: Some(35),
+                    project_deps: vec![":lib".into()],
+                    placeholders: vec![Placeholder { scope: "defaultConfig".into(), name: "enableRtl".into(), value: rtl_val.into() }],
+                    ..Module::default()
+                },
+                Module { path: ":lib".into(), dir: "lib".into(), kind: Some("lib".into()), min_sdk: Some(24), target_sdk: Some(35), ..Module::default() },
+            ],
+            ..Model::default()
+        })
+    };
+
+    let mut cfg_off = Config::new(dir.clone());
+    cfg_off.detekt_enabled = false;
+    cfg_off.only = vec!["RtlHardcoded".into(), "RtlEnabled".into()];
+    cfg_off.model = Some(make_model("false"));
+    let run_off = Engine::new(cfg_off).run();
+    assert!(run_off.findings.is_empty(), "supportsRtl=\"${{enableRtl}}\" -> false must suppress RTL: {:?}", run_off.findings);
+
+    let mut cfg_on = Config::new(dir.clone());
+    cfg_on.detekt_enabled = false;
+    cfg_on.only = vec!["RtlHardcoded".into()];
+    cfg_on.model = Some(make_model("true"));
+    let run_on = Engine::new(cfg_on).run();
+    assert_eq!(run_on.findings.len(), 1, "supportsRtl=\"${{enableRtl}}\" -> true must report RtlHardcoded: {:?}", run_on.findings);
+    let _ = std::fs::remove_dir_all(&dir);
+
+    // 2. `res_configs` limits MissingTranslation to configured locales.
+    let dir2 = temp_dir("res-configs-translation");
+    write_file(&dir2, "settings.gradle.kts", "include(\":app\")\n");
+    write_file(&dir2, "app/build.gradle.kts", "plugins { id(\"com.android.application\") }\n");
+    write_file(&dir2, "app/src/main/res/values/strings.xml", "<resources><string name=\"a\">A</string><string name=\"b\">B</string></resources>\n");
+    write_file(&dir2, "app/src/main/res/values-fr/strings.xml", "<resources><string name=\"a\">A fr</string></resources>\n");
+    write_file(&dir2, "app/src/main/res/values-de/strings.xml", "<resources><string name=\"a\">A de</string></resources>\n");
+    let model2 = Arc::new(Model {
+        key: key::staleness_key(&dir2),
+        modules: vec![Module {
+            path: ":app".into(),
+            dir: "app".into(),
+            kind: Some("app".into()),
+            res_configs: vec!["en".into(), "fr".into()],
+            ..Module::default()
+        }],
+        ..Model::default()
+    });
+    let mut cfg2 = Config::new(dir2.clone());
+    cfg2.detekt_enabled = false;
+    cfg2.only = vec!["MissingTranslation".into()];
+    cfg2.model = Some(model2);
+    let run2 = Engine::new(cfg2).run();
+    assert_eq!(run2.findings.len(), 1, "expected 1 MissingTranslation: {:?}", run2.findings);
+    assert!(run2.findings[0].msg.contains("French"), "expected only French, got: {}", run2.findings[0].msg);
+    assert!(!run2.findings[0].msg.contains("German"), "German is excluded by resConfigs: {}", run2.findings[0].msg);
+    let _ = std::fs::remove_dir_all(&dir2);
+
+    // 3. `[lint] app-modules` scopes lint findings to reachable modules while leaving detekt untouched.
+    let dir3 = temp_dir("app-modules-scope");
+    write_file(&dir3, "settings.gradle.kts", "include(\":app\", \":used\", \":transitive\", \":unused\", \":other_app\", \":other_lib\")\n");
+    for m in ["app", "used", "transitive", "unused", "other_app", "other_lib"] {
+        let plugin = if m.contains("app") { "com.android.application" } else { "com.android.library" };
+        write_file(&dir3, &format!("{m}/build.gradle.kts"), &format!("plugins {{ id(\"{plugin}\") }}\n"));
+        write_file(
+            &dir3,
+            &format!("{m}/src/main/res/layout/l.xml"),
+            "<TextView xmlns:android=\"http://schemas.android.com/apk/res/android\" android:text=\"Hardcoded\"/>\n",
+        );
+        write_file(&dir3, &format!("{m}/src/main/kotlin/Foo.kt"), "class Empty {}\n");
+    }
+    write_file(&dir3, "greenlight.toml", "[detekt]\nenabled = true\n[lint]\napp-modules = [\":app\"]\n");
+    let model3 = Arc::new(Model {
+        key: key::staleness_key(&dir3),
+        modules: vec![
+            Module { path: ":app".into(), dir: "app".into(), kind: Some("app".into()), project_deps: vec![":used".into()], ..Module::default() },
+            Module { path: ":used".into(), dir: "used".into(), kind: Some("lib".into()), project_deps: vec![":transitive".into()], ..Module::default() },
+            Module { path: ":transitive".into(), dir: "transitive".into(), kind: Some("lib".into()), ..Module::default() },
+            Module { path: ":unused".into(), dir: "unused".into(), kind: Some("lib".into()), ..Module::default() },
+            Module { path: ":other_app".into(), dir: "other_app".into(), kind: Some("app".into()), project_deps: vec![":other_lib".into()], ..Module::default() },
+            Module { path: ":other_lib".into(), dir: "other_lib".into(), kind: Some("lib".into()), ..Module::default() },
+        ],
+        ..Model::default()
+    });
+
+    let mut cfg3 = Config::load(dir3.clone(), &dir3.join("greenlight.toml")).unwrap();
+    assert_eq!(cfg3.lint_app_modules, vec![":app"]);
+    cfg3.only = vec!["HardcodedText".into(), "EmptyClassBlock".into()];
+    cfg3.model = Some(model3.clone());
+    let run3 = Engine::new(cfg3).run();
+    let mut lint_files: Vec<&str> = run3
+        .findings
+        .iter()
+        .filter(|f| run3.metas[f.rule as usize].id == "HardcodedText")
+        .map(|f| run3.files[f.file as usize].rel.as_str())
+        .collect();
+    lint_files.sort();
+    assert_eq!(
+        lint_files,
+        vec![
+            "app/src/main/res/layout/l.xml",
+            "transitive/src/main/res/layout/l.xml",
+            "used/src/main/res/layout/l.xml",
+        ]
+    );
+    let detekt_unused = run3
+        .findings
+        .iter()
+        .any(|f| run3.metas[f.rule as usize].id == "EmptyClassBlock" && run3.files[f.file as usize].rel == "unused/src/main/kotlin/Foo.kt");
+    assert!(detekt_unused, "app-modules must only scope lint findings, not detekt");
+
+    // Wildcard `"*"` includes every app module and its transitive deps, still dropping `:unused`.
+    let mut cfg3_all = Config::new(dir3.clone());
+    cfg3_all.detekt_enabled = false;
+    cfg3_all.lint_app_modules = vec!["*".into()];
+    cfg3_all.only = vec!["HardcodedText".into()];
+    cfg3_all.model = Some(model3);
+    let run3_all = Engine::new(cfg3_all).run();
+    let mut all_files: Vec<&str> = run3_all.findings.iter().map(|f| run3_all.files[f.file as usize].rel.as_str()).collect();
+    all_files.sort();
+    assert_eq!(
+        all_files,
+        vec![
+            "app/src/main/res/layout/l.xml",
+            "other_app/src/main/res/layout/l.xml",
+            "other_lib/src/main/res/layout/l.xml",
+            "transitive/src/main/res/layout/l.xml",
+            "used/src/main/res/layout/l.xml",
+        ]
+    );
+    let _ = std::fs::remove_dir_all(&dir3);
+}
+
+#[test]
+fn over_report_audit_regression_tests() {
+    let dir = temp_dir("audit-over-reports");
+    write_file(
+        &dir,
+        "src/Audit.kt",
+        r#"package p
+
+import android.app.Activity
+import android.app.AlarmManager
+import android.content.Context
+import android.media.ExifInterface
+import android.net.wifi.WifiManager
+import android.os.Build
+import android.os.Build.SERIAL
+import android.os.Bundle
+import com.google.android.gms.common.GooglePlayServicesNotAvailableException
+import com.google.firebase.analytics.FirebaseAnalytics
+
+typealias AlarmAlias = AlarmManager
+
+class Audit : Activity() {
+    fun serviceCastOk(ctx: Context): Boolean {
+        val check = ctx.getSystemService(Context.ALARM_SERVICE) is WifiManager
+        val notCheck = ctx.getSystemService(Context.ALARM_SERVICE) !is WifiManager
+        val aliased = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmAlias
+        val wifiOk = application.getSystemService(Context.WIFI_SERVICE)
+        val wifiOk2 = getApplication().getSystemService(Context.WIFI_SERVICE)
+        return check && notCheck && aliased != null && wifiOk != null && wifiOk2 != null
+    }
+
+    fun hardwareIdShadowed(SERIAL: String, Build: Holder): String {
+        try {
+            return SERIAL + Build.SERIAL
+        } catch (e: GooglePlayServicesNotAvailableException) {
+            val c = Class.forName("android.os.SystemProperties")
+            val m = c.getMethod("get", String::class.java)
+            return m.invoke(null, "ro.serialno") as String
+        }
+    }
+
+    fun analyticsShadowed(fa: FirebaseAnalytics) {
+        val bundle = Bundle()
+        bundle.putString("good_key", "v")
+        run {
+            val bundle = OtherBag()
+            bundle.putString("bad key", "v")
+        }
+        fa.logEvent("ok_event", bundle)
+    }
+
+    fun exifShadowed(): Int {
+        fun ExifInterface(x: Int) = x
+        return ExifInterface(42)
+    }
+}
+
+class Holder { val SERIAL = "safe" }
+class OtherBag { fun putString(k: String, v: String) {} }
+"#,
+    );
+
+    let mut cfg = Config::new(dir.clone());
+    cfg.detekt_enabled = false;
+    cfg.min_sdk = 21;
+    cfg.min_sdk_known = true;
+    cfg.only = vec![
+        "ServiceCast".into(),
+        "WifiManagerLeak".into(),
+        "WifiManagerPotentialLeak".into(),
+        "HardwareIds".into(),
+        "InvalidAnalyticsName".into(),
+        "ExifInterface".into(),
+    ];
+    let run = Engine::new(cfg).run();
+    // Only the explicit `import android.media.ExifInterface` line should be reported.
+    let got: Vec<(&str, u32, &str)> = run
+        .findings
+        .iter()
+        .map(|f| (run.metas[f.rule as usize].id, f.line, f.msg.as_str()))
+        .collect();
+    assert_eq!(got.len(), 1, "unexpected over-reports: {got:?}");
+    assert_eq!(got[0].0, "ExifInterface");
+    assert_eq!(got[0].1, 6);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn rtl_enabled_stays_silent_on_convention_plugin_libraries_without_model() {
+    let layout_rtl = "<TextView xmlns:android=\"http://schemas.android.com/apk/res/android\" android:textAlignment=\"viewStart\" android:gravity=\"start\"/>\n";
+    let dir = temp_dir("rtl-conv-plugins");
+    write_file(&dir, "settings.gradle.kts", "include(\":app\", \":ui\", \":sessions:repository\")\n");
+    write_file(&dir, "app/build.gradle.kts", "plugins { id(\"company.android.application\") }\n");
+    write_file(
+        &dir,
+        "app/src/main/AndroidManifest.xml",
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><application android:supportsRtl=\"true\"/></manifest>\n",
+    );
+    for lib in ["ui", "sessions/repository"] {
+        write_file(&dir, &format!("{lib}/build.gradle.kts"), "plugins { id(\"company.android.library\") }\n");
+        write_file(
+            &dir,
+            &format!("{lib}/src/main/AndroidManifest.xml"),
+            "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><application><service android:name=\".Svc\"/></application></manifest>\n",
+        );
+        write_file(&dir, &format!("{lib}/src/main/res/layout/a.xml"), layout_rtl);
+    }
+
+    // Without .greenlight/model, all module kinds are Unknown -> must not over-report RtlEnabled on library manifests.
+    let mut cfg = Config::new(dir.clone());
+    cfg.detekt_enabled = false;
+    cfg.only = vec!["RtlEnabled".into()];
+    let run = Engine::new(cfg).run();
+    assert!(run.findings.is_empty(), "expected 0 RtlEnabled on convention-plugin libraries without model, got {:?}", run.findings);
+
+    // With .greenlight/model identifying :app as Application and libraries as Library, if :app omits
+    // supportsRtl, RtlEnabled reports ONLY on :app's manifest (never on the libraries).
+    write_file(
+        &dir,
+        "app/src/main/AndroidManifest.xml",
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><application/></manifest>\n",
+    );
+    let model = Arc::new(Model {
+        key: key::staleness_key(&dir),
+        modules: vec![
+            Module {
+                path: ":app".into(),
+                dir: "app".into(),
+                kind: Some("app".into()),
+                min_sdk: Some(24),
+                target_sdk: Some(35),
+                project_deps: vec![":ui".into(), ":sessions:repository".into()],
+                ..Module::default()
+            },
+            Module { path: ":ui".into(), dir: "ui".into(), kind: Some("lib".into()), min_sdk: Some(24), target_sdk: Some(35), ..Module::default() },
+            Module { path: ":sessions:repository".into(), dir: "sessions/repository".into(), kind: Some("lib".into()), min_sdk: Some(24), target_sdk: Some(35), ..Module::default() },
+        ],
+        ..Model::default()
+    });
+    let mut cfg_model = Config::new(dir.clone());
+    cfg_model.detekt_enabled = false;
+    cfg_model.only = vec!["RtlEnabled".into()];
+    cfg_model.model = Some(model);
+    let run_model = Engine::new(cfg_model).run();
+    let files: Vec<&str> = run_model.findings.iter().map(|f| run_model.files[f.file as usize].rel.as_str()).collect();
+    assert_eq!(files, vec!["app/src/main/AndroidManifest.xml"], "expected RtlEnabled only on :app with model");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+

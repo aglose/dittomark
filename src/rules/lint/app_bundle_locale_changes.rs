@@ -30,7 +30,7 @@ pub static APP_BUNDLE_LOCALE_CHANGES: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&APP_BUNDLE_LOCALE_CHANGES];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const MSG: &str = "Found dynamic locale changes, but did not find corresponding Play Core library calls for downloading languages and splitting by language is not disabled in the `bundle` configuration";

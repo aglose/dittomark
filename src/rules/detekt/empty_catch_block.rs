@@ -43,7 +43,7 @@ pub(super) fn is_empty_block(f: &KtFile, n: u32) -> bool {
 }
 
 pub struct Rule {
-    /// `allowedExceptionNameRegex`; `None` if dittomark's matcher cannot compile the pattern.
+    /// `allowedExceptionNameRegex`; `None` if greenlight's matcher cannot compile the pattern.
     allowed: Option<Regex>,
 }
 
@@ -65,8 +65,8 @@ impl KtRule for Rule {
         self.allowed = match Regex::new(&pattern) {
             Ok(re) => Some(re),
             Err(e) => {
-                // detekt would fail on a pattern Java rejects; one dittomark cannot read allows no name.
-                eprintln!("dittomark: EmptyCatchBlock: allowedExceptionNameRegex `{pattern}` is not supported ({e}); no exception name is exempt");
+                // detekt would fail on a pattern Java rejects; one greenlight cannot read allows no name.
+                eprintln!("greenlight: EmptyCatchBlock: allowedExceptionNameRegex `{pattern}` is not supported ({e}); no exception name is exempt");
                 None
             }
         };

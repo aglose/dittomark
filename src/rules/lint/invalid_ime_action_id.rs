@@ -24,7 +24,7 @@ pub static INVALID_IME_ACTION_ID: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&INVALID_IME_ACTION_ID];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]

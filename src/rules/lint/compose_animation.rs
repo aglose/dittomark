@@ -11,7 +11,7 @@
 //! ConstantContentStateKeyInItemsCall, UnusedTransitionTargetStateParameter,
 //! ArcAnimationSpecTypeIssue, DisallowLookaheadAnimationVisualDebug.
 //!
-//! Kotlin only. lint finds these calls by resolving them; dittomark goes by the callee's name and the
+//! Kotlin only. lint finds these calls by resolving them; greenlight goes by the callee's name and the
 //! file's imports (`refers_to`), or a fully qualified call (and resolved types/calls for
 //! `ConstantContentStateKeyInItemsCall`).
 //!
@@ -19,7 +19,7 @@
 //! in compose's lint utilities), which is syntax, with one exception: whether a nested lambda that
 //! names no parameters has an implicit `it` of its own (and so hides the outer `it`) depends on the
 //! function type the nested lambda is expected to have. Where the only uses of `it` are inside such
-//! nested lambdas, dittomark cannot tell and reports nothing.
+//! nested lambdas, greenlight cannot tell and reports nothing.
 
 use super::composable::callee_is_composable;
 use super::compose_runtime::shadowed;
@@ -126,7 +126,7 @@ pub static ISSUES: &[&RuleMeta] = &[
     &ARC_SPEC_TYPE,
 ];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const ANIMATION: &str = "androidx.compose.animation";
@@ -207,7 +207,7 @@ impl LintCheck for Check {
             b"ArcAnimationSpec" => arc_animation_spec(f, call, out),
             b"animateValue" | b"animateFloat" | b"animateDp" | b"animateOffset" | b"animateSize" | b"animateIntOffset" | b"animateInt" | b"animateIntSize" | b"animateRect" | b"animateColor" => {
                 // lint asks for any call on a `Transition<S>` whose name starts with `animate` and
-                // takes a lambda of `(S) -> …`. Without types, dittomark knows the ones the library
+                // takes a lambda of `(S) -> …`. Without types, greenlight knows the ones the library
                 // itself declares: an `animate*` imported from animation-core (`animateColor` from
                 // animation) that is given a lambda for `targetValueByState` can only be the
                 // `Transition` extension (`InfiniteTransition`'s take no lambda), and that lambda's
@@ -275,7 +275,7 @@ fn animated_content(f: &KtFile, call: u32, out: &mut Sink) {
 }
 
 /// `ArcAnimationSpecTypeDetector`: `ArcAnimationSpec<T>(…)` with an explicit `T` that is not one
-/// of the 2D types (`typeArg.canonicalText`, which expands a type alias). dittomark reports where the
+/// of the 2D types (`typeArg.canonicalText`, which expands a type alias). greenlight reports where the
 /// written `T` cannot be an alias of one of them: a Kotlin built-in type, a type parameter of an
 /// enclosing declaration, or a class imported (or written) from an `androidx.compose` package.
 /// Any other type (a class of the project, a star import) is left out.

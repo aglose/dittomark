@@ -25,7 +25,7 @@ pub static BROKEN_ITERATOR: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&BROKEN_ITERATOR];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]

@@ -29,7 +29,7 @@
 //! - `AaptCrash` looks at the first text child of the item only, and after a report stops.
 //!
 //! Not reproduced: `<string name="x">@string</string>` (a reference with nothing after the type)
-//! makes lint throw in `substring`; dittomark reports nothing for it.
+//! makes lint throw in `substring`; greenlight reports nothing for it.
 
 use crate::rules::prelude::*;
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -58,7 +58,7 @@ pub static RESOURCE_CYCLE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&AAPT_CRASH, &RESOURCE_CYCLE];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A reference lint records: `a` the resource type, `b` the resource it is in, `c` what it refers

@@ -1,4 +1,4 @@
-// What real lint reports and dittomark leaves out: coordinates with a template, version ranges,
+// What real lint reports and greenlight leaves out: coordinates with a template, version ranges,
 // a Unicode escape.
 plugins {
     id("com.android.application")

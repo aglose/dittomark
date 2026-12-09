@@ -1,4 +1,4 @@
-//! `dittomark init`: a starter `dittomark.toml` for a repository that already runs detekt, lint or
+//! `greenlight init`: a starter `greenlight.toml` for a repository that already runs detekt, lint or
 //! ktlint, from what the repository already has.
 //!
 //! It looks for (and only reads; nothing else is written):
@@ -25,7 +25,7 @@
 //! - `lint.xml` files: one in the directory of a module whose script is `build.gradle.kts` (or the
 //!   root's, when every module's is) is read without being named, as lint reads it, and so is one a
 //!   `build.gradle.kts` names with `lintConfig`; any other (`tools/lint/lint.xml`, or any lint.xml
-//!   of a Groovy build, whose scripts dittomark does not read for lint) is written as
+//!   of a Groovy build, whose scripts greenlight does not read for lint) is written as
 //!   `[lint] config`;
 //! - whether ktlint runs: a ktlint, kotlinter or spotless-with-ktlint plugin applied to every
 //!   module (or `ktlint_*` properties in `.editorconfig`) turns ktlint's rules on; one applied to
@@ -37,12 +37,12 @@
 //!   in CI): no tool checks its sources, so it is a top-level `exclude`;
 //! - `minSdk`, from the modules' build scripts (a number, or `libs.versions.x.get().toInt()`),
 //!   their `AndroidManifest.xml`s, else a version catalog's `minSdk` entry; written only when
-//!   they all agree (a global one would apply to every module whose own dittomark cannot read);
+//!   they all agree (a global one would apply to every module whose own greenlight cannot read);
 //!   with none of those, the build logic's, when every line that sets it agrees (or chooses among
 //!   the same levels: Element X's `if (enterprise) MIN_SDK_ENTERPRISE else MIN_SDK_FOSS`);
 //! - detekt, lint and ktlint baselines, told apart by content, for which it prints the
-//!   `dittomark baseline --import …` command that takes them over; and dittomark's own (the one a
-//!   replaced `dittomark.toml` named, or a file with its header).
+//!   `greenlight baseline --import …` command that takes them over; and greenlight's own (the one a
+//!   replaced `greenlight.toml` named, or a file with its header).
 //!
 //! Every key it writes is one `Config::load` reads, and the file is loaded once written.
 
@@ -98,17 +98,30 @@ impl Excludes {
     }
 }
 
+/// A separate detekt run detected from the build (e.g. `detektBuildScripts` over Gradle Kotlin
+/// scripts), emitted as a `[[detekt.sets]]` table.
+#[derive(Debug, Default, PartialEq)]
+pub struct DetectedDetektSet {
+    pub name: String,
+    pub include: Vec<String>,
+    pub config: Vec<String>,
+    pub build_upon_default: Option<bool>,
+    pub source: String,
+}
+
 /// What `init` found in a repository. Paths are relative to the root, with `/`.
 #[derive(Debug, Default, PartialEq)]
 pub struct Found {
     /// A Gradle build (`settings.gradle(.kts)` or `build.gradle(.kts)` at the root).
     pub gradle: bool,
-    /// The Gradle wrapper `dittomark model` runs (`gradlew`; `gradlew.bat` on Windows).
+    /// The Gradle wrapper `greenlight model` runs (`gradlew`; `gradlew.bat` on Windows).
     pub gradlew: bool,
     /// detekt configuration files, the one to use first.
     pub detekt_configs: Vec<String>,
     /// The configuration files a build script passes to detekt (in its order), and that script.
     pub detekt_named: Option<(Vec<String>, String)>,
+    /// Separate detekt sets detected from the build (such as `detektBuildScripts`).
+    pub detekt_sets: Vec<DetectedDetektSet>,
     /// The detekt release the build uses, and where that is said.
     pub detekt_version: Option<(String, String)>,
     /// The first module script (or else convention plugin) that applies detekt's Gradle plugin.
@@ -126,6 +139,9 @@ pub struct Found {
     /// `buildUponDefaultConfig` as a build script sets it, and which script.
     pub build_upon_default: Option<(bool, String)>,
     pub lint_xmls: Vec<LintXml>,
+    /// Unconditional literal `lint { ... }` options extracted from convention plugins, and the
+    /// files they came from.
+    pub convention_lint: Option<(crate::lintopts::LintOptions, Vec<String>)>,
     pub editorconfig: bool,
     /// Whether, and where, the build runs ktlint.
     pub ktlint: Ktlint,
@@ -139,15 +155,15 @@ pub struct Found {
     pub logic_min_sdks: Option<(Vec<u32>, String, bool)>,
     /// Existing baselines: the tool (`detekt`, `lint`, `ktlint`) and the file.
     pub baselines: Vec<(&'static str, String)>,
-    /// dittomark's own baseline, found by its header (or named by the `dittomark.toml` replaced).
-    pub dittomark_baseline: Option<String>,
+    /// greenlight's own baseline, found by its header (or named by the `greenlight.toml` replaced).
+    pub greenlight_baseline: Option<String>,
 }
 
 /// A `lint.xml` found.
 #[derive(Debug, Default, PartialEq)]
 pub struct LintXml {
     pub path: String,
-    /// Why dittomark reads it without a key, if it does.
+    /// Why greenlight reads it without a key, if it does.
     pub read: Option<String>,
     /// Why it is not read: the Groovy scripts that would have it read, when there are some.
     pub groovy: Option<String>,
@@ -191,7 +207,7 @@ pub fn detect(root: &Path) -> Found {
         ..Found::default()
     };
 
-    // Build scripts: the modules' (which dittomark reads for lint's options) and build logic's.
+    // Build scripts: the modules' (which greenlight reads for lint's options) and build logic's.
     let logic_dirs: Vec<&str> = files
         .iter()
         .filter_map(|f| f.strip_suffix("/settings.gradle.kts").or_else(|| f.strip_suffix("/settings.gradle")))
@@ -206,7 +222,7 @@ pub fn detect(root: &Path) -> Found {
     let is_module_script = |f: &str| (f == "build.gradle.kts" || f == "build.gradle" || f.ends_with("/build.gradle.kts") || f.ends_with("/build.gradle")) && !in_logic(f);
     let module_scripts = || scripts.iter().filter(|(f, _)| is_module_script(f));
     // Each module directory (`` for the root), and whether its script is a Kotlin one, which is
-    // the kind dittomark reads for lint's options.
+    // the kind greenlight reads for lint's options.
     let mut modules: Vec<(&str, bool)> = Vec::new();
     for (f, _) in module_scripts() {
         let kts = f.ends_with(".kts");
@@ -227,7 +243,7 @@ pub fn detect(root: &Path) -> Found {
             found.baselines.push((tool, f.clone()));
         }
     }
-    found.dittomark_baseline = files.iter().find(|f| f.ends_with(".txt") && is_dittomark_baseline(&root.join(f))).cloned();
+    found.greenlight_baseline = files.iter().find(|f| f.ends_with(".txt") && is_greenlight_baseline(&root.join(f))).cloned();
 
     // detekt: the files the build passes it, then those where they are usually kept.
     found.detekt_named = scripts.iter().find_map(|(f, text)| {
@@ -264,13 +280,20 @@ pub fn detect(root: &Path) -> Found {
             logic.push(segments[..=i].join("/"));
         }
     }
+    let mut ext_logic: Vec<(String, std::path::PathBuf)> = Vec::new();
     for (f, text) in scripts.iter().filter(|(f, _)| f.ends_with("settings.gradle.kts") || f.ends_with("settings.gradle")) {
-        for (i, _) in text.match_indices("includeBuild") {
-            if let Some(d) = quoted(text[i..].lines().next().unwrap_or("")).first() {
-                let d = d.trim_start_matches("./").trim_end_matches('/');
-                let base = script_dir(f);
-                if !d.is_empty() && !d.contains("..") && !d.starts_with('/') {
-                    logic.push(if base.is_empty() { d.to_string() } else { format!("{base}/{d}") });
+        let base = script_dir(f);
+        for joined in include_build_paths(text, base) {
+            if !joined.starts_with("..") && !joined.contains("/..") {
+                logic.push(joined);
+            } else {
+                let abs = root.join(&joined);
+                if abs.is_dir() {
+                    if let Ok(canon) = crate::paths::canonical(&abs) {
+                        if !ext_logic.iter().any(|(_, p)| *p == canon) {
+                            ext_logic.push((joined, canon));
+                        }
+                    }
                 }
             }
         }
@@ -278,7 +301,8 @@ pub fn detect(root: &Path) -> Found {
     logic.sort();
     logic.dedup();
     let detekt_major = found.detekt_version.as_ref().and_then(|(v, _)| v.split('.').next()?.parse::<u32>().ok());
-    let build_texts = typed::build_texts(root, &scripts, &logic);
+    let mut build_texts = typed::build_texts(root, &scripts, &logic);
+    typed::append_external_logic_texts(&ext_logic, &mut build_texts);
     // A convention plugin's `extensions.configure<DetektExtension> { buildUponDefaultConfig = true }`
     // counts as much as a script's.
     found.build_upon_default = build_texts.iter().find_map(|(f, text)| build_upon_default(text).map(|b| (b, f.clone())));
@@ -297,15 +321,49 @@ pub fn detect(root: &Path) -> Found {
             name == "buildSrc" || name == "build-logic" || scripts.iter().any(|(f, t)| in_dir(f, d) && !nested(f) && own_script(f) && (t.contains("kotlin-dsl") || t.contains("java-gradle-plugin") || t.contains("gradlePlugin")))
         })
         .collect();
-    let conventions: Vec<&(String, String)> = build_texts.iter().filter(|(f, _)| plugin_dirs.iter().any(|d| in_dir(f, d)) && !own_script(f)).collect();
+    let ext_plugin_dirs: Vec<&String> = ext_logic
+        .iter()
+        .map(|(p, _)| p)
+        .filter(|d| {
+            let name = d.rsplit('/').next().unwrap_or(d);
+            name == "buildSrc"
+                || name == "build-logic"
+                || build_texts.iter().any(|(f, t)| in_dir(f, d) && own_script(f) && (t.contains("kotlin-dsl") || t.contains("java-gradle-plugin") || t.contains("gradlePlugin")))
+        })
+        .collect();
+    let conventions: Vec<&(String, String)> = build_texts
+        .iter()
+        .filter(|(f, _)| (plugin_dirs.iter().any(|d| in_dir(f, d)) || ext_plugin_dirs.iter().any(|d| in_dir(f, d))) && !own_script(f))
+        .collect();
+    // Unconditional literal `lint { ... }` options set in convention plugins.
+    let mut conv_lint = crate::lintopts::LintOptions::default();
+    let mut conv_lint_files: Vec<String> = Vec::new();
+    for (f, text) in &conventions {
+        if text.as_bytes().windows(4).any(|w| w.eq_ignore_ascii_case(b"lint")) {
+            let o = crate::lintopts::read_convention_lint_options(text.as_bytes(), f);
+            if !o.is_empty() {
+                conv_lint = conv_lint.over(&o);
+                conv_lint_files.push(f.clone());
+            }
+        }
+    }
+    if !conv_lint.is_empty() {
+        found.convention_lint = Some((conv_lint, conv_lint_files));
+    }
     if found.detekt_plugin.is_none() {
         found.detekt_plugin = conventions.iter().find(|(_, t)| applies_detekt(t)).map(|(f, _)| f.clone());
     }
     // The configuration a convention passes to detekt, when it names it from the root
-    // (`config.setFrom("$rootDir/config/detekt.yml")`): a relative path would be each module's.
+    // (`config.setFrom("$rootDir/config/detekt.yml")`, `rootDir.resolve("../detekt.yml")`,
+    // `config.from(isolated.rootProject.projectDirectory.file("tools/detekt/detekt.yml"))`).
     if found.detekt_named.is_none() {
         found.detekt_named = conventions.iter().find_map(|(f, text)| {
-            let named = rooted_detekt_configs(text, root);
+            let mut named = rooted_detekt_configs(text, root);
+            for rel in resolved_detekt_configs_in_text(text, root) {
+                if !named.contains(&rel) {
+                    named.push(rel);
+                }
+            }
             (!named.is_empty()).then(|| (named, f.clone()))
         });
         if let Some((named, _)) = &found.detekt_named {
@@ -371,6 +429,80 @@ pub fn detect(root: &Path) -> Found {
     };
     found.detekt_excludes = read_excludes(|(d, _)| d, &applies_detekt, &detekt_needles, &["detekt"]);
     found.ktlint_excludes = read_excludes(|(_, k)| k, &applies_ktlint, &ktlint_needles, &["ktlint", "kotlinter"]);
+    // `ignoredBuildTypes` / `ignoredFlavors` / `ignoredVariants` in detekt extensions.
+    for (f, text) in conventions.iter().map(|(f, t)| (f.as_str(), t.as_str())).chain(module_scripts().map(|(f, t)| (f.as_str(), t.as_str()))) {
+        for (sure, globs) in typed::detekt_ignored_variant_globs(text) {
+            found.detekt_excludes.add(sure, globs, f);
+        }
+    }
+    // `detektBuildScripts` (or any Detekt task targeting `*.gradle.kts`): emit `[[detekt.sets]]`.
+    let mut script_task_cfgs: Vec<String> = Vec::new();
+    for (f, text) in &build_texts {
+        let dir = if f.starts_with("..") { "" } else { script_dir(f) };
+        for task in typed::detekt_build_script_tasks(text) {
+            let mut configs = detekt_configs_named(&task.block, dir, root, false);
+            if configs.is_empty() {
+                configs = detekt_configs_named(&task.block, "", root, false);
+            }
+            if configs.is_empty() {
+                configs = resolved_detekt_configs_in_text(&task.block, root);
+            }
+            if configs.is_empty() {
+                for s in quoted(&task.block) {
+                    if s.ends_with(".yml") || s.ends_with(".yaml") {
+                        let base_name = s.rsplit('/').next().unwrap_or(s);
+                        if let Some(hit) = found.detekt_configs.iter().find(|c| c.ends_with(&format!("/{base_name}")) || c.as_str() == base_name) {
+                            if !configs.contains(hit) {
+                                configs.push(hit.clone());
+                            }
+                        } else if let Some(rel) = resolve_script_path(s, "", true).filter(|rel| root.join(rel).is_file()) {
+                            if !configs.contains(&rel) {
+                                configs.push(rel);
+                            }
+                        }
+                    }
+                }
+            }
+            if configs.is_empty() && task.name == "detektBuildScripts" {
+                if let Some(hit) = found.detekt_configs.iter().find(|c| {
+                    let name = c.rsplit('/').next().unwrap_or(c).to_ascii_lowercase();
+                    name.contains("kts") || name.contains("build-script") || name.contains("gradle")
+                }) {
+                    configs.push(hit.clone());
+                }
+            }
+            for c in &configs {
+                if !script_task_cfgs.contains(c) {
+                    script_task_cfgs.push(c.clone());
+                }
+            }
+            if task.disabled || configs.is_empty() {
+                continue;
+            }
+            if !found.detekt_sets.iter().any(|s| s.config == configs) {
+                found.detekt_sets.push(DetectedDetektSet {
+                    name: task.name,
+                    include: vec!["**/*.gradle.kts".to_string()],
+                    config: configs,
+                    build_upon_default: build_upon_default(&task.block),
+                    source: f.clone(),
+                });
+            }
+        }
+    }
+    // Keep build-script-set configs out of the main `config = ...` selection when another config exists.
+    if !script_task_cfgs.is_empty() {
+        let has_other = found.detekt_configs.iter().any(|c| !script_task_cfgs.contains(c));
+        if has_other {
+            if let Some((named, _)) = &mut found.detekt_named {
+                named.retain(|c| !script_task_cfgs.contains(c));
+                if named.is_empty() {
+                    found.detekt_named = None;
+                }
+            }
+            found.detekt_configs.sort_by_key(|c| script_task_cfgs.contains(c));
+        }
+    }
 
     // Build logic no tool checks: a plugin build whose own scripts apply none of the tools (in
     // `plugins { }` or by `apply`), when nothing at the root reaches it either (spotless over
@@ -437,7 +569,7 @@ pub fn detect(root: &Path) -> Found {
         }
     }
 
-    // lint.xml: read for the modules dittomark reads lint's options of, the build.gradle.kts ones.
+    // lint.xml: read for the modules greenlight reads lint's options of, the build.gradle.kts ones.
     let groovy: Vec<String> = modules.iter().filter(|(_, kts)| !kts).map(|(d, _)| if d.is_empty() { "build.gradle".to_string() } else { format!("{d}/build.gradle") }).collect();
     let kts_module = |dir: &str| modules.iter().any(|(d, kts)| *d == dir && *kts);
     for f in files.iter().filter(|f| *f == "lint.xml" || f.ends_with("/lint.xml")) {
@@ -452,12 +584,12 @@ pub fn detect(root: &Path) -> Found {
         } else if let Some(script) = named_by(true) {
             xml.read = Some(format!("named as lintConfig by {script}, is read from there"));
         } else if let Some(script) = named_by(false) {
-            xml.groovy = Some(format!("{script} names it as lintConfig, and dittomark does not read build.gradle (Groovy) scripts for lint's options"));
+            xml.groovy = Some(format!("{script} names it as lintConfig, and greenlight does not read build.gradle (Groovy) scripts for lint's options"));
         } else if root_read {
             let scripts: Vec<&str> = groovy.iter().map(String::as_str).collect();
-            xml.groovy = Some(format!("the modules whose scripts are Groovy ({}) do not read it, as dittomark does not read build.gradle for lint's options", list(&scripts)));
+            xml.groovy = Some(format!("the modules whose scripts are Groovy ({}) do not read it, as greenlight does not read build.gradle for lint's options", list(&scripts)));
         } else if modules.iter().any(|(d, kts)| !kts && *d == dir) {
-            xml.groovy = Some(format!("its module's script is {dir}/build.gradle (Groovy), which dittomark does not read for lint's options"));
+            xml.groovy = Some(format!("its module's script is {dir}/build.gradle (Groovy), which greenlight does not read for lint's options"));
         }
         found.lint_xmls.push(xml);
     }
@@ -479,14 +611,43 @@ pub fn detect(root: &Path) -> Found {
             some.push(if dir.is_empty() { ".".to_string() } else { dir.to_string() });
         }
     }
-    let ktlint_properties = files.iter().filter(|f| *f == ".editorconfig" || f.ends_with("/.editorconfig")).find(|f| {
-        std::fs::read_to_string(root.join(f)).is_ok_and(|t| t.lines().any(|l| l.trim_start().starts_with("ktlint_")))
-    });
+    let has_ktlint_props = |p: &Path| std::fs::read_to_string(p).is_ok_and(|t| t.lines().any(|l| l.trim_start().starts_with("ktlint_")));
+    let ktlint_properties: Option<String> = files
+        .iter()
+        .filter(|f| *f == ".editorconfig" || f.ends_with("/.editorconfig"))
+        .find(|f| has_ktlint_props(&root.join(f)))
+        .cloned()
+        .or_else(|| {
+            // Composite subproject inside a monorepo: ktlint inherits `.editorconfig` up to the
+            // enclosing git root (never walking outside the repository).
+            if root.join(".git").exists() {
+                return None;
+            }
+            let mut candidates: Vec<(String, std::path::PathBuf)> = Vec::new();
+            let mut dir = root;
+            let mut prefix = String::new();
+            let mut found_git = false;
+            for _ in 0..3 {
+                let Some(parent) = dir.parent() else { break };
+                prefix.push_str("../");
+                candidates.push((format!("{prefix}.editorconfig"), parent.join(".editorconfig")));
+                if parent.join(".git").exists() {
+                    found_git = true;
+                    break;
+                }
+                dir = parent;
+            }
+            if !found_git {
+                return None;
+            }
+            candidates.into_iter().find(|(_, p)| p.is_file() && has_ktlint_props(p)).map(|(rel, _)| rel)
+        });
     let unseen = catalogs
         .iter()
         .find(|c| c.plugins.iter().any(|p| KTLINT_IDS.contains(&p.id.as_str())) || c.libraries.iter().any(|l| l.group == "com.pinterest.ktlint" || l.name.contains("ktlint") || l.name.contains("kotlinter")))
         .map(|c| c.path.clone())
-        .or_else(|| scripts.iter().find(|(f, text)| in_logic(f) && (text.contains("ktlint") || text.contains("kotlinter"))).map(|(f, _)| f.to_string()));
+        .or_else(|| scripts.iter().find(|(f, text)| in_logic(f) && (text.contains("ktlint") || text.contains("kotlinter"))).map(|(f, _)| f.to_string()))
+        .or_else(|| conventions.iter().find(|(_, text)| text.contains("ktlint") || text.contains("kotlinter")).map(|(f, _)| f.clone()));
     let all_modules = modules.iter().all(|(d, _)| some.iter().any(|s| s == if d.is_empty() { "." } else { d }));
     found.ktlint = if let Some(why) = everywhere {
         Ktlint::All(why)
@@ -744,9 +905,19 @@ fn detekt_configs_named(text: &str, dir: &str, root: &Path, rooted_only: bool) -
         if rooted_only && !["rootDir", "rootProject", "rootDirectory"].iter().any(|r| stmt.contains(r)) {
             continue;
         }
-        let rooted = stmt.contains("rootProject.file");
-        // From the root: `$rootDir/…`, or a path given to the root's `file(…)`; not `$projectDir/…`.
-        let by_call = stmt.contains("rootProject") || stmt.contains("rootDirectory");
+        let parent_call = [
+            "rootDir.parent",
+            "rootDir.parentFile",
+            "rootProject.rootDir.parent",
+            "rootProject.projectDir.parent",
+            "project.rootDir.parent",
+            "settingsDir.parent",
+            "settingsDir.parentFile",
+        ]
+        .iter()
+        .any(|p| stmt.contains(p));
+        let by_call = stmt.contains("rootDir") || stmt.contains("rootProject") || stmt.contains("rootDirectory");
+        let rooted = by_call;
         for s in quoted(stmt) {
             if !(s.ends_with(".yml") || s.ends_with(".yaml")) {
                 continue;
@@ -754,10 +925,110 @@ fn detekt_configs_named(text: &str, dir: &str, root: &Path, rooted_only: bool) -
             if rooted_only && !(s.contains("rootDir") || s.contains("rootProject") || by_call && !s.contains('$')) {
                 continue;
             }
-            if let Some(rel) = resolve_script_path(s, dir, rooted).filter(|rel| root.join(rel).is_file()) {
+            let (eff_dir, eff_rooted) = if parent_call && !s.contains('$') { ("..", false) } else { (dir, rooted) };
+            if let Some(rel) = resolve_script_path(s, eff_dir, eff_rooted).filter(|rel| root.join(rel).is_file()) {
                 if !out.contains(&rel) {
                     out.push(rel);
                 }
+            }
+        }
+    }
+    out
+}
+
+/// Extract detekt YAML configs referenced via `rootDir.resolve("...")`, `rootDir.parentFile.resolve("...")`,
+/// `File(rootDir.parent, "...")`, or `rootProject.file("...")` anywhere in a convention plugin (e.g.
+/// stored in a helper `val` before `config.setFrom(cfg)`). Only paths whose file name contains
+/// `detekt` and exist on disk relative to `root` are kept.
+fn resolved_detekt_configs_in_text(text: &str, root: &Path) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for line in text.lines() {
+        if !["rootDir", "rootProject", "rootDirectory"].iter().any(|n| line.contains(n)) {
+            continue;
+        }
+        if !(line.contains(".resolve(") || line.contains("File(") || line.contains(".file(") || line.contains("files(")) {
+            continue;
+        }
+        let parent_call = [
+            "rootDir.parent",
+            "rootDir.parentFile",
+            "rootProject.rootDir.parent",
+            "rootProject.projectDir.parent",
+            "project.rootDir.parent",
+        ]
+        .iter()
+        .any(|p| line.contains(p));
+        for s in quoted(line) {
+            if !(s.ends_with(".yml") || s.ends_with(".yaml")) {
+                continue;
+            }
+            let fname = s.rsplit('/').next().unwrap_or(s).to_ascii_lowercase();
+            if !fname.contains("detekt") {
+                continue;
+            }
+            let (eff_dir, eff_rooted) = if parent_call && !s.contains('$') { ("..", false) } else { ("", true) };
+            if let Some(rel) = resolve_script_path(s, eff_dir, eff_rooted).filter(|rel| root.join(rel).is_file()) {
+                if !out.contains(&rel) {
+                    out.push(rel);
+                }
+            }
+        }
+    }
+    out
+}
+
+/// Extract relative paths from `includeBuild(...)` statements in `settings.gradle(.kts)`, supporting
+/// string literals (`"../build-logic"`), Gradle path interpolations (`"${rootDir.parent}/build-logic"`,
+/// `"$rootDir/../build-logic"`), and `File`/`resolve` expressions (`rootDir.resolve("../build-logic")`,
+/// `rootDir.parentFile.resolve("build-logic")`, `File(rootDir.parent, "build-logic")`).
+fn include_build_paths(text: &str, base: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let b = text.as_bytes();
+    for (at, _) in text.match_indices("includeBuild") {
+        let end = at + "includeBuild".len();
+        if (at > 0 && (b[at - 1].is_ascii_alphanumeric() || b[at - 1] == b'_'))
+            || b.get(end).is_some_and(|c| c.is_ascii_alphanumeric() || *c == b'_')
+        {
+            continue;
+        }
+        let rest = text[end..].trim_start_matches([' ', '\t']);
+        let arg_expr = if rest.starts_with('(') {
+            let mut depth = 0i32;
+            let mut close = rest.len();
+            for (i, c) in rest.char_indices() {
+                match c {
+                    '(' => depth += 1,
+                    ')' => {
+                        depth -= 1;
+                        if depth == 0 {
+                            close = i + 1;
+                            break;
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            &rest[..close]
+        } else {
+            rest.lines().next().unwrap_or("")
+        };
+        let parent_call = [
+            "rootDir.parent",
+            "rootDir.parentFile",
+            "settingsDir.parent",
+            "settingsDir.parentFile",
+            "rootProject.projectDir.parent",
+            "rootProject.rootDir.parent",
+        ]
+        .iter()
+        .any(|p| arg_expr.contains(p));
+        let rooted_call = arg_expr.contains("rootDir") || arg_expr.contains("settingsDir") || arg_expr.contains("rootProject");
+        let Some(s) = quoted(arg_expr).into_iter().next() else { continue };
+        let (eff_dir, eff_rooted) = if parent_call && !s.contains('$') { ("..", false) } else { (base, rooted_call) };
+        if let Some(rel) = resolve_script_path(s, eff_dir, eff_rooted) {
+            let rel = rel.trim_end_matches('/').to_string();
+            if !rel.is_empty() && !out.contains(&rel) {
+                out.push(rel);
             }
         }
     }
@@ -826,10 +1097,38 @@ fn quoted(text: &str) -> Vec<&str> {
     out
 }
 
-/// A path a script gives (`"$rootDir/config/detekt.yml"`, `"../config/detekt.yml"`), relative to
-/// the root, with `/`; `None` when it is not one `init` can follow (another variable, or outside).
+/// A path a script gives (`"$rootDir/config/detekt.yml"`, `"${rootDir.parent}/detekt.yml"`,
+/// `"../config/detekt.yml"`), relative to the root, with `/`; `None` when it is not one `init`
+/// can follow (another variable, or an absolute path).
 fn resolve_script_path(s: &str, dir: &str, rooted: bool) -> Option<String> {
-    let (base, rest) = if let Some(r) = ["$rootDir", "${rootDir}", "${rootProject.rootDir}", "${rootProject.projectDir}", "${project.rootDir}"].iter().find_map(|p| s.strip_prefix(p)) {
+    let (base, rest) = if let Some(r) = [
+        "${rootDir.parentFile}",
+        "${rootDir.parent}",
+        "${rootProject.rootDir.parentFile}",
+        "${rootProject.rootDir.parent}",
+        "${rootProject.projectDir.parentFile}",
+        "${rootProject.projectDir.parent}",
+        "${project.rootDir.parentFile}",
+        "${project.rootDir.parent}",
+        "${settingsDir.parentFile}",
+        "${settingsDir.parent}",
+    ]
+    .iter()
+    .find_map(|p| s.strip_prefix(p))
+    {
+        ("..", r)
+    } else if let Some(r) = [
+        "$rootDir",
+        "${rootDir}",
+        "${rootProject.rootDir}",
+        "${rootProject.projectDir}",
+        "${project.rootDir}",
+        "$settingsDir",
+        "${settingsDir}",
+    ]
+    .iter()
+    .find_map(|p| s.strip_prefix(p))
+    {
         ("", r)
     } else if let Some(r) = ["$projectDir", "${projectDir}", "${project.projectDir}"].iter().find_map(|p| s.strip_prefix(p)) {
         (dir, r)
@@ -845,12 +1144,16 @@ fn resolve_script_path(s: &str, dir: &str, rooted: bool) -> Option<String> {
         match p {
             "" | "." => {}
             ".." => {
-                parts.pop()?;
+                if parts.last().is_some_and(|&x| x != "..") {
+                    parts.pop();
+                } else {
+                    parts.push("..");
+                }
             }
             p => parts.push(p),
         }
     }
-    Some(parts.join("/"))
+    (!parts.is_empty()).then(|| parts.join("/"))
 }
 
 /// The words after `key` in `text`, at each place `key` stands as a whole word: what follows
@@ -951,8 +1254,8 @@ fn baseline_kind(path: &Path) -> Option<&'static str> {
     [("<SmellBaseline", "detekt"), ("<issues", "lint"), ("<baseline", "ktlint")].into_iter().find(|(tag, _)| head.contains(tag)).map(|(_, tool)| tool)
 }
 
-/// Whether a file is a baseline `dittomark baseline` wrote (its first line).
-fn is_dittomark_baseline(path: &Path) -> bool {
+/// Whether a file is a baseline `greenlight baseline` wrote (its first line).
+fn is_greenlight_baseline(path: &Path) -> bool {
     head_of(path).is_some_and(|h| h.starts_with(crate::baseline::HEADER))
 }
 
@@ -971,7 +1274,7 @@ pub fn min_sdk(found: &Found) -> Option<u32> {
     found.min_sdks.iter().all(|(v, _)| *v == first).then_some(first)
 }
 
-/// The `baseline` key of a `dittomark.toml`'s text (before any table), as written.
+/// The `baseline` key of a `greenlight.toml`'s text (before any table), as written.
 fn baseline_key(toml: &str) -> Option<String> {
     for line in toml.lines().map(str::trim) {
         if line.starts_with('[') {
@@ -987,12 +1290,12 @@ fn baseline_key(toml: &str) -> Option<String> {
     None
 }
 
-/// The `dittomark.toml` text for what was found, with a comment on each choice.
+/// The `greenlight.toml` text for what was found, with a comment on each choice.
 pub fn render(found: &Found) -> String {
     let mut s = String::new();
     s.push_str(
-        "# dittomark.toml, written by `dittomark init` from what this repository already has. Every key
-# is described in dittomark's README; the command-line options of `dittomark check --help` override
+        "# greenlight.toml, written by `greenlight init` from what this repository already has. Every key
+# is described in greenlight's README; the command-line options of `greenlight check --help` override
 # them for one run.
 
 # Which files are checked, relative to this directory. By default every Kotlin, XML and Gradle file
@@ -1001,7 +1304,7 @@ pub fn render(found: &Found) -> String {
 # include = [\"*/src/**\"]
 # exclude = [\"**/generated/**\"]
 
-# dittomark's own baseline: the findings it holds are not reported again. `dittomark baseline`
+# greenlight's own baseline: the findings it holds are not reported again. `greenlight baseline`
 # writes it (see below for taking over detekt's, lint's and ktlint's).
 ",
     );
@@ -1014,9 +1317,9 @@ pub fn render(found: &Found) -> String {
             globs.iter().map(|g| format!("\"{g}\"")).collect::<Vec<_>>().join(", ")
         ));
     }
-    match &found.dittomark_baseline {
-        Some(f) => s.push_str(&format!("# Found {f}, a dittomark baseline.\nbaseline = \"{f}\"\n")),
-        None => s.push_str("baseline = \"dittomark-baseline.txt\"\n"),
+    match &found.greenlight_baseline {
+        Some(f) => s.push_str(&format!("# Found {f}, a greenlight baseline.\nbaseline = \"{f}\"\n")),
+        None => s.push_str("baseline = \"greenlight-baseline.txt\"\n"),
     }
 
     s.push_str("\n[detekt]\n");
@@ -1027,16 +1330,17 @@ pub fn render(found: &Found) -> String {
             format!("[{}]", files.iter().map(|f| format!("\"{f}\"")).collect::<Vec<_>>().join(", "))
         }
     };
+    let set_configs: Vec<&String> = found.detekt_sets.iter().flat_map(|set| set.config.iter()).collect();
     let others: Vec<&String> = match &found.detekt_named {
         Some((named, script)) => {
             let what = if named.len() == 1 { "it" } else { "them, in order (later files win)" };
             s.push_str(&format!("# {script} passes {} to detekt: detekt's rules read their settings from {what}, unchanged.\nconfig = {}\n", list(&named.iter().map(String::as_str).collect::<Vec<_>>()), toml_list(named)));
-            found.detekt_configs.iter().filter(|f| !named.contains(f)).collect()
+            found.detekt_configs.iter().filter(|f| !named.contains(f) && !set_configs.contains(f)).collect()
         }
         None => match found.detekt_configs.split_first() {
             Some((first, rest)) => {
                 s.push_str(&format!("# Found {first}: detekt's rules read their settings from it, unchanged.\nconfig = \"{first}\"\n"));
-                rest.iter().collect()
+                rest.iter().filter(|f| !set_configs.contains(f)).collect()
             }
             None => {
                 s.push_str("# No detekt configuration found: detekt's rules run with detekt's defaults. To use one:\n# config = \"config/detekt/detekt.yml\"\n");
@@ -1057,9 +1361,9 @@ pub fn render(found: &Found) -> String {
             if *b { "rules on by default stay on unless the configuration turns them off" } else { "only the rules the configuration turns on are on" }
         )),
         None if !found.detekt_configs.is_empty() => s.push_str(
-            "# No build script sets buildUponDefaultConfig, so detekt runs with its default, false: only the\n# rules the configuration turns on are on. (dittomark's own default is true; if a convention plugin\n# sets buildUponDefaultConfig = true, write true here.)\nbuild-upon-default-config = false\n",
+            "# No build script sets buildUponDefaultConfig, so detekt runs with its default, false: only the\n# rules the configuration turns on are on. (greenlight's own default is true; if a convention plugin\n# sets buildUponDefaultConfig = true, write true here.)\nbuild-upon-default-config = false\n",
         ),
-        None => s.push_str("# detekt's buildUponDefaultConfig, if your build sets it (dittomark's default is true: rules on by\n# default stay on unless the configuration turns them off):\n# build-upon-default-config = false\n"),
+        None => s.push_str("# detekt's buildUponDefaultConfig, if your build sets it (greenlight's default is true: rules on by\n# default stay on unless the configuration turns them off):\n# build-upon-default-config = false\n"),
     }
     let supported: Vec<&str> = crate::rules::detekt_versions::DetektVersion::ALL.iter().map(|v| v.name()).collect();
     match &found.detekt_version {
@@ -1067,7 +1371,7 @@ pub fn render(found: &Found) -> String {
             s.push_str(&format!("# The build uses detekt {v} ({f}):\n# that release's rule sets and default-active rules.\nconfig-version = \"{v}\"\n"));
         }
         Some((v, f)) => s.push_str(&format!(
-            "# The build uses detekt {v} ({f}). dittomark follows detekt {}; it also reads configurations\n# written for {}. `check` warns about each rule the configuration places in a rule set it is not in.\n",
+            "# The build uses detekt {v} ({f}). greenlight follows detekt {}; it also reads configurations\n# written for {}. `check` warns about each rule the configuration places in a rule set it is not in.\n",
             crate::rules::detekt_versions::DetektVersion::default().name(),
             supported.join(", ")
         )),
@@ -1081,12 +1385,24 @@ pub fn render(found: &Found) -> String {
     s.push_str(&found.detekt_excludes.render("detekt"));
     match &found.detekt_typed {
         Some((what, f)) => s.push_str(&format!(
-            "# {f} {what}, which runs detekt with type resolution: the rules that need it run\n# here too, with the library types of .dittomark/model (see [types]).\n"
+            "# {f} {what}, which runs detekt with type resolution: the rules that need it run\n# here too, with the library types of .greenlight/model (see [types]).\n"
         )),
         None if uses_detekt(found) => s.push_str(
             "# Nothing here runs detekt with type resolution (a compilation's or a variant's task, such as\n# detektMain, detektDebug or detektMainJvm, or a Detekt task given a classpath): `./gradlew detekt`\n# runs without it, which skips every rule detekt marks as needing it, and so does this. If your CI\n# runs one of those tasks, delete this line.\ntype-resolution = \"off\"\n",
         ),
         None => {}
+    }
+    for set in &found.detekt_sets {
+        s.push_str(&format!(
+            "\n# {} configures `{}` for Gradle Kotlin build scripts:\n[[detekt.sets]]\ninclude = [{}]\nconfig = {}\n",
+            set.source,
+            set.name,
+            quoted_list(&set.include),
+            toml_list(&set.config),
+        ));
+        if let Some(b) = set.build_upon_default {
+            s.push_str(&format!("build-upon-default-config = {b}\n"));
+        }
     }
 
     s.push_str("\n[lint]\n");
@@ -1097,7 +1413,7 @@ pub fn render(found: &Found) -> String {
             Some(why) => s.push_str(&format!("# Found {f}, which, {why}: no key needed.\n")),
             None if !wrote_config => {
                 match &x.groovy {
-                    Some(why) => s.push_str(&format!("# Found {f}, which dittomark would not read without a key:\n# {why}.\n# So it is named here: its severities and ignored paths apply to every module, as with lintConfig.\n")),
+                    Some(why) => s.push_str(&format!("# Found {f}, which greenlight would not read without a key:\n# {why}.\n# So it is named here: its severities and ignored paths apply to every module, as with lintConfig.\n")),
                     None => s.push_str(&format!("# Found {f}: its severities and ignored paths apply to every module, as with\n# lintConfig.\n")),
                 }
                 s.push_str(&format!("config = \"{f}\"\n"));
@@ -1127,7 +1443,7 @@ pub fn render(found: &Found) -> String {
             }
             let low = found.min_sdks.iter().map(|(v, _)| *v).min().expect("not empty");
             s.push_str(&format!(
-                "# lint checks each module with its own, which dittomark reads from the module's build.gradle.kts\n# (or .dittomark/model). A min-sdk here would apply to every module whose own it cannot read, and\n# no one level is right for all of them (a higher one reports SDK_INT checks a lower module needs as\n# obsolete), so none is written: for those modules it is unknown. To set one anyway:\n# min-sdk = {low}\n"
+                "# lint checks each module with its own, which greenlight reads from the module's build.gradle.kts\n# (or .greenlight/model). A min-sdk here would apply to every module whose own it cannot read, and\n# no one level is right for all of them (a higher one reports SDK_INT checks a lower module needs as\n# obsolete), so none is written: for those modules it is unknown. To set one anyway:\n# min-sdk = {low}\n"
             ));
         }
         (None, true) => match &found.logic_min_sdks {
@@ -1158,8 +1474,43 @@ pub fn render(found: &Found) -> String {
         },
     }
 
+    if let Some((opts, files)) = &found.convention_lint {
+        s.push_str(&format!(
+            "# {} sets these lint options (without .greenlight/model, convention plugins are not executed):\n",
+            files.join(", ")
+        ));
+        for (key, val) in [
+            ("warnings-as-errors", opts.warnings_as_errors),
+            ("ignore-warnings", opts.ignore_warnings),
+            ("check-all-warnings", opts.check_all_warnings),
+            ("ignore-test-sources", opts.ignore_test_sources),
+            ("ignore-test-fixtures-sources", opts.ignore_test_fixtures_sources),
+            ("check-test-sources", opts.check_test_sources),
+            ("check-dependencies", opts.check_dependencies),
+            ("abort-on-error", opts.abort_on_error),
+            ("check-release-builds", opts.check_release_builds),
+        ] {
+            if let Some(b) = val {
+                s.push_str(&format!("{key} = {b}\n"));
+            }
+        }
+        for (key, list) in [
+            ("disable", &opts.disable),
+            ("enable", &opts.enable),
+            ("check-only", &opts.check_only),
+            ("informational", &opts.informational),
+            ("warning", &opts.warning),
+            ("error", &opts.error),
+            ("fatal", &opts.fatal),
+        ] {
+            if !list.is_empty() {
+                s.push_str(&format!("{key} = [{}]\n", quoted_list(list)));
+            }
+        }
+    }
+
     s.push_str("\n[ktlint]\n");
-    let fix = "`dittomark fix` applies ktlint's fixers.";
+    let fix = "`greenlight fix` applies ktlint's fixers.";
     match &found.ktlint {
         Ktlint::All(why) => {
             s.push_str(&format!("# The build runs ktlint ({why}): ktlint's rules run, each file as its .editorconfig says\n# (ktlint_* properties, ktlint_code_style). {fix}\nenabled = true\n"));
@@ -1168,7 +1519,7 @@ pub fn render(found: &Found) -> String {
         Ktlint::Some(dirs, why) => {
             let dirs: Vec<&str> = dirs.iter().map(String::as_str).collect();
             s.push_str(&format!(
-                "# Only some modules run ktlint ({why}): {}. dittomark runs ktlint's rules on\n# every file or on none, so they are off here, where the build's other files would report what its\n# ktlint never checks. To run them on every file:\n# enabled = true\n",
+                "# Only some modules run ktlint ({why}): {}. greenlight runs ktlint's rules on\n# every file or on none, so they are off here, where the build's other files would report what its\n# ktlint never checks. To run them on every file:\n# enabled = true\n",
                 dirs.join(", ")
             ));
         }
@@ -1184,7 +1535,7 @@ pub fn render(found: &Found) -> String {
     s.push_str(
         "
 [types]
-# The rules that need library types read .dittomark/model, which `dittomark model` asks Gradle for.
+# The rules that need library types read .greenlight/model, which `greenlight model` asks Gradle for.
 # Without it they run with library types unknown, which only means fewer findings. For a fast,
 # syntax-only gate:
 # enabled = false
@@ -1210,7 +1561,7 @@ fn list(items: &[&str]) -> String {
     }
 }
 
-/// `dittomark init [ROOT] [--force]`: write `ROOT/dittomark.toml`, load it, and say what was found
+/// `greenlight init [ROOT] [--force]`: write `ROOT/greenlight.toml`, load it, and say what was found
 /// and what to run next. `shown_root` is ROOT as the user gave it (for the commands printed),
 /// `None` for the current directory.
 pub fn command(root: &Path, shown_root: Option<&str>, force: bool, quiet: bool) -> Result<i32, String> {
@@ -1218,7 +1569,7 @@ pub fn command(root: &Path, shown_root: Option<&str>, force: bool, quiet: bool) 
         return Err(format!("{}: not a directory", root.display()));
     }
     let root = crate::paths::canonical(root).map_err(|e| format!("{}: {e}", root.display()))?;
-    let target = root.join("dittomark.toml");
+    let target = root.join("greenlight.toml");
     if target.exists() && !force {
         return Err(format!("{} already exists; not overwritten (pass --force to replace it)", target.display()));
     }
@@ -1226,7 +1577,7 @@ pub fn command(root: &Path, shown_root: Option<&str>, force: bool, quiet: bool) 
     // The baseline the file being replaced named, while it is there.
     let kept_baseline = std::fs::read_to_string(&target).ok().as_deref().and_then(baseline_key).filter(|b| root.join(b).is_file());
     if let Some(b) = &kept_baseline {
-        found.dittomark_baseline = Some(b.clone());
+        found.greenlight_baseline = Some(b.clone());
     }
     std::fs::write(&target, render(&found)).map_err(|e| format!("{}: {e}", target.display()))?;
     // What was written must load, or it is no start at all.
@@ -1234,15 +1585,18 @@ pub fn command(root: &Path, shown_root: Option<&str>, force: bool, quiet: bool) 
     if quiet {
         return Ok(0);
     }
-    let mut out = format!("dittomark: wrote {}\n", target.display());
+    let mut out = format!("greenlight: wrote {}\n", target.display());
     let mut said = |what: String| out.push_str(&format!("  {what}\n"));
-    match (&kept_baseline, &found.dittomark_baseline) {
-        (Some(b), _) => said(format!("baseline: {b} (kept from the dittomark.toml replaced)")),
+    match (&kept_baseline, &found.greenlight_baseline) {
+        (Some(b), _) => said(format!("baseline: {b} (kept from the greenlight.toml replaced)")),
         (None, Some(b)) => said(format!("baseline: {b}")),
         _ => {}
     }
     if let Some(c) = found.detekt_configs.first() {
         said(format!("detekt configuration: {c}"));
+    }
+    for set in &found.detekt_sets {
+        said(format!("detekt set ({}): {}", set.name, set.config.join(", ")));
     }
     if let Some((v, _)) = &found.detekt_version {
         said(format!("detekt version: {v}"));
@@ -1267,7 +1621,7 @@ pub fn command(root: &Path, shown_root: Option<&str>, force: bool, quiet: bool) 
         Ktlint::No => {}
     }
     for w in &cfg.warnings {
-        out.push_str(&format!("dittomark: warning: {w}\n"));
+        out.push_str(&format!("greenlight: warning: {w}\n"));
     }
     let root_arg = shown_root.map(|r| format!(" {}", crate::model::gradle::quote(r))).unwrap_or_default();
     out.push_str("\nNext:\n");
@@ -1277,18 +1631,18 @@ pub fn command(root: &Path, shown_root: Option<&str>, force: bool, quiet: bool) 
         out.push_str(&kinds.join(", "));
         out.push_str(")\n");
         let imports: String = found.baselines.iter().map(|(_, f)| format!(" --import {}", crate::model::gradle::quote(f))).collect();
-        out.push_str(&format!("  dittomark baseline{root_arg}{imports}\n"));
+        out.push_str(&format!("  greenlight baseline{root_arg}{imports}\n"));
     }
     if found.gradle && found.gradlew {
         out.push_str("  # once, and again when the build changes: the libraries, for the rules that need types\n");
-        out.push_str(&format!("  dittomark model{root_arg}\n"));
+        out.push_str(&format!("  greenlight model{root_arg}\n"));
     } else if found.gradle {
         let wrapper = if cfg!(windows) { "gradlew.bat" } else { "gradlew" };
-        out.push_str(&format!("  # `dittomark model` (the libraries, for the rules that need types) runs the Gradle wrapper, and\n  # there is no {wrapper} here: add one (`gradle wrapper`), or name the libraries with --classpath\n"));
+        out.push_str(&format!("  # `greenlight model` (the libraries, for the rules that need types) runs the Gradle wrapper, and\n  # there is no {wrapper} here: add one (`gradle wrapper`), or name the libraries with --classpath\n"));
     }
     out.push_str("  # the whole project, then only what a branch changed\n");
-    out.push_str(&format!("  dittomark check{root_arg}\n"));
-    out.push_str(&format!("  dittomark check{root_arg} --changed-since origin/main\n"));
+    out.push_str(&format!("  greenlight check{root_arg}\n"));
+    out.push_str(&format!("  greenlight check{root_arg} --changed-since origin/main\n"));
     print!("{out}");
     Ok(0)
 }
@@ -1339,7 +1693,7 @@ mod tests {
 
     #[test]
     fn detekt_configs_named_by_a_script() {
-        let root = std::env::temp_dir().join(format!("dittomark-init-named-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("greenlight-init-named-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         for f in ["quality/detekt-config.yml", "config/detekt/base.yml", "config/detekt/compose.yml", "app/detekt.yml"] {
             std::fs::create_dir_all(root.join(f).parent().unwrap()).unwrap();
@@ -1362,10 +1716,31 @@ mod tests {
     }
 
     #[test]
-    fn a_dittomark_toml_names_its_baseline() {
-        assert_eq!(baseline_key("# x\nbaseline = \"config/dittomark/baseline.txt\"\n\n[detekt]\n"), Some("config/dittomark/baseline.txt".to_string()));
+    fn a_greenlight_toml_names_its_baseline() {
+        assert_eq!(baseline_key("# x\nbaseline = \"config/greenlight/baseline.txt\"\n\n[detekt]\n"), Some("config/greenlight/baseline.txt".to_string()));
         assert_eq!(baseline_key("baseline = \"b.txt\" # the old one\n"), Some("b.txt".to_string()));
         assert_eq!(baseline_key("[lint]\nbaseline = \"lint-baseline.xml\"\n"), None);
         assert_eq!(baseline_key("# baseline = \"x\"\n"), None);
+    }
+
+    #[test]
+    fn include_build_and_script_paths_resolve_parent_expressions() {
+        let settings = r#"
+pluginManagement {
+    includeBuild("${rootDir.parent}/gradle-utilities")
+    includeBuild(rootDir.resolve("../shared-build"))
+    includeBuild(rootDir.parentFile.resolve("plugins"))
+    includeBuild(File(rootDir.parent, "more-plugins"))
+    includeBuild("../plain")
+}
+"#;
+        assert_eq!(
+            include_build_paths(settings, ""),
+            vec!["../gradle-utilities", "../shared-build", "../plugins", "../more-plugins", "../plain"]
+        );
+        assert_eq!(resolve_script_path("${rootDir.parent}/detekt.yml", "", false), Some("../detekt.yml".to_string()));
+        assert_eq!(resolve_script_path("${rootDir.parentFile}/config/detekt.yml", "", false), Some("../config/detekt.yml".to_string()));
+        assert_eq!(resolve_script_path("../detekt.yml", "", true), Some("../detekt.yml".to_string()));
+        assert_eq!(resolve_script_path("$rootDir/../detekt.yml", "app", false), Some("../detekt.yml".to_string()));
     }
 }

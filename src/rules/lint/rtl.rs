@@ -26,12 +26,12 @@
 //! - The levels are lint's `Project.getMinSdk()` / `getTargetSdk()`: in the command-line layout
 //!   the configured ones or the root manifest's `<uses-sdk>` (the target falls back to the
 //!   minimum, and is -1 when neither is stated); in a Gradle build the main module's build script
-//!   (`security::main_target_sdk`). A target dittomark cannot read there (a version catalog dittomark
+//!   (`security::main_target_sdk`). A target greenlight cannot read there (a version catalog greenlight
 //!   does not resolve, a convention plugin) is taken to be at least 17, which every build of the
 //!   last decade is; the "Redundant attribute … targetSdkVersion N" message then prints the
 //!   `minSdkVersion`. The lint command line refuses Gradle projects, so that part has no
 //!   fixture.
-//! - lint filters by the manifest of the app being analysed, merged with its libraries'. dittomark
+//! - lint filters by the manifest of the app being analysed, merged with its libraries'. greenlight
 //!   takes the main manifests of the whole tree together (the first `<application>` that sets
 //!   `android:supportsRtl` decides).
 //! - A folder's API level is its configuration's version qualifier, as sdk-common's
@@ -73,6 +73,7 @@
 use crate::rules::prelude::*;
 
 use super::chrome_os_source::{resolve_local, type_name};
+use super::foreground_service_permission::{mains, target_of};
 use super::locale_folder::folder_config;
 use super::security::main_target_sdk;
 
@@ -120,7 +121,7 @@ pub static RTL_HARDCODED: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&RTL_COMPAT, &RTL_ENABLED, &RTL_SYMMETRY, &RTL_HARDCODED];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// API level in which right-to-left support was added.
@@ -135,8 +136,8 @@ const CANDIDATE: u16 = 1;
 const USES_RTL: u16 = 2;
 /// The file has an `android:supportsRtl` attribute.
 const SPECIFIES_RTL: u16 = 3;
-/// A manifest: `a` is its `<application>`'s `android:supportsRtl`; `n` bit 0 says whether it has
-/// one.
+/// A manifest: `a` is its `<application>`'s `android:supportsRtl`; `n` bit 0 says whether
+/// `android:supportsRtl` is set, bit 1 whether an `<application>` element is present.
 const MANIFEST: u16 = 4;
 
 // Kinds of candidate.
@@ -152,10 +153,8 @@ const K_GRAVITY: u64 = 4;
 const K_SYMMETRY: u64 = 5;
 /// Left/right attribute next to its start/end twin.
 const K_REDUNDANT: u64 = 6;
-/// Left/right attribute alone, below API 17.
-const K_ADD: u64 = 7;
-/// Left/right attribute alone, from API 17.
-const K_REPLACE: u64 = 8;
+/// Left/right attribute alone (decided as add vs replace by per-module `minSdk` in `finish`).
+const K_OLD_ALONE: u64 = 7;
 /// Start/end attribute alone, below API 17.
 const K_ALSO_OLD: u64 = 9;
 /// `Gravity.LEFT` in Kotlin; bits from `TIMES_SHIFT` up: how many times UAST shows it.
@@ -168,19 +167,11 @@ const F_LEFT: u64 = 1 << 9;
 const TIMES_SHIFT: u32 = 16;
 
 #[derive(Default)]
-pub struct Check {
-    /// lint's `project.minSdk` as the configuration has it (1 when not stated: lint's -1 compares
-    /// the same against 17).
-    min_sdk: u32,
-}
+pub struct Check;
 
 impl LintCheck for Check {
     fn issues(&self) -> &'static [&'static RuleMeta] {
         ISSUES
-    }
-
-    fn configure(&mut self, cfg: &RuleConfig) {
-        self.min_sdk = cfg.min_sdk;
     }
 
     fn xml_kinds(&self) -> &'static [XmlKind] {
@@ -234,7 +225,6 @@ impl LintCheck for Check {
         let value: &[u8] = &value;
         // `element.getAttributeNodeNS(ANDROID_URI, name)`.
         let android = |local: &[u8]| f.attr_uri(e, ANDROID_URI, local);
-        let below_17 = self.min_sdk < RTL_API;
         match name {
             b"supportsRtl" => {
                 out.fact(SPECIFIES_RTL, e, a.name_start, b"", b"", b"", 0);
@@ -247,7 +237,7 @@ impl LintCheck for Check {
                     );
                 }
                 // `Boolean.valueOf`.
-                if value.eq_ignore_ascii_case(b"true") && below_17 {
+                if value.eq_ignore_ascii_case(b"true") {
                     out.fact(CANDIDATE, e, a.value_start, b"", b"", b"", K_TARGET);
                 }
             }
@@ -274,7 +264,7 @@ impl LintCheck for Check {
                         }
                     }
                     None => {
-                        if below_17 && folder_version(f.folder()) < RTL_API as i32 {
+                        if folder_version(f.folder()) < RTL_API as i32 {
                             out.fact(CANDIDATE, e, a.name_start, expected, b"", b"", K_ALSO_GRAVITY);
                         }
                     }
@@ -312,20 +302,14 @@ impl LintCheck for Check {
                 }
                 let has_twin = android(twin.as_bytes()).is_some();
                 let folder = folder_version(f.folder());
+                let v17 = folder >= RTL_API as i32;
                 if old {
                     if has_twin {
-                        let v17 = folder >= RTL_API as i32;
-                        if !below_17 || v17 {
-                            out.fact(CANDIDATE, e, a.name_start, f.attr_name(a), b"", b"", K_REDUNDANT | if v17 { F_V17 } else { 0 });
-                        }
-                    } else if below_17 {
-                        if folder < RTL_API as i32 {
-                            out.fact(CANDIDATE, e, a.name_start, f.attr_name(a), value, b"", K_ADD);
-                        }
+                        out.fact(CANDIDATE, e, a.name_start, f.attr_name(a), b"", b"", K_REDUNDANT | if v17 { F_V17 } else { 0 });
                     } else {
-                        out.fact(CANDIDATE, e, a.name_start, f.attr_name(a), value, b"", K_REPLACE);
+                        out.fact(CANDIDATE, e, a.name_start, f.attr_name(a), value, b"", K_OLD_ALONE | if v17 { F_V17 } else { 0 });
                     }
-                } else if below_17 && !has_twin && folder < RTL_API as i32 {
+                } else if !has_twin && !v17 {
                     out.fact(CANDIDATE, e, a.name_start, f.attr_name(a), value, b"", K_ALSO_OLD);
                 }
             }
@@ -344,6 +328,7 @@ impl LintCheck for Check {
         let mut supports = std::borrow::Cow::Borrowed(&b""[..]);
         // `getFirstSubTagByName(root, "application")`, `getAttributeNS(ANDROID_URI, …)`.
         if let Some(app) = f.children(e).find(|&c| f.name(c) == b"application") {
+            n |= 2;
             if let Some(v) = f.attr_uri(app, ANDROID_URI, b"supportsRtl") {
                 n |= 1;
                 supports = f.value(v);
@@ -404,7 +389,6 @@ impl LintCheck for Check {
         if candidates.is_empty() && uses.is_empty() {
             return;
         }
-        let min = p.min_sdk;
 
         // Each module's main manifest.
         let mut modules: Vec<(u32, u8, &Fact)> = Vec::new();
@@ -420,16 +404,45 @@ impl LintCheck for Check {
                 None => modules.push((module, rank, m)),
             }
         }
-        // The app's merged manifest, as far as dittomark can tell: any manifest at all, and the
-        // first `<application>` that says something about `supportsRtl`.
+        let specifies = p.own(SPECIFIES_RTL);
+        let gradle = !p.modules.is_empty();
+        // Per-main-project merged manifest RTL state (memoized for Gradle builds).
+        let merged_cache: std::cell::RefCell<std::collections::HashMap<u32, MergedRtl>> = std::cell::RefCell::new(std::collections::HashMap::new());
+        let merged_rtl = |main: u32| -> MergedRtl {
+            *merged_cache.borrow_mut().entry(main).or_insert_with(|| compute_merged_rtl(p, main, &modules, specifies))
+        };
+
+        // Command-line fallback: any manifest at all, and the first `<application>` that sets
+        // `supportsRtl`.
         let any_manifest = !modules.is_empty();
-        let says_false = modules.iter().map(|m| m.2).find(|f| f.n & 1 != 0).is_some_and(|f| p.s(f.a) == b"false");
-        // `mainProject.targetSdk >= 17`; a level dittomark cannot read is taken to be (see the head
+        let global_says_false = modules.iter().map(|m| m.2).find(|f| f.n & 1 != 0).is_some_and(|f| p.s(f.a) == b"false");
+        // `mainProject.targetSdk >= 17`; a level greenlight cannot read is taken to be (see the head
         // of the file).
         let target_17 = |file: u32| main_target_sdk(p, file).map_or(true, |t| t >= RTL_API as i64);
-        let rtl = |file: u32| any_manifest && !says_false && target_17(file);
+        let rtl = |file: u32| {
+            if !target_17(file) {
+                return false;
+            }
+            if !gradle {
+                return any_manifest && !global_says_false;
+            }
+            let ms = mains(p, file);
+            if ms.iter().any(|&m| {
+                let info = merged_rtl(m);
+                info.any_manifest && info.specifies_rtl && !info.says_false
+            }) {
+                return true;
+            }
+            if ms.iter().all(|&m| merged_rtl(m).says_false) {
+                return false;
+            }
+            any_manifest && !global_says_false
+        };
+
+        let min_of = |file: u32| p.module_info(file).and_then(|i| i.min_sdk).unwrap_or(p.min_sdk);
 
         for c in candidates {
+            let min = min_of(c.file);
             let kind = c.n & KIND_MASK;
             let v17 = c.n & F_V17 != 0;
             let left = c.n & F_LEFT != 0;
@@ -480,14 +493,13 @@ impl LintCheck for Check {
                         out.report(&RTL_HARDCODED, c, format!("Redundant attribute `{name}`; already defining `{twin_name}` with `targetSdkVersion` {target}"));
                     }
                 }
-                K_ADD => {
-                    // The one message that does not ask whether right-to-left applies.
+                K_OLD_ALONE => {
                     if min < RTL_API {
-                        out.report(&RTL_HARDCODED, c, format!("Consider adding `{prefix}:{twin_name}=\"{value}\"` to better support right-to-left layouts"));
-                    }
-                }
-                K_REPLACE => {
-                    if rtl(c.file) && min >= RTL_API {
+                        // The one message that does not ask whether right-to-left applies.
+                        if !v17 {
+                            out.report(&RTL_HARDCODED, c, format!("Consider adding `{prefix}:{twin_name}=\"{value}\"` to better support right-to-left layouts"));
+                        }
+                    } else if rtl(c.file) {
                         out.report(
                             &RTL_HARDCODED,
                             c,
@@ -518,31 +530,158 @@ impl LintCheck for Check {
             }
         }
 
-        // A module that uses right-to-left attributes and nowhere says `supportsRtl`: at its
-        // manifest, if it has one.
-        let specifies = p.own(SPECIFIES_RTL);
-        let mut seen: Vec<u32> = Vec::new();
-        for u in uses {
-            let module = p.module(u.file);
-            if seen.contains(&module) {
-                continue;
+        if !gradle {
+            // Command-line layout: one project, reported at its manifest if it uses RTL
+            // attributes and nowhere specifies `supportsRtl`.
+            let mut seen: Vec<u32> = Vec::new();
+            for u in uses {
+                let module = p.module(u.file);
+                if seen.contains(&module) {
+                    continue;
+                }
+                seen.push(module);
+                if !rtl(u.file) || specifies.iter().any(|s| p.module(s.file) == module) {
+                    continue;
+                }
+                let Some(manifest) = modules.iter().find(|x| x.0 == module).map(|x| x.2) else { continue };
+                out.report_file(
+                    &RTL_ENABLED,
+                    manifest.file,
+                    "The project references RTL attributes, but does not explicitly enable or disable RTL support with `android:supportsRtl` in the manifest",
+                );
             }
-            seen.push(module);
-            if !rtl(u.file) || specifies.iter().any(|s| p.module(s.file) == module) {
-                continue;
+        } else {
+            // Gradle builds: `RtlDetector.afterCheckRootProject` reports `RtlEnabled` once on the
+            // main project's manifest when its merged manifest has an `<application>` element,
+            // does not specify `android:supportsRtl` anywhere in the merged manifest (main module,
+            // transitive project dependencies, or external AAR manifests), and targets API >= 17.
+            let multi_module = p.modules.len() > 1;
+            let has_any_app = p.module_info.iter().any(|info| info.kind == crate::project::ModuleKind::Application);
+            let has_any_unknown = p.module_info.iter().any(|info| info.kind == crate::project::ModuleKind::Unknown);
+            let mut seen_mains: Vec<u32> = Vec::new();
+            for u in uses {
+                for main in mains(p, u.file) {
+                    if seen_mains.contains(&main) {
+                        continue;
+                    }
+                    seen_mains.push(main);
+                    let main_kind = p.module_info.get(main as usize).map(|i| i.kind).unwrap_or(crate::project::ModuleKind::Unknown);
+                    // In a multi-module build without `.greenlight/model`, convention plugins hide
+                    // `com.android.application` / `com.android.library` (`ModuleKind::Unknown`),
+                    // so a library manifest declaring `<application>` (e.g. for services or
+                    // activities) cannot be distinguished from an application module. Stay silent
+                    // rather than over-reporting `RtlEnabled` on library manifests.
+                    if multi_module && main_kind == crate::project::ModuleKind::Unknown {
+                        continue;
+                    }
+                    // In a multi-module build with an application module (or unknown-kind modules
+                    // that may include an app), library modules do not own the app's
+                    // `android:supportsRtl` setting.
+                    if main_kind == crate::project::ModuleKind::Library && (has_any_app || (multi_module && has_any_unknown)) {
+                        continue;
+                    }
+                    if target_of(p, main).is_some_and(|t| t < RTL_API) {
+                        continue;
+                    }
+                    let info = merged_rtl(main);
+                    // `getMergedManifestRtlSetting` returns null (so `rtlApplies` is false) when
+                    // the merged manifest has no `<application>` element.
+                    if !info.has_app || info.specifies_rtl || info.says_false {
+                        continue;
+                    }
+                    let Some(manifest) = modules.iter().find(|x| x.0 == main).map(|x| x.2) else { continue };
+                    out.report_file(
+                        &RTL_ENABLED,
+                        manifest.file,
+                        "The project references RTL attributes, but does not explicitly enable or disable RTL support with `android:supportsRtl` in the manifest",
+                    );
+                }
             }
-            let Some(manifest) = modules.iter().find(|x| x.0 == module).map(|x| x.2) else { continue };
-            out.report_file(
-                &RTL_ENABLED,
-                manifest.file,
-                "The project references RTL attributes, but does not explicitly enable or disable RTL support with `android:supportsRtl` in the manifest",
-            );
         }
     }
 }
 
+#[derive(Clone, Copy, Default)]
+struct MergedRtl {
+    any_manifest: bool,
+    has_app: bool,
+    specifies_rtl: bool,
+    says_false: bool,
+}
+
+fn compute_merged_rtl(p: &Project, main: u32, modules: &[(u32, u8, &Fact)], specifies: &[Fact]) -> MergedRtl {
+    let mut out = MergedRtl::default();
+    let deps = p.transitive_deps(main);
+    let in_merged = |m: u32| m == main || deps.contains(&m);
+    // Highest priority first: `main`'s own manifest before dependency modules' manifests.
+    let mut decided = false;
+    let mut consider = |f: &Fact| {
+        out.any_manifest = true;
+        if f.n & 2 != 0 {
+            out.has_app = true;
+        }
+        if f.n & 1 != 0 {
+            out.specifies_rtl = true;
+            if !decided {
+                let raw = p.str(f.a);
+                let resolved = p.substitute_placeholders(main, raw);
+                out.says_false = resolved == "false";
+                decided = true;
+            }
+        }
+    };
+    if let Some((_, _, m)) = modules.iter().find(|x| x.0 == main) {
+        consider(m);
+    }
+    for &(m, _, f) in modules {
+        if m != main && in_merged(m) {
+            consider(f);
+        }
+    }
+    if specifies.iter().any(|s| in_merged(p.module(s.file))) {
+        out.specifies_rtl = true;
+    }
+    for path in &p.merged_manifests(main).external_paths {
+        if let Ok(src) = std::fs::read(path) {
+            let (app, sup) = lib_manifest_rtl(p, main, &src);
+            if app {
+                out.has_app = true;
+            }
+            if let Some(is_false) = sup {
+                out.specifies_rtl = true;
+                if !decided {
+                    out.says_false = is_false;
+                    decided = true;
+                }
+            }
+        }
+    }
+    out
+}
+
+/// Reads `<application>` presence and `android:supportsRtl` from a raw manifest XML (used for
+/// external AAR manifests from `.greenlight/model`). Returns `(has_app, Option<is_false>)`.
+fn lib_manifest_rtl(p: &Project, main: u32, src: &[u8]) -> (bool, Option<bool>) {
+    let mut doc = crate::xml::XmlDoc::default();
+    doc.parse(src);
+    let f = XmlFile { path: "AndroidManifest.xml", src, doc: &doc, kind: XmlKind::Manifest };
+    let Some(root) = f.root() else { return (false, None) };
+    let Some(app) = f.children(root).find(|&c| f.name(c) == b"application") else {
+        return (false, None);
+    };
+    match f.attr_uri(app, ANDROID_URI, b"supportsRtl") {
+        Some(v) => {
+            let val = f.value(v);
+            let raw = std::str::from_utf8(val.as_ref()).unwrap_or("");
+            let resolved = p.substitute_placeholders(main, raw);
+            (true, Some(resolved == "false"))
+        }
+        None => (true, None),
+    }
+}
+
 /// lint's `context.project.targetSdk` for a file, as the "Redundant attribute" message prints
-/// it: the module's own level (not the main project's), with lint's fallbacks; where dittomark
+/// it: the module's own level (not the main project's), with lint's fallbacks; where greenlight
 /// cannot read it, the configured `minSdkVersion`.
 fn own_target(p: &Project, file: u32) -> i64 {
     let run = p.target_sdk.or(if p.min_sdk_known { Some(p.min_sdk) } else { None });

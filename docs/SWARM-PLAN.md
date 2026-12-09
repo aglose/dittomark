@@ -2,12 +2,12 @@
 
 > **Baseline:** `main` @ `d29e437f` (after PRs #93–#97)
 >
-> **Current unported count (`dittomark rules --unported`):** **200** rules (`53` detekt [`44` type + `9` compose-rules placeholders], `147` Android lint, `0` ktlint check mode)
+> **Current unported count (`greenlight rules --unported`):** **200** rules (`53` detekt [`44` type + `9` compose-rules placeholders], `147` Android lint, `0` ktlint check mode)
 >
 > **Live status (2026-12-06, `main` @ `25361694`):** **Waves 0–7 complete (`#99`–`#125`).**
 > All feasible in-repo priorities are merged: Waves 0–4 (`#99`–`#112`, `#116`), Wave 5 (`#117` ktlint autofixers `44 -> 80/101`, `#119` `#40` speedup `-29%` full-corpus / `0.0ms` pass-2 parse, `#120` Priority 2 audit + `#21` `<option>` + `#16` model fields + `GetLocales`/`VulnerableCordovaVersion`), plugin `OnceLock`/`RwLock` race fix (`#122`), Wave 6 (`#121` `#41`, `#123` `#42`/`#44`, `#124`+`#125` `#43` — all `42/42` feasible detekt type rules), and Wave 7 (`#113` `#26` custom API, `#114` lint 9.6 audit).
-> **`dittomark rules --unported`:** **77** (`11` detekt [`2` Layer-7 diagnostics + `9` compose-rules placeholders], `66` Android lint, `0` ktlint check mode).
-> **`dittomark rules` (ported):** **953** (`574` lint, `277` detekt, `102` ktlint).
+> **`greenlight rules --unported`:** **77** (`11` detekt [`2` Layer-7 diagnostics + `9` compose-rules placeholders], `66` Android lint, `0` ktlint check mode).
+> **`greenlight rules` (ported):** **953** (`574` lint, `277` detekt, `102` ktlint).
 > **Oracle note:** new lint fixtures must use lint **9.6** (`tools/lint/oracle.sh` is AAR-aware; see Section 3 gate 2 & Wave 7 sign-off).
 >
 > **Goal:** Execute every remaining in-repo priority in one coordinated multi-wave swarm with zero over-reports, zero compiler warnings (`RUSTFLAGS="-D warnings"`), zero new crate dependencies, and real-tool oracle parity on every PR.
@@ -19,7 +19,7 @@
 ### Already Done on `main`
 - **Priority 1 (`ConvertToWebp`)**: Done (#79).
 - **Priority 3 (`UnclosedTrace`, `PictureInPictureIssue`, `AppBundleLocaleChanges`)**: Done (#80, #86, #90).
-- **Priority 4 (`AppCompatCustomView`, `MissingPermission` CLI + `.dittomark/model` AAR manifests)**: Done (#82, #84, #86).
+- **Priority 4 (`AppCompatCustomView`, `MissingPermission` CLI + `.greenlight/model` AAR manifests)**: Done (#82, #84, #86).
 - **Priority 5 (`StaticFieldLeak`, `PrivateApi`, `DiscouragedPrivateApi`, `SoonBlockedPrivateApi`, `BlockedPrivateApi`)**: Done (#85, #92).
 - **Parity & Cleanup (`#33`, `#35`, inventory guard, +20 lint type checks across `#45`/`#46`/`#49`)**: Done (#92–#97).
 
@@ -47,7 +47,7 @@
      `CoroutineCreationDuringComposition`, `UnrememberedState`, `MutableCollectionMutableState`, `AutoboxingStateValueProperty`, `RememberInComposition`, `FrequentlyChangingValue`, `OpaqueUnitKey`, `ProduceStateDoesNotAssignValue`, `RetainRememberObserver`, `RetainLeaksContext`, `RetainingDoNotRetainType`.
 2. **External-project-only priorities (require access to the external large Android repo):**
    - **Priority 2**: Running real `./gradlew lint` on the large Android project to separate stale baseline entries from real misses on `IconMissingDensityFolder` (132), `VectorPath` (42), `TrustAllX509TrustManager` (28), and `MissingTranslation` (13). *(In-repo action in Wave 5: adversarial code audit & fixture hardening of those 4 detectors so known local edge cases are fixed before the external run.)*
-   - **Priority 6**: Configuring `[import] lint` on the external large Android project for its custom lint jar (dittomark's `[import]` support already works).
+   - **Priority 6**: Configuring `[import] lint` on the external large Android project for its custom lint jar (greenlight's `[import]` support already works).
 3. **Hard blockers / intentionally out of scope (34 lint checks — keep in `UNPORTED` / `NOT_PORTED`):**
    - **Java-source-only (`#15`, Track J — 5 checks):** `KotlinPropertyAccess`, `LambdaLast`, `NoHardKeywords`, `LintImplUseKotlin`, `NotificationTrampoline` (lint 8.9.0 rejects Kotlin `KtLightClassForSourceDeclaration` as `PsiBinaryFile`).
    - **Groovy scripts / IDE-only / non-CLI-measurable (7 checks):** `AccidentalOctal`, `GradleGetter`, `NotInterpolated`, `DevModeObsolete`, `GradleIdeError`, `TestManifestGradleConfiguration`, `FragmentGradleConfiguration`.
@@ -66,7 +66,7 @@ This VM has **2 vCPUs / 7.8 GiB RAM / 83 GiB free disk**, and `swarm(workspace: 
    git worktree add /home/antigravity/aglose/wt-<worker> -b swarm/<worker> main
    ```
    - Workers work **exclusively** inside `/home/antigravity/aglose/wt-<worker>` (all `Cwd` and absolute file paths).
-   - Workers NEVER touch `/home/antigravity/aglose/dittomark`, NEVER run `git checkout`/`git branch`, NEVER edit `docs/PLAN.md`, and NEVER push or open PRs directly.
+   - Workers NEVER touch `/home/antigravity/aglose/greenlight`, NEVER run `git checkout`/`git branch`, NEVER edit `docs/PLAN.md`, and NEVER push or open PRs directly.
 2. **Concurrency cap:** At most **3 active workers** per wave (prevents RAM/swap OOM and API quota spikes). Kill finished workers and `git worktree remove` each worktree immediately after its branch is pushed so disk and worker slots stay clean.
 3. **Mandatory build env for every worker command:**
    ```bash
@@ -74,7 +74,7 @@ This VM has **2 vCPUs / 7.8 GiB RAM / 83 GiB free disk**, and `swarm(workspace: 
    CARGO_BUILD_JOBS=1
    RUST_MIN_STACK=16777216
    RUSTFLAGS="-D warnings"
-   DITTOMARK_CI_JARS=/home/antigravity/aglose/dittomark/target/ci-libs
+   GREENLIGHT_CI_JARS=/home/antigravity/aglose/greenlight/target/ci-libs
    ```
    - Never override `CARGO_TARGET_DIR` (each worktree uses its own `target/` to avoid Cargo package lock contention).
    - Always write per-worktree classpath files:
@@ -105,16 +105,16 @@ Every single worker branch MUST pass all 7 gates (enforced independently by the 
    - Detekt checks: fixtures under `tests/fixtures/types/<RuleName>/` with `expected.xml` generated by `tools/types/oracle.sh`.
    - **Zero over-reports** (`0 extra`) and exact file, line, column, message, and severity parity. If a check is measured silent or Java-only under the real oracle (like `NotificationTrampoline` or `ContextCastToActivity`), move it to detector `UNPORTED` with the exact measured reason instead of risking over-reports.
 3. **Adversarial negative & boundary coverage:**
-   - Every fixture set must include negative cases: safe workarounds, subclass/interface boundaries, nullability/safe-call cases, `minSdk`/`targetSdk` gating (separate fixture dir when manifest-gated), `@Suppress`/`@SuppressLint`, and opt-in toggling (`dittomark.toml` / `requires.txt`).
+   - Every fixture set must include negative cases: safe workarounds, subclass/interface boundaries, nullability/safe-call cases, `minSdk`/`targetSdk` gating (separate fixture dir when manifest-gated), `@Suppress`/`@SuppressLint`, and opt-in toggling (`greenlight.toml` / `requires.txt`).
 4. **Warm-cache integrity:**
    - `tests/lint_types.rs` runs every fixture cold, recording, and warm (`!warm.stats.lib_opened`). All 3 passes must produce identical findings and the warm pass must open zero archives.
 5. **Full test suite & zero warnings (verified independently by `verifier`):**
    ```bash
    CARGO_BUILD_JOBS=1 RUSTFLAGS="-D warnings" RUST_MIN_STACK=16777216 \
-     DITTOMARK_CI_JARS=/home/antigravity/aglose/dittomark/target/ci-libs \
-     DITTOMARK_TEST_CLASSPATH=$(./tools/ci/classpath.sh -o target/classpath.txt) \
-     DITTOMARK_TEST_LINT_CLASSPATH=$(./tools/ci/lint-classpath.sh -o target/lint-classpath.txt) \
-     DITTOMARK_REQUIRE_CLASSPATH=1 \
+     GREENLIGHT_CI_JARS=/home/antigravity/aglose/greenlight/target/ci-libs \
+     GREENLIGHT_TEST_CLASSPATH=$(./tools/ci/classpath.sh -o target/classpath.txt) \
+     GREENLIGHT_TEST_LINT_CLASSPATH=$(./tools/ci/lint-classpath.sh -o target/lint-classpath.txt) \
+     GREENLIGHT_REQUIRE_CLASSPATH=1 \
      cargo test --locked --no-fail-fast
    CARGO_BUILD_JOBS=1 RUSTFLAGS="-D warnings" cargo check --release --all-targets --locked
    ```
@@ -143,7 +143,7 @@ Every single worker branch MUST pass all 7 gates (enforced independently by the 
      - Compose (unclaimed non-runtime): `androidx.compose.ui:ui-android`, `androidx.compose.foundation:foundation-android`, `androidx.compose.material3:material3-android`, `androidx.compose.animation:animation-android`.
    - Extract each AAR's `lint.jar` into `/tmp/androidx-lint-jars/` so Wave 3/4 workers can `javap -p -c` the real AndroidX/Compose detectors and pass custom rule jars for oracle parity.
 3. **Detekt `2.0.0-alpha.7` oracle jar (for Wave 6):**
-   - Download `detekt-cli-2.0.0-alpha.7-all.jar` to `/home/antigravity/.cache/dittomark-tools/` (not committed to git) and smoke-test `tools/types/oracle.sh` on one existing fixture.
+   - Download `detekt-cli-2.0.0-alpha.7-all.jar` to `/home/antigravity/.cache/greenlight-tools/` (not committed to git) and smoke-test `tools/types/oracle.sh` on one existing fixture.
 4. **9-check `lint 8.9.0` jar audit:**
    - Audit the 9 checks absent from `/opt/android-sdk/cmdline-tools/latest/lib/lint/tools.lint-checks.jar` (`CompileTimeConstant`, `GuardedBy`, `Immutable`, `ReflectionAnnotation`, `ThreadConstraint`, `StaticInitializerThreadConstraint`, `MemberExtensionConflict`, `MissingExplicitUriGrant`, `Aligned16KB`) against extracted AndroidX AAR `lint.jar`s and Google Maven `com.android.tools.lint:lint-checks`, recording findings in Section 6 (`### Wave 0 — w0-infra`).
 
@@ -207,7 +207,7 @@ Every single worker branch MUST pass all 7 gates (enforced independently by the 
 | Worker | Branch / Worktree | Owned Files | Scope | Verification |
 |---|---|---|---|---|
 | `w5-engine-speed` | `swarm/w5-engine-speed` (`wt-w5-engine-speed`) | `src/engine.rs`, `src/sem/mod.rs`, `src/sem/infer.rs`, `src/sem/flow.rs`, `src/rules/detekt/unused_import.rs` | **Wave 2 Speed Work (`docs/PLAN.md` lines 189–190):** (1) Shared call-resolution memo across rules & flow typing so each call is resolved at most once per file; (2) Cheaper `UnusedImport` lookup; (3) Retain pass-1 syntax trees for pass 2 (gated by memory benchmark) so files are not re-parsed. | Byte-for-byte identical findings across all fixtures (`lint_types`, `fixtures`, `type_fixtures`), plus syntactic-only benchmark check (Speed Rule 1: `<= 5%` regression). |
-| `w5-priority2-track-mw` | `swarm/w5-priority2-track-mw` (`wt-w5-priority2-track-mw`) | `src/rules/lint/icon.rs`, `src/rules/lint/vector_path.rs`, `src/rules/lint/trust_all_x509.rs`, `src/rules/lint/translation.rs`, `src/lintopts.rs`, `src/model/`, `src/rules/lint/binary_checks.rs` | (1) **Priority 2 defensive audit:** adversarial fixture audit of `IconMissingDensityFolder`, `VectorPath`, `TrustAllX509TrustManager`, and `MissingTranslation` against real lint 9.6 (32.6.0-alpha02); (2) **`#21`:** read `lint.xml` `<option name=... value=.../>` elements; (3) **`#16`:** `manifestPlaceholders`, `resValue`, `buildConfigField` in `.dittomark/model`; (4) **`#19` binary/ELF checks:** `Aligned16KB` (ELF PT_LOAD `p_align` header check), `TrulyRandom`, `InvalidPackage`, `VulnerableCordovaVersion`, `GetLocales`. | Real lint 9.6 oracle fixtures + `tests/model_lint.rs` + `tests/lint_options.rs`. |
+| `w5-priority2-track-mw` | `swarm/w5-priority2-track-mw` (`wt-w5-priority2-track-mw`) | `src/rules/lint/icon.rs`, `src/rules/lint/vector_path.rs`, `src/rules/lint/trust_all_x509.rs`, `src/rules/lint/translation.rs`, `src/lintopts.rs`, `src/model/`, `src/rules/lint/binary_checks.rs` | (1) **Priority 2 defensive audit:** adversarial fixture audit of `IconMissingDensityFolder`, `VectorPath`, `TrustAllX509TrustManager`, and `MissingTranslation` against real lint 9.6 (32.6.0-alpha02); (2) **`#21`:** read `lint.xml` `<option name=... value=.../>` elements; (3) **`#16`:** `manifestPlaceholders`, `resValue`, `buildConfigField` in `.greenlight/model`; (4) **`#19` binary/ELF checks:** `Aligned16KB` (ELF PT_LOAD `p_align` header check), `TrulyRandom`, `InvalidPackage`, `VulnerableCordovaVersion`, `GetLocales`. | Real lint 9.6 oracle fixtures + `tests/model_lint.rs` + `tests/lint_options.rs`. |
 | `w5-ktlint-fix` | `swarm/w5-ktlint-fix` (`wt-w5-ktlint-fix`) | `src/rules/ktlint/*.rs`, `src/fix.rs`, `tests/ktlint_fix.rs` | **`#23` ktlint autofix completion:** implement remaining standard ktlint 1.8.0 fixers (moving from 44/101 toward full standard coverage — token/comment/comma/annotation/wrapping/indentation groups, prioritizing non-destructive deterministic fixers). | Byte-for-byte parity in `tests/ktlint_fix.rs` + idempotency check (<= 3 passes) + 0 regressions in `ktlint_fixtures_match_ktlint` (216 fixtures). |
 
 **Wave 5 checkpoint:** Coordinator verifies benchmarks + full suite, merges all 3 PRs, updates `docs/PLAN.md` & `docs/KNOWN-GAPS.md`.
@@ -223,18 +223,18 @@ Every single worker branch MUST pass all 7 gates (enforced independently by the 
 | `w6-detekt-stdlib-42-44` | `swarm/w6-detekt-stdlib-42-44` (`wt-w6-detekt-stdlib-42-44`) | `src/rules/detekt/*.rs` (`#42` & `#44` rules), `src/rules/detekt/mod.rs`, `src/rules/inventory.rs` | **#42 (9):** `CouldBeSequence`, `DontDowncastCollectionTypes`, `NestedScopeFunctions`, `ReplaceSafeCallChainWithRun`, `UnnecessaryAny`, `UnnecessaryLet`, `UnnecessaryReversed`, `UseIfEmptyOrIfBlank`, `UseSumOfInsteadOfFlatMapSize`. **#44 (6):** `CoroutineLaunchedInTestWithoutRunTest`, `MissingStackTraceRecoverable`, `SuspendFunInFinallySection`, `SuspendFunSwallowedCancellation`, `SuspendFunWithCoroutineScopeReceiver`, `UnnecessarySubjectlessWhen`. (**15 total**) | Completes **100%** of `#42` (24/24) and **100%** of `#44` (19/19). |
 | `w6-detekt-style-43` | `swarm/w6-detekt-style-43` (`wt-w6-detekt-style-43`) | `src/rules/detekt/*.rs` (`#43` rules), `src/rules/detekt/mod.rs`, `src/rules/inventory.rs` | **#43 (18):** `UseDataClass`, `UnnecessaryInnerClass`, `UnnecessaryFullyQualifiedName`, `ForbiddenAnnotation`, `ForbiddenMethodCall`, `ForbiddenNamedParam`, `ForbiddenOptIn`, `ForbiddenSuperclass`, `RedundantExplicitType`, `UnnecessaryCompanionObjectAccess`, `MaxChainedCallsOnSameLine`, `CanBeNonNullable`, `NullableBooleanCheck`, `UnnecessaryChainedSafeCall`, `OptionalUnit`, `DoubleNegativeExpression`, `AvoidDollarLiteralInterpolation`, `CollapseAnnotationUseSiteTargets`. *(Plus 9 compose-rules placeholders if compose-rules oracle jar is available.)* | Completes **100%** of `#43` (27/27). Split into 2 commits/PRs if >3,000 LOC. |
 
-**Wave 6 checkpoint:** Coordinator verifies `type_fixtures_never_over_report` (`DITTOMARK_TEST_CLASSPATH` + `DITTOMARK_REQUIRE_CLASSPATH=1`), zero over-reports, full test suite + release check, merges all 3 PRs, and updates `docs/PLAN.md`. Expected drop: **-42 to -51** unported (`~103 -> ~52` total — leaving only the 11 claimed Compose runtime checks, 2 Layer-7 detekt diagnostics, and the 34 hard-blocked/out-of-scope lint checks!).
+**Wave 6 checkpoint:** Coordinator verifies `type_fixtures_never_over_report` (`GREENLIGHT_TEST_CLASSPATH` + `GREENLIGHT_REQUIRE_CLASSPATH=1`), zero over-reports, full test suite + release check, merges all 3 PRs, and updates `docs/PLAN.md`. Expected drop: **-42 to -51** unported (`~103 -> ~52` total — leaving only the 11 claimed Compose runtime checks, 2 Layer-7 detekt diagnostics, and the 34 hard-blocked/out-of-scope lint checks!).
 
 ---
 
 ### Wave 7 — Final Hardening, `#26` Custom Detector/Rule API, & Release Sign-Off (Coordinator + 2 Workers)
-1. **Worker `w7-custom-api-26` (`#26`): DONE, merged in #113 (`e04b30f7`).** `dittomark::api::{lint,detekt}`, `dittomark parity --custom`, plugin extension `dittomark_plugin_v1_ext`, 3 examples in `docs/CUSTOM-RULES.md` §5.
+1. **Worker `w7-custom-api-26` (`#26`): DONE, merged in #113 (`e04b30f7`).** `greenlight::api::{lint,detekt}`, `greenlight parity --custom`, plugin extension `greenlight_plugin_v1_ext`, 3 examples in `docs/CUSTOM-RULES.md` §5.
    - Implement ergonomic `Detector`-shaped and `Rule`-shaped authoring hooks over `Typed` / `Sem` (`resolves_to`, `is_subtype_of`), custom-id import parity, and 3 worked examples documented in `docs/CUSTOM-RULES.md`.
 2. **Worker `w7-adversarial-audit` (Accuracy Sign-Off): Waves 1–4 DONE, merged in #114 (`c0611baf`). Still to do at sign-off: the same pass over the Wave 5–6 rules, plus the ~50 Wave 1–4 checks that were only re-run on their existing fixtures (list in the Section 6 log entry).**
    - Run an adversarial parity sweep over all rules added in Waves 1–6 (especially `KNOWN-GAPS.md` "Reviews not done" + new `dataflow.rs` checks): craft edge-case Kotlin inputs (typealiases, star projections, extension receivers, companion objects, nested classes, lambdas, elvis/safe calls, `@Suppress`), run real lint 9.6 / `detekt 2.0.0-alpha.7` on them, and fix any over-report or column/message mismatch.
 3. **Coordinator Final Sign-Off: PENDING (blocked on Waves 5 and 6).** `#26` can be closed now (done in #113).
    - Run full CI script (`tools/ci/test.sh` — `--release --locked --no-fail-fast` with `RUSTFLAGS="-D warnings"`).
-   - Update `docs/PLAN.md` and `docs/KNOWN-GAPS.md` with exact final `dittomark rules --unported` counts and benchmark numbers.
+   - Update `docs/PLAN.md` and `docs/KNOWN-GAPS.md` with exact final `greenlight rules --unported` counts and benchmark numbers.
    - Tick completed checkboxes / close finished GitHub checklist issues (`#42`, `#43`, `#44`, `#45`, `#46`, `#48`, `#49`, `#50`, `#21`, `#26`) and present the final report + handoff notes for external-project Priorities 2 & 6.
 
 ---
@@ -242,9 +242,9 @@ Every single worker branch MUST pass all 7 gates (enforced independently by the 
 ## 5. Coordinator & Verifier Runbook (Per Wave)
 
 For each wave `N` (Waves 0–7):
-1. Ensure `/home/antigravity/aglose/dittomark` is clean on `main` (`git pull --ff-only origin main`).
+1. Ensure `/home/antigravity/aglose/greenlight` is clean on `main` (`git pull --ff-only origin main`).
 2. Create up to 3 isolated author worktrees: `git worktree add /home/antigravity/aglose/wt-<name> -b swarm/<name> main`.
-3. Keep the read-only `verifier` running across waves; spawn up to 3 authors via `swarm(action: "add", workspace: "inherit", ...)` with explicit worktree path, exact file ownership, `CARGO_BUILD_JOBS=1`, `RUST_MIN_STACK=16777216`, `DITTOMARK_CI_JARS`, `-o target/*.txt`, requirement to update their Section 6 subsection in `docs/SWARM-PLAN.md`, and all 7 accuracy gates.
+3. Keep the read-only `verifier` running across waves; spawn up to 3 authors via `swarm(action: "add", workspace: "inherit", ...)` with explicit worktree path, exact file ownership, `CARGO_BUILD_JOBS=1`, `RUST_MIN_STACK=16777216`, `GREENLIGHT_CI_JARS`, `-o target/*.txt`, requirement to update their Section 6 subsection in `docs/SWARM-PLAN.md`, and all 7 accuracy gates.
 4. Park via `swarm_wait` (zero tokens while waiting); answer board questions promptly.
 5. Authors post `@verifier [ready] <worker> swarm/<worker> <sha> <summary>` when finished. `verifier` checks diff scope, oracle fidelity, `docs/SWARM-PLAN.md` update, and full test/release verification in `/home/antigravity/aglose/wt-<worker>`, then posts `@coordinator [verified] ...` (or sends actionable fixes back to `@<worker>`).
 6. Upon `@coordinator [verified]`: push `swarm/<worker>`, open PR via separate `gh pr create`, bookmark `.url.json`, remove `wt-<worker>`, and `swarm(action: "kill", name: "<worker>")`.
@@ -261,7 +261,7 @@ For each wave `N` (Waves 0–7):
 - Deliverables:
   1. `src/rules/lint/dataflow.rs` (exported via `pub(super) mod dataflow;` in `src/rules/lint/mod.rs`): intra-procedural `DataFlowAnalyzer` (`FlowState`, `VarId`, `DataFlowHandler`, `EscapeTracker`, `TargetMethodSpec`, `TargetMethodTracker`, `is_missing_target`, `enclosing_method`, `default_returns_self`, `default_ignore_argument`, `default_failed_resolve`, `resolve_ref`, scope functions `apply`/`also`/`let`/`run`/`with`/`takeIf`/`takeUnless`, chained receivers, assignments, `if`/`when`/`try`/`?:` including tracked local refs in branch tails, return/field/array/argument/extension escapes, callable refs, and conservative `uncertain`/`failed_resolve` silence).
   2. `tools/ci/lint-classpath.sh` + `tools/ci/lint-classpath.sha256`: pinned 46 checksummed jars/AARs from Google Maven & Maven Central including all 17 requested AndroidX/Compose libraries (using `-android` AARs where KMP root artifacts lack `classes.jar`: `lifecycle-runtime-android:2.11.0`, `lifecycle-viewmodel-android:2.11.0`, `navigation-runtime-android:2.9.6`, `navigation-common-android:2.9.6`) plus required runtime/transitive/companion artifacts (`core:1.19.1`, `annotation-experimental:1.5.1`, `lifecycle-common-jvm:2.11.0`, `lifecycle-runtime-compose-android:2.11.0`, `lifecycle-viewmodel-compose-android:2.11.0`, `lifecycle-viewmodel-savedstate-android:2.11.0`, `savedstate-android:1.4.0`, `navigationevent-android:1.0.0`, `startup-runtime:1.2.0`, `core-common:2.2.0`, `listenablefuture:1.0`, `rxjava:2.2.9`, `jspecify:1.0.0`, `kotlinx-serialization-core-jvm:1.7.3`, `ui-unit-android:1.13.0`, `ui-geometry-android:1.13.0`, `ui-graphics-android:1.13.0`, `ui-text-android:1.13.0`, `animation-core-android:1.13.0`, `foundation-layout-android:1.13.0`, `material-android:1.12.1`, `runtime-saveable-android:1.13.0`, `runtime-retain-android:1.13.0`). Extracted 25 AAR `lint.jar`s to `/tmp/androidx-lint-jars/`: `activity-compose-lint.jar`, `activity-lint.jar`, `animation-android-lint.jar`, `animation-core-android-lint.jar`, `annotation-experimental-lint.jar`, `appcompat-lint.jar`, `foundation-android-lint.jar`, `fragment-lint.jar`, `lifecycle-livedata-core-lint.jar`, `lifecycle-runtime-android-lint.jar`, `lifecycle-runtime-compose-android-lint.jar`, `lifecycle-viewmodel-compose-android-lint.jar`, `material-android-lint.jar`, `material3-android-lint.jar`, `navigation-common-android-lint.jar`, `navigation-runtime-android-lint.jar`, `recyclerview-lint.jar`, `runtime-retain-android-lint.jar`, `runtime-saveable-android-lint.jar`, `startup-runtime-lint.jar`, `ui-android-lint.jar`, `ui-graphics-android-lint.jar`, `ui-text-android-lint.jar`, `uiautomator-lint.jar`, `work-runtime-lint.jar`. Updated `tests/lint_types.rs` so each fixture only loads `android.jar`, `kotlin-stdlib*`, and entries matching its `requires.txt` (fixing `app_compat_resource/no_appcompat`, which expects `appcompat` absent, and avoiding scanning unrelated AARs), plus added `lint_classpath_opens_and_caches_cleanly` verifying all 49 `lint-classpath.txt` entries cold + warm.
-  3. Detekt `2.0.0-alpha.7` oracle jar downloaded to `/home/antigravity/.cache/dittomark-tools/detekt-cli-2.0.0-alpha.7-all.jar` (Maven Central `dev/detekt/detekt-cli/2.0.0-alpha.7`); `tools/types/oracle.sh` smoke-tested against `tests/fixtures/types/ArrayPrimitive` (`96 findings; no compiler errors; diff -u expected.xml identical`).
+  3. Detekt `2.0.0-alpha.7` oracle jar downloaded to `/home/antigravity/.cache/greenlight-tools/detekt-cli-2.0.0-alpha.7-all.jar` (Maven Central `dev/detekt/detekt-cli/2.0.0-alpha.7`); `tools/types/oracle.sh` smoke-tested against `tests/fixtures/types/ArrayPrimitive` (`96 findings; no compiler errors; diff -u expected.xml identical`).
   4. **9-check `lint 8.9.0` jar audit:**
      - All 9 IDs (`CompileTimeConstant`, `GuardedBy`, `Immutable`, `ReflectionAnnotation`, `ThreadConstraint`, `StaticInitializerThreadConstraint`, `MemberExtensionConflict`, `MissingExplicitUriGrant`, `Aligned16KB`) are **absent** from `/opt/android-sdk/cmdline-tools/latest/lib/lint/tools.lint-checks.jar` (`lint 8.9.0` / `31.9.0`: `--show` returns `Invalid id or category`) and **absent** from all 25 extracted AndroidX/Compose AAR `lint.jar`s.
      - All 9 ARE present in Google Maven `com.android.tools.lint:lint-checks:32.6.0-alpha02` (lint 9.6, and `32.6.0-alpha08`) in `BuiltinIssueRegistry`:
@@ -276,7 +276,7 @@ For each wave `N` (Waves 0–7):
        - `Aligned16KB` (`PageAlignmentDetector`, Correctness, Warning, `default_active: true`, `GRADLE_AND_TOML_SCOPE` — dependency coordinate/version check on native-library dependencies, NOT ELF `.so` binary inspection)
      - Note for Wave 2 (`w2-correctness-*`) & Wave 5 (`w5-priority2-track-mw`): `lint-checks-32.6.0-alpha02.jar` lacks `META-INF/services/com.android.tools.lint.client.api.IssueRegistry`, so `lint 8.9.0 --lint-rule-jars` does not load it (`No issues found` silently). Checks without a runnable real-tool oracle must follow zero-over-report discipline (keep cleanly in `UNPORTED`/`NOT_PORTED` unless a runnable lint 9.6 oracle is assembled).
      - Oracle env note for Wave 1–4 workers: use `LINT=/opt/android-sdk/cmdline-tools/latest/bin/lint` and `KOTLIN_STDLIB=/opt/android-sdk/cmdline-tools/latest/lib/external/org/jetbrains/kotlin/kotlin-stdlib/2.1.0/kotlin-stdlib-2.1.0.jar` (`kotlin-stdlib-2.4.21.jar` emits metadata 2.4.0 mismatch warnings under `lint 8.9.0`), and list all needed artifact filename prefixes in each new fixture's `requires.txt` (`ui-android`, `foundation-android`, `material3-android`, `animation-android`, `lifecycle-runtime-android`, `lifecycle-viewmodel-android`, `navigation-runtime-android`, `navigation-common-android`, etc.).
-- Verification: `git diff --check` clean; `cargo test --lib --locked` (201 passed, 0 failed, 1 ignored, both without and with `DITTOMARK_TEST_CLASSPATH`); `cargo test --test lint_types -- --nocapture` (2 passed: `lint_classpath_opens_and_caches_cleanly` + `lint_type_fixtures_never_over_report`: 96 run, 752 findings decided, 8 left to the real tool, 0 over-reports).
+- Verification: `git diff --check` clean; `cargo test --lib --locked` (201 passed, 0 failed, 1 ignored, both without and with `GREENLIGHT_TEST_CLASSPATH`); `cargo test --test lint_types -- --nocapture` (2 passed: `lint_classpath_opens_and_caches_cleanly` + `lint_type_fixtures_never_over_report`: 96 run, 752 findings decided, 8 left to the real tool, 0 over-reports).
 
 ### Wave 1 — w1-platform-49
 - Status: ready for verifier review (`swarm/w1-platform-49`)
@@ -357,7 +357,7 @@ For each wave `N` (Waves 0–7):
   - `diff_util/`: `basic` (16), `edges` (6) — 22/22
   - `half_float/`: `basic` (33), `edges` (9) — 42/42
   - `on_click/`: `basic` (16), `similar_and_edges` (3) — 19/19
-- Verification (`CARGO_BUILD_JOBS=1`, `RUST_MIN_STACK=16777216`, `RUSTFLAGS="-D warnings"`, `DITTOMARK_REQUIRE_CLASSPATH=1`):
+- Verification (`CARGO_BUILD_JOBS=1`, `RUST_MIN_STACK=16777216`, `RUSTFLAGS="-D warnings"`, `GREENLIGHT_REQUIRE_CLASSPATH=1`):
   - `lint_types`: 2 passed (`120 run, 1032 findings decided, 10 left to the real tool`, 0 extra)
   - `cargo test --lib --locked`: 206 passed, 0 failed, 1 ignored (incl. `inventory_has_no_duplicates_or_ported_rules`, `appcompat_method_is_opt_in_by_default`, `on_click_helpers_match_lint`)
   - `fixtures`: 6 passed, 0 failed (`ktlint`, `detekt`, `lint`, `custom_packs`, `type_fixtures`, `lint_baselines`)
@@ -377,7 +377,7 @@ For each wave `N` (Waves 0–7):
   - `view_binding_type/`: `basic` (10), `inconsistent` (5)
   - `webview_api_availability/`: `basic` (13), `high_min_sdk` (1)
   - `wrong_thread_interprocedural/`: `basic` (7), `cross_file` (1)
-- Verification (`CARGO_BUILD_JOBS=1`, `RUST_MIN_STACK=16777216`, `RUSTFLAGS="-D warnings"`, `DITTOMARK_REQUIRE_CLASSPATH=1`):
+- Verification (`CARGO_BUILD_JOBS=1`, `RUST_MIN_STACK=16777216`, `RUSTFLAGS="-D warnings"`, `GREENLIGHT_REQUIRE_CLASSPATH=1`):
   - `cargo test --lib --locked`: 206 passed, 0 failed, 1 ignored (incl. `inventory_has_no_duplicates_or_ported_rules`, `registered_is_opt_in_by_default`, `wrong_thread_interprocedural_is_opt_in_by_default`)
   - `cargo test --test lint_types --locked`: 2 passed (`123 run, 997 findings decided, 10 left to the real tool`, 0 over-reports, cold/recording/warm cache clean)
   - `cargo test --test fixtures --locked`: 6 passed (`ktlint`: 216/0, `detekt`: 527/0, `lint`: 1057/0, `types`: 4130 decided)
@@ -389,13 +389,13 @@ For each wave `N` (Waves 0–7):
   - `FragmentLiveDataObserve`, `FragmentBackPressedCallback`, `FragmentAddMenuProvider` (`UnsafeFragmentLifecycleObserverDetector`, `Error`, `default_active: true`): `LiveData.observe`, `LiveDataKt.observe` (incl. Kotlin named args), `OnBackPressedDispatcher.addCallback`, `MenuHost.addMenuProvider`, and `MenuHostHelper.addMenuProvider` reached via `onCreateView`/`onViewCreated`/`onActivityCreated`/`onViewStateRestored` of named `Fragment` subclasses (bounded depth-20 intra/cross-file recursion, cycle breaking, per-origin-file deduplication, skipping `setContent` & `@Composable` callees, excluding `DialogFragment` arguments, exact same-class vs cross-class location & message parity).
   - `UseRequireInsteadOfGet` (`Error`, `default_active: true`): `!!`, single-arg `checkNotNull`, and single-arg `requireNonNull` wrapping `Fragment`'s 7 `get*()` methods or 7 synthetic properties (incl. unqualified synthetic Java getter fallback for `parentFragment?.view!!`, local `val`/`var` shadowing vs parameter non-shadowing, and exact `removeSingleParentheses` + `replaceFirstOccurrenceAfter` UAST rendering).
   - `DetachAndAttachSameFragment` (`AttachAndDetachInSameTransactionDetector`, `Warning`, `default_active: true`): tracks `androidx.fragment.app.FragmentManager.beginTransaction()` via `dataflow.rs` (chains, local vars, reassignments, `apply`/`also`/`with`/`let`/`run`, `parentFragmentManager`/`childFragmentManager`, `this`, fields, method/ctor calls, last-write-wins overwrite semantics, and platform `FragmentManager` exclusion).
-  - `InvalidFragmentVersionForActivityResult` (`ActivityResultFragmentVersionDetector`, `Error`, `default_active: true`): checks `registerForActivityResult` calls per module against `.dittomark/model` (`Model::depends_on` + `Artifact.coordinates` `androidx.fragment:fragment:<ver>` `< 1.3.0`, stripping `-suffix` pre-release tag as lint's `substringBeforeLast("-")`) and Gradle `api("androidx.fragment:fragment:...")` DSL calls, skipping test sources and function-variable invokes.
+  - `InvalidFragmentVersionForActivityResult` (`ActivityResultFragmentVersionDetector`, `Error`, `default_active: true`): checks `registerForActivityResult` calls per module against `.greenlight/model` (`Model::depends_on` + `Artifact.coordinates` `androidx.fragment:fragment:<ver>` `< 1.3.0`, stripping `-suffix` pre-release tag as lint's `substringBeforeLast("-")`) and Gradle `api("androidx.fragment:fragment:...")` DSL calls, skipping test sources and function-variable invokes.
 - Real `lint 8.9.0` + `fragment-lint.jar`/`activity-lint.jar` oracle fixtures (**3** fixtures, **81** oracle findings, **81/81** decided, **0** missed, **0** extra) + `tests/model_lint.rs`:
   - `tests/fixtures/lint-types/androidx_activity_fragment/unsafe_observer` (23 findings: 13 `FragmentLiveDataObserve` incl. cross-file `Helper.kt`, 4 `FragmentBackPressedCallback`, 6 `FragmentAddMenuProvider`)
   - `tests/fixtures/lint-types/androidx_activity_fragment/use_require` (42 findings: `UseRequireInsteadOfGet`)
   - `tests/fixtures/lint-types/androidx_activity_fragment/detach_attach` (16 findings: `DetachAndAttachSameFragment`)
   - `tests/model_lint.rs`: `invalid_fragment_version_for_activity_result_model_and_gradle` (10-module Gradle matrix covering `< 1.3.0`, `-rc01`, `1.3.0-alpha01`, `1.3.0`, `1.9.1`, `1.10.0`, `fragment-ktx`-only, no-fragment, library module, `api(...)` DSL with/without model, `@Suppress`/`@SuppressLint`, test sources, and function-variable invokes)
-- Verification (`CARGO_BUILD_JOBS=1`, `RUST_MIN_STACK=16777216`, `RUSTFLAGS="-D warnings"`, `DITTOMARK_REQUIRE_CLASSPATH=1`):
+- Verification (`CARGO_BUILD_JOBS=1`, `RUST_MIN_STACK=16777216`, `RUSTFLAGS="-D warnings"`, `GREENLIGHT_REQUIRE_CLASSPATH=1`):
   - `cargo test --lib --locked`: 206 passed, 0 failed, 1 ignored (incl. `inventory_has_no_duplicates_or_ported_rules`)
   - `cargo test --test lint_types --locked -- --nocapture`: 2 passed (`135 run, 1155 findings decided, 10 left to the real tool`, 0 over-reports, cold/recording/warm cache clean with `!warm.stats.lib_opened`)
   - `cargo test --test model_lint --locked -- --nocapture`: 7 passed, 0 failed
@@ -421,7 +421,7 @@ For each wave `N` (Waves 0–7):
   - `androidx_annotation_experimental/cross_file_and_types` (7: `UnsafeOptInUsageError` 1, `UnsafeOptInUsageWarning` 4, `WrongRequiresOptIn` 2)
   - `androidx_navigation/type_safe_routes` (16: `MissingKeepAnnotation` 2, `MissingSerializableAnnotation` 7, `WrongNavigateRouteType` 3, `WrongStartDestinationType` 4)
   - `androidx_navigation/cross_file` (7: `MissingKeepAnnotation` 1, `MissingSerializableAnnotation` 4, `WrongNavigateRouteType` 1, `WrongStartDestinationType` 1)
-- Verification (`CARGO_BUILD_JOBS=1`, `RUST_MIN_STACK=16777216`, `RUSTFLAGS="-D warnings"`, `DITTOMARK_REQUIRE_CLASSPATH=1`):
+- Verification (`CARGO_BUILD_JOBS=1`, `RUST_MIN_STACK=16777216`, `RUSTFLAGS="-D warnings"`, `GREENLIGHT_REQUIRE_CLASSPATH=1`):
   - `cargo test --lib --locked`: 206 passed, 0 failed, 1 ignored (`inventory_has_no_duplicates_or_ported_rules` ok)
   - `cargo test --test lint_types --locked`: 2 passed (`139 run, 1168 findings decided, 10 left to the real tool`, 0 over-reports, cold/recording/warm cache clean)
   - `cargo test --test fixtures --locked`: 6 passed (`ktlint`: 216/0, `detekt`: 527/0, `lint`: 1057/0, `types`: 4130 decided)
@@ -434,8 +434,8 @@ For each wave `N` (Waves 0–7):
   1. `src/rules/lint/androidx_work.rs` (**6**, oracle `work-runtime 2.12.0` `work-runtime-lint.jar`):
      - `BadConfigurationProvider` (`Error`/`Fatal`, `default_active: true`): project-wide concrete `Application` vs `Configuration.Provider` check in lint visiting order, reporting at `Location.create(file)` of the last concrete `Application` subclass when a concrete `Configuration.Provider` exists and none implements both.
      - `IdleBatteryChargingConstraints` (`Warning`, `default_active: true`): `Constraints.Builder.setRequiresDeviceIdle(true)` scanning the enclosing block (matching `AbstractUastVisitor` skipping `UCallExpression` children) for matching `identifierName` `setRequiresCharging(true)` on `Constraints.Builder` (chained, local variable, `apply { ... }`, `const val`).
-     - `RemoveWorkManagerInitializer` (`Error`/`Fatal`, `default_active: true`): manifest `<application>` / `androidx.startup.InitializationProvider` / `androidx.work.WorkManagerInitializer` `tools:node="remove"` check (plus `.dittomark/model` `Model::module_manifests` scanning with unit tests) when a concrete, unsuppressed `Application` implements `Configuration.Provider`.
-     - `SpecifyForegroundServiceType` (`Error`/`Fatal`, `default_active: true`): `ForegroundInfo(id, notif, type)` `valueArguments[2]` constant `Int` evaluation (`ServiceInfo.FOREGROUND_SERVICE_TYPE_*`, bitwise/arithmetic ops, `const val`s) checked against `<service android:name="...SystemForegroundService" android:foregroundServiceType="...">` (plus `.dittomark/model` `Model::module_manifests` scanning with unit tests).
+     - `RemoveWorkManagerInitializer` (`Error`/`Fatal`, `default_active: true`): manifest `<application>` / `androidx.startup.InitializationProvider` / `androidx.work.WorkManagerInitializer` `tools:node="remove"` check (plus `.greenlight/model` `Model::module_manifests` scanning with unit tests) when a concrete, unsuppressed `Application` implements `Configuration.Provider`.
+     - `SpecifyForegroundServiceType` (`Error`/`Fatal`, `default_active: true`): `ForegroundInfo(id, notif, type)` `valueArguments[2]` constant `Int` evaluation (`ServiceInfo.FOREGROUND_SERVICE_TYPE_*`, bitwise/arithmetic ops, `const val`s) checked against `<service android:name="...SystemForegroundService" android:foregroundServiceType="...">` (plus `.greenlight/model` `Model::module_manifests` scanning with unit tests).
      - `SpecifyJobSchedulerIdRange` (`Warning`, `default_active: true`): first `JobService` subclass (excluding `JobService` and `SystemJobService`) in lint visiting order when no `Configuration.Builder.setJobSchedulerJobIdRange` call exists in the module.
      - `UseRxSetProgress2` (`Error`/`Fatal`, `default_active: true`): calls resolving to `androidx.work.RxWorker.setProgress` (`work-rxjava2`).
   2. `src/rules/lint/work_manager.rs` (**1**, builtin `lint 8.9.0` `WorkManagerDetector`):
@@ -451,7 +451,7 @@ For each wave `N` (Waves 0–7):
   - `work_manager/`: `basic` (9)
   - `recycler_view/`: `pending_bindings` (6)
   - `androidx_work/`: `idle_and_rx` (9), `bad_config_provider` (1), `good_config_provider` (0), `remove_initializer_default` (1), `remove_initializer_provider` (1), `remove_initializer_removed` (0), `foreground_service_type` (7), `job_scheduler_id_range` (1), `job_scheduler_id_range_ok` (0)
-- Verification (`CARGO_BUILD_JOBS=1`, `RUST_MIN_STACK=16777216`, `RUSTFLAGS="-D warnings"`, `DITTOMARK_REQUIRE_CLASSPATH=1`):
+- Verification (`CARGO_BUILD_JOBS=1`, `RUST_MIN_STACK=16777216`, `RUSTFLAGS="-D warnings"`, `GREENLIGHT_REQUIRE_CLASSPATH=1`):
   - `cargo test --lib --locked`: 208 passed, 0 failed, 1 ignored (incl. `inventory_has_no_duplicates_or_ported_rules` and 2 `androidx_work` model manifest unit tests)
   - `cargo test --test lint_types --locked -- --nocapture`: 2 passed (`144 run, 1120 findings decided, 10 left to the real tool`, 0 over-reports, cold/recording/warm cache clean)
   - `cargo test --test fixtures --locked -- --nocapture`: 6 passed (`ktlint`: 216/0, `detekt`: 527/0, `lint`: 1057/0, `types`: 4130 decided)
@@ -468,7 +468,7 @@ For each wave `N` (Waves 0–7):
      - `UnnecessaryComposedModifier` (`Warning`, `default_active: true`): `androidx.compose.ui.composed` calls whose `factory` argument invokes no `@Composable` function or `@Composable` property getter (handling library `@Composable` getters like `LocalContext.current`, project `@Composable`/`@get:Composable` getters, local functions, and matching UAST's non-composable `FunctionN.invoke` behavior on lambda parameters/variables).
      - `MultipleAwaitPointerEventScopes` (`Warning`, `default_active: true`): `androidx.compose.ui.input.pointer.awaitPointerEventScope` calls when more than one appears within the nearest enclosing `Modifier`-typed expression or UAST declaration (including `ULocalVariable` boundaries and `Modifier.pointerInput` `PointerInputEventHandler` SAM overloads).
      - `SuspiciousModifierThen` (`Error`, `default_active: true`): unqualified calls inside `Modifier.then(...)`'s argument whose receiver type inherits from `Modifier` and whose implicit receiver declaration lies outside the `then(...)` argument (including `run`/`let` extension calls and nested `then` visits).
-     - `ConfigurationScreenWidthHeight` (`Warning`, `default_active: true`): `android.content.res.Configuration` `screenWidthDp`/`screenHeightDp` qualified reads inside `@Composable` (`composable::in_composition`) or on variables initialized from `LocalConfiguration.current`, suppressed on `androidx.wear` file imports and on Wear OS projects (`<uses-feature android:name="android.hardware.type.watch"/>` in project manifests or `.dittomark/model` `Model::module_manifests` AAR manifests, with unit tests `manifest_detects_wear_watch_feature` and `configuration_screen_width_height_wear_model_manifest`).
+     - `ConfigurationScreenWidthHeight` (`Warning`, `default_active: true`): `android.content.res.Configuration` `screenWidthDp`/`screenHeightDp` qualified reads inside `@Composable` (`composable::in_composition`) or on variables initialized from `LocalConfiguration.current`, suppressed on `androidx.wear` file imports and on Wear OS projects (`<uses-feature android:name="android.hardware.type.watch"/>` in project manifests or `.greenlight/model` `Model::module_manifests` AAR manifests, with unit tests `manifest_detects_wear_watch_feature` and `configuration_screen_width_height_wear_model_manifest`).
   2. `src/rules/lint/compose_foundation.rs` (**2**, oracle `/tmp/androidx-lint-jars/foundation-android-lint.jar`; `UNPORTED` now empty):
      - `UnusedBoxWithConstraintsScope` (`Error`, `default_active: true`): `androidx.compose.foundation.layout.BoxWithConstraints` `content` lambdas / anonymous functions that never use `this`, a `BoxWithConstraintsScope` member or extension property, a call with receiver inheriting `BoxWithConstraintsScope`, or a function invocation whose receiver/first parameter inherits `BoxWithConstraintsScope`.
      - `TextFieldBufferInternalAppend` (`Error`, `default_active: true`): `append(...)` calls whose receiver inherits from `androidx.compose.foundation.text.input.TextFieldBuffer` inside files whose package starts with `androidx.compose.foundation`.
@@ -481,7 +481,7 @@ For each wave `N` (Waves 0–7):
   - `compose_ui/suspicious_modifier_then` (10: `SuspiciousModifierThen` 8, `ModifierFactoryExtensionFunction` 2)
   - `compose_ui/configuration_screen_width_height` (10: `ConfigurationScreenWidthHeight` 10, incl. `WearImportCase.kt` 0)
   - `compose_ui/configuration_screen_width_height_wear` (0: Wear manifest suppression)
-- Verification (`CARGO_BUILD_JOBS=1`, `RUST_MIN_STACK=16777216`, `RUSTFLAGS="-D warnings"`, `DITTOMARK_REQUIRE_CLASSPATH=1`):
+- Verification (`CARGO_BUILD_JOBS=1`, `RUST_MIN_STACK=16777216`, `RUSTFLAGS="-D warnings"`, `GREENLIGHT_REQUIRE_CLASSPATH=1`):
   - `cargo test --lib --locked`: 212 passed, 0 failed, 1 ignored (incl. `inventory_has_no_duplicates_or_ported_rules`, `manifest_detects_wear_watch_feature`, `configuration_screen_width_height_wear_model_manifest`)
   - `cargo test --test lint_types --locked -- --nocapture`: 2 passed (`170 run, 1490 findings decided, 10 left to the real tool`, 0 over-reports, cold/recording/warm cache clean)
   - `cargo test --test model_lint --locked -- --nocapture`: 7 passed, 0 failed
@@ -509,7 +509,7 @@ For each wave `N` (Waves 0–7):
   - `tests/fixtures/lint-types/androidx_lifecycle/viewmodel_constructor` (17 findings, cross-file `OtherVm.kt`)
   - `tests/fixtures/lint-types/compose_material/conflicting_on_color` (27 findings, cross-file `Palette.kt`)
   - `tests/fixtures/lint-types/compose_animation/constant_content_state_key` (15 findings, cross-file `Keys.kt`)
-- Verification (`CARGO_BUILD_JOBS=1`, `RUST_MIN_STACK=16777216`, `RUSTFLAGS="-D warnings"`, `DITTOMARK_REQUIRE_CLASSPATH=1`):
+- Verification (`CARGO_BUILD_JOBS=1`, `RUST_MIN_STACK=16777216`, `RUSTFLAGS="-D warnings"`, `GREENLIGHT_REQUIRE_CLASSPATH=1`):
   - `cargo test --lib --locked`: 210 passed, 0 failed, 1 ignored (`inventory_has_no_duplicates_or_ported_rules` ok)
   - `cargo test --test lint_types --locked -- --nocapture`: 2 passed (`167 run, 1478 findings decided, 10 left to the real tool`, 0 over-reports, cold/recording/warm cache clean)
   - `cargo test --test fixtures --locked -- --nocapture`: 6 passed (`ktlint`: 216/0, `detekt`: 527/0, `lint`: 1057/0, `types`: 4130 decided)
@@ -547,17 +547,17 @@ For each wave `N` (Waves 0–7):
 - Checks ported (**9**, `#50` + Gradle/manifest/model checks — moved from `UNPORTED` to `ISSUES` in their 4 existing modules; zero edits to `mod.rs`, `inventory.rs`, `gradle_dsl.rs`, `src/model/*`, `Cargo.toml`, or `docs/PLAN.md`):
   1. `src/rules/lint/gradle.rs` (**3**):
      - `KaptUsageInsteadOfKsp` (`Warning`, Performance, `default_active: true`): `GradleDetector.checkKaptUsage` — all 10 `annotationProcessorsWithKspReplacements` entries across `kapt("group:artifact:version")`, version-templated literals, and `gradle/*.versions.toml` catalog aliases (`kapt(libs.alias)`).
-     - `DuplicatePlatformClasses` (`Error`/`Fatal`, Correctness, `default_active: true`): `BlockedDependencies` 7 forbidden coordinates (`httpclient`, `xpp3`, `commons-logging`, `xmlParserAPIs`, `org.json:json`, `opengl-api`, `com.google.android:android`) on direct non-test compile dependencies confirmed in `.dittomark/model`, gated by `filterIncident` (`minSdk < 23 || usesLegacyHttpLibrary` via `Model::Module.boot` `org.apache.http.legacy.jar`).
+     - `DuplicatePlatformClasses` (`Error`/`Fatal`, Correctness, `default_active: true`): `BlockedDependencies` 7 forbidden coordinates (`httpclient`, `xpp3`, `commons-logging`, `xmlParserAPIs`, `org.json:json`, `opengl-api`, `com.google.android:android`) on direct non-test compile dependencies confirmed in `.greenlight/model`, gated by `filterIncident` (`minSdk < 23 || usesLegacyHttpLibrary` via `Model::Module.boot` `org.apache.http.legacy.jar`).
      - `GradleCompatible` (`Error`/`Fatal`, Correctness, `default_active: true`): `checkConsistentLibraries` (`com.google.android.gms` / `com.google.firebase` mixed versions when second-highest `major < 14`, excluding `multidex`/`renderscript`/`firebase-jobdispatcher`/`support-annotations`) and `checkConsistentWearableLibraries` (`com.google.android.support:wearable` vs `com.google.android.wearable:wearable` missing/mismatched versions and `compile`/`implementation`/`api` instead of `compileOnly`), using `GradleDetector.getDependencyLocation`.
   2. `src/rules/lint/manifest.rs` (**4**):
      - `AppIndexingService` (`Warning`, Correctness, `default_active: true`): `<service>` -> `<intent-filter>` -> `<action android:name="com.google.firebase.appindexing.UPDATE_INDEX"/>` in Gradle projects targeting API `>= 26` (once per `<intent-filter>`).
-     - `GradleOverrides` (`Warning`, Correctness, `default_active: true`): `<manifest package="...${...}...">` in Gradle projects and `<uses-sdk>` `android:minSdkVersion` (skipping `tools:overrideLibrary`) / `android:targetSdkVersion` overridden by `.dittomark/model` (`mm.min_sdk` / `mm.target_sdk`).
-     - `WearableBindListener` (`Error`/`Fatal`, Performance, `default_active: true`): `<service>` -> `<intent-filter>` -> `<action android:name="com.google.android.gms.wearable.BIND_LISTENER"/>` (last per `<service>`) when `.dittomark/model` resolves `com.google.android.gms:play-services-wearable >= 8.2.0`.
-     - `MockLocation` (`Error`/`Fatal`, Correctness, `default_active: true`): `<uses-permission android:name="android.permission.ACCESS_MOCK_LOCATION"/>` in `src/main/AndroidManifest.xml` when `.dittomark/model` has `Model::Module`.
+     - `GradleOverrides` (`Warning`, Correctness, `default_active: true`): `<manifest package="...${...}...">` in Gradle projects and `<uses-sdk>` `android:minSdkVersion` (skipping `tools:overrideLibrary`) / `android:targetSdkVersion` overridden by `.greenlight/model` (`mm.min_sdk` / `mm.target_sdk`).
+     - `WearableBindListener` (`Error`/`Fatal`, Performance, `default_active: true`): `<service>` -> `<intent-filter>` -> `<action android:name="com.google.android.gms.wearable.BIND_LISTENER"/>` (last per `<service>`) when `.greenlight/model` resolves `com.google.android.gms:play-services-wearable >= 8.2.0`.
+     - `MockLocation` (`Error`/`Fatal`, Correctness, `default_active: true`): `<uses-permission android:name="android.permission.ACCESS_MOCK_LOCATION"/>` in `src/main/AndroidManifest.xml` when `.greenlight/model` has `Model::Module`.
   3. `src/rules/lint/private_resource.rs` (**1**):
      - `PrivateResource` (`Warning`, Correctness, `default_active: true`): zero-dep AAR ZIP reader (stored + deflated via `crate::classpath::inflate::inflate`) and unpacked Gradle AAR directory loader for `public.txt` + `R.txt` (`ResourceVisibilityLookup` single- and multi-library semantics), covering Kotlin `R.<type>.<name>` refs (reported at resource name identifier, skipping project-defined resources unless foreign-package `R`, skipping `android.R.*` and `R.id.*`), XML attribute `@type/name` / `?attr/name` refs, `<resources>` value overrides (respecting `tools:override="true"`), `<style>`/`<array>`/`<plurals>` `<item>` text refs, and unqualified file-based resource overrides.
   4. `src/rules/lint/media_browser_service_compat_version.rs` (**1**):
-     - `IncompatibleMediaBrowserServiceCompatVersion` (`Warning`, Correctness, `default_active: true`): strict subclasses (`class`, `object`, anonymous `object : ...`) of `android.support.v4.media.MediaBrowserServiceCompat` via `Typed`, gated on `.dittomark/model` `com.android.support:support-v4 < 24.0.0`, reported on `build.gradle.kts` via `getDependencyLocation`.
+     - `IncompatibleMediaBrowserServiceCompatVersion` (`Warning`, Correctness, `default_active: true`): strict subclasses (`class`, `object`, anonymous `object : ...`) of `android.support.v4.media.MediaBrowserServiceCompat` via `Typed`, gated on `.greenlight/model` `com.android.support:support-v4 < 24.0.0`, reported on `build.gradle.kts` via `getDependencyLocation`.
 - Checks kept cleanly in `UNPORTED` (**5**, verified via `javap -p -c` and `lint 8.9.0`):
   - `CoreLibDesugaringV1` (`gradle.rs`): absent from `lint 8.9.0` (`lint --show` returns `Invalid id or category`).
   - `GlobalOptionInConsumerRules` (`proguard_consumer_rules.rs`): absent from `lint 8.9.0` (`lint --show` returns `Invalid id or category`).
@@ -567,7 +567,7 @@ For each wave `N` (Waves 0–7):
 - Real `lint 8.9.0` oracle verification & tests:
   - Cross-verified all 9 ported checks byte-for-byte (id, severity, file, line, column, message) against real `lint 8.9.0 --lint-model` (with `--client-id gradle` + `groovy-3.0.21.jar` for `GradleDetector`).
   - Added 2 real `lint 8.9.0` CLI oracle fixtures (`tests/fixtures/lint-types/private_resource/cli_silent`, `tests/fixtures/lint-types/media_browser_service_compat_version/cli_silent`), 1 deflated AAR unit test (`reads_deflated_aar_public_and_r_txt`, including real `appcompat-1.7.1.aar`), and 4 comprehensive multi-module integration tests appended to `tests/model_lint.rs`.
-- Verification (`CARGO_BUILD_JOBS=1`, `RUST_MIN_STACK=16777216`, `RUSTFLAGS="-D warnings"`, `DITTOMARK_REQUIRE_CLASSPATH=1`):
+- Verification (`CARGO_BUILD_JOBS=1`, `RUST_MIN_STACK=16777216`, `RUSTFLAGS="-D warnings"`, `GREENLIGHT_REQUIRE_CLASSPATH=1`):
   - `cargo test --lib --locked`: 211 passed, 0 failed, 1 ignored (incl. `inventory_has_no_duplicates_or_ported_rules` and `reads_deflated_aar_public_and_r_txt`)
   - `cargo test --test model_lint --locked`: 11 passed, 0 failed
   - `cargo test --test lint_types --locked`: 2 passed (`169 run, 1478 findings decided, 10 left to the real tool`, 0 over-reports, cold/recording/warm cache clean)
@@ -584,7 +584,7 @@ For each wave `N` (Waves 0–7):
 - Benchmark (`--release`, `--threads 1`, 5017 Kotlin files / 187901 lines from `tests/fixtures/{detekt,types,ported}`, library cache warm, median of 7 alternating runs, clean `origin/main` `c0611baf` vs branch):
   - Syntactic-only (`--only MagicNumber,WildcardImport,MaxLineLength,NestedBlockDepth,LongMethod`): main 161.1 ms, branch 164.6 ms (+2.2%, within the 5% budget; ranges 156.8–165.0 vs 158.3–172.9 ms)
   - Pass 2 active (`--only UnusedImport,UnsafeCallOnNullableType,ImplicitDefaultLocale,IgnoredReturnValue,VarCouldBeVal --classpath target/classpath.txt`): main 647.2 ms, branch 599.0 ms (−7.4%); summed `sem_parse_us` 67.0 ms → 0.0 ms. Report byte-identical to main (`cmp`).
-- Verification (`RUSTFLAGS="-D warnings"`, `RUST_MIN_STACK=16777216`, `DITTOMARK_REQUIRE_CLASSPATH=1`, jars + lint classpath): `cargo test --locked --no-fail-fast` all green (lib 215 passed / 1 ignored; `fixtures` 6, `lint_types` 2, `ported_rules`, `plugin`, etc. all ok); `cargo check --release --all-targets --locked`: 0 warnings; `git diff --check`: clean.
+- Verification (`RUSTFLAGS="-D warnings"`, `RUST_MIN_STACK=16777216`, `GREENLIGHT_REQUIRE_CLASSPATH=1`, jars + lint classpath): `cargo test --locked --no-fail-fast` all green (lib 215 passed / 1 ignored; `fixtures` 6, `lint_types` 2, `ported_rules`, `plugin`, etc. all ok); `cargo check --release --all-targets --locked`: 0 warnings; `git diff --check`: clean.
 
 ### Wave 5 — w5-priority2-track-mw
 - Status: ready for `@verifier-3` review (branch `swarm/w5-priority2-mw`, worktree `wt-w5-priority2-mw`).
@@ -592,19 +592,19 @@ For each wave `N` (Waves 0–7):
   - Inspected `IconDetector`, `VectorPathDetector`, `X509TrustManagerDetector`, and `TranslationDetector` in `tools.lint-checks.jar` (`lint 8.9.0`) via `javap -p -c` and generated adversarial oracle inputs via `tools/lint/oracle.sh`.
   - `IconMissingDensityFolder` (`src/rules/lint/icon.rs`): 20/20 adversarial cases (`xxxhdpi`-only, qualified/mipmap folders, dot-files/subdirs, `tools:ignore`, `lint.xml` `ignore` path/glob/regexp) matched `lint 8.9.0` with 0 code edits required.
   - `VectorPath` / `InvalidVectorPath` (`src/rules/lint/vector_path.rs`): excluded `XmlKind::Raw` from `xml_kinds()` (matching `ResourceXmlDetector.appliesTo(RAW) == false`) and reproduced Java `findNextStart` 32-bit `int` multiplication overflow (`UNIT_CMD`) on UTF-16 surrogate pairs (`emoji.xml` `😀.5`), while preserving `MAX_PATH_DATA_LENGTH = 3000` for `lint 9.6` parity (`lint 8.9.0` uses `800`). Added `tests/fixtures/lint/vector_path/adv_emoji_raw/` (3/3 findings).
-  - `TrustAllX509TrustManager` (`src/rules/lint/x509_trust_manager.rs`): handled blank `;` error nodes (`{ ;; }`), `EnumEntry` subclasses with bodies, and `TypeAlias` chains in supertype resolution. Added `tests/fixtures/lint/x509_trust_manager/adv_bodies_enum_alias/` (8/8 findings; `@file:Suppress("TrustAllX509TrustManager")` stays conservatively suppressed in dittomark).
+  - `TrustAllX509TrustManager` (`src/rules/lint/x509_trust_manager.rs`): handled blank `;` error nodes (`{ ;; }`), `EnumEntry` subclasses with bodies, and `TypeAlias` chains in supertype resolution. Added `tests/fixtures/lint/x509_trust_manager/adv_bodies_enum_alias/` (8/8 findings; `@file:Suppress("TrustAllX509TrustManager")` stays conservatively suppressed in greenlight).
   - `MissingTranslation` (`src/rules/lint/translation.rs`): delegated `describe()` to `super::locale_folder::language_name` (removing the incomplete duplicate `LANGUAGES` table) so 3-letter ISO 639-2 codes with 2-letter equivalents (e.g., `fra` -> `"fra" (French)`) match `LocaleManager.getLanguageName`. Added `tests/fixtures/lint/translation/adv_alpha3/` (1/1 finding).
 - **Deliverable 2 — `#21` `lint.xml` `<option name="..." value="..."/>` Parsing:**
   - `src/config.rs` (`parse_lint_xml`, `LintIssue::options`, `LintIssue::option`, `Config::lint_option`, preserving all PR #113 `Origin::Custom` logic) and `src/lintopts.rs` (`Effective::option`, `Effective::option_bool`, `Effective::option_int`, `Resolver::option`): parses `<option>` elements with XML entity unescaping, last-value-wins per option name, warnings for missing/empty `name`/`value`, and `lint`'s `Configuration.getOption` inheritance chain (nearest `lint.xml` -> `lintConfig` -> parent dirs; specific `<issue id>` before `<issue id="all">`).
   - Added 5 unit tests in `src/lintopts.rs` and 2 integration tests in `tests/lint_options.rs`.
-- **Deliverable 3 — `#16` `.dittomark/model` Extension (`manifestPlaceholders`, `resValue`, `buildConfigField`):**
+- **Deliverable 3 — `#16` `.greenlight/model` Extension (`manifestPlaceholders`, `resValue`, `buildConfigField`):**
   - Extended `Model` / `Module` (`src/model/mod.rs`), `src/model/gradle.rs`, and `src/model/classpath.init.gradle` with backward-compatible v1 tab-separated records (`placeholder`, `res-value`, `build-config-field`) per scope (`defaultConfig`, `buildType:<name>`, `flavor:<name>`), `Placeholder` / `GeneratedField` structs, and `Module` accessors (`placeholder`, `placeholders_named`, `res_values_named`, `build_config_fields_named`).
-  - Added unit tests in `src/model/gradle.rs`, offline Gradle init-script verification, and round-trip / legacy-v1 compatibility / `.dittomark/model` load tests appended to `tests/model_lint.rs`.
+  - Added unit tests in `src/model/gradle.rs`, offline Gradle init-script verification, and round-trip / legacy-v1 compatibility / `.greenlight/model` load tests appended to `tests/model_lint.rs`.
 - **Deliverable 4 — `#19` + `GetLocales` Audits & Ports:**
   - Ported `GetLocales` (`Error`, `Correctness`, `default_active: true`) in `src/rules/lint/locale_folder.rs` (`Typed` + `Project`): detects `AssetManager.getLocales()` calls and `.locales` synthetic getter reads (`DotQualified`/`SafeQualified`, including subclasses via `is_subclass_of`) when `minSdk < 21` and 3+ letter language folders (`locale.language.len() >= 3`) exist. Added `tests/fixtures/lint-types/locale_folder/{get_locales,get_locales_min21}/` (7/7 findings, cold/warm cache clean).
   - Ported `VulnerableCordovaVersion` (`Warning`, Security, opt-in `default_active: false`) in `src/rules/lint/binary_checks.rs` (registered in `src/rules/lint/mod.rs`, removed from `src/rules/inventory.rs`) checking direct `assets/cordova.js*` `FileKind::Blob` files (`PLATFORM_VERSION_BUILD_LABEL`/`CORDOVA_JS_BUILD_LABEL` `< 6.1.2`). Added `tests/fixtures/lint/binary_checks/{cordova,cordova_safe}/` (1/1 finding).
   - Audited `InvalidPackage` (`InvalidPackageDetector`: `ClassScanner` on `Scope.JAVA_LIBRARY_SCOPE` only — reports on external `.jar` libraries, 0 findings on source files) and `TrulyRandom` (`SecureRandomGeneratorDetector`: `ClassScanner` on `Scope.CLASS_FILE_SCOPE` only — reports on compiled `.class` bytecode, 0 findings on source files) via `javap -p -c` and `oracle.sh`; kept both (and `Aligned16KB`) in `src/rules/inventory.rs` `NOT_PORTED`.
-- **Verification (`CARGO_BUILD_JOBS=1`, `RUSTFLAGS="-D warnings"`, `RUST_MIN_STACK=16777216`, `DITTOMARK_REQUIRE_CLASSPATH=1`):**
+- **Verification (`CARGO_BUILD_JOBS=1`, `RUSTFLAGS="-D warnings"`, `RUST_MIN_STACK=16777216`, `GREENLIGHT_REQUIRE_CLASSPATH=1`):**
   - `cargo test --lib --locked`: 223 passed, 0 failed, 1 ignored (`inventory_has_no_duplicates_or_ported_rules` ok)
   - `cargo test --test fixtures --locked`: 6 passed (`ktlint`: 216/0, `detekt`: 527/0, `lint`: 1062/0, `types`: 4137 decided / 388 missed)
   - `cargo test --test lint_types --locked`: 2 passed (`193 run, 1716 findings decided, 37 left to the real tool`, 0 extra, cold/warm cache clean)
@@ -643,7 +643,7 @@ For each wave `N` (Waves 0–7):
   - `NullableToStringCall`: 8/0/0
   - `PropertyUsedBeforeDeclaration`: 6/0/0
   - `UnnecessaryNotNullCheck`: 8/0/0
-- Verification (`CARGO_BUILD_JOBS=1`, `RUSTFLAGS="-D warnings"`, `RUST_MIN_STACK=16777216`, `DITTOMARK_REQUIRE_CLASSPATH=1`, both classpaths):
+- Verification (`CARGO_BUILD_JOBS=1`, `RUSTFLAGS="-D warnings"`, `RUST_MIN_STACK=16777216`, `GREENLIGHT_REQUIRE_CLASSPATH=1`, both classpaths):
   - `cargo test --locked --no-fail-fast`: lib 220/0 (1 ignored), baseline_import 8, detekt_sets 4, fixtures 6 (`ktlint`: 216/0, `detekt`: 527/0, `lint`: 1057/0, `types`: 4217 findings decided, 388 left to real tool), ktlint_fix 4, lint_options 1, lint_types 2 (191 run, 1709 decided, 37 left to real tool), model_lint 11, parser 1, plugin 2, ported_rules 4.
   - `cargo check --release --all-targets --locked`: 0 warnings; `git diff --check`: clean.
 
@@ -654,14 +654,14 @@ For each wave `N` (Waves 0–7):
   - `#44` (`coroutines` + `performance`, 6): `CoroutineLaunchedInTestWithoutRunTest`, `MissingStackTraceRecoverable`, `SuspendFunInFinallySection`, `SuspendFunSwallowedCancellation`, `SuspendFunWithCoroutineScopeReceiver` (with `SuspendFunctionOnCoroutineScope` alias), `UnnecessarySubjectlessWhen`.
 - Shared helpers added cleanly: `Sem::class_fq_of_ref` in `src/sem/mod.rs` (classifier FQ ignoring `*`/variance projections on typealiases like `ArrayList<*>`) and `pub(crate) fn used_as_expression` in `src/rules/detekt/unnecessary_apply.rs` (reused by `UnnecessaryLet`). Registered in `src/rules/detekt/mod.rs` and removed from `NOT_PORTED` in `src/rules/inventory.rs`.
 - Fixtures: 15 new real `detekt-cli-2.0.0-alpha.7` oracle fixtures under `tests/fixtures/types/` (90 findings across default configs + 3 across `CouldBeSequence/expected-ops3.xml` and `NestedScopeFunctions/expected-depth2.xml`: **90/90** + **3/3** decided, 0 missed, 0 extra, cold/warm library cache clean).
-- Verification (`RUSTFLAGS="-D warnings"`, `DITTOMARK_REQUIRE_CLASSPATH=1`, stdlib/coroutines/lint classpaths): `--lib` 218 passed/1 ignored (including `could_be_sequence::tests::options_never_over_report`, `nested_scope_functions::tests::options_never_over_report`, `inventory`), `baseline_import` 8, `detekt_sets` 4, `fixtures` 6 (`type_fixtures_never_over_report`: 4225 decided, 390 left to real tool), `ktlint_fix` 4, `lint_options` 1, `lint_types` 2, `model_lint` 11, `parser` 1, `plugin` 2, `ported_rules` 4, `--doc` 0/0/3 ignored; `cargo check --release --all-targets --locked` clean (0 warnings); `git diff --check main` clean.
+- Verification (`RUSTFLAGS="-D warnings"`, `GREENLIGHT_REQUIRE_CLASSPATH=1`, stdlib/coroutines/lint classpaths): `--lib` 218 passed/1 ignored (including `could_be_sequence::tests::options_never_over_report`, `nested_scope_functions::tests::options_never_over_report`, `inventory`), `baseline_import` 8, `detekt_sets` 4, `fixtures` 6 (`type_fixtures_never_over_report`: 4225 decided, 390 left to real tool), `ktlint_fix` 4, `lint_options` 1, `lint_types` 2, `model_lint` 11, `parser` 1, `plugin` 2, `ported_rules` 4, `--doc` 0/0/3 ignored; `cargo check --release --all-targets --locked` clean (0 warnings); `git diff --check main` clean.
 
 ### Wave 6 — w6-detekt-style-43
 - Status: pending
 
 #### Part A — w6-style-43a
 - Status: ready for `@verifier-4` review (branch `swarm/w6-style-43a`, worktree `wt-w6-style-43a`).
-- Rules ported (**9**, `#43` style — all `Severity::Error`, `default_active: false`; registered in `src/rules/detekt/mod.rs` and removed from `src/rules/inventory.rs` `NOT_PORTED`; `dittomark rules --unported`: `110` total = `44` detekt [`35` type + `9` compose] + `66` lint + `0` ktlint):
+- Rules ported (**9**, `#43` style — all `Severity::Error`, `default_active: false`; registered in `src/rules/detekt/mod.rs` and removed from `src/rules/inventory.rs` `NOT_PORTED`; `greenlight rules --unported`: `110` total = `44` detekt [`35` type + `9` compose] + `66` lint + `0` ktlint):
   1. `ForbiddenAnnotation` (`src/rules/detekt/forbidden_annotation.rs`): checks `AnnotationEntry` type references and non-declaration expression types (skipping `ImportDirective`/`PackageDirective`/`TypeReference`/`LabelQualifier`/`ValueArgumentName`) against `annotations` (`values_with_reason`, defaults to the 6 `java.lang.*` annotations), with `options_never_over_report` unit test.
   2. `ForbiddenMethodCall` (`src/rules/detekt/forbidden_method_call.rs`): checks `Call` (including overloaded calls when all fitting candidates agree on the same forbidden method, or when `call_args::decidable` holds), `DotQualified` (Java synthetic getters and Kotlin property getters/setters respecting `FnMatcher` params), `Binary`/`Prefix`/`Postfix` operators, and `CallableRef`s against `methods` (`values_with_reason`, defaults to `print`, `println`, `BigDecimal.<init>`, `measureTimeMillis`) including overridden supertypes, with `options_never_over_report` unit test.
   3. `ForbiddenNamedParam` (`src/rules/detekt/forbidden_named_param.rs`): checks `Call`s with named value arguments via `call_args::resolve` + `match_cands` against `methods` (`values_with_reason`, default `[]`), with `options_never_over_report` unit test.
@@ -681,7 +681,7 @@ For each wave `N` (Waves 0–7):
   - `UnnecessaryFullyQualifiedName`: default `18 both / 0 missed / 0 extra`; `config-ignored.yml` `14 both / 0 missed / 0 extra`
   - `UnnecessaryInnerClass`: default `5 both / 0 missed / 0 extra`
   - `UseDataClass`: default `9 both / 0 missed / 0 extra`; `config-allow-vars.yml` `6 both / 0 missed / 0 extra`
-- Verification (`CARGO_BUILD_JOBS=1`, `RUSTFLAGS="-D warnings"`, `RUST_MIN_STACK=16777216`, `DITTOMARK_REQUIRE_CLASSPATH=1`):
+- Verification (`CARGO_BUILD_JOBS=1`, `RUSTFLAGS="-D warnings"`, `RUST_MIN_STACK=16777216`, `GREENLIGHT_REQUIRE_CLASSPATH=1`):
   - `cargo test --locked --no-fail-fast`: all green (`lib`: 230 passed, 0 failed, 1 ignored incl. 7 `options_never_over_report` & `inventory_has_no_duplicates_or_ported_rules`; `baseline_import`: 8; `detekt_sets`: 4; `fixtures`: 6; `ktlint_fix`: 4; `lint_options`: 3; `lint_types`: 2; `model_lint`: 12; `parser`: 1; `plugin`: 2; `ported_rules`: 4; doc-tests: 3 ignored)
   - `cargo test --test fixtures --locked -- --nocapture`: 6 passed (`ktlint`: 216 run / 0 differ; `detekt`: 527 run / 0 differ; `lint`: 1062 run / 0 differ; `types`: 4192 findings decided, 388 left to the real tool, 0 over-reports)
   - `cargo check --release --all-targets --locked`: clean (0 warnings)
@@ -712,17 +712,17 @@ For each wave `N` (Waves 0–7):
 
 ### Wave 7 — w7-custom-api-26
 - Status: merged in PR #113 (`e04b30f7`).
-- Added `dittomark::api` (`src/api/{mod,lint,detekt}.rs`):
+- Added `greenlight::api` (`src/api/{mod,lint,detekt}.rs`):
   - `api::lint`: `Issue::create(...)` (+ `disabled_by_default`), `Category`, `Detector` trait (`applicable_method_names`/`visit_method_call`, `applicable_constructor_types`/`visit_constructor`, `applicable_uast_types` + `visit_class`/`visit_method`/`visit_annotation`/`visit_call_expression`, `applies_to`, `applicable_elements`/`visit_element`, `applicable_attributes`/`visit_attribute`), `JavaContext`/`XmlContext` (`report`, `location`, `name_location`, `call_location`, `value_location`, `element_location`, `is_enabled`), adapter `detector(d) -> Box<dyn LintCheck>`. Issues are `Origin::Lint` (lint.xml, `@SuppressLint`, `tools:ignore`, lint baseline import).
   - `api::detekt`: `RuleInfo::new(set, id, description)` (+ `inactive`/`severity`/`excludes`), `Rule` visitor (12 `visit_*` hooks), `RuleContext`, `Finding`, `Entity::{from, at_name}`, adapter `rule(r) -> Box<dyn KtRule>`.
   - Type queries on both contexts, three-valued over `Sem`: `resolve`, `resolves_to`, `is_subtype_of`, `class_is_subtype_of`, `annotations`, `has_annotation`, `annotation_name`. Kotlin hooks run in the second pass.
   - `Typed::callees` body moved to `lint::types::callees_of` (no behaviour change) so the API can use it from `Sem`.
 - Config: `Origin::Custom` rules now read `active`/`excludes`/`includes` and options from the detekt-style config under `<set>: <id>:` (`config.rs`); built-ins unchanged.
-- Plugin ABI v1 kept; optional `dittomark_plugin_v1_ext` (`PluginExtV1`): per-rule origin, XML hooks (`check_xml`), and api rules run in the host's second pass with type queries answered by the host by node byte range (`check_typed`, `QueryFn`). Plugin-side lint checks' Kotlin syntax hooks now run too. Old plugins/hosts unaffected.
-- `dittomark parity --custom`: compares only non-built-in rules that are on (lint issues vs `--lint-report`, others vs `--detekt-report`); `Registry::builtin()` added.
-- Examples: `examples/ported/{design_system,no_init_with_inject,semantic_colors}.rs` (+ `mod.rs`), `examples/ported_dittomark.rs`; also loaded into `examples/example_plugin.rs`. Fixture `tests/fixtures/ported` with hand-written original reports (`lint-results.xml`, `detekt-results.xml`): 9 findings, parity exact, 0 missed, 0 extra (in-process and via plugin).
+- Plugin ABI v1 kept; optional `greenlight_plugin_v1_ext` (`PluginExtV1`): per-rule origin, XML hooks (`check_xml`), and api rules run in the host's second pass with type queries answered by the host by node byte range (`check_typed`, `QueryFn`). Plugin-side lint checks' Kotlin syntax hooks now run too. Old plugins/hosts unaffected.
+- `greenlight parity --custom`: compares only non-built-in rules that are on (lint issues vs `--lint-report`, others vs `--detekt-report`); `Registry::builtin()` added.
+- Examples: `examples/ported/{design_system,no_init_with_inject,semantic_colors}.rs` (+ `mod.rs`), `examples/ported_greenlight.rs`; also loaded into `examples/example_plugin.rs`. Fixture `tests/fixtures/ported` with hand-written original reports (`lint-results.xml`, `detekt-results.xml`): 9 findings, parity exact, 0 missed, 0 extra (in-process and via plugin).
 - Tests: `tests/ported_rules.rs` (4), `tests/plugin.rs` +1. Docs: `docs/CUSTOM-RULES.md` section 5 (hook tables, type queries, gaps, three side-by-side translations, custom-id parity workflow) and plugin extension in section 3.
-- Verification (`RUSTFLAGS="-D warnings"`, `CARGO_BUILD_JOBS=2`, `RUST_MIN_STACK=16777216`, `DITTOMARK_REQUIRE_CLASSPATH=1`, both classpaths from `tools/ci/*classpath.sh`): `cargo test --locked --no-fail-fast` all pass — lib 214 passed/1 ignored; fixtures ktlint 216/0, detekt 527/0, lint 1057/0, types 4131 decided; lint_types 183 run, 1645 decided; plugin 2; ported_rules 4; others green. `cargo check --release --all-targets --locked` clean; `git diff --check` clean.
+- Verification (`RUSTFLAGS="-D warnings"`, `CARGO_BUILD_JOBS=2`, `RUST_MIN_STACK=16777216`, `GREENLIGHT_REQUIRE_CLASSPATH=1`, both classpaths from `tools/ci/*classpath.sh`): `cargo test --locked --no-fail-fast` all pass — lib 214 passed/1 ignored; fixtures ktlint 216/0, detekt 527/0, lint 1057/0, types 4131 decided; lint_types 183 run, 1645 decided; plugin 2; ported_rules 4; others green. `cargo check --release --all-targets --locked` clean; `git diff --check` clean.
 - Gaps (documented): Java sources; lint quick fixes, options, `applicableSuperClasses`, reference/class-file/Groovy/other-file scanners; detekt `visitElement`, autocorrect, `.kts`; package-qualified calls (`androidx.compose.material3.Text(...)`) resolve as unknown; plugins cannot run raw `sem_node`/`finish`/Gradle hooks; example originals' reports are hand-written (no jar exists).
 
 ### Wave 7 — w7-adversarial-audit
@@ -747,7 +747,7 @@ For each wave `N` (Waves 0–7):
      is not a value-reading parent) was missed.
   3. Wakelock flow: lint's CFG path text differs on loops, `throw`, constructor calls, binary
      conditions, declared exception types, `?.`/`?:` and lambdas (10 wrong messages, 1 extra on
-     one probe); now reported only where the path is one dittomark models exactly (narrowed).
+     one probe); now reported only where the path is one greenlight models exactly (narrowed).
      Also `A.or(B)` call-form flag constants are evaluated (1 miss fixed).
   4. DiffUtilEquals: `toString()`/`hashCode()` on an item were reported (lint 9.6 only checks
      `equals` calls), and `==` named the declared, not the smart-cast, type.
@@ -758,7 +758,7 @@ For each wave `N` (Waves 0–7):
   7. UnsafeOptInUsageError/Warning: references to project Kotlin properties (`@JvmField`,
      private) are not reported by lint 9.6 (dropped).
   8. WrongThreadInterprocedural: of two entry points reaching one call site lint reports one by
-     hash order; dittomark now reports neither (was: the one lint 8.9 picked).
+     hash order; greenlight now reports neither (was: the one lint 8.9 picked).
 - New fixtures (lint 9.6 `expected.xml`): `cleanup/adversarial` (29 findings),
   `cleanup/expression_bodies` (2), `wakelock/adversarial_flow` (44, 13 missed),
   `work_manager/adversarial` (10, 2 missed), `wrong_thread_interprocedural/merged_paths` (4,
@@ -784,14 +784,14 @@ For each wave `N` (Waves 0–7):
   - Wave 5: `#117` (`#23` ktlint 1.8.0 autofixers `44 -> 80/101`, 25 byte-exact fixtures), `#119` (`#40` shared sem memo + `UnusedImport` + pass-1 syntax tree reuse: `-29%` full-corpus runtime `57.1s -> 40.6s`, `0.0ms` pass-2 parse, byte-identical across 825 rules / 272,156 findings), `#120` (Priority 2 `javap`+oracle defensive audit on `IconMissingDensityFolder`/`VectorPath`/`TrustAllX509TrustManager`/`MissingTranslation`; `#21` `lint.xml` `<option>`; `#16` backward-compatible `placeholder`/`res-value`/`build-config-field` model records; `#19`/`GetLocales` & `VulnerableCordovaVersion`).
   - Stability fix: `#122` (`src/plugin.rs` `OnceLock<Exported>` + `RwLock<Registry>` and `tests/plugin.rs` `PLUGIN_LOCK` serialization).
   - Wave 6 (`#41`–`#44` — all `42/42` feasible detekt type rules): `#121` (`#41` potential-bugs 9 rules; `0 missed / 0 extra`), `#123` (`#42` standard-library 9 + `#44` coroutines/perf 6 = 15 rules; `0 missed / 0 extra`), `#124` (`#43` style Part A 9 rules; `0 missed / 0 extra`), `#125` (`#43` style Part B 9 rules; `0 missed / 0 extra`).
-  - Wave 7 worker items (landed ahead of Waves 5–6): `#113` (`#26` `dittomark::api::{lint,detekt}`, plugin ext, `dittomark parity --custom`), `#114` (adversarial audit of Waves 1–4 against lint 9.6), `#115` (Wave 4/7 intermediate rollup).
+  - Wave 7 worker items (landed ahead of Waves 5–6): `#113` (`#26` `greenlight::api::{lint,detekt}`, plugin ext, `greenlight parity --custom`), `#114` (adversarial audit of Waves 1–4 against lint 9.6), `#115` (Wave 4/7 intermediate rollup).
 - **Final Counts on Clean `main` (`25361694`):**
-  - `./target/release/dittomark rules`: **953** natively implemented rules (`574` lint, `277` detekt, `102` ktlint).
-  - `./target/release/dittomark rules --unported`: **77** remaining rules (`11` detekt [`UnsafeCast` + `Deprecation` Layer-7 compiler diagnostics + `9` compose-rules placeholders], `66` Android lint [`11` claimed `compose_runtime.rs` checks + `1` `UElementAsPsi` + `9` lint-9.6-only checks + `45` hard-blocked Java/Groovy/IDE/network/Play-SDK/API-36 checks], `0` ktlint check mode).
+  - `./target/release/greenlight rules`: **953** natively implemented rules (`574` lint, `277` detekt, `102` ktlint).
+  - `./target/release/greenlight rules --unported`: **77** remaining rules (`11` detekt [`UnsafeCast` + `Deprecation` Layer-7 compiler diagnostics + `9` compose-rules placeholders], `66` Android lint [`11` claimed `compose_runtime.rs` checks + `1` `UElementAsPsi` + `9` lint-9.6-only checks + `45` hard-blocked Java/Groovy/IDE/network/Play-SDK/API-36 checks], `0` ktlint check mode).
   - **Completed checklist issues ready to close:** `#42` (24/24), `#43` (27/27), `#44` (19/19), `#26` (already closed in `#113`).
-- **CI Verification on Clean `main` (`25361694`, GitHub Actions run `47755769636`, `tools/ci/test.sh` with `RUSTFLAGS="-D warnings"` and `DITTOMARK_REQUIRE_CLASSPATH=1`):**
+- **CI Verification on Clean `main` (`25361694`, GitHub Actions run `47755769636`, `tools/ci/test.sh` with `RUSTFLAGS="-D warnings"` and `GREENLIGHT_REQUIRE_CLASSPATH=1`):**
   - `--lib`: 238 passed, 0 failed, 1 ignored (`1.11s`)
-  - `--bin dittomark`: 0 tests
+  - `--bin greenlight`: 0 tests
   - `baseline_import`: 8 passed; `detekt_sets`: 4 passed; `fixtures`: 6 passed (`ktlint: 216 run, 0 differ`; `detekt: 527 run, 0 differ`; `lint: 1062 run, 0 differ`; `types: 4475 findings decided, 388 left to the real tool`); `ktlint_fix`: 4 passed (`25 run, 0 differ`); `lint_options`: 3 passed (`33 run, 0 differ`); `lint_types`: 2 passed (`193 run, 1716 findings decided, 37 left to the real tool`); `model_lint`: 12 passed; `parser`: 1 passed; `plugin`: 2 passed; `ported_rules`: 4 passed; `doc-tests`: 0 passed, 0 failed, 3 ignored.
   - Zero compiler warnings; zero over-reports; zero new crate dependencies.
 - **External Follow-Up Handoff:**

@@ -6,7 +6,7 @@
 //!
 //! Reports the main manifest's `<application>` element when an app targeting API 31+ has an
 //! `<activity android:supportsPictureInPicture="true">` (in the app, its library modules, or
-//! external AAR manifests from `.dittomark/model`), calls `Activity.setPictureInPictureParams` or
+//! external AAR manifests from `.greenlight/model`), calls `Activity.setPictureInPictureParams` or
 //! `Activity.enterPictureInPictureMode`, and does not call both
 //! `PictureInPictureParams.Builder.setAutoEnterEnabled` and
 //! `PictureInPictureParams.Builder.setSourceRectHint` (or `trackPipAnimationHintView`).
@@ -30,7 +30,7 @@ pub static PICTURE_IN_PICTURE_ISSUE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&PICTURE_IN_PICTURE_ISSUE];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const MSG: &str = "An activity in this app supports picture-in-picture and the targetSdkVersion is 31 or above; it is therefore strongly recommended to call both `setAutoEnterEnabled(true)` and `setSourceRectHint(...)`";

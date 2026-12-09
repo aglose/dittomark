@@ -11,7 +11,7 @@
 //! the project that are all `false` (none at all counts). Each is noted as a fact; `finish`
 //! decides per project.
 //!
-//! Known gaps: a resource value dittomark cannot read as lint's resource repository does (a style,
+//! Known gaps: a resource value greenlight cannot read as lint's resource repository does (a style,
 //! array, plural, attribute or id, or text with quotes, escapes or markup in it other than one
 //! pair of quotes around all of it) is "unknown", and a reference that only unknown values could
 //! decide is not reported. A raw file lint's namespace-unaware parser accepts but its
@@ -33,7 +33,7 @@ pub static WATCH_FACE_FORMAT_DECLARES_HAS_NO_CODE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&WATCH_FACE_FORMAT_DECLARES_HAS_NO_CODE];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]
@@ -69,7 +69,7 @@ impl LintCheck for Check {
                 out.fact(DECLARATIVE, u32::MAX, 0, b"", b"", b"", 0);
             }
             XmlKind::Values => {
-                // Only the values dittomark does not read as other than `false`: the rest are the
+                // Only the values greenlight does not read as other than `false`: the rest are the
                 // shared resource definitions (`core::RES_DEF`) that have no such fact.
                 for e in f.children(root) {
                     let (Some(ty), Some(name)) = (value_type(f, e), f.attr(e, b"name")) else { continue };
@@ -123,13 +123,13 @@ impl LintCheck for Check {
                 // project's own resources of the reference's type and name (its package is not
                 // looked at), each value `"false"`.
                 let (ty, name) = (p.s(app.a), p.s(app.b));
-                // A style, array, plural, attribute or id: dittomark does not know its value.
+                // A style, array, plural, attribute or id: greenlight does not know its value.
                 if is_complex(ty) {
                     continue;
                 }
                 let in_project = |f: &Fact| p.s(f.a) == ty && p.s(f.b) == name && project_of(f.file) == Some(project);
                 // A file resource's value is its path. A value resource is other than `false`
-                // unless it has a `VALUE` fact; only a value dittomark reads as other than `false`
+                // unless it has a `VALUE` fact; only a value greenlight reads as other than `false`
                 // decides, as one it cannot read (`UNKNOWN`) leaves the answer open.
                 let defs = p.core(core::RES_DEF).iter().filter(|d| in_project(d));
                 let (mut files, mut values) = (0, 0);
@@ -160,7 +160,7 @@ const WATCH: u16 = 1;
 const APPLICATION: u16 = 2;
 /// A declarative watch face file.
 const DECLARATIVE: u16 = 3;
-/// A value resource whose value is `false` or that dittomark cannot read: `a` its type, `b` its
+/// A value resource whose value is `false` or that greenlight cannot read: `a` its type, `b` its
 /// name, `n` its value (`FALSE`, `UNKNOWN`).
 const VALUE: u16 = 4;
 
@@ -171,7 +171,7 @@ const FALSE: u64 = 0;
 const OTHER: u64 = 1;
 const UNKNOWN: u64 = 2;
 
-/// The resource types whose values dittomark does not read as lint's resource repository does.
+/// The resource types whose values greenlight does not read as lint's resource repository does.
 fn is_complex(ty: &[u8]) -> bool {
     matches!(ty, b"style" | b"attr" | b"array" | b"styleable" | b"plurals" | b"id")
 }
@@ -206,7 +206,7 @@ fn application(f: &XmlFile, root: u32, out: &mut Sink) {
 
 /// Whether a value resource's text is `false` as lint's resource repository reads it (white space
 /// around it trimmed, one pair of quotes around all of it removed); text whose escapes or quotes
-/// dittomark does not interpret is `UNKNOWN`.
+/// greenlight does not interpret is `UNKNOWN`.
 fn classify(text: &[u8]) -> u64 {
     let t = java_trim(text);
     if t == b"false" || t == b"\"false\"" {

@@ -6,7 +6,7 @@
 //! LintImplPsiEquals (off by default), LintDocExample (off by default).
 //!
 //! These are `platforms = JDK_SET` issues: lint runs them only on a module that is not an Android
-//! one, which under Gradle means a module applying `com.android.lint`. dittomark asks for that
+//! one, which under Gradle means a module applying `com.android.lint`. greenlight asks for that
 //! plugin (by id, or through the version catalog) and no Android plugin.
 //!
 //! Left out (a miss, never an extra finding):
@@ -50,7 +50,7 @@ pub static ISSUES: &[&RuleMeta] = &[
     &DOC_EXAMPLE,
 ];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
     ("LintImplUseKotlin", "reports Java classes (Java sources are not parsed)"),
 ];
@@ -229,7 +229,7 @@ fn detector_class(f: &KtFile, n: u32) -> Option<u32> {
 }
 
 /// What `getString` makes of an expression the call writes out; `None` where lint would evaluate
-/// something dittomark does not.
+/// something greenlight does not.
 fn string_of(f: &KtFile, e: u32) -> Option<String> {
     let mut out = String::new();
     append(f, e, &mut out).then_some(out)

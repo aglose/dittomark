@@ -21,7 +21,7 @@ pub struct Rule {
     license_template: String,
     /// The template as a regular expression, when `licenseTemplateIsRegex` is set.
     regex: Option<Regex>,
-    /// The template is a pattern dittomark's matcher cannot compile: the rule then reports
+    /// The template is a pattern greenlight's matcher cannot compile: the rule then reports
     /// nothing rather than guess.
     unsupported: bool,
 }

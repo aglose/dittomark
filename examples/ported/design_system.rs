@@ -1,4 +1,4 @@
-//! A lint detector ported to `dittomark::api::lint`: "use the design system's component instead of
+//! A lint detector ported to `greenlight::api::lint`: "use the design system's component instead of
 //! a platform or third-party one". Method calls and constructor calls, resolved.
 //!
 //! The original (Kotlin, lint 8.x):
@@ -33,7 +33,7 @@
 //! }
 //! ```
 
-use dittomark::api::lint::*;
+use greenlight::api::lint::*;
 
 pub static COMPOSABLE: Issue = Issue::create(
     "DesignSystemComposable",
@@ -69,7 +69,7 @@ impl Detector for DesignSystemDetector {
     }
 
     fn visit_method_call(&self, cx: &mut JavaContext, call: u32, method: &Method) {
-        // lint sees a top-level function in the facade class of its file (`ButtonKt`); dittomark
+        // lint sees a top-level function in the facade class of its file (`ButtonKt`); greenlight
         // names its package.
         if method.package() != Some("androidx.compose.material3") {
             return;

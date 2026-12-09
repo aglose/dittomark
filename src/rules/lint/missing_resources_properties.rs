@@ -10,9 +10,9 @@
 //! resource folders holds a `resources.properties`. Reported at the property (for
 //! `androidResources.generateLocaleConfig = true`, the whole target).
 //!
-//! The resource folders are the analysed variant's: dittomark looks in `src/main/res` and
+//! The resource folders are the analysed variant's: greenlight looks in `src/main/res` and
 //! `src/debug/res` (the debug variant `./gradlew lint` analyses, without product flavors or
-//! `res.srcDirs` changes, which dittomark does not read). Not a library: the module's kind from the
+//! `res.srcDirs` changes, which greenlight does not read). Not a library: the module's kind from the
 //! plugins its `build.gradle.kts` applies; a module whose kind comes from a convention plugin is
 //! left out.
 
@@ -32,7 +32,7 @@ pub static MISSING_RESOURCES_PROPERTIES: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&MISSING_RESOURCES_PROPERTIES];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// `generateLocaleConfig = true` in a module without `resources.properties`, at the property.

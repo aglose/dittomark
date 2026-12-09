@@ -4,7 +4,7 @@
 //! Issues:
 //! - HardwareIds: Hardware Id Usage (kotlin-syntactic)
 //!
-//! Ported for Kotlin (dittomark does not parse Java). lint resolves each call; dittomark decides the
+//! Ported for Kotlin (greenlight does not parse Java). lint resolves each call; greenlight decides the
 //! cases the source spells out:
 //! - `Settings.Secure.getString(resolver, Settings.Secure.ANDROID_ID)`: a static call, its class
 //!   named by the imports; the key a literal (or literals joined by `+` or templates), or the
@@ -20,7 +20,7 @@
 //!   `invoke(…, "ro.serialno")` chain in one function, and calls of that function passing
 //!   `"ro.serialno"` when the key is its parameter.
 //!
-//! Not decided (lint reports, dittomark does not): receivers whose type only resolution knows (a
+//! Not decided (lint reports, greenlight does not): receivers whose type only resolution knows (a
 //! call's return type such as `BluetoothAdapter.getDefaultAdapter()`, an inferred local, an
 //! implicit `this`), keys held in constants other than the SDK's `ANDROID_ID`, and
 //! `ClassLoader.loadClass(…)` (its receiver is a `ClassLoader` instance).
@@ -42,7 +42,7 @@ pub static HARDWARE_IDS: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&HARDWARE_IDS];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const PLAY_SERVICES_NOT_AVAILABLE_EXCEPTION: &str = "com.google.android.gms.common.GooglePlayServicesNotAvailableException";
@@ -104,13 +104,17 @@ impl Check {
         }
         // `Build.SERIAL`, `android.os.Build.SERIAL`, or `SERIAL` / an alias imported from there.
         let is_serial = if let Some(q) = selector_parent(f, n) {
-            text == b"SERIAL" && names_class(f, f.tree.first_child(q).unwrap(), "android.os.Build")
+            let recv = f.tree.first_child(q).unwrap();
+            let recv_shadowed = f.tree.k(recv) == K::NameRef && resolve(f, recv).is_some();
+            text == b"SERIAL" && !recv_shadowed && names_class(f, recv, "android.os.Build")
         } else if is_receiver_part(f, n) {
             false
         } else {
             // Only an import can make a bare name the field; look at the imports only for the
-            // names one could bring in.
-            (text == b"SERIAL" || has_alias_imports(f)) && imported(f, text) == Some(b"android.os.Build.SERIAL".as_slice())
+            // names one could bring in. Ignore locals/parameters/members shadowing the import.
+            (text == b"SERIAL" || has_alias_imports(f))
+                && imported(f, text) == Some(b"android.os.Build.SERIAL".as_slice())
+                && resolve(f, n).is_none()
         };
         if is_serial {
             report_n(out, f, n, f.span(n).0, "Using `SERIAL` to get device identifiers is not recommended".to_string());
@@ -197,8 +201,10 @@ fn check_reflection(f: &KtFile, call: u32, out: &mut Sink) {
         } else if method_var.is_some_and(|v| is_call_on(f, c, v, b"invoke", 1)) {
             let arg = deparenthesize(f, call_args(f, c)[1]);
             if const_string(f, arg).as_deref() == Some("ro.serialno") {
-                for _ in 0..times {
-                    out.report(&HARDWARE_IDS, arg, f.span(arg).0, "Using `ro.serialno` to get device identifiers is not recommended");
+                if !in_catch_of(f, c, PLAY_SERVICES_NOT_AVAILABLE_EXCEPTION) {
+                    for _ in 0..times {
+                        out.report(&HARDWARE_IDS, arg, f.span(arg).0, "Using `ro.serialno` to get device identifiers is not recommended");
+                    }
                 }
             } else if f.tree.k(arg) == K::NameRef {
                 if let Some(p) = resolve(f, arg) {
@@ -451,7 +457,7 @@ pub(super) fn receiver_has_type(f: &KtFile, recv: u32, fq: &str) -> bool {
         }
     }
     match f.tree.k(r) {
-        K::BinaryWithType => f.tree.child(r, K::TypeReference).is_some_and(|t| type_is(f, t, fq)),
+        K::BinaryWithType => matches!(f.op_kind(r), T::As | T::AsSafe) && f.tree.child(r, K::TypeReference).is_some_and(|t| type_is(f, t, fq)),
         K::NameRef => resolve(f, r).and_then(|d| declared_type(f, d)).is_some_and(|t| type_is(f, t, fq)),
         _ => false,
     }

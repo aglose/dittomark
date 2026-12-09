@@ -1,0 +1,10 @@
+# Needs the libraries (the type rules): `GREENLIGHT_TEST_CLASSPATH`, as the types fixtures do.
+exclude = ["expected.xml", "main.yml", "detekt-*.yml"]
+
+[detekt]
+config = "main.yml"
+build-upon-default-config = false
+
+[[detekt.sets]]
+include = ["src/test/**"]
+config = "detekt-tests.yml"

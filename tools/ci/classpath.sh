@@ -1,5 +1,5 @@
 #!/bin/sh
-# Writes the classpath list the type fixtures need (DITTOMARK_TEST_CLASSPATH): the Kotlin standard
+# Writes the classpath list the type fixtures need (GREENLIGHT_TEST_CLASSPATH): the Kotlin standard
 # library, the JDK's java.base.jmod and kotlinx-coroutines, the three the fixtures were recorded
 # with. The two jars come from Maven Central at the versions in classpath.sha256 and are checked
 # against the SHA-256 sums there; a jar that does not match is never used, and the script stops.
@@ -9,16 +9,16 @@
 #   tools/ci/classpath.sh [-o LISTFILE]      prints the list file's path on its last line
 #
 # Environment:
-#   DITTOMARK_CI_JARS  where the jars are kept (default: target/ci-libs in the checkout). A jar
+#   GREENLIGHT_CI_JARS  where the jars are kept (default: target/ci-libs in the checkout). A jar
 #                      already there with the right sum is not fetched again.
-#   DITTOMARK_CI_SUMS  the sums file (default: classpath.sha256 beside this script).
+#   GREENLIGHT_CI_SUMS  the sums file (default: classpath.sha256 beside this script).
 #   MAVEN_REPO         the repository (default: https://repo.maven.apache.org/maven2).
 set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../.." && pwd)
-dir=${DITTOMARK_CI_JARS:-$root/target/ci-libs}
-sums=${DITTOMARK_CI_SUMS:-$here/classpath.sha256}
+dir=${GREENLIGHT_CI_JARS:-$root/target/ci-libs}
+sums=${GREENLIGHT_CI_SUMS:-$here/classpath.sha256}
 repo=${MAVEN_REPO:-https://repo.maven.apache.org/maven2}
 list=$dir/classpath.txt
 while getopts o: opt; do

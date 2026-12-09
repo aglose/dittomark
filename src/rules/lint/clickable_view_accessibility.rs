@@ -29,7 +29,7 @@ pub static CLICKABLE_VIEW_ACCESSIBILITY: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&CLICKABLE_VIEW_ACCESSIBILITY];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const VIEW: &str = "android.view.View";

@@ -12,7 +12,7 @@
 //! 2 standard library, so nothing resolves to it) it checks the annotated declaration's
 //! `kotlin.annotation.Retention`: Kotlin source must say `BINARY` (the default is `RUNTIME`). On
 //! `androidx.annotation.RequiresOptIn` in Kotlin it also reports WrongRequiresOptIn. Both at the
-//! annotated declaration's name. Java sources are not parsed by dittomark; this is the Kotlin half.
+//! annotated declaration's name. Java sources are not parsed by greenlight; this is the Kotlin half.
 //!
 //! `ExperimentalDetector` (`UnsafeOptInUsageError`, `UnsafeOptInUsageWarning`) runs in the
 //! semantic pass (`sem_file`) on Kotlin usages of declarations marked with an opt-in annotation
@@ -79,7 +79,7 @@ pub static ISSUES: &[&RuleMeta] = &[
     &UNSAFE_OPT_IN_WARNING,
 ];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const KOTLIN_REQUIRES_OPT_IN: &str = "kotlin.RequiresOptIn";

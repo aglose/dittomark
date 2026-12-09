@@ -21,7 +21,7 @@
 //!   for classes inheriting from `androidx.lifecycle.ViewModel` (including inner classes and
 //!   typealiases) invoked during composition (`composable::in_composition`), including test sources.
 //!
-//! dittomark follows the calls it can resolve from the source: an unqualified (or `this.`) call of a
+//! greenlight follows the calls it can resolve from the source: an unqualified (or `this.`) call of a
 //! function the class itself declares once by that name, with no local function of that name in
 //! scope. Calls lint resolves elsewhere (other classes, other files, top-level and extension
 //! functions, overloads) are not followed: a `repeatOnLifecycle` only reachable through them is not
@@ -99,7 +99,7 @@ pub static ISSUES: &[&RuleMeta] = &[
     &VIEW_MODEL_CONSTRUCTOR_IN_COMPOSABLE,
 ];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A finding to report if its class inherits from Fragment or ComponentActivity (`a` = the class's

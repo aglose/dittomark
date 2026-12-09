@@ -1,0 +1,11 @@
+runtime-android
+runtime-annotation-android
+collection-jvm
+kotlinx-coroutines-core-jvm
+foundation-android
+foundation-layout-android
+ui-android
+ui-unit-android
+ui-geometry-android
+ui-graphics-android
+animation-core-android

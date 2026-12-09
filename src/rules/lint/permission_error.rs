@@ -13,7 +13,7 @@
 //! needs the module's namespace and `CustomPermissionTypo` the permissions every manifest
 //! declares, so both are decided in `finish`.
 //!
-//! lint takes the SDK's permissions from the `android.jar` of the project's `compileSdk`; dittomark
+//! lint takes the SDK's permissions from the `android.jar` of the project's `compileSdk`; greenlight
 //! has one list, that of the newest platform (see `PLATFORM_PERMISSIONS`). A project that
 //! compiles against an older one and uses a permission added since gets no "did you mean" for it
 //! here where lint might give one.
@@ -74,7 +74,7 @@ pub static SYSTEM_PERMISSION_TYPO: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&CUSTOM_PERMISSION_TYPO, &KNOWN_PERMISSION_ERROR, &PERMISSION_NAMING_CONVENTION, &RESERVED_SYSTEM_PERMISSION, &SYSTEM_PERMISSION_TYPO];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 use super::fine_location::merged_groups;
@@ -186,7 +186,7 @@ impl LintCheck for Check {
     fn finish(&self, p: &Project, out: &mut ProjectSink) {
         // PermissionNamingConvention: against the module's namespace (lint's
         // `buildVariant.package`), else the manifest's `package`; with neither every name passes.
-        // A Gradle module whose namespace dittomark cannot read off its build script is left out.
+        // A Gradle module whose namespace greenlight cannot read off its build script is left out.
         for fact in p.own(NAMED) {
             let package = match p.module_info(fact.file) {
                 Some(_) => match module_namespace(p, p.module(fact.file)) {

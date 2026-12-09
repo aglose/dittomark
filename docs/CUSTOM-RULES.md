@@ -1,14 +1,14 @@
 # Writing your own rules
 
-dittomark runs detekt's rules, Android lint's checks and compose-rules out of the box. A project's own
+greenlight runs detekt's rules, Android lint's checks and compose-rules out of the box. A project's own
 rules come in three forms, from the simplest to the most powerful. All three are rules like the
 built-in ones: they run in the same single pass over each file, are suppressed the same way
 (`@Suppress("Id")`, `tools:ignore="Id"`), share the one baseline, and report in the same formats.
 
 Rules you already ship as detekt plugin jars or lint check jars don't have to be ported first:
-they can keep running in detekt and lint, with their reports fed to dittomark
-([section 4](#4-rules-you-already-have-as-jars)). Porting them is a translation: dittomark has a
-rule API shaped like lint's `Detector` and detekt's `Rule`, with type queries, and `dittomark
+they can keep running in detekt and lint, with their reports fed to greenlight
+([section 4](#4-rules-you-already-have-as-jars)). Porting them is a translation: greenlight has a
+rule API shaped like lint's `Detector` and detekt's `Rule`, with type queries, and `greenlight
 parity --custom` compares a port with the original's report
 ([section 5](#5-porting-a-lint-detector-or-a-detekt-rule)).
 
@@ -16,14 +16,14 @@ parity --custom` compares a port with the original's report
 | --- | --- | --- | --- |
 | Like | detekt's configurable rules, Konsist tests | detekt / lint rules compiled into the tool | detekt plugins, lint `lint.jar`s |
 | Written in | Kotlin code patterns + conditions | Rust, the API the built-in rules use | Rust, the same API |
-| Change takes effect | next run, no build | rebuild the `dittomark` binary | rebuild the plugin, not dittomark |
+| Change takes effect | next run, no build | rebuild the `greenlight` binary | rebuild the plugin, not greenlight |
 | Can see | one file at a time | everything: tree, tokens, comments, XML, project facts | one file at a time |
 | Cost per run | patterns are tried only on nodes of the pattern's own kind | same as built-in rules | one extra parse of the files the plugin asks for |
 
 ## 1. Rule packs
 
-A rule pack is a YAML file. Point dittomark at it in `dittomark.toml` (`rules = ["dittomark/rules.yml"]`) or
-with `--rules FILE` on the command line. `dittomark test-rules FILE` runs the examples every rule
+A rule pack is a YAML file. Point greenlight at it in `greenlight.toml` (`rules = ["greenlight/rules.yml"]`) or
+with `--rules FILE` on the command line. `greenlight test-rules FILE` runs the examples every rule
 carries.
 
 ```yaml
@@ -68,7 +68,7 @@ an argument); `$$$NAME` is any run of siblings (arguments, parameters, statement
 | `try { $$$ } catch ($E: $T) { }` | empty catch blocks |
 | `val $A = $_` then a new line, then `use($A)` | the two statements in a row |
 
-The pattern is parsed by dittomark's own Kotlin parser and means what the same text means in a file.
+The pattern is parsed by greenlight's own Kotlin parser and means what the same text means in a file.
 It is matched node by node and token by token, ignoring layout and comments. A declaration in a
 pattern matches leniently: what it leaves out (modifiers, annotations, a return type, a body) may
 be anything, and the modifiers it lists must be among the target's. Everything else matches
@@ -83,7 +83,7 @@ Instead of a pattern, a rule may select nodes by kind: `kind: [PropertyDelegate]
 (found anywhere in the node's text), `name:` (a regex the whole of a declaration's name must match)
 and `annotated: [Composable]`.
 The node kinds are the names of `K` in `src/kotlin/syntax.rs` (`Fun`, `Class`, `Call`,
-`DotQualified`, `Property`, …); `dittomark dump File.kt` prints a file's tree with them.
+`DotQualified`, `Property`, …); `greenlight dump File.kt` prints a file's tree with them.
 
 ### Conditions
 
@@ -101,7 +101,7 @@ A condition is a pattern (a string), a list of conditions (any of them), or a ma
 all hold: `pattern`, `any`, `kind`, `annotated`, `name`, `regex`, `not`.
 
 `refers-to: android.util.Log` checks what a name stands for, going by the file's imports and
-package (dittomark does not resolve types): `Log` imported from `android.util`, or written as
+package (greenlight does not resolve types): `Log` imported from `android.util`, or written as
 `android.util.Log`, refers to it; `Log` imported from elsewhere does not.
 
 A name a condition or `report` uses must be a hole of every pattern of the rule; otherwise loading
@@ -132,7 +132,7 @@ shortened. XML rules have `$ELEMENT`, `$ATTRIBUTE`, `$VALUE` and `$MISSING`.
 
 ### Recipes for common shapes
 
-Three shapes that many in-house rules have. The pack below passes `dittomark test-rules`; change
+Three shapes that many in-house rules have. The pack below passes `greenlight test-rules`; change
 the names and keep an example of each hit and near miss. Write a multi-line example as one
 double-quoted string with `\n`: a `- |` block in a list is not read, and the rules after it are
 dropped.
@@ -219,9 +219,9 @@ What these cannot do:
   the start of the declaration (its first annotation or modifier), not at its name, and its message
   cannot quote the name.
 
-For a plain ban on imports, detekt's `ForbiddenImport`, which dittomark runs, needs no pack. A pack
+For a plain ban on imports, detekt's `ForbiddenImport`, which greenlight runs, needs no pack. A pack
 rule that replaces one of your own should be compared with the original's report
-(`dittomark parity . --rules FILE --detekt-report detekt.xml --only RuleId --examples`, or
+(`greenlight parity . --rules FILE --detekt-report detekt.xml --only RuleId --examples`, or
 `--lint-report`).
 
 ### Keeping packs up to date
@@ -229,20 +229,20 @@ rule that replaces one of your own should be compared with the original's report
 A pack is a file in the repository, versioned with the code it checks: a change to a rule goes
 through review like any other change, and takes effect on the next run, with no build. A pack
 shared between repositories can live in its own repository (as a submodule, or fetched by CI at a
-pinned tag); `version:` is shown by `dittomark rules`. A rule added to a pack with existing violations
-goes into the baseline (`dittomark baseline`) like any new built-in rule.
+pinned tag); `version:` is shown by `greenlight rules`. A rule added to a pack with existing violations
+goes into the baseline (`greenlight baseline`) like any new built-in rule.
 
 ## 2. Rust rule crates
 
 For a rule that needs more than patterns (state across a class, arithmetic, several files), write
-it as the built-in rules are written: implement `dittomark::rules::KtRule` (Kotlin) or
-`dittomark::rules::LintCheck` (XML, Gradle, project-wide facts) in a crate that depends on `dittomark`,
-and build a `dittomark` binary that includes it:
+it as the built-in rules are written: implement `greenlight::rules::KtRule` (Kotlin) or
+`greenlight::rules::LintCheck` (XML, Gradle, project-wide facts) in a crate that depends on `greenlight`,
+and build a `greenlight` binary that includes it:
 
 ```rust
 // src/main.rs of your crate
 fn main() {
-    std::process::exit(dittomark::cli::run_with(std::env::args().collect(), |registry| {
+    std::process::exit(greenlight::cli::run_with(std::env::args().collect(), |registry| {
         registry.kt.push(Box::new(my_rules::NoGlobalScope::default()));
         registry.checks.push(Box::new(my_rules::LayoutNaming::default()));
     }));
@@ -251,109 +251,109 @@ fn main() {
 
 The API, the tree, its mapping to the Kotlin compiler's PSI, and how to check a rule against the
 original tool are in `docs/PORTING.md` and `docs/PORTING-LINT.md`; 300-odd built-in rules under
-`src/rules/` are worked examples. Updating is a dependency bump (`dittomark = "0.x"`) and a rebuild.
+`src/rules/` are worked examples. Updating is a dependency bump (`greenlight = "0.x"`) and a rebuild.
 
 A rule you are porting from a lint `Detector` or a detekt `Rule` is easier to write against the
-layer shaped like them, `dittomark::api` (section 5): the same hooks by the same names, an
+layer shaped like them, `greenlight::api` (section 5): the same hooks by the same names, an
 `Issue` / `RuleInfo` for the metadata, and type queries.
 
 ### What a rule crate may depend on
 
-A rule crate or plugin should use only the documented surface of the `dittomark` crate (`cargo doc
+A rule crate or plugin should use only the documented surface of the `greenlight` crate (`cargo doc
 --open` shows exactly that; the crate's front page lists it):
 
-- `dittomark::cli::run` / `run_with`: the whole command line, with your rules added;
-- `dittomark::api` (`api::detekt`, `api::lint`): the Detector- and Rule-shaped layer, which
+- `greenlight::cli::run` / `run_with`: the whole command line, with your rules added;
+- `greenlight::api` (`api::detekt`, `api::lint`): the Detector- and Rule-shaped layer, which
   re-exports what its rules need (`KtFile`, `K`, `RuleConfig`, `psi`, `XmlFile`, `TOOLS_URI`, …);
-- `dittomark::rules`: the rule interfaces (`KtRule`, `LintCheck`, `Registry`, `RuleMeta`, `Sink`),
+- `greenlight::rules`: the rule interfaces (`KtRule`, `LintCheck`, `Registry`, `RuleMeta`, `Sink`),
   `rules::prelude` (everything a rule file needs, in one import) and `rules::psi`; except the
   second-pass hooks of `KtRule` and `LintCheck` (`sem_kinds`, `sem_node`, `wants_sem_file`,
   `sem_file`), whose contexts (`sem::Sem`, `rules::lint::types::Typed`) are the engine's own
-  resolver: a rule crate whose rules need types writes them with `dittomark::api`, whose type
+  resolver: a rule crate whose rules need types writes them with `greenlight::api`, whose type
   queries are part of the surface (and which plugins can run, section 3);
-- `dittomark::java`: `java.lang.Character`'s classifications, exactly (`is_letter`,
+- `greenlight::java`: `java.lang.Character`'s classifications, exactly (`is_letter`,
   `is_java_identifier_part`, …), for rules that must answer as the Java original does;
-- `dittomark::kotlin` and `dittomark::xml`: the trees those rules read;
-- `dittomark::plugin` and `dittomark::export_plugin!`: plugins (section 3).
+- `greenlight::kotlin` and `greenlight::xml`: the trees those rules read;
+- `greenlight::plugin` and `greenlight::export_plugin!`: plugins (section 3).
 
 Every other module (`engine`, `config`, `sem`, `report`, the built-in rules under `rules::detekt`,
-`rules::lint`, `rules::ktlint`, …) is public only for dittomark's own binary and tests: hidden from
+`rules::lint`, `rules::ktlint`, …) is public only for greenlight's own binary and tests: hidden from
 the docs, and not semver-stable.
 
 ## 3. Plugins
 
-A plugin is a Rust rule crate built as a shared library that dittomark loads at start, as detekt
+A plugin is a Rust rule crate built as a shared library that greenlight loads at start, as detekt
 loads plugin jars and lint loads a library's `lint.jar`: the plugin can be rebuilt and shipped
-without rebuilding dittomark. In the plugin crate (`crate-type = ["cdylib"]`, `dittomark` as a
+without rebuilding greenlight. In the plugin crate (`crate-type = ["cdylib"]`, `greenlight` as a
 dependency), write rules exactly as for a Rust rule crate and export them in one line:
 
 ```rust
-dittomark::export_plugin!("my-rules", "1.0.0", |registry| {
+greenlight::export_plugin!("my-rules", "1.0.0", |registry| {
     registry.kt.push(Box::new(NoGlobalScopeLaunch::default()));
 });
 ```
 
-Load it with `plugins = ["libs/libmy_rules.dylib"]` in `dittomark.toml` (or `--plugin PATH`): a
+Load it with `plugins = ["libs/libmy_rules.dylib"]` in `greenlight.toml` (or `--plugin PATH`): a
 `.dylib` on macOS, `libmy_rules.so` on Linux, `my_rules.dll` on Windows, built for the same platform
-as the dittomark that loads it. The static musl Linux builds cannot load plugins; the glibc ones
+as the greenlight that loads it. The static musl Linux builds cannot load plugins; the glibc ones
 can. Its rules
 read their options from the detekt-style configuration under their rule set and id, run in the
-same pass as everything else, and are suppressed, baselined and reported like dittomark's own.
+same pass as everything else, and are suppressed, baselined and reported like greenlight's own.
 `examples/example_plugin.rs` is a complete plugin; `tests/plugin.rs` loads it.
 
 The interface (`src/plugin.rs`, version 1) is deliberately small and owns no memory layout but
-its own: dittomark gives the plugin a file (its path and bytes), the plugin parses it with its own
-copy of dittomark's parser, runs its rules, and calls back with each finding (rule, byte offset or
-line and column, message). Nothing about dittomark's tree crosses the boundary, so a plugin built
-against one dittomark keeps working with the next that speaks version 1; a plugin of another version
+its own: greenlight gives the plugin a file (its path and bytes), the plugin parses it with its own
+copy of greenlight's parser, runs its rules, and calls back with each finding (rule, byte offset or
+line and column, message). Nothing about greenlight's tree crosses the boundary, so a plugin built
+against one greenlight keeps working with the next that speaks version 1; a plugin of another version
 is refused rather than guessed at. The cost is one more parse of each Kotlin file the plugin's
 rules run on, a few milliseconds on a large project. Plugins work on macOS, Linux and Windows
-(dittomark's glibc Linux releases are dynamically linked for this reason).
+(greenlight's glibc Linux releases are dynamically linked for this reason).
 
-Version 1 has one optional extension, which `export_plugin!` exports and a dittomark that knows it
+Version 1 has one optional extension, which `export_plugin!` exports and a greenlight that knows it
 uses (`PluginExtV1` in `src/plugin.rs`; an older plugin without it runs as before):
 
-- **Lint checks' XML hooks**: dittomark hands the plugin each resource file and manifest of the
+- **Lint checks' XML hooks**: greenlight hands the plugin each resource file and manifest of the
   kinds its checks read, and the plugin runs their element, attribute and whole-file hooks.
-- **The rules of `dittomark::api`** (section 5) run in dittomark's second pass, and their type
+- **The rules of `greenlight::api`** (section 5) run in greenlight's second pass, and their type
   queries ("does this call resolve to…", "is this class a subtype of…", "which annotation is
-  this") are asked of dittomark, which resolves them against the whole project and its
+  this") are asked of greenlight, which resolves them against the whole project and its
   classpath, naming the node by its byte range. Nothing but strings crosses the boundary.
 - A lint issue stays a lint issue: configured by `lint.xml`, suppressed by `@SuppressLint`, and
-  matched as lint's in `dittomark baseline --import`.
+  matched as lint's in `greenlight baseline --import`.
 
 A plugin's lint checks run their Kotlin syntax hooks (`kinds`, `node`, `kt_file`) as well. What a
 plugin cannot run: a `KtRule`'s or `LintCheck`'s own second-pass hooks (`sem_node`, `sem_file`:
-they need dittomark's resolver in the plugin's memory; write such a rule with `dittomark::api`
-instead), project-wide hooks (`finish`), and Gradle-script hooks. A dittomark older than the
+they need greenlight's resolver in the plugin's memory; write such a rule with `greenlight::api`
+instead), project-wide hooks (`finish`), and Gradle-script hooks. A greenlight older than the
 extension runs only the plugin's syntax rules: the others are listed but never report.
 
 ### Compatibility rules (the plugin ABI)
 
-What a dittomark (the host) and a plugin built against another `dittomark` crate can count on.
+What a greenlight (the host) and a plugin built against another `greenlight` crate can count on.
 `export_plugin!` follows them for you; they matter when you ship a plugin to users of several
-dittomark versions, or write the C interface by hand. `src/plugin.rs` (`cargo test --lib
+greenlight versions, or write the C interface by hand. `src/plugin.rs` (`cargo test --lib
 plugin::`) checks each on plugins made in memory, and `tests/plugin.rs` on real shared libraries
 built the ways `export_plugin!` never builds one (`examples/abi/`: another version, an older, a
 newer and an empty extension).
 
 1. **The interface version comes first, and is all that is read of another version.** A plugin
-   exports `dittomark_plugin_v1`, which returns a struct whose first field is a `u32` interface
-   version (`PluginV1::abi`, `dittomark::plugin::ABI`, now 1). The host calls that one function
+   exports `greenlight_plugin_v1`, which returns a struct whose first field is a `u32` interface
+   version (`PluginV1::abi`, `greenlight::plugin::ABI`, now 1). The host calls that one function
    and reads that one field before it checks it. A plugin of any other version is refused before
    anything else of it is read or called (not its `configure`, not its `check`, not even
-   `dittomark_plugin_v1_ext`), with an error that names both versions:
+   `greenlight_plugin_v1_ext`), with an error that names both versions:
 
    ```
-   dittomark: libs/libmy_rules.dylib: a plugin for dittomark plugin interface version 2, and this dittomark speaks version 1: rebuild the plugin against a dittomark crate that speaks version 1
+   greenlight: libs/libmy_rules.dylib: a plugin for greenlight plugin interface version 2, and this greenlight speaks version 1: rebuild the plugin against a greenlight crate that speaks version 1
    ```
 
-   `dittomark check` exits with code 2, as for any bad configuration. A later interface version
-   will keep exporting `dittomark_plugin_v1` with its own number first, so that older hosts refuse
-   it the same way. A library without the symbol is "not a dittomark plugin".
+   `greenlight check` exits with code 2, as for any bad configuration. A later interface version
+   will keep exporting `greenlight_plugin_v1` with its own number first, so that older hosts refuse
+   it the same way. A library without the symbol is "not a greenlight plugin".
 2. **Within a version, `PluginV1` and `RuleInfoV1` never change.** Anything new goes into the
    extension, or into a new version.
-3. **The extension (`dittomark_plugin_v1_ext`, `PluginExtV1`) only grows at the end, and says its
+3. **The extension (`greenlight_plugin_v1_ext`, `PluginExtV1`) only grows at the end, and says its
    own size.** `PluginExtV1::size` is where the struct ends as the plugin was built: the end of its
    last field (`offset_of` plus `size_of` of that field, `PluginExtV1::SIZE`), not
    `size_of::<PluginExtV1>()`. The two are the same for today's struct, but `size_of` counts
@@ -382,12 +382,12 @@ newer and an empty extension).
 ## 4. Rules you already have as jars
 
 A large set of detekt rules (`detektPlugins(...)`) or lint checks (`lintChecks(...)`) takes time to
-port. dittomark cannot load the jars, but it can take their findings: run detekt and lint for those
+port. greenlight cannot load the jars, but it can take their findings: run detekt and lint for those
 rules only, away from the pull-request path (on the main branch, nightly or in a merge queue), and
-feed the reports to dittomark. All findings then share one baseline and one gate.
+feed the reports to greenlight. All findings then share one baseline and one gate.
 
 This keeps the JVM run. It moves it off the pull request, and with it the news of a violation: those
-rules are checked where that job runs, not by dittomark's pull-request check.
+rules are checked where that job runs, not by greenlight's pull-request check.
 
 ### detekt rule sets
 
@@ -447,15 +447,15 @@ command line can read (no Gradle build files) can use
 
 ### One baseline, one gate
 
-In the same job, on the same checkout, hand dittomark the reports:
+In the same job, on the same checkout, hand greenlight the reports:
 
 ```bash
-dittomark check . \
+greenlight check . \
   --import-detekt build/reports/detekt-custom.xml \
   --import-lint app/build/reports/lint-results-debug.xml
 ```
 
-`[import]` in `dittomark.toml` does the same on every run:
+`[import]` in `greenlight.toml` does the same on every run:
 
 ```toml
 [import]
@@ -467,26 +467,26 @@ Name every report (one per module, say): there are no globs, and a file that doe
 skipped without a word. With the flags, only the job that passes them reads reports; with the table,
 so does a local run that finds an old report under `build/`.
 
-- **Ids, places and messages are the report's.** Custom ids need no declaring. dittomark's settings
+- **Ids, places and messages are the report's.** Custom ids need no declaring. greenlight's settings
   (`include`, `[lint] disable`, `lint.xml`, `--only`) do not filter imported findings; set the rules
   up in detekt and lint. Anything else in a report, such as lint's own `LintError`, is imported too.
 - **Only errors fail the check.** A new imported finding the report calls a warning is printed but
-  does not fail `dittomark check`. Custom lint checks are often warnings: raise the ones that should
+  does not fail `greenlight check`. Custom lint checks are often warnings: raise the ones that should
   block (`<issue id="MyIssueId" severity="error" />` in `lint.xml`).
 - **The report must be of the files being checked.** A finding is recognised by the text of the line
   the report points at. With a report from an older commit, lines have moved: baselined findings come
   back as new, in the wrong places. So don't hand a nightly run's reports to a pull-request check.
   Its paths must also lie under the checked root (absolute, or relative to it, as `--base-path`
   makes them); a report made in a checkout at another path does not match.
-- **Move the old baselines over once.** dittomark does not read `lint-baseline.xml` or
-  `detekt-baseline.xml` as baselines (`dittomark baseline --import` takes their entries over, for the
-  rules dittomark runs and the findings of its own; see the README), and a tool run with its baseline
+- **Move the old baselines over once.** greenlight does not read `lint-baseline.xml` or
+  `detekt-baseline.xml` as baselines (`greenlight baseline --import` takes their entries over, for the
+  rules greenlight runs and the findings of its own; see the README), and a tool run with its baseline
   on leaves those findings out of the report. Run the JVM step above without them, then
-  `dittomark baseline . --baseline dittomark-baseline.txt` with the same reports. Don't list an old
+  `greenlight baseline . --baseline greenlight-baseline.txt` with the same reports. Don't list an old
   baseline under `[import]`: its entries would count as current findings after they are fixed.
 - **Without the reports**, as on the pull request, the baseline's imported entries are counted as
   "no longer found". That alone does not fail the check, unless it runs with `--strict`. Don't
-  rewrite the baseline there, whatever that message suggests: `dittomark baseline` without the
+  rewrite the baseline there, whatever that message suggests: `greenlight baseline` without the
   reports drops those entries, and the next run with reports calls them all new.
 
 When you later port one of these rules, keep its id (its baseline entries still match where the port
@@ -494,30 +494,30 @@ reports the same lines) and take it out of the JVM run.
 
 ## 5. Porting a lint detector or a detekt rule
 
-`dittomark::api` is a layer over the rule interfaces of section 2 shaped like the two you are
+`greenlight::api` is a layer over the rule interfaces of section 2 shaped like the two you are
 porting from, so that a port is a translation: the same hooks under the same names, the same
 metadata, and the questions custom rules ask of the compiler.
 
-- `dittomark::api::lint`: `Issue`, `Category`, the `Detector` trait, `JavaContext` and
+- `greenlight::api::lint`: `Issue`, `Category`, the `Detector` trait, `JavaContext` and
   `XmlContext`. `detector(d)` makes a check of it: `registry.checks.push(detector(MyDetector))`.
-- `dittomark::api::detekt`: `RuleInfo`, the `Rule` trait (a visitor), `RuleContext`, `Finding`,
+- `greenlight::api::detekt`: `RuleInfo`, the `Rule` trait (a visitor), `RuleContext`, `Finding`,
   `Entity`. `rule(r)` makes a rule of it: `registry.kt.push(rule(MyRule::default()))`.
 
 Either goes into a Rust rule crate (section 2) or a plugin (section 3) unchanged, runs in the same
 pass as everything else, and is configured, suppressed and baselined like a built-in rule: a lint
 `Issue` as lint's issues are (`lint.xml`, `[lint] enable/disable`, `@SuppressLint`,
-`tools:ignore`, test sources left out, `dittomark baseline --import` of `lint-baseline.xml`); a
+`tools:ignore`, test sources left out, `greenlight baseline --import` of `lint-baseline.xml`); a
 detekt-shaped rule as a detekt plugin's rule is (options, `active`, `excludes` and `includes`
 under `<rule set>: <id>:` in the detekt-style configuration, `@Suppress("Id")`).
 
 `examples/ported/` holds three real-world-shaped rules ported this way, each file beginning with
-the original Kotlin; `examples/ported_dittomark.rs` builds them into a `dittomark`, the example
+the original Kotlin; `examples/ported_greenlight.rs` builds them into a `greenlight`, the example
 plugin carries them too, and `tests/ported_rules.rs` and `tests/plugin.rs` run them on
 `tests/fixtures/ported`.
 
 ### Hooks
 
-| lint | `dittomark::api::lint` |
+| lint | `greenlight::api::lint` |
 | --- | --- |
 | `Issue.create(id, brief, explanation, category, priority, severity, implementation)` | `static X: Issue = Issue::create(id, brief, explanation, Category::CORRECTNESS, priority, Severity::Warning)`; `.disabled_by_default()`. `Fatal`/`Error` is `Severity::Error`, `Informational` is `Severity::Info` |
 | the issues of the `Implementation` | `fn issues(&self) -> &'static [&'static Issue]`, from a `static ISSUES: &[&Issue] = &[&A, &B];` |
@@ -530,10 +530,10 @@ plugin carries them too, and `tests/ported_rules.rs` and `tests/plugin.rs` run t
 | `context.report(ISSUE, node, location, message)` | `cx.report(&ISSUE, location, message)`; the location carries the node whose `@SuppressLint` / `tools:ignore` apply |
 | `context.getLocation(node)` / `getNameLocation` / `getCallLocation(call, includeReceiver, …)` | `cx.location(n)` / `cx.name_location(decl)` / `cx.call_location(call, include_receiver)` |
 | `getLocation(attribute)` / `getValueLocation` / `getLocation(element)` / `getElementLocation` | `cx.location(element, attr)` / `cx.value_location(element, attr)` / `cx.element_location(element)` / `cx.element_name_location(element)` |
-| `method.name`, `method.containingClass?.qualifiedName`, `evaluator.isMemberInClass(method, fq)` | `method.name`, `method.containing_class()`, `method.is_member_in_class(fq)`; a top-level function has `method.package()` (lint names its file facade, `ButtonKt`, which dittomark does not) |
+| `method.name`, `method.containingClass?.qualifiedName`, `evaluator.isMemberInClass(method, fq)` | `method.name`, `method.containing_class()`, `method.is_member_in_class(fq)`; a top-level function has `method.package()` (lint names its file facade, `ButtonKt`, which greenlight does not) |
 | `context.isEnabled(ISSUE)` | `cx.is_enabled(&ISSUE)` |
 
-| detekt | `dittomark::api::detekt` |
+| detekt | `greenlight::api::detekt` |
 | --- | --- |
 | `Issue(javaClass.simpleName, severity, description, debt)` and the provider's `ruleSetId` | `static INFO: RuleInfo = RuleInfo::new("rule-set", "RuleId", "description")`; `.inactive()`, `.severity(…)`, `.excludes(&[…])` |
 | `valueOrDefault` / `by config(default)` | `fn configure(&mut self, cfg: &RuleConfig)`: `cfg.int`, `cfg.bool`, `cfg.str`, `cfg.list` |
@@ -541,12 +541,12 @@ plugin carries them too, and `tests/ported_rules.rs` and `tests/plugin.rs` run t
 | `report(Finding(Entity.from(e), message))` (`CodeSmell` in 1.x) / `Entity.atName(decl)` | `cx.report(Finding::new(Entity::from(e), message))` / `Entity::at_name(decl)` |
 
 The tree, its node kinds and the helpers to walk it (`cx.file()`, `f.tree.children(n)`,
-`f.name(decl)`, `dittomark::rules::psi`) are those of the built-in rules: `docs/PORTING.md`.
+`f.name(decl)`, `greenlight::rules::psi`) are those of the built-in rules: `docs/PORTING.md`.
 
 ### Type queries
 
 Both contexts ask the resolver of `docs/PORTING-TYPES.md`, which reads the project's sources and
-the libraries on the classpath (`dittomark model`, or `--classpath`). Each answer is `Some(true)`,
+the libraries on the classpath (`greenlight model`, or `--classpath`). Each answer is `Some(true)`,
 `Some(false)`, or `None` when it cannot be told: a library not on the classpath, overloads the
 resolver does not choose between, a supertype it cannot find. **Report on `Some(true)` only**: a
 port must never report what the original does not.
@@ -558,16 +558,16 @@ port must never report what the original does not.
 | Is this class `X` or a subtype of it, directly or not? (`evaluator.extendsClass(cls, X, false)`, `inheritsFrom`) | `cx.is_subtype_of(class, "androidx.lifecycle.ViewModel")`; by name, `cx.class_is_subtype_of(fq, X)` |
 | Which annotations does this declaration carry, as qualified names? | `cx.annotations(decl)`; `cx.has_annotation(decl, "javax.inject.Inject")`; one entry's, `cx.annotation_name(entry)` |
 
-The Kotlin hooks of both shapes run in dittomark's second pass, where these are answered; a run
+The Kotlin hooks of both shapes run in greenlight's second pass, where these are answered; a run
 with such a rule on reads the project's declarations and the classpath as the built-in type rules
 do. What the resolver does not resolve yet is unknown, not a guess: a call written with its
 package in full (`androidx.compose.material3.Text("…")`) is one such case today.
 
 ### What is not there
 
-The API leaves out what dittomark cannot do, rather than offer a hook that never fires:
+The API leaves out what greenlight cannot do, rather than offer a hook that never fires:
 
-- **Java sources**: dittomark does not parse them (lint's `JavaContext` covers both languages;
+- **Java sources**: greenlight does not parse them (lint's `JavaContext` covers both languages;
   here it is Kotlin only).
 - **lint**: quick fixes (`LintFix`), lint options (`<option>` in `lint.xml`),
   `applicableSuperClasses` (use `visit_class` and `cx.is_subtype_of`), reference visits
@@ -630,7 +630,7 @@ fn visit_constructor(&self, cx: &mut JavaContext, call: u32, _constructor: &Meth
 ```
 
 The one change of substance: lint names a top-level function's file facade (`ButtonKt`) as its
-class, dittomark its package. The design system's own `Text`, a member `Button` of another class
+class, greenlight its package. The design system's own `Text`, a member `Button` of another class
 and a call the resolver cannot resolve are not reported, as in lint.
 
 **A class and its annotations, detekt-shaped: "no `init` blocks in classes with an `@Inject`
@@ -748,27 +748,27 @@ fn visit_element(&self, cx: &mut XmlContext, element: u32) {
 
 ### Checking a port: parity for custom ids
 
-A port is verified the way dittomark's own rules are: run the original once through the real tool,
+A port is verified the way greenlight's own rules are: run the original once through the real tool,
 keep its report, and compare.
 
 1. Run the original jar on a fixture or on the project, for its ids only (section 4 has the
    commands): lint's XML report, or detekt's checkstyle report.
-2. Compare, with the `dittomark` your rule crate builds (or `dittomark … --plugin LIB`):
+2. Compare, with the `greenlight` your rule crate builds (or `greenlight … --plugin LIB`):
 
    ```bash
-   cargo run --release --example ported_dittomark -- parity tests/fixtures/ported --custom \
+   cargo run --release --example ported_greenlight -- parity tests/fixtures/ported --custom \
        --lint-report tests/fixtures/ported/lint-results.xml --examples
-   cargo run --release --example ported_dittomark -- parity tests/fixtures/ported --custom \
+   cargo run --release --example ported_greenlight -- parity tests/fixtures/ported --custom \
        --detekt-report tests/fixtures/ported/detekt-results.xml --examples
    ```
 
-   `--custom` compares the rules that are not dittomark's own and are on (those of `--rules`
+   `--custom` compares the rules that are not greenlight's own and are on (those of `--rules`
    packs, `--plugin` libraries and the crate's `cli::run_with`): lint issues with the lint report,
    the others with the detekt report; `--only` narrows it further. The table shows, per id, the
    findings both report, those missed and the extras, with `--examples` for the places that
    differ; the exit status is 0 when nothing is missed and nothing is extra. Extras must be zero.
 3. Keep the ids: the port's findings then match the original's baseline entries
-   (`dittomark baseline --import lint-baseline.xml`), and the JVM run of section 4 can drop the
+   (`greenlight baseline --import lint-baseline.xml`), and the JVM run of section 4 can drop the
    ported ids.
 
 The two reports in `tests/fixtures/ported` are written by hand from the original code (there is no

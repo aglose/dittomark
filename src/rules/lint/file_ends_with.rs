@@ -26,7 +26,7 @@ pub static FILE_ENDS_WITH_EXT: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&FILE_ENDS_WITH_EXT];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]

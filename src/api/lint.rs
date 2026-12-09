@@ -1,7 +1,7 @@
-//! A lint `Detector`, as dittomark runs it.
+//! A lint `Detector`, as greenlight runs it.
 //!
 //! ```
-//! use dittomark::api::lint::*;
+//! use greenlight::api::lint::*;
 //!
 //! static ISSUE: Issue = Issue::create("NoMaterialButton", "Use DsButton", "…", Category::CORRECTNESS, 6, Severity::Warning);
 //!
@@ -21,35 +21,35 @@
 //! }
 //!
 //! // A rule crate's `main` adds it to every run with `cli::run_with(args, |registry| …)`.
-//! dittomark::rules::extend_registry(|registry| registry.checks.push(detector(NoMaterialButtonDetector)));
+//! greenlight::rules::extend_registry(|registry| registry.checks.push(detector(NoMaterialButtonDetector)));
 //!
 //! // A project to run it on: a scratch one, whose stand-in for Material 3 takes the place of the
-//! // library a real project's classpath (`dittomark model`) has.
-//! let dir = std::env::temp_dir().join(format!("dittomark-doc-lint-{}", std::process::id()));
+//! // library a real project's classpath (`greenlight model`) has.
+//! let dir = std::env::temp_dir().join(format!("greenlight-doc-lint-{}", std::process::id()));
 //! std::fs::create_dir_all(dir.join("src/androidx/compose/material3")).unwrap();
 //! std::fs::write(dir.join("src/androidx/compose/material3/Button.kt"), "package androidx.compose.material3\n\nfun Button(onClick: () -> Unit, content: () -> Unit) {}\n").unwrap();
 //! std::fs::write(dir.join("src/Screen.kt"), "import androidx.compose.material3.Button\n\nfun Screen() {\n    Button(onClick = {}) {}\n}\n").unwrap();
 //!
-//! let mut cfg = dittomark::config::Config::new(dir.clone());
+//! let mut cfg = greenlight::config::Config::new(dir.clone());
 //! cfg.only = vec!["NoMaterialButton".into()];
-//! let run = dittomark::engine::Engine::new(cfg).run();
+//! let run = greenlight::engine::Engine::new(cfg).run();
 //! let found: Vec<String> = run.findings.iter().map(|f| format!("{}:{}:{} {}", run.files[f.file as usize].rel, f.line, f.col, f.msg)).collect();
 //! assert_eq!(found, ["src/Screen.kt:4:5 Use `DsButton` instead of Material's `Button`"]);
 //! # std::fs::remove_dir_all(&dir).unwrap();
 //! ```
 //!
-//! What lint has and this does not: Java sources (dittomark does not parse them), quick fixes,
+//! What lint has and this does not: Java sources (greenlight does not parse them), quick fixes,
 //! `LintFix`, lint options (`<option>` in `lint.xml`), `applicableSuperClasses` (use `visit_class`
 //! and `cx.is_subtype_of`), reference visits (`getApplicableReferenceNames`), the class-file,
 //! Gradle-Groovy and other-file scanners, and partial results across modules. An `Issue`'s
-//! `brief`, `explanation` and `priority` are kept but not printed: dittomark's reports carry
+//! `brief`, `explanation` and `priority` are kept but not printed: greenlight's reports carry
 //! the id, the category, the severity and the message.
 
 use super::{Portable, Resolver, SemResolver, Types};
 use crate::rules::lint::types::Typed;
 use crate::rules::{LintCheck, Origin, RuleMeta, Sink};
 
-pub use super::{Method, MethodKind};
+pub use super::{ClassProperty, Method, MethodKind, Nullability, ResolvedType};
 pub use crate::kotlin::{KtFile, K};
 pub use crate::rules::{Severity, XmlKind, ALL, ALL_RESOURCES, ALL_XML};
 /// The tree helpers every rule uses (`psi::members`, `psi::value_params`, `psi::is_override`, …).
@@ -85,7 +85,7 @@ impl Category {
 /// lint's `Issue`: what `Issue.create(…)` makes. `Fatal` and `Error` are `Severity::Error`,
 /// `Informational` is `Severity::Info`.
 pub struct Issue {
-    /// The issue as dittomark's engine knows it (id, category, severity, on by default).
+    /// The issue as greenlight's engine knows it (id, category, severity, on by default).
     pub meta: RuleMeta,
     pub brief: &'static str,
     pub explanation: &'static str,
@@ -122,16 +122,26 @@ impl Issue {
 /// handler hook on `Detector`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Uast {
+    /// `UFile`: once per Kotlin file (node 0). `Detector::visit_file`.
+    File,
+    /// `UImportStatement`: import directives. `Detector::visit_import`.
+    Import,
     /// `UClass`: classes, interfaces, enum and annotation classes, and named objects (not object
     /// literals). `Detector::visit_class`.
     Class,
     /// `UMethod`: named functions (not constructors, not anonymous functions).
     /// `Detector::visit_method`.
     Method,
+    /// `UField` / `ULocalVariable`: Kotlin `val`/`var` properties. `Detector::visit_property`.
+    Property,
+    /// `UParameter`: function and constructor value parameters. `Detector::visit_value_parameter`.
+    ValueParameter,
     /// `UAnnotation`: annotation entries. `Detector::visit_annotation`.
     Annotation,
     /// `UCallExpression`: every call, resolved or not. `Detector::visit_call_expression`.
     CallExpression,
+    /// `USimpleNameReferenceExpression`: identifier references. `Detector::visit_reference_expression`.
+    ReferenceExpression,
 }
 
 /// Where to report: made by a context (`cx.location(n)`, `cx.name_location(decl)`, …).
@@ -151,6 +161,12 @@ pub trait Detector: Send + Sync {
     fn issues(&self) -> &'static [&'static Issue];
 
     // --- Kotlin -------------------------------------------------------------------------------
+
+    /// Whether this detector's Kotlin hooks also visit Kotlin scripts (`*.kts`, `build.gradle.kts`).
+    /// Default: `false`.
+    fn visits_scripts(&self) -> bool {
+        false
+    }
 
     /// `getApplicableMethodNames()`: simple names of the functions whose calls `visit_method_call`
     /// is told of.
@@ -173,14 +189,24 @@ pub trait Detector: Send + Sync {
     fn applicable_uast_types(&self) -> &'static [Uast] {
         &[]
     }
+    /// `UElementHandler.visitFile(node: UFile)`.
+    fn visit_file(&self, cx: &mut JavaContext, file: u32) {}
+    /// `UElementHandler.visitImportStatement(node: UImportStatement)`.
+    fn visit_import(&self, cx: &mut JavaContext, import: u32) {}
     /// `UElementHandler.visitClass(node: UClass)`.
     fn visit_class(&self, cx: &mut JavaContext, class: u32) {}
     /// `UElementHandler.visitMethod(node: UMethod)`.
     fn visit_method(&self, cx: &mut JavaContext, function: u32) {}
+    /// `UElementHandler.visitField` / `visitLocalVariable` for Kotlin properties.
+    fn visit_property(&self, cx: &mut JavaContext, property: u32) {}
+    /// `UElementHandler.visitParameter(node: UParameter)`.
+    fn visit_value_parameter(&self, cx: &mut JavaContext, param: u32) {}
     /// `UElementHandler.visitAnnotation(node: UAnnotation)`.
     fn visit_annotation(&self, cx: &mut JavaContext, entry: u32) {}
     /// `UElementHandler.visitCallExpression(node: UCallExpression)`.
     fn visit_call_expression(&self, cx: &mut JavaContext, call: u32) {}
+    /// `UElementHandler.visitSimpleNameReferenceExpression(node: USimpleNameReferenceExpression)`.
+    fn visit_reference_expression(&self, cx: &mut JavaContext, reference: u32) {}
 
     // --- XML ----------------------------------------------------------------------------------
 
@@ -223,7 +249,7 @@ pub struct JavaContext<'c, 'f> {
 
 impl<'c, 'f> JavaContext<'c, 'f> {
     /// The file: its tree, tokens and text (`f.text(n)`, `f.tree.children(n)`, the helpers in
-    /// `dittomark::rules::psi`).
+    /// `greenlight::rules::psi`).
     pub fn file(&self) -> &'c KtFile<'f> {
         self.f
     }
@@ -314,6 +340,41 @@ impl<'c, 'f> JavaContext<'c, 'f> {
     pub fn annotation_name(&mut self, entry: u32) -> Option<String> {
         self.types.r.annotation(entry)
     }
+
+    /// The resolved type of an expression node (with smart casts); `None` when unknown.
+    pub fn type_of_expr(&mut self, expr: u32) -> Option<ResolvedType> {
+        self.types.type_of_expr(expr)
+    }
+
+    /// The resolved type of a `TypeReference` node; `None` when unknown.
+    pub fn type_of_ref(&mut self, type_ref: u32) -> Option<ResolvedType> {
+        self.types.type_of_ref(type_ref)
+    }
+
+    /// The resolved receiver type of a call expression (explicit or implicit); `None` when unknown.
+    pub fn receiver_type(&mut self, call: u32) -> Option<ResolvedType> {
+        self.types.receiver_type(call)
+    }
+
+    /// Properties and Java fields declared directly on class `fq`; `None` when `fq` is unknown.
+    pub fn class_properties(&mut self, fq: &str) -> Option<Vec<ClassProperty>> {
+        self.types.class_properties(fq)
+    }
+
+    /// Qualified names of annotations on class `fq`; `None` when the class or an annotation is unknown.
+    pub fn class_annotations(&mut self, fq: &str) -> Option<Vec<String>> {
+        self.types.class_annotations(fq)
+    }
+
+    /// Whether class `fq` carries the annotation `ann_fq`.
+    pub fn class_has_annotation(&mut self, fq: &str, ann_fq: &str) -> Option<bool> {
+        self.types.class_has_annotation(fq, ann_fq)
+    }
+
+    /// Whether `node` is inside a `@Composable` function or composable lambda; `None` when unknown.
+    pub fn is_in_composable(&mut self, node: u32) -> Option<bool> {
+        self.types.is_in_composable(node)
+    }
 }
 
 /// lint's `XmlContext`: the file, and where to report.
@@ -329,7 +390,7 @@ impl<'c, 'f> XmlContext<'c, 'f> {
         self.f
     }
 
-    /// `context.getResourceFolderType()`, as dittomark tells files apart.
+    /// `context.getResourceFolderType()`, as greenlight tells files apart.
     pub fn folder_type(&self) -> XmlKind {
         self.f.kind
     }
@@ -445,11 +506,17 @@ impl<'c, 'p, 'o> ProjectContext<'c, 'p, 'o> {
     }
 }
 
-/// A detector as a check of dittomark's: add it with `registry.checks.push(detector(d))`.
+/// A detector as a check of greenlight's: add it with `registry.checks.push(detector(d))`.
 pub fn detector<D: Detector + 'static>(d: D) -> Box<dyn LintCheck> {
     let metas: Vec<&'static RuleMeta> = d.issues().iter().map(|i| &i.meta).collect();
     let mut kinds = Vec::new();
     let uast = d.applicable_uast_types();
+    if uast.contains(&Uast::File) {
+        kinds.push(K::File);
+    }
+    if uast.contains(&Uast::Import) {
+        kinds.push(K::ImportDirective);
+    }
     if !d.applicable_method_names().is_empty() || !d.applicable_constructor_types().is_empty() || uast.contains(&Uast::CallExpression) {
         kinds.push(K::Call);
     }
@@ -459,8 +526,17 @@ pub fn detector<D: Detector + 'static>(d: D) -> Box<dyn LintCheck> {
     if uast.contains(&Uast::Method) {
         kinds.push(K::Fun);
     }
+    if uast.contains(&Uast::Property) {
+        kinds.push(K::Property);
+    }
+    if uast.contains(&Uast::ValueParameter) {
+        kinds.push(K::ValueParameter);
+    }
     if uast.contains(&Uast::Annotation) {
         kinds.push(K::AnnotationEntry);
+    }
+    if uast.contains(&Uast::ReferenceExpression) {
+        kinds.push(K::NameRef);
     }
     let xml = !d.applicable_elements().is_empty() || !d.applicable_attributes().is_empty();
     Box::new(DetectorCheck { d, metas: Box::leak(metas.into_boxed_slice()), kinds: Box::leak(kinds.into_boxed_slice()), xml })
@@ -478,6 +554,8 @@ impl<D: Detector> DetectorCheck<D> {
         let d = &self.d;
         let mut cx = JavaContext { f, types: Types { r }, out };
         match f.tree.k(n) {
+            K::File => d.visit_file(&mut cx, n),
+            K::ImportDirective => d.visit_import(&mut cx, n),
             K::Call => {
                 if d.applicable_uast_types().contains(&Uast::CallExpression) {
                     d.visit_call_expression(&mut cx, n);
@@ -513,7 +591,10 @@ impl<D: Detector> DetectorCheck<D> {
                     d.visit_method(&mut cx, n);
                 }
             }
+            K::Property => d.visit_property(&mut cx, n),
+            K::ValueParameter => d.visit_value_parameter(&mut cx, n),
             K::AnnotationEntry => d.visit_annotation(&mut cx, n),
+            K::NameRef => d.visit_reference_expression(&mut cx, n),
             _ => {}
         }
     }
@@ -536,6 +617,10 @@ impl<D: Detector + 'static> LintCheck for DetectorCheck<D> {
 
     fn sem_kinds(&self) -> &'static [K] {
         self.kinds
+    }
+
+    fn wants_scripts(&self) -> bool {
+        self.d.visits_scripts()
     }
 
     fn sem_needs_classpath(&self) -> bool {

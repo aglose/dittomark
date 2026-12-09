@@ -6,7 +6,7 @@
 //!
 //! lint runs the detector only in a Wear project (`WearDetector.isWearProject`: the project's
 //! merged manifest declares `<uses-feature android:name="android.hardware.type.watch">` as a child
-//! of its root). dittomark notes each such declaration and each `<item>` that disables
+//! of its root). greenlight notes each such declaration and each `<item>` that disables
 //! swipe-to-dismiss, and reports the items of Wear projects in `finish` (see `Wear`, which the
 //! other Wear checks of this batch share).
 //!
@@ -28,7 +28,7 @@ pub static WEAR_BACK_NAVIGATION: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&WEAR_BACK_NAVIGATION];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]
@@ -118,7 +118,7 @@ pub(super) fn note_watch(f: &XmlFile, e: u32, out: &mut Sink, tag: u16) {
 /// `AndroidManifest.xml` run through the manifest merger, which keeps the declaration (even one
 /// marked `tools:node="remove"`: nothing of lower priority is merged). In a Gradle build a module's
 /// merged manifest is its own source sets' manifests, and for an application also those of every
-/// module it depends on (directly or not) and of its libraries (AARs, which dittomark cannot see).
+/// module it depends on (directly or not) and of its libraries (AARs, which greenlight cannot see).
 pub(super) struct Wear {
     cli: bool,
     modules: Vec<u32>,

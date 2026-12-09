@@ -24,7 +24,7 @@ pub static INTENT_FILTER_EXPORTED_RECEIVER: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&INTENT_FILTER_EXPORTED_RECEIVER];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const MAIN_ACTION: &[u8] = b"android.intent.action.MAIN";

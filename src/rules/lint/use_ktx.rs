@@ -9,14 +9,14 @@
 //!
 //! **Calls with an extension equivalent** (`checkMethodExtensions` / `checkCall`): the call must
 //! resolve to one overload of one class, its arguments are mapped onto the extension, and when an
-//! argument becomes the extension's receiver it must be definitely not null. dittomark ports the
+//! argument becomes the extension's receiver it must be definitely not null. greenlight ports the
 //! entries whose overload the call's shape decides, on a receiver class the file names
 //! (`Uri.parse(…)` with `Uri` meaning `android.net.Uri` by the imports, or fully qualified):
 //! `Uri.parse` → `toUri`, `TextUtils.getTrimmedLength` / `isDigitsOnly` / `htmlEncode` /
 //! `getLayoutDirectionFromLocale`, `HtmlCompat.fromHtml` (four arguments) / `toHtml`,
 //! `Bitmap.createBitmap` (three arguments) / `createScaledBitmap`, `ColorDrawable(…)`,
 //! `Color.parseColor` / `toArgb`, `Navigation.findNavController`. "Definitely not null" is a
-//! type question: dittomark accepts a string template, a number literal, `x!!`, `toString()`, a
+//! type question: greenlight accepts a string template, a number literal, `x!!`, `toString()`, a
 //! name the file declares with a non-null type (or initialises with a literal) and a call of a
 //! function of the file declared to return a non-null type; anything else is not reported. The
 //! entries that need the receiver's or the argument's type (`size()`, `indexOfValue(…) >= 0`,
@@ -29,13 +29,13 @@
 //! visits every resolved call of the block around `edit()`: the first `Editor.apply()` or
 //! `commit()` after it closes the block, another `SharedPreferences.edit()` before that or a
 //! second close after it makes the block not extractable, and so does a later reference to a
-//! variable declared inside. dittomark decides each call of the block where the file shows its
+//! variable declared inside. greenlight decides each call of the block where the file shows its
 //! receiver's type; where a call that could matter (an `edit()`, `apply()` or `commit()` without
 //! arguments) cannot be placed, the block is not reported.
 //!
 //! Both kinds skip a file that already declares (or imports from elsewhere) the extension's name
 //! (`definesConflictingSymbol`). lint's `require-present` option (on by default) wants the
-//! extension's class on the classpath; dittomark cannot see the classpath and takes it as present
+//! extension's class on the classpath; greenlight cannot see the classpath and takes it as present
 //! (androidx.core, which carries these extensions, is a dependency of nearly every Android app).
 
 use super::tile_service_activity::types::{self, Ty};
@@ -55,7 +55,7 @@ pub static USE_KTX: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&USE_KTX];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const SHARED_PREFERENCES: Ty = Ty {
@@ -75,7 +75,7 @@ const EDITOR: Ty = Ty {
     returned_by: &[],
 };
 
-/// One `checkCall` entry dittomark ports: a static method (or constructor) of `class`, with `args`
+/// One `checkCall` entry greenlight ports: a static method (or constructor) of `class`, with `args`
 /// arguments, replaced by `extension` in `package`. `receiver_arg` is the argument that becomes
 /// the extension's receiver (`R` in lint's argument mapping), if any.
 struct Entry {
@@ -522,7 +522,7 @@ fn check_edit(f: &KtFile, start: u32, out: &mut Sink) {
             }
             K::NameRef => {
                 // A reference after the close to a variable of the block: not extractable. A
-                // reference by the same name may be another declaration; either way dittomark
+                // reference by the same name may be another declaration; either way greenlight
                 // cannot report it.
                 if let Some(t) = target {
                     if n >= tree.end[t as usize] && !is_callee(f, n) && locals.contains(&f.text(n)) {
@@ -609,7 +609,7 @@ fn nearest_block(f: &KtFile, n: u32) -> Option<u32> {
 }
 
 /// `parentBlock`: the nearest block, `if`, `when` or loop; a lambda passed to `let`, `run` or
-/// `with` is looked through. `Err` where dittomark's tree and UAST may not agree (the body of a
+/// `with` is looked through. `Err` where greenlight's tree and UAST may not agree (the body of a
 /// `when` branch).
 fn parent_block(f: &KtFile, n: u32) -> Result<Option<u32>, ()> {
     let tree = f.tree;

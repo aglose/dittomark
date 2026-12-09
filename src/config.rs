@@ -1,6 +1,6 @@
-//! Configuration: `dittomark.toml`, and through it the project's existing detekt and lint settings.
+//! Configuration: `greenlight.toml`, and through it the project's existing detekt and lint settings.
 //!
-//! dittomark reads a detekt configuration file as it is, so a project that has one keeps it. The
+//! greenlight reads a detekt configuration file as it is, so a project that has one keeps it. The
 //! rest (which files, where the baseline is, lint's options) is a few lines of TOML.
 
 use crate::rules::detekt_versions::DetektVersion;
@@ -15,7 +15,7 @@ pub enum DetektTypeResolution {
     /// Run all ported detekt type-resolution rules regardless of classpath (default).
     #[default]
     Full,
-    /// Run detekt type-resolution rules only when a classpath / `.dittomark/model` is present.
+    /// Run detekt type-resolution rules only when a classpath / `.greenlight/model` is present.
     Auto,
     /// Never run detekt type-resolution rules (matches no-classpath `./gradlew detekt`).
     Off,
@@ -24,7 +24,7 @@ pub enum DetektTypeResolution {
 /// One `[[detekt.sets]]` table: the files it takes and the detekt configuration they are checked
 /// with, as a separate detekt run would be (see the README, "A separate detekt configuration").
 pub struct DetektSet {
-    /// Where its table starts in `dittomark.toml`, for messages.
+    /// Where its table starts in `greenlight.toml`, for messages.
     pub line: usize,
     pub include: Vec<String>,
     /// The configuration files as read, merged in order; `Null` when the table names none.
@@ -91,19 +91,22 @@ pub struct Config {
     pub lint_found: crate::lintopts::Found,
     /// Whether the build scripts are read for lint's options.
     pub lint_gradle: bool,
+    /// `[lint] app-modules` / `--app-modules`: scope lint findings to these app modules and their
+    /// transitive project dependencies (`"*"` = every app module). Empty checks all modules.
+    pub lint_app_modules: Vec<String>,
     /// Reports of the real tools to take findings from (the deep tier): detekt checkstyle XML
     /// and lint XML. A report that does not exist is skipped, so a pull request without the
     /// deep job's artifact is still checked by the native rules.
     pub import_detekt: Vec<PathBuf>,
     /// Custom rule packs (YAML), loaded on every run.
     pub rule_packs: Vec<PathBuf>,
-    /// Plugins (shared libraries exporting `dittomark_plugin_v1`), loaded on every run.
+    /// Plugins (shared libraries exporting `greenlight_plugin_v1`), loaded on every run.
     pub plugins: Vec<PathBuf>,
-    /// The detekt configuration's text, as read (plugins parse it with their own dittomark).
+    /// The detekt configuration's text, as read (plugins parse it with their own greenlight).
     pub detekt_text: String,
     pub import_lint: Vec<PathBuf>,
     pub import_ktlint: Vec<PathBuf>,
-    /// Things in the configuration dittomark read but cannot honour, to be shown to the user.
+    /// Things in the configuration greenlight read but cannot honour, to be shown to the user.
     pub warnings: Vec<String>,
     /// lint's minSdkVersion: from the configuration or `--min-sdk`, else the project's
     /// `AndroidManifest.xml` (`<uses-sdk>`), else 1 with `min_sdk_known` false.
@@ -117,20 +120,20 @@ pub struct Config {
     /// need types: `[types] classpath`, a file listing them, or `--classpath`.
     pub classpath: Vec<PathBuf>,
     /// The directory where what was read from those libraries is kept for the next run
-    /// (`[types] cache`, `DITTOMARK_CACHE_DIR`, by default the user's cache directory); `None`:
+    /// (`[types] cache`, `GREENLIGHT_CACHE_DIR`, by default the user's cache directory); `None`:
     /// nothing is kept, and every run reads the libraries itself.
     pub lib_cache: Option<PathBuf>,
     /// Whether the configuration file said where, or that nothing is to be kept.
     pub lib_cache_set: bool,
     /// A classpath file was named (even a missing one), so the project model is not asked.
     pub classpath_given: bool,
-    /// The parsed project model (`.dittomark/model`), when fresh and available.
+    /// The parsed project model (`.greenlight/model`), when fresh and available.
     pub model: Option<std::sync::Arc<crate::model::Model>>,
     /// Whether the rules that need names and types (the second pass) run at all: `[types]
     /// enabled = false` or `--no-types` turns them off, and the libraries are never read.
     pub types_enabled: bool,
     /// `[types] require-model = true` or `--require-model`: a missing, unreadable or out-of-date
-    /// `.dittomark/model` fails the run instead of leaving library types unknown.
+    /// `.greenlight/model` fails the run instead of leaving library types unknown.
     pub require_model: bool,
     /// The process ends after this run (the command line's case): the workers' tables are then
     /// left to the operating system instead of being freed entry by entry.
@@ -172,6 +175,7 @@ impl Config {
             lint_opts: Default::default(),
             lint_found: Default::default(),
             lint_gradle: true,
+            lint_app_modules: Vec::new(),
             import_detekt: Vec::new(),
             rule_packs: Vec::new(),
             plugins: Vec::new(),
@@ -196,7 +200,7 @@ impl Config {
         }
     }
 
-    /// Load `dittomark.toml` from `path`, resolving the files it names against the root.
+    /// Load `greenlight.toml` from `path`, resolving the files it names against the root.
     pub fn load(root: PathBuf, path: &Path) -> Result<Config, String> {
         let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
         let mut cfg = Config::new(root);
@@ -310,6 +314,7 @@ impl Config {
                 ("lint", "target-sdk") => cfg.target_sdk = value.parse().ok(),
                 ("lint", "check-test-sources") => cfg.lint_check_tests = value == "true",
                 ("lint", "gradle") => cfg.lint_gradle = value != "false",
+                ("lint", "app-modules") => cfg.lint_app_modules = toml_list(value),
                 ("lint", k) if cfg.set_lint_option(k, value) => {}
                 ("import", "detekt") => cfg.import_detekt = toml_list(value).iter().map(|p| cfg.root.join(p)).collect(),
                 ("import", "lint") => cfg.import_lint = toml_list(value).iter().map(|p| cfg.root.join(p)).collect(),
@@ -355,6 +360,7 @@ impl Config {
         c.detekt_defaults = set.defaults.unwrap_or(self.detekt_defaults);
         c.detekt_all_rules = self.detekt_all_rules;
         c.detekt_enabled = self.detekt_enabled;
+        c.detekt_exclude = self.detekt_exclude.clone();
         c.detekt_version = self.detekt_version;
         c.detekt_type_resolution = self.detekt_type_resolution;
         c.lint_enabled = false;
@@ -515,7 +521,7 @@ impl Config {
                     None => format!("detekt configuration: the settings of {id} under `{set}` are not read: detekt {} has no such rule", ours.name()),
                 };
                 if let Some(v) = DetektVersion::ALL.iter().find(|&&v| place(v, id, set7, on7) == Some(set.as_str())) {
-                    w.push_str(&format!(" (detekt {0} has it there: `[detekt] config-version = \"{0}\"` in dittomark.toml)", v.name()));
+                    w.push_str(&format!(" (detekt {0} has it there: `[detekt] config-version = \"{0}\"` in greenlight.toml)", v.name()));
                 }
                 warnings.push(w);
             }
@@ -575,7 +581,7 @@ impl Config {
                 let set = self.detekt.get(st.set);
                 let rule = set.and_then(|s| s.get(meta.id));
                 // compose-rules is a detekt plugin: detekt runs its rules only where the plugin is
-                // loaded, which a project says by configuring it. dittomark runs them only when the
+                // loaded, which a project says by configuring it. greenlight runs them only when the
                 // configuration has a `Compose:` section (or `--only` names them).
                 if matches!(meta.set, "Compose" | "ktlint") && set.is_none() && self.only.is_empty() && self.only_sets.is_empty() {
                     st.active = false;
@@ -897,6 +903,8 @@ pub const LINT_TEST_SCOPE: &[&str] = &[
     "CompositionLocalNaming",
     "RememberReturnType",
     "RetainUnitType",
+    "UnrememberedMutableState",
+    "FrequentlyChangingValue",
     "RememberSaveableSaverParameter",
     "UsingMaterialAndMaterial3Libraries",
     "UnusedMaterial3ScaffoldPaddingParameter",
@@ -921,6 +929,7 @@ pub const LINT_TEST_SCOPE: &[&str] = &[
     "UseOfNonLambdaOffsetOverload",
     "NoCollectCallFound",
     "PermissionLaunchedDuringComposition",
+    "ProduceStateDoesNotAssignValue",
 ];
 
 /// Test source sets, which lint does not check unless `checkTestSources` is on.
@@ -1056,7 +1065,7 @@ impl<'a> RuleConfig<'a> {
     }
 
     /// Say that an option's value is invalid. detekt fails the run on such a configuration
-    /// (a value of the wrong type, a pattern that does not compile); so does dittomark.
+    /// (a value of the wrong type, a pattern that does not compile); so does greenlight.
     pub fn invalid(&self, key: &str, why: impl std::fmt::Display) {
         self.errors.borrow_mut().push(format!("{}: option `{key}`: {why}", self.id));
     }
@@ -1161,7 +1170,7 @@ fn strip_toml_comment(line: &str) -> &str {
     line
 }
 
-/// A `[[detekt.sets]]` table while `dittomark.toml` is being read.
+/// A `[[detekt.sets]]` table while `greenlight.toml` is being read.
 #[derive(Default)]
 struct SetTable {
     line: usize,
@@ -1232,7 +1241,7 @@ mod tests {
 
     #[test]
     fn detekt_config_list_merges_in_order() {
-        let dir = std::env::temp_dir().join(format!("dittomark-config-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("greenlight-config-{}", std::process::id()));
         let app = dir.join("app");
         std::fs::create_dir_all(&app).unwrap();
         std::fs::write(dir.join("detekt.yml"), "style:\n  MagicNumber:\n    active: true\n    ignoreNumbers: ['-1', '0']\n  MaxLineLength:\n    maxLineLength: 120\n").unwrap();
@@ -1352,24 +1361,24 @@ mod tests {
         cfg.check_detekt_rule_sets();
         assert_eq!(
             cfg.warnings,
-            vec!["detekt configuration: the settings of ForEachOnRange under `performance` are not read: detekt 2.0.0-alpha.7 has it in `standard-library` (detekt 2.0.0-alpha.5 has it there: `[detekt] config-version = \"2.0.0-alpha.5\"` in dittomark.toml)"]
+            vec!["detekt configuration: the settings of ForEachOnRange under `performance` are not read: detekt 2.0.0-alpha.7 has it in `standard-library` (detekt 2.0.0-alpha.5 has it there: `[detekt] config-version = \"2.0.0-alpha.5\"` in greenlight.toml)"]
         );
         let mut cfg = config(ALPHA5, yml);
         cfg.check_detekt_rule_sets();
         assert_eq!(
             cfg.warnings,
             vec![
-                "detekt configuration: the settings of UseLet under `standard-library` are not read: detekt 2.0.0-alpha.5 has it in `style` (detekt 2.0.0-alpha.7 has it there: `[detekt] config-version = \"2.0.0-alpha.7\"` in dittomark.toml)",
-                "detekt configuration: the settings of EqualsWithHashCodeUseSameFields under `potential-bugs` are not read: detekt 2.0.0-alpha.5 has no such rule (detekt 2.0.0-alpha.7 has it there: `[detekt] config-version = \"2.0.0-alpha.7\"` in dittomark.toml)",
+                "detekt configuration: the settings of UseLet under `standard-library` are not read: detekt 2.0.0-alpha.5 has it in `style` (detekt 2.0.0-alpha.7 has it there: `[detekt] config-version = \"2.0.0-alpha.7\"` in greenlight.toml)",
+                "detekt configuration: the settings of EqualsWithHashCodeUseSameFields under `potential-bugs` are not read: detekt 2.0.0-alpha.5 has no such rule (detekt 2.0.0-alpha.7 has it there: `[detekt] config-version = \"2.0.0-alpha.7\"` in greenlight.toml)",
             ]
         );
     }
 
     #[test]
     fn config_version_key() {
-        let dir = std::env::temp_dir().join(format!("dittomark-config-version-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("greenlight-config-version-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let toml = dir.join("dittomark.toml");
+        let toml = dir.join("greenlight.toml");
         std::fs::write(&toml, "[detekt]\nconfig-version = \"2.0.0-alpha.5\"\n").unwrap();
         assert_eq!(Config::load(dir.clone(), &toml).unwrap().detekt_version, ALPHA5);
         std::fs::write(&toml, "[detekt]\nconfig-version = \"2.0.0-alpha.7\"\n").unwrap();

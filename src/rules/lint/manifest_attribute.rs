@@ -22,7 +22,7 @@ pub static INVALID_MANIFEST_ATTRIBUTE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&INVALID_MANIFEST_ATTRIBUTE];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// Attributes of `<activity>` that mean nothing on an `<activity-alias>` (the detector's own

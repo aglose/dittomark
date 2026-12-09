@@ -75,7 +75,7 @@ mod tests {
 
     /// The rule's option, over its fixture: `config-<name>.yml` beside the real tool's
     /// `expected-<name>.xml`. (The fixture test of every type rule runs the default options.)
-    /// Needs `DITTOMARK_TEST_CLASSPATH`, as that test does. Three misses with `*` (the default two and one more)
+    /// Needs `GREENLIGHT_TEST_CLASSPATH`, as that test does. Three misses with `*` (the default two and one more)
     /// (smart cast, destructuring, a type the resolver does not infer).
     #[test]
     fn options_never_over_report() {

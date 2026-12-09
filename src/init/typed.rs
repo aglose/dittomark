@@ -95,6 +95,34 @@ pub(super) fn build_texts(root: &Path, scripts: &[(&String, String)], logic_dirs
     build_texts
 }
 
+/// Append build scripts and convention plugin sources from external `includeBuild("../...")`
+/// directories (sibling builds in a multi-composite monorepo) into `build_texts`, skipping
+/// test source sets.
+pub(super) fn append_external_logic_texts(ext_logic: &[(String, std::path::PathBuf)], build_texts: &mut Vec<(String, String)>) {
+    for (prefix, abs_dir) in ext_logic {
+        let mut under = Vec::new();
+        walk_all(abs_dir, prefix, 0, &mut under);
+        under.sort();
+        under.dedup();
+        for f in under {
+            let rel = f.strip_prefix(prefix.as_str()).unwrap_or(&f).trim_start_matches('/');
+            let mut segments = rel.split('/');
+            let first_set = segments.by_ref().position(|s| s == "src").and_then(|_| segments.next());
+            if first_set.is_some_and(|set| set.to_ascii_lowercase().contains("test") && rel.contains(&format!("src/{set}/"))) {
+                continue;
+            }
+            if (f.ends_with(".kt") || f.ends_with(".kts") || f.ends_with(".gradle"))
+                && !f.chars().any(char::is_control)
+                && !build_texts.iter().any(|(b, _)| *b == f)
+            {
+                if let Some(text) = read_lossy(&abs_dir.join(rel)) {
+                    build_texts.push((f, strip_code_comments(&text)));
+                }
+            }
+        }
+    }
+}
+
 /// What runs detekt with type resolution (`runs :app:detektMain`, `gives every Detekt task a
 /// classpath`), and the file that says so. `build_texts` are the build's scripts and its build
 /// logic's sources, as `build_texts` gives them, `detekt_major` the
@@ -151,6 +179,31 @@ fn ci_files(root: &Path, files: &[String]) -> Vec<(String, String)> {
     let mut paths: Vec<String> = Vec::new();
     for d in CI_DIRS {
         walk_all(&root.join(d), d, 0, &mut paths);
+    }
+    // Multi-composite monorepo: when `root` is a composite subdirectory with no `.github/` of its
+    // own, look up to the enclosing git root (at most 3 levels up) for `.github/workflows` and
+    // `.github/actions` so `init` still sees CI tasks like `detektDebug`.
+    if !root.join(".github").is_dir() {
+        let mut cur = root.parent();
+        let mut up = String::new();
+        for _ in 0..3 {
+            let Some(dir) = cur else { break };
+            up.push_str(if up.is_empty() { ".." } else { "/.." });
+            let is_git_root = dir.join(".git").exists();
+            if is_git_root && dir.join(".github").is_dir() {
+                for sub in [".github/workflows", ".github/actions"] {
+                    let p = dir.join(sub);
+                    if p.is_dir() {
+                        walk_all(&p, &format!("{up}/{sub}"), 0, &mut paths);
+                    }
+                }
+                break;
+            }
+            if is_git_root {
+                break;
+            }
+            cur = dir.parent();
+        }
     }
     paths.retain(|f| {
         let name = f.rsplit('/').next().unwrap_or(f);
@@ -815,8 +868,13 @@ fn calls_of<'a>(text: &'a str, code: &str, keys: &[&str]) -> Vec<(usize, &'a str
 /// directory added to a source set (`srcDir("build/generated/ksp")`).
 pub(super) fn custom_source(text: &str) -> bool {
     let code = mask_in_place(text);
+    let script_blocks = detekt_build_script_tasks(text);
     let keys = ["setSource(", "source.setFrom(", "source.from(", "source = files(", "source(files(", "source = fileTree(", "source(fileTree(", "srcDir(", "srcDirs(", "setSrcDirs("];
-    calls_of(text, &code, &keys).iter().any(|(_, args)| !args.contains("src/") && !["build", "generated", "Generated"].iter().any(|g| args.contains(g)))
+    calls_of(text, &code, &keys).iter().any(|(at, args)| {
+        !script_blocks.iter().any(|t| *at >= t.start && *at < t.end)
+            && !args.contains("src/")
+            && !["build", "generated", "Generated"].iter().any(|g| args.contains(g))
+    })
 }
 
 /// Whether a module script gives a task every source in the repository: one over the root
@@ -824,16 +882,185 @@ pub(super) fn custom_source(text: &str) -> bool {
 /// (`setSource(files(projectDir))`), not in `subprojects { }`.
 pub(super) fn sources_whole_repository(text: &str, root_script: bool) -> bool {
     let code = mask_in_place(text);
+    let script_blocks = detekt_build_script_tasks(text);
     let keys = ["setSource(", "source.setFrom(", "source.from(", "source = files(", "source(files(", "source = fileTree(", "source(fileTree("];
     calls_of(text, &code, &keys).iter().any(|(at, args)| {
+        if script_blocks.iter().any(|t| *at >= t.start && *at < t.end) {
+            return false;
+        }
         let own = args.contains("projectDir") || args.contains("files(\".\")") || args.contains("file(\".\")") || args.contains("layout.projectDirectory");
         args.contains("rootDir") || args.contains("rootProject") || root_script && own && !block_heads(&code, *at).iter().any(|h| has_word(h, "subprojects"))
     })
 }
 
-/// The globs dittomark matches for a Gradle exclude pattern, relative to a source directory:
+/// A Gradle build-script Detekt task (such as `detektBuildScripts`) found in a build script or
+/// convention plugin.
+pub(super) struct ScriptDetektTask {
+    pub name: String,
+    pub block: String,
+    pub disabled: bool,
+    pub start: usize,
+    pub end: usize,
+}
+
+/// Extract `detektBuildScripts` (or any registered `Detekt` task whose block includes
+/// `*.gradle.kts` / `**/*.gradle.kts` / `build.gradle.kts`) from `text`.
+pub(super) fn detekt_build_script_tasks(text: &str) -> Vec<ScriptDetektTask> {
+    let mut out = Vec::new();
+    let code = mask_in_place(text);
+    for (at, _) in code.match_indices("Detekt") {
+        let b = text.as_bytes();
+        let end = at + "Detekt".len();
+        if (at > 0 && (b[at - 1].is_ascii_alphanumeric() || b[at - 1] == b'_'))
+            || b.get(end).is_some_and(|c| c.is_ascii_alphanumeric() || *c == b'_')
+        {
+            continue;
+        }
+        let line_start = text[..at].rfind('\n').map_or(0, |j| j + 1);
+        let prefix = &text[line_start..at];
+        if !(prefix.contains("register") || prefix.contains("create") || prefix.contains("named")) {
+            continue;
+        }
+        // Look around the registration call for the task name and configuration block.
+        let tail = &text[line_start..];
+        let Some(brace) = tail.find('{') else { continue };
+        let header = &tail[..brace];
+        let Some(name) = super::quoted(header).into_iter().next() else { continue };
+        let block_start = line_start + brace;
+        let block = balanced(&text[block_start..], b'{', b'}');
+        let targets_kts = name == "detektBuildScripts"
+            || name.to_ascii_lowercase().contains("buildscript")
+            || super::quoted(block).iter().any(|q| q.ends_with(".gradle.kts") || *q == "*.kts");
+        if !targets_kts {
+            continue;
+        }
+        let disabled = block.lines().any(|l| {
+            let t = l.trim();
+            t == "enabled = false" || t == "isEnabled = false" || t.contains("enabled.set(false)")
+        });
+        if !out.iter().any(|t: &ScriptDetektTask| t.name == name) {
+            out.push(ScriptDetektTask { name: name.to_string(), block: block.to_string(), disabled, start: block_start, end: block_start + block.len() });
+        }
+    }
+    // Also catch `tasks.register("detektBuildScripts", Detekt::class...)` where `"detektBuildScripts"` came before `Detekt` or `named("detektBuildScripts")` without type arg.
+    for needle in ["\"detektBuildScripts\"", "'detektBuildScripts'"] {
+        for (at, _) in text.match_indices(needle) {
+            if out.iter().any(|t| t.name == "detektBuildScripts") {
+                break;
+            }
+            let tail = &text[at..];
+            let Some(brace) = tail.find('{') else { continue };
+            if tail[..brace].contains('\n') && tail[..brace].matches('\n').count() > 3 {
+                continue;
+            }
+            let block_start = at + brace;
+            let block = balanced(&text[block_start..], b'{', b'}');
+            let disabled = block.lines().any(|l| {
+                let t = l.trim();
+                t == "enabled = false" || t == "isEnabled = false" || t.contains("enabled.set(false)")
+            });
+            out.push(ScriptDetektTask { name: "detektBuildScripts".into(), block: block.to_string(), disabled, start: block_start, end: block_start + block.len() });
+        }
+    }
+    out
+}
+
+/// Extract `ignoredBuildTypes`, `ignoredFlavors`, and `ignoredVariants` from a build script or
+/// convention plugin, returning `(sure, globs)` entries matching `src/engine.rs` source-set globs.
+pub(super) fn detekt_ignored_variant_globs(text: &str) -> Vec<(bool, Vec<String>)> {
+    let mut out = Vec::new();
+    let code = mask_in_place(text);
+    for (key, kind) in [("ignoredBuildTypes", 0u8), ("ignoredFlavors", 1u8), ("ignoredVariants", 2u8)] {
+        for (at, _) in code.match_indices(key) {
+            let b = text.as_bytes();
+            let end = at + key.len();
+            if (at > 0 && (b[at - 1].is_ascii_alphanumeric() || b[at - 1] == b'_'))
+                || b.get(end).is_some_and(|c| c.is_ascii_alphanumeric() || *c == b'_')
+            {
+                continue;
+            }
+            let rest = text[end..].trim_start_matches([' ', '\t']);
+            let is_assign = rest.starts_with('=') && !rest.starts_with("==") || rest.starts_with(".set(") || rest.starts_with("+=");
+            if !is_assign {
+                continue;
+            }
+            // Grab statement through balanced parens/brackets until newline.
+            let mut depth = 0i32;
+            let mut stmt_end = rest.len();
+            for (i, c) in rest.char_indices() {
+                match c {
+                    '(' | '[' => depth += 1,
+                    ')' | ']' => depth -= 1,
+                    '\n' if depth <= 0 => {
+                        stmt_end = i;
+                        break;
+                    }
+                    _ => {}
+                }
+            }
+            let stmt = &rest[..stmt_end];
+            let heads = block_heads(&code, at);
+            let statement_start = code[..at].rfind(['{', '}', ';', '\n']).map_or(0, |j| j + 1);
+            let guarded = innermost_open(&code, at).is_some_and(|open| code[open..at].contains("return"));
+            let sure = !heads.iter().any(|h| conditional(h)) && !conditional(&code[statement_start..at]) && !guarded;
+            let mut globs = Vec::new();
+            for raw in super::quoted(stmt) {
+                let name = raw.trim();
+                if name.is_empty() || name.contains(['$', '/', '\\', '*']) {
+                    continue;
+                }
+                let mut chars = name.chars();
+                let Some(first) = chars.next() else { continue };
+                let cap = format!("{}{}", first.to_ascii_uppercase(), chars.as_str());
+                match kind {
+                    0 => {
+                        for g in [
+                            format!("**/src/{name}/**"),
+                            format!("**/src/*{cap}/**"),
+                            format!("**/src/test{cap}/**"),
+                            format!("**/src/androidTest{cap}/**"),
+                        ] {
+                            if !globs.contains(&g) {
+                                globs.push(g);
+                            }
+                        }
+                    }
+                    1 => {
+                        for g in [
+                            format!("**/src/{name}/**"),
+                            format!("**/src/{name}*/**"),
+                            format!("**/src/*{cap}/**"),
+                            format!("**/src/*{cap}*/**"),
+                        ] {
+                            if !globs.contains(&g) {
+                                globs.push(g);
+                            }
+                        }
+                    }
+                    _ => {
+                        for g in [
+                            format!("**/src/{name}/**"),
+                            format!("**/src/test{cap}/**"),
+                            format!("**/src/androidTest{cap}/**"),
+                        ] {
+                            if !globs.contains(&g) {
+                                globs.push(g);
+                            }
+                        }
+                    }
+                }
+            }
+            if !globs.is_empty() {
+                out.push((sure, globs));
+            }
+        }
+    }
+    out
+}
+
+/// The globs greenlight matches for a Gradle exclude pattern, relative to a source directory:
 /// `p/**` too when it can name a directory (Gradle does not walk into an excluded directory:
-/// `org/x`, `gen/`). None for a pattern with braces, which Gradle (unlike dittomark) takes as
+/// `org/x`, `gen/`). None for a pattern with braces, which Gradle (unlike greenlight) takes as
 /// written, not as a choice (`**/{generated,build}/**` matches a directory named that).
 pub(super) fn exclude_globs(p: &str) -> Vec<String> {
     let p = p.trim_start_matches("./");
@@ -1556,7 +1783,7 @@ mod tests {
         assert_eq!(logic_min_sdks("minSdk = Other.MIN\nminSdk = if (isWear) 26 else 21\nminSdk = libs.versions.minSdk.get().toInt()\n", &config, false), [None, None, None]);
         assert_eq!(logic_min_sdks("minSdk = libs.versions.min.sdk.get().toInt()\n", &[("versions:minsdk".to_string(), 23)], false), [Some(vec![23])]);
         // ktlint's or detekt's command line in CI, not a job named after it.
-        let dir = std::env::temp_dir().join(format!("dittomark-ci-cli-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("greenlight-ci-cli-{}", std::process::id()));
         let ci = |name: &str, text: &str| {
             let _ = std::fs::remove_dir_all(&dir);
             std::fs::create_dir_all(dir.join(".github/workflows")).unwrap();

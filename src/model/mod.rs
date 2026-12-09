@@ -1,14 +1,14 @@
 //! The project model: what Gradle knows that the sources don't say, written once by
-//! `dittomark model` ([`gradle`]) and read by every `check` without Gradle or a JVM.
+//! `greenlight model` ([`gradle`]) and read by every `check` without Gradle or a JVM.
 //!
 //! # The model file
 //!
-//! `ROOT/.dittomark/model` (the directory holds a `.gitignore` of `*`, so it is never committed;
+//! `ROOT/.greenlight/model` (the directory holds a `.gitignore` of `*`, so it is never committed;
 //! CI caches it with the Gradle cache its paths point into). UTF-8 text, one record per line,
 //! fields separated by single tabs; empty lines and lines starting with `#` are skipped.
 //!
 //! ```text
-//! dittomark-model  2                          the first line: the format's version
+//! greenlight-model  2                          the first line: the format's version
 //! key           <32 hex digits>               the build files' hash when the model was made
 //! jdk           <path>                        the JDK's java.base (a .jmod, or rt.jar)
 //! artifact      <group:name:version>  <path>  one library file; numbered 0, 1, 2… in order
@@ -71,9 +71,9 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 /// The model file, relative to the project root.
-pub const MODEL_FILE: &str = ".dittomark/model";
+pub const MODEL_FILE: &str = ".greenlight/model";
 
-const HEADER: &str = "dittomark-model";
+const HEADER: &str = "greenlight-model";
 /// The version written: 2, whose paths may start with a placeholder (`portable`).
 const VERSION: &str = "2";
 /// The versions read: 1 (absolute paths only) and 2.
@@ -89,6 +89,8 @@ pub struct Model {
     pub artifacts: Vec<Artifact>,
     /// External library AAR manifests (`AndroidManifest.xml`), numbered 0, 1, 2… in order.
     pub lib_manifests: Vec<Artifact>,
+    /// External library AAR `lint.jar` files resolved from dependencies, sorted by coordinates.
+    pub lint_jars: Vec<Artifact>,
     pub modules: Vec<Module>,
     /// What Gradle could not resolve: where, and why.
     pub failed: Vec<(String, String)>,
@@ -137,13 +139,18 @@ pub struct SourceDir {
 /// Module-level detekt extension or task configuration reported by Gradle.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct DetektModel {
-    /// `"extension"` or the task name (`"detekt"`, `"detektBuildScripts"`, …).
+    /// `"extension"` or the task name (`"detekt"`, `"detektDebug"`, `"detektBuildScripts"`, …).
     pub task: String,
     pub config: Vec<String>,
     pub includes: Vec<String>,
     pub excludes: Vec<String>,
     pub build_upon_default_config: Option<bool>,
     pub all_rules: Option<bool>,
+    /// For Gradle detekt tasks (`task != "extension"`): whether `task.enabled` is true.
+    pub enabled: Option<bool>,
+    pub ignored_build_types: Vec<String>,
+    pub ignored_flavors: Vec<String>,
+    pub ignored_variants: Vec<String>,
     pub baseline: Option<String>,
 }
 
@@ -159,6 +166,12 @@ pub struct Module {
     pub min_sdk: Option<u32>,
     /// `defaultConfig.targetSdk`, if known.
     pub target_sdk: Option<u32>,
+    /// `android.compileSdk`, if known.
+    pub compile_sdk: Option<u32>,
+    /// Per-flavor or per-build-type SDK overrides: `(scope, min_sdk, target_sdk)`.
+    pub variant_sdks: Vec<(String, Option<u32>, Option<u32>)>,
+    /// `defaultConfig.resourceConfigurations` (`resConfigs`), e.g. `["en", "es", "xhdpi"]`.
+    pub res_configs: Vec<String>,
     /// AGP's boot classpath (`android.jar`), for an Android module.
     pub boot: Vec<PathBuf>,
     /// Transitive local project module paths this module depends on (`:core:ui`, …).
@@ -396,10 +409,10 @@ impl Model {
         let mut lines = text.lines().enumerate().filter(|(_, l)| !l.is_empty() && !l.starts_with('#'));
         let first = lines.next().map(|(_, l)| l.split('\t').collect::<Vec<_>>()).unwrap_or_default();
         if first.first() != Some(&HEADER) {
-            return Err("not a dittomark model".into());
+            return Err("not a greenlight model".into());
         }
         if !first.get(1).is_some_and(|v| READS.contains(v)) {
-            return Err(format!("format version {} (this dittomark reads {})", first.get(1).unwrap_or(&"?"), READS.join(" and ")));
+            return Err(format!("format version {} (this greenlight reads {})", first.get(1).unwrap_or(&"?"), READS.join(" and ")));
         }
         let mut m = Model::default();
         // The writer's directories; the path fields are resolved once all of them are read.
@@ -415,6 +428,7 @@ impl Model {
                 "jdk-release" => m.jdk_release = Some(field(1)?.to_string()),
                 "artifact" => m.artifacts.push(Artifact { coordinates: field(1)?.to_string(), path: PathBuf::from(field(2)?) }),
                 "lib-manifest" => m.lib_manifests.push(Artifact { coordinates: field(1)?.to_string(), path: PathBuf::from(field(2)?) }),
+                "lint-jar" => m.lint_jars.push(Artifact { coordinates: field(1)?.to_string(), path: PathBuf::from(field(2)?) }),
                 "module" => m.modules.push(Module { path: field(1)?.to_string(), dir: field(2)?.to_string(), ..Module::default() }),
                 "kind" => {
                     let k = field(1)?.to_string();
@@ -423,11 +437,31 @@ impl Model {
                 "sdk" => {
                     let min = f.get(1).copied().unwrap_or("");
                     let target = f.get(2).copied().unwrap_or("");
+                    let compile = f.get(3).copied().unwrap_or("");
                     let min_sdk = if min.is_empty() { None } else { Some(min.parse().map_err(|_| bad())?) };
                     let target_sdk = if target.is_empty() { None } else { Some(target.parse().map_err(|_| bad())?) };
+                    let compile_sdk = if compile.is_empty() { None } else { Some(compile.parse().map_err(|_| bad())?) };
                     let md = m.modules.last_mut().ok_or_else(bad)?;
                     md.min_sdk = min_sdk;
                     md.target_sdk = target_sdk;
+                    md.compile_sdk = compile_sdk;
+                }
+                "variant-sdk" => {
+                    let scope = field(1)?.to_string();
+                    let min = f.get(2).copied().unwrap_or("");
+                    let target = f.get(3).copied().unwrap_or("");
+                    let min_sdk = if min.is_empty() { None } else { Some(min.parse().map_err(|_| bad())?) };
+                    let target_sdk = if target.is_empty() { None } else { Some(target.parse().map_err(|_| bad())?) };
+                    m.modules.last_mut().ok_or_else(bad)?.variant_sdks.push((scope, min_sdk, target_sdk));
+                }
+                "res-config" => {
+                    let vals: Vec<String> = f.get(1).copied().unwrap_or("").split(' ').filter(|s| !s.is_empty()).map(str::to_string).collect();
+                    let dst = &mut m.modules.last_mut().ok_or_else(bad)?.res_configs;
+                    for v in vals {
+                        if !dst.contains(&v) {
+                            dst.push(v);
+                        }
+                    }
                 }
                 "boot" => {
                     let p = PathBuf::from(field(1)?);
@@ -540,7 +574,32 @@ impl Model {
                     match name {
                         "buildUponDefaultConfig" => d.build_upon_default_config = Some(v),
                         "allRules" => d.all_rules = Some(v),
+                        "enabled" => d.enabled = Some(v),
                         _ => {}
+                    }
+                }
+                "detekt-ignored-build-type" => {
+                    let task = field(1)?;
+                    let val = field(2)?.to_string();
+                    let d = m.modules.last_mut().ok_or_else(bad)?.detekt_mut(task);
+                    if !d.ignored_build_types.contains(&val) {
+                        d.ignored_build_types.push(val);
+                    }
+                }
+                "detekt-ignored-flavor" => {
+                    let task = field(1)?;
+                    let val = field(2)?.to_string();
+                    let d = m.modules.last_mut().ok_or_else(bad)?.detekt_mut(task);
+                    if !d.ignored_flavors.contains(&val) {
+                        d.ignored_flavors.push(val);
+                    }
+                }
+                "detekt-ignored-variant" => {
+                    let task = field(1)?;
+                    let val = field(2)?.to_string();
+                    let d = m.modules.last_mut().ok_or_else(bad)?.detekt_mut(task);
+                    if !d.ignored_variants.contains(&val) {
+                        d.ignored_variants.push(val);
                     }
                 }
                 "detekt-baseline" => {
@@ -562,7 +621,7 @@ impl Model {
             }
         };
         let on_disk = |p: &Path| p.is_file();
-        for p in m.artifacts.iter_mut().chain(&mut m.lib_manifests).map(|a| &mut a.path).chain(m.modules.iter_mut().flat_map(|md| &mut md.boot)) {
+        for p in m.artifacts.iter_mut().chain(&mut m.lib_manifests).chain(&mut m.lint_jars).map(|a| &mut a.path).chain(m.modules.iter_mut().flat_map(|md| &mut md.boot)) {
             resolve(p, &on_disk);
         }
         let resolve_str = |s: &mut String| {
@@ -631,7 +690,7 @@ impl Model {
             if p.is_absolute() { homes.portable(p) } else { s.to_string() }
         };
         let mut out = format!(
-            "{HEADER}\t{VERSION}\n# Written by `dittomark model`; do not edit. The format is described in dittomark's src/model/mod.rs.\n"
+            "{HEADER}\t{VERSION}\n# Written by `greenlight model`; do not edit. The format is described in greenlight's src/model/mod.rs.\n"
         );
         out.push_str(&format!("key\t{}\n", self.key));
         for (name, dir) in homes.records() {
@@ -649,15 +708,30 @@ impl Model {
         for a in &self.lib_manifests {
             out.push_str(&format!("lib-manifest\t{}\t{}\n", a.coordinates, path(&a.path)));
         }
+        for a in &self.lint_jars {
+            out.push_str(&format!("lint-jar\t{}\t{}\n", a.coordinates, path(&a.path)));
+        }
         for m in &self.modules {
             out.push_str(&format!("module\t{}\t{}\n", m.path, m.dir));
             if let Some(k) = &m.kind {
                 out.push_str(&format!("kind\t{k}\n"));
             }
-            if m.min_sdk.is_some() || m.target_sdk.is_some() {
+            if m.min_sdk.is_some() || m.target_sdk.is_some() || m.compile_sdk.is_some() {
                 let min = m.min_sdk.map(|n| n.to_string()).unwrap_or_default();
                 let target = m.target_sdk.map(|n| n.to_string()).unwrap_or_default();
-                out.push_str(&format!("sdk\t{min}\t{target}\n"));
+                if let Some(c) = m.compile_sdk {
+                    out.push_str(&format!("sdk\t{min}\t{target}\t{c}\n"));
+                } else {
+                    out.push_str(&format!("sdk\t{min}\t{target}\n"));
+                }
+            }
+            for (scope, min, target) in &m.variant_sdks {
+                let min = min.map(|n| n.to_string()).unwrap_or_default();
+                let target = target.map(|n| n.to_string()).unwrap_or_default();
+                out.push_str(&format!("variant-sdk\t{scope}\t{min}\t{target}\n"));
+            }
+            if !m.res_configs.is_empty() {
+                out.push_str(&format!("res-config\t{}\n", m.res_configs.join(" ")));
             }
             for b in &m.boot {
                 out.push_str(&format!("boot\t{}\n", path(b)));
@@ -736,6 +810,18 @@ impl Model {
                 if let Some(v) = dm.all_rules {
                     out.push_str(&format!("detekt-flag\t{}\tallRules\t{v}\n", dm.task));
                 }
+                if let Some(v) = dm.enabled {
+                    out.push_str(&format!("detekt-flag\t{}\tenabled\t{v}\n", dm.task));
+                }
+                for bt in &dm.ignored_build_types {
+                    out.push_str(&format!("detekt-ignored-build-type\t{}\t{bt}\n", dm.task));
+                }
+                for fl in &dm.ignored_flavors {
+                    out.push_str(&format!("detekt-ignored-flavor\t{}\t{fl}\n", dm.task));
+                }
+                for vr in &dm.ignored_variants {
+                    out.push_str(&format!("detekt-ignored-variant\t{}\t{vr}\n", dm.task));
+                }
                 if let Some(b) = &dm.baseline {
                     out.push_str(&format!("detekt-baseline\t{}\t{}\n", dm.task, rel_or_port(b)));
                 }
@@ -746,6 +832,73 @@ impl Model {
         }
         out
     }
+}
+
+/// Reads the lint `IssueRegistry` class names advertised by a library `lint.jar` (from
+/// `META-INF/services/com.android.tools.lint.client.api.IssueRegistry` and `META-INF/MANIFEST.MF`
+/// `Lint-Registry-v2:` / `Lint-Registry:`). Returns an empty list if the jar cannot be read.
+pub fn lint_jar_registries(path: &Path) -> Vec<String> {
+    let Ok(file) = std::fs::File::open(path) else { return Vec::new() };
+    let Ok(meta) = file.metadata() else { return Vec::new() };
+    let Ok(zip) = crate::classpath::zip::Zip::open(crate::classpath::zip::Store::File(file, meta.len())) else {
+        return Vec::new();
+    };
+    let mut out = Vec::new();
+    let mut inflated = 0u64;
+    let service = b"META-INF/services/com.android.tools.lint.client.api.IssueRegistry";
+    let manifest = b"META-INF/MANIFEST.MF";
+    let targets: Vec<(u32, bool)> = zip
+        .entries()
+        .filter_map(|(at, name)| {
+            if name == service {
+                Some((at, true))
+            } else if name.eq_ignore_ascii_case(manifest) {
+                Some((at, false))
+            } else {
+                None
+            }
+        })
+        .collect();
+    for (at, is_service) in targets {
+        let Ok(bytes) = zip.read(at, &mut inflated) else { continue };
+        let text = String::from_utf8_lossy(&bytes);
+        if is_service {
+            for line in text.lines() {
+                let s = line.split('#').next().unwrap_or("").trim();
+                if !s.is_empty() && !out.iter().any(|x| x == s) {
+                    out.push(s.to_string());
+                }
+            }
+        } else {
+            // Unfold JAR manifest continuation lines (lines beginning with a single space).
+            let mut unfolded = Vec::<String>::new();
+            for line in text.lines() {
+                let line = line.trim_end_matches('\r');
+                if let Some(cont) = line.strip_prefix(' ') {
+                    if let Some(last) = unfolded.last_mut() {
+                        last.push_str(cont);
+                    }
+                } else {
+                    unfolded.push(line.to_string());
+                }
+            }
+            for line in unfolded {
+                if let Some((k, v)) = line.split_once(':') {
+                    if k.eq_ignore_ascii_case("Lint-Registry-v2") || k.eq_ignore_ascii_case("Lint-Registry") {
+                        let cls = v.trim();
+                        if !cls.is_empty() && !out.iter().any(|x| x == cls) {
+                            out.push(cls.to_string());
+                        }
+                    }
+                }
+            }
+        }
+    }
+    out.sort();
+    out
+}
+
+impl Model {
 
     /// Every module's classpaths as one, each file once, in an order that does not depend on how
     /// Gradle was run. The resolver takes the first file that has a class, so: the platform first,
@@ -916,7 +1069,7 @@ pub fn problem(root: &Path) -> String {
     let (_, model, warnings) = read(root);
     match (model, warnings.into_iter().next()) {
         (None, Some(w)) => w,
-        _ => format!("no {MODEL_FILE}: run `dittomark model` (on the Gradle build) to make it"),
+        _ => format!("no {MODEL_FILE}: run `greenlight model` (on the Gradle build) to make it"),
     }
 }
 
@@ -926,7 +1079,7 @@ pub type Read = (Option<Vec<PathBuf>>, Option<Arc<Model>>, Vec<String>);
 fn read(root: &Path) -> Read {
     let mut warnings = Vec::new();
     let path = root.join(MODEL_FILE);
-    let unknown = "library types are unknown; run `dittomark model`";
+    let unknown = "library types are unknown; run `greenlight model`";
     let text = match std::fs::read_to_string(&path) {
         Ok(t) => t,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
@@ -976,7 +1129,7 @@ fn read(root: &Path) -> Read {
         notes.push(format!("Gradle could not resolve {} things when it was made", model.failed.len()));
     }
     if !notes.is_empty() {
-        warnings.push(format!("{MODEL_FILE} is incomplete ({}): some library types are unknown; run `dittomark model`", notes.join("; ")));
+        warnings.push(format!("{MODEL_FILE} is incomplete ({}): some library types are unknown; run `greenlight model`", notes.join("; ")));
     }
     (Some(classpath), Some(Arc::new(model)), warnings)
 }
@@ -1026,6 +1179,7 @@ mod tests {
             lib_manifests: vec![
                 art("androidx.core:core:1.13.0", "/c/core/AndroidManifest.xml"),
             ],
+            lint_jars: Vec::new(),
             modules: vec![
                 Module {
                     path: ":app".into(),
@@ -1071,7 +1225,7 @@ mod tests {
         let m = sample();
         let none = portable::Homes::none();
         let text = m.write_with(&none);
-        assert!(text.starts_with("dittomark-model\t2\n"));
+        assert!(text.starts_with("greenlight-model\t2\n"));
         assert!(text.contains("classpath\tdebugCompileClasspath\t0-3\n"));
         assert!(text.contains("classpath\treleaseCompileClasspath\t2 0\n"));
         assert_eq!(Model::parse_with(&text, &none).unwrap(), m);
@@ -1117,7 +1271,7 @@ mod tests {
 
     #[test]
     fn a_model_reads_on_the_machine_that_wrote_it_whatever_its_environment() {
-        let dir = std::env::temp_dir().join(format!("dittomark-model-homes-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("greenlight-model-homes-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let file = |rel: &str, text: &str| {
             let p = dir.join(rel);
@@ -1161,7 +1315,7 @@ mod tests {
 
     #[test]
     fn version_1_models_of_absolute_paths_still_read() {
-        let v1 = "dittomark-model\t1\nkey\tabc\njdk\t/jdk/jmods/java.base.jmod\nartifact\tg:a:1\t/home/me/.gradle/caches/a.jar\nmodule\t:app\tapp\nboot\t/sdk/platforms/android-35/android.jar\nclasspath\tdebugCompileClasspath\t0\n";
+        let v1 = "greenlight-model\t1\nkey\tabc\njdk\t/jdk/jmods/java.base.jmod\nartifact\tg:a:1\t/home/me/.gradle/caches/a.jar\nmodule\t:app\tapp\nboot\t/sdk/platforms/android-35/android.jar\nclasspath\tdebugCompileClasspath\t0\n";
         let homes = portable::Homes::from_lookup(|n| (n == "HOME").then(|| "/home/me".to_string()), false);
         let m = Model::parse_with(v1, &homes).unwrap();
         assert_eq!(m.jdk, Some(PathBuf::from("/jdk/jmods/java.base.jmod")));
@@ -1169,13 +1323,13 @@ mod tests {
         assert_eq!(m.modules[0].boot, [PathBuf::from("/sdk/platforms/android-35/android.jar")]);
         // Written again, it is version 2, with the placeholder.
         let again = m.write_with(&homes);
-        assert!(again.starts_with("dittomark-model\t2\n") && again.contains("\t$GRADLE_USER_HOME/caches/a.jar\n"), "{again}");
+        assert!(again.starts_with("greenlight-model\t2\n") && again.contains("\t$GRADLE_USER_HOME/caches/a.jar\n"), "{again}");
         assert_eq!(Model::parse_with(&again, &homes).unwrap(), m);
     }
 
     #[test]
     fn unknown_records_are_skipped() {
-        let text = "dittomark-model\t1\n# a comment\n\nkey\tabc\nmodule\t:app\tapp\nmanifest\t/m.xml\nclasspath\tdebugCompileClasspath\t\n";
+        let text = "greenlight-model\t1\n# a comment\n\nkey\tabc\nmodule\t:app\tapp\nmanifest\t/m.xml\nclasspath\tdebugCompileClasspath\t\n";
         let m = Model::parse(text).unwrap();
         assert_eq!(m.modules[0].classpaths, vec![("debugCompileClasspath".to_string(), vec![])]);
     }
@@ -1184,12 +1338,12 @@ mod tests {
     fn bad_models_are_errors() {
         assert!(Model::parse("").is_err());
         assert!(Model::parse("something else\n").is_err());
-        assert!(Model::parse("dittomark-model\t3\nkey\tabc\n").is_err());
-        assert!(Model::parse("dittomark-model\t2\nkey\tabc\n").is_ok());
-        assert!(Model::parse("dittomark-model\t1\n").is_err());
+        assert!(Model::parse("greenlight-model\t3\nkey\tabc\n").is_err());
+        assert!(Model::parse("greenlight-model\t2\nkey\tabc\n").is_ok());
+        assert!(Model::parse("greenlight-model\t1\n").is_err());
         // A classpath naming an artifact that is not there, and one with no module.
-        assert!(Model::parse("dittomark-model\t1\nkey\ta\nmodule\t:a\ta\nclasspath\tc\t0\n").is_err());
-        assert!(Model::parse("dittomark-model\t1\nkey\ta\nboot\t/x\n").is_err());
+        assert!(Model::parse("greenlight-model\t1\nkey\ta\nmodule\t:a\ta\nclasspath\tc\t0\n").is_err());
+        assert!(Model::parse("greenlight-model\t1\nkey\ta\nboot\t/x\n").is_err());
     }
 
     #[test]
@@ -1221,9 +1375,9 @@ mod tests {
 
     #[test]
     fn apply_uses_a_fresh_model_and_warns_once_otherwise() {
-        let dir = std::env::temp_dir().join(format!("dittomark-apply-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("greenlight-apply-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(dir.join(".dittomark")).unwrap();
+        std::fs::create_dir_all(dir.join(".greenlight")).unwrap();
         let run = || {
             let mut cfg = Config::new(dir.clone());
             apply(&mut cfg);
@@ -1233,7 +1387,7 @@ mod tests {
         assert_eq!(run(), (vec![], vec![]));
         std::fs::write(dir.join("settings.gradle.kts"), "include(\":app\")\n").unwrap();
         let (cp, warnings) = run();
-        assert!(cp.is_empty() && warnings.len() == 1 && warnings[0].starts_with("no .dittomark/model"), "{warnings:?}");
+        assert!(cp.is_empty() && warnings.len() == 1 && warnings[0].starts_with("no .greenlight/model"), "{warnings:?}");
 
         let jar = dir.join("a.jar");
         std::fs::write(&jar, "jar").unwrap();
@@ -1260,7 +1414,7 @@ mod tests {
     #[test]
     fn depends_on_checks_transitive_artifacts() {
         let text = "\
-dittomark-model\t1
+greenlight-model\t1
 key\t0123456789abcdef0123456789abcdef
 artifact\tandroidx.appcompat:appcompat:1.7.0\t/cache/appcompat-1.7.0.aar
 artifact\torg.jetbrains.kotlin:kotlin-stdlib:2.0.0\t/cache/kotlin-stdlib.jar
@@ -1277,7 +1431,7 @@ classpath\tdebugCompileClasspath\t1
 
     #[test]
     fn module_manifests_and_graph_queries() {
-        let dir = std::env::temp_dir().join(format!("dittomark-manifests-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("greenlight-manifests-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let m1 = dir.join("core-manifest.xml");
@@ -1377,22 +1531,31 @@ classpath\tdebugCompileClasspath\t1
                     excludes: vec!["**/generated/**".into()],
                     build_upon_default_config: Some(true),
                     all_rules: Some(false),
+                    enabled: Some(true),
+                    ignored_build_types: vec!["release".into(), "benchmark".into()],
+                    ignored_flavors: vec!["demo".into()],
+                    ignored_variants: vec!["demoRelease".into()],
                     baseline: Some("app/detekt-baseline.xml".into()),
                 }],
                 ..Module::default()
             }],
+            lint_jars: vec![Artifact { coordinates: "androidx.compose.runtime:runtime:1.7.0".into(), path: PathBuf::from(format!("{repo_root}/ext/lint.jar")) }],
             ..Model::default()
         };
 
         let homes = portable::Homes::none().with_root(Path::new(repo_root));
         let text = m.write_with(&homes);
+        assert!(text.contains("lint-jar\tandroidx.compose.runtime:runtime:1.7.0\t$ROOT/ext/lint.jar\n"));
         assert!(text.contains("lint-flag\twarningsAsErrors\ttrue\n"));
         assert!(text.contains("lint-file\tlintConfig\tapp/lint.xml\n"));
         assert!(text.contains("lint-file\tlintConfig\t$ROOT/app/extra-lint.xml\n"));
         assert!(text.contains("vector-support\ttrue\n"));
         assert!(text.contains("src-dir\tmain\tres\tapp/custom-res\n"));
         assert!(text.contains("detekt-config\textension\tconfig/detekt.yml\n"));
+        assert!(text.contains("detekt-flag\textension\tenabled\ttrue\n"));
+        assert!(text.contains("detekt-ignored-build-type\textension\trelease\n"));
         let parsed = Model::parse_with(&text, &homes).unwrap();
+        assert_eq!(parsed.lint_jars, m.lint_jars);
         assert_eq!(parsed.modules[0].lint.lint_config, vec!["app/lint.xml", "app/extra-lint.xml"]);
         assert_eq!(parsed.modules[0].lint.baseline.as_deref(), Some("app/lint-baseline.xml"));
         assert_eq!(parsed.modules[0].vector_support_lib, Some(true));
@@ -1405,5 +1568,127 @@ classpath\tdebugCompileClasspath\t1
         assert_eq!(parsed.source_dir_for_file("app/custom-res/nested/values/strings.xml").map(|(_, sd)| sd.set.as_str()), Some("debug"));
         assert_eq!(parsed.source_dir_for_file("app/custom-res/values/strings.xml").map(|(_, sd)| sd.set.as_str()), Some("main"));
         assert!(parsed.source_dir_for_file("app/custom-res2/values/strings.xml").is_none());
+    }
+
+    /// Minimal uncompressed ZIP builder for testing `lint_jar_registries`.
+    fn make_stored_zip(entries: &[(&str, &[u8])]) -> Vec<u8> {
+        let mut out = Vec::new();
+        let mut cd = Vec::new();
+        for &(name, data) in entries {
+            let local_off = out.len() as u32;
+            let nb = name.as_bytes();
+            out.extend_from_slice(&[b'P', b'K', 3, 4]);
+            out.extend_from_slice(&20u16.to_le_bytes());
+            out.extend_from_slice(&0u16.to_le_bytes());
+            out.extend_from_slice(&0u16.to_le_bytes());
+            out.extend_from_slice(&0u16.to_le_bytes());
+            out.extend_from_slice(&0u16.to_le_bytes());
+            out.extend_from_slice(&0u32.to_le_bytes());
+            out.extend_from_slice(&(data.len() as u32).to_le_bytes());
+            out.extend_from_slice(&(data.len() as u32).to_le_bytes());
+            out.extend_from_slice(&(nb.len() as u16).to_le_bytes());
+            out.extend_from_slice(&0u16.to_le_bytes());
+            out.extend_from_slice(nb);
+            out.extend_from_slice(data);
+
+            cd.extend_from_slice(&[b'P', b'K', 1, 2]);
+            cd.extend_from_slice(&20u16.to_le_bytes());
+            cd.extend_from_slice(&20u16.to_le_bytes());
+            cd.extend_from_slice(&0u16.to_le_bytes());
+            cd.extend_from_slice(&0u16.to_le_bytes());
+            cd.extend_from_slice(&0u16.to_le_bytes());
+            cd.extend_from_slice(&0u16.to_le_bytes());
+            cd.extend_from_slice(&0u32.to_le_bytes());
+            cd.extend_from_slice(&(data.len() as u32).to_le_bytes());
+            cd.extend_from_slice(&(data.len() as u32).to_le_bytes());
+            cd.extend_from_slice(&(nb.len() as u16).to_le_bytes());
+            cd.extend_from_slice(&0u16.to_le_bytes());
+            cd.extend_from_slice(&0u16.to_le_bytes());
+            cd.extend_from_slice(&0u16.to_le_bytes());
+            cd.extend_from_slice(&0u16.to_le_bytes());
+            cd.extend_from_slice(&0u32.to_le_bytes());
+            cd.extend_from_slice(&local_off.to_le_bytes());
+            cd.extend_from_slice(nb);
+        }
+        let cd_off = out.len() as u32;
+        let cd_size = cd.len() as u32;
+        out.extend_from_slice(&cd);
+        out.extend_from_slice(&[b'P', b'K', 5, 6]);
+        out.extend_from_slice(&0u16.to_le_bytes());
+        out.extend_from_slice(&0u16.to_le_bytes());
+        out.extend_from_slice(&(entries.len() as u16).to_le_bytes());
+        out.extend_from_slice(&(entries.len() as u16).to_le_bytes());
+        out.extend_from_slice(&cd_size.to_le_bytes());
+        out.extend_from_slice(&cd_off.to_le_bytes());
+        out.extend_from_slice(&0u16.to_le_bytes());
+        out
+    }
+
+    #[test]
+    fn lint_jar_registries_reads_service_and_manifest_headers() {
+        let dir = std::env::temp_dir().join(format!("greenlight-lint-jar-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let jar = dir.join("lint.jar");
+        let bytes = make_stored_zip(&[
+            (
+                "META-INF/MANIFEST.MF",
+                b"Manifest-Version: 1.0\r\nLint-Registry-v2: androidx.compose.runtime.lint.\r\n RuntimeIssueRegistry\r\n",
+            ),
+            (
+                "META-INF/services/com.android.tools.lint.client.api.IssueRegistry",
+                b"# comment\ncom.example.CustomIssueRegistry\nandroidx.compose.runtime.lint.RuntimeIssueRegistry\n",
+            ),
+        ]);
+        std::fs::write(&jar, bytes).unwrap();
+        assert_eq!(
+            lint_jar_registries(&jar),
+            vec![
+                "androidx.compose.runtime.lint.RuntimeIssueRegistry",
+                "com.example.CustomIssueRegistry",
+            ]
+        );
+        assert!(lint_jar_registries(&dir.join("missing.jar")).is_empty());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn sdk_variant_sdk_and_res_configs_round_trip() {
+        let model = Model {
+            key: "0123456789abcdef0123456789abcdef".into(),
+            modules: vec![Module {
+                path: ":app".into(),
+                dir: "app".into(),
+                kind: Some("app".into()),
+                min_sdk: Some(24),
+                target_sdk: Some(35),
+                compile_sdk: Some(36),
+                variant_sdks: vec![
+                    ("flavor:free".into(), Some(26), Some(35)),
+                    ("buildType:debug".into(), Some(28), None),
+                ],
+                res_configs: vec!["en".into(), "fr".into(), "es-rMX".into()],
+                ..Module::default()
+            }],
+            ..Model::default()
+        };
+        let text = model.write();
+        assert!(text.contains("sdk\t24\t35\t36\n"), "{text}");
+        assert!(text.contains("variant-sdk\tflavor:free\t26\t35\n"), "{text}");
+        assert!(text.contains("variant-sdk\tbuildType:debug\t28\t\n"), "{text}");
+        assert!(text.contains("res-config\ten fr es-rMX\n"), "{text}");
+        let parsed = Model::parse(&text).unwrap();
+        assert_eq!(parsed.modules[0].min_sdk, Some(24));
+        assert_eq!(parsed.modules[0].target_sdk, Some(35));
+        assert_eq!(parsed.modules[0].compile_sdk, Some(36));
+        assert_eq!(parsed.modules[0].variant_sdks, model.modules[0].variant_sdks);
+        assert_eq!(parsed.modules[0].res_configs, model.modules[0].res_configs);
+
+        // Legacy 2-field `sdk` record still parses with compile_sdk = None.
+        let legacy = "greenlight-model\t1\nkey\t0123456789abcdef0123456789abcdef\nmodule\t:app\tapp\nkind\tapp\nsdk\t21\t34\n";
+        let legacy_parsed = Model::parse(legacy).unwrap();
+        assert_eq!(legacy_parsed.modules[0].min_sdk, Some(21));
+        assert_eq!(legacy_parsed.modules[0].target_sdk, Some(34));
+        assert_eq!(legacy_parsed.modules[0].compile_sdk, None);
     }
 }

@@ -52,6 +52,13 @@ pub mod flag {
     /// A Java member whose type or result an annotation the compiler takes as it stands says
     /// is nullable or not null.
     pub const NULL_EXACT: u32 = 1 << 25;
+    /// A class one of whose super types is delegated (`: I by x`).
+    pub const DELEGATES: u32 = 1 << 26;
+    /// A function with context receivers or parameters (`context(…)`), which its parameters
+    /// leave out (project declarations only).
+    pub const CONTEXT: u32 = 1 << 27;
+    /// A `value` (or `inline`) class.
+    pub const VALUE: u32 = 1 << 28;
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -151,11 +158,14 @@ pub struct FileStub {
     /// The file's text as the first pass parsed it, kept for the second: reading a file again
     /// costs several times what parsing it does.
     pub src: Vec<u8>,
+    /// True for `.kts` / `build.gradle.kts` scripts: kept in `World::file_stub` for script-aware
+    /// custom rules, but not registered in global class/top-level lookup tables.
+    pub script: bool,
 }
 
 impl Default for FileStub {
     fn default() -> Self {
-        Self { file: 0, module: NONE, package: Box::default(), imports: Vec::new(), decls: Vec::new(), src: Vec::new() }
+        Self { file: 0, module: NONE, package: Box::default(), imports: Vec::new(), decls: Vec::new(), src: Vec::new(), script: false }
     }
 }
 
@@ -344,7 +354,9 @@ pub fn has_contract(f: &KtFile, fun: u32) -> bool {
 
 /// The receiver type (before the name) and the declared type (after it) of a function or property.
 pub fn receiver_and_type(f: &KtFile, d: u32) -> (Option<u32>, Option<u32>) {
-    let name = f.name_node(d);
+    // An anonymous function has no name: its receiver comes before its parameters
+    // (`fun Foo.() {}`).
+    let name = f.name_node(d).or_else(|| f.tree.child(d, K::ValueParameterList).filter(|_| f.tree.k(d) == K::Fun));
     let mut recv = None;
     let mut ty = None;
     for c in f.tree.children(d) {
@@ -363,7 +375,7 @@ pub fn receiver_and_type(f: &KtFile, d: u32) -> (Option<u32>, Option<u32>) {
 }
 
 pub fn extract(f: &KtFile, file: u32) -> FileStub {
-    let mut s = FileStub { file, module: NONE, package: ident(package_name(f)), imports: Vec::new(), decls: Vec::new(), src: Vec::new() };
+    let mut s = FileStub { file, module: NONE, package: ident(package_name(f)), imports: Vec::new(), decls: Vec::new(), src: Vec::new(), script: f.script };
     for i in imports(f) {
         let path = std::str::from_utf8(i.path).unwrap_or("").replace('`', "");
         // `a . b` with spaces or comments inside is not worth reading exactly: such an import
@@ -435,10 +447,16 @@ fn members(f: &KtFile, container: u32, parent: u32, s: &mut FileStub) {
                 if kind == DeclKind::Interface && fun_kw.is_some() {
                     d.flags |= flag::FUN_INTERFACE;
                 }
+                if kind == DeclKind::Class && (f.has_modifier(c, Soft::Value) || f.has_modifier(c, Soft::Inline)) {
+                    d.flags |= flag::VALUE;
+                }
                 d.type_params = type_params(f, c);
                 type_param_info(f, c, &mut d);
                 if let Some(list) = f.tree.child(c, K::SuperTypeList) {
                     for e in f.tree.children(list) {
+                        if f.tree.k(e) == K::DelegatedSuperTypeEntry {
+                            d.flags |= flag::DELEGATES;
+                        }
                         if let Some(t) = f.tree.child(e, K::TypeReference) {
                             d.supers.push(text(f, t));
                         }
@@ -496,6 +514,9 @@ fn members(f: &KtFile, container: u32, parent: u32, s: &mut FileStub) {
                 d.receiver = recv.map(|t| text(f, t));
                 if has_contract(f, c) {
                     d.flags |= flag::CONTRACT;
+                }
+                if f.tree.child(c, K::ModifierList).is_some_and(|m| f.tree.child(m, K::ContextReceiverList).is_some()) {
+                    d.flags |= flag::CONTEXT;
                 }
                 if f.has_modifier(c, Soft::Inline) {
                     d.flags |= flag::INLINE;
@@ -609,6 +630,9 @@ impl World {
         let mut w = World { files, by_file: FxMap::default(), classifiers: FxMap::default(), ambiguous: FxSet::default(), top: FxMap::default(), packages: FxSet::default(), cp, has_cp, default_names: FxSet::default(), sigs: Vec::new(), nothing: std::sync::OnceLock::new() };
         for (fi, f) in w.files.iter().enumerate() {
             w.by_file.insert(f.file, fi as u32);
+            if f.script {
+                continue;
+            }
             if !f.decls.is_empty() {
                 let mut p: &str = &f.package;
                 while !p.is_empty() && w.packages.insert(p.into()) {

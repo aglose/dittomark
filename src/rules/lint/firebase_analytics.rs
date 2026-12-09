@@ -4,21 +4,21 @@
 //! Issues:
 //! - InvalidAnalyticsName: Invalid Analytics Name (kotlin-syntactic)
 //!
-//! Ported for Kotlin (dittomark does not parse Java). lint checks calls that resolve to
-//! `FirebaseAnalytics.logEvent(name, bundle)`; dittomark takes those whose receiver the source
+//! Ported for Kotlin (greenlight does not parse Java). lint checks calls that resolve to
+//! `FirebaseAnalytics.logEvent(name, bundle)`; greenlight takes those whose receiver the source
 //! shows to be a `FirebaseAnalytics`: a cast to it, a parameter, property or local variable
 //! declared with that type, or `FirebaseAnalytics.getInstance(…)`. The event name must be a
 //! string the source spells out (literals, `+`, templates of literals): lint also evaluates
-//! constants (`FirebaseAnalytics.Event.LOGIN`, a `const val`), whose values dittomark does not
+//! constants (`FirebaseAnalytics.Event.LOGIN`, a `const val`), whose values greenlight does not
 //! know, so it checks neither the name nor the bundle then.
 //!
 //! The bundle: a reference to a `Bundle` whose `putString` / `putLong` / `putDouble` calls in the
 //! same function have constant keys; lint also follows a local variable initialized by a call
-//! into the function called and its last returned reference: dittomark does so for a function of
+//! into the function called and its last returned reference: greenlight does so for a function of
 //! this file with that name (the only one), not for one elsewhere.
 
 use crate::rules::lint::bidirectional_text::uast_visits;
-use crate::rules::lint::hardware_id::{call_args, call_start, const_string, is_extension, names_class, receiver, receiver_has_type, surrounding_method};
+use crate::rules::lint::hardware_id::{call_args, call_start, const_string, is_extension, names_class, receiver, receiver_has_type, resolve, surrounding_method};
 use crate::rules::prelude::*;
 
 pub const IMPLEMENTED: bool = true;
@@ -35,7 +35,7 @@ pub static INVALID_ANALYTICS_NAME: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&INVALID_ANALYTICS_NAME];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const FIREBASE_ANALYTICS: &str = "com.google.firebase.analytics.FirebaseAnalytics";
@@ -63,7 +63,7 @@ impl LintCheck for Check {
             return;
         }
         let args = call_args(f, call);
-        if args.len() < 2 {
+        if args.len() != 2 {
             return;
         }
         let Some(value) = const_string(f, args[0]) else { return };
@@ -112,11 +112,12 @@ fn find_modifications(f: &KtFile, reference: u32, keys: &mut Vec<String>, depth:
     }
     let Some(method) = surrounding_method(f, reference) else { return };
     let text = f.text(reference);
+    let ref_decl = (f.tree.k(reference) == K::NameRef).then(|| resolve(f, reference)).flatten();
     for n in f.tree.descendants(method) {
         match f.tree.k(n) {
             // A local variable of that name initialized by a call: what the called function
             // returns.
-            K::Property if is_local(f, n) && f.name(n) == Some(text) => {
+            K::Property if is_local(f, n) && f.name(n) == Some(text) && ref_decl.is_none_or(|d| d == n) => {
                 let Some(init) = initializer(f, n) else { continue };
                 let init = deparenthesize(f, init);
                 let callee = match f.tree.k(init) {
@@ -137,10 +138,19 @@ fn find_modifications(f: &KtFile, reference: u32, keys: &mut Vec<String>, depth:
                     continue;
                 }
                 let Some(r) = receiver(f, n) else { continue };
-                if f.text(deparenthesize(f, r)) != text {
+                let r = deparenthesize(f, r);
+                if f.text(r) != text {
                     continue;
                 }
+                if let Some(rd) = ref_decl {
+                    if f.tree.k(r) == K::NameRef && resolve(f, r) != Some(rd) {
+                        continue;
+                    }
+                }
                 let args = call_args(f, n);
+                if args.len() != 2 {
+                    continue;
+                }
                 if let Some(key) = args.first().and_then(|&a| const_string(f, a)) {
                     keys.push(key);
                 }

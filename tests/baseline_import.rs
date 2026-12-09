@@ -1,4 +1,4 @@
-//! `dittomark baseline --import`: the baselines of detekt, lint and ktlint, taken over.
+//! `greenlight baseline --import`: the baselines of detekt, lint and ktlint, taken over.
 //!
 //! `tests/fixtures/baseline-import` is a small project of two modules. Its `detekt-baseline.xml`
 //! files are what detekt 2.0.0-alpha.7 wrote for each module (`--all-rules --create-baseline`); its
@@ -6,20 +6,20 @@
 //! `lib/lint-baseline.xml` is made of lint's report for the layouts in `lib/res` (the issues and
 //! messages, one `<issue>` each, with no line numbers, as lint writes a baseline).
 
-use dittomark::baseline::Baseline;
-use dittomark::baseline_import::{self, Foreign};
-use dittomark::config::Config;
-use dittomark::engine::{Engine, Run};
-use dittomark::rules::Origin;
+use greenlight::baseline::Baseline;
+use greenlight::baseline_import::{self, Foreign};
+use greenlight::config::Config;
+use greenlight::engine::{Engine, Run};
+use greenlight::rules::Origin;
 use std::path::{Path, PathBuf};
 
 /// A copy of the fixture to change.
 fn project(name: &str) -> PathBuf {
     let from = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/baseline-import");
-    let root = std::env::temp_dir().join(format!("dittomark-import-{name}-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("greenlight-import-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     copy_dir(&from, &root);
-    dittomark::paths::canonical(&root).unwrap()
+    greenlight::paths::canonical(&root).unwrap()
 }
 
 fn copy_dir(from: &Path, to: &Path) {
@@ -34,7 +34,7 @@ fn copy_dir(from: &Path, to: &Path) {
     }
 }
 
-/// What a run of dittomark over a project is: the engine and its findings, with detekt's rules all
+/// What a run of greenlight over a project is: the engine and its findings, with detekt's rules all
 /// on (as the baselines were made) and lint's and ktlint's as asked.
 fn analyse(root: &Path, lint: bool, ktlint: bool, only: &[&str]) -> (Engine, Run) {
     let mut cfg = Config::new(root.to_path_buf());
@@ -152,7 +152,7 @@ fn entries_that_match_nothing_are_listed_and_not_taken_over() {
     let report = import(&root, &engine, &run, &["app/detekt-baseline.xml"], &out);
     assert_eq!((report.read, report.matched, report.unmatched), (36, 35, 1), "{}", report.text);
     assert!(report.text.contains("ClassNaming:Shop.kt:old_name"), "{}", report.text);
-    // What dittomark reports in that file, to see why.
+    // What greenlight reports in that file, to see why.
     assert!(report.text.contains("\"bad_name\""), "{}", report.text);
     // The finding the entry no longer holds is new.
     assert!(fresh(&engine, &run, &out).contains(&"ClassNaming app/src/main/kotlin/demo/Shop.kt:44".to_string()));
@@ -235,21 +235,21 @@ fn the_command_reads_baselines_told_apart_by_what_is_in_them() {
     let report = root.join("report.txt");
     let db = root.join("db.txt");
     let args = |extra: &[&str]| -> Vec<String> {
-        let mut v: Vec<String> = ["dittomark", "baseline", root.to_str().unwrap(), "--all-rules", "--min-sdk", "21", "--baseline", db.to_str().unwrap()].iter().map(|s| s.to_string()).collect();
+        let mut v: Vec<String> = ["greenlight", "baseline", root.to_str().unwrap(), "--all-rules", "--min-sdk", "21", "--baseline", db.to_str().unwrap()].iter().map(|s| s.to_string()).collect();
         v.extend(extra.iter().map(|s| s.to_string()));
         v
     };
-    let code = dittomark::cli::run(args(&["--import", "**/*.xml", "--output", report.to_str().unwrap()]));
+    let code = greenlight::cli::run(args(&["--import", "**/*.xml", "--output", report.to_str().unwrap()]));
     assert_eq!(code, 0);
     let text = std::fs::read_to_string(&report).unwrap();
     // The manifest and the layouts are XML but no baseline: skipped, and said so.
     assert!(text.contains("(detekt)") && text.contains("(lint)") && text.contains("(ktlint)"), "{text}");
     assert!(text.contains("not a detekt, lint or ktlint baseline, skipped"), "{text}");
     assert!(text.contains("entries read 77, matched 77"), "{text}");
-    // `dittomark baseline` without `--import` writes the baseline again (every rule of these
+    // `greenlight baseline` without `--import` writes the baseline again (every rule of these
     // baselines runs now, so none is kept pending).
     assert_eq!(count(&db, "#pending\t"), 0);
-    let code = dittomark::cli::run(args(&["--ktlint", "--quiet"]));
+    let code = greenlight::cli::run(args(&["--ktlint", "--quiet"]));
     assert_eq!(code, 0);
     assert_eq!(count(&db, "#pending\t"), 0);
     let _ = std::fs::remove_dir_all(&root);
@@ -257,10 +257,10 @@ fn the_command_reads_baselines_told_apart_by_what_is_in_them() {
 
 #[test]
 fn detekt_alpha5_and_legacy_signatures_import_with_zero_unmatched() {
-    let root = std::env::temp_dir().join(format!("dittomark-import-a5-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("greenlight-import-a5-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     std::fs::create_dir_all(root.join("src/demo")).unwrap();
-    let root = dittomark::paths::canonical(&root).unwrap();
+    let root = greenlight::paths::canonical(&root).unwrap();
 
     let edge_kt = r#"@file:Suppress("UndocumentedPublicClass", "UndocumentedPublicFunction", "UndocumentedPublicProperty", "MagicNumber")
 package demo
@@ -379,8 +379,8 @@ class `Backtick Class` : Runnable {
     std::fs::write(root.join("detekt-baseline.xml"), baseline_xml).unwrap();
 
     let mut cfg = Config::new(root.clone());
-    cfg.detekt_version = dittomark::rules::detekt_versions::DetektVersion::Alpha5;
-    cfg.detekt = dittomark::yaml::parse(&std::fs::read_to_string(root.join("detekt.yml")).unwrap());
+    cfg.detekt_version = greenlight::rules::detekt_versions::DetektVersion::Alpha5;
+    cfg.detekt = greenlight::yaml::parse(&std::fs::read_to_string(root.join("detekt.yml")).unwrap());
     cfg.lint_enabled = false;
     cfg.only = [
         "ForbiddenComment",
@@ -416,10 +416,10 @@ class `Backtick Class` : Runnable {
 
 #[test]
 fn lint_import_dedups_variants_normalizes_quotes_and_lintopts_baseline_matches() {
-    let root = std::env::temp_dir().join(format!("dittomark-lint-b14-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("greenlight-lint-b14-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     std::fs::create_dir_all(root.join("app/src/main/res/layout")).unwrap();
-    let root = dittomark::paths::canonical(&root).unwrap();
+    let root = greenlight::paths::canonical(&root).unwrap();
 
     std::fs::write(root.join("settings.gradle.kts"), "include(\":app\")\n").unwrap();
     std::fs::write(
@@ -490,12 +490,12 @@ fn lint_import_dedups_variants_normalizes_quotes_and_lintopts_baseline_matches()
 
 #[test]
 fn imported_findings_hold_pending_entries_across_detekt_lint_and_ktlint() {
-    use dittomark::oracle::Expected;
+    use greenlight::oracle::Expected;
 
-    let root = std::env::temp_dir().join(format!("dittomark-b3-pending-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("greenlight-b3-pending-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     std::fs::create_dir_all(root.join("src/demo")).unwrap();
-    let root = dittomark::paths::canonical(&root).unwrap();
+    let root = greenlight::paths::canonical(&root).unwrap();
 
     std::fs::write(root.join("src/demo/Sample.kt"), "package demo\nfun badFunc() {\n    println(1)\n}\n").unwrap();
     let out = root.join("db.txt");
@@ -514,21 +514,21 @@ fn imported_findings_hold_pending_entries_across_detekt_lint_and_ktlint() {
     let engine = Engine::new(cfg);
     let mut run = engine.run();
 
-    dittomark::import::merge(
+    greenlight::import::merge(
         &mut run,
         &root,
         vec![Expected { rule: "DeepDetektRule".into(), file: "src/demo/Sample.kt".into(), line: 2, col: 5, msg: "detekt deep".into(), severity: "warning".into(), text: None }],
         Origin::Detekt,
         &|_| false,
     );
-    dittomark::import::merge(
+    greenlight::import::merge(
         &mut run,
         &root,
         vec![Expected { rule: "DeepLintRule".into(), file: "src/demo/Sample.kt".into(), line: 2, col: 1, msg: "Deep lint issue".into(), severity: "warning".into(), text: None }],
         Origin::Lint,
         &|_| false,
     );
-    dittomark::import::merge(
+    greenlight::import::merge(
         &mut run,
         &root,
         vec![Expected { rule: "custom:deep-ktlint".into(), file: "src/demo/Sample.kt".into(), line: 3, col: 5, msg: "ktlint deep".into(), severity: "error".into(), text: None }],

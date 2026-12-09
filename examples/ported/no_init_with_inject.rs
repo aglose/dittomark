@@ -1,4 +1,4 @@
-//! A detekt rule ported to `dittomark::api::detekt`: "no `init` blocks in classes with an
+//! A detekt rule ported to `greenlight::api::detekt`: "no `init` blocks in classes with an
 //! `@Inject` constructor". Class and annotation queries, resolved.
 //!
 //! The original (Kotlin, detekt 1.23, a rule of the rule set `team-rules`):
@@ -28,7 +28,7 @@
 //! }
 //! ```
 
-use dittomark::api::detekt::*;
+use greenlight::api::detekt::*;
 
 static INFO: RuleInfo = RuleInfo::new("team-rules", "NoInitBlockWithInject", "Classes created by the DI graph should not do work in `init` blocks.");
 

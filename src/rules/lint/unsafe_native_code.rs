@@ -5,19 +5,19 @@
 //! - UnsafeDynamicallyLoadedCode: load used to dynamically load code (kotlin-syntactic)
 //! - UnsafeNativeCodeLocation: Native code outside library directory (file-bytes)
 //!
-//! Kotlin only (dittomark does not parse Java).
+//! Kotlin only (greenlight does not parse Java).
 //!
 //! UnsafeNativeCodeLocation: `checkResourceFolders`. Each file directly in a `raw*` folder of a
 //! resource directory, and each file directly in an assets folder (no deeper), is opened for its
 //! first four bytes; `7f 45 4c 46` (ELF) is reported at the file, with the shared-library message
 //! when the path ends in `.so` (case does not matter) and the executable one otherwise. A file of
 //! fewer than four bytes, or an empty one, is not native code. Files under `lib/` or `jniLibs/`
-//! are never looked at, nor are files in test source sets. Dot-files count. dittomark reads
+//! are never looked at, nor are files in test source sets. Dot-files count. greenlight reads
 //! four bytes of each such file and nothing more (`Project::read_prefixes`). Not seen: a folder
 //! whose name starts with a dot, and a `build` folder (the engine does not enter them).
 //!
 //! UnsafeDynamicallyLoadedCode: a call of `load` that resolves to `java.lang.System.load` or
-//! `java.lang.Runtime.load`, reported at the call (receiver included). dittomark decides the method
+//! `java.lang.Runtime.load`, reported at the call (receiver included). greenlight decides the method
 //! where the source spells out the class: `System.load(x)` (and `java.lang.System.load(x)`),
 //! `Runtime.getRuntime().load(x)`, `r.load(x)` for a parameter or local variable declared as
 //! `Runtime`, and `load(x)` imported from `java.lang.System`. `System` and `Runtime` are Kotlin's
@@ -54,13 +54,13 @@ pub static UNSAFE_NATIVE_CODE_LOCATION: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&UNSAFE_DYNAMICALLY_LOADED_CODE, &UNSAFE_NATIVE_CODE_LOCATION];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const SHARED_LIBRARY: &str = "Shared libraries should not be placed in the res or assets directories. Please use the features of your development environment to place shared libraries in the lib directory of the compiled APK.";
 const EXECUTABLE: &str = "Embedding non-shared library native executables into applications should be avoided when possible, as there is an increased risk that the executables could be tampered with after installation. Instead, native code should be placed in a shared library, and the features of the development environment should be used to place the shared library in the lib directory of the compiled APK.";
 
-/// A `load` call dittomark resolved; `a` lists the classes (`pkg.System`, …) that would shadow the
+/// A `load` call greenlight resolved; `a` lists the classes (`pkg.System`, …) that would shadow the
 /// `java.lang` class it relies on, one per line.
 const CANDIDATE: u16 = 1;
 

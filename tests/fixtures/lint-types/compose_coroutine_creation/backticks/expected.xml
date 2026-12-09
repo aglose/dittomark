@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;backticks&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="backticks"/>
+    </issue>
+
+    <issue
+        id="CoroutineCreationDuringComposition"
+        severity="Error"
+        message="Calls to launch should happen inside a LaunchedEffect and not composition"
+        category="Correctness"
+        priority="3"
+        summary="Calls to `async` or `launch` should happen inside a LaunchedEffect and not composition"
+        explanation="Creating a coroutine with `async` or `launch` during composition is often incorrect - this means that a coroutine will be created even if the composition fails / is rolled back, and it also means that multiple coroutines could end up mutating the same state, causing inconsistent results. Instead, use `LaunchedEffect` and create coroutines inside the suspending block. The block will only run after a successful composition, and will cancel existing coroutines when `key` changes, allowing correct cleanup."
+        errorLine1="    scope.launch { }"
+        errorLine2="          ~~~~~~">
+        <location
+            file="src/test/pkg/P10.kt"
+            line="10"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="CoroutineCreationDuringComposition"
+        severity="Error"
+        message="Calls to launch should happen inside a LaunchedEffect and not composition"
+        category="Correctness"
+        priority="3"
+        summary="Calls to `async` or `launch` should happen inside a LaunchedEffect and not composition"
+        explanation="Creating a coroutine with `async` or `launch` during composition is often incorrect - this means that a coroutine will be created even if the composition fails / is rolled back, and it also means that multiple coroutines could end up mutating the same state, causing inconsistent results. Instead, use `LaunchedEffect` and create coroutines inside the suspending block. The block will only run after a successful composition, and will cancel existing coroutines when `key` changes, allowing correct cleanup."
+        errorLine1="    scope.launch { }"
+        errorLine2="          ~~~~~~">
+        <location
+            file="src/test/pkg/P11.kt"
+            line="11"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="CoroutineCreationDuringComposition"
+        severity="Error"
+        message="Calls to async should happen inside a LaunchedEffect and not composition"
+        category="Correctness"
+        priority="3"
+        summary="Calls to `async` or `launch` should happen inside a LaunchedEffect and not composition"
+        explanation="Creating a coroutine with `async` or `launch` during composition is often incorrect - this means that a coroutine will be created even if the composition fails / is rolled back, and it also means that multiple coroutines could end up mutating the same state, causing inconsistent results. Instead, use `LaunchedEffect` and create coroutines inside the suspending block. The block will only run after a successful composition, and will cancel existing coroutines when `key` changes, allowing correct cleanup."
+        errorLine1="    scope.asyncA { }"
+        errorLine2="          ~~~~~~">
+        <location
+            file="src/test/pkg/P13.kt"
+            line="11"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="CoroutineCreationDuringComposition"
+        severity="Error"
+        message="Calls to launchIn should happen inside a LaunchedEffect and not composition"
+        category="Correctness"
+        priority="3"
+        summary="Calls to `async` or `launch` should happen inside a LaunchedEffect and not composition"
+        explanation="Creating a coroutine with `async` or `launch` during composition is often incorrect - this means that a coroutine will be created even if the composition fails / is rolled back, and it also means that multiple coroutines could end up mutating the same state, causing inconsistent results. Instead, use `LaunchedEffect` and create coroutines inside the suspending block. The block will only run after a successful composition, and will cancel existing coroutines when `key` changes, allowing correct cleanup."
+        errorLine1="    flow.launchIn(scope)"
+        errorLine2="         ~~~~~~~~">
+        <location
+            file="src/test/pkg/P14.kt"
+            line="10"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="CoroutineCreationDuringComposition"
+        severity="Error"
+        message="Calls to launch should happen inside a LaunchedEffect and not composition"
+        category="Correctness"
+        priority="3"
+        summary="Calls to `async` or `launch` should happen inside a LaunchedEffect and not composition"
+        explanation="Creating a coroutine with `async` or `launch` during composition is often incorrect - this means that a coroutine will be created even if the composition fails / is rolled back, and it also means that multiple coroutines could end up mutating the same state, causing inconsistent results. Instead, use `LaunchedEffect` and create coroutines inside the suspending block. The block will only run after a successful composition, and will cancel existing coroutines when `key` changes, allowing correct cleanup."
+        errorLine1="    scope.`launch` { }"
+        errorLine2="          ~~~~~~~~">
+        <location
+            file="src/test/pkg/P15.kt"
+            line="10"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="CoroutineCreationDuringComposition"
+        severity="Error"
+        message="Calls to launch should happen inside a LaunchedEffect and not composition"
+        category="Correctness"
+        priority="3"
+        summary="Calls to `async` or `launch` should happen inside a LaunchedEffect and not composition"
+        explanation="Creating a coroutine with `async` or `launch` during composition is often incorrect - this means that a coroutine will be created even if the composition fails / is rolled back, and it also means that multiple coroutines could end up mutating the same state, causing inconsistent results. Instead, use `LaunchedEffect` and create coroutines inside the suspending block. The block will only run after a successful composition, and will cancel existing coroutines when `key` changes, allowing correct cleanup."
+        errorLine1="    scope.`go2` { }"
+        errorLine2="          ~~~~~">
+        <location
+            file="src/test/pkg/P8.kt"
+            line="10"
+            column="11"/>
+    </issue>
+
+    <issue
+        id="CoroutineCreationDuringComposition"
+        severity="Error"
+        message="Calls to launchIn should happen inside a LaunchedEffect and not composition"
+        category="Correctness"
+        priority="3"
+        summary="Calls to `async` or `launch` should happen inside a LaunchedEffect and not composition"
+        explanation="Creating a coroutine with `async` or `launch` during composition is often incorrect - this means that a coroutine will be created even if the composition fails / is rolled back, and it also means that multiple coroutines could end up mutating the same state, causing inconsistent results. Instead, use `LaunchedEffect` and create coroutines inside the suspending block. The block will only run after a successful composition, and will cancel existing coroutines when `key` changes, allowing correct cleanup."
+        errorLine1="    flow.attachZ(scope)"
+        errorLine2="         ~~~~~~~">
+        <location
+            file="src/test/pkg/P9.kt"
+            line="10"
+            column="10"/>
+    </issue>
+
+</issues>

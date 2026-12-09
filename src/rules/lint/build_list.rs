@@ -7,7 +7,7 @@
 //! lint takes a call of the standard library's `buildList` with exactly one argument, a lambda,
 //! and reports it (at the name) unless some call or callable reference in the lambda has the
 //! lambda's `MutableList` as its implicit receiver, or some `this` resolves to it. lint learns that
-//! from the resolved calls; dittomark cannot, so it reports only when it can show that nothing in the
+//! from the resolved calls; greenlight cannot, so it reports only when it can show that nothing in the
 //! lambda binds the list:
 //!
 //! - every call without an explicit receiver names a function that never takes one: a standard
@@ -19,13 +19,13 @@
 //!   type), so its content does not count.
 //!
 //! Any other call without a receiver (`add`, `forEach`, `let`, an unknown function, a call of a
-//! local function value) makes dittomark report nothing, whether or not it binds the list (a known
+//! local function value) makes greenlight report nothing, whether or not it binds the list (a known
 //! gap when it does not). Properties read without a receiver (`size`) are not calls, for lint
 //! too. `buildList` is the standard library's when it is not imported from elsewhere and no
 //! function of that name is declared in the file (same-package declarations in other files are
 //! not seen), or when it is spelled `kotlin.collections.buildList`.
 //!
-//! Java sources are not parsed by dittomark; this port is for Kotlin.
+//! Java sources are not parsed by greenlight; this port is for Kotlin.
 
 use crate::rules::prelude::*;
 
@@ -43,7 +43,7 @@ pub static BUILD_LIST_ADDS: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&BUILD_LIST_ADDS];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// Standard-library functions (and classes) called without a receiver that never bind an

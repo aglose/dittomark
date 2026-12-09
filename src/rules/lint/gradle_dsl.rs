@@ -8,7 +8,7 @@
 //! parent of its own; an assignment counts wherever it is.
 //!
 //! Which scripts: lint visits the build script of a module it analyses, not the root's, a plain
-//! JVM module's or `settings.gradle.kts`. dittomark reports in a script that applies an Android
+//! JVM module's or `settings.gradle.kts`. greenlight reports in a script that applies an Android
 //! plugin (or `com.android.lint`) by id, or configures `android { }` at its top level; a module
 //! whose convention plugin does both is missed.
 //!
@@ -48,7 +48,7 @@ const LOWEST_ACTIVE_API: i32 = 16;
 /// the date.
 const MINIMUM_TARGET_SDK_VERSION: i32 = 33;
 /// The highest API level lint 9.6 knows. With a newer SDK platform installed lint also reports
-/// this level, which dittomark then misses.
+/// this level, which greenlight then misses.
 const HIGHEST_KNOWN_API: i32 = 37;
 
 pub const NOT_LATEST_MESSAGE: &str = "Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the `android.os.Build.VERSION_CODES` javadoc for details.";

@@ -20,21 +20,21 @@
 //! (`substitutedValue`):
 //!
 //! - A resource reference (`@string/host`) becomes the first value lint's resource repository
-//!   lists for it, or stays as written when there is none. dittomark knows that value when every
+//!   lists for it, or stays as written when there is none. greenlight knows that value when every
 //!   definition of the resource it can see is the same plain word (and, in lint's command-line
 //!   layout, that there is none). A manifest holding such a value is therefore checked in
 //!   `finish`, by the same code over the same text, parsed again.
 //! - A manifest placeholder (`${host}`) becomes the build variant's value. Without Gradle (lint's
-//!   command-line layout) lint has no variant and keeps the value; in a Gradle module dittomark cannot
+//!   command-line layout) lint has no variant and keeps the value; in a Gradle module greenlight cannot
 //!   know the variant's placeholders.
 //!
 //! When a value cannot be known, the `<intent-filter>` holding it is not judged, nor are the test
-//! URLs of its activity: lint would see a value dittomark cannot.
+//! URLs of its activity: lint would see a value greenlight cannot.
 //!
 //! AppLinkSplitToWebAndCustom is decided by lint from the merged manifest of an application
 //! module: the finding is dropped when every host of the filter is also verified by a well-formed
 //! App Link filter there (values as written: the merger substitutes placeholders, not resources).
-//! dittomark takes for the merged manifest the manifests of the module and of the modules it depends
+//! greenlight takes for the merged manifest the manifests of the module and of the modules it depends
 //! on (in lint's command-line layout, the project's), and reports nothing for a library, a module
 //! whose kind it cannot tell, one whose merged manifest it cannot know (placeholders under
 //! Gradle, `tools:node` rules), or one whose merge makes lint's merger throw (a default namespace
@@ -43,7 +43,7 @@
 //! An exception thrown by the detector ends lint's visit of the whole file (`ResourceVisitor
 //! .visitFile` catches it and reports a LintError): a prefixed `<x:activity>` (the detector's
 //! `when` has no branch for that tag name), an advanced pattern `PatternMatcher` rejects, a bad
-//! `%` escape in a test URL. dittomark stops at the same place.
+//! `%` escape in a test URL. greenlight stops at the same place.
 
 use crate::rules::prelude::*;
 use crate::xml::XmlDoc;
@@ -114,7 +114,7 @@ pub static APP_LINK_URL_ERROR: RuleMeta = RuleMeta {
 pub static ISSUES: &[&RuleMeta] =
     &[&APP_LINK_WARNING, &APP_LINK_SPLIT_TO_WEB_AND_CUSTOM, &INTENT_FILTER_UNIQUE_DATA_ATTRIBUTES, &TEST_APP_LINK, &APP_LINK_URI_RELATIVE_FILTER_GROUP_ERROR, &APP_LINK_URL_ERROR];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// `_OLD_ISSUE_URL`: the id AppLinkUrlError had once. `reportUrlError` asks lint's driver whether
@@ -159,7 +159,7 @@ const DEFERRED: u16 = 3;
 const PLACE: u16 = 4;
 /// A resource whose value is a plain word: `a` its type, `b` its name, `c` the value.
 const VALUE: u16 = 5;
-/// A manifest whose merged form dittomark cannot know under Gradle (a placeholder the merger would
+/// A manifest whose merged form greenlight cannot know under Gradle (a placeholder the merger would
 /// substitute where the App Links are read, or a `tools:node` rule).
 const UNMERGEABLE: u16 = 6;
 /// A manifest that makes lint's manifest merger throw: an element declares a default namespace
@@ -408,7 +408,7 @@ fn unique_data_attributes<R: Resources, E: Emit>(cx: &Cx<R>, filter: u32, em: &m
     }
 }
 
-/// The attributes whose values lint substitutes, and whose substitution dittomark may not know in
+/// The attributes whose values lint substitutes, and whose substitution greenlight may not know in
 /// the file pass: a reference (by its first character; `&#64;` decodes to one) or a placeholder.
 fn is_substitutable(f: &XmlFile, e: u32, a: &Attr) -> bool {
     let local = f.local(a);
@@ -421,7 +421,7 @@ fn is_substitutable(f: &XmlFile, e: u32, a: &Attr) -> bool {
 
 /// Whether an element has two attributes of one namespace and local name under different
 /// prefixes (`android:scheme` and `a:scheme`, both prefixes bound to the Android URI). lint's
-/// namespace-aware parser rejects such a document ("Attribute … was already specified"); dittomark's
+/// namespace-aware parser rejects such a document ("Attribute … was already specified"); greenlight's
 /// parser checks duplicates by the name as written only.
 fn duplicate_namespaced_attrs(f: &XmlFile) -> bool {
     f.elems().any(|e| {
@@ -443,7 +443,7 @@ fn has_placeholder(v: &[u8]) -> bool {
     v.windows(2).position(|w| w == b"${").is_some_and(|i| v[i + 1..].contains(&b'}'))
 }
 
-/// A `<string>`, `<integer>` or `<bool>` whose value is one plain word: the only values dittomark
+/// A `<string>`, `<integer>` or `<bool>` whose value is one plain word: the only values greenlight
 /// reads as lint's resource repository does without doubt (no escapes, quotes, markup, references
 /// or white space to unpick).
 fn note_values(f: &XmlFile, out: &mut Sink) {
@@ -580,7 +580,7 @@ type Value<'a> = Cow<'a, [u8]>;
 trait Resources {
     /// False when no value needs looking up, so that no filter needs asking about.
     const LOOKS_UP: bool;
-    /// `None`: a value dittomark cannot know.
+    /// `None`: a value greenlight cannot know.
     fn substitute<'v>(&self, raw: Value<'v>) -> Option<Value<'v>>;
 }
 
@@ -595,7 +595,7 @@ impl Resources for Literal {
     }
 }
 
-/// The project's resources and placeholders, as far as dittomark can tell their values.
+/// The project's resources and placeholders, as far as greenlight can tell their values.
 struct Table<'p> {
     p: &'p Project<'p>,
     gradle: bool,
@@ -607,9 +607,9 @@ struct Table<'p> {
 
 impl Table<'_> {
     /// Whether lint's resource repository holds a definition in this file: `Some(true)` it does,
-    /// `Some(false)` it does not, `None` dittomark cannot tell. In lint's command-line layout the
+    /// `Some(false)` it does not, `None` greenlight cannot tell. In lint's command-line layout the
     /// project's one resource folder is `res` beside its manifest (`other/res`, `src/main/res`
-    /// are not read). In a Gradle module the variant's source sets are: dittomark takes a
+    /// are not read). In a Gradle module the variant's source sets are: greenlight takes a
     /// definition in `main` and cannot tell for the others (a build type's or a flavor's may
     /// win, or not be in the variant lint analyses at all).
     fn holds(&self, file: u32) -> Option<bool> {
@@ -632,7 +632,7 @@ impl Resources for Table<'_> {
     fn substitute<'v>(&self, raw: Value<'v>) -> Option<Value<'v>> {
         if !matches!(raw.first(), Some(b'@' | b'?')) {
             // `resolvePlaceHolders(project, value) ?: value`: without a variant, every placeholder
-            // is unresolved and the value stays; with one, dittomark does not know its placeholders.
+            // is unresolved and the value stays; with one, greenlight does not know its placeholders.
             return if self.gradle && has_placeholder(&raw) { None } else { Some(raw) };
         }
         // `replaceUrlWithValue`: what is not a reference, or is the framework's, stays as written
@@ -651,11 +651,11 @@ impl Resources for Table<'_> {
         }
         if defined == 0 {
             // lint finds nothing and keeps the value; under Gradle the resource may still come
-            // from the build (`resValue`) or a library, which dittomark does not see.
+            // from the build (`resValue`) or a library, which greenlight does not see.
             return if self.gradle { None } else { Some(raw) };
         }
         // lint takes the first item its repository lists. Which that is among several is not
-        // dittomark's to know, so they must all be plain words, and agree.
+        // greenlight's to know, so they must all be plain words, and agree.
         let mut first: Option<&[u8]> = None;
         let mut count = 0;
         for v in p.own(VALUE).iter().filter(|v| p.s(v.a) == r.ty && p.s(v.b) == r.name && visible(v.file) && self.holds(v.file) == Some(true)) {
@@ -887,7 +887,7 @@ impl<'f, 'a, R: Resources> Cx<'f, 'a, R> {
         self.kids(filter, tag).any(|c| self.attr(c, b"name").is_some_and(|v| &*v == name))
     }
 
-    /// Whether every value the detector reads in this filter is one dittomark can know.
+    /// Whether every value the detector reads in this filter is one greenlight can know.
     fn known(&self, filter: u32) -> bool {
         if !R::LOOKS_UP {
             return true;
@@ -978,8 +978,8 @@ fn check_activity<R: Resources, E: Emit>(cx: &Cx<R>, activity: u32, em: &mut E) 
         match Url::parse(&text(&spec)) {
             Err(Malformed::Message(message)) => em.report(&TEST_APP_LINK, v, Loc::Value(*a), format!("Invalid test URL: {message}")),
             Err(Malformed::NotModelled(protocol)) => {
-                // lint matches the URL as the JDK's own handler parses it, which dittomark does not
-                // know. Where that matching could throw (ending lint's visit of the file), dittomark
+                // lint matches the URL as the JDK's own handler parses it, which greenlight does not
+                // know. Where that matching could throw (ending lint's visit of the file), greenlight
                 // stops here rather than report what lint might not reach.
                 if !all_known || matching_may_throw(cx, activity, &protocol) {
                     return Err(Thrown);
@@ -999,7 +999,7 @@ fn check_activity<R: Resources, E: Emit>(cx: &Cx<R>, activity: u32, em: &mut E) 
 }
 
 /// Whether `checkTestUrlMatchesAtLeastOneInfo` could throw for a test URL of this protocol whose
-/// other parts dittomark does not know: a filter takes the scheme, and then meets an advanced pattern
+/// other parts greenlight does not know: a filter takes the scheme, and then meets an advanced pattern
 /// `AndroidPatternMatcher` rejects, or a group's query or fragment (decoded by `URLDecoder`).
 fn matching_may_throw<R: Resources>(cx: &Cx<R>, activity: u32, protocol: &str) -> bool {
     let rejected = |patterns: Vec<(usize, Value)>| patterns.iter().any(|(kind, v)| *kind == ADVANCED && !is_substituted(v) && Pattern::new(*kind, &text(v)).is_err());
@@ -1866,7 +1866,7 @@ enum Malformed {
     /// `MalformedURLException.getMessage()`.
     Message(String),
     /// A protocol the JDK has a handler of its own for (`jar:`, `mailto:`, `jrt:`, `jmod:`),
-    /// which parses in its own way; dittomark says nothing about such a test URL.
+    /// which parses in its own way; greenlight says nothing about such a test URL.
     NotModelled(String),
 }
 

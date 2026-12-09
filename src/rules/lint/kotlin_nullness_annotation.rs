@@ -8,11 +8,11 @@
 //! prints is the last segment of the qualified name, so an import alias prints the original name)
 //! on a Kotlin declaration, compared with the nullness UAST gives the declaration's type. lint
 //! reports a contradiction as an error and a redundant annotation as a *warning*
-//! (`Incident.overrideSeverity`). dittomark ports the contradictions only: a finding cannot carry its
-//! own severity in dittomark, and reporting the redundant ones as errors would fail builds lint
+//! (`Incident.overrideSeverity`). greenlight ports the contradictions only: a finding cannot carry its
+//! own severity in greenlight, and reporting the redundant ones as errors would fail builds lint
 //! passes (see known gaps).
 //!
-//! What dittomark decides from the written type (nullable when the type reference ends with `?`):
+//! What greenlight decides from the written type (nullable when the type reference ends with `?`):
 //! - a property (member or top-level; target none or `@get:`) without a custom getter, with a
 //!   written type (`lateinit` included);
 //! - a function (member or top-level) with a written return type other than `Unit`/`Nothing`
@@ -43,7 +43,7 @@ pub static KOTLIN_NULLNESS_ANNOTATION: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&KOTLIN_NULLNESS_ANNOTATION];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const NAMES: &[&[u8]] = &[b"Nullable", b"NonNull", b"NotNull", b"Nonnull"];
@@ -155,7 +155,7 @@ fn annotation_name<'a>(f: &KtFile<'a>, entry: u32, simple: &'a [u8]) -> Option<&
     }
     // A JetBrains annotation is also what UAST uses to express the Kotlin type's nullness, and
     // lint may find the annotation itself (a function's) as that: left out, as is one whose
-    // package dittomark cannot see (`NotNull`/`Nullable` not imported by name).
+    // package greenlight cannot see (`NotNull`/`Nullable` not imported by name).
     match qualified {
         Some(q) if q.starts_with(b"org.jetbrains.annotations.") => None,
         None if name == b"NotNull" || name == b"Nullable" => {
@@ -212,7 +212,7 @@ fn has_getter(f: &KtFile, prop: u32) -> bool {
 }
 
 /// The nullness of a function's written return type; `None` for `Unit`/`Nothing` (no nullness
-/// in UAST) and where dittomark cannot tell.
+/// in UAST) and where greenlight cannot tell.
 fn function_nullness(f: &KtFile, t: u32, fun: u32) -> Option<bool> {
     let text = f.text(t).trim_ascii();
     if text == b"Unit" || text == b"Nothing" || text == b"kotlin.Unit" || text == b"kotlin.Nothing" {

@@ -1,0 +1,752 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;adversarial&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="adversarial"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="        val b = produceState(0) { this@Outer.value = 1 }"
+        errorLine2="                ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="47"
+            column="17"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val b = produceState(0) { test.pkg.value = 1 }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="55"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val a = produceState(0) { value = 1 }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="61"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val d = produceState(0) { over(this as Any) }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="69"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val f = produceState(0) { overM(1) }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="71"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val i = produceState(0) { withVararg() }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="73"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val j = produceState(0) { listOfScopes(emptyList()) }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="74"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val k = produceState(0) { arrayOfMs(emptyArray()) }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="75"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val p = produceState(0) { fnType { } }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="80"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val s = produceState(0) { h.take(1) }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="83"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val t = produceState(0) { fun over(x: Any) {}; over(this) }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="84"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val w = produceState(0, producer = fun ProduceStateScope&lt;Int>.() { })"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="87"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val x = produceState&lt;Int>(0) { }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="88"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val y = produceState("
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="89"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val z = produceState(0) { val p: Producer = {}; }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="93"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val h = produceState(0) { val s = mutableStateOf(0) as State&lt;Int> }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="105"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val j = produceState(0) { val v = value }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="107"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val k = produceState(0) { println(value) }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="108"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val e = produceState(0) { } //noinspection ProduceStateDoesNotAssignValue"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="122"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val a = produceState(0) {"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="135"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val c = produceState(0) {"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="141"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val e = produceState(0) produce@{"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv.kt"
+            line="147"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val c = produceState(0, producer = fun ProduceStateScope&lt;Int>.() { unboundedExt() })"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="34"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val e = produceState(0) { val g = fun Recv2.() { value = 1 } }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="36"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val f = produceState(0) { val g = fun Recv2.(): Int { value = 1; return 0 } }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="37"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val a = produceState(0) { unboundedExt() }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="42"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val c = produceState(0) { mutableStateOf(1).boundedMsExt() }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="44"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val e = produceState(0) { PlainObj.value = 1 }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="46"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val f = produceState(0) { r.self().value = 1 }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="47"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val g = produceState(0) { r.apply { value = 1 } }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="48"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val h = produceState(0) { r.also { it.value = 1 } }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="49"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val k = produceState(0) { val ext: ProduceStateScope&lt;Int>.() -> Unit = {}; ext() }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="52"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val l = produceState(0) { val ext: ProduceStateScope&lt;Int>.() -> Unit = {}; this.ext() }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv2.kt"
+            line="53"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="        produceState(0) { }"
+        errorLine2="        ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv3.kt"
+            line="31"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val prop = produceState(0) { }"
+        errorLine2="               ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv3.kt"
+            line="33"
+            column="16"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val b = produceState(0) { fakeScope(test.fake.ProduceStateScope()) }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv3.kt"
+            line="39"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val c = produceState(0) { fakeMutable(test.fake.MutableState()) }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv3.kt"
+            line="40"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val i = produceState(0) { Ctor2(1) }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv3.kt"
+            line="46"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val j = produceState(0, { })"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv3.kt"
+            line="47"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val n = produceState(0) { listOf(1).forEach { if (it > 0) return@forEach } }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv3.kt"
+            line="51"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val o = produceState(0) { try { } catch (e: Exception) { } finally { } }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv3.kt"
+            line="52"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val p = produceState(0) { for (value in 0..2) { } }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv3.kt"
+            line="53"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val q = produceState(0) { while (true) { break } }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/pkg/Adv3.kt"
+            line="54"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val a = androidx.compose.runtime.produceState(0) { }"
+        errorLine2="                                     ~~~~~~~~~~~~">
+        <location
+            file="src/test/shadow/Shadow.kt"
+            line="16"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val a = produceState(0) { }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/star/Star.kt"
+            line="7"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ProduceStateDoesNotAssignValue"
+        severity="Error"
+        message="produceState calls should assign `value` inside the producer lambda"
+        category="Correctness"
+        priority="3"
+        summary="produceState calls should assign `value` inside the producer lambda"
+        explanation="produceState returns an observable State using values assigned inside the producer lambda. If the lambda never assigns (i.e `value = foo`), then the State will never change. Make sure to assign a value when the source you are producing values from changes / emits a new value. For sample usage see the produceState documentation."
+        errorLine1="    val c = produceState(0, 1) { delay2() }"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file="src/test/star/Star.kt"
+            line="9"
+            column="13"/>
+    </issue>
+
+</issues>

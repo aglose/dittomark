@@ -50,7 +50,7 @@ pub static DEPRECATED: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&DEPRECATED];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const SHARE_API_URL: &str = "https://developer.android.com/training/sharing/receive.html?source=studio#providing-direct-share-targets";

@@ -4,7 +4,7 @@
 //! Issues:
 //! - ThreadPriorityConfusion: Thread Priority Integer Confusion (kotlin-syntactic)
 //!
-//! What lint resolves, dittomark decides from the source, for Kotlin:
+//! What lint resolves, greenlight decides from the source, for Kotlin:
 //!
 //! - `HandlerThread.MIN_PRIORITY` / `NORM_PRIORITY` / `MAX_PRIORITY` (`HandlerThread` being
 //!   `android.os.HandlerThread`), or the bare name inside a class that extends `HandlerThread`
@@ -65,7 +65,7 @@ pub static THREAD_PRIORITY_CONFUSION: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&THREAD_PRIORITY_CONFUSION];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const HANDLER_THREAD: &str = "android.os.HandlerThread";

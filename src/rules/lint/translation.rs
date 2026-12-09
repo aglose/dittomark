@@ -42,7 +42,7 @@
 //!   lists the detector twice among the binary-resource scanners (the XML scanners go through a
 //!   set): a non-XML file without a default is reported twice when both hold.
 //!
-//! What lint knows from the build and dittomark does not: the variant's `resourceConfigurations`
+//! What lint knows from the build and greenlight does not: the variant's `resourceConfigurations`
 //! (lint then only asks for those languages), and which source sets belong to the variant it
 //! analyses (here every `res` folder of a module's non-test source sets is taken together).
 
@@ -95,10 +95,10 @@ pub static UNTRANSLATABLE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&EXTRA_TRANSLATION, &MISSING_TRANSLATION, &MISSING_DEFAULT_RESOURCE, &UNTRANSLATABLE];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
-/// The resource folder types the detector visits: all of them (dittomark's `Other` is a folder lint
+/// The resource folder types the detector visits: all of them (greenlight's `Other` is a folder lint
 /// does not take for a resource folder).
 static KINDS: &[XmlKind] = &[
     XmlKind::Layout,
@@ -371,6 +371,7 @@ impl Check {
         let mut i = 0;
         while i < entries.len() {
             let module = p.module(entries[i].file);
+            let res_locales = module_res_locales(p, module);
             st.clear();
             let mut last_folder = u32::MAX;
             while i < entries.len() && p.module(entries[i].file) == module {
@@ -380,10 +381,13 @@ impl Check {
                 let ty = split_folder(e.folder).0;
                 if e.info != last_folder {
                     last_folder = e.info;
-                    // `checkFolder`: the languages of the module are those of its values folders.
+                    // `checkFolder`: the languages of the module are those of its values folders,
+                    // filtered by `resourceConfigurations` (`resConfigs`) when the build sets them.
                     if ty == "values" {
                         if let Some(l) = folder.lang_id {
-                            st.add_language(l, &langs);
+                            if res_locales.is_empty() || locale_allowed(langs[l as usize].as_str(), &res_locales) {
+                                st.add_language(l, &langs);
+                            }
                         }
                     }
                 }
@@ -1014,6 +1018,84 @@ impl std::hash::Hasher for Fnv {
 }
 
 type Fast = std::hash::BuildHasherDefault<Fnv>;
+
+/// Locale qualifiers declared in `module`'s `defaultConfig.resourceConfigurations` (`resConfigs`).
+/// Non-locale qualifiers (densities, ABIs, screen sizes, API levels) are ignored.
+fn module_res_locales(p: &Project, module: u32) -> Vec<String> {
+    let Some(mi) = (module != u32::MAX).then(|| p.module_info.get(module as usize)).flatten() else {
+        return Vec::new();
+    };
+    let mut out = Vec::new();
+    for raw in &mi.res_configs {
+        let s = raw.trim();
+        if s.is_empty() {
+            continue;
+        }
+        // Skip common non-locale Android resource qualifiers.
+        if matches!(
+            s,
+            "ldpi"
+                | "mdpi"
+                | "hdpi"
+                | "xhdpi"
+                | "xxhdpi"
+                | "xxxhdpi"
+                | "nodpi"
+                | "tvdpi"
+                | "anydpi"
+                | "small"
+                | "normal"
+                | "large"
+                | "xlarge"
+                | "long"
+                | "notlong"
+                | "round"
+                | "notround"
+                | "port"
+                | "land"
+                | "night"
+                | "notnight"
+                | "car"
+                | "desk"
+                | "television"
+                | "appliance"
+                | "watch"
+                | "vrheadset"
+                | "ldrtl"
+                | "ldltr"
+                | "auto"
+                | "en_XA"
+                | "ar_XB"
+        ) || (s.starts_with('v') && s[1..].bytes().all(|b| b.is_ascii_digit()))
+            || ((s.starts_with("sw") || s.starts_with('w') || s.starts_with('h')) && s.ends_with("dp"))
+        {
+            continue;
+        }
+        // BCP-47 `b+zh+Hans`, `en-rUS`, `zh-CN`, or 2/3-letter ISO-639 language tag (`en`, `es`, `fil`).
+        let base = if let Some(rest) = s.strip_prefix("b+") {
+            rest.split('+').next().unwrap_or(rest)
+        } else {
+            s.split(['-', '_']).next().unwrap_or(s)
+        };
+        if (base.len() == 2 || base.len() == 3) && base.bytes().all(|b| b.is_ascii_alphabetic()) {
+            let norm = base.to_ascii_lowercase();
+            if !out.contains(&norm) {
+                out.push(norm);
+            }
+        }
+    }
+    out
+}
+
+fn locale_allowed(lang: &str, allowed: &[String]) -> bool {
+    let base = if let Some(rest) = lang.strip_prefix("b+") {
+        rest.split('+').next().unwrap_or(rest)
+    } else {
+        lang.split(['-', '_']).next().unwrap_or(lang)
+    };
+    let lower = base.to_ascii_lowercase();
+    allowed.iter().any(|a| a == &lower)
+}
 
 #[cfg(test)]
 mod tests {

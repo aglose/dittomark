@@ -30,7 +30,7 @@ pub static GESTURE_BACK_NAVIGATION: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&GESTURE_BACK_NAVIGATION];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const KEY_EVENT: &str = "android.view.KeyEvent";

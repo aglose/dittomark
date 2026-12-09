@@ -32,7 +32,7 @@ pub static SYNTHETIC_ACCESSOR: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&SYNTHETIC_ACCESSOR];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]
@@ -475,7 +475,7 @@ mod tests {
     #[test]
     fn synthetic_accessor_is_opt_in_by_default() {
         assert!(!SYNTHETIC_ACCESSOR.default_active);
-        let dir = std::env::temp_dir().join(format!("dittomark-syn-acc-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("greenlight-syn-acc-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("src/pkg")).unwrap();
         std::fs::write(dir.join("AndroidManifest.xml"), "<manifest package=\"pkg\"/>\n").unwrap();
@@ -492,10 +492,10 @@ mod tests {
         let run_off = engine_off.run();
         assert!(run_off.findings.iter().all(|f| run_off.metas[f.rule as usize].id != "SyntheticAccessor"));
 
-        std::fs::write(dir.join("dittomark.toml"), "[lint]\nenable = [\"SyntheticAccessor\"]\n").unwrap();
-        let mut enabled_cfg = Config::load(dir.clone(), &dir.join("dittomark.toml")).unwrap();
+        std::fs::write(dir.join("greenlight.toml"), "[lint]\nenable = [\"SyntheticAccessor\"]\n").unwrap();
+        let mut enabled_cfg = Config::load(dir.clone(), &dir.join("greenlight.toml")).unwrap();
         enabled_cfg.detekt_enabled = false;
-        if let Some(cp) = std::env::var_os("DITTOMARK_TEST_LINT_CLASSPATH") {
+        if let Some(cp) = std::env::var_os("GREENLIGHT_TEST_LINT_CLASSPATH") {
             enabled_cfg.read_classpath_file(&PathBuf::from(cp));
         }
         let engine_on = Engine::new(enabled_cfg);

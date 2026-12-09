@@ -54,14 +54,14 @@
 //! argument that is a statement of a `dependencies { }` block (or `implementation(…)` one block
 //! deeper, `constraints { }`), outside `settings.gradle.kts`, in a project with a version catalog.
 //! The dependency string is rendered as `GradleContext.getStringLiteralValue` does: literal parts
-//! as text, other parts as `${source}`; a `+` chain counts only when lint types it `String` (dittomark
+//! as text, other parts as `${source}`; a `+` chain counts only when lint types it `String` (greenlight
 //! knows that when it starts with a string template or `x.toString()`), and `platform(…)`,
 //! `testFixtures(…)`, `enforcedPlatform(…)` are looked into. Which message lint gives, if any,
-//! depends on what the catalog already holds (`createMoveToTomlFix`): dittomark reports only
+//! depends on what the catalog already holds (`createMoveToTomlFix`): greenlight reports only
 //! coordinates whose group or name is an expression (`${…}`), which no catalog entry matches,
 //! and with no version variable named (`getVersionVariable`) and no `$` version (resolved through
 //! the build model): those get "Use version catalog instead". A literal coordinate
-//! (`"g:n:1.0"`) needs the catalog's contents and is not reported (dittomark's `Project` does not
+//! (`"g:n:1.0"`) needs the catalog's contents and is not reported (greenlight's `Project` does not
 //! expose the catalog's libraries). A `// noinspection UseTomlInstead` comment right before the
 //! statement (or one around it) suppresses it, as lint's `isSuppressedWithComment` does.
 
@@ -133,7 +133,7 @@ pub static ISSUES: &[&RuleMeta] = &[
     &dsl::TARGET_NEWER,
 ];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
     ("AccidentalOctal", "not ported: a Kotlin script cannot write an octal literal; Groovy scripts are not parsed"),
     ("AndroidGradlePluginVersion", "needs the latest Android Gradle Plugin versions (network or lint's bundled data)"),
@@ -146,7 +146,7 @@ pub static UNPORTED: &[(&str, &str)] = &[
     ("EditedTargetSdkVersion", "needs lint's record of the previous targetSdkVersion"),
     ("ExpiredTargetSdkVersion", "needs the date and Google Play's current target API requirements"),
     ("ExpiringTargetSdkVersion", "needs the date and Google Play's current target API requirements"),
-    ("GradleGetter", "Groovy scripts only (not parsed by dittomark)"),
+    ("GradleGetter", "Groovy scripts only (not parsed by greenlight)"),
     ("GradlePluginVersion", "needs the Android Gradle Plugin version of the build"),
     ("GradleIdeError", "needs the IDE's Gradle sync model"),
     (
@@ -303,7 +303,7 @@ impl LintCheck for Check {
         if group.iter().all(|b| b.is_ascii_whitespace()) || dep.contains(&b'+') {
             return;
         }
-        // A version with `$` is resolved through the build model: not known to dittomark.
+        // A version with `$` is resolved through the build model: not known to greenlight.
         if let Some(v) = version {
             if v.contains(&b'$') || v.is_empty() {
                 return;
@@ -796,7 +796,7 @@ fn parent_call_parent(f: &KtFile, parent_call: u32) -> Option<Vec<u8>> {
 }
 
 /// `GradleContext.getStringLiteralValue` for a Kotlin script value: `Some(Some(s))` the string
-/// lint gets, `Some(None)` none (lint tries other forms), `None` dittomark cannot tell.
+/// lint gets, `Some(None)` none (lint tries other forms), `None` greenlight cannot tell.
 fn dependency_string(f: &KtFile, value: u32) -> Option<Option<Vec<u8>>> {
     let tree = f.tree;
     let text = f.text(value);
@@ -807,7 +807,7 @@ fn dependency_string(f: &KtFile, value: u32) -> Option<Option<Vec<u8>>> {
         let mut out = Vec::new();
         return render(f, value, &mut out).then_some(Some(out));
     }
-    // `a + b + …` of type `String`: dittomark knows the type when the leftmost operand is
+    // `a + b + …` of type `String`: greenlight knows the type when the leftmost operand is
     // `x.toString()`.
     let v = value;
     if tree.k(v) == K::Binary && f.op_kind(v) == T::Plus {
@@ -827,7 +827,7 @@ fn dependency_string(f: &KtFile, value: u32) -> Option<Option<Vec<u8>>> {
 }
 
 /// `getKotlinStringLiteralValue` / `appendIntoKotlinString`: literal parts as their text, any
-/// other part as `${source}` when it is no constant. `false` where dittomark cannot tell whether
+/// other part as `${source}` when it is no constant. `false` where greenlight cannot tell whether
 /// lint's constant evaluator would give it a value.
 fn render(f: &KtFile, e: u32, out: &mut Vec<u8>) -> bool {
     let tree = f.tree;

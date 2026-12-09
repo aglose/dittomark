@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.6.0-alpha02">
+
+    <issue
+        id="LintError"
+        severity="Error"
+        message="No `.class` files were found in project &quot;observer&quot;, so none of the classfile based checks could be run. Does the project need to be built first?"
+        category="Lint"
+        priority="10"
+        summary="Lint Failure"
+        explanation="This issue type represents a problem running lint itself. Examples include failure to find bytecode for source files (which means certain detectors could not be run), parsing errors in lint configuration files, etc.&#xA;&#xA;These errors are not errors in your own code, but they are shown to make it clear that some checks were not completed.">
+        <location
+            file="observer"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.Remembers` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain { Remembers() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Observers.kt"
+            line="70"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.Base` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain { Base() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Observers.kt"
+            line="72"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.Derived` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain { Derived() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Observers.kt"
+            line="73"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.Impl` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain { Impl() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Observers.kt"
+            line="74"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.MyObserver` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain&lt;MyObserver> { Impl() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Observers.kt"
+            line="75"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.Generic&lt;java.lang.String>` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain { Generic&lt;String>() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Observers.kt"
+            line="76"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.Generic&lt;java.lang.Integer>` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain { Generic&lt;Int>() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Observers.kt"
+            line="77"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.Singleton` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain { Singleton }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Observers.kt"
+            line="79"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.Outer.Nested` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain { Outer.Nested() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Observers.kt"
+            line="80"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.Remembers` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain { makeRemembers() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Observers.kt"
+            line="81"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.Remembers` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain { id(Remembers()) }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Observers.kt"
+            line="83"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `androidx.compose.runtime.RememberObserver` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain&lt;RememberObserver> { Remembers() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Observers.kt"
+            line="85"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.Remembers` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    keep { Remembers() }"
+        errorLine2="    ~~~~">
+        <location
+            file="src/test/pkg/Observers.kt"
+            line="86"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.Remembers` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    androidx.compose.runtime.retain.retain { Remembers() }"
+        errorLine2="                                    ~~~~~~">
+        <location
+            file="src/test/pkg/Observers.kt"
+            line="87"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.Remembers` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain(1, &quot;a&quot;) { Remembers() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Observers.kt"
+            line="88"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.Remembers` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain(calculation = { Remembers() })"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Observers.kt"
+            line="89"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.Remembers` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain { if (flag) Remembers() else null }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Observers.kt"
+            line="90"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `androidx.compose.runtime.RememberObserver` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain { if (flag) Remembers() else Derived() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Observers.kt"
+            line="91"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.Base` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain { b }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Observers.kt"
+            line="92"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.Derived` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    val x: Base = retain { Derived() }"
+        errorLine2="                  ~~~~~~">
+        <location
+            file="src/test/pkg/Observers.kt"
+            line="93"
+            column="19"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.Remembers` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    val y: RememberObserver = retain { Remembers() }"
+        errorLine2="                              ~~~~~~">
+        <location
+            file="src/test/pkg/Observers.kt"
+            line="94"
+            column="31"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `androidx.compose.runtime.RememberObserver` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain { object : RememberObserver {"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Observers.kt"
+            line="97"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.Remembers` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain { val r = Remembers(); r }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Observers.kt"
+            line="102"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `test.pkg.Remembers` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain { run { Remembers() } }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Observers.kt"
+            line="103"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `androidx.compose.runtime.RememberObserver` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain { LocalObs() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Observers.kt"
+            line="114"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="RetainRememberObserver"
+        severity="Error"
+        message="Declared retained type `T` implements `RememberObserver` but not `RetainObserver`."
+        category="Correctness"
+        priority="3"
+        summary="Values returned by `retain { ... }` must not implement RememberObserver unless they also implement RetainObserver."
+        explanation="Objects that implement RememberObserver and not RetainObserver are unaware of the retainment lifecycle. They cannot be correctly retained because there is no valid way to dispatch the RememberObserver callbacks and are therefore prohibited as return values to the `calculation` lambda of `retain`. Attempting to retain a value that implements `RememberObserver` without also implementing `RetainObserver` will throw an exception. Either remember the value instead of retaining it, or implement RetainObserver on the object.&#xA;&#xA;Note that this inspection checks the statically declared return type to ensure it does not declare itself as implementing `RememberObserver` without also implementing `RetainObserver`. The actual runtime types are not checked, which may lead to false negatives or false positives if the `calculation` lambda returns a different type than the call to `retain`."
+        errorLine1="    retain { make() }"
+        errorLine2="    ~~~~~~">
+        <location
+            file="src/test/pkg/Observers.kt"
+            line="119"
+            column="5"/>
+    </issue>
+
+</issues>

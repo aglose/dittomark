@@ -22,7 +22,8 @@
 //! reason). A check reports only on a yes or a no it can stand behind; on unknown it says
 //! nothing, exactly as the detekt rules of the second pass do. What is unknown here: a callee
 //! the resolver cannot name, a declaration in Java source, an annotation whose class cannot be
-//! resolved, a supertype that is missing, a property (its accessors' annotations are not read).
+//! resolved, a supertype that is missing, a property in `context` (its getter's annotations are
+//! read only by `getter_anns`).
 //!
 //! Nothing here is read or built unless a check asks: a run whose lint checks ask for neither
 //! second-pass hook never constructs a `Typed`.
@@ -131,6 +132,8 @@ struct FileAnns {
     decls: FxMap<u32, Vec<SrcAnn>>,
     /// By declaration and value parameter.
     params: FxMap<(u32, u32), Vec<SrcAnn>>,
+    /// By property: the annotations on its `get()` accessor.
+    getters: FxMap<u32, Vec<SrcAnn>>,
 }
 
 /// What the checks of the second pass share for a run. Everything is read when first asked.
@@ -457,6 +460,24 @@ fn file_anns(world: &World, fi: u32) -> FileAnns {
         if !anns.is_empty() {
             out.decls.insert(i as u32, anns);
         }
+        if d.kind == DeclKind::Prop {
+            let getter = tree.children(d.node).find(|&c| {
+                if tree.k(c) != K::PropertyAccessor {
+                    return false;
+                }
+                let at = match tree.child(c, K::ModifierList) {
+                    Some(l) => tree.tok_end[l as usize],
+                    None => tree.tok_start[c as usize],
+                };
+                f.tok(at).soft() == crate::kotlin::Soft::Get
+            });
+            if let Some(g) = getter {
+                let anns: Vec<SrcAnn> = f.annotations(g).map(|a| src_ann(&f, a)).collect();
+                if !anns.is_empty() {
+                    out.getters.insert(i as u32, anns);
+                }
+            }
+        }
         if matches!(d.kind, DeclKind::Fun | DeclKind::Ctor) {
             for (pi, p) in psi::value_params(&f, d.node).enumerate() {
                 let anns: Vec<SrcAnn> = f.annotations(p).map(|a| src_ann(&f, a)).collect();
@@ -540,7 +561,7 @@ impl<'s, 'a> Typed<'s, 'a> {
         self.shared.gradle
     }
 
-    /// The parsed project model (`.dittomark/model`), when available.
+    /// The parsed project model (`.greenlight/model`), when available.
     pub fn model(&self) -> Option<&'a crate::model::Model> {
         self.cfg.model.as_deref()
     }
@@ -549,7 +570,7 @@ impl<'s, 'a> Typed<'s, 'a> {
     /// - In lint's command-line layout: the root `AndroidManifest.xml`.
     /// - In a Gradle build: merged from the main project module's non-test manifests, its
     ///   transitive local project dependencies' manifests, and its AAR library manifests from
-    ///   `.dittomark/model`. Returns `None` when the model or its library manifests are absent,
+    ///   `.greenlight/model`. Returns `None` when the model or its library manifests are absent,
     ///   incomplete, or missing on disk.
     pub fn manifest_info(&self) -> Option<Arc<super::permission::GradleManifest>> {
         let cfg = self.cfg;
@@ -612,8 +633,8 @@ impl<'s, 'a> Typed<'s, 'a> {
                     None => {
                         let t = std::time::Instant::now();
                         let p = Arc::new(project_names(world, wanted, &lib.packages, shared.java_packages(cfg)));
-                        // `DITTOMARK_TIMING=1`: what the shortcut has to go on.
-                        if std::env::var_os("DITTOMARK_TIMING").is_some() {
+                        // `GREENLIGHT_TIMING=1`: what the shortcut has to go on.
+                        if std::env::var_os("GREENLIGHT_TIMING").is_some() {
                             eprintln!("timing: names within reach of {}: {} in the libraries ({}, {} packages), {} in the project{} ({:.1} ms)", wanted.join(", "), lib.names.len(), if lib.complete { "complete" } else { "not complete: every name may be" }, lib.packages.len(), p.names.len(), if p.all { ", where every name may be" } else { "" }, t.elapsed().as_secs_f64() * 1e3);
                         }
                         known.push((joined, p.clone()));
@@ -740,6 +761,16 @@ impl<'s, 'a> Typed<'s, 'a> {
         }
     }
 
+    /// The annotations on the getter of a library property (what a Kotlin class file has for
+    /// it: `getValue()`, not its setter). `None`: a project property, a Java field, or not known.
+    pub fn lib_getter_anns(&mut self, sig: &Sig) -> Option<Vec<Ann>> {
+        if sig.kind != SigKind::Prop || sig.decl.is_some() {
+            return None;
+        }
+        let m = self.lib_member(sig)?;
+        m.is_method().then_some(m.anns)
+    }
+
     /// The annotations on a method itself.
     fn method_anns(&mut self, sig: &Sig, inherited: bool, out: &mut Vec<(Arc<Ann>, bool)>) -> Option<()> {
         match sig.decl {
@@ -854,6 +885,34 @@ impl<'s, 'a> Typed<'s, 'a> {
         Some(out.into_iter().map(|(a, _)| a).collect())
     }
 
+    /// The annotations written on a project declaration itself (a function, class or object),
+    /// with their classes resolved where they are written: `JavaEvaluator.getAnnotations(owner,
+    /// inHierarchy = false)` for a source declaration. `None`: an annotation's class is unknown.
+    pub fn own_decl_anns(&mut self, id: DeclId) -> Option<Vec<Arc<Ann>>> {
+        let mut out = Vec::new();
+        self.decl_anns(id, None, false, &mut out)?;
+        Some(out.into_iter().map(|(a, _)| a).collect())
+    }
+
+    /// The annotations written on one value parameter of a project function, resolved where
+    /// they are written. `None`: an annotation's class is unknown.
+    pub fn own_param_anns(&mut self, id: DeclId, param: u32) -> Option<Vec<Arc<Ann>>> {
+        let mut out = Vec::new();
+        self.decl_anns(id, Some(param), false, &mut out)?;
+        Some(out.into_iter().map(|(a, _)| a).collect())
+    }
+
+    /// The qualified name of the class an annotation entry of this file names, resolved where
+    /// it is written (imports, aliases, typealiases). `None`: not known.
+    pub fn annotation_fq(&mut self, entry: u32) -> Option<String> {
+        let f = self.f;
+        let tr = f.tree.child(entry, K::TypeReference)?;
+        let name = f.text_str(tr).split('<').next().unwrap_or("").trim().to_string();
+        let ctx = self.sem.node_ctx(entry);
+        let t = self.sem.resolve_text(&name, &ctx);
+        ty::fq_of(&t).map(str::to_string)
+    }
+
     /// Annotations on `sig` and any methods `sig` overrides (`JavaEvaluator.getAnnotations(method, inHierarchy = true)`).
     pub fn inherited_method_anns(&mut self, sig: &Sig) -> Option<Vec<Arc<Ann>>> {
         let mut out = Vec::new();
@@ -862,6 +921,93 @@ impl<'s, 'a> Typed<'s, 'a> {
             self.method_anns(&s, true, &mut out)?;
         }
         Some(out.into_iter().map(|(a, _)| a).collect())
+    }
+
+    /// The annotations on every method `sig` overrides, not on `sig` itself. `None`: not known.
+    pub fn super_method_anns(&mut self, sig: &Sig) -> Option<Vec<Arc<Ann>>> {
+        let mut out = Vec::new();
+        for s in self.overridden(sig)? {
+            self.method_anns(&s, true, &mut out)?;
+        }
+        Some(out.into_iter().map(|(a, _)| a).collect())
+    }
+
+
+    /// Annotations on `sig` and on the methods it directly overrides (`PsiMethod.annotations` of
+    /// the method and of `findSuperMethods()`, for a method that overrides).
+    pub fn direct_super_method_anns(&mut self, sig: &Sig) -> Option<Vec<Arc<Ann>>> {
+        let mut out = Vec::new();
+        self.method_anns(sig, false, &mut out)?;
+        let all = self.overridden(sig)?;
+        for s in self.filter_direct_supers(all) {
+            self.method_anns(&s, true, &mut out)?;
+        }
+        Some(out.into_iter().map(|(a, _)| a).collect())
+    }
+
+
+    /// The annotations on every supertype of a class (interfaces included), not on the class
+    /// itself. `None`: not known.
+    pub fn supertype_anns(&mut self, fq: &str) -> Option<Vec<Arc<Ann>>> {
+        let lin = self.sem.lin(fq);
+        if !lin.complete {
+            return None;
+        }
+        let mut out = Vec::new();
+        for t in lin.items.iter().skip(1) {
+            let sup = ty::fq_of(t)?;
+            if sup == "kotlin.Any" {
+                continue;
+            }
+            self.own_class_anns(sup, true, &mut out)?;
+        }
+        Some(out.into_iter().map(|(a, _)| a).collect())
+    }
+
+    /// The annotations on the getter of a project property: those written on the property with
+    /// the use-site target `get`, and those on its `get()` accessor. `None`: an annotation's
+    /// class is not known.
+    pub fn src_getter_anns(&mut self, id: DeclId) -> Option<Vec<Arc<Ann>>> {
+        let src = self.sources(id.0);
+        let on_prop = src.decls.get(&id.1).into_iter().flatten().filter(|a| a.target.as_deref() == Some("get"));
+        let on_getter = src.getters.get(&id.1).into_iter().flatten().filter(|a| a.target.is_none());
+        let written: Vec<&SrcAnn> = on_prop.chain(on_getter).collect();
+        if written.is_empty() {
+            return Some(Vec::new());
+        }
+        let ctx = self.sem.decl_ctx(id, false);
+        written.into_iter().map(|a| self.resolve(a, &ctx)).collect()
+    }
+
+    /// The methods `sig` overrides directly (`PsiMethod.findSuperMethods()`): of those it
+    /// overrides, the ones no other of them overrides. `None`: not known.
+    pub fn direct_overridden(&mut self, sig: &Sig) -> Option<Vec<Arc<Sig>>> {
+        let all = self.overridden(sig)?;
+        Some(self.filter_direct_supers(all))
+    }
+
+    /// The annotations of a property's getter itself (`KaPropertySymbol.getter.annotations`).
+    /// A library property: its getter method's; a project one: those written `@get:` on it and
+    /// those on its `get` accessor. `None`: not known (no getter method found, an annotation
+    /// class that does not resolve).
+    pub fn prop_getter_anns(&mut self, sig: &Sig) -> Option<Vec<Arc<Ann>>> {
+        if sig.kind != SigKind::Prop {
+            return None;
+        }
+        match sig.decl {
+            None => Some(self.lib_member(sig)?.anns.into_iter().map(Arc::new).collect()),
+            Some(id) => {
+                let src = self.sources(id.0);
+                let ctx = self.sem.decl_ctx(id, false);
+                let mut out = Vec::new();
+                let own = src.decls.get(&id.1).into_iter().flatten().filter(|a| a.target.as_deref() == Some("get"));
+                let accessor = src.getters.get(&id.1).into_iter().flatten().filter(|a| a.target.is_none());
+                for a in own.chain(accessor) {
+                    out.push(self.resolve(a, &ctx)?);
+                }
+                Some(out)
+            }
+        }
     }
 
     /// Whether class `sub` is `sup` or a subclass/subinterface of `sup`.
@@ -937,6 +1083,49 @@ impl<'s, 'a> Typed<'s, 'a> {
                 Some(())
             }
         }
+    }
+
+    /// The annotations on a class itself, not on its supertypes (`PsiClass.getAnnotation`).
+    /// `None`: not known (the class, or an annotation's class, does not resolve).
+    pub fn class_annotations(&mut self, fq: &str) -> Option<Vec<Arc<Ann>>> {
+        let mut out = Vec::new();
+        self.own_class_anns(fq, false, &mut out)?;
+        Some(out.into_iter().map(|(a, _)| a).collect())
+    }
+
+    /// The class a class extends (`PsiClass.getSuperClass()`), interfaces left out: `Some(None)`
+    /// for one that extends nothing but `Any` / `Object` (an interface, an object without a
+    /// superclass), `None` when that is not known.
+    pub fn superclass(&mut self, fq: &str) -> Option<Option<Box<str>>> {
+        let supers: Vec<Ty> = match self.sem.class(fq)? {
+            Cls::Proj(id) => {
+                let d = self.sem.w.decl(id);
+                match d.kind {
+                    DeclKind::Interface | DeclKind::AnnotationClass => return Some(None),
+                    DeclKind::EnumClass => return Some(Some("kotlin.Enum".into())),
+                    _ => {}
+                }
+                let ctx = self.sem.decl_ctx(id, false);
+                d.supers.iter().map(|s| self.sem.resolve_text(s, &ctx)).collect()
+            }
+            Cls::Lib(l) => {
+                if matches!(l.kind, cp::ClassKind::Interface | cp::ClassKind::AnnotationClass) {
+                    return Some(None);
+                }
+                l.supertypes.clone()
+            }
+        };
+        for t in &supers {
+            let sfq = ty::fq_of(t)?;
+            let is_class = match self.sem.class(sfq)? {
+                Cls::Proj(id) => !matches!(self.sem.w.decl(id).kind, DeclKind::Interface | DeclKind::AnnotationClass),
+                Cls::Lib(l) => !matches!(l.kind, cp::ClassKind::Interface | cp::ClassKind::AnnotationClass),
+            };
+            if is_class {
+                return Some((!matches!(sfq, "kotlin.Any" | "java.lang.Object")).then(|| sfq.into()));
+            }
+        }
+        Some(None)
     }
 
     /// A class's annotations and those of all its supertypes (`getAnnotations(…, inHierarchy)`).
@@ -1258,6 +1447,16 @@ impl<'s, 'a> Typed<'s, 'a> {
         self.relevant(&Context { groups }, names)
     }
 
+    /// Whether a method `callee` overrides carries, on parameter `index`, an annotation one of
+    /// `names` names (by qualified or simple name). `None`: not known.
+    pub fn overridden_parameter_named(&mut self, callee: &Callee, index: usize, names: &[&str]) -> Option<bool> {
+        let mut anns = Vec::new();
+        for s in self.overridden(&callee.sig)? {
+            self.param_anns(&s, index, true, &mut anns)?;
+        }
+        Some(anns.iter().any(|(a, _)| named(&a.fq, names)))
+    }
+
     fn param_anns(&mut self, sig: &Sig, index: usize, inherited: bool, out: &mut Vec<(Arc<Ann>, bool)>) -> Option<()> {
         match sig.decl {
             Some(id) => self.decl_anns(id, Some(index as u32), inherited, out),
@@ -1456,7 +1655,7 @@ pub(super) fn module_manifest_paths(root: &std::path::Path, module_dir: &str) ->
     out
 }
 
-/// Compute merged manifest permissions and SDK levels for a Gradle module using `.dittomark/model`.
+/// Compute merged manifest permissions and SDK levels for a Gradle module using `.greenlight/model`.
 pub(super) fn compute_gradle_manifest(root: &std::path::Path, model: &crate::model::Model, module_dir: &str) -> Option<super::permission::GradleManifest> {
     use super::permission::{GradleManifest, Held, ManifestPerms};
 

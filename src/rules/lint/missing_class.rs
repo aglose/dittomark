@@ -58,7 +58,7 @@ pub static INNERCLASS: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&MISSING, &INSTANTIATABLE, &INNERCLASS];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A class named by an XML file, at the reference:
@@ -334,7 +334,7 @@ impl LintCheck for Check {
                     return;
                 }
                 if pkg.is_none() && value.iter().position(|&b| b == b'.').is_none_or(|i| i == 0) {
-                    // A relative name and the Gradle namespace: not known to dittomark.
+                    // A relative name and the Gradle namespace: not known to greenlight.
                     return;
                 }
                 note(f, e, Some(a), pkg.as_deref(), &value, true, expected, out);
@@ -898,10 +898,10 @@ fn visible_modules(p: &Project, module: usize, n: usize) -> (Vec<bool>, bool) {
     (seen, unsure)
 }
 
-/// A module and the modules it depends on, directly or not, as far as the build scripts dittomark
+/// A module and the modules it depends on, directly or not, as far as the build scripts greenlight
 /// reads say; and whether the scripts may hide some (`true`): a module of the set has no
-/// `build.gradle.kts` (a Groovy script dittomark does not read), or depends on a project path that
-/// dittomark cannot place. A path that names no module directory (`settings.gradle.kts` can move a
+/// `build.gradle.kts` (a Groovy script greenlight does not read), or depends on a project path that
+/// greenlight cannot place. A path that names no module directory (`settings.gradle.kts` can move a
 /// project with `projectDir`, and a type-safe accessor's name need not be the directory's) is
 /// taken to be the one module whose directory's last part is the path's last part (compared
 /// without case, `-` and `_`), if there is exactly one.

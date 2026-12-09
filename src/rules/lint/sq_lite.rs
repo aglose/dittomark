@@ -13,15 +13,15 @@
 //! several lines is never reported; `\b` is ASCII (`\w` = `[a-zA-Z0-9_]`), except that a
 //! non-spacing mark after a word character counts as one.
 //!
-//! Ported for Kotlin (dittomark does not parse Java). The receiver must have its type written as
+//! Ported for Kotlin (greenlight does not parse Java). The receiver must have its type written as
 //! `SQLiteDatabase` in the source (a cast, or the declared type of the parameter, property or
 //! variable it names; the class is final, so no subclass can stand in). The argument: string
 //! literals and templates, parentheses, `+`; a reference to a parameter (of the enclosing
 //! function or lambda) that has no default value is a part lint cannot evaluate either, and is
 //! left out the same way (lint does evaluate a default value). Anything else (constants, local
-//! variables, calls, parameters with defaults) dittomark does not evaluate, and does not report
+//! variables, calls, parameters with defaults) greenlight does not evaluate, and does not report
 //! (gap). Where a character next to `STRING` could be a non-spacing mark (U+0300 and up),
-//! dittomark does not decide that occurrence.
+//! greenlight does not decide that occurrence.
 
 use crate::rules::lint::bidirectional_text::uast_visits;
 use crate::rules::lint::hardware_id::{call_start, const_string, receiver, receiver_has_type};
@@ -41,7 +41,7 @@ pub static SQ_LITE_STRING: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&SQ_LITE_STRING];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]
@@ -81,8 +81,8 @@ impl LintCheck for Check {
     }
 }
 
-/// `evaluateString(…, allowUnknown = true)` for what dittomark can decide: `None` when lint might
-/// see a value dittomark does not.
+/// `evaluateString(…, allowUnknown = true)` for what greenlight can decide: `None` when lint might
+/// see a value greenlight does not.
 fn sql_text(f: &KtFile, e: u32) -> Option<String> {
     let mut s = String::new();
     let mut known = false;

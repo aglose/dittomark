@@ -6,7 +6,7 @@
 //! Issues: MissingOnRenderProcessGone, CrossOriginIsolatedAllowlist.
 //!
 //! lint runs these checks in a module only when androidx.webkit is among its dependencies: Element
-//! X's WebViewClient is reported, HomeSafe's (no webkit) is not. dittomark cannot see the dependency
+//! X's WebViewClient is reported, HomeSafe's (no webkit) is not. greenlight cannot see the dependency
 //! graph; it takes a module to have webkit when one of its Kotlin files imports from
 //! `androidx.webkit` or names `WebViewClientCompat` (which needs the library). A module that has
 //! webkit only through another module or a library, and never says so, is not checked.
@@ -15,14 +15,14 @@
 //! - every concrete class or object (named or anonymous) that extends `android.webkit.WebViewClient`
 //!   or `androidx.webkit.WebViewClientCompat`, and whose methods (its own and inherited:
 //!   `findMethodsByName(…, true)`) include no `onRenderProcessGone` with two parameters other than
-//!   those two classes' own, at its name (`object` for one without a name). dittomark follows the
+//!   those two classes' own, at its name (`object` for one without a name). greenlight follows the
 //!   superclass chain through the project's own classes (facts, resolved by the file's imports and
 //!   package); a chain through a class from elsewhere is not decided and not reported;
 //! - every constructor call `WebViewClient()` / `WebViewClientCompat()` that is not a supertype's
 //!   (`KtSuperTypeCallEntry`) or a `super(…)` delegation, at the call (its qualifier included).
 //! lint's visitors meet everything inside an assignment to a Java bean property twice
 //! (`webView.webViewClient = object : WebViewClient() {…}` is reported twice: Element X's oracle
-//! has it so); dittomark counts the same way where the target is known (`visit_count`) and reports
+//! has it so); greenlight counts the same way where the target is known (`visit_count`) and reports
 //! nothing where it is not.
 //!
 //! CrossOriginIsolatedAllowlist: `setCrossOriginIsolatedAllowlist(…)` (or the property
@@ -61,7 +61,7 @@ pub static CROSS_ORIGIN_ISOLATED_ALLOWLIST: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&MISSING_ON_RENDER_PROCESS_GONE, &CROSS_ORIGIN_ISOLATED_ALLOWLIST];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const WEB_VIEW_CLIENT: &str = "android.webkit.WebViewClient";
@@ -302,7 +302,7 @@ pub(crate) fn encode_supertypes(f: &KtFile, n: u32, roots: &[&str]) -> Option<Ve
             supers.push(b'\n');
         }
         if !supertype(f, n, t, roots, &mut supers) {
-            // Not a class type dittomark can name (a function type, …): not decided.
+            // Not a class type greenlight can name (a function type, …): not decided.
             supers.extend_from_slice(b"!?");
         }
     }
@@ -507,7 +507,7 @@ fn report_visits(f: &KtFile, n: u32, out: &mut Sink, off: u32) {
 
 /// How many times lint's UAST visitors meet a node: twice for each enclosing assignment to a Java
 /// bean property (UAST adds the setter's call, holding the same expressions), once otherwise
-/// (measured: a local variable's or a Kotlin property's assignment). The bean property dittomark
+/// (measured: a local variable's or a Kotlin property's assignment). The bean property greenlight
 /// knows here is `WebView.webViewClient` on a receiver whose type the source spells out; any
 /// other enclosing assignment whose target is not a local variable or parameter is not decided.
 fn visit_count(f: &KtFile, n: u32) -> Option<u32> {

@@ -21,16 +21,16 @@
 //! (qualified expressions and callable references), as lint's `replace` does; only the start of
 //! that range is reported, and it moves only when the reference is a selector.
 //!
-//! What dittomark decides from names: a simple name refers to `android.media.ExifInterface` by the
+//! What greenlight decides from names: a simple name refers to `android.media.ExifInterface` by the
 //! file's imports (`refers_to`); a qualified one by being spelled out from `android.media`. An
 //! imported member (`import android.media.ExifInterface.TAG_MAKE`) is taken to exist, as it does
 //! in code that compiles (lint reports only members it resolves).
 //!
 //! The message names the replacement class: `android.support.media.ExifInterface` when the old
-//! support library is on the classpath, else `androidx.exifinterface.media.ExifInterface`. dittomark
+//! support library is on the classpath, else `androidx.exifinterface.media.ExifInterface`. greenlight
 //! cannot see the classpath and gives the AndroidX name (the support library is long retired).
 //!
-//! Java sources are not parsed by dittomark; this port is for Kotlin.
+//! Java sources are not parsed by greenlight; this port is for Kotlin.
 
 use crate::rules::prelude::*;
 
@@ -48,7 +48,7 @@ pub static EXIF_INTERFACE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&EXIF_INTERFACE];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const MESSAGE: &str = "Avoid using `android.media.ExifInterface`; use `androidx.exifinterface.media.ExifInterface` instead";
@@ -79,13 +79,16 @@ impl LintCheck for Check {
                         let receiver = qualified_parts(f, parent).map(|(r, _)| r).unwrap_or(n);
                         is_chain(f, receiver, &[b"android", b"media"])
                     }
-                    _ => refers_to(f, b"ExifInterface", "android.media.ExifInterface"),
+                    _ => !is_shadowed_exif(f, n) && refers_to(f, b"ExifInterface", "android.media.ExifInterface"),
                 };
                 if resolves {
                     report(f, n, out);
                 }
             }
             _ => {
+                if f.tree.ancestor(n, &[K::ImportDirective, K::PackageDirective]).is_some() {
+                    return;
+                }
                 let Some((receiver, selector)) = qualified_parts(f, n) else { return };
                 if f.tree.k(selector) == K::NameRef && f.text(selector) == b"ExifInterface" && is_chain(f, receiver, &[b"android", b"media"]) {
                     report(f, n, out);
@@ -93,6 +96,40 @@ impl LintCheck for Check {
             }
         }
     }
+}
+
+/// Whether a local/member/top-level declaration named `ExifInterface` shadows `android.media.ExifInterface`.
+fn is_shadowed_exif(f: &KtFile, call: u32) -> bool {
+    if f.tree.children(0).any(|d| matches!(f.tree.k(d), K::Class | K::ObjectDeclaration | K::Fun | K::TypeAlias) && f.name(d) == Some(b"ExifInterface")) {
+        return true;
+    }
+    let mut cur = call;
+    let mut p = f.tree.parent_of(call);
+    while let Some(a) = p {
+        match f.tree.k(a) {
+            K::Block => {
+                for s in f.tree.children(a) {
+                    if s == cur {
+                        break;
+                    }
+                    if matches!(f.tree.k(s), K::Fun | K::Property | K::Class | K::ObjectDeclaration) && f.name(s) == Some(b"ExifInterface") {
+                        return true;
+                    }
+                }
+            }
+            K::ClassBody => {
+                for m in f.tree.children(a) {
+                    if matches!(f.tree.k(m), K::Fun | K::Property | K::Class | K::ObjectDeclaration) && f.name(m) == Some(b"ExifInterface") {
+                        return true;
+                    }
+                }
+            }
+            _ => {}
+        }
+        cur = a;
+        p = f.tree.parent_of(a);
+    }
+    false
 }
 
 /// `import android.media.ExifInterface`, `….ExifInterface.*`, `….ExifInterface.MEMBER [as X]`.

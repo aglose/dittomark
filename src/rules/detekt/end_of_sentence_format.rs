@@ -43,7 +43,7 @@ enum Format {
     /// detekt's default pattern, matched by hand (`default_format_matches`).
     Default,
     Pattern(Regex),
-    /// A pattern dittomark's matcher cannot compile: the rule then reports nothing rather than
+    /// A pattern greenlight's matcher cannot compile: the rule then reports nothing rather than
     /// guess.
     Unsupported,
 }

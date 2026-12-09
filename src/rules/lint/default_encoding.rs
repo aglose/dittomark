@@ -28,7 +28,7 @@ pub static DEFAULT_ENCODING: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&DEFAULT_ENCODING];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// Marks that an `AndroidManifest.xml` exists in a module/project.

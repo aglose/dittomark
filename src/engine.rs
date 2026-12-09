@@ -30,12 +30,12 @@ pub enum FileKind {
     /// detekt rules as a script (detekt analyses every `.kts` under its input).
     Gradle,
     Xml(XmlKind),
-    /// A resource that is not XML (an image, a font): it exists, and that is all dittomark reads.
+    /// A resource that is not XML (an image, a font): it exists, and that is all greenlight reads.
     Asset,
     /// A resource folder (`res/values-fr`), empty or not, as lint's resource-folder scanners see
     /// it; listed only when a project check runs. Findings about it have no line.
     Dir,
-    /// A Java source file. dittomark does not check Java, but lint does, and a project check must
+    /// A Java source file. greenlight does not check Java, but lint does, and a project check must
     /// not conclude something Java code may contradict: Java files are listed (when a project
     /// check runs) with their package, as `core::JAVA_FILE` facts.
     Java,
@@ -219,6 +219,10 @@ pub struct Engine {
     sem_active: Vec<u16>,
     sem_file_rules: Vec<u16>,
     sem_dispatch: Vec<Vec<u16>>,
+    /// Per `KtRule`: whether its second-pass hooks also visit Kotlin scripts (`*.kts`, `*.gradle.kts`).
+    sem_scripts: Vec<bool>,
+    /// Whether any active `sem_active` rule is a custom rule (`Origin::Custom`).
+    any_custom_sem: bool,
     /// The lint checks of the second pass (`LintCheck::sem_node`, `sem_file`), as check indices:
     /// the active ones, those of them with a per-file hook, and who wants each node kind.
     lint_sem_active: Vec<u16>,
@@ -228,6 +232,10 @@ pub struct Engine {
     lint_sem_no_cp: Vec<bool>,
     /// Whether any active `lint_sem_active` check can run without an external classpath.
     any_lint_sem_no_cp: bool,
+    /// Per lint check: whether its second-pass hooks also visit Kotlin scripts (`*.kts`, `*.gradle.kts`).
+    lint_sem_scripts: Vec<bool>,
+    /// Whether any active second-pass rule or check visits Kotlin scripts.
+    any_sem_scripts: bool,
     /// Auxiliary-file include globs derived from `cfg.include` (directory prefixes preserved,
     /// file-extension suffixes stripped) so `Asset`/`Dir`/`Text`/`Blob` lint inputs still run.
     aux_include: Vec<String>,
@@ -255,14 +263,14 @@ pub struct Engine {
     /// not against each rule's globs.
     scopes: Vec<(Vec<String>, Vec<String>, Vec<String>)>,
     rule_scope: Vec<u16>,
-    /// `DITTOMARK_SLOW_MS=n`: name each file that takes longer than this to check, on stderr.
+    /// `GREENLIGHT_SLOW_MS=n`: name each file that takes longer than this to check, on stderr.
     slow_ms: Option<u128>,
     /// The root as text, for `KtFile::root`.
     root_str: String,
     /// Per rule: whether it is on in this run (what `is_enabled` answers).
     enabled: Vec<bool>,
     /// Options the rules found invalid while reading their configuration. detekt fails the run
-    /// on such a configuration; `dittomark check` does too.
+    /// on such a configuration; `greenlight check` does too.
     pub config_errors: Vec<String>,
     /// Active ktlint rules (their `.editorconfig` decides per file whether they run), and the
     /// `.editorconfig` files read so far.
@@ -343,15 +351,108 @@ impl Engine {
                     }
                     (y, text)
                 };
+                let is_kts_task = |name: &str| name == "detektBuildScripts" || name.contains("Kts");
+                let primary_detekt = |m: &crate::model::Module| -> Option<crate::model::DetektModel> {
+                    let ext = m.detekt.iter().find(|d| d.task == "extension");
+                    let enabled_tasks: Vec<&crate::model::DetektModel> = m
+                        .detekt
+                        .iter()
+                        .filter(|d| d.task != "extension" && !is_kts_task(&d.task) && d.enabled != Some(false))
+                        .collect();
+                    let best_task = enabled_tasks
+                        .iter()
+                        .find(|d| d.task == "detektDebug")
+                        .or_else(|| enabled_tasks.iter().find(|d| d.task.ends_with("Debug")))
+                        .or_else(|| enabled_tasks.iter().find(|d| d.task == "detektMain"))
+                        .or_else(|| enabled_tasks.iter().find(|d| d.task == "detekt"))
+                        .or_else(|| enabled_tasks.first())
+                        .copied();
+                    match (ext, best_task) {
+                        (None, None) => None,
+                        (Some(e), None) => Some(e.clone()),
+                        (None, Some(t)) => Some(t.clone()),
+                        (Some(e), Some(t)) => {
+                            let mut merged = e.clone();
+                            if !t.config.is_empty() {
+                                merged.config = t.config.clone();
+                            }
+                            for ex in &t.excludes {
+                                if !merged.excludes.contains(ex) {
+                                    merged.excludes.push(ex.clone());
+                                }
+                            }
+                            for inc in &t.includes {
+                                if !merged.includes.contains(inc) {
+                                    merged.includes.push(inc.clone());
+                                }
+                            }
+                            if t.build_upon_default_config.is_some() {
+                                merged.build_upon_default_config = t.build_upon_default_config;
+                            }
+                            if t.all_rules.is_some() {
+                                merged.all_rules = t.all_rules;
+                            }
+                            for bt in &t.ignored_build_types {
+                                if !merged.ignored_build_types.contains(bt) {
+                                    merged.ignored_build_types.push(bt.clone());
+                                }
+                            }
+                            for fl in &t.ignored_flavors {
+                                if !merged.ignored_flavors.contains(fl) {
+                                    merged.ignored_flavors.push(fl.clone());
+                                }
+                            }
+                            for vr in &t.ignored_variants {
+                                if !merged.ignored_variants.contains(vr) {
+                                    merged.ignored_variants.push(vr.clone());
+                                }
+                            }
+                            Some(merged)
+                        }
+                    }
+                };
+                let push_ignored_variant_excludes = |dm: &crate::model::DetektModel, mod_dir: &str, out: &mut Vec<String>| {
+                    let prefix = if mod_dir.is_empty() { "**/" } else { "" };
+                    let scope = |pat: String| -> String {
+                        if mod_dir.is_empty() { format!("{prefix}{pat}") } else { format!("{mod_dir}/{pat}") }
+                    };
+                    let mut push = |p: String| {
+                        if !out.contains(&p) {
+                            out.push(p);
+                        }
+                    };
+                    for bt in &dm.ignored_build_types {
+                        if bt.is_empty() {
+                            continue;
+                        }
+                        push(scope(format!("src/{bt}/**")));
+                        let mut chars = bt.chars();
+                        if let Some(first) = chars.next() {
+                            let cap = format!("{}{}", first.to_uppercase(), chars.as_str());
+                            push(scope(format!("src/*{cap}/**")));
+                        }
+                    }
+                    for fl in &dm.ignored_flavors {
+                        if !fl.is_empty() {
+                            push(scope(format!("src/{fl}/**")));
+                        }
+                    }
+                    for vr in &dm.ignored_variants {
+                        if !vr.is_empty() {
+                            push(scope(format!("src/{vr}/**")));
+                        }
+                    }
+                };
                 let root_mod = model.modules.iter().find(|m| m.dir == "." || m.dir.is_empty());
-                let root_dm = root_mod.and_then(|m| m.detekt.iter().find(|d| d.task == "extension").or_else(|| m.detekt.iter().find(|d| d.task == "detekt")));
-                let root_cfg: &[String] = root_dm.map_or(&[], |d| d.config.as_slice());
-                if let Some(rd) = root_dm {
+                let root_dm = root_mod.and_then(primary_detekt);
+                let root_cfg: Vec<String> = root_dm.as_ref().map_or_else(Vec::new, |d| d.config.clone());
+                if let Some(rd) = &root_dm {
                     for ex in &rd.excludes {
                         if !cfg.detekt_exclude.contains(ex) {
                             cfg.detekt_exclude.push(ex.clone());
                         }
                     }
+                    push_ignored_variant_excludes(rd, "", &mut cfg.detekt_exclude);
                     if cfg.detekt_text.is_empty() {
                         if !rd.config.is_empty() {
                             let (yaml, text) = load_yaml(&rd.config);
@@ -375,7 +476,7 @@ impl Engine {
                     let mod_dir = if mm.dir == "." { "" } else { mm.dir.as_str() };
                     let is_root = mod_dir.is_empty();
                     for dm in &mm.detekt {
-                        if dm.task == "detektBuildScripts" || dm.task.contains("Kts") {
+                        if is_kts_task(&dm.task) && dm.enabled != Some(false) {
                             let pat = if is_root { "**/*.gradle.kts".to_string() } else { format!("{mod_dir}/**/*.gradle.kts") };
                             let (yaml, text) = load_yaml(&dm.config);
                             if !text.is_empty() || dm.build_upon_default_config.is_some() {
@@ -395,8 +496,7 @@ impl Engine {
                         }
                     }
                     if !is_root {
-                        let sub_dm = mm.detekt.iter().find(|d| d.task == "extension").or_else(|| mm.detekt.iter().find(|d| d.task == "detekt"));
-                        if let Some(dm) = sub_dm {
+                        if let Some(dm) = primary_detekt(mm) {
                             for ex in &dm.excludes {
                                 let ex = ex.trim_start_matches('/');
                                 let scoped = if ex == mod_dir || ex.starts_with(&format!("{mod_dir}/")) {
@@ -408,7 +508,8 @@ impl Engine {
                                     cfg.detekt_exclude.push(scoped);
                                 }
                             }
-                            if !dm.config.is_empty() && dm.config.as_slice() != root_cfg {
+                            push_ignored_variant_excludes(&dm, mod_dir, &mut cfg.detekt_exclude);
+                            if !dm.config.is_empty() && dm.config != root_cfg {
                                 let (yaml, text) = load_yaml(&dm.config);
                                 if !text.is_empty() {
                                     sub_sets.push(crate::config::DetektSet {
@@ -434,6 +535,7 @@ impl Engine {
         let (mut set_errors, mut set_warnings, mut sets_need_types, mut sets_take_kotlin) = (Vec::new(), Vec::new(), false, false);
         // The detekt rules `--no-types` turned off in each set's run.
         let mut sets_types_off: Vec<Vec<&'static str>> = Vec::new();
+        let mut sets_taken: Vec<String> = Vec::new();
         if cfg.detekt_enabled && !cfg.detekt_sets.is_empty() {
             let mut keep = vec![true; cfg.detekt_sets.len()];
             for i in 0..cfg.detekt_sets.len() {
@@ -447,7 +549,7 @@ impl Engine {
                     continue;
                 }
                 if line > 0 {
-                    let which = format!("[[detekt.sets]] number {} (line {line} of dittomark.toml)", i + 1);
+                    let which = format!("[[detekt.sets]] number {} (line {line} of greenlight.toml)", i + 1);
                     set_errors.extend(sub.config_errors.iter().map(|e| format!("{which}: {e}")));
                     set_warnings.extend(sub.cfg.warnings.iter().map(|w| format!("{which}: {w}")));
                     if !any {
@@ -479,8 +581,7 @@ impl Engine {
                     k
                 });
             }
-            let taken: Vec<String> = cfg.detekt_sets.iter().flat_map(|s| s.include.iter().cloned()).collect();
-            cfg.detekt_exclude.extend(taken);
+            sets_taken = cfg.detekt_sets.iter().flat_map(|s| s.include.iter().cloned()).collect();
         }
         if !cfg.types_enabled {
             sets_need_types = false;
@@ -512,6 +613,9 @@ impl Engine {
             };
             st.within = inc.clone();
             st.excludes.extend(ex.iter().cloned());
+            if m.origin == Origin::Detekt {
+                st.excludes.extend(sets_taken.iter().cloned());
+            }
         }
         let mut enabled: Vec<bool> = states.iter().map(|s| s.active).collect();
         let mut config_errors = set_errors;
@@ -602,6 +706,9 @@ impl Engine {
         let mut gap_rules = Vec::new();
         let (mut sem_active, mut sem_file_rules) = (Vec::new(), Vec::new());
         let mut sem_dispatch: Vec<Vec<u16>> = (0..256).map(|_| Vec::new()).collect();
+        let mut sem_scripts = vec![false; registry.kt.len()];
+        let mut any_custom_sem = false;
+        let mut any_sem_scripts = false;
         for (i, r) in registry.kt.iter().enumerate() {
             if !states[i].active {
                 continue;
@@ -621,6 +728,13 @@ impl Engine {
             }
             if !r.sem_kinds().is_empty() || r.wants_sem_file() {
                 sem_active.push(i as u16);
+                if metas[i].origin == Origin::Custom {
+                    any_custom_sem = true;
+                }
+                if r.wants_scripts() {
+                    sem_scripts[i] = true;
+                    any_sem_scripts = true;
+                }
                 if r.wants_sem_file() {
                     sem_file_rules.push(i as u16);
                 }
@@ -643,6 +757,7 @@ impl Engine {
         let mut lint_sem_dispatch: Vec<Vec<u16>> = (0..256).map(|_| Vec::new()).collect();
         let mut lint_sem_no_cp = vec![false; registry.checks.len()];
         let mut any_lint_sem_no_cp = false;
+        let mut lint_sem_scripts = vec![false; registry.checks.len()];
         for (i, c) in registry.checks.iter().enumerate() {
             if !check_active[i] {
                 continue;
@@ -664,6 +779,10 @@ impl Engine {
                 let no_cp = !c.sem_needs_classpath();
                 lint_sem_no_cp[i] = no_cp;
                 any_lint_sem_no_cp |= no_cp;
+                if c.wants_scripts() {
+                    lint_sem_scripts[i] = true;
+                    any_sem_scripts = true;
+                }
                 lint_sem_active.push(ci);
                 if c.wants_sem_file() {
                     lint_sem_file.push(ci);
@@ -746,11 +865,15 @@ impl Engine {
             sem_active,
             sem_file_rules,
             sem_dispatch,
+            sem_scripts,
+            any_custom_sem,
             lint_sem_active,
             lint_sem_file,
             lint_sem_dispatch,
             lint_sem_no_cp,
             any_lint_sem_no_cp,
+            lint_sem_scripts,
+            any_sem_scripts,
             aux_include,
             include_mentions_gradle,
             // In lint's command-line layout no source folder is a test folder.
@@ -769,7 +892,7 @@ impl Engine {
             any_gradle,
             scopes,
             rule_scope,
-            slow_ms: std::env::var("DITTOMARK_SLOW_MS").ok().and_then(|v| v.parse().ok()),
+            slow_ms: std::env::var("GREENLIGHT_SLOW_MS").ok().and_then(|v| v.parse().ok()),
             root_str,
             enabled,
             config_errors,
@@ -799,7 +922,7 @@ impl Engine {
     /// configuration, the build's layout and the `.editorconfig` files, which a targeted run reads
     /// all the same): no rule of the second pass is on (its resolver reads every file's
     /// declarations), no project check is (it reports from every file's facts), and every rule is
-    /// dittomark's own or a rule pack's (a plugin's or a rule crate's could keep state across
+    /// greenlight's own or a rule pack's (a plugin's or a rule crate's could keep state across
     /// files). Then a targeted run checks only the targeted files, and finds in them exactly what
     /// the whole run finds there: pass one runs each rule on one file at a time, lint's view of
     /// the build (`lint_sees`, the modules of `conclude`) comes from the file system and the
@@ -846,7 +969,7 @@ impl Engine {
         self.cfg.types_enabled && (!self.sem_active.is_empty() || !self.lint_sem_active.is_empty() || self.sets_need_types)
     }
 
-    /// Whether external library metadata (`classpath` or `.dittomark/model`) is available.
+    /// Whether external library metadata (`classpath` or `.greenlight/model`) is available.
     fn has_libraries(&self) -> bool {
         !self.cfg.classpath.is_empty() || self.cfg.model.is_some()
     }
@@ -859,16 +982,17 @@ impl Engine {
         }
         let has_cp = self.has_libraries();
         let run_detekt = !self.sem_active.is_empty()
-            && match self.cfg.detekt_type_resolution {
-                DetektTypeResolution::Full => true,
-                DetektTypeResolution::Auto => has_cp,
-                DetektTypeResolution::Off => false,
-            };
+            && (self.any_custom_sem
+                || match self.cfg.detekt_type_resolution {
+                    DetektTypeResolution::Full => true,
+                    DetektTypeResolution::Auto => has_cp,
+                    DetektTypeResolution::Off => false,
+                });
         let run_lint = !self.lint_sem_active.is_empty() && (has_cp || self.any_lint_sem_no_cp);
         (run_detekt, run_lint)
     }
 
-    /// Whether any active check reads `.dittomark/model` (`Model::depends_on`, library manifests).
+    /// Whether any active check reads `.greenlight/model` (`Model::depends_on`, library manifests).
     pub fn needs_model(&self) -> bool {
         self.needs_types() || self.project_checks.iter().any(|&ci| self.registry.checks[ci as usize].wants_model())
     }
@@ -1248,8 +1372,8 @@ impl Engine {
         let t_open = t0.elapsed();
         let world = crate::sem::stub::World::build(stubs, cp, !self.cfg.classpath.is_empty());
         stats.sem_world_us = t0.elapsed().as_micros() as u64;
-        // `DITTOMARK_TIMING=1`: where the time before the second pass went.
-        if std::env::var_os("DITTOMARK_TIMING").is_some() {
+        // `GREENLIGHT_TIMING=1`: where the time before the second pass went.
+        if std::env::var_os("GREENLIGHT_TIMING").is_some() {
             let l = world.cp.stats();
             eprintln!("timing: classpath open {:.1} ms, symbol table and default imports {:.1} ms (libraries so far: {} classes, {} packages, {:.1} ms summed)", t_open.as_secs_f64() * 1e3, (t0.elapsed() - t_open).as_secs_f64() * 1e3, l.classes, l.packages, l.decode_nanos as f64 / 1e6);
         }
@@ -1278,7 +1402,7 @@ impl Engine {
                                 break;
                             }
                             for i in start..(start + CHUNK).min(files.len()) {
-                                if files[i].kind == FileKind::Kotlin {
+                                if files[i].kind == FileKind::Kotlin || (self.any_sem_scripts && matches!(files[i].kind, FileKind::Script | FileKind::Gradle)) {
                                     w.sem_check(i as u32, &files[i], world, parsed.get(i).and_then(|p| p.as_ref()));
                                 }
                             }
@@ -1331,9 +1455,9 @@ impl Engine {
     fn conclude(&self, files: Vec<SourceFile>, modules: Vec<String>, has_version_catalog: bool, mut findings: Vec<Finding>, mut stats: Stats, mut fact_bufs: Vec<FactBuf>, stubs: Vec<crate::sem::stub::FileStub>, hidden: Vec<u32>, parsed: Vec<Option<ParsedKt>>) -> Run {
         let (run_detekt_sem, run_lint_sem) = self.active_sem_passes();
         if run_detekt_sem || run_lint_sem {
-            // `DITTOMARK_SEM_REPEAT=n`: run the second pass n more times and throw those runs
+            // `GREENLIGHT_SEM_REPEAT=n`: run the second pass n more times and throw those runs
             // away, so that a sampling profiler has something to look at.
-            let repeat: u32 = std::env::var("DITTOMARK_SEM_REPEAT").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
+            let repeat: u32 = std::env::var("GREENLIGHT_SEM_REPEAT").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
             for _ in 0..repeat {
                 self.sem_pass(&files, &modules, stubs.clone(), &parsed, &mut Vec::new(), &mut Vec::new(), &mut Stats::default());
             }
@@ -1386,7 +1510,7 @@ impl Engine {
             project.model = self.cfg.model.clone();
             project.classpath = self.cfg.classpath.clone();
             project.read_gradle_model(&self.cfg.root);
-            if std::env::var_os("DITTOMARK_DEBUG_MODULES").is_some() {
+            if std::env::var_os("GREENLIGHT_DEBUG_MODULES").is_some() {
                 for (i, m) in project.modules.iter().enumerate() {
                     let mi = &project.module_info[i];
                     eprintln!("{m:?} {:?} deps={:?} min={:?} target={:?} plugins={:?}", mi.kind, mi.dependencies.iter().map(|&d| &project.modules[d as usize]).collect::<Vec<_>>(), mi.min_sdk, mi.target_sdk, mi.plugins);
@@ -1761,7 +1885,7 @@ impl<'e> Worker<'e> {
                 self.check_file(id, file, retained_bytes);
                 let ms = t.elapsed().as_millis();
                 if ms >= limit {
-                    eprintln!("dittomark: {ms} ms {} ({} bytes)", file.rel, self.buf.len());
+                    eprintln!("greenlight: {ms} ms {} ({} bytes)", file.rel, self.buf.len());
                 }
             }
         }
@@ -1778,11 +1902,18 @@ impl<'e> Worker<'e> {
         for (i, (ex, inc, within)) in e.scopes.iter().enumerate() {
             self.scope_on[i] = in_scope(ex, inc, within, rel);
         }
+        let is_script = file.kind != FileKind::Kotlin;
+        let detekt_types_ok = match e.cfg.detekt_type_resolution {
+            DetektTypeResolution::Full => true,
+            DetektTypeResolution::Auto => has_cp,
+            DetektTypeResolution::Off => false,
+        };
         let mut any = false;
         if run_detekt_sem {
             for &r in &e.sem_active {
                 let st = &e.states[r as usize];
-                self.on[r as usize] = st.active && self.scope_on[e.rule_scope[r as usize] as usize];
+                let allowed = detekt_types_ok || e.metas[r as usize].origin == Origin::Custom;
+                self.on[r as usize] = st.active && allowed && (!is_script || e.sem_scripts[r as usize]) && self.scope_on[e.rule_scope[r as usize] as usize];
                 any |= self.on[r as usize];
             }
         }
@@ -1790,7 +1921,7 @@ impl<'e> Worker<'e> {
         let mut any_lint = false;
         if run_lint_sem && !e.lint_sem_active.is_empty() && e.lint_sees(&file.rel, &mut self.projects) {
             for &ci in &e.lint_sem_active {
-                if !has_cp && !e.lint_sem_no_cp[ci as usize] {
+                if (!has_cp && !e.lint_sem_no_cp[ci as usize]) || (is_script && !e.lint_sem_scripts[ci as usize]) {
                     self.check_on[ci as usize] = false;
                     continue;
                 }
@@ -1814,14 +1945,18 @@ impl<'e> Worker<'e> {
             Some(pk) => (&pk.lexed, &pk.tree),
             None => {
                 let t0 = std::time::Instant::now();
-                self.kt.parse(src);
+                if is_script {
+                    self.kt.parse_script(src);
+                } else {
+                    self.kt.parse(src);
+                }
                 self.stats.sem_parse_us += t0.elapsed().as_micros() as u64;
                 (&self.kt.lexed, &self.kt.tree)
             }
         };
         self.stats.sem_files += 1;
         let t1 = std::time::Instant::now();
-        let kf = KtFile { path: &file.rel, src, lexed, tree, root: &e.root_str, script: false };
+        let kf = KtFile { path: &file.rel, src, lexed, tree, root: &e.root_str, script: is_script };
         self.sink.raw.clear();
         let first_fact = self.sink.facts.facts.len();
         {
@@ -1833,7 +1968,7 @@ impl<'e> Worker<'e> {
                 }
             }
             let kinds = &tree.kind;
-            // `DITTOMARK_SEM_STRESS=1`: ask for the type of every call and qualified expression
+            // `GREENLIGHT_SEM_STRESS=1`: ask for the type of every call and qualified expression
             // and the signature of every lambda, as many type rules together would. A measure of
             // what the resolver costs and knows, not a mode of use.
             if sem_stress() {
@@ -2083,17 +2218,18 @@ impl<'e> Worker<'e> {
                 // A file a `[[detekt.sets]]` run checks is not in the main run's world.
                 let (run_detekt_sem, run_lint_sem) = e.active_sem_passes();
                 let mut retain_for_sem = false;
-                if (run_detekt_sem || run_lint_sem) && file.kind == FileKind::Kotlin && !e.in_detekt_set(&file.rel) {
+                let is_script = file.kind != FileKind::Kotlin;
+                if (run_detekt_sem || run_lint_sem) && (!is_script || e.any_sem_scripts) && !e.in_detekt_set(&file.rel) {
                     let t = std::time::Instant::now();
                     let mut stub = crate::sem::stub::extract(&kf, id);
                     stub.src = self.buf.clone();
                     self.stubs.push(stub);
                     self.stats.sem_stub_us += t.elapsed().as_micros() as u64;
                     let has_cp = e.has_libraries();
-                    let detekt_sem = run_detekt_sem && e.sem_active.iter().any(|&r| self.on[r as usize]);
+                    let detekt_sem = run_detekt_sem && e.sem_active.iter().any(|&r| self.on[r as usize] && (!is_script || e.sem_scripts[r as usize]));
                     let lint_sem = run_lint_sem
                         && !hidden
-                        && e.lint_sem_active.iter().any(|&ci| self.check_on[ci as usize] && (has_cp || e.lint_sem_no_cp[ci as usize]));
+                        && e.lint_sem_active.iter().any(|&ci| self.check_on[ci as usize] && (has_cp || e.lint_sem_no_cp[ci as usize]) && (!is_script || e.lint_sem_scripts[ci as usize]));
                     retain_for_sem = detekt_sem || lint_sem;
                 }
                 if quiet {
@@ -2513,15 +2649,7 @@ fn enter(sink: &mut Sink, e: &Engine, ci: u16) {
 fn anchor_hash(src: &[u8], line_starts: &[u32], line: u32) -> u32 {
     let start = line_starts[(line - 1) as usize] as usize;
     let end = line_starts.get(line as usize).map(|&e| e as usize).unwrap_or(src.len());
-    let mut h: u32 = 0x811c9dc5;
-    for &b in &src[start..end] {
-        if b == b' ' || b == b'\t' || b == b'\r' || b == b'\n' {
-            continue;
-        }
-        h ^= b as u32;
-        h = h.wrapping_mul(0x01000193);
-    }
-    h
+    crate::baseline::hash_line(&src[start..end])
 }
 
 /// Whether a Kotlin file mentions suppression at all; most don't, and then no finding needs its
@@ -2716,7 +2844,7 @@ fn comment_offsets(f: &KtFile, n: u32) -> [Option<u32>; 2] {
 }
 
 /// Whether a `noinspection` comment silences a lint finding about `node`: lint asks at the node
-/// and at every element around it (`LintDriver.isSuppressed`). dittomark asks at every node of the
+/// and at every element around it (`LintDriver.isSuppressed`). greenlight asks at every node of the
 /// tree around it, a superset of UAST's elements, so it may stay quiet where lint reports but
 /// never reports where lint is quiet.
 fn kt_comment_suppressed(f: &KtFile, node: u32, meta: &RuleMeta) -> bool {
@@ -2956,7 +3084,7 @@ mod tests {
     /// Which files lint's model of a Gradle build has (`Engine::lint_sees`).
     #[test]
     fn lint_sees_the_included_projects_source_sets() {
-        let root = std::env::temp_dir().join(format!("dittomark-lint-sees-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("greenlight-lint-sees-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         for (path, text) in [
             ("settings.gradle.kts", "include(\":app\", \":lib\")\n"),
@@ -3038,7 +3166,7 @@ mod tests {
 
     #[test]
     fn missing_class_sees_java_files_even_when_include_omits_java() {
-        let root = std::env::temp_dir().join(format!("dittomark-missing-class-java-include-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("greenlight-missing-class-java-include-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let write = |rel: &str, body: &str| {
             let p = root.join(rel);
@@ -3079,7 +3207,7 @@ mod tests {
 
     #[test]
     fn sem_pass_reuses_pass_one_syntax_trees() {
-        let root = std::env::temp_dir().join(format!("dittomark-sem-reuse-tree-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("greenlight-sem-reuse-tree-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let write = |rel: &str, body: &str| {
             let p = root.join(rel);
@@ -3119,7 +3247,7 @@ mod tests {
 
     #[test]
     fn cross_module_val_is_not_smart_cast() {
-        let root = std::env::temp_dir().join(format!("dittomark-cross-module-smart-cast-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("greenlight-cross-module-smart-cast-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let write = |rel: &str, body: &str| {
             let p = root.join(rel);
@@ -3158,7 +3286,7 @@ mod tests {
 
     #[test]
     fn detekt_type_resolution_and_no_cp_lint_skip() {
-        let root = std::env::temp_dir().join(format!("dittomark-type-res-modes-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("greenlight-type-res-modes-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let write = |rel: &str, body: &str| {
             let p = root.join(rel);
@@ -3243,7 +3371,7 @@ mod tests {
 
     #[test]
     fn no_types_turns_off_what_needs_types_once_configured_and_drops_the_classpath() {
-        let root = std::env::temp_dir().join(format!("dittomark-no-types-configured-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("greenlight-no-types-configured-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root).unwrap();
         let engine = |only: &[&str], types: bool, classpath: bool| {
@@ -3277,7 +3405,7 @@ mod tests {
 
     #[test]
     fn extension_include_preserves_lint_assets_dirs_and_gradle_metadata() {
-        let root = std::env::temp_dir().join(format!("dittomark-ext-include-lint-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("greenlight-ext-include-lint-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let write = |rel: &str, body: &[u8]| {
             let p = root.join(rel);
@@ -3337,5 +3465,5 @@ mod tests {
 
 fn sem_stress() -> bool {
     static S: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *S.get_or_init(|| std::env::var_os("DITTOMARK_SEM_STRESS").is_some())
+    *S.get_or_init(|| std::env::var_os("GREENLIGHT_SEM_STRESS").is_some())
 }
