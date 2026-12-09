@@ -750,6 +750,20 @@ pub fn detect(root: &Path) -> Found {
             sdks.push((v, f.clone()));
         }
     }
+    // Composite-level `minSdk` in root `settings.gradle(.kts)` (e.g. a settings plugin or
+    // `extra["minSdk"] = 24`).
+    let mut settings_sdks: Vec<(u32, String)> = Vec::new();
+    for (f, text) in scripts.iter().filter(|(f, _)| *f == "settings.gradle.kts" || *f == "settings.gradle") {
+        for v in min_sdks_in_script(text, &catalogs) {
+            if (1..=99).contains(&v) {
+                settings_sdks.push((v, f.to_string()));
+            }
+        }
+    }
+    let has_settings_sdk = !settings_sdks.is_empty();
+    if sdks.is_empty() && has_settings_sdk {
+        sdks.extend(settings_sdks);
+    }
     // The build logic's: when no module states one, the level to write; when some do, levels too
     // (the modules whose scripts state none get the convention's).
     let mut groups: Vec<Option<Vec<u32>>> = Vec::new();
@@ -772,9 +786,11 @@ pub fn detect(root: &Path) -> Found {
         let mut levels: Vec<u32> = groups.iter().flatten().flatten().copied().collect();
         levels.sort_unstable();
         levels.dedup();
-        found.logic_min_sdks = Some((levels, at.join(", "), agree));
-        if !sdks.is_empty() {
-            sdks.extend(logic_levels);
+        if !(has_settings_sdk && levels.is_empty()) {
+            found.logic_min_sdks = Some((levels, at.join(", "), agree));
+            if !sdks.is_empty() {
+                sdks.extend(logic_levels);
+            }
         }
     }
     // Last resort: a `*minSdk` version entry in a catalog when neither module scripts, manifests,
@@ -996,6 +1012,16 @@ fn detekt_configs_named(text: &str, dir: &str, root: &Path, rooted_only: bool) -
 /// stored in a helper `val` before `config.setFrom(cfg)`). Only paths whose file name contains
 /// `detekt` and exist on disk relative to `root` are kept.
 fn resolved_detekt_configs_in_text(text: &str, root: &Path) -> Vec<String> {
+    let word_count = |ident: &str| -> usize {
+        let b = text.as_bytes();
+        text.match_indices(ident)
+            .filter(|&(i, _)| {
+                let before = i > 0 && (b[i - 1].is_ascii_alphanumeric() || b[i - 1] == b'_');
+                let after = b.get(i + ident.len()).is_some_and(|c| c.is_ascii_alphanumeric() || *c == b'_');
+                !before && !after
+            })
+            .count()
+    };
     let mut out: Vec<String> = Vec::new();
     for line in text.lines() {
         if !["rootDir", "rootProject", "rootDirectory"].iter().any(|n| line.contains(n)) {
@@ -1003,6 +1029,15 @@ fn resolved_detekt_configs_in_text(text: &str, root: &Path) -> Vec<String> {
         }
         if !(line.contains(".resolve(") || line.contains("File(") || line.contains(".file(") || line.contains("files(")) {
             continue;
+        }
+        // If this line declares a `val foo = rootDir.resolve(...)` helper whose only consumer was
+        // in another composite's pruned branch, skip it so another composite's config does not leak.
+        let trimmed = line.trim().trim_start_matches("private ").trim_start_matches("internal ").trim_start_matches("public ");
+        if let Some(rest) = trimmed.strip_prefix("val ") {
+            let ident: String = rest.trim_start().chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
+            if !ident.is_empty() && word_count(&ident) < 2 {
+                continue;
+            }
         }
         let parent_call = [
             "rootDir.parent",
@@ -1227,6 +1262,7 @@ fn values_of<'t>(text: &'t str, key: &str) -> Vec<&'t str> {
             continue;
         }
         let rest = text[end..].trim_start_matches([' ', '\t']);
+        let rest = rest.strip_prefix("\"]").or_else(|| rest.strip_prefix("']")).map(|r| r.trim_start_matches([' ', '\t'])).unwrap_or(rest);
         let rest = rest.strip_prefix(".set").or_else(|| rest.strip_prefix(".convention")).unwrap_or(rest);
         let rest = rest.trim_start_matches([' ', '\t', '\r', '\n', '=', '(']);
         let rest = rest

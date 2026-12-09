@@ -893,9 +893,11 @@ class LinterPlugin : Plugin<Project> {
             config.setFrom(rootDir.resolve("../detekt-kts.yml"))
             buildUponDefaultConfig.set(false)
         }
+        val cfgA = rootDir.resolve("../detekt-a.yml")
+        val cfgB = rootDir.resolve("../detekt-b.yml")
         val overlay = when (rootProject.name) {
-            "comp-a" -> rootDir.resolve("../detekt-a.yml")
-            "comp-b" -> rootDir.resolve("../detekt-b.yml")
+            "comp-a" -> cfgA
+            "comp-b" -> cfgB
             else -> null
         }
         extensions.configure(DetektExtension::class.java) {
@@ -920,6 +922,8 @@ class LinterPlugin : Plugin<Project> {
                 warningsAsErrors = true
                 if (rootProject.name == "comp-a") {
                     error += "ConvertToWebp"
+                } else {
+                    informational += "ConvertToWebp"
                 }
             }
         }
@@ -937,14 +941,9 @@ class CommonAndroidPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         // Scope `.apply { }` mentioning detekt must NOT disable detekt excludes via `elsewhere`.
         val detektHelper = Any().apply { toString() }
-        val min = when (target.rootProject.name) {
-            "comp-a" -> 28
-            "comp-b" -> 29
-            else -> 26
-        }
         target.android {
             defaultConfig {
-                minSdk = min
+                minSdk = target.rootProject.extra["minSdk"] as Int
             }
         }
     }
@@ -952,12 +951,12 @@ class CommonAndroidPlugin : Plugin<Project> {
 "#,
     );
 
-    // Composite A (`comp-a`) and Composite B (`comp-b`).
+    // Composite A (`comp-a`, minSdk 25 in settings) and Composite B (`comp-b`, minSdk 24 in settings).
     let comp_a = mono.join("comp-a");
     write(
         &comp_a,
         "settings.gradle.kts",
-        "rootProject.name = \"comp-a\"\npluginManagement {\n    includeBuild(\"${rootDir.parent}/gradle-utilities\")\n}\ninclude(\":app\")\n",
+        "rootProject.name = \"comp-a\"\nextra[\"minSdk\"] = 25\npluginManagement {\n    includeBuild(\"${rootDir.parent}/gradle-utilities\")\n}\ninclude(\":app\")\n",
     );
     write(
         &comp_a,
@@ -970,7 +969,7 @@ class CommonAndroidPlugin : Plugin<Project> {
     write(
         &comp_b,
         "settings.gradle.kts",
-        "rootProject.name = \"comp-b\"\npluginManagement {\n    includeBuild(\"${rootDir.parent}/gradle-utilities\")\n}\ninclude(\":app\")\n",
+        "rootProject.name = \"comp-b\"\nandroidSettings {\n    minSdk = 24\n}\npluginManagement {\n    includeBuild(\"${rootDir.parent}/gradle-utilities\")\n}\ninclude(\":app\")\n",
     );
     write(
         &comp_b,
@@ -997,8 +996,9 @@ class CommonAndroidPlugin : Plugin<Project> {
         toml_a.contains("[[detekt.sets]]\ninclude = [\"*/**/build.gradle.kts\"]\nconfig = \"../detekt-kts.yml\"\nbuild-upon-default-config = false\n"),
         "detektBuildScripts should scope to subproject build.gradle.kts only:\n{toml_a}"
     );
-    assert!(toml_a.contains("min-sdk = 28\n"), "comp-a min-sdk 28 missing:\n{toml_a}");
+    assert!(toml_a.contains("min-sdk = 25\n"), "comp-a min-sdk 25 from settings.gradle.kts missing:\n{toml_a}");
     assert!(toml_a.contains("error = [\"ConvertToWebp\"]\n"), "comp-a ConvertToWebp error missing:\n{toml_a}");
+    assert!(!toml_a.contains("informational = [\"ConvertToWebp\"]"), "comp-a must NOT get informational ConvertToWebp:\n{toml_a}");
 
     // Check Composite B.
     let ob = run(&["init", s(&comp_b)]);
@@ -1006,19 +1006,20 @@ class CommonAndroidPlugin : Plugin<Project> {
     let toml_b = std::fs::read_to_string(comp_b.join("dittomark.toml")).unwrap();
     assert!(toml_b.contains("config = [\"../detekt.yml\", \"../detekt-b.yml\"]\n"), "comp-b should get only ../detekt-b.yml:\n{toml_b}");
     assert!(!toml_b.contains("detekt-a.yml"), "comp-b must NOT include detekt-a.yml:\n{toml_b}");
-    assert!(toml_b.contains("min-sdk = 29\n"), "comp-b min-sdk 29 missing:\n{toml_b}");
-    assert!(!toml_b.contains("ConvertToWebp"), "comp-b must NOT get comp-a's ConvertToWebp:\n{toml_b}");
+    assert!(toml_b.contains("min-sdk = 24\n"), "comp-b min-sdk 24 from settings.gradle.kts missing:\n{toml_b}");
+    assert!(toml_b.contains("informational = [\"ConvertToWebp\"]\n"), "comp-b ConvertToWebp informational missing:\n{toml_b}");
+    assert!(!toml_b.contains("error = [\"ConvertToWebp\"]"), "comp-b must NOT get error ConvertToWebp:\n{toml_b}");
 
     // Verify both load cleanly.
     let cfg_a = Config::load(comp_a.clone(), &comp_a.join("dittomark.toml")).unwrap();
     assert!(cfg_a.detekt_defaults);
     assert_eq!(cfg_a.detekt_sets[0].include, vec!["*/**/build.gradle.kts"]);
     assert_eq!(cfg_a.detekt_sets[0].defaults, Some(false));
-    assert_eq!(cfg_a.min_sdk, 28);
+    assert_eq!(cfg_a.min_sdk, 25);
     assert!(cfg_a.detekt_exclude.iter().any(|g| g == "**/src/release/**"), "{:?}", cfg_a.detekt_exclude);
     assert!(cfg_a.detekt_exclude.iter().any(|g| g == "**/src/*/{kotlin,java}/**/apollo/**"), "{:?}", cfg_a.detekt_exclude);
     let cfg_b = Config::load(comp_b.clone(), &comp_b.join("dittomark.toml")).unwrap();
-    assert_eq!(cfg_b.min_sdk, 29);
+    assert_eq!(cfg_b.min_sdk, 24);
     let _ = std::fs::remove_dir_all(&mono);
 }
 
