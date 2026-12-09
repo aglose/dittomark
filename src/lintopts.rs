@@ -358,7 +358,7 @@ fn read_script(src: &[u8], dir: &str, file: &str) -> Script {
                     statement(&f, st, dir, &mut s);
                 }
             }
-            K::Binary | K::DotQualified if !in_call(n, b"lint") && !in_call(n, b"lintOptions") => {
+            K::Binary | K::DotQualified if !in_call(n, b"lint") && !in_call(n, b"lintOptions") && !in_call(n, b"dependencies") => {
                 if let Some((name, ids, assign)) = dotted_lint_list(&f, n, &HashMap::new()) {
                     if assign {
                         if let Some(l) = s.opts.list(&name) {
@@ -1577,6 +1577,10 @@ mod tests {
         let m = opts("android {\n    lint.disable += \"X\"\n    lint { disable += \"Y\" }\n}\nandroid.lint.checkOnly.add(\"Z\")\n");
         assert_eq!(m.disable, ["X", "Y"]);
         assert_eq!(m.check_only, ["Z"]);
+        // Type-safe project accessors in `dependencies { }` are still read.
+        let s = read_script(b"dependencies {\n    implementation(projects.core.data)\n}\nandroid.lint.disable += \"W\"\n", "app", "app/build.gradle.kts");
+        assert_eq!(s.deps, [":core:data"]);
+        assert_eq!(s.opts.disable, ["W"]);
     }
 
     #[test]

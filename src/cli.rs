@@ -864,8 +864,6 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     }
     let t1 = Instant::now();
     let mut run = engine.run();
-    // A lint error that does not fail the run (`abortOnError = false`) is reported as a warning.
-    crate::lintopts::soften(&mut run, &engine.cfg);
     let t2 = Instant::now();
     if a.stats {
         print_stats(&run, &engine, t1 - t0, t2 - t0);
@@ -898,6 +896,9 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
             }
         }
     }
+    // A lint error that does not fail the run (`abortOnError = false`), its own or an imported
+    // report's, is reported as a warning.
+    crate::lintopts::soften(&mut run, &engine.cfg);
     // A targeted run reports the targeted files' findings, and only theirs.
     if let Some(t) = &targets {
         let files = &run.files;

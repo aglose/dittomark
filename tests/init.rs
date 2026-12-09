@@ -1081,10 +1081,12 @@ fun Project.kotlinParcelize() {
     assert!(toml.contains("# build-logic/src/main/kotlin/Quality.kt sets buildUponDefaultConfig = true:\n") && toml.contains("\nbuild-upon-default-config = true\n"), "{toml}");
     // A registered Detekt task of detekt 1.x does not build upon the default configuration.
     assert!(toml.contains("[[detekt.sets]]\ninclude = [\"*/**/build.gradle.kts\"]\nconfig = \"detekt-kts.yml\"\nbuild-upon-default-config = false\n"), "{toml}");
-    for glob in ["**/src/*/{kotlin,java}/**/generated/**", "**/src/*/{kotlin,java}/**/di/**", "**/src/test*/**", "**/src/androidTest*/**", "**/src/*Test/**", "benchmark/**"] {
+    for glob in ["**/src/*/{kotlin,java}/**/generated/**", "**/src/*/{kotlin,java}/**/di/**", "**/src/test*/**", "**/src/androidTest*/**", "**/src/*Test/**"] {
         let active = toml.lines().any(|l| l.starts_with("exclude = [") && l.contains(&format!("\"{glob}\"")));
         assert!(active, "{glob} not actively excluded in\n{toml}");
     }
+    // A com.android.test module's own sources are a variant's: still checked.
+    assert!(!toml.contains("benchmark/**"), "{toml}");
     assert!(toml.contains("\"ParcelCreator\""), "{toml}");
     let cfg = Config::load(root.clone(), &root.join("greenlight.toml")).unwrap();
     assert!(cfg.detekt_defaults);

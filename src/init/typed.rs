@@ -391,10 +391,21 @@ fn capitalized(s: &str) -> String {
 /// a compilation's or a variant's (`detektMain`, `detektDebug`).
 pub(super) fn disables_plain_detekt(text: &str) -> bool {
     let code = mask_in_place(text);
+    // A statement of the task's own block, not of one nested in it (`reports { html { enabled = false } }`).
     let off = |block: &str| {
-        block.lines().any(|l| {
+        let masked = mask_in_place(block);
+        let mut depth = 0i32;
+        masked.lines().zip(block.lines()).any(|(c, l)| {
             let t = l.trim().trim_start_matches('{').trim();
-            t.starts_with("enabled = false") || t.starts_with("isEnabled = false") || t.starts_with("enabled.set(false)") || t.starts_with("onlyIf { false }")
+            let top = depth == 1 || (depth == 0 && c.trim_start().starts_with('{'));
+            for ch in c.chars() {
+                match ch {
+                    '{' => depth += 1,
+                    '}' => depth -= 1,
+                    _ => {}
+                }
+            }
+            top && (t.starts_with("enabled = false") || t.starts_with("isEnabled = false") || t.starts_with("enabled.set(false)") || t.starts_with("onlyIf { false }"))
         })
     };
     for needle in ["named(\"detekt\")", "named<Detekt>(\"detekt\")", "named('detekt')", "getByName(\"detekt\")", "getByName('detekt')", "tasks.detekt"] {
@@ -403,8 +414,9 @@ pub(super) fn disables_plain_detekt(text: &str) -> bool {
             if text.as_bytes().get(end).is_some_and(|c| c.is_ascii_alphanumeric() || *c == b'_') {
                 continue;
             }
-            // Code, not a comment (`tasks.detekt` in a string is no task).
-            if needle == "tasks.detekt" && !code[at..].starts_with(needle) {
+            // Code, not a comment or a string (the mask keeps quotes, not what is between them).
+            let head = needle.split(['"', '\'']).next().unwrap_or(needle);
+            if !code[at..].starts_with(head) {
                 continue;
             }
             if block_heads(&code, at).iter().any(|h| conditional(h)) {
@@ -418,6 +430,27 @@ pub(super) fn disables_plain_detekt(text: &str) -> bool {
         }
     }
     false
+}
+
+/// The blocks of a script that configure every Detekt task (`withType<Detekt>().configureEach {`,
+/// `withType(Detekt::class.java) {`, `withType<Detekt> {`).
+pub(super) fn with_type_detekt_blocks(text: &str) -> Vec<&str> {
+    let code = mask_in_place(text);
+    let mut out = Vec::new();
+    for (at, _) in code.match_indices("withType") {
+        let rest = &text[at + "withType".len()..];
+        let line = rest.split('\n').next().unwrap_or("");
+        let Some(d) = line.find("Detekt") else { continue };
+        let after = &rest[d + "Detekt".len()..];
+        if after.starts_with(|c: char| c.is_ascii_alphanumeric() || c == '_') || !rest[..d].chars().all(|c| matches!(c, '<' | '(' | ' ')) {
+            continue;
+        }
+        let block = block_after(after);
+        if !block.is_empty() {
+            out.push(block);
+        }
+    }
+    out
 }
 
 /// Whether a text runs or wires a test source set's detekt task (`detektTest`,
@@ -744,7 +777,7 @@ fn patterns_from_args(args: &str, consts: &std::collections::HashMap<String, Vec
 fn for_each_receiver<'t>(before: &'t str, after: &str) -> Option<&'t str> {
     let receiver = |head: &'t str| -> Option<&'t str> {
         let head = head.trim_end().strip_suffix(".forEach")?;
-        let start = head.rfind(|c: char| !(c.is_ascii_alphanumeric() || c == '_' || c == '.')).map_or(0, |i| i + 1);
+        let start = head.char_indices().rev().find(|&(_, c)| !(c.is_alphanumeric() || c == '_' || c == '.')).map_or(0, |(i, c)| i + c.len_utf8());
         let r = &head[start..];
         (!r.is_empty() && !r.starts_with('.')).then_some(r)
     };
@@ -2057,6 +2090,15 @@ mod tests {
         assert_eq!(for_each_receiver("x.forEach { e -> ", "(e)"), Some("x"));
         assert_eq!(for_each_receiver("x.forEach { e -> ", "(it)"), None);
         assert_eq!(for_each_receiver("x.map { ", "(it)"), None);
+        // A non-ASCII character before the list: no panic, and a Unicode identifier read whole.
+        assert_eq!(for_each_receiver("é listeÉtendue.forEach(::", ")"), Some("listeÉtendue"));
+        // Plain detekt turned off: in code, by the task's own block.
+        assert!(disables_plain_detekt("tasks.named(\"detekt\") { enabled = false }\n"));
+        assert!(disables_plain_detekt("tasks.named<Detekt>(\"detekt\").configure {\n    isEnabled = false\n}\n"));
+        assert!(!disables_plain_detekt("// tasks.named(\"detekt\") { enabled = false }\n"));
+        assert!(!disables_plain_detekt("tasks.named(\"detekt\") {\n    reports {\n        html {\n            enabled = false\n        }\n    }\n}\n"));
+        assert!(!disables_plain_detekt("if (ci) {\n    tasks.named(\"detekt\") { enabled = false }\n}\n"));
+        assert_eq!(with_type_detekt_blocks("tasks.withType<Detekt>().configureEach {\n    buildUponDefaultConfig = true\n}\ntasks.withType<DetektCreateBaselineTask> { x() }\n"), ["{\n    buildUponDefaultConfig = true\n}"]);
         // Gradle's patterns: a directory's subtree; braces as written (no file has them).
         assert_eq!(exclude_globs("org/x"), ["org/x", "org/x/**"]);
         assert_eq!(exclude_globs("gen/"), ["gen/**"]);

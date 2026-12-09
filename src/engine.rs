@@ -737,7 +737,9 @@ impl Engine {
             }
         }
         let metas = registry.metas();
-        if cfg.detekt_enabled {
+        // The main run's only: a `[[detekt.sets]]` run (`files_within`) loads no plugin or rule
+        // pack, whose sets it would take for unknown, and would repeat the main run's notes.
+        if cfg.detekt_enabled && cfg.files_within.is_empty() {
             cfg.check_unknown_detekt_config(&metas);
         }
         let mut states: Vec<RuleState> = metas.iter().map(|m| cfg.rule_state(m)).collect();
