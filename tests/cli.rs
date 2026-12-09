@@ -1073,3 +1073,57 @@ fn baseline_prune_and_incremental_update() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+
+/// A Gradle project with one module whose layout holds a hard-coded string (`HardcodedText`, a
+/// warning by default) and whose `lint { }` block is `lint_block`.
+fn lint_project(tag: &str, lint_block: &str) -> PathBuf {
+    let dir = temp_dir(tag);
+    write_file(&dir.join("settings.gradle.kts"), "include(\":app\")\n");
+    write_file(&dir.join("app/build.gradle.kts"), &format!("plugins {{ id(\"com.android.application\") }}\nandroid {{\n    lint {{\n{lint_block}\n    }}\n}}\n"));
+    write_file(
+        &dir.join("app/src/main/res/layout/a.xml"),
+        "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<TextView xmlns:android=\"http://schemas.android.com/apk/res/android\"\n    android:layout_width=\"wrap_content\"\n    android:layout_height=\"wrap_content\"\n    android:text=\"Hello\" />\n",
+    );
+    dir
+}
+
+#[test]
+fn only_keeps_the_severities_lint_options_give() {
+    let dir = lint_project("only-sev", "        warningsAsErrors = true");
+    let full = run(&["check", s(&dir), "--format", "json"]);
+    let only = run(&["check", s(&dir), "--only", "HardcodedText", "--format", "json"]);
+    for o in [&full, &only] {
+        assert_eq!(code(o), 1, "{}", stderr(o));
+        assert!(stdout(o).contains("\"rule\":\"HardcodedText\",\"origin\":\"lint\",\"file\":\"app/src/main/res/layout/a.xml\",\"line\":5,\"col\":5,\"severity\":\"error\""), "{}", stdout(o));
+    }
+    // An issue the build turns off still runs when --only names it, at the severity it would have.
+    let dir = lint_project("only-forced", "        warningsAsErrors = true\n        disable += \"HardcodedText\"");
+    let full = run(&["check", s(&dir), "--format", "json"]);
+    assert!(!stdout(&full).contains("HardcodedText"), "{}", stdout(&full));
+    let only = run(&["check", s(&dir), "--only", "HardcodedText", "--format", "json"]);
+    assert_eq!(code(&only), 1, "{}", stderr(&only));
+    assert!(stdout(&only).contains("\"rule\":\"HardcodedText\"") && stdout(&only).contains("\"severity\":\"error\""), "{}", stdout(&only));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn errors_lint_does_not_abort_on_are_reported_as_warnings() {
+    let dir = lint_project("no-abort", "        warningsAsErrors = true\n        abortOnError = false");
+    for only in [&[][..], &["--only", "HardcodedText"][..]] {
+        let json = run(&[&["check", s(&dir), "--format", "json"][..], only].concat());
+        assert_eq!(code(&json), 0, "{}", stderr(&json));
+        assert!(stdout(&json).contains("\"rule\":\"HardcodedText\""), "{}", stdout(&json));
+        assert!(!stdout(&json).contains("\"severity\":\"error\""), "{}", stdout(&json));
+        assert!(stderr(&json).contains("(0 errors)"), "{}", stderr(&json));
+        let sarif = run(&[&["check", s(&dir), "--format", "sarif"][..], only].concat());
+        assert_eq!(code(&sarif), 0, "{}", stderr(&sarif));
+        assert!(stdout(&sarif).contains("\"level\":\"warning\"") && !stdout(&sarif).contains("\"level\":\"error\""), "{}", stdout(&sarif));
+    }
+    // With lint aborting (the default), the same finding is an error and fails the run.
+    let dir = lint_project("abort", "        warningsAsErrors = true");
+    let sarif = run(&["check", s(&dir), "--only", "HardcodedText", "--format", "sarif"]);
+    assert_eq!(code(&sarif), 1);
+    assert!(stdout(&sarif).contains("\"level\":\"error\""), "{}", stdout(&sarif));
+    assert!(stderr(&sarif).contains("(1 error)"), "{}", stderr(&sarif));
+    let _ = std::fs::remove_dir_all(&dir);
+}

@@ -651,7 +651,8 @@ fn parent_dir(d: &str) -> Option<&str> {
 /// Read the build scripts of the project at the root: each module's `lint { }` options, its
 /// `lint.xml`s and the modules it depends on. Does nothing for a project that is not a Gradle build.
 pub fn scan(cfg: &mut Config) {
-    if !cfg.lint_gradle || !cfg.lint_enabled || (!cfg.only.is_empty() && cfg.lint_app_modules.is_empty()) {
+    // Read under `--only` too: the rules it names still take the severities the build gives them.
+    if !cfg.lint_gradle || !cfg.lint_enabled {
         return;
     }
     let root = cfg.root.clone();
@@ -896,9 +897,11 @@ fn module_of_path(modules: &[String], path: &str) -> Option<String> {
 }
 
 /// Whether any of lint's options is in play, from the configuration or a build script. When not,
-/// nothing here touches a run.
+/// nothing here touches a run. Under `--only` they are in play too: the rules it names run even
+/// where the options turn them off (`Effective::resolve` with `forced`), but keep the severities
+/// the options give them (`warningsAsErrors`, `error`, `lint.xml`, ...) and `abortOnError`.
 pub fn in_play(cfg: &Config) -> bool {
-    cfg.lint_enabled && cfg.only.is_empty() && (!cfg.lint_opts.is_empty() || cfg.lint_found.active || cfg.lint_issues.iter().any(|i| !i.ignore_regexps.is_empty()))
+    cfg.lint_enabled && (!cfg.lint_opts.is_empty() || cfg.lint_found.active || cfg.lint_issues.iter().any(|i| !i.ignore_regexps.is_empty()))
 }
 
 /// Whether a lint issue that is not on by default may be on somewhere (so its check must run).
@@ -979,12 +982,14 @@ impl Effective {
         self.option(id, name)?.trim().parse().ok()
     }
 
-    pub fn resolve(&self, meta: &RuleMeta, own: Option<Severity>) -> Resolved {
+    /// Whether issue `meta` is on for this module and at what severity. `forced` (an issue `--only`
+    /// names) keeps it on whatever turns it off, with the severity the options would give it.
+    pub fn resolve(&self, meta: &RuleMeta, own: Option<Severity>, forced: bool) -> Resolved {
         let o = &self.opts;
         let id = meta.id;
         let off = Resolved { on: false, severity: meta.severity };
         let xml = self.xml_severity(id);
-        if xml == Some(None) {
+        if xml == Some(None) && !forced {
             return off;
         }
         let has = |l: &Vec<String>| l.iter().any(|x| x == id);
@@ -997,11 +1002,13 @@ impl Effective {
         } else {
             None
         };
-        if has(&o.disable) && listed.is_none() {
+        if has(&o.disable) && listed.is_none() && !forced {
             return off;
         }
         let explicit = xml.flatten();
-        let on = if !o.check_only.is_empty() {
+        let on = if forced {
+            true
+        } else if !o.check_only.is_empty() {
             has(&o.check_only) || listed.is_some()
         } else {
             meta.default_active || xml.is_some() || listed.is_some() || has(&o.enable) || o.check_all_warnings == Some(true)
@@ -1011,7 +1018,7 @@ impl Effective {
         }
         let mut severity = explicit.or(listed).unwrap_or_else(|| own.unwrap_or(meta.severity));
         if severity == Severity::Warning {
-            if o.ignore_warnings == Some(true) {
+            if o.ignore_warnings == Some(true) && !forced {
                 return off;
             }
             if o.warnings_as_errors == Some(true) && explicit.is_none() {
@@ -1364,7 +1371,8 @@ pub fn apply(cfg: &Config, files: &[SourceFile], metas: &[&'static RuleMeta], fi
         }
         let ei = r.effective(rel);
         let eff = &r.effs[ei];
-        let res = eff.resolve(meta, f.severity);
+        let forced = cfg.only.iter().any(|o| o == meta.id);
+        let res = eff.resolve(meta, f.severity, forced);
         if !res.on || ignored_by_path(eff, meta.id, rel) || ignored_by_regexp(eff, meta.id, rel, &f.msg) {
             continue;
         }
@@ -1424,8 +1432,30 @@ pub fn apply(cfg: &Config, files: &[SourceFile], metas: &[&'static RuleMeta], fi
     out
 }
 
+/// Give a lint error in a module whose lint was told not to abort on errors
+/// (`abortOnError = false`) the severity `warning`: it does not fail the run, so every report says
+/// so as the exit code and the summary do. Returns how many findings were softened.
+pub fn soften(run: &mut Run, cfg: &Config) -> usize {
+    if !in_play(cfg) {
+        return 0;
+    }
+    let mut r = Resolver::new(cfg);
+    let mut n = 0;
+    for i in 0..run.findings.len() {
+        let f = &run.findings[i];
+        if run.metas[f.rule as usize].origin != Origin::Lint || run.severity(f) != Severity::Error {
+            continue;
+        }
+        if !r.aborts(&run.files[f.file as usize].rel) {
+            run.findings[i].severity = Some(Severity::Warning);
+            n += 1;
+        }
+    }
+    n
+}
+
 /// How many of the findings at `indices` fail the run: errors, except in a module whose lint was
-/// told not to abort on them.
+/// told not to abort on them (which `soften` has already made warnings).
 pub fn failing(run: &Run, cfg: &Config, indices: &[usize]) -> usize {
     let mut r = Resolver::new(cfg);
     let play = in_play(cfg);
@@ -1504,7 +1534,7 @@ android {
     }
 
     fn sev(e: &Effective, m: &RuleMeta) -> Option<Severity> {
-        let r = e.resolve(m, None);
+        let r = e.resolve(m, None, false);
         r.on.then_some(r.severity)
     }
 
