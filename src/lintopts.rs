@@ -261,6 +261,72 @@ fn file_of(f: &KtFile, e: u32, dir: &str) -> Option<String> {
     Some(join(if root { "" } else { dir }, p))
 }
 
+/// An issue list of lint's options set through `lint` outside a `lint { }` block, as a helper
+/// function of a convention plugin does (`lint.disable += "ParcelCreator"`,
+/// `android.lint.disable.add("X")`, `lintOptions.disable("X")`): the list's name, its ids, and
+/// whether they replace it (`=`). `consts` are the file's string-list constants.
+fn dotted_lint_list(f: &KtFile, n: u32, consts: &HashMap<String, Vec<String>>) -> Option<(String, Vec<String>, bool)> {
+    let tree = f.tree;
+    let is_lint = |r: u32| matches!(f.text(r).rsplit(|&b| b == b'.').next(), Some(b"lint" | b"lintOptions"));
+    let list_name = |name: &[u8]| -> Option<String> {
+        let name = normalize(name)?;
+        matches!(name.as_str(), "disable" | "enable" | "checkOnly" | "informational" | "warning" | "error" | "fatal").then_some(name)
+    };
+    // `lint.disable` itself: (the list's name).
+    let lint_list = |e: u32| -> Option<String> {
+        if tree.k(e) != K::DotQualified {
+            return None;
+        }
+        let (recv, sel) = psi::qualified_parts(f, e)?;
+        if tree.k(sel) != K::NameRef || !is_lint(recv) {
+            return None;
+        }
+        list_name(f.text(sel))
+    };
+    let ids = |e: u32| -> Option<Vec<String>> {
+        strings_of(f, e).or_else(|| {
+            let r = psi::deparenthesize(f, e);
+            let key = match tree.k(r) {
+                K::NameRef => std::str::from_utf8(f.text(r)).ok(),
+                K::DotQualified => psi::qualified_parts(f, r).and_then(|(_, sel)| std::str::from_utf8(f.text(sel)).ok()),
+                _ => None,
+            }?;
+            consts.get(key).cloned()
+        })
+    };
+    match tree.k(n) {
+        K::Binary if matches!(f.op_kind(n), T::Eq | T::PlusEq) => {
+            let (l, r) = (tree.first_child(n)?, tree.last_child(n)?);
+            Some((lint_list(l)?, ids(r)?, f.op_kind(n) == T::Eq))
+        }
+        K::DotQualified => {
+            let (recv, sel) = psi::qualified_parts(f, n)?;
+            if tree.k(sel) != K::Call {
+                return None;
+            }
+            if let Some(name) = lint_list(recv) {
+                // `lint.disable.add("X")`, `lint.disable.addAll(LIST)`.
+                if !matches!(psi::callee_name(f, sel), Some(b"add" | b"addAll")) {
+                    return None;
+                }
+                let e = psi::value_args(f, sel).next().and_then(|a| psi::arg_expression(f, a))?;
+                return Some((name, ids(e)?, false));
+            }
+            // The old DSL's `lintOptions.disable("A", "B")`.
+            if !is_lint(recv) {
+                return None;
+            }
+            let name = list_name(psi::callee_name(f, sel)?)?;
+            let mut all = Vec::new();
+            for a in psi::value_args(f, sel) {
+                all.extend(ids(psi::arg_expression(f, a)?)?);
+            }
+            Some((name, all, false))
+        }
+        _ => None,
+    }
+}
+
 fn read_script(src: &[u8], dir: &str, file: &str) -> Script {
     let mut ws = KtWorkspace::default();
     ws.parse_script(src);
@@ -290,6 +356,16 @@ fn read_script(src: &[u8], dir: &str, file: &str) -> Script {
                 };
                 for st in tree.children(block) {
                     statement(&f, st, dir, &mut s);
+                }
+            }
+            K::Binary | K::DotQualified if !in_call(n, b"lint") && !in_call(n, b"lintOptions") => {
+                if let Some((name, ids, assign)) = dotted_lint_list(&f, n, &HashMap::new()) {
+                    if assign {
+                        if let Some(l) = s.opts.list(&name) {
+                            l.clear();
+                        }
+                    }
+                    s.opts.add(&name, &ids);
                 }
             }
             K::Call if psi::callee_name(&f, n) == Some(b"project") && in_call(n, b"dependencies") => {
@@ -433,6 +509,20 @@ pub(crate) fn read_convention_lint_options(
                     s.opts.add(&name, ids);
                 }
             }
+        }
+    }
+    // Outside a `lint { }` block: a helper's `lint.disable += "ParcelCreator"`.
+    for n in 0..tree.len() {
+        if !matches!(tree.k(n), K::Binary | K::DotQualified) || is_conditional(n) {
+            continue;
+        }
+        if let Some((name, ids, assign)) = dotted_lint_list(&f, n, &const_lists) {
+            if assign {
+                if let Some(l) = s.opts.list(&name) {
+                    l.clear();
+                }
+            }
+            s.opts.add(&name, &ids);
         }
     }
     s.opts.baseline = None;
@@ -1474,6 +1564,19 @@ mod tests {
 
     fn opts(src: &str) -> LintOptions {
         read_script(src.as_bytes(), "app", "app/build.gradle.kts").opts
+    }
+
+    #[test]
+    fn reads_lint_lists_set_outside_a_lint_block() {
+        let conv = |src: &str| read_convention_lint_options(src.as_bytes(), "build-logic/src/main/kotlin/Parcelize.kt", &HashMap::new());
+        let o = conv("fun Project.kotlinParcelize() {\n    pluginManager.apply(\"kotlin-parcelize\")\n    android {\n        lint.disable += \"ParcelCreator\"\n        lint.enable.add(\"A\")\n        lintOptions.disable(\"B\", \"C\")\n        if (x) { lint.disable += \"Cond\" }\n        lint.error += setOf(\"E\")\n        other.disable += \"NotLint\"\n        lint.baseline = file(\"b.xml\")\n    }\n}\nval LIST = listOf(\"L1\", \"L2\")\nfun Project.more() { extensions.configure<LibraryExtension> { lint.disable.addAll(LIST) } }\n");
+        assert_eq!(o.disable, ["ParcelCreator", "B", "C", "L1", "L2"]);
+        assert_eq!(o.enable, ["A"]);
+        assert_eq!(o.error, ["E"]);
+        // In a module's script too.
+        let m = opts("android {\n    lint.disable += \"X\"\n    lint { disable += \"Y\" }\n}\nandroid.lint.checkOnly.add(\"Z\")\n");
+        assert_eq!(m.disable, ["X", "Y"]);
+        assert_eq!(m.check_only, ["Z"]);
     }
 
     #[test]
