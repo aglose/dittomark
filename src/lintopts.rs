@@ -323,6 +323,119 @@ fn read_script(src: &[u8], dir: &str, file: &str) -> Script {
     s
 }
 
+/// Extract unconditional literal `lint { ... }` / `lintOptions { ... }` / `lint.apply { ... }`
+/// options from a convention plugin source (`.kt` or `.gradle.kts`) for `dittomark init`.
+/// Conditional blocks (`if` / `when`) and module-relative paths (`baseline`, `lintConfig`) are
+/// skipped so only build-wide literal settings are returned.
+pub(crate) fn read_convention_lint_options(src: &[u8], file: &str) -> LintOptions {
+    let mut ws = KtWorkspace::default();
+    if file.ends_with(".kts") {
+        ws.parse_script(src);
+    } else {
+        ws.parse(src);
+    }
+    let f = KtFile { path: file, src, lexed: &ws.lexed, tree: &ws.tree, root: "", script: file.ends_with(".kts") };
+    let tree = f.tree;
+    // Collect simple `val FOO = setOf("A", "B")` / `listOf(...)` string-list constants in the file.
+    let mut const_lists: HashMap<&[u8], Vec<String>> = HashMap::new();
+    for n in 0..tree.len() {
+        if tree.k(n) != K::Property {
+            continue;
+        }
+        let Some(name) = f.name(n) else { continue };
+        let Some(name_node) = f.name_node(n) else { continue };
+        let init = tree
+            .children(n)
+            .skip_while(|&c| c != name_node)
+            .skip(1)
+            .find(|&c| !matches!(tree.k(c), K::TypeReference | K::TypeConstraintList | K::PropertyDelegate | K::PropertyAccessor));
+        if let Some(v) = init.and_then(|e| strings_of(&f, e)) {
+            const_lists.insert(name, v);
+        }
+    }
+    let is_conditional = |mut n: u32| -> bool {
+        while let Some(p) = tree.parent_of(n) {
+            if matches!(tree.k(p), K::If | K::When) {
+                return true;
+            }
+            n = p;
+        }
+        false
+    };
+    let mut s = Script { opts: LintOptions::default(), deps: Vec::new(), warnings: Vec::new() };
+    for n in 0..tree.len() {
+        if tree.k(n) != K::Call || is_conditional(n) {
+            continue;
+        }
+        let is_lint_call = matches!(psi::callee_name(&f, n), Some(b"lint" | b"lintOptions"))
+            || (matches!(psi::callee_name(&f, n), Some(b"apply" | b"run" | b"also" | b"let"))
+                && tree.parent_of(n).is_some_and(|p| {
+                    matches!(tree.k(p), K::DotQualified | K::SafeQualified)
+                        && psi::qualified_parts(&f, p)
+                            .is_some_and(|(r, sel)| sel == n && matches!(f.text(r).rsplit(|&b| b == b'.').next(), Some(b"lint" | b"lintOptions")))
+                }));
+        if !is_lint_call {
+            continue;
+        }
+        let Some(block) = tree
+            .child(n, K::LambdaArgument)
+            .and_then(|l| tree.child(l, K::Lambda))
+            .and_then(|l| tree.child(l, K::FunctionLiteral))
+            .and_then(|l| tree.child(l, K::Block))
+        else {
+            continue;
+        };
+        for st in tree.children(block) {
+            let before = s.opts.clone();
+            statement(&f, st, "", &mut s);
+            if s.opts == before {
+                // Handle `disable += CONST_LIST` / `disable.addAll(CONST_LIST)` where `CONST_LIST`
+                // is a literal string collection in the same convention plugin file.
+                let (name, rhs, assign) = match tree.k(st) {
+                    K::Binary if matches!(f.op_kind(st), T::Eq | T::PlusEq) => {
+                        let (Some(l), Some(r)) = (tree.first_child(st), tree.last_child(st)) else { continue };
+                        if tree.k(l) != K::NameRef {
+                            continue;
+                        }
+                        let Some(name) = normalize(f.text(l)) else { continue };
+                        (name, r, f.op_kind(st) == T::Eq)
+                    }
+                    K::DotQualified => {
+                        let Some((recv, sel)) = psi::qualified_parts(&f, st) else { continue };
+                        if tree.k(recv) != K::NameRef || tree.k(sel) != K::Call || !matches!(psi::callee_name(&f, sel), Some(b"add" | b"addAll")) {
+                            continue;
+                        }
+                        let Some(name) = normalize(f.text(recv)) else { continue };
+                        let Some(e) = psi::value_args(&f, sel).next().and_then(|a| psi::arg_expression(&f, a)) else { continue };
+                        (name, e, false)
+                    }
+                    _ => continue,
+                };
+                if !matches!(name.as_str(), "disable" | "enable" | "checkOnly" | "informational" | "warning" | "error" | "fatal") {
+                    continue;
+                }
+                let r = psi::deparenthesize(&f, rhs);
+                let key = match tree.k(r) {
+                    K::NameRef => Some(f.text(r)),
+                    K::DotQualified => psi::qualified_parts(&f, r).map(|(_, sel)| f.text(sel)),
+                    _ => None,
+                };
+                if let Some(ids) = key.and_then(|k| const_lists.get(k)) {
+                    if assign {
+                        if let Some(l) = s.opts.list(&name) {
+                            l.clear();
+                        }
+                    }
+                    s.opts.add(&name, ids);
+                }
+            }
+        }
+    }
+    s.opts.baseline = None;
+    s.opts.lint_config.clear();
+    s.opts
+}
+
 fn statement(f: &KtFile, st: u32, dir: &str, s: &mut Script) {
     let tree = f.tree;
     let unread = |s: &mut Script, name: &str| {

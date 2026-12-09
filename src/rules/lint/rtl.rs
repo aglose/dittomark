@@ -555,7 +555,9 @@ impl LintCheck for Check {
             // main project's manifest when its merged manifest has an `<application>` element,
             // does not specify `android:supportsRtl` anywhere in the merged manifest (main module,
             // transitive project dependencies, or external AAR manifests), and targets API >= 17.
+            let multi_module = p.modules.len() > 1;
             let has_any_app = p.module_info.iter().any(|info| info.kind == crate::project::ModuleKind::Application);
+            let has_any_unknown = p.module_info.iter().any(|info| info.kind == crate::project::ModuleKind::Unknown);
             let mut seen_mains: Vec<u32> = Vec::new();
             for u in uses {
                 for main in mains(p, u.file) {
@@ -563,10 +565,19 @@ impl LintCheck for Check {
                         continue;
                     }
                     seen_mains.push(main);
-                    // In a multi-module build with an application module, library modules do not
-                    // own the app's `android:supportsRtl` setting (even if a convention plugin
-                    // hid the app -> library edge when running without a model).
-                    if has_any_app && p.module_info.get(main as usize).is_some_and(|i| i.kind == crate::project::ModuleKind::Library) {
+                    let main_kind = p.module_info.get(main as usize).map(|i| i.kind).unwrap_or(crate::project::ModuleKind::Unknown);
+                    // In a multi-module build without `.dittomark/model`, convention plugins hide
+                    // `com.android.application` / `com.android.library` (`ModuleKind::Unknown`),
+                    // so a library manifest declaring `<application>` (e.g. for services or
+                    // activities) cannot be distinguished from an application module. Stay silent
+                    // rather than over-reporting `RtlEnabled` on library manifests.
+                    if multi_module && main_kind == crate::project::ModuleKind::Unknown {
+                        continue;
+                    }
+                    // In a multi-module build with an application module (or unknown-kind modules
+                    // that may include an app), library modules do not own the app's
+                    // `android:supportsRtl` setting.
+                    if main_kind == crate::project::ModuleKind::Library && (has_any_app || (multi_module && has_any_unknown)) {
                         continue;
                     }
                     if target_of(p, main).is_some_and(|t| t < RTL_API) {

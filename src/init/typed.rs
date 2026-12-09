@@ -180,6 +180,31 @@ fn ci_files(root: &Path, files: &[String]) -> Vec<(String, String)> {
     for d in CI_DIRS {
         walk_all(&root.join(d), d, 0, &mut paths);
     }
+    // Multi-composite monorepo: when `root` is a composite subdirectory with no `.github/` of its
+    // own, look up to the enclosing git root (at most 3 levels up) for `.github/workflows` and
+    // `.github/actions` so `init` still sees CI tasks like `detektDebug`.
+    if !root.join(".github").is_dir() {
+        let mut cur = root.parent();
+        let mut up = String::new();
+        for _ in 0..3 {
+            let Some(dir) = cur else { break };
+            up.push_str(if up.is_empty() { ".." } else { "/.." });
+            let is_git_root = dir.join(".git").exists();
+            if is_git_root && dir.join(".github").is_dir() {
+                for sub in [".github/workflows", ".github/actions"] {
+                    let p = dir.join(sub);
+                    if p.is_dir() {
+                        walk_all(&p, &format!("{up}/{sub}"), 0, &mut paths);
+                    }
+                }
+                break;
+            }
+            if is_git_root {
+                break;
+            }
+            cur = dir.parent();
+        }
+    }
     paths.retain(|f| {
         let name = f.rsplit('/').next().unwrap_or(f);
         match name.rsplit_once('.') {

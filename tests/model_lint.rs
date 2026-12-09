@@ -2723,3 +2723,65 @@ class OtherBag { fun putString(k: String, v: String) {} }
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+#[test]
+fn rtl_enabled_stays_silent_on_convention_plugin_libraries_without_model() {
+    let layout_rtl = "<TextView xmlns:android=\"http://schemas.android.com/apk/res/android\" android:textAlignment=\"viewStart\" android:gravity=\"start\"/>\n";
+    let dir = temp_dir("rtl-conv-plugins");
+    write_file(&dir, "settings.gradle.kts", "include(\":app\", \":ui\", \":sessions:repository\")\n");
+    write_file(&dir, "app/build.gradle.kts", "plugins { id(\"company.android.application\") }\n");
+    write_file(
+        &dir,
+        "app/src/main/AndroidManifest.xml",
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><application android:supportsRtl=\"true\"/></manifest>\n",
+    );
+    for lib in ["ui", "sessions/repository"] {
+        write_file(&dir, &format!("{lib}/build.gradle.kts"), "plugins { id(\"company.android.library\") }\n");
+        write_file(
+            &dir,
+            &format!("{lib}/src/main/AndroidManifest.xml"),
+            "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><application><service android:name=\".Svc\"/></application></manifest>\n",
+        );
+        write_file(&dir, &format!("{lib}/src/main/res/layout/a.xml"), layout_rtl);
+    }
+
+    // Without .dittomark/model, all module kinds are Unknown -> must not over-report RtlEnabled on library manifests.
+    let mut cfg = Config::new(dir.clone());
+    cfg.detekt_enabled = false;
+    cfg.only = vec!["RtlEnabled".into()];
+    let run = Engine::new(cfg).run();
+    assert!(run.findings.is_empty(), "expected 0 RtlEnabled on convention-plugin libraries without model, got {:?}", run.findings);
+
+    // With .dittomark/model identifying :app as Application and libraries as Library, if :app omits
+    // supportsRtl, RtlEnabled reports ONLY on :app's manifest (never on the libraries).
+    write_file(
+        &dir,
+        "app/src/main/AndroidManifest.xml",
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><application/></manifest>\n",
+    );
+    let model = Arc::new(Model {
+        key: key::staleness_key(&dir),
+        modules: vec![
+            Module {
+                path: ":app".into(),
+                dir: "app".into(),
+                kind: Some("app".into()),
+                min_sdk: Some(24),
+                target_sdk: Some(35),
+                project_deps: vec![":ui".into(), ":sessions:repository".into()],
+                ..Module::default()
+            },
+            Module { path: ":ui".into(), dir: "ui".into(), kind: Some("lib".into()), min_sdk: Some(24), target_sdk: Some(35), ..Module::default() },
+            Module { path: ":sessions:repository".into(), dir: "sessions/repository".into(), kind: Some("lib".into()), min_sdk: Some(24), target_sdk: Some(35), ..Module::default() },
+        ],
+        ..Model::default()
+    });
+    let mut cfg_model = Config::new(dir.clone());
+    cfg_model.detekt_enabled = false;
+    cfg_model.only = vec!["RtlEnabled".into()];
+    cfg_model.model = Some(model);
+    let run_model = Engine::new(cfg_model).run();
+    let files: Vec<&str> = run_model.findings.iter().map(|f| run_model.files[f.file as usize].rel.as_str()).collect();
+    assert_eq!(files, vec!["app/src/main/AndroidManifest.xml"], "expected RtlEnabled only on :app with model");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+

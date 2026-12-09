@@ -745,3 +745,95 @@ class LinterPlugin : Plugin<Project> {
     assert!(toml2.contains("config = \"detekt.yml\"\n"), "main config must remain detekt.yml:\n{toml2}");
     let _ = std::fs::remove_dir_all(&mono);
 }
+
+#[test]
+fn init_resolves_root_dir_parent_include_build_computed_detekt_configs_and_convention_lint() {
+    let mono = temp_dir("monorepo-parent-expr");
+    // Monorepo git root with shared CI workflow and root-level detekt configs.
+    std::fs::create_dir_all(mono.join(".git")).unwrap();
+    write(
+        &mono,
+        ".github/workflows/ci.yml",
+        "jobs:\n  detekt:\n    steps:\n      - run: ./gradlew detektDebug ktlintCheck\n",
+    );
+    write(&mono, "detekt.yml", "style:\n  MagicNumber:\n    active: false\n");
+    write(&mono, "detekt-kts.yml", "empty-blocks:\n  EmptyFunctionBlock:\n    active: true\n");
+    write(&mono, ".editorconfig", "root = true\n\n[*.{kt,kts}]\nktlint_code_style = android_studio\n");
+
+    // Sibling convention plugin build referenced via `${rootDir.parent}/gradle-utilities`.
+    write(&mono, "gradle-utilities/build.gradle.kts", "plugins {\n    `kotlin-dsl`\n}\n");
+    write(
+        &mono,
+        "gradle-utilities/src/main/kotlin/LinterPlugin.kt",
+        r#"import io.gitlab.arturbosch.detekt.Detekt
+import io.gitlab.arturbosch.detekt.extensions.DetektExtension
+import org.gradle.api.Plugin
+import org.gradle.api.Project
+
+private val DISABLED_LINT_CHECKS = setOf("GradleDependency", "OldTargetApi")
+
+class LinterPlugin : Plugin<Project> {
+    override fun apply(target: Project) {
+        target.pluginManager.apply("io.gitlab.arturbosch.detekt")
+        val detektConfig = target.rootDir.resolve("../detekt.yml")
+        target.extensions.configure(DetektExtension::class.java) {
+            buildUponDefaultConfig = true
+            config.setFrom(detektConfig)
+        }
+        target.tasks.withType(Detekt::class.java).configureEach {
+            exclude("**/generated/**")
+        }
+        target.tasks.register("detektBuildScripts", Detekt::class.java) {
+            setSource(target.files(target.projectDir))
+            include("*.gradle.kts")
+            config.setFrom(target.rootDir.resolve("../detekt-kts.yml"))
+        }
+        target.android {
+            lint {
+                warningsAsErrors = true
+                ignoreTestSources = true
+                disable += DISABLED_LINT_CHECKS
+                if (target.name == "special") {
+                    error += "ConvertToWebp"
+                }
+            }
+        }
+    }
+}
+"#,
+    );
+
+    // Composite project inside the monorepo.
+    let comp = mono.join("composite-b");
+    write(
+        &comp,
+        "settings.gradle.kts",
+        "pluginManagement {\n    includeBuild(\"${rootDir.parent}/gradle-utilities\")\n}\ninclude(\":app\")\n",
+    );
+    write(&comp, "app/build.gradle.kts", "plugins {\n    id(\"company.linter\")\n}\n");
+
+    let o = run(&["init", s(&comp)]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml = std::fs::read_to_string(comp.join("dittomark.toml")).unwrap();
+
+    assert!(toml.contains("config = \"../detekt.yml\"\n"), "expected parent detekt.yml:\n{toml}");
+    assert!(toml.contains("[[detekt.sets]]\ninclude = [\"**/*.gradle.kts\"]\nconfig = \"../detekt-kts.yml\"\n"), "expected parent detekt-kts.yml set:\n{toml}");
+    assert!(toml.contains("**/src/*/{kotlin,java}/**/generated/**"), "expected convention exclude:\n{toml}");
+    assert!(!toml.contains("type-resolution = \"off\""), "expected type resolution from ../.github/workflows/ci.yml:\n{toml}");
+    assert!(toml.contains("warnings-as-errors = true\n"), "expected convention warnings-as-errors:\n{toml}");
+    assert!(toml.contains("ignore-test-sources = true\n"), "expected convention ignore-test-sources:\n{toml}");
+    assert!(toml.contains("disable = [\"GradleDependency\", \"OldTargetApi\"]\n"), "expected convention lint disables:\n{toml}");
+    assert!(!toml.contains("ConvertToWebp"), "conditional lint error must not be emitted:\n{toml}");
+    assert!(toml.contains("(../.editorconfig sets ktlint_* properties)") && toml.contains("\n[ktlint]\n") && toml.contains("\nenabled = true\n"), "expected parent .editorconfig to enable ktlint:\n{toml}");
+
+    // Verify generated TOML loads cleanly via Config::load.
+    let cfg = Config::load(comp.clone(), &comp.join("dittomark.toml")).unwrap();
+    assert!(cfg.detekt_text.contains("MagicNumber"));
+    assert_eq!(cfg.detekt_sets.len(), 1);
+    assert_eq!(cfg.detekt_sets[0].include, vec!["**/*.gradle.kts"]);
+    assert_eq!(cfg.lint_opts.warnings_as_errors, Some(true));
+    assert_eq!(cfg.lint_opts.ignore_test_sources, Some(true));
+    assert_eq!(cfg.lint_disable, vec!["GradleDependency", "OldTargetApi"]);
+    assert!(cfg.ktlint_enabled);
+    let _ = std::fs::remove_dir_all(&mono);
+}
