@@ -195,17 +195,13 @@ Remaining work to reach real parity on `callisto`/`home`:
 4. **Improve `lint-baseline.xml` import matching (`src/baseline_import.rs`):**
    - Add lint's `sameMessage` quote normalization and variant deduplication so importing 406 per-module `lint-baseline.xml` files matches cleanly without spurious "new" entries.
 
-### B2. Extend `dittomark model` to Eliminate Hand-Mirrored `LinterPlugin.kt` & Gradle Settings (Gap 5)
-- **Symptom:** `*/dittomark.toml` has to manually copy `LinterPlugin.kt`'s lint disable list, severities, baseline exclusions, `minSdk`, and source sets; changes to `LinterPlugin.kt` silently drift. Module-level `detekt` task settings aren't read either.
-- **Root cause:** `src/model/classpath.init.gradle` currently dumps `jdk`, `module`, `kind`, `sdk`, `boot`, `placeholder`, `res-value`, `build-config-field`, `config`/`artifact`, `project-dep`, and `manifest` — it does **not** dump convention-plugin `lint {}`, `vectorDrawables`, source sets, or `detekt` task options.
-- **Fix (`src/model/classpath.init.gradle`, `src/model/gradle.rs`, `src/model/mod.rs`, `src/lintopts.rs`):**
-  1. **Dump effective AGP `android.lint { ... }` options per module:** `disable`, `enable`, `checkOnly`, `informational`, `warning`, `error`, `fatal`, `warningsAsErrors`, `ignoreWarnings`, `checkAllWarnings`, `abortOnError`, `checkTestSources`, `ignoreTestSources`, `ignoreTestFixturesSources`, `checkDependencies`, `lintConfig`, `baseline`. Layer these into `src/lintopts.rs` so convention plugins (`LinterPlugin.kt`) apply automatically with zero duplication in `dittomark.toml`.
-  2. **Dump `vectorDrawables.useSupportLibrary` and custom Android source sets (`java.srcDirs`, `res.srcDirs`, `manifest.srcFile`):** Fixes `VectorRaster` recall and closes the custom-source-set gap noted in `docs/KNOWN-GAPS.md:131`.
-  3. **Dump module-level `detekt` extension/task configuration:** `config` files, `excludes`, `buildUponDefaultConfig`, `baseline`, and `detektBuildScripts` inputs so per-module detekt overrides don't drift.
-  4. **Composite-build & monorepo ergonomics for `dittomark model`:**
-     - Allow finding `gradlew` in ancestor directories (or via `--gradlew PATH`) when running `dittomark model` inside a sub-composite (`home/`, `callisto/`).
-     - Support `includeBuild(...)` composite dependencies in `classpath.init.gradle` (e.g. `shared/`).
-     - ~~Store portable path prefixes (`$GRADLE_USER_HOME`, `$ANDROID_HOME`, `$JAVA_HOME`) in `.dittomark/model` so CI can cache `.dittomark/model` keyed on build-script hashes across runners (`PRODUCTIONIZATION.md` §3.3).~~ **Done (`#136`, `src/model/portable.rs`).**
+### B2. Extend `dittomark model` to Eliminate Hand-Mirrored `LinterPlugin.kt` & Gradle Settings (Gap 5) — **Done (`#141`, `#149`, `#151`)**
+- **Symptom:** `*/dittomark.toml` had to manually copy convention-plugin lint disable lists, severities, baseline exclusions, `minSdk`, and source sets; changes could silently drift. Module-level `detekt` task settings weren't read either.
+- **Status (`src/model/classpath.init.gradle`, `src/model/gradle.rs`, `src/model/mod.rs`, `src/lintopts.rs`):** Implemented and configuration-cache compatible (`DittomarkModelTask`):
+  1. **Exports effective AGP `android.lint { ... }` options per module:** `disable`, `enable`, `checkOnly`, `informational`, `warning`, `error`, `fatal`, `warningsAsErrors`, `ignoreWarnings`, `checkAllWarnings`, `abortOnError`, `checkTestSources`, `ignoreTestSources`, `ignoreTestFixturesSources`, `checkDependencies`, `lintConfig`, `baseline`, layered automatically in `src/lintopts.rs`.
+  2. **Exports `vectorDrawables.useSupportLibrary`, `resConfigs`, `compileSdk`, per-variant SDK levels, and custom Android source sets (`java.srcDirs`, `res.srcDirs`, `manifest.srcFile`).**
+  3. **Exports module-level `detekt` extension/task configuration:** `config` files, `excludes`, `buildUponDefaultConfig`, `enabled`, `ignoredBuildTypes`/`ignoredFlavors`/`ignoredVariants`, `baseline`, and `detektBuildScripts`.
+  4. **Composite-build & monorepo ergonomics:** ancestor `gradlew` search / `--gradlew`, `includeBuild` discovery, `--build-type` / `--variant` / `--detekt-only`, `--print-key` / `--if-stale`, `--lint-jars`, and portable `$GRADLE_USER_HOME`/`$ANDROID_HOME`/`$JAVA_HOME` paths (`#136`).
 
 ### B3. Streamline Hybrid Deep-Tier `[import] lint` for Unported & Custom Lint Checks
 - Until custom lint detectors (`jars/lint-checks-core.jar`) are ported to Rust plugins and for the ~45 hard-blocked/Java lint checks, keep `[import] lint` frictionless:

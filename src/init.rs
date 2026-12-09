@@ -139,6 +139,9 @@ pub struct Found {
     /// `buildUponDefaultConfig` as a build script sets it, and which script.
     pub build_upon_default: Option<(bool, String)>,
     pub lint_xmls: Vec<LintXml>,
+    /// Unconditional literal `lint { ... }` options extracted from convention plugins, and the
+    /// files they came from.
+    pub convention_lint: Option<(crate::lintopts::LintOptions, Vec<String>)>,
     pub editorconfig: bool,
     /// Whether, and where, the build runs ktlint.
     pub ktlint: Ktlint,
@@ -279,23 +282,16 @@ pub fn detect(root: &Path) -> Found {
     }
     let mut ext_logic: Vec<(String, std::path::PathBuf)> = Vec::new();
     for (f, text) in scripts.iter().filter(|(f, _)| f.ends_with("settings.gradle.kts") || f.ends_with("settings.gradle")) {
-        for (i, _) in text.match_indices("includeBuild") {
-            if let Some(d) = quoted(text[i..].lines().next().unwrap_or("")).first() {
-                let d = d.trim_start_matches("./").trim_end_matches('/');
-                let base = script_dir(f);
-                if d.is_empty() || d.starts_with('/') {
-                    continue;
-                }
-                let joined = if base.is_empty() { d.to_string() } else { format!("{base}/{d}") };
-                if !d.contains("..") {
-                    logic.push(joined);
-                } else {
-                    let abs = root.join(&joined);
-                    if abs.is_dir() {
-                        if let Ok(canon) = crate::paths::canonical(&abs) {
-                            if !ext_logic.iter().any(|(_, p)| *p == canon) {
-                                ext_logic.push((joined, canon));
-                            }
+        let base = script_dir(f);
+        for joined in include_build_paths(text, base) {
+            if !joined.starts_with("..") && !joined.contains("/..") {
+                logic.push(joined);
+            } else {
+                let abs = root.join(&joined);
+                if abs.is_dir() {
+                    if let Ok(canon) = crate::paths::canonical(&abs) {
+                        if !ext_logic.iter().any(|(_, p)| *p == canon) {
+                            ext_logic.push((joined, canon));
                         }
                     }
                 }
@@ -339,14 +335,35 @@ pub fn detect(root: &Path) -> Found {
         .iter()
         .filter(|(f, _)| (plugin_dirs.iter().any(|d| in_dir(f, d)) || ext_plugin_dirs.iter().any(|d| in_dir(f, d))) && !own_script(f))
         .collect();
+    // Unconditional literal `lint { ... }` options set in convention plugins.
+    let mut conv_lint = crate::lintopts::LintOptions::default();
+    let mut conv_lint_files: Vec<String> = Vec::new();
+    for (f, text) in &conventions {
+        if text.as_bytes().windows(4).any(|w| w.eq_ignore_ascii_case(b"lint")) {
+            let o = crate::lintopts::read_convention_lint_options(text.as_bytes(), f);
+            if !o.is_empty() {
+                conv_lint = conv_lint.over(&o);
+                conv_lint_files.push(f.clone());
+            }
+        }
+    }
+    if !conv_lint.is_empty() {
+        found.convention_lint = Some((conv_lint, conv_lint_files));
+    }
     if found.detekt_plugin.is_none() {
         found.detekt_plugin = conventions.iter().find(|(_, t)| applies_detekt(t)).map(|(f, _)| f.clone());
     }
     // The configuration a convention passes to detekt, when it names it from the root
-    // (`config.setFrom("$rootDir/config/detekt.yml")`): a relative path would be each module's.
+    // (`config.setFrom("$rootDir/config/detekt.yml")`, `rootDir.resolve("../detekt.yml")`,
+    // `config.from(isolated.rootProject.projectDirectory.file("tools/detekt/detekt.yml"))`).
     if found.detekt_named.is_none() {
         found.detekt_named = conventions.iter().find_map(|(f, text)| {
-            let named = rooted_detekt_configs(text, root);
+            let mut named = rooted_detekt_configs(text, root);
+            for rel in resolved_detekt_configs_in_text(text, root) {
+                if !named.contains(&rel) {
+                    named.push(rel);
+                }
+            }
             (!named.is_empty()).then(|| (named, f.clone()))
         });
         if let Some((named, _)) = &found.detekt_named {
@@ -428,12 +445,19 @@ pub fn detect(root: &Path) -> Found {
                 configs = detekt_configs_named(&task.block, "", root, false);
             }
             if configs.is_empty() {
+                configs = resolved_detekt_configs_in_text(&task.block, root);
+            }
+            if configs.is_empty() {
                 for s in quoted(&task.block) {
                     if s.ends_with(".yml") || s.ends_with(".yaml") {
                         let base_name = s.rsplit('/').next().unwrap_or(s);
                         if let Some(hit) = found.detekt_configs.iter().find(|c| c.ends_with(&format!("/{base_name}")) || c.as_str() == base_name) {
                             if !configs.contains(hit) {
                                 configs.push(hit.clone());
+                            }
+                        } else if let Some(rel) = resolve_script_path(s, "", true).filter(|rel| root.join(rel).is_file()) {
+                            if !configs.contains(&rel) {
+                                configs.push(rel);
                             }
                         }
                     }
@@ -587,14 +611,43 @@ pub fn detect(root: &Path) -> Found {
             some.push(if dir.is_empty() { ".".to_string() } else { dir.to_string() });
         }
     }
-    let ktlint_properties = files.iter().filter(|f| *f == ".editorconfig" || f.ends_with("/.editorconfig")).find(|f| {
-        std::fs::read_to_string(root.join(f)).is_ok_and(|t| t.lines().any(|l| l.trim_start().starts_with("ktlint_")))
-    });
+    let has_ktlint_props = |p: &Path| std::fs::read_to_string(p).is_ok_and(|t| t.lines().any(|l| l.trim_start().starts_with("ktlint_")));
+    let ktlint_properties: Option<String> = files
+        .iter()
+        .filter(|f| *f == ".editorconfig" || f.ends_with("/.editorconfig"))
+        .find(|f| has_ktlint_props(&root.join(f)))
+        .cloned()
+        .or_else(|| {
+            // Composite subproject inside a monorepo: ktlint inherits `.editorconfig` up to the
+            // enclosing git root (never walking outside the repository).
+            if root.join(".git").exists() {
+                return None;
+            }
+            let mut candidates: Vec<(String, std::path::PathBuf)> = Vec::new();
+            let mut dir = root;
+            let mut prefix = String::new();
+            let mut found_git = false;
+            for _ in 0..3 {
+                let Some(parent) = dir.parent() else { break };
+                prefix.push_str("../");
+                candidates.push((format!("{prefix}.editorconfig"), parent.join(".editorconfig")));
+                if parent.join(".git").exists() {
+                    found_git = true;
+                    break;
+                }
+                dir = parent;
+            }
+            if !found_git {
+                return None;
+            }
+            candidates.into_iter().find(|(_, p)| p.is_file() && has_ktlint_props(p)).map(|(rel, _)| rel)
+        });
     let unseen = catalogs
         .iter()
         .find(|c| c.plugins.iter().any(|p| KTLINT_IDS.contains(&p.id.as_str())) || c.libraries.iter().any(|l| l.group == "com.pinterest.ktlint" || l.name.contains("ktlint") || l.name.contains("kotlinter")))
         .map(|c| c.path.clone())
-        .or_else(|| scripts.iter().find(|(f, text)| in_logic(f) && (text.contains("ktlint") || text.contains("kotlinter"))).map(|(f, _)| f.to_string()));
+        .or_else(|| scripts.iter().find(|(f, text)| in_logic(f) && (text.contains("ktlint") || text.contains("kotlinter"))).map(|(f, _)| f.to_string()))
+        .or_else(|| conventions.iter().find(|(_, text)| text.contains("ktlint") || text.contains("kotlinter")).map(|(f, _)| f.clone()));
     let all_modules = modules.iter().all(|(d, _)| some.iter().any(|s| s == if d.is_empty() { "." } else { d }));
     found.ktlint = if let Some(why) = everywhere {
         Ktlint::All(why)
@@ -852,9 +905,19 @@ fn detekt_configs_named(text: &str, dir: &str, root: &Path, rooted_only: bool) -
         if rooted_only && !["rootDir", "rootProject", "rootDirectory"].iter().any(|r| stmt.contains(r)) {
             continue;
         }
-        let rooted = stmt.contains("rootProject.file");
-        // From the root: `$rootDir/…`, or a path given to the root's `file(…)`; not `$projectDir/…`.
-        let by_call = stmt.contains("rootProject") || stmt.contains("rootDirectory");
+        let parent_call = [
+            "rootDir.parent",
+            "rootDir.parentFile",
+            "rootProject.rootDir.parent",
+            "rootProject.projectDir.parent",
+            "project.rootDir.parent",
+            "settingsDir.parent",
+            "settingsDir.parentFile",
+        ]
+        .iter()
+        .any(|p| stmt.contains(p));
+        let by_call = stmt.contains("rootDir") || stmt.contains("rootProject") || stmt.contains("rootDirectory");
+        let rooted = by_call;
         for s in quoted(stmt) {
             if !(s.ends_with(".yml") || s.ends_with(".yaml")) {
                 continue;
@@ -862,10 +925,110 @@ fn detekt_configs_named(text: &str, dir: &str, root: &Path, rooted_only: bool) -
             if rooted_only && !(s.contains("rootDir") || s.contains("rootProject") || by_call && !s.contains('$')) {
                 continue;
             }
-            if let Some(rel) = resolve_script_path(s, dir, rooted).filter(|rel| root.join(rel).is_file()) {
+            let (eff_dir, eff_rooted) = if parent_call && !s.contains('$') { ("..", false) } else { (dir, rooted) };
+            if let Some(rel) = resolve_script_path(s, eff_dir, eff_rooted).filter(|rel| root.join(rel).is_file()) {
                 if !out.contains(&rel) {
                     out.push(rel);
                 }
+            }
+        }
+    }
+    out
+}
+
+/// Extract detekt YAML configs referenced via `rootDir.resolve("...")`, `rootDir.parentFile.resolve("...")`,
+/// `File(rootDir.parent, "...")`, or `rootProject.file("...")` anywhere in a convention plugin (e.g.
+/// stored in a helper `val` before `config.setFrom(cfg)`). Only paths whose file name contains
+/// `detekt` and exist on disk relative to `root` are kept.
+fn resolved_detekt_configs_in_text(text: &str, root: &Path) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for line in text.lines() {
+        if !["rootDir", "rootProject", "rootDirectory"].iter().any(|n| line.contains(n)) {
+            continue;
+        }
+        if !(line.contains(".resolve(") || line.contains("File(") || line.contains(".file(") || line.contains("files(")) {
+            continue;
+        }
+        let parent_call = [
+            "rootDir.parent",
+            "rootDir.parentFile",
+            "rootProject.rootDir.parent",
+            "rootProject.projectDir.parent",
+            "project.rootDir.parent",
+        ]
+        .iter()
+        .any(|p| line.contains(p));
+        for s in quoted(line) {
+            if !(s.ends_with(".yml") || s.ends_with(".yaml")) {
+                continue;
+            }
+            let fname = s.rsplit('/').next().unwrap_or(s).to_ascii_lowercase();
+            if !fname.contains("detekt") {
+                continue;
+            }
+            let (eff_dir, eff_rooted) = if parent_call && !s.contains('$') { ("..", false) } else { ("", true) };
+            if let Some(rel) = resolve_script_path(s, eff_dir, eff_rooted).filter(|rel| root.join(rel).is_file()) {
+                if !out.contains(&rel) {
+                    out.push(rel);
+                }
+            }
+        }
+    }
+    out
+}
+
+/// Extract relative paths from `includeBuild(...)` statements in `settings.gradle(.kts)`, supporting
+/// string literals (`"../build-logic"`), Gradle path interpolations (`"${rootDir.parent}/build-logic"`,
+/// `"$rootDir/../build-logic"`), and `File`/`resolve` expressions (`rootDir.resolve("../build-logic")`,
+/// `rootDir.parentFile.resolve("build-logic")`, `File(rootDir.parent, "build-logic")`).
+fn include_build_paths(text: &str, base: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let b = text.as_bytes();
+    for (at, _) in text.match_indices("includeBuild") {
+        let end = at + "includeBuild".len();
+        if (at > 0 && (b[at - 1].is_ascii_alphanumeric() || b[at - 1] == b'_'))
+            || b.get(end).is_some_and(|c| c.is_ascii_alphanumeric() || *c == b'_')
+        {
+            continue;
+        }
+        let rest = text[end..].trim_start_matches([' ', '\t']);
+        let arg_expr = if rest.starts_with('(') {
+            let mut depth = 0i32;
+            let mut close = rest.len();
+            for (i, c) in rest.char_indices() {
+                match c {
+                    '(' => depth += 1,
+                    ')' => {
+                        depth -= 1;
+                        if depth == 0 {
+                            close = i + 1;
+                            break;
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            &rest[..close]
+        } else {
+            rest.lines().next().unwrap_or("")
+        };
+        let parent_call = [
+            "rootDir.parent",
+            "rootDir.parentFile",
+            "settingsDir.parent",
+            "settingsDir.parentFile",
+            "rootProject.projectDir.parent",
+            "rootProject.rootDir.parent",
+        ]
+        .iter()
+        .any(|p| arg_expr.contains(p));
+        let rooted_call = arg_expr.contains("rootDir") || arg_expr.contains("settingsDir") || arg_expr.contains("rootProject");
+        let Some(s) = quoted(arg_expr).into_iter().next() else { continue };
+        let (eff_dir, eff_rooted) = if parent_call && !s.contains('$') { ("..", false) } else { (base, rooted_call) };
+        if let Some(rel) = resolve_script_path(s, eff_dir, eff_rooted) {
+            let rel = rel.trim_end_matches('/').to_string();
+            if !rel.is_empty() && !out.contains(&rel) {
+                out.push(rel);
             }
         }
     }
@@ -934,10 +1097,38 @@ fn quoted(text: &str) -> Vec<&str> {
     out
 }
 
-/// A path a script gives (`"$rootDir/config/detekt.yml"`, `"../config/detekt.yml"`), relative to
-/// the root, with `/`; `None` when it is not one `init` can follow (another variable, or outside).
+/// A path a script gives (`"$rootDir/config/detekt.yml"`, `"${rootDir.parent}/detekt.yml"`,
+/// `"../config/detekt.yml"`), relative to the root, with `/`; `None` when it is not one `init`
+/// can follow (another variable, or an absolute path).
 fn resolve_script_path(s: &str, dir: &str, rooted: bool) -> Option<String> {
-    let (base, rest) = if let Some(r) = ["$rootDir", "${rootDir}", "${rootProject.rootDir}", "${rootProject.projectDir}", "${project.rootDir}"].iter().find_map(|p| s.strip_prefix(p)) {
+    let (base, rest) = if let Some(r) = [
+        "${rootDir.parentFile}",
+        "${rootDir.parent}",
+        "${rootProject.rootDir.parentFile}",
+        "${rootProject.rootDir.parent}",
+        "${rootProject.projectDir.parentFile}",
+        "${rootProject.projectDir.parent}",
+        "${project.rootDir.parentFile}",
+        "${project.rootDir.parent}",
+        "${settingsDir.parentFile}",
+        "${settingsDir.parent}",
+    ]
+    .iter()
+    .find_map(|p| s.strip_prefix(p))
+    {
+        ("..", r)
+    } else if let Some(r) = [
+        "$rootDir",
+        "${rootDir}",
+        "${rootProject.rootDir}",
+        "${rootProject.projectDir}",
+        "${project.rootDir}",
+        "$settingsDir",
+        "${settingsDir}",
+    ]
+    .iter()
+    .find_map(|p| s.strip_prefix(p))
+    {
         ("", r)
     } else if let Some(r) = ["$projectDir", "${projectDir}", "${project.projectDir}"].iter().find_map(|p| s.strip_prefix(p)) {
         (dir, r)
@@ -953,12 +1144,16 @@ fn resolve_script_path(s: &str, dir: &str, rooted: bool) -> Option<String> {
         match p {
             "" | "." => {}
             ".." => {
-                parts.pop()?;
+                if parts.last().is_some_and(|&x| x != "..") {
+                    parts.pop();
+                } else {
+                    parts.push("..");
+                }
             }
             p => parts.push(p),
         }
     }
-    Some(parts.join("/"))
+    (!parts.is_empty()).then(|| parts.join("/"))
 }
 
 /// The words after `key` in `text`, at each place `key` stands as a whole word: what follows
@@ -1279,6 +1474,41 @@ pub fn render(found: &Found) -> String {
         },
     }
 
+    if let Some((opts, files)) = &found.convention_lint {
+        s.push_str(&format!(
+            "# {} sets these lint options (without .dittomark/model, convention plugins are not executed):\n",
+            files.join(", ")
+        ));
+        for (key, val) in [
+            ("warnings-as-errors", opts.warnings_as_errors),
+            ("ignore-warnings", opts.ignore_warnings),
+            ("check-all-warnings", opts.check_all_warnings),
+            ("ignore-test-sources", opts.ignore_test_sources),
+            ("ignore-test-fixtures-sources", opts.ignore_test_fixtures_sources),
+            ("check-test-sources", opts.check_test_sources),
+            ("check-dependencies", opts.check_dependencies),
+            ("abort-on-error", opts.abort_on_error),
+            ("check-release-builds", opts.check_release_builds),
+        ] {
+            if let Some(b) = val {
+                s.push_str(&format!("{key} = {b}\n"));
+            }
+        }
+        for (key, list) in [
+            ("disable", &opts.disable),
+            ("enable", &opts.enable),
+            ("check-only", &opts.check_only),
+            ("informational", &opts.informational),
+            ("warning", &opts.warning),
+            ("error", &opts.error),
+            ("fatal", &opts.fatal),
+        ] {
+            if !list.is_empty() {
+                s.push_str(&format!("{key} = [{}]\n", quoted_list(list)));
+            }
+        }
+    }
+
     s.push_str("\n[ktlint]\n");
     let fix = "`dittomark fix` applies ktlint's fixers.";
     match &found.ktlint {
@@ -1491,5 +1721,26 @@ mod tests {
         assert_eq!(baseline_key("baseline = \"b.txt\" # the old one\n"), Some("b.txt".to_string()));
         assert_eq!(baseline_key("[lint]\nbaseline = \"lint-baseline.xml\"\n"), None);
         assert_eq!(baseline_key("# baseline = \"x\"\n"), None);
+    }
+
+    #[test]
+    fn include_build_and_script_paths_resolve_parent_expressions() {
+        let settings = r#"
+pluginManagement {
+    includeBuild("${rootDir.parent}/gradle-utilities")
+    includeBuild(rootDir.resolve("../shared-build"))
+    includeBuild(rootDir.parentFile.resolve("plugins"))
+    includeBuild(File(rootDir.parent, "more-plugins"))
+    includeBuild("../plain")
+}
+"#;
+        assert_eq!(
+            include_build_paths(settings, ""),
+            vec!["../gradle-utilities", "../shared-build", "../plugins", "../more-plugins", "../plain"]
+        );
+        assert_eq!(resolve_script_path("${rootDir.parent}/detekt.yml", "", false), Some("../detekt.yml".to_string()));
+        assert_eq!(resolve_script_path("${rootDir.parentFile}/config/detekt.yml", "", false), Some("../config/detekt.yml".to_string()));
+        assert_eq!(resolve_script_path("../detekt.yml", "", true), Some("../detekt.yml".to_string()));
+        assert_eq!(resolve_script_path("$rootDir/../detekt.yml", "app", false), Some("../detekt.yml".to_string()));
     }
 }
