@@ -32,7 +32,7 @@ pub static UNSANITIZED_FILENAME_FROM_CONTENT_PROVIDER: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&UNSANITIZED_FILENAME_FROM_CONTENT_PROVIDER];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const CURSOR: &str = "android.database.Cursor";

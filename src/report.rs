@@ -107,7 +107,7 @@ pub fn render(run: &Run, indices: Option<&[usize]>, format: Format) -> String {
             out.push_str("\n]\n");
         }
         Format::Sarif => {
-            out.push_str("{\"$schema\":\"https://json.schemastore.org/sarif-2.1.0.json\",\"version\":\"2.1.0\",\"runs\":[{\"tool\":{\"driver\":{\"name\":\"dittomark\",\"rules\":[");
+            out.push_str("{\"$schema\":\"https://json.schemastore.org/sarif-2.1.0.json\",\"version\":\"2.1.0\",\"runs\":[{\"tool\":{\"driver\":{\"name\":\"greenlight\",\"rules\":[");
             let mut used: Vec<u16> = idx.iter().map(|&i| run.findings[i].rule).collect();
             used.sort_unstable();
             used.dedup();

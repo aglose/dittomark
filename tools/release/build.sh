@@ -3,8 +3,8 @@
 #
 #   tools/release/build.sh TARGET [--pgo]
 #
-# Writes dist/dittomark-TARGET.tar.gz (the bare `dittomark` at its root), or for Windows
-# dist/dittomark-TARGET.zip (`dittomark.exe` at its root). The asset names are a contract:
+# Writes dist/greenlight-TARGET.tar.gz (the bare `greenlight` at its root), or for Windows
+# dist/greenlight-TARGET.zip (`greenlight.exe` at its root). The asset names are a contract:
 # action.yml, scripts/install.sh, Cargo.toml's binstall metadata and the Homebrew cask
 # download them by these names.
 #
@@ -22,8 +22,8 @@ target=$1
 pgo=${2:-}
 
 case $target in
-  *windows*) exe=dittomark.exe ;;
-  *) exe=dittomark ;;
+  *windows*) exe=greenlight.exe ;;
+  *) exe=greenlight ;;
 esac
 
 say() { echo "build.sh: $*" >&2; }
@@ -44,7 +44,7 @@ flags() { printf '%s' "${base_flags:+$base_flags }$1"; }
 
 build() {
   # $1: extra RUSTFLAGS, $2: target directory.
-  RUSTFLAGS=$(flags "$1") cargo build --locked --release --target "$target" --target-dir "$2" --bin dittomark
+  RUSTFLAGS=$(flags "$1") cargo build --locked --release --target "$target" --target-dir "$2" --bin greenlight
 }
 
 pgo_build() {
@@ -66,7 +66,7 @@ pgo_build() {
   # One run per fixture set. Exit 1 (findings) is what these runs are for. A run that aborts (a
   # crash: the release profile has panic = "abort") writes no profile, so that set's profile is
   # lost and a warning names it; the build goes on with the rest.
-  LLVM_PROFILE_FILE="$prof_n/dittomark-%p-%m.profraw"
+  LLVM_PROFILE_FILE="$prof_n/greenlight-%p-%m.profraw"
   export LLVM_PROFILE_FILE
   for dir in tests/fixtures/*/; do
     dir=${dir%/}
@@ -75,7 +75,7 @@ pgo_build() {
     "$inst" check "$dir" --all-rules --ktlint --no-baseline --quiet >/dev/null 2>&1 || rc=$?
     [ "$rc" -le 2 ] && continue
     say "warning: the instrumented run over $dir aborted (exit $rc): no profile from it"
-    [ -z "${GITHUB_ACTIONS:-}" ] || echo "::warning title=PGO corpus crash ($target)::dittomark check $dir --all-rules --ktlint aborted (exit $rc)"
+    [ -z "${GITHUB_ACTIONS:-}" ] || echo "::warning title=PGO corpus crash ($target)::greenlight check $dir --all-rules --ktlint aborted (exit $rc)"
   done
   "$inst" fix tests/fixtures/ktlint-fix --dry-run --quiet >/dev/null 2>&1 || true
   "$inst" rules >/dev/null 2>&1 || true
@@ -104,7 +104,7 @@ bin=target/$target/release/$exe
 mkdir -p dist
 case $target in
   *windows*)
-    zip=$PWD/dist/dittomark-$target.zip
+    zip=$PWD/dist/greenlight-$target.zip
     rm -f "$zip"
     # From the binary's own directory, so it is at the archive's root.
     if command -v 7z >/dev/null 2>&1; then
@@ -112,10 +112,10 @@ case $target in
     else
       (cd "target/$target/release" && powershell.exe -NoProfile -Command "Compress-Archive -Path '$exe' -DestinationPath '$(native "$zip")'")
     fi
-    say "wrote dist/dittomark-$target.zip"
+    say "wrote dist/greenlight-$target.zip"
     ;;
   *)
-    tar -czf "dist/dittomark-$target.tar.gz" -C "target/$target/release" dittomark
-    say "wrote dist/dittomark-$target.tar.gz"
+    tar -czf "dist/greenlight-$target.tar.gz" -C "target/$target/release" greenlight
+    say "wrote dist/greenlight-$target.tar.gz"
     ;;
 esac

@@ -12,7 +12,7 @@
 //!
 //! lint looks at every file under the folders of the source sets: `res`, `assets` and the code
 //! folders, at any depth, dot-folders and `build` folders in them included, test source sets too
-//! in its command-line layout. dittomark lists `res` and `assets` (`FileKind::Asset` and
+//! in its command-line layout. greenlight lists `res` and `assets` (`FileKind::Asset` and
 //! `FileKind::Blob`, outside test source sets) and misses a key in a code folder (`src/main/java`),
 //! in a dot-folder or in a `build` folder. It reads the first 4 KiB of each file (more only for
 //! a file whose first line is longer).
@@ -33,7 +33,7 @@ pub static PACKAGED_PRIVATE_KEY: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&PACKAGED_PRIVATE_KEY];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// Bytes read first from each candidate; the first line is nearly always shorter.

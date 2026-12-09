@@ -174,7 +174,7 @@ mod tests {
 
     /// The rule's option, over its fixture: `config-<name>.yml` beside the real tool's
     /// `expected-<name>.xml`. (The fixture test of every type rule runs the default options.)
-    /// Needs `DITTOMARK_TEST_CLASSPATH`, as that test does.
+    /// Needs `GREENLIGHT_TEST_CLASSPATH`, as that test does.
     #[test]
     fn options_never_over_report() {
         let Some(classpath) = crate::test_support::classpath_file("member_name_equals_class_name::options_never_over_report") else { return };

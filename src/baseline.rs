@@ -10,7 +10,7 @@
 //! conflict in it is as local as the change that caused it.
 //!
 //! After them, a section of `#pending` lines (they are comments to a reader that does not know
-//! them): entries imported from the baselines of detekt, lint and ktlint for rules dittomark does
+//! them): entries imported from the baselines of detekt, lint and ktlint for rules greenlight does
 //! not run. They are kept as the other tool wrote them and apply, the other tool's way, once the
 //! rule runs (`crate::baseline_import`).
 
@@ -21,7 +21,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write as _;
 use std::path::Path;
 
-pub const HEADER: &str = "# dittomark baseline v1";
+pub const HEADER: &str = "# greenlight baseline v1";
 
 #[derive(Default)]
 pub struct Baseline {

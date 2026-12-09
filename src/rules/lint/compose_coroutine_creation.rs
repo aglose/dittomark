@@ -11,7 +11,7 @@
 //! declaration's own name.
 //!
 //! Not ported: lint's package test (`isInPackageName`) also takes a member of a class declared
-//! in one of the two packages; dittomark reports top-level functions only (the libraries
+//! in one of the two packages; greenlight reports top-level functions only (the libraries
 //! declare no such member under these names).
 
 use super::composable::in_composition;

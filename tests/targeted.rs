@@ -1,4 +1,4 @@
-//! Targeted runs, as the `dittomark` binary runs them: `check FILE…`, `--files-from`,
+//! Targeted runs, as the `greenlight` binary runs them: `check FILE…`, `--files-from`,
 //! `--changed-since` / `--staged` in a git repository, `fix` on the same, and the baseline's
 //! judging of the files a targeted run does not report on.
 //!
@@ -9,20 +9,20 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 
-const BIN: &str = env!("CARGO_BIN_EXE_dittomark");
+const BIN: &str = env!("CARGO_BIN_EXE_greenlight");
 
 fn cmd(dir: &Path, args: &[&str]) -> Command {
     let mut c = Command::new(BIN);
-    c.args(args).current_dir(dir).env_remove("GITHUB_ACTIONS").env("DITTOMARK_CACHE_DIR", "");
+    c.args(args).current_dir(dir).env_remove("GITHUB_ACTIONS").env("GREENLIGHT_CACHE_DIR", "");
     c
 }
 
 fn run_in(dir: &Path, args: &[&str]) -> Output {
-    cmd(dir, args).output().expect("run dittomark")
+    cmd(dir, args).output().expect("run greenlight")
 }
 
 fn run_stdin(dir: &Path, args: &[&str], input: &str) -> Output {
-    let mut child = cmd(dir, args).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().expect("run dittomark");
+    let mut child = cmd(dir, args).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().expect("run greenlight");
     child.stdin.take().unwrap().write_all(input.as_bytes()).unwrap();
     child.wait_with_output().unwrap()
 }
@@ -40,10 +40,10 @@ fn stderr(o: &Output) -> String {
 }
 
 fn temp_dir(tag: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("dittomark-targeted-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("greenlight-targeted-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    dittomark::paths::canonical(&dir).unwrap()
+    greenlight::paths::canonical(&dir).unwrap()
 }
 
 fn write(path: &Path, text: &str) {
@@ -185,7 +185,7 @@ fn two_modules() -> PathBuf {
 
 #[test]
 fn targeted_runs_report_exactly_the_full_runs_findings_in_those_files() {
-    let no_lint = temp_dir("no-lint").join("dittomark.toml");
+    let no_lint = temp_dir("no-lint").join("greenlight.toml");
     write(&no_lint, "[lint]\nenabled = false\n");
     let no_lint = no_lint.to_str().unwrap().to_string();
     let variants: Vec<(&str, Vec<&str>)> = vec![
@@ -280,10 +280,10 @@ fn paths_find_the_root_and_single_directory_is_the_root() {
 /// as in the full run.
 #[test]
 fn targeted_runs_find_what_deep_supertypes_give() {
-    let required = ["CI", "DITTOMARK_REQUIRE_CLASSPATH"].iter().any(|v| std::env::var(v).is_ok_and(|v| !matches!(v.trim(), "" | "0" | "false")));
-    let Some(cp) = std::env::var_os("DITTOMARK_TEST_CLASSPATH") else {
-        assert!(!required, "deep supertypes: DITTOMARK_TEST_CLASSPATH is not set, and the libraries are required here (CI or DITTOMARK_REQUIRE_CLASSPATH is set)");
-        eprintln!("deep supertypes: skipped (DITTOMARK_TEST_CLASSPATH is not set)");
+    let required = ["CI", "GREENLIGHT_REQUIRE_CLASSPATH"].iter().any(|v| std::env::var(v).is_ok_and(|v| !matches!(v.trim(), "" | "0" | "false")));
+    let Some(cp) = std::env::var_os("GREENLIGHT_TEST_CLASSPATH") else {
+        assert!(!required, "deep supertypes: GREENLIGHT_TEST_CLASSPATH is not set, and the libraries are required here (CI or GREENLIGHT_REQUIRE_CLASSPATH is set)");
+        eprintln!("deep supertypes: skipped (GREENLIGHT_TEST_CLASSPATH is not set)");
         return;
     };
     let cp = cp.to_str().unwrap().to_string();
@@ -296,7 +296,7 @@ fn targeted_runs_find_what_deep_supertypes_give() {
     let chain = |n: usize| (0..=n).map(|i| format!("L{i}")).collect::<Vec<_>>().join(".");
     write(&root.join("src/p/A.kt"), &format!("package p\n\nfun a(x: p.{}): String = x.foo()!!\n", chain(10)));
     write(&root.join("src/p/B.kt"), &format!("package p\n\nfun b(x: p.{}): String = x.foo()!!\n", chain(30)));
-    write(&root.join("dittomark.toml"), "[lint]\nenabled = false\n");
+    write(&root.join("greenlight.toml"), "[lint]\nenabled = false\n");
     let args = ["check", "--root", ".", "--no-baseline", "--format", "json", "--stats", "--only", "UnnecessaryNotNullOperator", "--classpath", &cp];
     let in_b = |o: &Output| -> Vec<String> { findings(&stdout(o)).into_iter().filter(|(f, _)| f == "src/p/B.kt").map(|(_, l)| l).collect() };
     let full = run_in(&root, &[&args[..], &["--threads", "1"]].concat());
@@ -384,7 +384,7 @@ fn changed_since_and_staged_take_the_files_git_says() {
         .args([&["check", "--changed-since", "HEAD"], &ONLY[..]].concat())
         .current_dir(&outside)
         .env("GIT_CEILING_DIRECTORIES", outside.parent().unwrap())
-        .env("DITTOMARK_CACHE_DIR", "")
+        .env("GREENLIGHT_CACHE_DIR", "")
         .output()
         .unwrap();
     assert_eq!(code(&o), 2);
@@ -459,31 +459,31 @@ fn check_and_fix_help_show_the_target_options() {
 /// large (or too private) to be a fixture. Outside CI:
 ///
 /// ```text
-/// DITTOMARK_EQUIV_ROOT=/path/to/project cargo test --release --test targeted -- --ignored
+/// GREENLIGHT_EQUIV_ROOT=/path/to/project cargo test --release --test targeted -- --ignored
 /// ```
 ///
-/// `DITTOMARK_EQUIV_SUBSETS` (default 50) subsets of 1–5 files each, chosen by fixed seeds (half
+/// `GREENLIGHT_EQUIV_SUBSETS` (default 50) subsets of 1–5 files each, chosen by fixed seeds (half
 /// among the files with findings), in each of four configurations: the project's own, with lint
 /// off, with --no-types, and with --all-rules
 /// --ktlint. Run it on a copy: it writes nothing there, but reads the libraries' cache as usual.
 #[test]
 #[ignore]
 fn random_subsets_of_a_project_report_exactly_the_full_runs_findings() {
-    let Ok(root) = std::env::var("DITTOMARK_EQUIV_ROOT") else {
-        eprintln!("DITTOMARK_EQUIV_ROOT is not set: nothing to compare");
+    let Ok(root) = std::env::var("GREENLIGHT_EQUIV_ROOT") else {
+        eprintln!("GREENLIGHT_EQUIV_ROOT is not set: nothing to compare");
         return;
     };
-    let root = dittomark::paths::canonical(Path::new(&root)).expect("DITTOMARK_EQUIV_ROOT");
-    let subsets: u64 = std::env::var("DITTOMARK_EQUIV_SUBSETS").ok().and_then(|v| v.parse().ok()).unwrap_or(50);
+    let root = greenlight::paths::canonical(Path::new(&root)).expect("GREENLIGHT_EQUIV_ROOT");
+    let subsets: u64 = std::env::var("GREENLIGHT_EQUIV_SUBSETS").ok().and_then(|v| v.parse().ok()).unwrap_or(50);
     // The project's configuration with lint off (its paths are the root's, wherever it is).
-    let own = std::fs::read_to_string(root.join("dittomark.toml")).unwrap_or_default();
+    let own = std::fs::read_to_string(root.join("greenlight.toml")).unwrap_or_default();
     let no_lint_text = if own.lines().any(|l| l.trim() == "[lint]") {
         own.lines().map(|l| if l.trim() == "[lint]" { "[lint]\nenabled = false".to_string() } else { l.to_string() }).collect::<Vec<_>>().join("\n") + "\n"
     } else {
         format!("{own}\n[lint]\nenabled = false\n")
     };
     let tmp = temp_dir("equiv");
-    let no_lint = tmp.join("dittomark.toml");
+    let no_lint = tmp.join("greenlight.toml");
     write(&no_lint, &no_lint_text);
     let no_lint = no_lint.to_str().unwrap().to_string();
     let cache = tmp.join("cache");
@@ -514,7 +514,7 @@ fn random_subsets_of_a_project_report_exactly_the_full_runs_findings() {
     files.sort();
     assert!(!files.is_empty(), "{}: no source files", root.display());
     let run = |args: &[&str]| -> Output {
-        let o = Command::new(BIN).args(args).current_dir(&root).env_remove("GITHUB_ACTIONS").env("DITTOMARK_CACHE_DIR", &cache).output().expect("run dittomark");
+        let o = Command::new(BIN).args(args).current_dir(&root).env_remove("GITHUB_ACTIONS").env("GREENLIGHT_CACHE_DIR", &cache).output().expect("run greenlight");
         assert!(code(&o) < 2, "{args:?}: {}", stderr(&o));
         o
     };

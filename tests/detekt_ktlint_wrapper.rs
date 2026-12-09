@@ -1,7 +1,7 @@
-use dittomark::config::Config;
-use dittomark::engine::Engine;
-use dittomark::rules::detekt::ktlint_wrapper;
-use dittomark::rules::detekt_versions::DetektVersion;
+use greenlight::config::Config;
+use greenlight::engine::Engine;
+use greenlight::rules::detekt::ktlint_wrapper;
+use greenlight::rules::detekt_versions::DetektVersion;
 use std::path::PathBuf;
 
 fn project(name: &str, files: &[(&str, &str)]) -> PathBuf {
@@ -18,7 +18,7 @@ fn project(name: &str, files: &[(&str, &str)]) -> PathBuf {
 #[test]
 fn all_101_wrapper_rules_are_registered() {
     assert_eq!(ktlint_wrapper::METAS.len(), 101);
-    let reg = dittomark::rules::Registry::builtin();
+    let reg = greenlight::rules::Registry::builtin();
     let count = reg.kt.iter().filter(|r| r.meta().set == "ktlint").count();
     assert_eq!(count, 101, "expected every ktlint-wrapper rule to resolve in ktlint::by_id");
 }
@@ -32,7 +32,7 @@ fn inactive_without_ktlint_section_even_with_all_rules() {
     let mut cfg = Config::new(dir.clone());
     cfg.lint_enabled = false;
     cfg.detekt_all_rules = true;
-    cfg.detekt = dittomark::yaml::parse("style:\n  active: true\n");
+    cfg.detekt = greenlight::yaml::parse("style:\n  active: true\n");
     let run = Engine::new(cfg).run();
     let _ = std::fs::remove_dir_all(&dir);
     assert!(run.findings.iter().all(|f| run.metas[f.rule as usize].set != "ktlint"));
@@ -47,7 +47,7 @@ fn wrapper_runs_file_node_token_gap_hooks_and_code_styles() {
     let mut cfg = Config::new(dir.clone());
     cfg.lint_enabled = false;
     cfg.detekt_defaults = false;
-    cfg.detekt = dittomark::yaml::parse(
+    cfg.detekt = greenlight::yaml::parse(
         "ktlint:\n  active: true\n  code_style: 'intellij_idea'\n  CommentSpacing:\n    active: true\n  ImportOrdering:\n    active: true\n  Indentation:\n    active: true\n  MaximumLineLength:\n    active: true\n  NoSemicolons:\n    active: true\n  TrailingCommaOnDeclarationSite:\n    active: true\n",
     );
     let run = Engine::new(cfg).run();
@@ -63,7 +63,7 @@ fn wrapper_runs_file_node_token_gap_hooks_and_code_styles() {
     let mut cfg2 = Config::new(dir.clone());
     cfg2.lint_enabled = false;
     cfg2.detekt_defaults = false;
-    cfg2.detekt = dittomark::yaml::parse(
+    cfg2.detekt = greenlight::yaml::parse(
         "ktlint:\n  active: true\n  code_style: 'android_studio'\n  ImportOrdering:\n    active: true\n  MaximumLineLength:\n    active: true\n  TrailingCommaOnDeclarationSite:\n    active: true\n",
     );
     let run2 = Engine::new(cfg2).run();
@@ -85,7 +85,7 @@ fn supports_detekt_suppressions_and_aliases() {
     );
     let mut cfg = Config::new(dir.clone());
     cfg.lint_enabled = false;
-    cfg.detekt = dittomark::yaml::parse(
+    cfg.detekt = greenlight::yaml::parse(
         "ktlint:\n  active: true\n  MaximumLineLength:\n    active: true\n    maxLineLength: 30\n  Indentation:\n    active: true\n  NoSemicolons:\n    active: true\n",
     );
     let run = Engine::new(cfg).run();
@@ -113,7 +113,7 @@ fn alpha5_vs_alpha7_wrapper_differences() {
     let mut cfg5 = Config::new(dir.clone());
     cfg5.lint_enabled = false;
     cfg5.detekt_version = DetektVersion::Alpha5;
-    cfg5.detekt = dittomark::yaml::parse("ktlint:\n  active: true\n  ContextParameterListWrapping:\n    active: true\n");
+    cfg5.detekt = greenlight::yaml::parse("ktlint:\n  active: true\n  ContextParameterListWrapping:\n    active: true\n");
     cfg5.check_detekt_rule_sets();
     assert!(cfg5.warnings.iter().any(|w| w.contains("ContextParameterListWrapping")));
     let run5 = Engine::new(cfg5).run();
@@ -123,7 +123,7 @@ fn alpha5_vs_alpha7_wrapper_differences() {
     let mut cfg7 = Config::new(dir.clone());
     cfg7.lint_enabled = false;
     cfg7.detekt_version = DetektVersion::Alpha7;
-    cfg7.detekt = dittomark::yaml::parse("ktlint:\n  active: true\n  ConditionWrapping:\n    active: true\n");
+    cfg7.detekt = greenlight::yaml::parse("ktlint:\n  active: true\n  ConditionWrapping:\n    active: true\n");
     cfg7.check_detekt_rule_sets();
     assert!(cfg7.warnings.iter().any(|w| w.contains("ConditionWrapping")));
     let run7 = Engine::new(cfg7).run();

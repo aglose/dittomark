@@ -1,4 +1,4 @@
-# Needs the libraries (the type rules): `DITTOMARK_TEST_CLASSPATH`, as the types fixtures do.
+# Needs the libraries (the type rules): `GREENLIGHT_TEST_CLASSPATH`, as the types fixtures do.
 exclude = ["expected.xml", "main.yml", "detekt-*.yml"]
 
 [detekt]

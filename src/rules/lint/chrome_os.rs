@@ -63,7 +63,7 @@ pub static UNSUPPORTED_CHROME_OS_HARDWARE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&NON_RESIZEABLE_ACTIVITY, &PERMISSION_IMPLIES_UNSUPPORTED_CHROME_OS_HARDWARE, &LOCKED_ORIENTATION_ACTIVITY, &UNSUPPORTED_CHROME_OS_HARDWARE];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A finding waiting for the main project's kind: `a` the hardware feature a permission implies.
@@ -142,7 +142,7 @@ fn parse_boolean(v: &[u8]) -> bool {
 }
 
 /// lint's `NotLibraryProject` constraint: the main project the file is linted with is not a
-/// library. A module whose kind dittomark cannot tell (a convention plugin) is not reported.
+/// library. A module whose kind greenlight cannot tell (a convention plugin) is not reported.
 pub(super) fn main_is_app(p: &Project, file: u32) -> bool {
     match mains(p, file)[0] {
         CLI => !p.android_library,

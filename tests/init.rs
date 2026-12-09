@@ -1,20 +1,20 @@
-//! `dittomark init`: what it finds in a repository, the `dittomark.toml` it writes (which must
+//! `greenlight init`: what it finds in a repository, the `greenlight.toml` it writes (which must
 //! load), and that it never replaces one without `--force`.
 
-use dittomark::config::{Config, DetektTypeResolution};
-use dittomark::rules::detekt_versions::DetektVersion;
+use greenlight::config::{Config, DetektTypeResolution};
+use greenlight::rules::detekt_versions::DetektVersion;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
-const BIN: &str = env!("CARGO_BIN_EXE_dittomark");
+const BIN: &str = env!("CARGO_BIN_EXE_greenlight");
 
 fn run(args: &[&str]) -> Output {
-    Command::new(BIN).args(args).env_remove("GITHUB_ACTIONS").env("DITTOMARK_CACHE_DIR", "").output().expect("run dittomark")
+    Command::new(BIN).args(args).env_remove("GITHUB_ACTIONS").env("GREENLIGHT_CACHE_DIR", "").output().expect("run greenlight")
 }
 
 /// Run in `dir`: commands printed with a ROOT given relative to it are then the same everywhere.
 fn run_in(dir: &Path, args: &[&str]) -> Output {
-    Command::new(BIN).args(args).current_dir(dir).env_remove("GITHUB_ACTIONS").env("DITTOMARK_CACHE_DIR", "").output().expect("run dittomark")
+    Command::new(BIN).args(args).current_dir(dir).env_remove("GITHUB_ACTIONS").env("GREENLIGHT_CACHE_DIR", "").output().expect("run greenlight")
 }
 
 fn code(o: &Output) -> i32 {
@@ -26,10 +26,10 @@ fn text(b: &[u8]) -> String {
 }
 
 fn temp_dir(tag: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("dittomark-init-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("greenlight-init-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    dittomark::paths::canonical(&dir).unwrap()
+    greenlight::paths::canonical(&dir).unwrap()
 }
 
 fn write(root: &Path, rel: &str, content: &str) {
@@ -70,9 +70,9 @@ fn init_detects_what_the_repository_has_and_writes_a_file_that_loads() {
     let (parent, name) = (root.parent().unwrap(), root.file_name().unwrap().to_str().unwrap());
     let o = run_in(parent, &["init", name]);
     assert_eq!(code(&o), 0, "{}", text(&o.stderr));
-    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
     for line in [
-        "baseline = \"dittomark-baseline.txt\"\n",
+        "baseline = \"greenlight-baseline.txt\"\n",
         "config = \"config/detekt/detekt.yml\"\n",
         "# Also found: config/detekt/detekt-compose.yml.",
         "build-upon-default-config = true\n",
@@ -100,7 +100,7 @@ fn init_detects_what_the_repository_has_and_writes_a_file_that_loads() {
     assert!(!toml.contains("19"), "{toml}");
 
     // The file loads, and says what it was written to say.
-    let cfg = Config::load(root.clone(), &root.join("dittomark.toml")).unwrap();
+    let cfg = Config::load(root.clone(), &root.join("greenlight.toml")).unwrap();
     assert!(cfg.detekt_text.contains("MagicNumber"));
     assert_eq!(cfg.detekt_version, DetektVersion::Alpha5);
     assert!(cfg.detekt_defaults);
@@ -108,20 +108,20 @@ fn init_detects_what_the_repository_has_and_writes_a_file_that_loads() {
     assert_eq!(cfg.detekt_include, ["**/src/**"]);
     assert!(cfg.ktlint_enabled);
     assert_eq!(cfg.lint_issues.len(), 1);
-    assert_eq!(cfg.baseline, Some(root.join("dittomark-baseline.txt")));
+    assert_eq!(cfg.baseline, Some(root.join("greenlight-baseline.txt")));
 
     // What it found, and the commands to run next: the baselines' import first.
     let out = text(&o.stdout);
     assert!(out.contains("detekt configuration: config/detekt/detekt.yml"), "{out}");
-    let import = format!("  dittomark baseline {name} --import app/lint-baseline.xml --import config/detekt/baseline.xml --import core/ktlint-baseline.xml\n");
+    let import = format!("  greenlight baseline {name} --import app/lint-baseline.xml --import config/detekt/baseline.xml --import core/ktlint-baseline.xml\n");
     assert!(out.contains(&import), "{import:?} not in\n{out}");
-    assert!(out.contains(&format!("  dittomark model {name}\n")), "{out}");
-    assert!(out.contains(&format!("  dittomark check {name} --changed-since origin/main\n")), "{out}");
+    assert!(out.contains(&format!("  greenlight model {name}\n")), "{out}");
+    assert!(out.contains(&format!("  greenlight check {name} --changed-since origin/main\n")), "{out}");
 
     // The import it prints runs, and `check` runs with the configuration.
     let o = run_in(parent, &["baseline", name, "--import", "app/lint-baseline.xml", "--import", "config/detekt/baseline.xml", "--import", "core/ktlint-baseline.xml"]);
     assert_eq!(code(&o), 0, "{}", text(&o.stderr));
-    assert!(root.join("dittomark-baseline.txt").is_file());
+    assert!(root.join("greenlight-baseline.txt").is_file());
     let o = run(&["check", s(&root)]);
     assert_eq!(code(&o), 0, "{}\n{}", text(&o.stdout), text(&o.stderr));
     let _ = std::fs::remove_dir_all(&root);
@@ -130,17 +130,17 @@ fn init_detects_what_the_repository_has_and_writes_a_file_that_loads() {
 #[test]
 fn init_never_overwrites_without_force() {
     let root = full_repo("force");
-    write(&root, "dittomark.toml", "# mine\n");
+    write(&root, "greenlight.toml", "# mine\n");
     let o = run(&["init", s(&root)]);
     assert_eq!(code(&o), 2);
     let err = text(&o.stderr);
-    assert!(err.contains("dittomark.toml already exists") && err.contains("--force"), "{err}");
-    assert_eq!(std::fs::read_to_string(root.join("dittomark.toml")).unwrap(), "# mine\n");
+    assert!(err.contains("greenlight.toml already exists") && err.contains("--force"), "{err}");
+    assert_eq!(std::fs::read_to_string(root.join("greenlight.toml")).unwrap(), "# mine\n");
 
     let o = run(&["init", s(&root), "--force", "--quiet"]);
     assert_eq!(code(&o), 0, "{}", text(&o.stderr));
     assert!(o.stdout.is_empty());
-    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
     assert!(toml.contains("config = \"config/detekt/detekt.yml\""), "{toml}");
     let _ = std::fs::remove_dir_all(&root);
 }
@@ -152,18 +152,18 @@ fn init_in_a_bare_repository_writes_the_defaults_commented() {
     write(&root, "src/main/kotlin/A.kt", "class A\n");
     let o = run(&["init", s(&root)]);
     assert_eq!(code(&o), 0, "{}", text(&o.stderr));
-    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
     for line in ["# config = \"config/detekt/detekt.yml\"", "# build-upon-default-config = false", "# No lint.xml found.", "min-sdk = 23\n", "# Nothing in the build runs ktlint", "# enabled = true", "# require-model = true"] {
         assert!(toml.contains(line), "{line:?} not in\n{toml}");
     }
     assert!(!toml.contains("config-version"), "{toml}");
-    let cfg = Config::load(root.clone(), &root.join("dittomark.toml")).unwrap();
+    let cfg = Config::load(root.clone(), &root.join("greenlight.toml")).unwrap();
     assert!(!cfg.ktlint_enabled && cfg.detekt_text.is_empty() && cfg.lint_issues.is_empty());
     assert_eq!((cfg.min_sdk, cfg.min_sdk_known), (23, true));
     let out = text(&o.stdout);
     assert!(!out.contains("--import"), "{out}");
-    // No Gradle wrapper: `dittomark model` would fail, so it is not offered as a next step.
-    assert!(!out.contains("  dittomark model"), "{out}");
+    // No Gradle wrapper: `greenlight model` would fail, so it is not offered as a next step.
+    assert!(!out.contains("  greenlight model"), "{out}");
     assert!(out.contains("runs the Gradle wrapper, and\n  # there is no gradlew"), "{out}");
     let _ = std::fs::remove_dir_all(&root);
 
@@ -174,7 +174,7 @@ fn init_in_a_bare_repository_writes_the_defaults_commented() {
 }
 
 #[test]
-fn a_detekt_version_dittomark_does_not_follow_is_noted_not_written() {
+fn a_detekt_version_greenlight_does_not_follow_is_noted_not_written() {
     let root = temp_dir("old-detekt");
     write(&root, "settings.gradle", "include ':app'\n");
     write(&root, "build.gradle", "plugins {\n    id 'io.gitlab.arturbosch.detekt' version '1.23.7'\n}\n");
@@ -182,16 +182,16 @@ fn a_detekt_version_dittomark_does_not_follow_is_noted_not_written() {
     write(&root, "lint.xml", "<lint/>\n");
     let o = run(&["init", s(&root)]);
     assert_eq!(code(&o), 0, "{}", text(&o.stderr));
-    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
     assert!(toml.contains("config = \"detekt.yml\"\n"), "{toml}");
     assert!(toml.contains("# The build uses detekt 1.23.7 (build.gradle)"), "{toml}");
     assert!(!toml.contains("config-version ="), "{toml}");
-    // No script sets buildUponDefaultConfig: detekt's default, false, not dittomark's.
+    // No script sets buildUponDefaultConfig: detekt's default, false, not greenlight's.
     assert!(toml.contains("No build script sets buildUponDefaultConfig") && toml.contains("\nbuild-upon-default-config = false\n"), "{toml}");
-    // The root's script is Groovy, which dittomark does not read for lint: the root's lint.xml is named.
-    assert!(toml.contains("# Found lint.xml, which dittomark would not read without a key:\n# the modules whose scripts are Groovy (build.gradle) do not read it"), "{toml}");
+    // The root's script is Groovy, which greenlight does not read for lint: the root's lint.xml is named.
+    assert!(toml.contains("# Found lint.xml, which greenlight would not read without a key:\n# the modules whose scripts are Groovy (build.gradle) do not read it"), "{toml}");
     assert!(toml.contains("\nconfig = \"lint.xml\"\n"), "{toml}");
-    let cfg = Config::load(root.clone(), &root.join("dittomark.toml")).unwrap();
+    let cfg = Config::load(root.clone(), &root.join("greenlight.toml")).unwrap();
     assert!(!cfg.detekt_defaults);
 
     // A convention plugin that sets it (Element X's `extensions.configure<DetektExtension>`).
@@ -199,7 +199,7 @@ fn a_detekt_version_dittomark_does_not_follow_is_noted_not_written() {
     write(&root, "settings.gradle", "pluginManagement {\n    includeBuild(\"plugins\")\n}\ninclude ':app'\n");
     let o = run(&["init", s(&root), "--force"]);
     assert_eq!(code(&o), 0, "{}", text(&o.stderr));
-    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
     assert!(toml.contains("# plugins/src/main/kotlin/extension/CommonConventions.kt sets buildUponDefaultConfig = true:\n") && toml.contains("\nbuild-upon-default-config = true\n"), "{toml}");
     let _ = std::fs::remove_dir_all(&root);
 }
@@ -223,7 +223,7 @@ fn a_convention_plugins_settings_are_read() {
     write(&root, "lib/src/main/kotlin/app/Own.kt", "package app\n\nfun  own() {}\n");
     let o = run(&["init", s(&root)]);
     assert_eq!(code(&o), 0, "{}", text(&o.stderr));
-    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
     for line in [
         "# plugins holds the build's own logic (convention plugins), whose build runs none of detekt, lint\n# and ktlint: not checked.\nexclude = [\"plugins/**\"]\n",
         "# plugins/src/main/kotlin/app.common.gradle.kts applies detekt's Gradle plugin",
@@ -234,7 +234,7 @@ fn a_convention_plugins_settings_are_read() {
         assert!(toml.contains(line), "{line:?} not in\n{toml}");
     }
     assert!(!toml.contains("build-upon-default-config = true"), "{toml}");
-    let cfg = Config::load(root.clone(), &root.join("dittomark.toml")).unwrap();
+    let cfg = Config::load(root.clone(), &root.join("greenlight.toml")).unwrap();
     assert_eq!(cfg.ktlint_exclude, ["**/src/*/{kotlin,java}/**/Vendored.kt"]);
     // detekt's EmptyFunctionBlock and ktlint's no-multi-spaces: only on the module's own file.
     let o = run(&["check", s(&root), "--no-baseline"]);
@@ -246,7 +246,7 @@ fn a_convention_plugins_settings_are_read() {
     write(&root, "build.gradle.kts", "plugins { id(\"com.diffplug.spotless\") }\nspotless { kotlin { target(\"**/*.kt\"); ktlint() } }\n");
     let o = run(&["init", s(&root), "--force"]);
     assert_eq!(code(&o), 0, "{}", text(&o.stderr));
-    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
     assert!(!toml.contains("exclude = [\"plugins/**\"]"), "{toml}");
     let _ = std::fs::remove_dir_all(&root);
 
@@ -260,7 +260,7 @@ fn a_convention_plugins_settings_are_read() {
     write(&root, "lib/build.gradle.kts", "plugins {\n    id(\"quality.detekt\")\n}\n");
     let o = run(&["init", s(&root)]);
     assert_eq!(code(&o), 0, "{}", text(&o.stderr));
-    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
     for line in ["passes config/filters/detekt.yml to detekt", "\nconfig = \"config/filters/detekt.yml\"\n", "plugins/src/main/java/quality/detekt.gradle.kts applies detekt's Gradle plugin", "\nexclude = [\"plugins/**\"]\n"] {
         assert!(toml.contains(line), "{line:?} not in\n{toml}");
     }
@@ -286,7 +286,7 @@ fn a_convention_plugins_settings_init_cannot_be_sure_of_are_commented_out() {
     write(&root, "legacy/build.gradle.kts", "plugins {\n    id(\"app.detekt\")\n    id(\"app.legacy\")\n}\n");
     let o = run(&["init", s(&root)]);
     assert_eq!(code(&o), 0, "{}", text(&o.stderr));
-    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
     for line in [
         "\nexclude = [\"build-logic/**\"]\n",
         "# build-logic/convention/src/main/kotlin/LegacyConventionPlugin.kt excludes these from detekt for some modules",
@@ -308,7 +308,7 @@ fn a_convention_plugins_settings_init_cannot_be_sure_of_are_commented_out() {
     write(&root, "b/build.gradle.kts", "plugins {\n    id(\"acme.jvm-library\")\n}\n");
     let o = run(&["init", s(&root)]);
     assert_eq!(code(&o), 0, "{}", text(&o.stderr));
-    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
     assert!(toml.contains("\n# exclude = [\"**/src/*/{kotlin,java}/**/generated/**\"]\n"), "{toml}");
     assert!(!toml.contains("\nexclude = [\"**/src/*/{kotlin,java}/**/generated/**\"]"), "{toml}");
     let _ = std::fs::remove_dir_all(&root);
@@ -341,9 +341,9 @@ fn a_lint_xml_of_a_groovy_build_is_named_since_its_scripts_are_not_read() {
         write(&root, xml, IGNORE_HARDCODED_TEXT);
         let o = run(&["init", s(&root), "--quiet"]);
         assert_eq!(code(&o), 0, "{tag}: {}", text(&o.stderr));
-        let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+        let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
         assert!(toml.contains(&format!("\nconfig = \"{xml}\"\n")), "{tag}:\n{toml}");
-        assert!(toml.contains("Groovy") && toml.contains("which dittomark would not read without a key"), "{tag}:\n{toml}");
+        assert!(toml.contains("Groovy") && toml.contains("which greenlight would not read without a key"), "{tag}:\n{toml}");
         // What lint ignores is not reported.
         let o = run(&["check", s(&root), "--no-baseline"]);
         assert_eq!(code(&o), 0, "{tag}: {}\n{}", text(&o.stdout), text(&o.stderr));
@@ -355,7 +355,7 @@ fn a_lint_xml_of_a_groovy_build_is_named_since_its_scripts_are_not_read() {
     write(&root, "app/lint.xml", IGNORE_HARDCODED_TEXT);
     let o = run(&["init", s(&root), "--quiet"]);
     assert_eq!(code(&o), 0, "{}", text(&o.stderr));
-    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
     assert!(toml.contains("# Found app/lint.xml, which, in a module's directory, is read for that module: no key needed."), "{toml}");
     assert!(!toml.contains("\nconfig = \"app/lint.xml\""), "{toml}");
     let o = run(&["check", s(&root), "--no-baseline"]);
@@ -374,7 +374,7 @@ fn a_detekt_configuration_without_build_upon_default_config_runs_only_its_rules(
     write(&root, "app/src/main/kotlin/A.kt", "package somewhere.else\n\nclass A\n");
     let o = run(&["init", s(&root), "--quiet"]);
     assert_eq!(code(&o), 0, "{}", text(&o.stderr));
-    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
     assert!(toml.contains("\nbuild-upon-default-config = false\n"), "{toml}");
     let o = run(&["check", s(&root), "--no-baseline"]);
     assert_eq!(code(&o), 0, "{}\n{}", text(&o.stdout), text(&o.stderr));
@@ -391,10 +391,10 @@ fn the_detekt_configuration_a_script_names_is_used() {
     write(&root, "app/src/main/kotlin/A.kt", "fun f() = 42 * 7\n");
     let o = run(&["init", s(&root)]);
     assert_eq!(code(&o), 0, "{}", text(&o.stderr));
-    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
     assert!(toml.contains("# build.gradle passes quality/detekt-config.yml to detekt"), "{toml}");
     assert!(toml.contains("\nconfig = \"quality/detekt-config.yml\"\n"), "{toml}");
-    let cfg = Config::load(root.clone(), &root.join("dittomark.toml")).unwrap();
+    let cfg = Config::load(root.clone(), &root.join("greenlight.toml")).unwrap();
     assert!(cfg.detekt_text.contains("MagicNumber"));
     let o = run(&["check", s(&root), "--no-baseline"]);
     assert_eq!(code(&o), 0, "{}\n{}", text(&o.stdout), text(&o.stderr));
@@ -411,9 +411,9 @@ fn ktlint_is_on_only_where_the_build_runs_it() {
     write(&root, ".editorconfig", "root = true\n\n[*]\nindent_size = 4\n");
     write(&root, "app/src/main/kotlin/A.kt", source);
     assert_eq!(code(&run(&["init", s(&root), "--quiet"])), 0);
-    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
     assert!(toml.contains("# Found .editorconfig, but nothing in the build runs ktlint") && toml.contains("\n# enabled = true\n"), "{toml}");
-    assert!(!Config::load(root.clone(), &root.join("dittomark.toml")).unwrap().ktlint_enabled);
+    assert!(!Config::load(root.clone(), &root.join("greenlight.toml")).unwrap().ktlint_enabled);
     let o = run(&["check", s(&root), "--no-baseline"]);
     assert!(!text(&o.stdout).contains("standard:"), "{}", text(&o.stdout));
     let _ = std::fs::remove_dir_all(&root);
@@ -426,22 +426,22 @@ fn ktlint_is_on_only_where_the_build_runs_it() {
     write(&root, "shared/build.gradle.kts", "plugins {\n    alias(libs.plugins.ktlint)\n}\n");
     write(&root, "app/build.gradle.kts", "plugins { id(\"com.android.application\") }\n");
     assert_eq!(code(&run(&["init", s(&root), "--quiet"])), 0);
-    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
     assert!(toml.contains("# Only some modules run ktlint (their build scripts apply a ktlint, kotlinter or spotless ktlint plugin): shared."), "{toml}");
-    assert!(!Config::load(root.clone(), &root.join("dittomark.toml")).unwrap().ktlint_enabled);
+    assert!(!Config::load(root.clone(), &root.join("greenlight.toml")).unwrap().ktlint_enabled);
 
     // Applied to every module from the root: on.
     write(&root, "build.gradle.kts", "plugins {\n    alias(libs.plugins.ktlint) apply false\n}\n\nallprojects {\n    apply(plugin = \"org.jlleitschuh.gradle.ktlint\")\n}\n");
     assert_eq!(code(&run(&["init", s(&root), "--quiet", "--force"])), 0);
-    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
     assert!(toml.contains("# The build runs ktlint (build.gradle.kts applies it to every module)") && toml.contains("\nenabled = true\n"), "{toml}");
-    assert!(Config::load(root.clone(), &root.join("dittomark.toml")).unwrap().ktlint_enabled);
+    assert!(Config::load(root.clone(), &root.join("greenlight.toml")).unwrap().ktlint_enabled);
 
     // Only named in the catalog (a convention plugin may apply it): off, and said.
     write(&root, "build.gradle.kts", "");
     write(&root, "shared/build.gradle.kts", "");
     assert_eq!(code(&run(&["init", s(&root), "--quiet", "--force"])), 0);
-    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
     assert!(toml.contains("# gradle/libs.versions.toml has a ktlint plugin, but no module's build script here applies it"), "{toml}");
     let _ = std::fs::remove_dir_all(&root);
 }
@@ -455,33 +455,33 @@ fn modules_of_different_min_sdks_get_no_global_one() {
     write(&root, "wear/build.gradle.kts", "android { defaultConfig { minSdk = 30 } }\n");
     let o = run(&["init", s(&root)]);
     assert_eq!(code(&o), 0, "{}", text(&o.stderr));
-    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
     assert!(toml.contains("#   30  wear/build.gradle.kts\n#   21  app/src/main/AndroidManifest.xml\n"), "{toml}");
     assert!(toml.contains("\n# min-sdk = 21\n") && !toml.contains("\nmin-sdk ="), "{toml}");
-    assert!(!Config::load(root.clone(), &root.join("dittomark.toml")).unwrap().min_sdk_known);
+    assert!(!Config::load(root.clone(), &root.join("greenlight.toml")).unwrap().min_sdk_known);
     assert!(text(&o.stdout).contains("minSdk: the modules differ; none written"), "{}", text(&o.stdout));
     let _ = std::fs::remove_dir_all(&root);
 }
 
 #[test]
-fn an_existing_dittomark_baseline_is_kept() {
+fn an_existing_greenlight_baseline_is_kept() {
     let root = temp_dir("keep-baseline");
     write(&root, "build.gradle.kts", "");
-    write(&root, "config/dittomark/baseline.txt", "# dittomark baseline v1\n");
+    write(&root, "config/greenlight/baseline.txt", "# greenlight baseline v1\n");
     // Found by its header.
     assert_eq!(code(&run(&["init", s(&root), "--quiet"])), 0);
-    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
-    assert!(toml.contains("# Found config/dittomark/baseline.txt, a dittomark baseline.\nbaseline = \"config/dittomark/baseline.txt\"\n"), "{toml}");
-    // The one a replaced dittomark.toml named, wherever it is.
-    write(&root, ".dittomark-baseline/b.txt", "# dittomark baseline v1\n");
-    write(&root, "dittomark.toml", "baseline = \".dittomark-baseline/b.txt\"\n");
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
+    assert!(toml.contains("# Found config/greenlight/baseline.txt, a greenlight baseline.\nbaseline = \"config/greenlight/baseline.txt\"\n"), "{toml}");
+    // The one a replaced greenlight.toml named, wherever it is.
+    write(&root, ".greenlight-baseline/b.txt", "# greenlight baseline v1\n");
+    write(&root, "greenlight.toml", "baseline = \".greenlight-baseline/b.txt\"\n");
     let o = run(&["init", s(&root), "--force"]);
     assert_eq!(code(&o), 0, "{}", text(&o.stderr));
-    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
-    assert!(toml.contains("\nbaseline = \".dittomark-baseline/b.txt\"\n"), "{toml}");
-    assert!(text(&o.stdout).contains("baseline: .dittomark-baseline/b.txt (kept from the dittomark.toml replaced)"), "{}", text(&o.stdout));
-    let cfg = Config::load(root.clone(), &root.join("dittomark.toml")).unwrap();
-    assert_eq!(cfg.baseline, Some(root.join(".dittomark-baseline/b.txt")));
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
+    assert!(toml.contains("\nbaseline = \".greenlight-baseline/b.txt\"\n"), "{toml}");
+    assert!(text(&o.stdout).contains("baseline: .greenlight-baseline/b.txt (kept from the greenlight.toml replaced)"), "{}", text(&o.stdout));
+    let cfg = Config::load(root.clone(), &root.join("greenlight.toml")).unwrap();
+    assert_eq!(cfg.baseline, Some(root.join(".greenlight-baseline/b.txt")));
     let _ = std::fs::remove_dir_all(&root);
 }
 
@@ -493,7 +493,7 @@ fn init_takes_only_its_own_options() {
     assert!(text(&o.stderr).contains("init takes ROOT, --force and --quiet, not `--root` (give the directory as ROOT"), "{}", text(&o.stderr));
     let o = run_in(&root, &["init", "--config", "x.toml"]);
     assert_eq!(code(&o), 2);
-    assert!(!root.join("dittomark.toml").exists());
+    assert!(!root.join("greenlight.toml").exists());
     // `--force` is init's alone.
     for cmd in ["check", "baseline", "fix"] {
         let o = run_in(&root, &[cmd, "--force"]);
@@ -532,25 +532,25 @@ fn detekt_runs_without_type_resolution_unless_something_runs_a_source_sets_task(
     write(&root, "lib/build.gradle", "check.dependsOn tasks.detekt\ntasks.register('runTool', JavaExec) {\n    classpath = sourceSets.main.runtimeClasspath\n}\ntasks.register('baselines') { dependsOn(tasks.withType(DetektCreateBaselineTask)) }\n");
     let o = run(&["init", s(&root)]);
     assert_eq!(code(&o), 0, "{}", text(&o.stderr));
-    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
     assert!(toml.contains("\ntype-resolution = \"off\"\n"), "{toml}");
     assert!(text(&o.stdout).contains("detekt type resolution: off"), "{}", text(&o.stdout));
-    let cfg = Config::load(root.clone(), &root.join("dittomark.toml")).unwrap();
+    let cfg = Config::load(root.clone(), &root.join("greenlight.toml")).unwrap();
     assert_eq!(cfg.detekt_type_resolution, DetektTypeResolution::Off);
     let o = run(&["check", s(&root), "--no-baseline"]);
     assert_eq!(code(&o), 0, "{}\n{}", text(&o.stdout), text(&o.stderr));
     let _ = std::fs::remove_dir_all(&root);
 
-    // CI runs a source set's task: detekt runs them, and so does dittomark.
+    // CI runs a source set's task: detekt runs them, and so does greenlight.
     let root = detekt_repo("typed-detekt");
     write(&root, ".github/workflows/ci.yml", "jobs:\n  check:\n    steps:\n      - run: ./gradlew :app:detektMain --continue\n");
     let o = run(&["init", s(&root)]);
     assert_eq!(code(&o), 0, "{}", text(&o.stderr));
-    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
     assert!(toml.contains("# .github/workflows/ci.yml runs :app:detektMain, which runs detekt with type resolution"), "{toml}");
     assert!(!toml.contains("\ntype-resolution ="), "{toml}");
     assert!(text(&o.stdout).contains("detekt type resolution: on (.github/workflows/ci.yml runs"), "{}", text(&o.stdout));
-    let cfg = Config::load(root.clone(), &root.join("dittomark.toml")).unwrap();
+    let cfg = Config::load(root.clone(), &root.join("greenlight.toml")).unwrap();
     assert_eq!(cfg.detekt_type_resolution, DetektTypeResolution::Full);
     let o = run(&["check", s(&root), "--no-baseline"]);
     assert_eq!(code(&o), 1, "{}\n{}", text(&o.stdout), text(&o.stderr));
@@ -583,13 +583,13 @@ fn detekt_runs_without_type_resolution_unless_something_runs_a_source_sets_task(
         write(&root, "core/build.gradle.kts", "tasks.named<Detekt>(\"detektMain\") { exclude(\"**/generated/**\") }\n");
         let o = run(&["init", s(&root), "--quiet"]);
         assert_eq!(code(&o), 0, "{}", text(&o.stderr));
-        let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+        let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
         assert!(toml.contains(said) && !toml.contains("\ntype-resolution ="), "{said:?} not in\n{toml}");
         let _ = std::fs::remove_dir_all(&root);
     }
 }
 
-/// `dittomark init` over a repository of `files` (path, text): the dittomark.toml it writes.
+/// `greenlight init` over a repository of `files` (path, text): the greenlight.toml it writes.
 fn init_of(tag: &str, files: &[(&str, &str)]) -> String {
     let root = temp_dir(tag);
     for (rel, content) in files {
@@ -597,7 +597,7 @@ fn init_of(tag: &str, files: &[(&str, &str)]) -> String {
     }
     let o = run(&["init", s(&root)]);
     assert_eq!(code(&o), 0, "{}", text(&o.stderr));
-    let toml = std::fs::read_to_string(root.join("dittomark.toml")).unwrap();
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
     let _ = std::fs::remove_dir_all(&root);
     toml
 }
@@ -703,7 +703,7 @@ class LinterPlugin : Plugin<Project> {
 
     let o = run(&["init", s(&comp)]);
     assert_eq!(code(&o), 0, "{}", text(&o.stderr));
-    let toml = std::fs::read_to_string(comp.join("dittomark.toml")).unwrap();
+    let toml = std::fs::read_to_string(comp.join("greenlight.toml")).unwrap();
     assert!(toml.contains("config = \"detekt.yml\"\n"), "main detekt config missing:\n{toml}");
     assert!(!toml.contains("# Also found: detekt-kts.yml"), "set config should not repeat in Also found:\n{toml}");
     assert!(toml.contains("**/src/*/{kotlin,java}/**/generated/**"), "convention exclude missing:\n{toml}");
@@ -715,7 +715,7 @@ class LinterPlugin : Plugin<Project> {
     assert!(!toml.contains("../shared-plugins/**"), "external plugin dir must not be excluded:\n{toml}");
 
     // Verify generated TOML loads cleanly and populates detekt_sets & detekt_exclude.
-    let cfg = Config::load(comp.clone(), &comp.join("dittomark.toml")).unwrap();
+    let cfg = Config::load(comp.clone(), &comp.join("greenlight.toml")).unwrap();
     assert_eq!(cfg.detekt_sets.len(), 1);
     assert_eq!(cfg.detekt_sets[0].include, vec!["**/*.gradle.kts"]);
     assert_eq!(cfg.detekt_sets[0].defaults, Some(false));
@@ -740,7 +740,7 @@ class LinterPlugin : Plugin<Project> {
     );
     let o2 = run(&["init", s(&comp), "--force"]);
     assert_eq!(code(&o2), 0, "{}", text(&o2.stderr));
-    let toml2 = std::fs::read_to_string(comp.join("dittomark.toml")).unwrap();
+    let toml2 = std::fs::read_to_string(comp.join("greenlight.toml")).unwrap();
     assert!(!toml2.contains("\n[[detekt.sets]]\n"), "disabled detektBuildScripts must not emit set:\n{toml2}");
     assert!(toml2.contains("config = \"detekt.yml\"\n"), "main config must remain detekt.yml:\n{toml2}");
     let _ = std::fs::remove_dir_all(&mono);
@@ -814,7 +814,7 @@ class LinterPlugin : Plugin<Project> {
 
     let o = run(&["init", s(&comp)]);
     assert_eq!(code(&o), 0, "{}", text(&o.stderr));
-    let toml = std::fs::read_to_string(comp.join("dittomark.toml")).unwrap();
+    let toml = std::fs::read_to_string(comp.join("greenlight.toml")).unwrap();
 
     assert!(toml.contains("config = \"../detekt.yml\"\n"), "expected parent detekt.yml:\n{toml}");
     assert!(toml.contains("[[detekt.sets]]\ninclude = [\"**/*.gradle.kts\"]\nconfig = \"../detekt-kts.yml\"\n"), "expected parent detekt-kts.yml set:\n{toml}");
@@ -827,7 +827,7 @@ class LinterPlugin : Plugin<Project> {
     assert!(toml.contains("(../.editorconfig sets ktlint_* properties)") && toml.contains("\n[ktlint]\n") && toml.contains("\nenabled = true\n"), "expected parent .editorconfig to enable ktlint:\n{toml}");
 
     // Verify generated TOML loads cleanly via Config::load.
-    let cfg = Config::load(comp.clone(), &comp.join("dittomark.toml")).unwrap();
+    let cfg = Config::load(comp.clone(), &comp.join("greenlight.toml")).unwrap();
     assert!(cfg.detekt_text.contains("MagicNumber"));
     assert_eq!(cfg.detekt_sets.len(), 1);
     assert_eq!(cfg.detekt_sets[0].include, vec!["**/*.gradle.kts"]);

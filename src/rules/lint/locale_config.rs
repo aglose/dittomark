@@ -31,7 +31,7 @@ pub static UNUSED_TRANSLATION: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&UNUSED_TRANSLATION];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// An `android:localeConfig` naming a project `xml` resource, noted at its element: `a` the

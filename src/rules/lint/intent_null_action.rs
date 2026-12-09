@@ -28,7 +28,7 @@ pub static INTENT_WITH_NULL_ACTION_LAUNCH: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&INTENT_WITH_NULL_ACTION_LAUNCH];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const INTENT: &str = "android.content.Intent";

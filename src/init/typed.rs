@@ -1058,9 +1058,9 @@ pub(super) fn detekt_ignored_variant_globs(text: &str) -> Vec<(bool, Vec<String>
     out
 }
 
-/// The globs dittomark matches for a Gradle exclude pattern, relative to a source directory:
+/// The globs greenlight matches for a Gradle exclude pattern, relative to a source directory:
 /// `p/**` too when it can name a directory (Gradle does not walk into an excluded directory:
-/// `org/x`, `gen/`). None for a pattern with braces, which Gradle (unlike dittomark) takes as
+/// `org/x`, `gen/`). None for a pattern with braces, which Gradle (unlike greenlight) takes as
 /// written, not as a choice (`**/{generated,build}/**` matches a directory named that).
 pub(super) fn exclude_globs(p: &str) -> Vec<String> {
     let p = p.trim_start_matches("./");
@@ -1783,7 +1783,7 @@ mod tests {
         assert_eq!(logic_min_sdks("minSdk = Other.MIN\nminSdk = if (isWear) 26 else 21\nminSdk = libs.versions.minSdk.get().toInt()\n", &config, false), [None, None, None]);
         assert_eq!(logic_min_sdks("minSdk = libs.versions.min.sdk.get().toInt()\n", &[("versions:minsdk".to_string(), 23)], false), [Some(vec![23])]);
         // ktlint's or detekt's command line in CI, not a job named after it.
-        let dir = std::env::temp_dir().join(format!("dittomark-ci-cli-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("greenlight-ci-cli-{}", std::process::id()));
         let ci = |name: &str, text: &str| {
             let _ = std::fs::remove_dir_all(&dir);
             std::fs::create_dir_all(dir.join(".github/workflows")).unwrap();

@@ -6,12 +6,12 @@
 #
 # For each image it starts a fresh container (`docker run --rm`, no network) with this checkout
 # mounted read-only, and runs tools/release/check-installed.sh in it with the image's own /bin/sh
-# (busybox on Alpine): the archive is unpacked into a fresh read-only folder, `dittomark
+# (busybox on Alpine): the archive is unpacked into a fresh read-only folder, `greenlight
 # --version` runs, and a real `check` of tests/fixtures/detekt-sets must exit 1 with the known
 # UnusedParameter finding. The images have no binutils, so the ELF checks (tools/release/
 # check-linux.sh, which the build leg already ran on the runner) are skipped inside them.
 #
-# Images (DITTOMARK_CONTAINER_IMAGES, space-separated, overrides):
+# Images (GREENLIGHT_CONTAINER_IMAGES, space-separated, overrides):
 #   *-linux-gnu   ubuntu:22.04 debian:12      (glibc 2.35 and 2.36; the binary needs 2.28)
 #   *-linux-musl  alpine:latest ubuntu:22.04  (static: musl's own distribution, and a glibc one)
 #
@@ -30,8 +30,8 @@ case $archive in /*) ;; *) archive=$PWD/$archive ;; esac
 name=$(basename "$archive")
 
 case $target in
-  *-linux-gnu) images=${DITTOMARK_CONTAINER_IMAGES:-ubuntu:22.04 debian:12} ;;
-  *-linux-musl) images=${DITTOMARK_CONTAINER_IMAGES:-alpine:latest ubuntu:22.04} ;;
+  *-linux-gnu) images=${GREENLIGHT_CONTAINER_IMAGES:-ubuntu:22.04 debian:12} ;;
+  *-linux-musl) images=${GREENLIGHT_CONTAINER_IMAGES:-alpine:latest ubuntu:22.04} ;;
   *) say "$target is not a Linux target"; exit 2 ;;
 esac
 case $target in
@@ -48,7 +48,7 @@ for image in $images; do
   docker pull -q --platform "$platform" "$image" >/dev/null || { failed="$failed $image"; continue; }
   if docker run --rm --platform "$platform" --network none \
     -v "$root:/src:ro" -v "$archive:/archive/$name:ro" \
-    -e DITTOMARK_SKIP_ELF_CHECK=1 \
+    -e GREENLIGHT_SKIP_ELF_CHECK=1 \
     "$image" sh /src/tools/release/check-installed.sh "$target" "/archive/$name"; then
     say "ok: $image"
   else

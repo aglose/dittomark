@@ -13,7 +13,7 @@
 //!
 //! One thing it keeps between files: the first `<debug-overrides>` it meets in a run of a project
 //! (`beforeCheckRootProject` resets it) is checked, and every later one, in that file or any
-//! other, is reported as one too many and its content is not looked at. dittomark's threads meet
+//! other, is reported as one too many and its content is not looked at. greenlight's threads meet
 //! files in no order, so each file's first `<debug-overrides>` is noted as a fact, what there is
 //! to say about its content is held back as facts too, and `finish` takes the files of a module
 //! in lint's visiting order (`Project::lint_rank`) and reports one or the other.
@@ -26,7 +26,7 @@
 //! - any unknown tag within three edits of an expected one is a "misspelling" (`<key>` of `pin`);
 //! - a pin's digest is its first child node, only if that is text (a comment or CDATA section
 //!   first makes it "missing"), and must be what Java's basic Base64 decoder accepts;
-//! - `<pin-set expiration>` is compared with today's date where dittomark runs (`LocalDate.now()`).
+//! - `<pin-set expiration>` is compared with today's date where greenlight runs (`LocalDate.now()`).
 
 use crate::rules::prelude::*;
 
@@ -83,7 +83,7 @@ pub static PIN_SET_EXPIRY: RuleMeta = RuleMeta {
 };
 
 pub static ISSUES: &[&RuleMeta] = &[&ACCEPTS_USER_CERTIFICATES, &INSECURE_BASE_CONFIGURATION, &NETWORK_SECURITY_CONFIG, &MISSING_BACKUP_PIN, &PIN_SET_EXPIRY];
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A file's first `<debug-overrides>`, at its name.

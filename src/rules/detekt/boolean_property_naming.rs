@@ -263,7 +263,7 @@ mod tests {
 
     /// `allowedPattern` other than the default, over the rule's fixture: `config-need.yml` beside
     /// the real tool's `expected-need.xml`. (The fixture test of every type rule runs the default
-    /// options.) Needs `DITTOMARK_TEST_CLASSPATH`, as that test does.
+    /// options.) Needs `GREENLIGHT_TEST_CLASSPATH`, as that test does.
     #[test]
     fn allowed_pattern_never_over_reports() {
         let Some(classpath) = crate::test_support::classpath_file("boolean_property_naming::allowed_pattern_never_over_reports") else { return };

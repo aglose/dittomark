@@ -5,7 +5,7 @@
 #
 #   DIR            what to analyse (a fixture directory, or a project)
 #   CONFIG.yml     the detekt configuration (tools/types/mkconfig.py writes one)
-#   CLASSPATH.txt  the jars the code compiles against, one per line (`dittomark model` writes it;
+#   CLASSPATH.txt  the jars the code compiles against, one per line (`greenlight model` writes it;
 #                  for a fixture, a file naming kotlin-stdlib's jar is enough)
 #   OUT.xml        where the checkstyle report goes
 #   EXCLUDES       detekt's --excludes, e.g. '**/build/**,**/*.kts'

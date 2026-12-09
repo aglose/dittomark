@@ -1,14 +1,14 @@
 //! The project model: what Gradle knows that the sources don't say, written once by
-//! `dittomark model` ([`gradle`]) and read by every `check` without Gradle or a JVM.
+//! `greenlight model` ([`gradle`]) and read by every `check` without Gradle or a JVM.
 //!
 //! # The model file
 //!
-//! `ROOT/.dittomark/model` (the directory holds a `.gitignore` of `*`, so it is never committed;
+//! `ROOT/.greenlight/model` (the directory holds a `.gitignore` of `*`, so it is never committed;
 //! CI caches it with the Gradle cache its paths point into). UTF-8 text, one record per line,
 //! fields separated by single tabs; empty lines and lines starting with `#` are skipped.
 //!
 //! ```text
-//! dittomark-model  2                          the first line: the format's version
+//! greenlight-model  2                          the first line: the format's version
 //! key           <32 hex digits>               the build files' hash when the model was made
 //! jdk           <path>                        the JDK's java.base (a .jmod, or rt.jar)
 //! artifact      <group:name:version>  <path>  one library file; numbered 0, 1, 2… in order
@@ -71,9 +71,9 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 /// The model file, relative to the project root.
-pub const MODEL_FILE: &str = ".dittomark/model";
+pub const MODEL_FILE: &str = ".greenlight/model";
 
-const HEADER: &str = "dittomark-model";
+const HEADER: &str = "greenlight-model";
 /// The version written: 2, whose paths may start with a placeholder (`portable`).
 const VERSION: &str = "2";
 /// The versions read: 1 (absolute paths only) and 2.
@@ -409,10 +409,10 @@ impl Model {
         let mut lines = text.lines().enumerate().filter(|(_, l)| !l.is_empty() && !l.starts_with('#'));
         let first = lines.next().map(|(_, l)| l.split('\t').collect::<Vec<_>>()).unwrap_or_default();
         if first.first() != Some(&HEADER) {
-            return Err("not a dittomark model".into());
+            return Err("not a greenlight model".into());
         }
         if !first.get(1).is_some_and(|v| READS.contains(v)) {
-            return Err(format!("format version {} (this dittomark reads {})", first.get(1).unwrap_or(&"?"), READS.join(" and ")));
+            return Err(format!("format version {} (this greenlight reads {})", first.get(1).unwrap_or(&"?"), READS.join(" and ")));
         }
         let mut m = Model::default();
         // The writer's directories; the path fields are resolved once all of them are read.
@@ -690,7 +690,7 @@ impl Model {
             if p.is_absolute() { homes.portable(p) } else { s.to_string() }
         };
         let mut out = format!(
-            "{HEADER}\t{VERSION}\n# Written by `dittomark model`; do not edit. The format is described in dittomark's src/model/mod.rs.\n"
+            "{HEADER}\t{VERSION}\n# Written by `greenlight model`; do not edit. The format is described in greenlight's src/model/mod.rs.\n"
         );
         out.push_str(&format!("key\t{}\n", self.key));
         for (name, dir) in homes.records() {
@@ -1069,7 +1069,7 @@ pub fn problem(root: &Path) -> String {
     let (_, model, warnings) = read(root);
     match (model, warnings.into_iter().next()) {
         (None, Some(w)) => w,
-        _ => format!("no {MODEL_FILE}: run `dittomark model` (on the Gradle build) to make it"),
+        _ => format!("no {MODEL_FILE}: run `greenlight model` (on the Gradle build) to make it"),
     }
 }
 
@@ -1079,7 +1079,7 @@ pub type Read = (Option<Vec<PathBuf>>, Option<Arc<Model>>, Vec<String>);
 fn read(root: &Path) -> Read {
     let mut warnings = Vec::new();
     let path = root.join(MODEL_FILE);
-    let unknown = "library types are unknown; run `dittomark model`";
+    let unknown = "library types are unknown; run `greenlight model`";
     let text = match std::fs::read_to_string(&path) {
         Ok(t) => t,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
@@ -1129,7 +1129,7 @@ fn read(root: &Path) -> Read {
         notes.push(format!("Gradle could not resolve {} things when it was made", model.failed.len()));
     }
     if !notes.is_empty() {
-        warnings.push(format!("{MODEL_FILE} is incomplete ({}): some library types are unknown; run `dittomark model`", notes.join("; ")));
+        warnings.push(format!("{MODEL_FILE} is incomplete ({}): some library types are unknown; run `greenlight model`", notes.join("; ")));
     }
     (Some(classpath), Some(Arc::new(model)), warnings)
 }
@@ -1225,7 +1225,7 @@ mod tests {
         let m = sample();
         let none = portable::Homes::none();
         let text = m.write_with(&none);
-        assert!(text.starts_with("dittomark-model\t2\n"));
+        assert!(text.starts_with("greenlight-model\t2\n"));
         assert!(text.contains("classpath\tdebugCompileClasspath\t0-3\n"));
         assert!(text.contains("classpath\treleaseCompileClasspath\t2 0\n"));
         assert_eq!(Model::parse_with(&text, &none).unwrap(), m);
@@ -1271,7 +1271,7 @@ mod tests {
 
     #[test]
     fn a_model_reads_on_the_machine_that_wrote_it_whatever_its_environment() {
-        let dir = std::env::temp_dir().join(format!("dittomark-model-homes-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("greenlight-model-homes-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let file = |rel: &str, text: &str| {
             let p = dir.join(rel);
@@ -1315,7 +1315,7 @@ mod tests {
 
     #[test]
     fn version_1_models_of_absolute_paths_still_read() {
-        let v1 = "dittomark-model\t1\nkey\tabc\njdk\t/jdk/jmods/java.base.jmod\nartifact\tg:a:1\t/home/me/.gradle/caches/a.jar\nmodule\t:app\tapp\nboot\t/sdk/platforms/android-35/android.jar\nclasspath\tdebugCompileClasspath\t0\n";
+        let v1 = "greenlight-model\t1\nkey\tabc\njdk\t/jdk/jmods/java.base.jmod\nartifact\tg:a:1\t/home/me/.gradle/caches/a.jar\nmodule\t:app\tapp\nboot\t/sdk/platforms/android-35/android.jar\nclasspath\tdebugCompileClasspath\t0\n";
         let homes = portable::Homes::from_lookup(|n| (n == "HOME").then(|| "/home/me".to_string()), false);
         let m = Model::parse_with(v1, &homes).unwrap();
         assert_eq!(m.jdk, Some(PathBuf::from("/jdk/jmods/java.base.jmod")));
@@ -1323,13 +1323,13 @@ mod tests {
         assert_eq!(m.modules[0].boot, [PathBuf::from("/sdk/platforms/android-35/android.jar")]);
         // Written again, it is version 2, with the placeholder.
         let again = m.write_with(&homes);
-        assert!(again.starts_with("dittomark-model\t2\n") && again.contains("\t$GRADLE_USER_HOME/caches/a.jar\n"), "{again}");
+        assert!(again.starts_with("greenlight-model\t2\n") && again.contains("\t$GRADLE_USER_HOME/caches/a.jar\n"), "{again}");
         assert_eq!(Model::parse_with(&again, &homes).unwrap(), m);
     }
 
     #[test]
     fn unknown_records_are_skipped() {
-        let text = "dittomark-model\t1\n# a comment\n\nkey\tabc\nmodule\t:app\tapp\nmanifest\t/m.xml\nclasspath\tdebugCompileClasspath\t\n";
+        let text = "greenlight-model\t1\n# a comment\n\nkey\tabc\nmodule\t:app\tapp\nmanifest\t/m.xml\nclasspath\tdebugCompileClasspath\t\n";
         let m = Model::parse(text).unwrap();
         assert_eq!(m.modules[0].classpaths, vec![("debugCompileClasspath".to_string(), vec![])]);
     }
@@ -1338,12 +1338,12 @@ mod tests {
     fn bad_models_are_errors() {
         assert!(Model::parse("").is_err());
         assert!(Model::parse("something else\n").is_err());
-        assert!(Model::parse("dittomark-model\t3\nkey\tabc\n").is_err());
-        assert!(Model::parse("dittomark-model\t2\nkey\tabc\n").is_ok());
-        assert!(Model::parse("dittomark-model\t1\n").is_err());
+        assert!(Model::parse("greenlight-model\t3\nkey\tabc\n").is_err());
+        assert!(Model::parse("greenlight-model\t2\nkey\tabc\n").is_ok());
+        assert!(Model::parse("greenlight-model\t1\n").is_err());
         // A classpath naming an artifact that is not there, and one with no module.
-        assert!(Model::parse("dittomark-model\t1\nkey\ta\nmodule\t:a\ta\nclasspath\tc\t0\n").is_err());
-        assert!(Model::parse("dittomark-model\t1\nkey\ta\nboot\t/x\n").is_err());
+        assert!(Model::parse("greenlight-model\t1\nkey\ta\nmodule\t:a\ta\nclasspath\tc\t0\n").is_err());
+        assert!(Model::parse("greenlight-model\t1\nkey\ta\nboot\t/x\n").is_err());
     }
 
     #[test]
@@ -1375,9 +1375,9 @@ mod tests {
 
     #[test]
     fn apply_uses_a_fresh_model_and_warns_once_otherwise() {
-        let dir = std::env::temp_dir().join(format!("dittomark-apply-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("greenlight-apply-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(dir.join(".dittomark")).unwrap();
+        std::fs::create_dir_all(dir.join(".greenlight")).unwrap();
         let run = || {
             let mut cfg = Config::new(dir.clone());
             apply(&mut cfg);
@@ -1387,7 +1387,7 @@ mod tests {
         assert_eq!(run(), (vec![], vec![]));
         std::fs::write(dir.join("settings.gradle.kts"), "include(\":app\")\n").unwrap();
         let (cp, warnings) = run();
-        assert!(cp.is_empty() && warnings.len() == 1 && warnings[0].starts_with("no .dittomark/model"), "{warnings:?}");
+        assert!(cp.is_empty() && warnings.len() == 1 && warnings[0].starts_with("no .greenlight/model"), "{warnings:?}");
 
         let jar = dir.join("a.jar");
         std::fs::write(&jar, "jar").unwrap();
@@ -1414,7 +1414,7 @@ mod tests {
     #[test]
     fn depends_on_checks_transitive_artifacts() {
         let text = "\
-dittomark-model\t1
+greenlight-model\t1
 key\t0123456789abcdef0123456789abcdef
 artifact\tandroidx.appcompat:appcompat:1.7.0\t/cache/appcompat-1.7.0.aar
 artifact\torg.jetbrains.kotlin:kotlin-stdlib:2.0.0\t/cache/kotlin-stdlib.jar
@@ -1431,7 +1431,7 @@ classpath\tdebugCompileClasspath\t1
 
     #[test]
     fn module_manifests_and_graph_queries() {
-        let dir = std::env::temp_dir().join(format!("dittomark-manifests-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("greenlight-manifests-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let m1 = dir.join("core-manifest.xml");
@@ -1626,7 +1626,7 @@ classpath\tdebugCompileClasspath\t1
 
     #[test]
     fn lint_jar_registries_reads_service_and_manifest_headers() {
-        let dir = std::env::temp_dir().join(format!("dittomark-lint-jar-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("greenlight-lint-jar-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let jar = dir.join("lint.jar");
@@ -1685,7 +1685,7 @@ classpath\tdebugCompileClasspath\t1
         assert_eq!(parsed.modules[0].res_configs, model.modules[0].res_configs);
 
         // Legacy 2-field `sdk` record still parses with compile_sdk = None.
-        let legacy = "dittomark-model\t1\nkey\t0123456789abcdef0123456789abcdef\nmodule\t:app\tapp\nkind\tapp\nsdk\t21\t34\n";
+        let legacy = "greenlight-model\t1\nkey\t0123456789abcdef0123456789abcdef\nmodule\t:app\tapp\nkind\tapp\nsdk\t21\t34\n";
         let legacy_parsed = Model::parse(legacy).unwrap();
         assert_eq!(legacy_parsed.modules[0].min_sdk, Some(21));
         assert_eq!(legacy_parsed.modules[0].target_sdk, Some(34));

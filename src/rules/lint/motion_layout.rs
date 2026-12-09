@@ -9,7 +9,7 @@
 //! of the project with a `<MotionScene>` element in it. lint keeps the references in a map keyed by
 //! resource (one finding per resource, at the last reference visited) and the scenes in a
 //! `ResourceUsageModel` (names compared as `R` fields), and reports the missing ones after the
-//! whole project (`afterCheckRootProject`): dittomark notes both as facts and does the same in
+//! whole project (`afterCheckRootProject`): greenlight notes both as facts and does the same in
 //! `finish`, per project (lint's command-line layout, or a Gradle module).
 
 use crate::rules::prelude::*;
@@ -28,7 +28,7 @@ pub static MOTION_LAYOUT_INVALID_SCENE_FILE_REFERENCE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&MOTION_LAYOUT_INVALID_SCENE_FILE_REFERENCE];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]

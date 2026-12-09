@@ -43,17 +43,17 @@
 //!   `beginTransaction()` flow (via `dataflow`).
 //! - InvalidFragmentVersionForActivityResult (ActivityResultFragmentVersionDetector):
 //!   `registerForActivityResult` calls in a module whose resolved `androidx.fragment:fragment`
-//!   dependency (`.dittomark/model`) or Gradle `api("androidx.fragment:fragment:...")` is `< 1.3.0`.
+//!   dependency (`.greenlight/model`) or Gradle `api("androidx.fragment:fragment:...")` is `< 1.3.0`.
 //! - LaunchDuringComposition (ActivityResultLaunchDetector): calls to `launch` declared in
 //!   package `androidx.activity.compose` (e.g., `ManagedActivityResultLauncher.launch(input, options)`)
 //!   invoked during composition (`composable::in_composition`), including test sources.
 //!
-//! Kotlin only (dittomark does not parse Java). Calls are taken to resolve (the code compiles): lint
+//! Kotlin only (greenlight does not parse Java). Calls are taken to resolve (the code compiles): lint
 //! drops calls it cannot resolve, and a call of a variable of function type is an `invoke`, which
-//! dittomark recognises when the variable is declared in scope in the file. Not decided (lint
-//! reports, dittomark does not): an `onBack` lambda whose `it` is named only inside nested lambdas
+//! greenlight recognises when the variable is declared in scope in the file. Not decided (lint
+//! reports, greenlight does not): an `onBack` lambda whose `it` is named only inside nested lambdas
 //! without declared parameters (whether those have an implicit `it` depends on their callee's
-//! type), and superclass chains through library classes outside `supers::LIBRARY`. dittomark reports
+//! type), and superclass chains through library classes outside `supers::LIBRARY`. greenlight reports
 //! where lint does not only for code that does not compile, and for `x.onBackPressed()` inside a
 //! `handledOnBackPressed` when `onBackPressed` is a property of function type of `x`'s type.
 //! NoCollectCallFound's scope includes `Scope.TEST_SOURCES` (lint runs it on test sources too).
@@ -225,7 +225,7 @@ pub static ISSUES: &[&RuleMeta] = &[
     &LAUNCH_DURING_COMPOSITION,
 ];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
     ("ContextCastToActivity", "measured silent: lint 9.6 with activity-compose 1.13.0's jar reports no `LocalContext.current as Activity` (that version compares the resolved receiver's name to `LocalContext` only; androidx-main also accepts `getLocalContext`); the newer check needs the cast's target class hierarchy across libraries"),
     ("FragmentGradleConfiguration", "a build-script check defined twice under this id (fragment-testing and fragment-testing-manifest): how many incidents lint makes depends on which of the two jars the dependency graph loads; Groovy scripts are not parsed"),
@@ -663,7 +663,7 @@ enum Unref<'a> {
 /// counts as referenced anywhere in the lambda, except inside a nested lambda that declares a
 /// parameter of that name, or, for `it`, a nested lambda with an implicit `it`. Whether a nested
 /// lambda without declared parameters has an implicit `it` depends on the function it is passed
-/// to: when that decides the answer, dittomark does not report.
+/// to: when that decides the answer, greenlight does not report.
 fn unreferenced_parameter<'a>(f: &KtFile<'a>, lit: u32) -> Unref<'a> {
     let Some(list) = f.tree.child(lit, K::ValueParameterList) else {
         return match referenced(f, lit, b"it") {
@@ -1006,14 +1006,14 @@ pub(super) mod supers {
 
         /// Walk the superclass chain from an encoded superclass, asking `stop` about each class
         /// met; its first answer is the result. `None` when the chain ends (`Any`) without an
-        /// answer or leaves what dittomark knows.
+        /// answer or leaves what greenlight knows.
         pub fn walk(&self, enc: &'p [u8], ambiguous: bool, stop: impl Fn(&[u8]) -> Option<bool>) -> Option<bool> {
             let mut enc = enc;
             let mut ambiguous = ambiguous;
             for _ in 0..64 {
                 let fq = if ambiguous {
                     // A class has one superclass: an entry known to be a class is it (the others
-                    // are interfaces, whether dittomark knows them or not).
+                    // are interfaces, whether greenlight knows them or not).
                     let mut found = None;
                     for entry in enc.split(|&b| b == b'\n') {
                         if let Step::Class(fq) = self.resolve(entry, 0) {

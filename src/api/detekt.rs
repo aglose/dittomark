@@ -1,7 +1,7 @@
-//! A detekt `Rule`, as dittomark runs it.
+//! A detekt `Rule`, as greenlight runs it.
 //!
 //! ```
-//! use dittomark::api::detekt::*;
+//! use greenlight::api::detekt::*;
 //!
 //! static INFO: RuleInfo = RuleInfo::new("team", "NoRunBlocking", "Don't block a thread with runBlocking.");
 //!
@@ -18,18 +18,18 @@
 //! }
 //!
 //! // A rule crate's `main` adds it to every run with `cli::run_with(args, |registry| …)`.
-//! dittomark::rules::extend_registry(|registry| registry.kt.push(rule(NoRunBlocking)));
+//! greenlight::rules::extend_registry(|registry| registry.kt.push(rule(NoRunBlocking)));
 //!
 //! // A project to run it on: a scratch one, whose stand-in for kotlinx-coroutines takes the
-//! // place of the library a real project's classpath (`dittomark model`) has.
-//! let dir = std::env::temp_dir().join(format!("dittomark-doc-detekt-{}", std::process::id()));
+//! // place of the library a real project's classpath (`greenlight model`) has.
+//! let dir = std::env::temp_dir().join(format!("greenlight-doc-detekt-{}", std::process::id()));
 //! std::fs::create_dir_all(dir.join("src/kotlinx/coroutines")).unwrap();
 //! std::fs::write(dir.join("src/kotlinx/coroutines/Builders.kt"), "package kotlinx.coroutines\n\nfun <T> runBlocking(block: () -> T): T = block()\n").unwrap();
 //! std::fs::write(dir.join("src/App.kt"), "import kotlinx.coroutines.runBlocking\n\nfun main() {\n    runBlocking { 1 }\n}\n").unwrap();
 //!
-//! let mut cfg = dittomark::config::Config::new(dir.clone());
+//! let mut cfg = greenlight::config::Config::new(dir.clone());
 //! cfg.only = vec!["NoRunBlocking".into()];
-//! let run = dittomark::engine::Engine::new(cfg).run();
+//! let run = greenlight::engine::Engine::new(cfg).run();
 //! let found: Vec<String> = run.findings.iter().map(|f| format!("{}:{}:{} {}", run.files[f.file as usize].rel, f.line, f.col, f.msg)).collect();
 //! assert_eq!(found, ["src/App.kt:4:5 Don't block a thread with runBlocking."]);
 //! # std::fs::remove_dir_all(&dir).unwrap();
@@ -59,7 +59,7 @@ pub use crate::rules::Severity;
 /// A rule's identity: what detekt 1.x's `Issue(id, severity, description, debt)` and the rule
 /// set provider's `ruleSetId` say. Make it a `static`.
 pub struct RuleInfo {
-    /// The rule as dittomark's engine knows it.
+    /// The rule as greenlight's engine knows it.
     pub meta: RuleMeta,
     pub description: &'static str,
 }
@@ -167,7 +167,7 @@ pub struct RuleContext<'c, 'f> {
 
 impl<'c, 'f> RuleContext<'c, 'f> {
     /// The file: its tree, tokens and text (`f.text(n)`, `f.tree.children(n)`, `f.name(decl)`,
-    /// the helpers in `dittomark::rules::psi`).
+    /// the helpers in `greenlight::rules::psi`).
     pub fn file(&self) -> &'c KtFile<'f> {
         self.f
     }
@@ -277,7 +277,7 @@ const KINDS: &[K] = &[
     K::DotQualified,
 ];
 
-/// A detekt-shaped rule as a rule of dittomark's: add it with `registry.kt.push(rule(r))`.
+/// A detekt-shaped rule as a rule of greenlight's: add it with `registry.kt.push(rule(r))`.
 pub fn rule<R: Rule + 'static>(r: R) -> Box<dyn KtRule> {
     Box::new(RuleAdapter(r))
 }

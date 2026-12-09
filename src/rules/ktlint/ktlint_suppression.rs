@@ -8,7 +8,7 @@
 //!   as deprecated or obsolete (with the unknown rule ids a `ktlint-disable` names), and a
 //!   `// ktlint-disable` on a line of its own as ignored.
 //!
-//! The rules ktlint knows are the ones loaded in the run, which dittomark cannot know beyond the
+//! The rules ktlint knows are the ones loaded in the run, which greenlight cannot know beyond the
 //! standard set: an id of another rule set (`ktlint:compose:…`) is taken as loaded. That is a miss
 //! when ktlint runs without that rule set, and right when it runs with it.
 //!

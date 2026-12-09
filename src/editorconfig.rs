@@ -23,7 +23,7 @@ pub struct EcFile {
 }
 
 struct Section {
-    /// `None`: a glob dittomark could not read; it matches nothing.
+    /// `None`: a glob greenlight could not read; it matches nothing.
     glob: Option<Glob>,
     props: Vec<(String, String)>,
 }

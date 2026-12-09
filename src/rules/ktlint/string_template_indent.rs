@@ -6,7 +6,7 @@
 //! style's character only.
 //!
 //! Not matched: with `indent_size = unset`, ktlint fails on such a string ("Internal Error") and
-//! reports nothing else in the file; dittomark reports this rule's nothing and the other rules'
+//! reports nothing else in the file; greenlight reports this rule's nothing and the other rules'
 //! findings as usual.
 
 use super::util::*;

@@ -20,9 +20,9 @@
 //!   URL, which it is not), so an input type set there is not seen and the field is reported;
 //! - a `parent="@android:style/…"` is skipped;
 //! - if the style, or a parent it does follow, is not defined in the project, lint gives up on
-//!   the field (it may come from a library) and reports nothing. dittomark sees no libraries'
+//!   the field (it may come from a library) and reports nothing. greenlight sees no libraries'
 //!   resources, so a style that only a dependency defines always ends there.
-//! A field in one module may use a style of another; dittomark does not know which modules depend
+//! A field in one module may use a style of another; greenlight does not know which modules depend
 //! on which, so it looks at the field's own module's definitions first and then at every other
 //! module's.
 //!
@@ -49,7 +49,7 @@ pub static TEXT_FIELDS: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&TEXT_FIELDS];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A field without `android:inputType` but with a style: `a` the `style` value, `b` the id;

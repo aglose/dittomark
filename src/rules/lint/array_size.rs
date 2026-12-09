@@ -8,7 +8,7 @@
 //! what it noted file by file, in the order of the files' paths, and reports each name once: at
 //! the first file whose array of that name is not the size of the first one seen. A second pass
 //! over the resources finds where the arrays are, and the finding is put on the first of them it
-//! visits. dittomark notes each array as a fact and does both at the end.
+//! visits. greenlight notes each array as a fact and does both at the end.
 //!
 //! Quirks kept because lint has them:
 //! - The two orders are not the same. Paths are compared as text, where `values-de/` sorts before
@@ -19,7 +19,7 @@
 //!   compared.
 //! - `tools:ignore` on any one declaration of a name silences the name.
 //!
-//! lint visits a module's resource folders source set by source set; dittomark knows folders, not
+//! lint visits a module's resource folders source set by source set; greenlight knows folders, not
 //! the build's source sets, and takes `src/main/res` first and the others by path.
 
 use crate::rules::prelude::*;
@@ -40,7 +40,7 @@ pub static INCONSISTENT_ARRAYS: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&INCONSISTENT_ARRAYS];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// An array is declared: `a` its name, `n` how many child elements it has.

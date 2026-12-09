@@ -7,7 +7,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-say() { echo "[dittomark setup] $*"; }
+say() { echo "[greenlight setup] $*"; }
 
 # 1. Rust toolchain
 export PATH="$HOME/.cargo/bin:$PATH"

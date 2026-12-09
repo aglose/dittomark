@@ -7,10 +7,10 @@
 //!
 //! Flags references to (`@string/x`, `?attr/x`, `R.string.x`) and overrides of (`<string name="x">`
 //! without `tools:override="true"`, or unqualified `res/<folder>/<name>.xml`/bitmap files)
-//! resources marked private by an external AAR library in `.dittomark/model`. A library resource
+//! resources marked private by an external AAR library in `.greenlight/model`. A library resource
 //! is private when the AAR ships a `public.txt` (even empty), declares the resource in `R.txt`,
 //! and omits it from `public.txt` (and no other dependency exposes it as public).
-//! Stays silent when `.dittomark/model` is absent (matching CLI lint's `ResourceVisibilityLookup.NONE`).
+//! Stays silent when `.greenlight/model` is absent (matching CLI lint's `ResourceVisibilityLookup.NONE`).
 
 use crate::classpath::inflate::inflate;
 use crate::engine::FileKind;
@@ -34,7 +34,7 @@ pub static PRIVATE_RESOURCE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&PRIVATE_RESOURCE];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A Kotlin `R.<type>.<name>` reference (`a` = type, `b` = name, `c` = explicit/imported R package if foreign-candidate).
@@ -807,7 +807,7 @@ mod tests {
 
     #[test]
     fn reads_deflated_aar_public_and_r_txt() {
-        let path = std::env::temp_dir().join(format!("dittomark-deflated-aar-{}.aar", std::process::id()));
+        let path = std::env::temp_dir().join(format!("greenlight-deflated-aar-{}.aar", std::process::id()));
         write_deflated_zip(
             &path,
             &[
@@ -823,7 +823,7 @@ mod tests {
         let _ = std::fs::remove_file(&path);
 
         // If the CI lint classpath is present, also verify real Huffman-deflated `appcompat-*.aar`.
-        if let Ok(cp) = std::env::var("DITTOMARK_TEST_LINT_CLASSPATH") {
+        if let Ok(cp) = std::env::var("GREENLIGHT_TEST_LINT_CLASSPATH") {
             if let Ok(text) = std::fs::read_to_string(cp) {
                 if let Some(line) = text.lines().find(|l| l.contains("appcompat-") && l.ends_with(".aar")) {
                     let lv = load_lib_visibility("androidx.appcompat:appcompat:1.7.1", Path::new(line.trim())).unwrap();

@@ -16,7 +16,7 @@
 //!    the parsed `major.minor.patch` is below `6.1.2`.
 //! 2. Compiled `.class` files (`org/apache/cordova/Device` and `org/apache/cordova/CordovaWebView`).
 //!
-//! In dittomark, direct children of `assets/` (or `src/<set>/assets/`) are discovered as
+//! In greenlight, direct children of `assets/` (or `src/<set>/assets/`) are discovered as
 //! `FileKind::Blob`, so `assets/cordova.js*` and `src/main/assets/cordova.js*` are checked here.
 //! Nested `assets/<subdir>/cordova.js*` paths (beyond depth 1 in `engine::blob_folder`) and
 //! compiled `.class` files are not discovered by the engine and are conservatively omitted.
@@ -50,7 +50,7 @@ pub static VULNERABLE_CORDOVA_VERSION: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&VULNERABLE_CORDOVA_VERSION];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const FIRST_NON_VULNERABLE: (u64, u64, u64) = (6, 1, 2);

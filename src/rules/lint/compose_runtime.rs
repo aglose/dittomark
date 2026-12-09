@@ -15,7 +15,7 @@
 //! `mutable_collection_mutable_state`, `autoboxing_state_value_property`,
 //! `remember_in_composition`, `frequently_changing_value`, `opaque_unit_key`, `produce_state`,
 //! `compose_retain`, `composable_flow_operator` and `composable_state_flow_value`. Kotlin only
-//! (dittomark does not read Java).
+//! (greenlight does not read Java).
 //!
 //! The four naming issues are about declarations, and names and imports decide them:
 //!
@@ -27,7 +27,7 @@
 //! - `CompositionLocalNamingDetector` visits every `UVariable` that is neither a parameter nor a
 //!   local property, which leaves the fields: the properties that have a backing field.
 //!
-//! What they need from the compiler, and dittomark does not have:
+//! What they need from the compiler, and greenlight does not have:
 //!
 //! - the return type of a function whose body is an expression and whose return type is not
 //!   written (`@Composable fun Foo() = Column { … }`), and of a getter of a property whose type
@@ -136,7 +136,7 @@ pub static ISSUES: &[&RuleMeta] = &[
     &RETAIN_UNIT_TYPE,
 ];
 
-/// Issues of these registries that dittomark does not report, with the reason for each.
+/// Issues of these registries that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
 ];
 
@@ -803,7 +803,7 @@ fn has_backing_field(f: &KtFile, prop: u32) -> bool {
 //
 // `mutableStateOf(value, policy)` is reported when the policy is the default or a call of
 // `structuralEqualityPolicy()`, and the `T` the compiler infers is non-null `Int`, `Long`, `Float`
-// or `Double`. dittomark knows `T` in two cases:
+// or `Double`. greenlight knows `T` in two cases:
 //
 // - a type argument is written: `mutableStateOf<Int>(…)` (`Int?`, an alias of `Int`, `Number`
 //   are not reported; an alias is the gap);
@@ -1051,7 +1051,7 @@ pub(super) fn lambda_result_of(f: &KtFile, block: u32) -> Option<u32> {
 
 // --- RememberReturnType, RetainUnitType ---------------------------------------------------------
 //
-// Both report a call whose type is `Unit` when `isReallyRememberingUnit` agrees. dittomark knows the
+// Both report a call whose type is `Unit` when `isReallyRememberingUnit` agrees. greenlight knows the
 // type is `Unit` when the type argument is (`remember<Unit> { … }`), or when the calculation is a
 // lambda whose result is a statement or of type `Unit` as written: no statement, an assignment,
 // a loop, a declaration, an `if` without `else`, an `if` or `when` whose branches all are such, `Unit`.

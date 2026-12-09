@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- What the original detectors (the Kotlin in examples/ported/design_system.rs and
      semantic_colors.rs), run by lint, report on this fixture: written by hand from that code,
-     in the shape of lint's XML report, for `dittomark parity` to compare the ports with. -->
+     in the shape of lint's XML report, for `greenlight parity` to compare the ports with. -->
 <issues format="6" by="lint 8.7.0">
 
     <issue

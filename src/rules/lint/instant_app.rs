@@ -17,7 +17,7 @@ pub const IMPLEMENTED: bool = true;
 
 pub static ISSUES: &[&RuleMeta] = &[];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[(
     "InstantAppCall",
     "absent from Android lint 8.9.0 (removed from tools.lint-checks.jar; lint --show InstantAppCall fails as an unknown issue) and requires play-services-instantapps on classpath",

@@ -2,11 +2,11 @@
 //!
 //! `tests/fixtures/lint-types/<module>/<case>/` is a project in lint's command-line layout with
 //! lint's own report of it beside it (`expected.xml`, written by `tools/lint/oracle.sh`).
-//! dittomark may leave a finding to lint where it cannot resolve (`missed.txt` holds how many it
+//! greenlight may leave a finding to lint where it cannot resolve (`missed.txt` holds how many it
 //! is known to; more is a regression), but must never report one lint does not, nor at another
 //! place or with another message.
 //!
-//! Needs the libraries the reports were made against: `DITTOMARK_TEST_LINT_CLASSPATH` names a
+//! Needs the libraries the reports were made against: `GREENLIGHT_TEST_LINT_CLASSPATH` names a
 //! file listing the SDK's `android.jar` (of the platform `oracle.sh` compiled against, with its
 //! `data/` beside it), kotlin-stdlib's jar, and the jars the cases name in `requires.txt` (the
 //! start of a jar's file name per line). Skipped without it; a case whose libraries are not
@@ -16,10 +16,10 @@
 //! keeping what was read, and from what was kept. The three must find the same, and the third
 //! must open no archive.
 
-use dittomark::classpath::Classpath;
-use dittomark::config::Config;
-use dittomark::engine::{Engine, Run};
-use dittomark::oracle;
+use greenlight::classpath::Classpath;
+use greenlight::config::Config;
+use greenlight::engine::{Engine, Run};
+use greenlight::oracle;
 use std::path::{Path, PathBuf};
 
 fn dirs(p: &Path) -> Vec<PathBuf> {
@@ -67,14 +67,14 @@ fn classpath_for_case(cp_text: &str, reqs: &[&str]) -> Vec<PathBuf> {
 
 #[test]
 fn lint_type_fixtures_never_over_report() {
-    let Some(cp) = std::env::var_os("DITTOMARK_TEST_LINT_CLASSPATH") else {
-        println!("lint type fixtures: skipped (DITTOMARK_TEST_LINT_CLASSPATH is not set)");
+    let Some(cp) = std::env::var_os("GREENLIGHT_TEST_LINT_CLASSPATH") else {
+        println!("lint type fixtures: skipped (GREENLIGHT_TEST_LINT_CLASSPATH is not set)");
         return;
     };
     let cp_text = std::fs::read_to_string(&cp).unwrap_or_default();
     let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/lint-types");
-    let modules = dittomark::rules::lint::modules();
-    let kept = std::env::temp_dir().join(format!("dittomark-test-{}-lint-types", std::process::id()));
+    let modules = greenlight::rules::lint::modules();
+    let kept = std::env::temp_dir().join(format!("greenlight-test-{}-lint-types", std::process::id()));
     let _ = std::fs::remove_dir_all(&kept);
     let mut work: Vec<(String, PathBuf, Vec<String>, Vec<PathBuf>)> = Vec::new();
     for module_dir in dirs(&base) {
@@ -106,12 +106,12 @@ fn lint_type_fixtures_never_over_report() {
                 let Some((name, case, only, case_cp)) = work.get(idx) else { break };
                 let case_kept = kept.join(format!("case-{idx}"));
                 let run_with = |lib_cache: Option<&Path>| {
-                    let toml = case.join("dittomark.toml");
+                    let toml = case.join("greenlight.toml");
                     let mut cfg = if toml.is_file() { Config::load(case.clone(), &toml).unwrap() } else { Config::new(case.clone()) };
                     cfg.only = only.clone();
                     cfg.detekt_enabled = false;
                     cfg.threads = 1;
-                    for f in ["expected.xml", "missed.txt", "requires.txt", "dittomark.toml"] {
+                    for f in ["expected.xml", "missed.txt", "requires.txt", "greenlight.toml"] {
                         cfg.exclude.push(f.into());
                     }
                     if let (false, Some(sdk)) = (cfg.min_sdk_known, manifest_min_sdk(case)) {
@@ -182,8 +182,8 @@ fn lint_type_fixtures_never_over_report() {
 
 #[test]
 fn lint_classpath_opens_and_caches_cleanly() {
-    let Some(cp) = std::env::var_os("DITTOMARK_TEST_LINT_CLASSPATH") else {
-        println!("lint classpath check: skipped (DITTOMARK_TEST_LINT_CLASSPATH is not set)");
+    let Some(cp) = std::env::var_os("GREENLIGHT_TEST_LINT_CLASSPATH") else {
+        println!("lint classpath check: skipped (GREENLIGHT_TEST_LINT_CLASSPATH is not set)");
         return;
     };
     let entries: Vec<PathBuf> = std::fs::read_to_string(&cp)
@@ -193,7 +193,7 @@ fn lint_classpath_opens_and_caches_cleanly() {
         .filter(|l| !l.is_empty())
         .map(PathBuf::from)
         .collect();
-    let kept = std::env::temp_dir().join(format!("dittomark-test-{}-lint-cp-all", std::process::id()));
+    let kept = std::env::temp_dir().join(format!("greenlight-test-{}-lint-cp-all", std::process::id()));
     let _ = std::fs::remove_dir_all(&kept);
     std::fs::create_dir_all(&kept).unwrap();
 

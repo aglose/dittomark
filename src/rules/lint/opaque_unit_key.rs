@@ -31,7 +31,7 @@
 //! `resolveRootExpression` throws (`lint_crashes`); lint reports a `LintError` for the file and
 //! visits none of the file after it. What its visitor reached before is kept (`visited_before`:
 //! the facade class's fields, then its methods in source order, then the classes in source
-//! order); a call there that dittomark cannot decide counts as a crash.
+//! order); a call there that greenlight cannot decide counts as a crash.
 //!
 //! Not ported (left to lint, counted in the fixtures' `missed.txt`): an argument whose type the
 //! resolver cannot infer (`kotlin.Unit` written in full, `this@label` on a `Unit` receiver, a call

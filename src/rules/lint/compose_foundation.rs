@@ -7,7 +7,7 @@
 //! Issues ported: UseOfNonLambdaOffsetOverload. The rest are in `UNPORTED`.
 //!
 //! Kotlin only. lint resolves the call and the declarations the arguments name, and asks for their
-//! types; dittomark reads the types where the source spells them out or where a library function with
+//! types; greenlight reads the types where the source spells them out or where a library function with
 //! a known return type produces them (see `UseOfNonLambdaOffsetOverload` below), and leaves the
 //! rest out (a miss, never a guess).
 
@@ -58,7 +58,7 @@ pub static ISSUES: &[&RuleMeta] = &[
     &TEXT_FIELD_BUFFER_INTERNAL_APPEND,
 ];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const LAYOUT: &str = "androidx.compose.foundation.layout";
@@ -103,15 +103,15 @@ impl LintCheck for Check {
 /// overloads, not the `Density.() -> IntOffset` ones) whose arguments name something
 /// "state backed": a local variable delegated (`by`) to a `State`, or a variable or parameter
 /// whose type is a `State` or an `Animatable` (lint also counts a member of those classes, such as
-/// `.value`, which needs its receiver's type: dittomark sees it through the receiver when that is a
+/// `.value`, which needs its receiver's type: greenlight sees it through the receiver when that is a
 /// name it can type).
 ///
-/// Types dittomark knows: a declared type naming `State`, `MutableState`, their primitive
+/// Types greenlight knows: a declared type naming `State`, `MutableState`, their primitive
 /// specialisations (`IntState`, `MutableFloatState`, …) or `Animatable`; and an initializer (or
 /// delegate) that is a call of a compose function returning one of them (`mutableStateOf`,
 /// `derivedStateOf`, `animate*AsState`, `Transition.animate*`, `collectAsState`, `Animatable`, …),
 /// possibly inside `remember { }`, or a name of such a variable. Any other name is taken as not
-/// state backed, which can only make dittomark miss a finding.
+/// state backed, which can only make greenlight miss a finding.
 fn non_lambda_offset(f: &KtFile, call: u32, name: &[u8], out: &mut Sink) {
     // The lambda overload takes a lambda; the `Dp` one cannot.
     if f.tree.child(call, K::LambdaArgument).is_some() {
@@ -266,7 +266,7 @@ fn this_member(f: &KtFile, from: u32, name: &[u8]) -> Option<u32> {
     None
 }
 
-/// `isDelegateOfState() || isStateOrAnimatableVariable()` for a declaration dittomark found.
+/// `isDelegateOfState() || isStateOrAnimatableVariable()` for a declaration greenlight found.
 fn decl_is_state(f: &KtFile, decl: u32, depth: u32) -> bool {
     if depth > 8 {
         return false;

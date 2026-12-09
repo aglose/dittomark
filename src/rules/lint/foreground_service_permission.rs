@@ -24,7 +24,7 @@ pub static FOREGROUND_SERVICE_PERMISSION: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&FOREGROUND_SERVICE_PERMISSION];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// What a `foregroundServiceType` needs: all of `all`, and one of `any` unless it is empty.

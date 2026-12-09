@@ -22,7 +22,7 @@
 //! (`IMAGE_CAPTURE[_SECURE]`, `VIDEO_CAPTURE`, `MOTION_PHOTO_CAPTURE[_SECURE]`) and an
 //! `EXTRA_OUTPUT` payload missing either grant, is reported at the constructor call.
 //!
-//! Anything dittomark cannot resolve or evaluate as lint would keeps it silent.
+//! Anything greenlight cannot resolve or evaluate as lint would keeps it silent.
 
 use super::dataflow::{self, DataFlowHandler, FlowState, VarId};
 use super::file_ends_with::eval_const_string;
@@ -47,7 +47,7 @@ pub static MISSING_EXPLICIT_URI_GRANT: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&MISSING_EXPLICIT_URI_GRANT];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const INTENT: &str = "android.content.Intent";
@@ -160,7 +160,7 @@ const LAUNCH_METHODS: &[&[u8]] = &[
 #[derive(Default)]
 struct Handler {
     escaped: bool,
-    /// dittomark could not tell what lint sees: stay silent.
+    /// greenlight could not tell what lint sees: stay silent.
     uncertain: bool,
     send_action: bool,
     capture_action: bool,
@@ -375,7 +375,7 @@ impl DataFlowHandler for Handler {
     }
 }
 
-/// A constant `String` (`ConstantEvaluator.evaluateString`), as far as dittomark surely agrees:
+/// A constant `String` (`ConstantEvaluator.evaluateString`), as far as greenlight surely agrees:
 /// what `eval_const_string` finds, and statically imported library constants.
 fn eval_string(cx: &mut Typed, e: u32) -> Option<String> {
     let f = cx.f;

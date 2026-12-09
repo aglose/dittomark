@@ -1,19 +1,19 @@
-//! A dittomark plugin: rules in a shared library that dittomark loads at run time, without being
-//! rebuilt. Build it and run dittomark with it:
+//! A greenlight plugin: rules in a shared library that greenlight loads at run time, without being
+//! rebuilt. Build it and run greenlight with it:
 //!
 //!     cargo build --release --example example_plugin
-//!     dittomark check PROJECT --plugin target/release/examples/libexample_plugin.dylib   # .so on Linux
+//!     greenlight check PROJECT --plugin target/release/examples/libexample_plugin.dylib   # .so on Linux
 //!
-//! In your own crate: `crate-type = ["cdylib"]`, `dittomark` as a dependency, and this file's last
+//! In your own crate: `crate-type = ["cdylib"]`, `greenlight` as a dependency, and this file's last
 //! line.
 
-use dittomark::api::ktlint::{ktlint_rule, KtlintContext, KtlintRule};
-use dittomark::api::lint::{detector, Category, Detector, Issue, JavaContext, ProjectContext, Uast};
-use dittomark::rules::prelude::*;
+use greenlight::api::ktlint::{ktlint_rule, KtlintContext, KtlintRule};
+use greenlight::api::lint::{detector, Category, Detector, Issue, JavaContext, ProjectContext, Uast};
+use greenlight::rules::prelude::*;
 
-// Three rules written against the Detector- and Rule-shaped API (`dittomark::api`): in a plugin,
-// their type queries are answered by the dittomark that loads it, and the XML detector reads the
-// resource files dittomark hands over.
+// Three rules written against the Detector- and Rule-shaped API (`greenlight::api`): in a plugin,
+// their type queries are answered by the greenlight that loads it, and the XML detector reads the
+// resource files greenlight hands over.
 #[path = "ported/mod.rs"]
 mod ported;
 
@@ -138,7 +138,7 @@ impl Detector for DuplicateClassDetector {
     }
 }
 
-dittomark::export_plugin!("example-plugin", "1.0.0", |registry| {
+greenlight::export_plugin!("example-plugin", "1.0.0", |registry| {
     registry.kt.push(Box::new(NoGlobalScopeLaunch::default()));
     registry.checks.push(ktlint_rule(NoTodoComment));
     registry.checks.push(detector(DuplicateClassDetector));

@@ -1,32 +1,32 @@
 //! Plugins: rule crates built as shared libraries and loaded at run time, as detekt loads plugin
 //! jars and lint loads a library's `lint.jar`. A plugin can be rebuilt and shipped without
-//! rebuilding dittomark, and works with any dittomark that speaks the same interface version.
+//! rebuilding greenlight, and works with any greenlight that speaks the same interface version.
 //!
-//! The interface is deliberately small and owns no memory layout but its own: dittomark gives the
-//! plugin a file (its path and bytes), the plugin parses it with its own copy of dittomark's parser,
+//! The interface is deliberately small and owns no memory layout but its own: greenlight gives the
+//! plugin a file (its path and bytes), the plugin parses it with its own copy of greenlight's parser,
 //! runs its rules, and calls back with each finding (rule, byte offset, message). Nothing about
-//! dittomark's tree crosses the boundary, so a plugin built against one dittomark keeps working with the
+//! greenlight's tree crosses the boundary, so a plugin built against one greenlight keeps working with the
 //! next. The cost is one more parse of each Kotlin file, a few milliseconds on a large project.
 //!
-//! Version 1 has one optional extension (`dittomark_plugin_v1_ext`, `PluginExtV1`), which a host
+//! Version 1 has one optional extension (`greenlight_plugin_v1_ext`, `PluginExtV1`), which a host
 //! that does not know it never asks for: XML files, and the rules of `crate::api`, whose type
 //! queries the plugin asks the host (`QueryFn`), naming a node by its byte range.
 //!
-//! Writing one: a crate with `crate-type = ["cdylib"]`, depending on `dittomark`, whose rules are
-//! ordinary `KtRule`s, and one line: `dittomark::export_plugin!("my-rules", "1.0.0", |registry| { registry.kt.push(…) });`.
+//! Writing one: a crate with `crate-type = ["cdylib"]`, depending on `greenlight`, whose rules are
+//! ordinary `KtRule`s, and one line: `greenlight::export_plugin!("my-rules", "1.0.0", |registry| { registry.kt.push(…) });`.
 //! Loading one: `plugins = ["path/to/libmy_rules.dylib"]` (`.so` on Linux, `my_rules.dll` on
-//! Windows) in `dittomark.toml`, or `--plugin PATH`.
+//! Windows) in `greenlight.toml`, or `--plugin PATH`.
 //!
 //! # Compatibility rules
 //!
 //! (`docs/CUSTOM-RULES.md`, section 3, says the same; `tests/plugin.rs` checks each against
 //! plugins built for it, `examples/abi/`.)
 //!
-//! - **The version comes first.** `dittomark_plugin_v1` returns a struct whose first field is a
+//! - **The version comes first.** `greenlight_plugin_v1` returns a struct whose first field is a
 //!   `u32` interface version ([`PluginV1::abi`]). The host reads that field and nothing else, and
 //!   calls nothing else, before it checks it: a plugin of any other version is refused with an
 //!   error that names both versions, never run. A later interface version keeps exporting
-//!   `dittomark_plugin_v1` with its own number first, so that older hosts refuse it cleanly.
+//!   `greenlight_plugin_v1` with its own number first, so that older hosts refuse it cleanly.
 //! - **`PluginV1` and `RuleInfoV1` never change** within version 1. Anything new goes into the
 //!   extension, or into a new version.
 //! - **The extension grows only at the end.** [`PluginExtV1::size`] is where the struct the plugin
@@ -60,13 +60,13 @@ pub const ABI: u32 = 1;
 /// The pre-parsed tree layout version for zero-double-parse v2 plugin entry points.
 pub const TREE_ABI: u32 = 1;
 
-// The interface version is the first field of whatever `dittomark_plugin_v1` returns, in every
+// The interface version is the first field of whatever `greenlight_plugin_v1` returns, in every
 // version: it is all a host reads of a plugin of a version it does not speak.
 const _: () = assert!(std::mem::offset_of!(PluginV1, abi) == 0);
 // And `size` is the first field of the extension, read before any other.
 const _: () = assert!(std::mem::offset_of!(PluginExtV1, size) == 0);
 
-/// What a plugin exports, under the symbol `dittomark_plugin_v1`.
+/// What a plugin exports, under the symbol `greenlight_plugin_v1`.
 #[repr(C)]
 pub struct PluginV1 {
     pub abi: u32,
@@ -112,7 +112,7 @@ pub struct RuleInfoV1 {
     pub default_active: u8,
 }
 
-/// Pre-lexed and pre-parsed Kotlin syntax tree passed across `dittomark_plugin_v1_ext` (`TREE_ABI == 1`).
+/// Pre-lexed and pre-parsed Kotlin syntax tree passed across `greenlight_plugin_v1_ext` (`TREE_ABI == 1`).
 #[repr(C)]
 pub struct ParsedKtV1 {
     pub toks: *const Tok,
@@ -250,12 +250,12 @@ pub type FinishProjectFn = extern "C" fn(
     ctx: *mut c_void,
 );
 
-/// The extension of version 1, under the symbol `dittomark_plugin_v1_ext`: optional. A plugin
+/// The extension of version 1, under the symbol `greenlight_plugin_v1_ext`: optional. A plugin
 /// without it is run as before; a host without it never looks for it.
 #[repr(C)]
 pub struct PluginExtV1 {
     /// Where the struct ends as the plugin was built: the end of its last field,
-    /// [`PluginExtV1::SIZE`] of the plugin's `dittomark`. Fields are only ever added at the end, and
+    /// [`PluginExtV1::SIZE`] of the plugin's `greenlight`. Fields are only ever added at the end, and
     /// the host reads a field only from a plugin whose `size` covers it: the module's compatibility
     /// rules. Not `size_of`, which counts trailing padding, where a later field may lie.
     pub size: u32,
@@ -297,7 +297,7 @@ pub struct PluginExtV1 {
 }
 
 impl PluginExtV1 {
-    /// What a plugin built against this `dittomark` puts in [`PluginExtV1::size`]: the end of the
+    /// What a plugin built against this `greenlight` puts in [`PluginExtV1::size`]: the end of the
     /// last field, not `size_of::<PluginExtV1>()`. The two differ once the struct has trailing
     /// padding, and a field added later may be laid out inside it; a plugin that counted the
     /// padding would then seem to have that field, and the host would read its padding as the
@@ -440,7 +440,7 @@ mod dl {
     }
 }
 
-/// A loaded plugin, as a check of dittomark's: its rules are its issues.
+/// A loaded plugin, as a check of greenlight's: its rules are its issues.
 pub struct Plugin {
     api: &'static PluginV1,
     ext: Option<Ext>,
@@ -547,11 +547,17 @@ pub fn load(path: &Path) -> Result<Plugin, String> {
     #[cfg(any(unix, windows))]
     {
         let handle = dl::open(path).map_err(|e| format!("{}: {}", path.display(), e))?;
-        let sym = dl::sym(handle, c"dittomark_plugin_v1");
+        let mut sym = dl::sym(handle, c"greenlight_plugin_v1");
+        let mut ext_sym = dl::sym(handle, c"greenlight_plugin_v1_ext");
         if sym.is_null() {
-            return Err(format!("{}: not a dittomark plugin (no `dittomark_plugin_v1`)", path.display()));
+            // A plugin built before the project was renamed from dittomark: the same interface
+            // under the old symbol names.
+            sym = dl::sym(handle, c"dittomark_plugin_v1");
+            ext_sym = dl::sym(handle, c"dittomark_plugin_v1_ext");
         }
-        let ext_sym = dl::sym(handle, c"dittomark_plugin_v1_ext");
+        if sym.is_null() {
+            return Err(format!("{}: not a greenlight plugin (no `greenlight_plugin_v1`)", path.display()));
+        }
         // SAFETY: the symbols' types are the ones the interface defines; `from_entries` checks
         // the version before it reads anything else, or calls anything else.
         unsafe {
@@ -563,8 +569,8 @@ pub fn load(path: &Path) -> Result<Plugin, String> {
     }
 }
 
-/// The plugin whose exported functions are `entry` (`dittomark_plugin_v1`) and `ext_entry`
-/// (`dittomark_plugin_v1_ext`, if it has one). Of a plugin of another interface version, only
+/// The plugin whose exported functions are `entry` (`greenlight_plugin_v1`) and `ext_entry`
+/// (`greenlight_plugin_v1_ext`, if it has one). Of a plugin of another interface version, only
 /// `entry` is called and only `abi` read: it is refused with both versions named.
 ///
 /// # Safety
@@ -574,13 +580,13 @@ pub fn load(path: &Path) -> Result<Plugin, String> {
 unsafe fn from_entries(what: &str, entry: &dyn Fn() -> *const PluginV1, ext_entry: Option<&dyn Fn() -> *const PluginExtV1>) -> Result<Plugin, String> {
     let api = entry();
     if api.is_null() {
-        return Err(format!("{what}: not a dittomark plugin (`dittomark_plugin_v1` returned null)"));
+        return Err(format!("{what}: not a greenlight plugin (`greenlight_plugin_v1` returned null)"));
     }
     // Only the version, before anything of a layout that may not be this one is read.
     let abi = (api as *const u32).read_unaligned();
     if abi != ABI {
         return Err(format!(
-            "{what}: a plugin for dittomark plugin interface version {abi}, and this dittomark speaks version {ABI}: rebuild the plugin against a dittomark crate that speaks version {ABI}"
+            "{what}: a plugin for greenlight plugin interface version {abi}, and this greenlight speaks version {ABI}: rebuild the plugin against a greenlight crate that speaks version {ABI}"
         ));
     }
     let api = &*api;
@@ -1717,10 +1723,10 @@ impl Exported {
     }
 }
 
-/// Export this crate's rules as a dittomark plugin. In a `cdylib` crate:
+/// Export this crate's rules as a greenlight plugin. In a `cdylib` crate:
 ///
 /// ```
-/// use dittomark::api::detekt::{rule, Rule, RuleInfo};
+/// use greenlight::api::detekt::{rule, Rule, RuleInfo};
 ///
 /// static INFO: RuleInfo = RuleInfo::new("my-rules", "MyRule", "What MyRule finds.");
 ///
@@ -1731,14 +1737,14 @@ impl Exported {
 ///     fn info(&self) -> &'static RuleInfo { &INFO }
 /// }
 ///
-/// dittomark::export_plugin!("my-rules", "1.0.0", |registry| {
+/// greenlight::export_plugin!("my-rules", "1.0.0", |registry| {
 ///     registry.kt.push(rule(MyRule));
 /// });
 ///
 /// # fn main() {
-/// // What a dittomark that loads the library (`--plugin`, `plugins = […]`) is given.
-/// let plugin = unsafe { &*dittomark_plugin_v1() };
-/// assert_eq!(plugin.abi, dittomark::plugin::ABI);
+/// // What a greenlight that loads the library (`--plugin`, `plugins = […]`) is given.
+/// let plugin = unsafe { &*greenlight_plugin_v1() };
+/// assert_eq!(plugin.abi, greenlight::plugin::ABI);
 /// assert_eq!(unsafe { std::ffi::CStr::from_ptr(plugin.name) }.to_str(), Ok("my-rules"));
 /// assert_eq!(unsafe { std::ffi::CStr::from_ptr(plugin.version) }.to_str(), Ok("1.0.0"));
 /// assert_eq!(plugin.rule_count, 1);
@@ -1749,36 +1755,36 @@ impl Exported {
 #[macro_export]
 macro_rules! export_plugin {
     ($name:expr, $version:expr, $register:expr) => {
-        static __DITTOMARK_PLUGIN: std::sync::OnceLock<$crate::plugin::Exported> = std::sync::OnceLock::new();
+        static __GREENLIGHT_PLUGIN: std::sync::OnceLock<$crate::plugin::Exported> = std::sync::OnceLock::new();
 
-        fn __dittomark_get() -> &'static $crate::plugin::Exported {
-            __DITTOMARK_PLUGIN.get_or_init(|| {
+        fn __greenlight_get() -> &'static $crate::plugin::Exported {
+            __GREENLIGHT_PLUGIN.get_or_init(|| {
                 let register: fn(&mut $crate::rules::Registry) = $register;
                 $crate::plugin::__build(
                     $name,
                     $version,
                     register,
-                    __dittomark_configure,
-                    __dittomark_check,
-                    __dittomark_check_typed,
-                    __dittomark_check_xml,
-                    __dittomark_check_kt_parsed,
-                    __dittomark_check_typed_parsed,
-                    __dittomark_check_xml_v2,
-                    __dittomark_finish_project,
+                    __greenlight_configure,
+                    __greenlight_check,
+                    __greenlight_check_typed,
+                    __greenlight_check_xml,
+                    __greenlight_check_kt_parsed,
+                    __greenlight_check_typed_parsed,
+                    __greenlight_check_xml_v2,
+                    __greenlight_finish_project,
                 )
             })
         }
 
-        extern "C" fn __dittomark_configure(yaml: *const u8, len: usize) {
+        extern "C" fn __greenlight_configure(yaml: *const u8, len: usize) {
             // SAFETY: the host passes `len` readable bytes.
             let text = if len == 0 || yaml.is_null() { &[] } else { unsafe { std::slice::from_raw_parts(yaml, len) } };
             let text = std::str::from_utf8(text).unwrap_or("");
-            __dittomark_get().__configure(text);
+            __greenlight_get().__configure(text);
         }
 
-        extern "C" fn __dittomark_check(path: *const u8, path_len: usize, src: *const u8, src_len: usize, script: u8, enabled: *const u8, report: $crate::plugin::ReportFn, ctx: *mut std::ffi::c_void) {
-            let e = __dittomark_get();
+        extern "C" fn __greenlight_check(path: *const u8, path_len: usize, src: *const u8, src_len: usize, script: u8, enabled: *const u8, report: $crate::plugin::ReportFn, ctx: *mut std::ffi::c_void) {
+            let e = __greenlight_get();
             // SAFETY: the host passes valid pointers and lengths for the duration of the call.
             let (path, src, enabled) = unsafe {
                 (
@@ -1790,7 +1796,7 @@ macro_rules! export_plugin {
             e.__check(path, src, script != 0, enabled, report, ctx);
         }
 
-        extern "C" fn __dittomark_check_kt_parsed(
+        extern "C" fn __greenlight_check_kt_parsed(
             path: *const u8,
             path_len: usize,
             src: *const u8,
@@ -1805,7 +1811,7 @@ macro_rules! export_plugin {
             fact_fn: $crate::plugin::FactFn,
             fact_ctx: *mut std::ffi::c_void,
         ) {
-            let e = __dittomark_get();
+            let e = __greenlight_get();
             // SAFETY: the host passes valid pointers and lengths for the duration of the call.
             let (path, src, parsed, kv, enabled) = unsafe {
                 (
@@ -1819,7 +1825,7 @@ macro_rules! export_plugin {
             e.__check_kt_parsed(path, src, script != 0, parsed, kv, enabled, report, ctx, fact_fn, fact_ctx);
         }
 
-        extern "C" fn __dittomark_check_typed(
+        extern "C" fn __greenlight_check_typed(
             path: *const u8,
             path_len: usize,
             src: *const u8,
@@ -1830,7 +1836,7 @@ macro_rules! export_plugin {
             query: $crate::plugin::QueryFn,
             qctx: *mut std::ffi::c_void,
         ) {
-            let e = __dittomark_get();
+            let e = __greenlight_get();
             // SAFETY: the host passes valid pointers and lengths for the duration of the call.
             let (path, src, enabled) = unsafe {
                 (
@@ -1842,7 +1848,7 @@ macro_rules! export_plugin {
             e.__check_typed(path, src, enabled, report, ctx, query, qctx);
         }
 
-        extern "C" fn __dittomark_check_typed_parsed(
+        extern "C" fn __greenlight_check_typed_parsed(
             path: *const u8,
             path_len: usize,
             src: *const u8,
@@ -1856,7 +1862,7 @@ macro_rules! export_plugin {
             fact_fn: $crate::plugin::FactFn,
             fact_ctx: *mut std::ffi::c_void,
         ) {
-            let e = __dittomark_get();
+            let e = __greenlight_get();
             // SAFETY: the host passes valid pointers and lengths for the duration of the call.
             let (path, src, parsed, enabled) = unsafe {
                 (
@@ -1869,8 +1875,8 @@ macro_rules! export_plugin {
             e.__check_typed_parsed(path, src, parsed, enabled, report, ctx, query, qctx, fact_fn, fact_ctx);
         }
 
-        extern "C" fn __dittomark_check_xml(path: *const u8, path_len: usize, src: *const u8, src_len: usize, kind: u32, enabled: *const u8, report: $crate::plugin::ReportFn, ctx: *mut std::ffi::c_void) {
-            let e = __dittomark_get();
+        extern "C" fn __greenlight_check_xml(path: *const u8, path_len: usize, src: *const u8, src_len: usize, kind: u32, enabled: *const u8, report: $crate::plugin::ReportFn, ctx: *mut std::ffi::c_void) {
+            let e = __greenlight_get();
             // SAFETY: the host passes valid pointers and lengths for the duration of the call.
             let (path, src, enabled) = unsafe {
                 (
@@ -1882,7 +1888,7 @@ macro_rules! export_plugin {
             e.__check_xml(path, src, kind, enabled, report, ctx);
         }
 
-        extern "C" fn __dittomark_check_xml_v2(
+        extern "C" fn __greenlight_check_xml_v2(
             path: *const u8,
             path_len: usize,
             src: *const u8,
@@ -1894,7 +1900,7 @@ macro_rules! export_plugin {
             fact_fn: $crate::plugin::FactFn,
             fact_ctx: *mut std::ffi::c_void,
         ) {
-            let e = __dittomark_get();
+            let e = __greenlight_get();
             // SAFETY: the host passes valid pointers and lengths for the duration of the call.
             let (path, src, enabled) = unsafe {
                 (
@@ -1906,7 +1912,7 @@ macro_rules! export_plugin {
             e.__check_xml_v2(path, src, kind, enabled, report, ctx, fact_fn, fact_ctx);
         }
 
-        extern "C" fn __dittomark_finish_project(
+        extern "C" fn __greenlight_finish_project(
             files: *const $crate::plugin::PluginFileV1,
             files_len: usize,
             min_sdk: u32,
@@ -1916,7 +1922,7 @@ macro_rules! export_plugin {
             report: $crate::plugin::ReportProjectFn,
             ctx: *mut std::ffi::c_void,
         ) {
-            let e = __dittomark_get();
+            let e = __greenlight_get();
             // SAFETY: the host passes valid pointers and lengths for the duration of the call.
             let (files, facts, enabled) = unsafe {
                 (
@@ -1929,13 +1935,13 @@ macro_rules! export_plugin {
         }
 
         #[no_mangle]
-        pub extern "C" fn dittomark_plugin_v1() -> *const $crate::plugin::PluginV1 {
-            __dittomark_get().api()
+        pub extern "C" fn greenlight_plugin_v1() -> *const $crate::plugin::PluginV1 {
+            __greenlight_get().api()
         }
 
         #[no_mangle]
-        pub extern "C" fn dittomark_plugin_v1_ext() -> *const $crate::plugin::PluginExtV1 {
-            __dittomark_get().ext()
+        pub extern "C" fn greenlight_plugin_v1_ext() -> *const $crate::plugin::PluginExtV1 {
+            __greenlight_get().ext()
         }
     };
 }
@@ -2090,7 +2096,7 @@ mod tests {
             let err = unsafe { from_entries("future.dylib", &entry, Some(&ext_entry)) }.err().expect("refused");
             assert_eq!(
                 err,
-                format!("future.dylib: a plugin for dittomark plugin interface version {abi}, and this dittomark speaks version {ABI}: rebuild the plugin against a dittomark crate that speaks version {ABI}")
+                format!("future.dylib: a plugin for greenlight plugin interface version {abi}, and this greenlight speaks version {ABI}: rebuild the plugin against a greenlight crate that speaks version {ABI}")
             );
         }
         assert!(!ext_called.get(), "the extension of a plugin of another version was asked for");
@@ -2117,7 +2123,7 @@ mod tests {
         let entry = || std::ptr::null();
         // SAFETY: `entry` returns null, which the host checks first.
         let err = unsafe { from_entries("null", &entry, None) }.err().expect("refused");
-        assert_eq!(err, "null: not a dittomark plugin (`dittomark_plugin_v1` returned null)");
+        assert_eq!(err, "null: not a greenlight plugin (`greenlight_plugin_v1` returned null)");
     }
 
     #[test]

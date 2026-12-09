@@ -10,7 +10,7 @@
 //! receiver, `getInsecure(…)`, and `createSocket(…)` whose first argument's type is
 //! `java.net.InetAddress` or a subclass.
 //!
-//! dittomark decides it from what the source spells out:
+//! greenlight decides it from what the source spells out:
 //!
 //! - `getInsecure` is static: `SSLCertificateSocketFactory.getInsecure(…)` (imported or fully
 //!   qualified), the method imported by name, or called without receiver in a class whose
@@ -24,7 +24,7 @@
 //! Not decided (known gaps): subclasses of the factory declared in another file or through
 //! another class, receivers and arguments whose type is inferred.
 //!
-//! Java sources are not parsed by dittomark; this port is for Kotlin.
+//! Java sources are not parsed by greenlight; this port is for Kotlin.
 
 use crate::rules::lint::wrong_call::{cast_type, declared_type, is_type};
 use crate::rules::prelude::*;
@@ -53,7 +53,7 @@ pub static SSL_CERTIFICATE_SOCKET_FACTORY_GET_INSECURE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&SSL_CERTIFICATE_SOCKET_FACTORY_CREATE_SOCKET, &SSL_CERTIFICATE_SOCKET_FACTORY_GET_INSECURE];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const FACTORY: &str = "android.net.SSLCertificateSocketFactory";

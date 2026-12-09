@@ -6,7 +6,7 @@
 //! `deprecated` and `removed` where they differ from the class's. lint does not read that file
 //! on every run: it compiles it once into a binary file in which every class has its inherited
 //! members worked out, and looks things up there (`ApiLookup`, `ApiDatabase`, `ApiClass`). This
-//! is the same, in a format of dittomark's own.
+//! is the same, in a format of greenlight's own.
 //!
 //! What a lookup says is what lint's says:
 //!
@@ -20,7 +20,7 @@
 //! - names compare with `/`, `$` and `.` alike.
 //!
 //! The compiled file is `api-<hash>.bin` in the cache directory, for one `api-versions.xml` (its
-//! path, size and time) and one build of dittomark. It starts with a few kilobytes that are read
+//! path, size and time) and one build of greenlight. It starts with a few kilobytes that are read
 //! when the database is first asked something (the extension SDKs, the packages, a table of
 //! 256 buckets); a class is then two small reads, its bucket and its own record, each with a
 //! checksum, and a member a search by halves in the class's table of members, twenty bytes a
@@ -1004,7 +1004,7 @@ impl ApiDb {
                 let Some(dir) = &self.cache_dir else { return Open::new(Bytes::Mem(self.compile_now(b"")?), b"", &self.read) };
                 // The file is for this XML as it is now, and this build of the program.
                 let exe = std::env::current_exe().ok().and_then(|e| stamp(&e)).unwrap_or_default();
-                let key = format!("dittomark {} {}\n{}\0{}\n", env!("CARGO_PKG_VERSION"), exe, self.xml.display(), stamp(&self.xml)?).into_bytes();
+                let key = format!("greenlight {} {}\n{}\0{}\n", env!("CARGO_PKG_VERSION"), exe, self.xml.display(), stamp(&self.xml)?).into_bytes();
                 let path = dir.join(format!("api-{:016x}.bin", hash(self.xml.as_os_str().as_encoded_bytes())));
                 if let Some(open) = File::open(&path).ok().and_then(|f| Open::new(Bytes::File(Mutex::new(f)), &key, &self.read)) {
                     return Some(open);

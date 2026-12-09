@@ -8,7 +8,7 @@
 //! `UnprotectedSMSBroadcastReceiver` is about the manifest alone. `UnsafeProtectedBroadcastReceiver`
 //! joins the manifest (which receivers listen for a protected broadcast) with the code (what
 //! their `onReceive` does): see `node`, `unchecked` and `finish` for how far that goes without
-//! types. Java receivers are not seen: dittomark does not parse Java.
+//! types. Java receivers are not seen: greenlight does not parse Java.
 
 use crate::rules::prelude::*;
 
@@ -36,7 +36,7 @@ pub static UNPROTECTED_SMS_BROADCAST_RECEIVER: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&UNSAFE_PROTECTED_BROADCAST_RECEIVER, &UNPROTECTED_SMS_BROADCAST_RECEIVER];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 use super::relative_class_attribute::{module_namespace, note_namespace};
@@ -245,7 +245,7 @@ fn is_type(f: &KtFile, param: u32, fq: &str) -> bool {
 /// too), counts, and so does reading the `action` property, which is that call in Kotlin. Without
 /// types, what is certain is `intent.action` and `intent.getAction()` on the parameter itself.
 /// Any other mention of `action` or `getAction` that may be that call (on another receiver, or
-/// with an implicit one as in `with(intent) { action }`) is taken to be it: dittomark then says
+/// with an implicit one as in `with(intent) { action }`) is taken to be it: greenlight then says
 /// nothing where lint, knowing the type, might have reported.
 fn unchecked(f: &KtFile, fun: u32, body: u32, intent: &[u8]) -> Option<bool> {
     let tree = f.tree;

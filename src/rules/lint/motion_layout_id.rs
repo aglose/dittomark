@@ -11,12 +11,12 @@
 //!
 //! "Is a view" is lint's `isView`: `View`, or a simple name in lint's own table of framework views
 //! (`DefaultSdkInfo.getParent`); other simple names are not views; a qualified name is a view if
-//! the class resolves and extends `android.view.View`. dittomark knows the framework's classes
+//! the class resolves and extends `android.view.View`. greenlight knows the framework's classes
 //! (`android.view.View` and its public subclasses in API 35, the platform lint's command line
 //! compiles against here).
 //!
 //! Known gap: a qualified name of a project or library class (`androidx.…`, `com.example.MyView`)
-//! needs the classpath: dittomark reports nothing for it.
+//! needs the classpath: greenlight reports nothing for it.
 
 use crate::rules::prelude::*;
 
@@ -34,7 +34,7 @@ pub static MOTION_LAYOUT_MISSING_ID: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&MOTION_LAYOUT_MISSING_ID];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]

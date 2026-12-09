@@ -4,14 +4,14 @@
 //! `tests/fixtures/lint/gradle_options/<case>/` is a small Android Gradle project (AGP 9.6.0-alpha02,
 //! lint 32.6.0-alpha02) with the options under test, `expected.xml` (the XML report of a real
 //! `./gradlew :app:lintDebug` of it, paths made relative to the project) and `expected-exit` (that
-//! run's exit status). A case with a `dittomark.toml` states the options there instead of in its build
+//! run's exit status). A case with a `greenlight.toml` states the options there instead of in its build
 //! script (`[lint] gradle = false` keeps the build script out of it); its report is the real one of the
 //! same options set in the build.
 
-use dittomark::config::Config;
-use dittomark::engine::Engine;
-use dittomark::oracle;
-use dittomark::rules::{Origin, Severity};
+use greenlight::config::Config;
+use greenlight::engine::Engine;
+use greenlight::oracle;
+use greenlight::rules::{Origin, Severity};
 use std::collections::BTreeMap;
 use std::path::Path;
 
@@ -36,10 +36,10 @@ fn lint_options_match_lint() {
     for case in cases(&base) {
         let name = case.file_name().unwrap().to_string_lossy().to_string();
         ran += 1;
-        let toml = case.join("dittomark.toml");
+        let toml = case.join("greenlight.toml");
         let mut cfg = if toml.is_file() { Config::load(case.clone(), &toml).unwrap() } else { Config::new(case.clone()) };
         cfg.detekt_enabled = false;
-        for x in ["expected.xml", "expected-exit", "dittomark.toml", "**/lint-baseline.xml", "**/lint.xml", "**/x.xml"] {
+        for x in ["expected.xml", "expected-exit", "greenlight.toml", "**/lint-baseline.xml", "**/lint.xml", "**/x.xml"] {
             cfg.exclude.push(x.into());
         }
         let engine = Engine::new(cfg);
@@ -57,20 +57,20 @@ fn lint_options_match_lint() {
         let mut diff = String::new();
         for (k, n) in &want {
             if got.get(k) != Some(n) {
-                diff.push_str(&format!("  lint has {k:?} x{n}, dittomark {:?}\n", got.get(k)));
+                diff.push_str(&format!("  lint has {k:?} x{n}, greenlight {:?}\n", got.get(k)));
             }
         }
         for (k, n) in &got {
             if !want.contains_key(k) {
-                diff.push_str(&format!("  only dittomark has {k:?} x{n}\n"));
+                diff.push_str(&format!("  only greenlight has {k:?} x{n}\n"));
             }
         }
-        // The exit status: lint's, and the one dittomark's gate decides.
+        // The exit status: lint's, and the one greenlight's gate decides.
         let all: Vec<usize> = (0..run.findings.len()).collect();
-        let fails = dittomark::lintopts::failing(&run, &engine.cfg, &all) > 0;
+        let fails = greenlight::lintopts::failing(&run, &engine.cfg, &all) > 0;
         let lint_fails = std::fs::read_to_string(case.join("expected-exit")).unwrap().trim() != "0";
         if fails != lint_fails {
-            diff.push_str(&format!("  lint's run {} and dittomark's gate {}\n", if lint_fails { "fails" } else { "passes" }, if fails { "fails" } else { "passes" }));
+            diff.push_str(&format!("  lint's run {} and greenlight's gate {}\n", if lint_fails { "fails" } else { "passes" }, if fails { "fails" } else { "passes" }));
         }
         if !diff.is_empty() {
             failures.push(format!("{name}\n{diff}"));
@@ -85,7 +85,7 @@ fn lint_options_match_lint() {
 /// first, then its `lintConfig`, then the directories above, nearest first.
 #[test]
 fn lint_xml_options_follow_the_inheritance_chain() {
-    let root = std::env::temp_dir().join(format!("dittomark-lint-options-chain-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("greenlight-lint-options-chain-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     let write = |rel: &str, text: &str| {
         let p = root.join(rel);
@@ -110,8 +110,8 @@ fn lint_xml_options_follow_the_inheritance_chain() {
 
     let mut cfg = Config::new(root.clone());
     cfg.detekt_enabled = false;
-    dittomark::lintopts::scan(&mut cfg);
-    let mut r = dittomark::lintopts::Resolver::new(&cfg);
+    greenlight::lintopts::scan(&mut cfg);
+    let mut r = greenlight::lintopts::Resolver::new(&cfg);
     let app = "app/src/main/kotlin/A.kt";
     let lib = "lib/src/main/kotlin/B.kt";
     // The nearest file that sets an option wins: app/lint.xml, then lintConfig, then the root's.
@@ -131,7 +131,7 @@ fn lint_xml_options_follow_the_inheritance_chain() {
 /// A `--config` / `[lint] config` file's options too (`Config::load_lint_xml`).
 #[test]
 fn lint_xml_options_load_into_the_configuration() {
-    let root = std::env::temp_dir().join(format!("dittomark-lint-options-config-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("greenlight-lint-options-config-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     std::fs::create_dir_all(&root).unwrap();
     std::fs::write(

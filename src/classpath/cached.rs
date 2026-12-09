@@ -88,7 +88,7 @@ fn stamp(path: &Path) -> Option<String> {
 /// in this order, each as it is now. `None` if the program cannot tell its own build.
 fn file_key(entries: &[PathBuf]) -> Option<Vec<u8>> {
     let exe = std::env::current_exe().ok()?;
-    let mut key = format!("dittomark {} {}\n", env!("CARGO_PKG_VERSION"), stamp(&exe)?).into_bytes();
+    let mut key = format!("greenlight {} {}\n", env!("CARGO_PKG_VERSION"), stamp(&exe)?).into_bytes();
     // Asking the file system about several hundred archives one after the other is most of
     // what a run that reads none of them would spend on them.
     let stamps = parallel(entries, threads(), |e| stamp(e));

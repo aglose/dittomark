@@ -1,4 +1,4 @@
-//! What ktlint's rules keep asking of the AST (`ASTNodeExtension.kt`), over dittomark's tokens,
+//! What ktlint's rules keep asking of the AST (`ASTNodeExtension.kt`), over greenlight's tokens,
 //! nodes and leaves. Code leaves are tokens: white space and comments are never tokens here.
 
 pub use crate::kotlin::leaves::{self, next_leaf, next_leaf_of_tok, owner, owner_kind, prev_leaf, prev_leaf_of_tok, tok_count, ws_after, ws_before, Leaf};

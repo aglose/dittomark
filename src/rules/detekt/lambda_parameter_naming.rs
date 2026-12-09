@@ -104,7 +104,7 @@ impl KtRule for Rule {
     fn node(&self, f: &KtFile, n: u32, out: &mut Sink) {
         let tree = f.tree;
         // (A lambda's parameters take no annotation or modifier: with one before the arrow,
-        // `{ @Ann x -> … }`, the compiler's parser, and so dittomark's, makes no parameter list.)
+        // `{ @Ann x -> … }`, the compiler's parser, and so greenlight's, makes no parameter list.)
         let Some(list) = tree.child(n, K::ValueParameterList) else { return };
         for p in tree.children(list) {
             if tree.k(p) != K::ValueParameter {

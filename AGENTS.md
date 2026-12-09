@@ -1,6 +1,6 @@
 # AGENTS.md
 
-`dittomark` is a single, zero-dependency Rust crate (`edition = "2021"`) implementing detekt's rules, Android lint's checks, compose-rules, and ktlint in one fast static-analysis binary.
+`greenlight` is a single, zero-dependency Rust crate (`edition = "2021"`) implementing detekt's rules, Android lint's checks, compose-rules, and ktlint in one fast static-analysis binary.
 
 ## Build and test
 

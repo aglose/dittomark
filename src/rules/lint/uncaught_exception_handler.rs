@@ -9,7 +9,7 @@
 //! them all at the end, at the call (receiver included), unless the module also calls any method
 //! named `getDefaultUncaughtExceptionHandler`; then it reports none.
 //!
-//! Ported for Kotlin (dittomark does not parse Java), across the files of each module. The setter's
+//! Ported for Kotlin (greenlight does not parse Java), across the files of each module. The setter's
 //! receiver is `Thread` or `java.lang.Thread` (or an import alias of it). `Thread` is
 //! `java.lang.Thread` unless the file imports another `Thread`, imports `java.lang.Thread` under
 //! an alias (which hides the name), or declares a `Thread` at its top level (Kotlin's default import of
@@ -20,7 +20,7 @@
 //!
 //! Not decided: a bare `setDefaultUncaughtExceptionHandler(…)` (static import, or inside a
 //! subclass of `Thread`): not reported. A module with Java sources: not reported, since its
-//! `getDefaultUncaughtExceptionHandler` call may be in Java code, which dittomark does not read.
+//! `getDefaultUncaughtExceptionHandler` call may be in Java code, which greenlight does not read.
 
 use crate::rules::lint::bidirectional_text::uast_visits;
 use crate::rules::lint::hardware_id::{call_start, receiver};
@@ -40,7 +40,7 @@ pub static DEFAULT_UNCAUGHT_EXCEPTION_DELEGATION: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&DEFAULT_UNCAUGHT_EXCEPTION_DELEGATION];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A call of `Thread.setDefaultUncaughtExceptionHandler`; `n` is how many times UAST visits it.
@@ -94,7 +94,7 @@ impl LintCheck for Check {
             if has_get[slot(s.file)] {
                 continue;
             }
-            // dittomark does not read Java: the module's getter call may be in Java code.
+            // greenlight does not read Java: the module's getter call may be in Java code.
             let m = p.module(s.file);
             if if m == u32::MAX { p.has_java() } else { p.has_java_in_module(m) } {
                 continue;

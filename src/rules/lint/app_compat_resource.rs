@@ -7,12 +7,12 @@
 //! Checks `showAsAction`, `actionProviderClass`, and `actionViewClass` attributes in `res/menu*`
 //! XML files:
 //! - When the module depends on `androidx.appcompat:appcompat` or `com.android.support:appcompat-v7`
-//!   (via `.dittomark/model` or the classpath in CLI layout), attributes in `android:` on folders
+//!   (via `.greenlight/model` or the classpath in CLI layout), attributes in `android:` on folders
 //!   below API 14 should use `app:`.
 //! - When the module does not depend on appcompat, attributes in a non-`android:` namespace
 //!   should use `android:`.
 //! - Stays silent when whether the module depends on appcompat is unknown (e.g., a Gradle build
-//!   with no `.dittomark/model`).
+//!   with no `.greenlight/model`).
 
 use crate::rules::prelude::*;
 
@@ -30,7 +30,7 @@ pub static APP_COMPAT_RESOURCE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&APP_COMPAT_RESOURCE];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// Menu attribute candidate: `a` is the local attribute name, `n` packs `(is_android << 32) | api_version`.

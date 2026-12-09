@@ -13,7 +13,7 @@
 //!   is called on it and it does not escape (returned, passed on, stored in a field, the value of
 //!   a lambda or of an `if`/`when`/`try` that is itself used, …).
 //!
-//! Ported for Kotlin (dittomark does not parse Java). The class is named by the file's imports or
+//! Ported for Kotlin (greenlight does not parse Java). The class is named by the file's imports or
 //! its qualified name (`Toast.makeText(…)`, `android.widget.Toast.makeText(…)`). The flow is
 //! decided where the source leaves no doubt that the object is dropped:
 //! - the call is a statement of a block, not chained (`Toast.makeText(…)` alone): of a function's
@@ -26,7 +26,7 @@
 //! And, as lint requires, the code must be inside a method (UAST's `UMethod`): a function,
 //! accessor, constructor or `init` block.
 //!
-//! Not decided (lint reports, dittomark does not): everything its data flow follows further:
+//! Not decided (lint reports, greenlight does not): everything its data flow follows further:
 //! variables that are used but never shown (a mention in a string template included), chains
 //! such as `.apply { }`, the last statement of a branch whose value is not used, code reached
 //! through a local class, a statically imported bare `makeText(…)`.
@@ -50,7 +50,7 @@ pub static SHOW_TOAST: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&SHOW_TOAST];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]

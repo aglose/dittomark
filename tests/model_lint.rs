@@ -1,4 +1,4 @@
-//! Integration tests for `.dittomark/model`-backed lint checks:
+//! Integration tests for `.greenlight/model`-backed lint checks:
 //! - `MissingPermission` in Gradle multi-module projects (merged project + AAR library manifests,
 //!   `tools:node="remove"`, and safe fallback to silent when manifest info is absent/missing).
 //! - `AppCompatResource` per-module transitive `Model::depends_on`.
@@ -7,14 +7,14 @@
 //!   partial-analysis suppression.
 //! - `PictureInPictureIssue` detecting PiP activities merged from external AAR manifests.
 
-use dittomark::config::Config;
-use dittomark::engine::Engine;
-use dittomark::model::{key, Artifact, Model, Module, MODEL_FILE};
+use greenlight::config::Config;
+use greenlight::engine::Engine;
+use greenlight::model::{key, Artifact, Model, Module, MODEL_FILE};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 fn temp_dir(tag: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("dittomark-model-lint-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("greenlight-model-lint-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir
@@ -214,8 +214,8 @@ fn credential_dependency_uses_model_and_library_manifests() {
 
 #[test]
 fn missing_permission_and_pip_and_locale_in_gradle_with_model() {
-    let Some(cp) = std::env::var_os("DITTOMARK_TEST_LINT_CLASSPATH") else {
-        println!("model_lint gradle semantic tests: skipped (DITTOMARK_TEST_LINT_CLASSPATH is not set)");
+    let Some(cp) = std::env::var_os("GREENLIGHT_TEST_LINT_CLASSPATH") else {
+        println!("model_lint gradle semantic tests: skipped (GREENLIGHT_TEST_LINT_CLASSPATH is not set)");
         return;
     };
     let cp_path = Path::new(&cp);
@@ -400,8 +400,8 @@ class MyActivity : Activity() {
 
 #[test]
 fn query_permissions_needed_and_batch2_in_gradle_with_model() {
-    let Some(cp) = std::env::var_os("DITTOMARK_TEST_LINT_CLASSPATH") else {
-        println!("model_lint gradle batch2 tests: skipped (DITTOMARK_TEST_LINT_CLASSPATH is not set)");
+    let Some(cp) = std::env::var_os("GREENLIGHT_TEST_LINT_CLASSPATH") else {
+        println!("model_lint gradle batch2 tests: skipped (GREENLIGHT_TEST_LINT_CLASSPATH is not set)");
         return;
     };
     let cp_path = Path::new(&cp);
@@ -583,8 +583,8 @@ class FakeSplashActivity : Activity() {
 
 #[test]
 fn batch3_model_and_gradle_lint_checks() {
-    let Some(cp) = std::env::var_os("DITTOMARK_TEST_LINT_CLASSPATH") else {
-        println!("model_lint gradle batch3 tests: skipped (DITTOMARK_TEST_LINT_CLASSPATH is not set)");
+    let Some(cp) = std::env::var_os("GREENLIGHT_TEST_LINT_CLASSPATH") else {
+        println!("model_lint gradle batch3 tests: skipped (GREENLIGHT_TEST_LINT_CLASSPATH is not set)");
         return;
     };
     let cp_path = Path::new(&cp);
@@ -1036,7 +1036,7 @@ fn wearable_configuration_action_uses_model_and_aar_manifests() {
             ),
         ]
     );
-    assert!(run(false).is_empty(), "without .dittomark/model, WearableConfigurationAction/WearableActionDuplicate must stay silent");
+    assert!(run(false).is_empty(), "without .greenlight/model, WearableConfigurationAction/WearableActionDuplicate must stay silent");
 
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -1171,7 +1171,7 @@ class Caller {
         ]
     );
 
-    // Without .dittomark/model, only the explicit `api("androidx.fragment:fragment:1.2.5")` DSL module reports.
+    // Without .greenlight/model, only the explicit `api("androidx.fragment:fragment:1.2.5")` DSL module reports.
     let no_model = run(false);
     assert_eq!(
         no_model,
@@ -1649,7 +1649,7 @@ fn manifest_app_indexing_overrides_wearable_and_mock_location() {
         ]
     );
 
-    // Without .dittomark/model: MockLocation, WearableBindListener, and uses-sdk GradleOverrides stay silent.
+    // Without .greenlight/model: MockLocation, WearableBindListener, and uses-sdk GradleOverrides stay silent.
     let no_model = run(false);
     let ids: Vec<&str> = no_model.iter().map(|x| x.0.as_str()).collect();
     assert_eq!(ids, vec!["GradleOverrides", "AppIndexingService"], "{no_model:?}");
@@ -1812,7 +1812,7 @@ fun use(): Int {
             ),
         ]
     );
-    assert!(run(false).is_empty(), "without .dittomark/model, PrivateResource must stay silent");
+    assert!(run(false).is_empty(), "without .greenlight/model, PrivateResource must stay silent");
 
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -1912,14 +1912,14 @@ fn incompatible_media_browser_service_compat_version_model_and_hierarchy() {
             ("app_old/build.gradle.kts".into(), 3, 21, msg),
         ]
     );
-    assert!(run(false).is_empty(), "without .dittomark/model, IncompatibleMediaBrowserServiceCompatVersion must stay silent");
+    assert!(run(false).is_empty(), "without .greenlight/model, IncompatibleMediaBrowserServiceCompatVersion must stay silent");
 
     let _ = std::fs::remove_dir_all(&dir);
 }
 
 #[test]
 fn model_placeholders_res_values_and_build_config_fields_round_trip_and_compat() {
-    use dittomark::model::{GeneratedField, Placeholder};
+    use greenlight::model::{GeneratedField, Placeholder};
 
     let model = Model {
         key: "00112233445566778899aabbccddeeff".into(),
@@ -1968,7 +1968,7 @@ fn model_placeholders_res_values_and_build_config_fields_round_trip_and_compat()
 
     // Backward compatibility: an old v1 model without placeholder/res-value/build-config-field lines
     // still parses cleanly with empty Vecs.
-    let legacy_v1 = "dittomark-model\t1\n\
+    let legacy_v1 = "greenlight-model\t1\n\
                      key\t00112233445566778899aabbccddeeff\n\
                      module\t:app\tapp\n\
                      kind\tapp\n\
@@ -1979,7 +1979,7 @@ fn model_placeholders_res_values_and_build_config_fields_round_trip_and_compat()
     assert!(parsed_legacy.modules[0].res_values.is_empty());
     assert!(parsed_legacy.modules[0].build_config_fields.is_empty());
 
-    // Integration: `.dittomark/model` on disk is loaded by `model::apply` for a Gradle project.
+    // Integration: `.greenlight/model` on disk is loaded by `model::apply` for a Gradle project.
     let dir = temp_dir("model-build-fields");
     write_file(&dir, "settings.gradle.kts", "include(\":app\", \":lib\")\n");
     write_file(&dir, "app/build.gradle.kts", "plugins { id(\"com.android.application\") }\n");
@@ -1989,8 +1989,8 @@ fn model_placeholders_res_values_and_build_config_fields_round_trip_and_compat()
     write_file(&dir, MODEL_FILE, &disk_model.write());
 
     let mut cfg = Config::new(dir.clone());
-    dittomark::model::apply(&mut cfg);
-    let loaded = cfg.model.as_ref().expect("model loaded from .dittomark/model");
+    greenlight::model::apply(&mut cfg);
+    let loaded = cfg.model.as_ref().expect("model loaded from .greenlight/model");
     let loaded_app = loaded.module_for_file("app/src/main/kotlin/App.kt").unwrap();
     assert_eq!(loaded_app.placeholder("appAuthRedirectScheme"), Some("com.example.app"));
     assert_eq!(loaded_app.res_values.len(), 2);
@@ -2001,8 +2001,8 @@ fn model_placeholders_res_values_and_build_config_fields_round_trip_and_compat()
 
 #[test]
 fn model_lint_options_apply_to_groovy_module_without_warning() {
-    use dittomark::lintopts::LintOptions;
-    use dittomark::rules::Severity;
+    use greenlight::lintopts::LintOptions;
+    use greenlight::rules::Severity;
 
     let dir = temp_dir("model-lint-opts");
     write_file(&dir, "settings.gradle", "include ':app'\n");
@@ -2108,7 +2108,7 @@ fn model_vector_support_lib_controls_vector_checks_in_groovy_module() {
 
 #[test]
 fn model_custom_source_dirs_discover_res_manifest_and_test_sets() {
-    use dittomark::model::SourceDir;
+    use greenlight::model::SourceDir;
 
     let dir = temp_dir("model-source-dirs");
     write_file(&dir, "settings.gradle", "include ':app'\n");
@@ -2161,7 +2161,7 @@ fn model_custom_source_dirs_discover_res_manifest_and_test_sets() {
 
 #[test]
 fn model_detekt_synthesis_honors_configs_excludes_and_sets_keeping_lint_on() {
-    use dittomark::model::DetektModel;
+    use greenlight::model::DetektModel;
 
     let dir = temp_dir("model-detekt");
     write_file(&dir, "settings.gradle.kts", "include(\":feature\")\n");
@@ -2301,7 +2301,7 @@ fn rtl_enabled_uses_merged_manifest_in_gradle_builds() {
     assert_eq!(files2, vec!["app/src/main/AndroidManifest.xml"], "expected RtlEnabled only on app manifest");
     let _ = std::fs::remove_dir_all(&dir2);
 
-    // Case 3: App omits supportsRtl in source, but external AAR manifest in .dittomark/model
+    // Case 3: App omits supportsRtl in source, but external AAR manifest in .greenlight/model
     // sets android:supportsRtl="true" -> 0 RtlEnabled.
     let dir3 = temp_dir("rtl-aar-manifest");
     let aar_dir = temp_dir("rtl-aar-ext");
@@ -2399,7 +2399,7 @@ fn rtl_enabled_uses_merged_manifest_in_gradle_builds() {
 
 #[test]
 fn model_detekt_prefers_enabled_variant_task_and_excludes_ignored_build_types() {
-    use dittomark::model::DetektModel;
+    use greenlight::model::DetektModel;
     let dir = temp_dir("model-detekt-enabled-bt");
     write_file(&dir, "settings.gradle.kts", "include(\":app\")\n");
     write_file(&dir, "build.gradle.kts", "fun emptyRoot() {}\n");
@@ -2479,7 +2479,7 @@ fn model_detekt_prefers_enabled_variant_task_and_excludes_ignored_build_types() 
 
 #[test]
 fn merged_manifest_placeholders_res_configs_and_app_modules() {
-    use dittomark::model::Placeholder;
+    use greenlight::model::Placeholder;
 
     // 1. Manifest placeholder substitution in merged RTL evaluation.
     let dir = temp_dir("merged-placeholder-rtl");
@@ -2574,7 +2574,7 @@ fn merged_manifest_placeholders_res_configs_and_app_modules() {
         );
         write_file(&dir3, &format!("{m}/src/main/kotlin/Foo.kt"), "class Empty {}\n");
     }
-    write_file(&dir3, "dittomark.toml", "[detekt]\nenabled = true\n[lint]\napp-modules = [\":app\"]\n");
+    write_file(&dir3, "greenlight.toml", "[detekt]\nenabled = true\n[lint]\napp-modules = [\":app\"]\n");
     let model3 = Arc::new(Model {
         key: key::staleness_key(&dir3),
         modules: vec![
@@ -2588,7 +2588,7 @@ fn merged_manifest_placeholders_res_configs_and_app_modules() {
         ..Model::default()
     });
 
-    let mut cfg3 = Config::load(dir3.clone(), &dir3.join("dittomark.toml")).unwrap();
+    let mut cfg3 = Config::load(dir3.clone(), &dir3.join("greenlight.toml")).unwrap();
     assert_eq!(cfg3.lint_app_modules, vec![":app"]);
     cfg3.only = vec!["HardcodedText".into(), "EmptyClassBlock".into()];
     cfg3.model = Some(model3.clone());
@@ -2744,14 +2744,14 @@ fn rtl_enabled_stays_silent_on_convention_plugin_libraries_without_model() {
         write_file(&dir, &format!("{lib}/src/main/res/layout/a.xml"), layout_rtl);
     }
 
-    // Without .dittomark/model, all module kinds are Unknown -> must not over-report RtlEnabled on library manifests.
+    // Without .greenlight/model, all module kinds are Unknown -> must not over-report RtlEnabled on library manifests.
     let mut cfg = Config::new(dir.clone());
     cfg.detekt_enabled = false;
     cfg.only = vec!["RtlEnabled".into()];
     let run = Engine::new(cfg).run();
     assert!(run.findings.is_empty(), "expected 0 RtlEnabled on convention-plugin libraries without model, got {:?}", run.findings);
 
-    // With .dittomark/model identifying :app as Application and libraries as Library, if :app omits
+    // With .greenlight/model identifying :app as Application and libraries as Library, if :app omits
     // supportsRtl, RtlEnabled reports ONLY on :app's manifest (never on the libraries).
     write_file(
         &dir,

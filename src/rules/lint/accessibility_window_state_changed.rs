@@ -4,7 +4,7 @@
 //! Issues:
 //! - AccessibilityWindowStateChangedEvent: Use of accessibility window state change events (kotlin-syntactic)
 //!
-//! Kotlin only (dittomark does not parse Java). Both branches need the class of something; dittomark
+//! Kotlin only (greenlight does not parse Java). Both branches need the class of something; greenlight
 //! reports where the source spells it out and leaves the rest out:
 //!
 //! - `sendAccessibilityEvent(int)` of `android.view.View` (or an override in a subclass) whose
@@ -37,7 +37,7 @@ pub static ACCESSIBILITY_WINDOW_STATE_CHANGED_EVENT: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&ACCESSIBILITY_WINDOW_STATE_CHANGED_EVENT];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const MESSAGE: &str = "Manually populating or sending TYPE_WINDOW_STATE_CHANGED events should be avoided. They may be ignored on certain versions of Android. Prefer setting UI metadata using `View.onInitializeAccessibilityNodeInfo`, `Activity.setTitle`, `ViewCompat.setAccessibilityPaneTitle`, etc. to inform users of crucial changes to the UI.";

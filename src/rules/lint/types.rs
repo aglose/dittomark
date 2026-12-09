@@ -561,7 +561,7 @@ impl<'s, 'a> Typed<'s, 'a> {
         self.shared.gradle
     }
 
-    /// The parsed project model (`.dittomark/model`), when available.
+    /// The parsed project model (`.greenlight/model`), when available.
     pub fn model(&self) -> Option<&'a crate::model::Model> {
         self.cfg.model.as_deref()
     }
@@ -570,7 +570,7 @@ impl<'s, 'a> Typed<'s, 'a> {
     /// - In lint's command-line layout: the root `AndroidManifest.xml`.
     /// - In a Gradle build: merged from the main project module's non-test manifests, its
     ///   transitive local project dependencies' manifests, and its AAR library manifests from
-    ///   `.dittomark/model`. Returns `None` when the model or its library manifests are absent,
+    ///   `.greenlight/model`. Returns `None` when the model or its library manifests are absent,
     ///   incomplete, or missing on disk.
     pub fn manifest_info(&self) -> Option<Arc<super::permission::GradleManifest>> {
         let cfg = self.cfg;
@@ -633,8 +633,8 @@ impl<'s, 'a> Typed<'s, 'a> {
                     None => {
                         let t = std::time::Instant::now();
                         let p = Arc::new(project_names(world, wanted, &lib.packages, shared.java_packages(cfg)));
-                        // `DITTOMARK_TIMING=1`: what the shortcut has to go on.
-                        if std::env::var_os("DITTOMARK_TIMING").is_some() {
+                        // `GREENLIGHT_TIMING=1`: what the shortcut has to go on.
+                        if std::env::var_os("GREENLIGHT_TIMING").is_some() {
                             eprintln!("timing: names within reach of {}: {} in the libraries ({}, {} packages), {} in the project{} ({:.1} ms)", wanted.join(", "), lib.names.len(), if lib.complete { "complete" } else { "not complete: every name may be" }, lib.packages.len(), p.names.len(), if p.all { ", where every name may be" } else { "" }, t.elapsed().as_secs_f64() * 1e3);
                         }
                         known.push((joined, p.clone()));
@@ -1655,7 +1655,7 @@ pub(super) fn module_manifest_paths(root: &std::path::Path, module_dir: &str) ->
     out
 }
 
-/// Compute merged manifest permissions and SDK levels for a Gradle module using `.dittomark/model`.
+/// Compute merged manifest permissions and SDK levels for a Gradle module using `.greenlight/model`.
 pub(super) fn compute_gradle_manifest(root: &std::path::Path, model: &crate::model::Model, module_dir: &str) -> Option<super::permission::GradleManifest> {
     use super::permission::{GradleManifest, Held, ManifestPerms};
 

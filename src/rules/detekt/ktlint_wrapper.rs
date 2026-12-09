@@ -1,7 +1,7 @@
 //! detekt's `ktlint-wrapper` rule set (`detekt-rules-ktlint-wrapper`), configured under
 //! `ktlint:` in detekt YAML.
 //!
-//! Each wrapper rule delegates to gitt/dittomark's existing ported `standard:*` ktlint rule,
+//! Each wrapper rule delegates to gitt/greenlight's existing ported `standard:*` ktlint rule,
 //! translating detekt's ruleset properties (`code_style`, `indentStyle`) and per-rule options into
 //! the `.editorconfig` properties that the underlying ktlint rule reads, and mapping reported
 //! byte offsets back to Kotlin PSI nodes so `@Suppress` / `@file:Suppress` work as in detekt.

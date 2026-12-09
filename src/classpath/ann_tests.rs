@@ -1,6 +1,6 @@
 //! Tests of the annotation readers and of the API database: on data made here, and on the
 //! Android SDK and the jars of the Gradle cache where this machine has them (a test whose data
-//! is not there passes without checking anything). `DITTOMARK_TEST_JAVAP=<a JDK's javap>` also
+//! is not there passes without checking anything). `GREENLIGHT_TEST_JAVAP=<a JDK's javap>` also
 //! compares the annotations read from class files with what `javap -v` prints.
 
 use super::super::annotations::{parse_external, ExtPackage};
@@ -170,7 +170,7 @@ fn annotated_names_of_the_sdk() {
     let plain = Classpath::open(std::slice::from_ref(&jar));
     let none = plain.annotated_names(&wanted);
     assert!(!none.complete && none.may_have("anything"));
-    let dir = std::env::temp_dir().join(format!("dittomark-test-{}-names", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("greenlight-test-{}-names", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let cold = Classpath::open_cached(std::slice::from_ref(&jar), Some(&dir));
     let names = cold.annotated_names(&wanted);
@@ -302,7 +302,7 @@ fn javap_class(lines: &[&str]) -> Option<Listed> {
 
 #[test]
 fn annotations_agree_with_javap() {
-    let Some(javap) = std::env::var_os("DITTOMARK_TEST_JAVAP").map(PathBuf::from) else { return };
+    let Some(javap) = std::env::var_os("GREENLIGHT_TEST_JAVAP").map(PathBuf::from) else { return };
     let mut jars: Vec<PathBuf> = Vec::new();
     jars.extend(gradle_artifact("androidx.collection", "collection-jvm", "jar"));
     jars.extend(gradle_artifact("androidx.annotation", "annotation-jvm", "jar"));
@@ -569,11 +569,11 @@ fn shown_levels(since: ApiVersion, sdks: Option<&str>) -> String {
 }
 
 /// Every answer of lint's own `ApiLookup` (written by `tools/lint/apidump.sh`) against this
-/// reader's. `DITTOMARK_TEST_API_XML` names the `api-versions.xml`, `DITTOMARK_TEST_API_DUMP`
+/// reader's. `GREENLIGHT_TEST_API_XML` names the `api-versions.xml`, `GREENLIGHT_TEST_API_DUMP`
 /// lint's answers for it.
 #[test]
 fn api_database_agrees_with_lint() {
-    let (Some(xml), Some(dump)) = (std::env::var_os("DITTOMARK_TEST_API_XML"), std::env::var_os("DITTOMARK_TEST_API_DUMP")) else { return };
+    let (Some(xml), Some(dump)) = (std::env::var_os("GREENLIGHT_TEST_API_XML"), std::env::var_os("GREENLIGHT_TEST_API_DUMP")) else { return };
     let Ok(dump) = std::fs::read_to_string(&dump) else { return };
     let db = ApiDb::new(Path::new(&xml), None);
     assert!(db.available());

@@ -12,7 +12,7 @@
 //! compile-time constant number equal to zero, it reports at the lambda:
 //! "This initialization lambda (`<its text>`) is unnecessary and is less efficient".
 //!
-//! What dittomark decides from source:
+//! What greenlight decides from source:
 //!
 //! - the callee resolves to `kotlin.XArray` when it is spelled `kotlin.XArray(…)`; or it is an
 //!   explicit import of one (also under an alias: `import kotlin.IntArray as Ints` makes `Ints`
@@ -25,16 +25,16 @@
 //!   functions, `.toInt()`-style conversions and the operator functions called by name
 //!   (`0.plus(0)`). Constants lint folds through declarations (`{ ZERO }` with a `const val`,
 //!   `Int.MIN_VALUE * 0`), characters and strings (`'a'.code - 97`, `"".length`) and casts
-//!   (`0 as Int`) need resolution and are not evaluated: dittomark does not report those.
+//!   (`0 as Int`) need resolution and are not evaluated: greenlight does not report those.
 //!
 //! The plain name is looked up as Kotlin does: a class or function of that name declared before
 //! the call in a block around it, or in a class around it or its companion object, or at the top
 //! level of the package (any file: decided in `finish`), is not the library's array. A star
 //! import's class of that name is not preferred to the built-in one (measured).
 //!
-//! Not decided (dittomark does not report): a type alias of a primitive array whose name ends in
+//! Not decided (greenlight does not report): a type alias of a primitive array whose name ends in
 //! `Array`, or a declaration of the package named like one but not applicable to the call (lint
-//! then resolves the call to the library's array). Java sources are not parsed by dittomark; this port is for Kotlin (the detector only
+//! then resolves the call to the library's array). Java sources are not parsed by greenlight; this port is for Kotlin (the detector only
 //! looks at Kotlin calls anyway).
 
 use crate::rules::prelude::*;
@@ -53,7 +53,7 @@ pub static UNNECESSARY_ARRAY_INIT: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&UNNECESSARY_ARRAY_INIT];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// The standard library's array classes whose constructor takes an `init` lambda.
@@ -190,7 +190,7 @@ enum Resolved {
     No,
     Yes,
     /// The standard library's class, unless the file's package declares one of the name: lint
-    /// resolves the call, dittomark decides in `finish`.
+    /// resolves the call, greenlight decides in `finish`.
     UnlessPackageDeclares,
 }
 
@@ -324,7 +324,7 @@ impl Num {
     }
 }
 
-/// Fold a constant expression as the compiler does, for the forms dittomark can decide without
+/// Fold a constant expression as the compiler does, for the forms greenlight can decide without
 /// resolving names.
 fn eval(f: &KtFile, n: u32) -> Option<Num> {
     match f.tree.k(n) {

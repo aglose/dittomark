@@ -148,7 +148,7 @@ impl KtRule for Rule {
             // properties *below* a top-level declaration: a top-level `public fun` or `public val`
             // is never reported. (In a script the one top-level declaration is the script itself,
             // so everything is below it.) Objects and type aliases are not looked at at all.
-            // Explicit API mode, which turns all of this off, is a compiler flag dittomark cannot see.
+            // Explicit API mode, which turns all of this off, is a compiler flag greenlight cannot see.
             match kind {
                 K::Class | K::EnumEntry => {
                     let msg = format!(

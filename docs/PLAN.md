@@ -14,11 +14,11 @@ Measured on this branch, release build, 12 cores:
 | Element X | 4,462 Kotlin, 2,538 XML, 281 Gradle | 501k | 0.38 to 0.51 s | 1.2 s | 262 MB |
 | Large app (from #27) | about 12k Kotlin | | about 2 s | | |
 
-What is missing (`dittomark rules --unported`, 60 entries after #80–#125, #64, #144 and Batch 3; it was 377 when
+What is missing (`greenlight rules --unported`, 60 entries after #80–#125, #64, #144 and Batch 3; it was 377 when
 this plan was written; 970 rules are ported: 590 lint, 278 detekt, 102 ktlint):
 
 - **ktlint**: nothing in check mode (102 rules ported). In fix mode (#23), 82 of 101 standard
-  rules have autofixers (`dittomark fix` CLI, 29 byte-exact fixtures across #68, #71, #75, #77,
+  rules have autofixers (`greenlight fix` CLI, 29 byte-exact fixtures across #68, #71, #75, #77,
   #117, and #134 which added `standard:indent` and `standard:wrapping`); all 19 remaining standard
   rules are report-only or no-ops in ktlint 1.8.0 itself.
 - **detekt**: 10 entries unported — only the 1 remaining Layer-7 compiler diagnostic (`Deprecation`)
@@ -38,7 +38,7 @@ this plan was written; 970 rules are ported: 590 lint, 278 detekt, 102 ktlint):
   `ResourceAsColor`, `WrongThread`, `OpenForTesting`, `ReturnThis`, `RequiresWindowSdk`,
   `SynchronizeOnValueBasedClass` (#78), the `#49` platform batch (#81),
   `AppCompatCustomView` + `Model::depends_on` (#82), `MissingPermission` (#84, Gradle manifest
-  half via `.dittomark/model` library manifests in #86), `StaticFieldLeak` (#85),
+  half via `.greenlight/model` library manifests in #86), `StaticFieldLeak` (#85),
   `AppBundleLocaleChanges` + `PictureInPictureIssue` + `AppCompatResource` + `CredentialDependency`
   (#86), `CustomSplashScreen` + `SetAndClearCommunicationDevice` + `QueryPermissionsNeeded` +
   `JavascriptInterface` + `ExportedPreferenceActivity` + `AddJavascriptInterface` (#87),
@@ -77,7 +77,7 @@ this plan was written; 970 rules are ported: 590 lint, 278 detekt, 102 ktlint):
 
 ## Priorities
 
-Set 2026-12-05, from a test of dittomark on a large Android project that is not one of the oracle
+Set 2026-12-05, from a test of greenlight on a large Android project that is not one of the oracle
 projects, with a lint baseline, more than one lint gate, and a lint jar of its own checks. The
 counts are findings in that project's lint baseline. These come first, ahead of the rounds and
 the order below.
@@ -96,7 +96,7 @@ the order below.
    3-letter language codes).
 3. **Three checks shown as unported:** UnclosedTrace, PictureInPictureIssue and
    AppBundleLocaleChanges. **Done (#80, #86, #90).** `AppBundleLocaleChanges` and
-   `PictureInPictureIssue` (including external AAR manifests via `.dittomark/model`) merged in
+   `PictureInPictureIssue` (including external AAR manifests via `.greenlight/model`) merged in
    #86; `UnclosedTrace` (intra-procedural CFG with depth-tracking DFS for suspend, early-return,
    and exception paths) merged in #90.
 4. **Track M's merged manifest (#16) moves ahead of the remaining type rules**, for
@@ -105,7 +105,7 @@ the order below.
    - `AppCompatCustomView` and `Model::depends_on` transitive dependency-graph lookup **merged in #82**.
    - `MissingPermission` step 1 (calls of `@RequiresPermission` methods on `Typed`, `X::class`
      typing, and Java getters read as properties) **merged in #84**.
-   - `.dittomark/model` library AAR manifests (`lib-manifest`, `manifest-set`, `kind`, `sdk`,
+   - `.greenlight/model` library AAR manifests (`lib-manifest`, `manifest-set`, `kind`, `sdk`,
      `project-deps`) + `MissingPermission` manifest half in Gradle builds (with `tools:node="remove"`
      and silent fallback when manifests are absent) **merged in #86** alongside
      `AppBundleLocaleChanges`, `PictureInPictureIssue`, `AppCompatResource`, and
@@ -114,12 +114,12 @@ the order below.
    lint ships is made ("Still open" under track T). **Done (#85 and #92):** `StaticFieldLeak`
    merged in #85; `PrivateApi`, `DiscouragedPrivateApi`, `SoonBlockedPrivateApi`, and
    `BlockedPrivateApi` are now ported via lazy runtime loading of `private-apis.txt` from the
-   installed SDK's `tools.lint-checks.jar` (`DITTOMARK_LINT_CHECKS_JAR` / `ANDROID_HOME`).
+   installed SDK's `tools.lint-checks.jar` (`GREENLIGHT_LINT_CHECKS_JAR` / `ANDROID_HOME`).
 6. **Custom lint jars.** Now: `[import]` of a real lint report, so the findings of the project's
    own checks are merged like those of other unported checks. This works today (`[import] lint`,
    documented in [CUSTOM-RULES.md](CUSTOM-RULES.md)); what is left is setting it up on the project.
    Later: rule packs, or a port with #26's API (merged in #113; worked examples in
-   [CUSTOM-RULES.md](CUSTOM-RULES.md) §5, verified with `dittomark parity --custom`).
+   [CUSTOM-RULES.md](CUSTOM-RULES.md) §5, verified with `greenlight parity --custom`).
 7. **Parity on that project for the androidx and Compose checks ported natively** (#47, #48).
    22 of 24 in #48 (`#82`, `#86`, `#88`, `#90`, and Wave 3 `#106`–`#108` across Fragment, Work,
    Lifecycle, AppCompat, and Annotation Experimental) and 17 of 29 in #47 (`#91`, Navigation `#108`,
@@ -176,7 +176,7 @@ the real tools before it is merged.
       WrongThread (#70); OpenForTesting and ReturnThis (#73);
     - lint API levels on `ApiDb`: UnusedAttribute, InlinedApi and NewApi (#67; `WrongSdkInt`
       waits on API 36's `android.jar`);
-    - ktlint fix mode, steps 1–4 (#68, #71, #75, #77, #23): `dittomark fix` CLI + 44 standard
+    - ktlint fix mode, steps 1–4 (#68, #71, #75, #77, #23): `greenlight fix` CLI + 44 standard
       autofixers;
     - CI (#74): `tests/lint_types.rs` wired into GitHub Actions with cached SDK 35 + checksummed jars;
     - lint `RequiresWindowSdk` + `SynchronizeOnValueBasedClass` on the bridge (#78);
@@ -187,7 +187,7 @@ the real tools before it is merged.
     - `AppCompatCustomView` + `Model::depends_on` (#82, Priority 4);
     - `MissingPermission` on `Typed` (#84, Priority 4 step 1);
     - `StaticFieldLeak` on `Typed` (#85, Priority 5);
-    - `.dittomark/model` library AAR manifests + `MissingPermission` Gradle manifest half +
+    - `.greenlight/model` library AAR manifests + `MissingPermission` Gradle manifest half +
       `AppBundleLocaleChanges`, `PictureInPictureIssue`, `AppCompatResource`,
       `CredentialDependency` (#86, Priority 3 & Priority 4 step 2);
     - `#49` & `#46` batch: `CustomSplashScreen`, `SetAndClearCommunicationDevice`,
@@ -244,7 +244,7 @@ the real tools before it is merged.
       `GradleCompatible`, `AppIndexingService`, `GradleOverrides`, `WearableBindListener`,
       `MockLocation`, `PrivateResource`, `IncompatibleMediaBrowserServiceCompatVersion` (`#116`);
     - Wave 7 worker items, merged ahead of Waves 5–6: `#26` `Detector`/`Rule`-shaped API,
-      `dittomark parity --custom` and 3 worked examples (`#113`); adversarial audit of the
+      `greenlight parity --custom` and 3 worked examples (`#113`); adversarial audit of the
       Wave 1–4 checks against lint 9.6 (`#114`). The audit found that Waves 1–4 used lint 8.9 as
       oracle: it fixed over-reports in `dataflow.rs` (expression bodies), Wakelock, DiffUtilEquals,
       and `sem/flow.rs` (NullSafeMutableLiveData), re-recorded 9 fixtures with lint 9.6, and made
@@ -256,7 +256,7 @@ the real tools before it is merged.
       byte-identical 825-rule findings); Priority 2 `javap` + `lint 8.9.0` defensive audit
       (`IconMissingDensityFolder`, `VectorPath`, `TrustAllX509TrustManager`, `MissingTranslation`),
       `#21` `lint.xml` `<option name="..." value="..."/>` parsing & inheritance resolution,
-      `#16` `.dittomark/model` `placeholder`/`res-value`/`build-config-field` records, and
+      `#16` `.greenlight/model` `placeholder`/`res-value`/`build-config-field` records, and
       `GetLocales` + `VulnerableCordovaVersion` (`#120`, `#19`).
     - Stability & Wave 6 swarm completion (`#122`, `#121`, `#123`–`#125`): `Exported` `OnceLock` ->
       `RwLock<Registry>` plugin race fix + `tests/plugin.rs` serialization (`#122`); all 42
@@ -266,7 +266,7 @@ the real tools before it is merged.
       new `detekt 2.0.0-alpha.7` oracle fixtures) and total unported rules down to `77` (`953` ported).
   - **Done for in-repo waves (see `docs/SWARM-PLAN.md`, `### Wave 7 — coordinator sign-off`):**
     CI run `47755769636` (`tools/ci/test.sh` on `25361694`, `RUSTFLAGS="-D warnings"`,
-    `DITTOMARK_REQUIRE_CLASSPATH=1`) passed every test binary with zero warnings and zero
+    `GREENLIGHT_REQUIRE_CLASSPATH=1`) passed every test binary with zero warnings and zero
     over-reports. Only the external-project Priority 2 (`./gradlew lint` triage) & Priority 6
     (`[import] lint` setup) runs, the 11 claimed `compose_runtime.rs` checks, and the hard-blocked
     checks remain outside this repo.
@@ -326,7 +326,7 @@ Each closes an issue on its own.
 - **#21** `[lint]` keys for the Gradle DSL options, a severity-aware gate (informational never
   fails, `warnings-as-errors`), `lint.xml` `<option>`s (`#120`), and per-module `lint.xml` are done;
   convention-plugin options via the Gradle model dump remain.
-- **#25** `dittomark baseline --import`: detekt, lint and ktlint baselines, each matched with its
+- **#25** `greenlight baseline --import`: detekt, lint and ktlint baselines, each matched with its
   tool's own semantics; unmatched entries of unported rules kept in a pending section.
 - **#19, first half** file sizes and header bytes (image dimensions and format, ELF magic, key
   markers), read lazily in `finish`. Images: done in round 4 (`ConvertToWebp` in `#79`,
@@ -354,7 +354,7 @@ Each closes an issue on its own.
 
 ### Track K: ktlint (#22, then #23)
 
-ktlint works on the syntax tree with white space and comments as leaves. dittomark's tree leaves
+ktlint works on the syntax tree with white space and comments as leaves. greenlight's tree leaves
 them out but the lexer keeps every token's offsets, so the white space is the gaps.
 
 1. **Tree view.** Print ktlint's full AST (done with `tools/ktlint/run.sh ast` and `leaves`, not `tools/psidump`) (white space, comments,
@@ -375,7 +375,7 @@ them out but the lexer keeps every token's offsets, so the white space is the ga
    `ktlint-disable` comments, ktlint's baseline (through #25). detekt's `ktlint` wrapper rule set
    maps onto the same rules under detekt ids and config keys; the wrapper embeds its own ktlint
    version, so differences are version-gated the way #1 and #2 need anyway.
-6. **Fix mode (#23).** Rules emit edits as text ranges; `dittomark fix` applies them, reparses
+6. **Fix mode (#23).** Rules emit edits as text ranges; `greenlight fix` applies them, reparses
    and reruns until stable, at most three times as ktlint does. Fixtures are ktlint's own
    before/after tests, byte for byte. detekt's auto-correct and lint's safe quick fixes reuse the
    same edit machinery afterwards.
@@ -388,12 +388,12 @@ indentation rule is one linear pass per file.
 cache by `tools/ktlint/run.sh` (its CLI's dependencies are not on disk, so a small driver calls the
 engine and its checkstyle reporter); `tools/ktlint/fixture.sh` makes a fixture's `expected.xml`.
 There is no sources jar, so the rules were ported from decompiled bytecode and the fixtures are
-dittomark's own cases, not ktlint's tests. The leaves (`src/kotlin/leaves.rs`, `dump --leaves`) are
+greenlight's own cases, not ktlint's tests. The leaves (`src/kotlin/leaves.rs`, `dump --leaves`) are
 identical to ktlint's on every file of HomeSafe and Element X but for `$$"`, which the compiler
 lexes as two tokens. Lint mode does report against the unmodified file (one pass,
 `NoneAutocorrectHandler`), and identical findings are reported once. ktlint reports nothing but a
 parse error for a file the compiler rejects, so no ktlint rule runs on a file with a syntax error
-or one of the newer constructs dittomark accepts (`ktlint::compiler_rejects`). Not done then:
+or one of the newer constructs greenlight accepts (`ktlint::compiler_rejects`). Not done then:
 `ktlint-disable` comments, formatter tags, `no-unused-imports`, and the other groups (all done
 since, `indent` aside: see the third group below). Cost of the
 48 rules on all cores: HomeSafe 121 to 142 ms, Element X 386 to 421 ms. The comment and spacing
@@ -413,7 +413,7 @@ multiline tests read the unmodified file, and the indent ktlint computes is used
 autocorrecting. A node's siblings in the compiler's tree (its own tokens, the white space and
 comments between its elements, the code sibling before it) come from `ktlint/tree_util.rs`. With
 `standard:wrapping` disabled and a trailing-comma rule enabled ktlint refuses to run at all, so
-there is nothing to match there; dittomark skips the trailing-comma rules. Exact (no miss, no
+there is nothing to match there; greenlight skips the trailing-comma rules. Exact (no miss, no
 extra) on every fixture and on both real projects, also on copies of them with the code style
 set to `ktlint_official` (and one to `android_studio`) and on one's generated sources.
 
@@ -442,20 +442,20 @@ reports only that error for the file.
 
 One mechanism for everything Gradle knows that the sources don't say.
 
-- **`dittomark model`**: a Gradle init script that writes one file per build: for each module
+- **`greenlight model`**: a Gradle init script that writes one file per build: for each module
   and variant, the resolved compile classpath (coordinates and paths), source sets, module
   dependencies, manifest placeholders, `resValue` and `buildConfigField`, the `lint { }` options,
   Kotlin compiler options and the compiler plugins applied (Compose, serialization, Parcelize,
   all-open).
 - **Keyed by a hash** of the build scripts, version catalogs, `gradle.properties` and lockfiles.
   CI regenerates it only when that hash changes (pull requests that touch the build) and caches
-  it otherwise. When the model is stale or absent, dittomark says so and treats library types as
+  it otherwise. When the model is stale or absent, greenlight says so and treats library types as
   unknown: the run still works, with lower recall.
 - **Version catalog reader** (`gradle/*.versions.toml`).
 - **Merged manifest** per variant (library AAR manifests, `kind`/`sdk`/`project-deps`, and
   `tools:node="remove"`/`removeAll` merged in #86; placeholders remain) and **cross-module
   resources** for `checkDependencies`.
-- Where a build script is declarative enough dittomark keeps reading it directly, as today; the
+- Where a build script is declarative enough greenlight keeps reading it directly, as today; the
   model overrides.
 
 ### Track T: types (#13, #14, #17, #18, #19 second half, #26)
@@ -495,7 +495,7 @@ finding in either project: only the test cases exercise it.
 
 Inside the budget for three rules. The worst case was not, at the spike (see the first
 condition below for where it stands now): resolving every call, qualified
-expression and lambda (`DITTOMARK_SEM_STRESS=1`; about 200,000 calls and 300,000 expressions
+expression and lambda (`GREENLIGHT_SEM_STRESS=1`; about 200,000 calls and 300,000 expressions
 per project) takes 350 to 400 ms on HomeSafe (4.4x to 5x) and about 850 ms on Element X (2.4x).
 In that run 82% and 77% of calls, 72% and 68% of expression types and 83% and 89% of lambdas
 are known. The unknown answers are mostly a receiver whose type is not known, then an import
@@ -549,9 +549,9 @@ Conditions for the rest of the track:
    functions of one name), each under its question. Why: the standard library has no memory
    mapping, and a file of answers lets a warm run skip the archives' directories as well,
    which on Element X's 720 archives was the largest fixed cost. It belongs to one list of
-   archives with their sizes and times and to one build of dittomark; anything else, or a
+   archives with their sizes and times and to one build of greenlight; anything else, or a
    damaged file, and the archives are read again. A question no earlier run asked opens the
-   archives and its answer is added. `--no-cache`, `DITTOMARK_CACHE_DIR` and `[types] cache`
+   archives and its answer is added. `--no-cache`, `GREENLIGHT_CACHE_DIR` and `[types] cache`
    say where, or that nothing is kept. Still to do here: the remaining allocation in call
    resolution; what the second pass costs now is parsing each file again and the resolver
    itself.
@@ -618,7 +618,7 @@ what a lambda is typed as returning, and lint's API database. How a check is por
   methods, fields and parameters, with values, defaults and constants) and from external
   annotations (the SDK's `data/annotations.zip`, an AAR's `annotations.zip`), answered through
   the library cache. Checked against `javap -v`: 556 classes, 6,999 annotations, none differ.
-- lint's API database (`api-versions.xml`) compiled into a file of dittomark's own, with
+- lint's API database (`api-versions.xml`) compiled into a file of greenlight's own, with
   `ApiLookup`'s answers for a class, a method, a field and a cast. Checked against lint's
   `ApiLookup` itself on three platforms: 771,897 answers, none differ. 6.0 MB of XML becomes
   2.7 MB in about 120 ms once; a run that asks a dozen questions then reads 15 KB.
@@ -677,7 +677,7 @@ UnsafeCallOnNullableType.
 
 The projects' unreachable code is all in places where the oracle's compiler could not resolve
 a name (generated resources, a class declared once per target) and took what followed for
-dead; dittomark says unknown there. The other misses need a type the resolver does not infer
+dead; greenlight says unknown there. The other misses need a type the resolver does not infer
 yet (a property without a declared type in another file, the parameter of a lambda given to a
 call with a lambda before it, an operator of a class's own). The sixteen earlier rules' misses
 are where they were: none of them was waiting for a smart cast alone (the ones that involve
@@ -772,7 +772,7 @@ priority order #17 and #18 give:
 - After 4 and 5: the call and type rules of #17; of #18, SetTextI18n, CheckResult, the
   annotation-driven checks (ResourceType, Range, WrongConstant, RestrictedApi, VisibleForTests,
   WrongThread), NewApi and InlinedApi on the API database with the `VersionChecks` walk `api.rs`
-  already has, and MissingPermission (CLI in #84, Gradle manifest half via `.dittomark/model`
+  already has, and MissingPermission (CLI in #84, Gradle manifest half via `.greenlight/model`
   library manifests in #86).
 - Alongside: replace the undecided branches of the roughly 70 existing lint ports that have
   them with `Sem` queries. This is probably the cheapest recall gain in the whole plan.
@@ -786,8 +786,8 @@ priority order #17 and #18 give:
 
 **The port checklists (#41 to #50).** #17 and #18 are split by rule set into ten issues, one
 checkbox per rule; their checkboxes have not been ticked as rules merged. Where they stand after
-#80–#125 and #64: a rule counts as ported when `dittomark rules` lists it as
-implemented, and as left when `dittomark rules --unported` lists it, under the inventory or a
+#80–#125 and #64: a rule counts as ported when `greenlight rules` lists it as
+implemented, and as left when `greenlight rules --unported` lists it, under the inventory or a
 detector's `UNPORTED` (every rule of the ten is in exactly one of the two). What the rest need is
 a lead from triage, to confirm against each tool's sources when the rule is ported.
 
@@ -816,12 +816,12 @@ The questions asked in their triage, as this plan answers them now:
 - **Java call sites (#45 to #50):** Java is out of scope (track J). Ports are Kotlin only and stay
   silent on Java; the misses go in `docs/KNOWN-GAPS.md`.
 - **MissingPermission (#45):** merged in #84 (CLI layout) and completed for Gradle projects in #86
-  via `.dittomark/model` library AAR manifests (#16, track M).
+  via `.greenlight/model` library AAR manifests (#16, track M).
 - **The oracle's detekt version (#42):** type fixtures use alpha.7; the issues' counts came from
   alpha.5. Where a rule's behaviour differs between them, #33 decides.
 - **Still open:** hidden-API lists (`private-apis.txt`) for `PrivateApiDetector` (#45) are now
   read lazily at run time from the installed SDK's `tools.lint-checks.jar` (or
-  `DITTOMARK_LINT_CHECKS_JAR`), and `DeprecatedSinceApi` reads
+  `GREENLIGHT_LINT_CHECKS_JAR`), and `DeprecatedSinceApi` reads
   `@androidx.annotation.DeprecatedSinceApi` directly via `Typed`; whether WebView's tables are
   read the same way or generated into the crate (#45), and whether making fixtures may fetch
   AndroidX artifacts from Google's Maven repository at development time only or must use the
@@ -829,7 +829,7 @@ The questions asked in their triage, as this plan answers them now:
 
 ### Track J: Java (#15)
 
-Out of scope for now (decided 2026-12-05): dittomark does not read a project's Java sources for
+Out of scope for now (decided 2026-12-05): greenlight does not read a project's Java sources for
 detekt, lint or ktlint. A declarations parser was built in round 4 and is kept on a branch, not
 merged; whether the real detekt CLI resolves a project's Java sources at all was left unsettled.
 Java declared in libraries is read from class files as before.
@@ -840,12 +840,12 @@ The existing bar stays: fixtures with the real tool's output, parity on the orac
 adversarial passes. Three additions:
 
 - **`sem-parity`.** A dump tool on the Kotlin Analysis API (same version detekt embeds) prints
-  every reference's target and every expression's type for a project. dittomark's answers are
+  every reference's target and every expression's type for a project. greenlight's answers are
   compared: a known answer that differs is a bug and must be zero; the unknown rate is tracked
   per layer and driven down. This tests the resolver itself, apart from any rule.
 - **Decided rate per rule** in `parity`: the share of the real tool's findings made natively. An
   over-report blocks a release; a low decided rate is only a to-do.
-- **`dittomark explain FILE:LINE`**: what a query resolved to, or why it is unknown.
+- **`greenlight explain FILE:LINE`**: what a query resolved to, or why it is unknown.
 
 ## Order
 

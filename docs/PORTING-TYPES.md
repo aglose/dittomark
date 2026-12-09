@@ -2,7 +2,7 @@
 
 detekt runs about a hundred of its rules only with full analysis (`RequiresAnalysisApi`): they ask
 the compiler what a name refers to or what type an expression has. `tools/types/type-rules.txt`
-lists them for detekt 2.0.0-alpha.7. dittomark answers the same questions with its own resolver
+lists them for detekt 2.0.0-alpha.7. greenlight answers the same questions with its own resolver
 (`src/sem/`) over the sources and the libraries on the classpath (`src/classpath/`). This page is
 how such a rule is ported. Read `docs/PORTING.md` first for the tree and the rule interface.
 
@@ -10,8 +10,8 @@ how such a rule is ported. Read `docs/PORTING.md` first for the tree and the rul
 
 **A ported rule never reports what detekt does not.** The resolver's answers have three values:
 yes, no, and unknown (with a reason). A rule acts on yes and no, and on unknown it stays silent.
-A finding detekt makes and dittomark does not is a miss, which is allowed and counted; a finding
-dittomark makes and detekt does not fails a build for nothing, and is a bug.
+A finding detekt makes and greenlight does not is a miss, which is allowed and counted; a finding
+greenlight makes and detekt does not fails a build for nothing, and is a bug.
 
 In practice, for a rule of the shape "report the declaration no reference uses":
 
@@ -23,7 +23,7 @@ And for a rule of the shape "report the call that resolves to X": report only wh
 known to resolve to X.
 
 Where detekt itself gives up on something it cannot resolve and reports anyway (VarCouldBeVal
-reports a `var` whose only assignments it could not resolve), dittomark cannot know which those
+reports a `var` whose only assignments it could not resolve), greenlight cannot know which those
 are, and does not report.
 
 ## Procedure
@@ -46,7 +46,7 @@ are, and does not report.
    oracle report a case its spec says is clean), and give each its own. Then put the rule's
    options and its `aliases` from detekt's default configuration into the fixture's `config.yml`:
    detekt takes aliases from the configuration, and without them `@Suppress("unused")`
-   suppresses nothing in the oracle while it does in dittomark.
+   suppresses nothing in the oracle while it does in greenlight.
 
 3. **Get the real tool's answer**, with full analysis:
 
@@ -69,7 +69,7 @@ are, and does not report.
 5. **Compare**:
 
    ```sh
-   dittomark parity tests/fixtures/types/VarCouldBeVal --only VarCouldBeVal \
+   greenlight parity tests/fixtures/types/VarCouldBeVal --only VarCouldBeVal \
        --detekt-config tests/fixtures/types/VarCouldBeVal/config.yml \
        --detekt-report tests/fixtures/types/VarCouldBeVal/expected.xml \
        --classpath std.txt --examples
@@ -78,7 +78,7 @@ are, and does not report.
    `std.txt` names kotlin-stdlib's jar and the JDK's `java.base.jmod`. Extras must be zero. A
    miss that needs something the resolver does not do yet is written down: `missed.txt` in the
    fixture holds how many are allowed, and the test fails when there are more.
-   `DITTOMARK_TEST_CLASSPATH=std.txt cargo test` runs every type fixture three ways (reading the
+   `GREENLIGHT_TEST_CLASSPATH=std.txt cargo test` runs every type fixture three ways (reading the
    libraries, keeping what was read, and from what was kept).
 
 6. **Add your own cases for every reading you are not sure of**, and run the oracle again. The
@@ -92,7 +92,7 @@ are, and does not report.
    all of detekt's cases still had an over-report on a real project. Run the oracle on a
    project with its real classpath (`tools/types/mkconfig.py` writes a configuration with every
    type rule on, each with its default options and aliases; `tools/types/counts.py` counts the
-   findings per rule), run `dittomark check --only <rule>` with the same configuration and
+   findings per rule), run `greenlight check --only <rule>` with the same configuration and
    classpath, and compare. Every extra is looked at until it is explained and fixed.
 
 ## What the oracle gets wrong
@@ -101,7 +101,7 @@ are, and does not report.
   cannot resolve it. Its findings in `*.ios.kt`, `*.desktop.kt` and the like are then artefacts.
   Analyse per target, or leave those files out of the comparison.
 - **Generated code** (KSP, kapt, view binding) is not there without a build: detekt reports
-  compiler errors and its rules see unresolved names. dittomark says unknown for the same
+  compiler errors and its rules see unresolved names. greenlight says unknown for the same
   names, so this mostly shows as misses, not extras.
 
 ## What the resolver does not do yet
@@ -130,5 +130,5 @@ what they mean everywhere: say nothing. What the flow does not know yet: a value
 knows to be `null` and then reads (a smart cast to `Nothing`), `crossinline` and `noinline`
 lambdas, what a loop leaves known in code that is never reached, and the stability of a
 property declared once per target.
-`dittomark check --stats` prints how many names, calls and types were known and why the rest
-were not; `DITTOMARK_TRACE=<path suffix>:<line>` prints how each name on a line was resolved.
+`greenlight check --stats` prints how many names, calls and types were known and why the rest
+were not; `GREENLIGHT_TRACE=<path suffix>:<line>` prints how each name on a line was resolved.

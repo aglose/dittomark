@@ -1,5 +1,5 @@
-//! The `dittomark` command line: `crate::cli::run` is what the `dittomark` binary runs, and
-//! `crate::cli::run_with` is how a crate builds a `dittomark` that also runs its own rules.
+//! The `greenlight` command line: `crate::cli::run` is what the `greenlight` binary runs, and
+//! `crate::cli::run_with` is how a crate builds a `greenlight` that also runs its own rules.
 
 use crate::baseline::Baseline;
 use crate::config::Config;
@@ -15,7 +15,7 @@ use std::time::Instant;
 // The option lists, each once: the full usage and each command's `--help` are put together from them.
 macro_rules! run_options {
     () => {
-        "  --config FILE          dittomark.toml (default: ROOT/dittomark.toml, if there is one)
+        "  --config FILE          greenlight.toml (default: ROOT/greenlight.toml, if there is one)
   --detekt-config FILE   A detekt configuration file to read rules' settings from; several,
                          separated by `,` or `;`, are merged in order (later files win)
   --all-rules            Turn on every detekt rule, as detekt's --all-rules does
@@ -29,15 +29,15 @@ macro_rules! run_options {
   --target-sdk N         targetSdkVersion, likewise
   --lint-config FILE     A lint.xml to read issues' severities and ignored paths from
   --app-modules MOD,...  Scope lint findings to these app modules and their transitive project
-                         dependencies (`*` = all app modules; dittomark.toml: [lint] app-modules)
+                         dependencies (`*` = all app modules; greenlight.toml: [lint] app-modules)
   --rules PACK           A custom rule pack (YAML) to run as well (may repeat)
   --plugin LIB           A rule plugin (shared library) to run as well (may repeat)
   --threads N            Worker threads (default: one per core)
   --classpath FILE       A file listing the libraries the code compiles against, for the rules that need types
-                         (default: from the model `dittomark model` wrote)
+                         (default: from the model `greenlight model` wrote)
   --no-types             Turn off every rule that needs types, and never read the libraries: a fast,
-                         syntax-only run (dittomark.toml: [types] enabled = false)
-  --require-model        Fail (exit 2) if .dittomark/model is missing, unreadable or out of date, instead
+                         syntax-only run (greenlight.toml: [types] enabled = false)
+  --require-model        Fail (exit 2) if .greenlight/model is missing, unreadable or out of date, instead
                          of running with library types unknown ([types] require-model = true)
   --no-cache             Read those libraries afresh, and keep nothing of them for the next run
   --stats                Print timings and counts to standard error
@@ -51,7 +51,7 @@ macro_rules! target_options {
         "  PATH...                Only these files and directories: the others' findings are not reported.
                          One directory alone (and no --root) is the ROOT, the whole project
   --root DIR             The project root (default: the nearest directory above the paths, or above
-                         the current directory, with dittomark.toml, settings.gradle(.kts) or .git)
+                         the current directory, with greenlight.toml, settings.gradle(.kts) or .git)
   --changed-since REF    Only the files changed since the commit REF (git diff --diff-filter=ACMR REF,
                          the working tree's changes, staged or not) and untracked files git does not
                          ignore; deleted files are skipped. With PATHs, those of them under the PATHs
@@ -65,7 +65,7 @@ macro_rules! target_options {
 
 macro_rules! baseline_options {
     () => {
-        "  --baseline FILE        The baseline file (default: from dittomark.toml)
+        "  --baseline FILE        The baseline file (default: from greenlight.toml)
   --no-baseline          Report every finding
 "
     };
@@ -97,7 +97,7 @@ macro_rules! import_options {
 
 macro_rules! init_options {
     () => {
-        "  --force                Replace an existing dittomark.toml (without it, init exits 2 and changes nothing)
+        "  --force                Replace an existing greenlight.toml (without it, init exits 2 and changes nothing)
   --quiet                Print nothing
 "
     };
@@ -110,9 +110,9 @@ macro_rules! parity_options {
   --ktlint-report FILE   ktlint's checkstyle/SARIF report, or a glob under ROOT (may repeat)
   --lint-base DIR        The directory every lint report's relative paths start from (default:
                          a baseline's own directory, the root for other reports)
-  --all                  List rules dittomark doesn't implement too
+  --all                  List rules greenlight doesn't implement too
   --examples             Show a few of the findings that differ
-  --custom               Compare only rules that are not dittomark's own and are on: those of
+  --custom               Compare only rules that are not greenlight's own and are on: those of
                          --rules packs, --plugin libraries and a rule crate's `cli::run_with`; lint
                          issues with --lint-report, the others with --detekt-report (with --only,
                          those of them it names)
@@ -137,31 +137,31 @@ Exit status:
 
 const USAGE: &str = concat!(
     "\
-dittomark: detekt's and Android lint's rules as one fast check.
+greenlight: detekt's and Android lint's rules as one fast check.
 
 Usage:
-  dittomark init [ROOT] [--force]       Write a starter dittomark.toml from the repository's detekt
+  greenlight init [ROOT] [--force]       Write a starter greenlight.toml from the repository's detekt
                                      configuration, lint.xml, .editorconfig and minSdk, and print the
                                      command that takes over its detekt, lint and ktlint baselines
-  dittomark check [ROOT|PATH...] [options]
+  greenlight check [ROOT|PATH...] [options]
                                      Check the project (or report on only the files given, changed
                                      or staged); exit 1 if there are findings the baseline doesn't hold
-  dittomark fix [ROOT|PATH...] [options]
+  greenlight fix [ROOT|PATH...] [options]
                                      Format Kotlin files with ktlint's standard fixers (--dry-run to check only)
-  dittomark baseline [ROOT] [options]   Write the baseline from the current findings, or with
+  greenlight baseline [ROOT] [options]   Write the baseline from the current findings, or with
                                      --import GLOB, from the baselines of detekt, lint and ktlint
-  dittomark rules [--unported] [--json] List every rule, and whether it is implemented (or only those
+  greenlight rules [--unported] [--json] List every rule, and whether it is implemented (or only those
                                      that are not, with the reason); --json for a machine-readable list
-  dittomark explain RULE [--json]       What one rule is: origin, rule set, default, whether it needs types
-  dittomark parity [ROOT] [options]     Compare with detekt's / lint's own reports
-  dittomark model [ROOT]                Ask Gradle for the compile classpaths the type rules read
-                                     (`dittomark model --help`)
-  dittomark dump FILE [--leaves|--psi]  Print a Kotlin file's syntax tree (or ktlint's leaves, or
+  greenlight explain RULE [--json]       What one rule is: origin, rule set, default, whether it needs types
+  greenlight parity [ROOT] [options]     Compare with detekt's / lint's own reports
+  greenlight model [ROOT]                Ask Gradle for the compile classpaths the type rules read
+                                     (`greenlight model --help`)
+  greenlight dump FILE [--leaves|--psi]  Print a Kotlin file's syntax tree (or ktlint's leaves, or
                                      the compiler's tree as ktlint walks it)
-  dittomark parse-check PATH...         Parse Kotlin files and report syntax errors
-  dittomark test-rules PACK...          Run the examples in custom rule packs
-  dittomark version                     Print the version (also --version, -V)
-  dittomark help [COMMAND]              This text, or one command's (also: dittomark COMMAND --help)
+  greenlight parse-check PATH...         Parse Kotlin files and report syntax errors
+  greenlight test-rules PACK...          Run the examples in custom rule packs
+  greenlight version                     Print the version (also --version, -V)
+  greenlight help [COMMAND]              This text, or one command's (also: greenlight COMMAND --help)
 
 Options:
 ",
@@ -180,12 +180,12 @@ Options:
     exit_status!(),
 );
 
-/// `dittomark COMMAND --help`: one command's usage and the options it takes.
+/// `greenlight COMMAND --help`: one command's usage and the options it takes.
 fn command_help(cmd: &str) -> Option<&'static str> {
     Some(match cmd {
         "check" => concat!(
             "\
-Usage: dittomark check [ROOT|PATH...] [options]
+Usage: greenlight check [ROOT|PATH...] [options]
 
 Check the project at ROOT (default: the current directory) with detekt's, Android lint's and
 (with --ktlint) ktlint's rules, and report the findings the baseline doesn't hold.
@@ -209,11 +209,11 @@ Options:
         ),
         "baseline" => concat!(
             "\
-Usage: dittomark baseline [ROOT] [options]
-       dittomark baseline --prune [ROOT|PATH...] [options]
-       dittomark baseline --update [ROOT|PATH...] [options]
+Usage: greenlight baseline [ROOT] [options]
+       greenlight baseline --prune [ROOT|PATH...] [options]
+       greenlight baseline --update [ROOT|PATH...] [options]
 
-Write the baseline (--baseline FILE, or `baseline` in dittomark.toml) from the current findings,
+Write the baseline (--baseline FILE, or `baseline` in greenlight.toml) from the current findings,
 keeping the entries of rules that do not run. With --import, build it from the baselines of
 detekt, lint and ktlint instead. With --prune, drop only stale entries whose findings are gone
 (never adding new findings). With --update, refresh entries only for the targeted paths/files
@@ -231,7 +231,7 @@ Options:
         ),
         "fix" => concat!(
             "\
-Usage: dittomark fix [ROOT|PATH...] [options]
+Usage: greenlight fix [ROOT|PATH...] [options]
 
 Format the Kotlin files under ROOT (or the files and directories given, or those changed, staged
 or listed) with ktlint's standard fixers, as each file's .editorconfig says.
@@ -252,37 +252,37 @@ Exit status: 0 done (or nothing to change); 1 --dry-run found files to change; 2
         ),
         "init" => concat!(
             "\
-Usage: dittomark init [ROOT] [--force]
+Usage: greenlight init [ROOT] [--force]
 
-Write ROOT/dittomark.toml (default: the current directory) for a repository that already has
+Write ROOT/greenlight.toml (default: the current directory) for a repository that already has
 detekt, lint or ktlint set up, with a comment on each choice:
 
-  baseline                 an existing dittomark baseline (the one a replaced dittomark.toml named)
+  baseline                 an existing greenlight baseline (the one a replaced greenlight.toml named)
   [detekt] config          the detekt YAML a build script passes to detekt, else one where it is usually
                            kept (config/detekt/detekt.yml, detekt.yml, tools/detekt/*.yml, ...)
-  [detekt] config-version  the detekt release its version catalog or plugin names, if dittomark knows it
+  [detekt] config-version  the detekt release its version catalog or plugin names, if greenlight knows it
   [detekt] build-upon-default-config   as its build sets buildUponDefaultConfig; false (detekt's
                            default) when a configuration is found and no script sets it
   [detekt] include         \"**/src/**\" when a module script applies detekt's Gradle plugin
-  [lint] config            a lint.xml dittomark would not read without it: outside the module
+  [lint] config            a lint.xml greenlight would not read without it: outside the module
                            directories (tools/lint/lint.xml), or of a build.gradle (Groovy) build;
                            one by a build.gradle.kts, or named by one as lintConfig, is read anyway
   [lint] min-sdk           minSdk from the build scripts, manifests or version catalog, when they agree
   [ktlint] enabled         true when the build runs ktlint on every module (a ktlint, kotlinter or
                            spotless ktlint plugin, ktlint_* properties in .editorconfig)
 
-Existing detekt, lint and ktlint baselines are listed with the `dittomark baseline --import ...`
+Existing detekt, lint and ktlint baselines are listed with the `greenlight baseline --import ...`
 command that takes them over. The file is loaded once written, so it is known to be valid.
-Exits 0 once written, 2 if dittomark.toml exists (without --force) or on an error.
+Exits 0 once written, 2 if greenlight.toml exists (without --force) or on an error.
 
 Options:
 ",
             init_options!(),
         ),
         "rules" => "\
-Usage: dittomark rules [--unported] [--json] [--rules PACK] [--plugin LIB]
+Usage: greenlight rules [--unported] [--json] [--rules PACK] [--plugin LIB]
 
-List every rule dittomark knows of: its origin (detekt, lint, ktlint, custom), rule set, whether
+List every rule greenlight knows of: its origin (detekt, lint, ktlint, custom), rule set, whether
 it is implemented and whether it is on by default.
 
 Options:
@@ -294,7 +294,7 @@ Options:
   --plugin LIB           Include the rules of a rule plugin (may repeat)
 ",
         "explain" => "\
-Usage: dittomark explain RULE [--json] [--rules PACK] [--plugin LIB]
+Usage: greenlight explain RULE [--json] [--rules PACK] [--plugin LIB]
 
 Describe a rule (by id, or by a name @Suppress accepts for it): its origin, rule set, whether it
 is implemented and on by default, its default severity, whether it needs types (rules that do are
@@ -307,7 +307,7 @@ Options:
 ",
         "parity" => concat!(
             "\
-Usage: dittomark parity [ROOT|PATH...] [options]
+Usage: greenlight parity [ROOT|PATH...] [options]
 
 Run the rules of the tools whose reports are given and compare the findings with those reports,
 rule by rule. Exits 1 if any finding differs.
@@ -322,7 +322,7 @@ Parity options:
             run_options!(),
         ),
         "dump" => "\
-Usage: dittomark dump FILE [--leaves|--psi]
+Usage: greenlight dump FILE [--leaves|--psi]
 
 Print a Kotlin file's syntax tree.
 
@@ -331,39 +331,39 @@ Options:
   --psi                  Print the compiler's tree as ktlint walks it (every element and leaf)
 ",
         "parse-check" => "\
-Usage: dittomark parse-check PATH...
+Usage: greenlight parse-check PATH...
 
 Parse the Kotlin files given (and those under the directories given) and report syntax errors,
 with timings. Exits 1 if any file has a syntax error.
 ",
         "test-rules" => "\
-Usage: dittomark test-rules PACK... [--rules PACK]
+Usage: greenlight test-rules PACK... [--rules PACK]
 
 Run the examples (`matching` / `not-matching`) of custom rule packs. Exits 1 if any fails.
 ",
         "version" => "\
-Usage: dittomark version (or dittomark --version, dittomark -V)
+Usage: greenlight version (or greenlight --version, greenlight -V)
 
-Print dittomark's version, the commit it was built from and the target it was built for.
+Print greenlight's version, the commit it was built from and the target it was built for.
 ",
         "help" => "\
-Usage: dittomark help [COMMAND]
+Usage: greenlight help [COMMAND]
 
-Print the usage of dittomark, or of one command.
+Print the usage of greenlight, or of one command.
 ",
         _ => return None,
     })
 }
 
-/// What `dittomark --version` prints: `dittomark <version> (<commit> <target>)`. The commit is
+/// What `greenlight --version` prints: `greenlight <version> (<commit> <target>)`. The commit is
 /// `unknown` in a build from a source tarball.
 ///
 /// ```
-/// let line = dittomark::cli::version_line();
-/// assert!(line.starts_with("dittomark ") && line.ends_with(')'), "{line}");
+/// let line = greenlight::cli::version_line();
+/// assert!(line.starts_with("greenlight ") && line.ends_with(')'), "{line}");
 /// ```
 pub fn version_line() -> String {
-    format!("dittomark {} ({} {})", env!("CARGO_PKG_VERSION"), env!("DITTOMARK_GIT_SHA"), env!("DITTOMARK_BUILD_TARGET"))
+    format!("greenlight {} ({} {})", env!("CARGO_PKG_VERSION"), env!("GREENLIGHT_GIT_SHA"), env!("GREENLIGHT_BUILD_TARGET"))
 }
 
 struct Args {
@@ -404,7 +404,7 @@ struct Args {
     lint_base: Option<String>,
     all: bool,
     examples: bool,
-    /// `parity --custom`: compare only the rules that are not dittomark's own.
+    /// `parity --custom`: compare only the rules that are not greenlight's own.
     custom: bool,
     unported: bool,
     /// `dump --leaves`: print ktlint's leaves (white space and comments included) instead of the tree.
@@ -417,7 +417,7 @@ struct Args {
     exit_zero: bool,
     /// `--no-types`: the rules that need types are off, and the libraries are never read.
     no_types: bool,
-    /// `--require-model`: a missing or out-of-date `.dittomark/model` is an error.
+    /// `--require-model`: a missing or out-of-date `.greenlight/model` is an error.
     require_model: bool,
     /// `baseline --prune`: drop only stale entries whose findings are gone, without adding new ones.
     prune: bool,
@@ -425,7 +425,7 @@ struct Args {
     update: bool,
     /// `rules --json`, `explain --json`, `parity --json`: print JSON.
     json: bool,
-    /// `init --force`: replace an existing `dittomark.toml`.
+    /// `init --force`: replace an existing `greenlight.toml`.
     force: bool,
     /// `--root DIR`: the root of a targeted `check` / `fix` / `parity` / `baseline`, every path given then a target.
     explicit_root: Option<PathBuf>,
@@ -579,14 +579,14 @@ fn default_cache_dir() -> Option<PathBuf> {
     } else {
         var("XDG_CACHE_HOME").or_else(|| var("HOME").map(|h| h.join(".cache")))?
     };
-    Some(base.join("dittomark"))
+    Some(base.join("greenlight"))
 }
 
 fn build_config(a: &Args, root: &Path) -> Result<Config, String> {
     let root = crate::paths::canonical(root).map_err(|e| format!("{}: {e}", root.display()))?;
     let toml = a.config.clone().or_else(|| {
-        let p = root.join("dittomark.toml");
-        p.exists().then_some(p)
+        // `dittomark.toml`: the file's name before the project was renamed, still read.
+        ["greenlight.toml", "dittomark.toml"].iter().map(|n| root.join(n)).find(|p| p.exists())
     });
     let mut cfg = match toml {
         Some(p) => Config::load(root, &p)?,
@@ -638,7 +638,7 @@ fn build_config(a: &Args, root: &Path) -> Result<Config, String> {
     // environment's, then the configuration file's, then the user's cache directory.
     if a.no_cache {
         cfg.lib_cache = None;
-    } else if let Some(dir) = std::env::var_os("DITTOMARK_CACHE_DIR") {
+    } else if let Some(dir) = std::env::var_os("GREENLIGHT_CACHE_DIR") {
         cfg.lib_cache = (!dir.is_empty()).then(|| PathBuf::from(dir));
     } else if !cfg.lib_cache_set {
         cfg.lib_cache = default_cache_dir();
@@ -715,7 +715,7 @@ fn split_globs(s: &str) -> Vec<String> {
 fn print_stats(run: &Run, engine: &Engine, setup: std::time::Duration, total: std::time::Duration) {
     let s = run.stats;
     eprintln!(
-        "dittomark: {} Kotlin + {} XML + {} Gradle files, {} lines, {:.1} MB in {:.1} ms (setup {:.1} ms); {} rules on; {} findings",
+        "greenlight: {} Kotlin + {} XML + {} Gradle files, {} lines, {:.1} MB in {:.1} ms (setup {:.1} ms); {} rules on; {} findings",
         s.kotlin_files,
         s.xml_files,
         s.gradle_files,
@@ -727,16 +727,16 @@ fn print_stats(run: &Run, engine: &Engine, setup: std::time::Duration, total: st
         run.findings.len(),
     );
     if !engine.cfg.types_enabled {
-        eprintln!("dittomark: type rules: off (--no-types or [types] enabled = false): no second pass, no libraries read");
+        eprintln!("greenlight: type rules: off (--no-types or [types] enabled = false): no second pass, no libraries read");
     }
     if s.syntax_errors > 0 {
-        eprintln!("dittomark: {} syntax errors in {} files (they are checked as far as they parse)", s.syntax_errors, s.files_with_syntax_errors);
+        eprintln!("greenlight: {} syntax errors in {} files (they are checked as far as they parse)", s.syntax_errors, s.files_with_syntax_errors);
     }
     if s.sem_files > 0 {
         let m = &s.sem;
         let pct = |a: u64, b: u64| if b == 0 { 100.0 } else { a as f64 * 100.0 / b as f64 };
         eprintln!(
-            "dittomark: type rules: {} files again in {:.1} ms (declarations and libraries {:.1} ms); known: lambdas {:.1}% of {}, calls {:.1}% of {}, expression types {:.1}% of {}",
+            "greenlight: type rules: {} files again in {:.1} ms (declarations and libraries {:.1} ms); known: lambdas {:.1}% of {}, calls {:.1}% of {}, expression types {:.1}% of {}",
             s.sem_files,
             s.sem_pass_us as f64 / 1e3,
             s.sem_world_us as f64 / 1e3,
@@ -748,7 +748,7 @@ fn print_stats(run: &Run, engine: &Engine, setup: std::time::Duration, total: st
             m.types,
         );
         eprintln!(
-            "dittomark: type rules, summed over the threads: declarations {:.1} ms, parsing {:.1} ms, rules and resolver {:.1} ms, of which libraries {:.1} ms ({} classes, {} packages, {:.1} MB inflated)",
+            "greenlight: type rules, summed over the threads: declarations {:.1} ms, parsing {:.1} ms, rules and resolver {:.1} ms, of which libraries {:.1} ms ({} classes, {} packages, {:.1} MB inflated)",
             s.sem_stub_us as f64 / 1e3,
             s.sem_parse_us as f64 / 1e3,
             s.sem_rules_us as f64 / 1e3,
@@ -759,7 +759,7 @@ fn print_stats(run: &Run, engine: &Engine, setup: std::time::Duration, total: st
         );
         if s.lib_kept > 0 || s.lib_saved {
             eprintln!(
-                "dittomark: libraries: {} questions answered from the {} answers an earlier run kept; archives {}{}",
+                "greenlight: libraries: {} questions answered from the {} answers an earlier run kept; archives {}{}",
                 s.lib_cached,
                 s.lib_kept,
                 if s.lib_opened { "opened" } else { "not opened" },
@@ -769,7 +769,7 @@ fn print_stats(run: &Run, engine: &Engine, setup: std::time::Duration, total: st
         let names = ["library", "lambda", "receiver", "supertype", "import", "overload", "unsupported", "unresolved"];
         let parts: Vec<String> = names.iter().zip(m.unknown.iter()).filter(|(_, n)| **n > 0).map(|(w, n)| format!("{w} {n}")).collect();
         if !parts.is_empty() {
-            eprintln!("dittomark: unknown answers by cause: {}", parts.join(", "));
+            eprintln!("greenlight: unknown answers by cause: {}", parts.join(", "));
         }
     }
 }
@@ -779,7 +779,7 @@ fn nothing_to_check(a: &Args) -> Result<i32, String> {
     let run = Run { files: Vec::new(), findings: Vec::new(), stats: Default::default(), metas: Vec::new(), severities: Vec::new() };
     emit(a, &report::render(&run, None, report_format(a)))?;
     if !a.quiet {
-        eprintln!("dittomark: no files to check");
+        eprintln!("greenlight: no files to check");
     }
     Ok(0)
 }
@@ -816,7 +816,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     if targets.as_ref().is_some_and(|t| t.is_empty()) {
         if write_baseline {
             if !a.quiet {
-                eprintln!("dittomark: no targeted files; baseline unchanged");
+                eprintln!("greenlight: no targeted files; baseline unchanged");
             }
             return Ok(0);
         }
@@ -824,12 +824,12 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     }
     let mut cfg = build_config(a, &scope.root)?;
     cfg.targets = targets.clone().map(std::sync::Arc::new);
-    cfg.last_run = std::env::var_os("DITTOMARK_SEM_REPEAT").is_none();
+    cfg.last_run = std::env::var_os("GREENLIGHT_SEM_REPEAT").is_none();
     if write_baseline && crate::baseline_import::has_ktlint_baseline(&a.import, &cfg.root) {
         cfg.ktlint_enabled = true;
     }
     let baseline_path = cfg.baseline.clone();
-    // When `.dittomark/model` is on disk, read it before `Engine::new` so Gradle lint options,
+    // When `.greenlight/model` is on disk, read it before `Engine::new` so Gradle lint options,
     // custom source sets, vectorDrawable flags, and detekt configs apply (while keeping
     // classpath/warnings deferred until `engine.needs_types()`).
     let model_read = cfg.root.join(crate::model::MODEL_FILE).is_file().then(|| crate::model::read_now(&cfg.root));
@@ -842,7 +842,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     if !engine.config_errors.is_empty() {
         // detekt fails the run on an invalid configuration, before analysing anything.
         for e in &engine.config_errors {
-            eprintln!("dittomark: invalid configuration: {e}");
+            eprintln!("greenlight: invalid configuration: {e}");
         }
         return Ok(2);
     }
@@ -870,14 +870,14 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
         if let Some(t) = &targets {
             let n = run.files.iter().filter(|f| t.contains(&f.rel)).count();
             if engine.narrows() {
-                eprintln!("dittomark: targeted: {n} files checked, and only they (no rule on looks across files)");
+                eprintln!("greenlight: targeted: {n} files checked, and only they (no rule on looks across files)");
             } else {
-                eprintln!("dittomark: targeted: findings of {n} of the {} files reported (the whole project analysed: rules on look across files)", run.files.len());
+                eprintln!("greenlight: targeted: findings of {n} of the {} files reported (the whole project analysed: rules on look across files)", run.files.len());
             }
         }
     }
     for w in &engine.cfg.warnings {
-        eprintln!("dittomark: warning: {w}");
+        eprintln!("greenlight: warning: {w}");
     }
     // The deep tier: findings the real tools made elsewhere join the same baseline and gate.
     let native = |id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.id == id && st.active);
@@ -892,7 +892,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
             };
             let n = crate::import::merge(&mut run, &root, found, origin, &native);
             if !a.quiet {
-                eprintln!("dittomark: {n} findings taken from {}", p.display());
+                eprintln!("greenlight: {n} findings taken from {}", p.display());
             }
         }
     }
@@ -907,7 +907,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     // matched nor gone.
     let typed_off = |file: &str, rule: &str| engine.types_off_for(file, rule);
     if write_baseline {
-        let path = baseline_path.ok_or("no baseline file: pass --baseline FILE or set `baseline` in dittomark.toml")?;
+        let path = baseline_path.ok_or("no baseline file: pass --baseline FILE or set `baseline` in greenlight.toml")?;
         if a.prune {
             if !path.exists() {
                 return Err(format!("{}: baseline file does not exist (cannot --prune)", path.display()));
@@ -917,7 +917,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
             let removed = b.prune(&run, &root, &active, &|file, rule| !typed_off(file, rule) && targeted(file), targets.as_ref().map(|_| &targeted as &dyn Fn(&str) -> bool));
             b.save(&path).map_err(|e| format!("{}: {e}", path.display()))?;
             if !a.quiet {
-                eprintln!("dittomark: pruned {removed} stale baseline entries ({} remaining) in {}", b.count + b.pending.len(), path.display());
+                eprintln!("greenlight: pruned {removed} stale baseline entries ({} remaining) in {}", b.count + b.pending.len(), path.display());
             }
             return Ok(0);
         }
@@ -930,7 +930,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
                 let (written, total) = b.update_targeted(&run, &root, &active, &|f| t.contains(f));
                 b.save(&path).map_err(|e| format!("{}: {e}", path.display()))?;
                 if !a.quiet {
-                    eprintln!("dittomark: updated {written} findings in targeted files ({total} total) in {}", path.display());
+                    eprintln!("greenlight: updated {written} findings in targeted files ({total} total) in {}", path.display());
                 }
                 return Ok(0);
             }
@@ -947,7 +947,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
         let keep = Baseline::carried(&path, &active);
         let n = Baseline::write_keeping(&run, &path, &keep).map_err(|e| format!("{}: {e}", path.display()))?;
         if !a.quiet {
-            eprintln!("dittomark: wrote {} findings to {}", n, path.display());
+            eprintln!("greenlight: wrote {} findings to {}", n, path.display());
         }
         return Ok(0);
     }
@@ -968,13 +968,13 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     if !a.quiet {
         let held = run.findings.len() - fresh.len();
         eprintln!(
-            "dittomark: {} new finding{} ({} error{}), {} in the baseline{}",
+            "greenlight: {} new finding{} ({} error{}), {} in the baseline{}",
             fresh.len(),
             if fresh.len() == 1 { "" } else { "s" },
             errors,
             if errors == 1 { "" } else { "s" },
             held,
-            if stale > 0 { format!(", {stale} baseline entries no longer found (run `dittomark baseline` to drop them)") } else { String::new() },
+            if stale > 0 { format!(", {stale} baseline entries no longer found (run `greenlight baseline` to drop them)") } else { String::new() },
         );
     }
     if errors > 0 || (a.strict && stale > 0) {
@@ -1004,7 +1004,7 @@ struct RuleInfo {
     classpath_only: bool,
 }
 
-/// Every rule dittomark knows of: its own (implemented or not), then those a crate added
+/// Every rule greenlight knows of: its own (implemented or not), then those a crate added
 /// (`cli::run_with`), and those of the `--rules` packs and `--plugin` libraries.
 fn rule_infos(a: &Args) -> Result<Vec<RuleInfo>, String> {
     let mut known = crate::rules::detekt::known();
@@ -1065,7 +1065,7 @@ fn rule_infos(a: &Args) -> Result<Vec<RuleInfo>, String> {
         .collect())
 }
 
-/// Print to standard output; a reader that stopped reading (`dittomark rules | head`) is no error.
+/// Print to standard output; a reader that stopped reading (`greenlight rules | head`) is no error.
 fn print_out(text: &str) {
     let _ = std::io::stdout().lock().write_all(text.as_bytes());
 }
@@ -1127,7 +1127,7 @@ fn json_array<T>(items: &[T], one: impl Fn(&T, &mut String)) -> String {
 fn cmd_explain(a: &Args) -> Result<i32, String> {
     let rest: Vec<&String> = a.rest.iter().collect();
     let [name] = rest.as_slice() else {
-        return Err("explain needs one rule id: dittomark explain RULE".into());
+        return Err("explain needs one rule id: greenlight explain RULE".into());
     };
     let infos = rule_infos(a)?;
     let found: Vec<&RuleInfo> = infos.iter().filter(|r| r.meta.id == name.as_str() || r.meta.aliases.contains(&name.as_str())).collect();
@@ -1144,7 +1144,7 @@ fn cmd_explain(a: &Args) -> Result<i32, String> {
         near.sort_unstable();
         near.dedup();
         near.truncate(8);
-        let hint = if near.is_empty() { "see `dittomark rules`".to_string() } else { format!("did you mean {}?", near.join(", ")) };
+        let hint = if near.is_empty() { "see `greenlight rules`".to_string() } else { format!("did you mean {}?", near.join(", ")) };
         return Err(format!("no rule `{name}`: {hint}"));
     }
     if a.json {
@@ -1168,7 +1168,7 @@ fn cmd_explain(a: &Args) -> Result<i32, String> {
             "  needs types:       {}\n",
             match r.typed {
                 Some(true) if r.classpath_only => "yes, those of --classpath (off with --no-types when --classpath is given)",
-                Some(true) => "yes (off with --no-types; reads the libraries of .dittomark/model or --classpath)",
+                Some(true) => "yes (off with --no-types; reads the libraries of .greenlight/model or --classpath)",
                 Some(false) => "no",
                 None => "-",
             }
@@ -1228,7 +1228,7 @@ fn cmd_rules(a: &Args) -> Result<i32, String> {
     }
     let mut out = String::new();
     if a.unported {
-        // Every known rule dittomark does not run natively, with the reason where the port gives one.
+        // Every known rule greenlight does not run natively, with the reason where the port gives one.
         let reasons = crate::rules::lint::unported();
         let mut n = 0;
         for (m, imp) in &known {
@@ -1246,7 +1246,7 @@ fn cmd_rules(a: &Args) -> Result<i32, String> {
             n += 1;
             out.push_str(&format!("{:<8} {:<16} {:<44} {}\n", origin(*o), set, id, reason));
         }
-        out.push_str(&format!("{n} rules not run natively (import the original tool's report for them: [import] in dittomark.toml)\n"));
+        out.push_str(&format!("{n} rules not run natively (import the original tool's report for them: [import] in greenlight.toml)\n"));
         print_out(&out);
         return Ok(0);
     }
@@ -1333,7 +1333,7 @@ fn walk_reports(dir: &Path, rel: &str, out: &mut Vec<String>) {
         let path = if rel.is_empty() { name.clone() } else { format!("{rel}/{name}") };
         let Ok(ty) = e.file_type() else { continue };
         if ty.is_dir() {
-            if !matches!(name.as_str(), ".git" | ".gradle" | "node_modules" | ".idea" | ".dittomark") {
+            if !matches!(name.as_str(), ".git" | ".gradle" | "node_modules" | ".idea" | ".greenlight") {
                 walk_reports(&e.path(), &path, out);
             }
         } else if ty.is_file() {
@@ -1419,7 +1419,7 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
     let mut cfg = build_config(a, &scope.root)?;
     cfg.targets = targets.clone().map(std::sync::Arc::new);
     if a.custom {
-        // The rules of this run that dittomark does not have built in, by id.
+        // The rules of this run that greenlight does not have built in, by id.
         let builtin: std::collections::HashSet<&str> = crate::rules::Registry::builtin().metas().iter().map(|m| m.id).collect();
         let probe = Engine::new(cfg);
         // Each compared with the report of its kind: lint issues with lint's report, the rest
@@ -1439,7 +1439,7 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
             .collect();
         drop(probe);
         if custom.is_empty() {
-            return Err("parity --custom: no rules of your own in this run (give --rules, --plugin, or run the dittomark your rule crate builds)".into());
+            return Err("parity --custom: no rules of your own in this run (give --rules, --plugin, or run the greenlight your rule crate builds)".into());
         }
         cfg = build_config(a, &scope.root)?;
         cfg.targets = targets.clone().map(std::sync::Arc::new);
@@ -1456,7 +1456,7 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
         cfg.ktlint_enabled = false;
     }
     let root = cfg.root.clone();
-    // Match `cmd_check`: read `.dittomark/model` before `Engine::new` so Gradle lint options,
+    // Match `cmd_check`: read `.greenlight/model` before `Engine::new` so Gradle lint options,
     // custom source sets, vectorDrawable flags, and detekt configs apply during parity runs.
     let model_read = root.join(crate::model::MODEL_FILE).is_file().then(|| crate::model::read_now(&root));
     if let Some((_, Some(m), _)) = &model_read {
@@ -1466,7 +1466,7 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
     }
     let mut engine = Engine::new(cfg);
     for e in &engine.config_errors {
-        eprintln!("dittomark: invalid configuration: {e}");
+        eprintln!("greenlight: invalid configuration: {e}");
     }
     if engine.needs_types() {
         if let Some((cp, _, warnings)) = model_read {
@@ -1490,7 +1490,7 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
         return Err(format!("--require-model: {}", crate::model::problem(&engine.cfg.root)));
     }
     for w in &engine.cfg.warnings {
-        eprintln!("dittomark: warning: {w}");
+        eprintln!("greenlight: warning: {w}");
     }
     let detekt_files = expand_report_paths(&a.detekt_reports, &root)?;
     let lint_files = expand_report_paths(&a.lint_reports, &root)?;
@@ -1859,13 +1859,13 @@ fn cmd_fix(a: &Args) -> Result<i32, String> {
         let n = errors.len();
         let last = errors.pop().unwrap_or_default();
         for e in &errors {
-            eprintln!("dittomark: {e}");
+            eprintln!("greenlight: {e}");
         }
         return Err(if n == 1 { last } else { format!("{last} ({n} files could not be read or written)") });
     }
     if a.stats && !a.quiet {
         eprintln!(
-            "dittomark fix: {} files scanned, {} {} ({} edits) in {:.1} ms",
+            "greenlight fix: {} files scanned, {} {} ({} edits) in {:.1} ms",
             files.len(),
             changed,
             if a.dry_run { "would change" } else { "changed" },
@@ -1882,7 +1882,7 @@ fn cmd_fix(a: &Args) -> Result<i32, String> {
 fn only_options_of(cmd: &str, args: &[String]) -> Result<(), String> {
     if cmd == "init" {
         if let Some(bad) = args.iter().find(|a| a.starts_with("--") && !matches!(a.as_str(), "--force" | "--quiet")) {
-            let hint = if bad == "--root" { " (give the directory as ROOT: `dittomark init DIR`)" } else { "" };
+            let hint = if bad == "--root" { " (give the directory as ROOT: `greenlight init DIR`)" } else { "" };
             return Err(format!("init takes ROOT, --force and --quiet, not `{bad}`{hint}"));
         }
     } else if args.iter().any(|a| a == "--force") {
@@ -1899,13 +1899,13 @@ fn cmd_init(a: &Args) -> Result<i32, String> {
     crate::init::command(&a.root, shown, a.force, a.quiet)
 }
 
-/// Run the `dittomark` command with these arguments (the program name first, as `std::env::args`
-/// gives them), and return its exit code: 0 clean, 1 findings, 2 an error (see `dittomark help`).
+/// Run the `greenlight` command with these arguments (the program name first, as `std::env::args`
+/// gives them), and return its exit code: 0 clean, 1 findings, 2 an error (see `greenlight help`).
 ///
 /// ```
 /// let args = |a: &[&str]| a.iter().map(|s| s.to_string()).collect::<Vec<_>>();
-/// assert_eq!(dittomark::cli::run(args(&["dittomark", "--version"])), 0);
-/// assert_eq!(dittomark::cli::run(args(&["dittomark", "no-such-command"])), 2);
+/// assert_eq!(greenlight::cli::run(args(&["greenlight", "--version"])), 0);
+/// assert_eq!(greenlight::cli::run(args(&["greenlight", "no-such-command"])), 2);
 /// ```
 pub fn run(argv: Vec<String>) -> i32 {
     let args: Vec<String> = argv.into_iter().skip(1).collect();
@@ -1918,7 +1918,7 @@ pub fn run(argv: Vec<String>) -> i32 {
         return match crate::model::gradle::command(&args[1..]) {
             Ok(code) => code,
             Err(e) => {
-                eprintln!("dittomark: {e}");
+                eprintln!("greenlight: {e}");
                 2
             }
         };
@@ -1941,7 +1941,7 @@ pub fn run(argv: Vec<String>) -> i32 {
                         0
                     }
                     None => {
-                        eprintln!("dittomark: unknown command `{c}`; try `dittomark help`");
+                        eprintln!("greenlight: unknown command `{c}`; try `greenlight help`");
                         2
                     }
                 },
@@ -1950,7 +1950,7 @@ pub fn run(argv: Vec<String>) -> i32 {
         _ => {}
     }
     let Some(help) = command_help(&cmd) else {
-        eprintln!("dittomark: unknown command `{cmd}`; try `dittomark help`");
+        eprintln!("greenlight: unknown command `{cmd}`; try `greenlight help`");
         return 2;
     };
     // `COMMAND --help` anywhere among the arguments (Gradle's go after `--` only for `model`).
@@ -1961,7 +1961,7 @@ pub fn run(argv: Vec<String>) -> i32 {
     let parsed = match only_options_of(&cmd, &args[1..]).and_then(|()| parse_args(&args[1..])) {
         Ok(a) => a,
         Err(e) => {
-            eprintln!("dittomark: {e}; see `dittomark {cmd} --help`");
+            eprintln!("greenlight: {e}; see `greenlight {cmd} --help`");
             return 2;
         }
     };
@@ -1980,27 +1980,27 @@ pub fn run(argv: Vec<String>) -> i32 {
         "dump" => cmd_dump(&parsed),
         "parse-check" => cmd_parse_check(&parsed),
         "test-rules" => cmd_test_rules(&parsed),
-        other => Err(format!("unknown command `{other}`; try `dittomark help`")),
+        other => Err(format!("unknown command `{other}`; try `greenlight help`")),
     };
     match result {
         // `--exit-zero`: findings are reported, and the run still passes.
         Ok(1) if parsed.exit_zero => 0,
         Ok(code) => code,
         Err(e) => {
-            eprintln!("dittomark: {e}");
+            eprintln!("greenlight: {e}");
             2
         }
     }
 }
 
-/// Run the `dittomark` command with rules of your own added to the built-in ones: `extend` is
-/// called with the registry every time dittomark builds one, and adds to it
+/// Run the `greenlight` command with rules of your own added to the built-in ones: `extend` is
+/// called with the registry every time greenlight builds one, and adds to it
 /// (`registry.kt.push(Box::new(MyRule::default()))`, `registry.checks.push(…)`). Your rules then
-/// run in the same pass as dittomark's own, with the same configuration, suppression, baseline and
+/// run in the same pass as greenlight's own, with the same configuration, suppression, baseline and
 /// reports. See docs/CUSTOM-RULES.md.
 ///
 /// ```
-/// use dittomark::api::detekt::{rule, Finding, Entity, Rule, RuleContext, RuleInfo};
+/// use greenlight::api::detekt::{rule, Finding, Entity, Rule, RuleContext, RuleInfo};
 ///
 /// static INFO: RuleInfo = RuleInfo::new("team", "NoRunBlocking", "Don't block a thread with runBlocking.");
 ///
@@ -2015,15 +2015,15 @@ pub fn run(argv: Vec<String>) -> i32 {
 ///     }
 /// }
 ///
-/// fn register(registry: &mut dittomark::rules::Registry) {
+/// fn register(registry: &mut greenlight::rules::Registry) {
 ///     registry.kt.push(rule(NoRunBlocking));
 /// }
 ///
 /// // The crate's binary is then
-/// //     fn main() { std::process::exit(dittomark::cli::run_with(std::env::args().collect(), register)) }
-/// // and its rule is one of dittomark's: here, `dittomark explain NoRunBlocking` knows it.
-/// let argv = ["dittomark", "explain", "NoRunBlocking"].map(String::from).to_vec();
-/// assert_eq!(dittomark::cli::run_with(argv, register), 0);
+/// //     fn main() { std::process::exit(greenlight::cli::run_with(std::env::args().collect(), register)) }
+/// // and its rule is one of greenlight's: here, `greenlight explain NoRunBlocking` knows it.
+/// let argv = ["greenlight", "explain", "NoRunBlocking"].map(String::from).to_vec();
+/// assert_eq!(greenlight::cli::run_with(argv, register), 0);
 /// ```
 pub fn run_with(argv: Vec<String>, extend: impl Fn(&mut crate::rules::Registry) + Send + Sync + 'static) -> i32 {
     crate::rules::extend_registry(extend);

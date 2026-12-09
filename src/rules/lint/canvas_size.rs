@@ -4,13 +4,13 @@
 //! Issues:
 //! - CanvasSize: Wrong Canvas Size (kotlin-syntactic)
 //!
-//! Kotlin only (dittomark does not parse Java).
+//! Kotlin only (greenlight does not parse Java).
 //!
 //! In a class extending `android.view.View` or `android.graphics.drawable.Drawable`, inside its
 //! methods named `onDraw` (any parameters) or `draw(Canvas)`, lint reports `canvas.getWidth()` /
 //! `getHeight()` calls that resolve to `Canvas`'s methods and Kotlin property reads `x.width` /
 //! `x.height` whose receiver's type is `Canvas`; everything in the method is searched (lambdas,
-//! local functions, local and anonymous classes). dittomark decides the two types where the source
+//! local functions, local and anonymous classes). greenlight decides the two types where the source
 //! spells them out: the class's *direct* supertype is a framework view class (the list in
 //! `VIEW_CLASSES`) or `Drawable`, and the receiver is a parameter or variable declared as `Canvas`
 //! (also behind `!!`, `?.` or a cast to it). A class extending another class of its own or of a
@@ -39,7 +39,7 @@ pub static CANVAS_SIZE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&CANVAS_SIZE];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const CANVAS: &[&str] = &["android.graphics.Canvas"];

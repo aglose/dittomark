@@ -6,7 +6,7 @@
 //! - PendingBindings: Missing Pending Bindings (kotlin-semantic)
 //! - RecyclerView: RecyclerView Problems (kotlin-syntactic)
 //!
-//! Kotlin only (dittomark does not parse Java). NotifyDataSetChanged is ported for the calls whose
+//! Kotlin only (greenlight does not parse Java). NotifyDataSetChanged is ported for the calls whose
 //! target the source shows: `notifyDataSetChanged()` (or `this.notifyDataSetChanged()`) written
 //! in the body of a class or object whose supertype list names `RecyclerView.Adapter` itself
 //! (androidx or support library), with no nested class, object, extension function or lambda
@@ -21,7 +21,7 @@
 //! RecyclerView: for Kotlin lint's detector (measured with lint 9.6) comes down to this: in
 //! `onBindViewHolder` of an adapter, once an `object : …` has been written, any later mention of the
 //! position parameter, in it or after it, counts as the position escaping; a lambda, a local class
-//! or a copy in a field does not. dittomark reports that for classes naming `RecyclerView.Adapter`
+//! or a copy in a field does not. greenlight reports that for classes naming `RecyclerView.Adapter`
 //! itself, and leaves a method that declares the parameter's name again, or mentions it inside
 //! `with`, `apply` or `run`. A copy assigned to a `var` and used in the object is missed.
 //!
@@ -77,7 +77,7 @@ pub static PENDING_BINDINGS: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&NOTIFY_DATA_SET_CHANGED, &FIXED_POSITION, &PENDING_BINDINGS];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const ADAPTER_ANDROIDX: &str = "androidx.recyclerview.widget.RecyclerView.Adapter";

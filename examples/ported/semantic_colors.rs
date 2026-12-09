@@ -1,4 +1,4 @@
-//! A lint detector ported to `dittomark::api::lint`: "use semantic theme colour tokens, not raw
+//! A lint detector ported to `greenlight::api::lint`: "use semantic theme colour tokens, not raw
 //! palette colours". XML attributes and elements.
 //!
 //! The original (Kotlin, lint 8.x):
@@ -43,7 +43,7 @@
 //! }
 //! ```
 
-use dittomark::api::lint::*;
+use greenlight::api::lint::*;
 
 pub static ISSUE: Issue = Issue::create(
     "SemanticColorToken",

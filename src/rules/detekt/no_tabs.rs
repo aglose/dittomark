@@ -39,7 +39,7 @@ impl KtRule for Rule {
         let Some(first) = src.iter().position(|&b| b == b'\t') else { return };
         let toks = f.toks();
         let comments = &f.lexed.comments;
-        // A `#!` line is a comment to the compiler, though not to dittomark's lexer.
+        // A `#!` line is a comment to the compiler, though not to greenlight's lexer.
         let shebang_end = if src.strip_prefix(&[0xEF, 0xBB, 0xBF][..]).unwrap_or(src).starts_with(b"#!") {
             src.iter().position(|&b| b == b'\n').unwrap_or(src.len())
         } else {
@@ -181,10 +181,10 @@ mod tests {
 
     /// Compares the doc comment whitespace with the compiler's own KDoc lexer: a file of
     /// `<offsets, comma-separated>\t<comment, with \n and \t escaped>` rows, named by
-    /// `DITTOMARK_KDOC_CORPUS`. Without the variable there is nothing to compare.
+    /// `GREENLIGHT_KDOC_CORPUS`. Without the variable there is nothing to compare.
     #[test]
     fn kdoc_whitespace_agrees_with_the_compiler() {
-        let Ok(path) = std::env::var("DITTOMARK_KDOC_CORPUS") else { println!("kdoc corpus: skipped (DITTOMARK_KDOC_CORPUS, a file made with a JVM, is not set)"); return };
+        let Ok(path) = std::env::var("GREENLIGHT_KDOC_CORPUS") else { println!("kdoc corpus: skipped (GREENLIGHT_KDOC_CORPUS, a file made with a JVM, is not set)"); return };
         let text = std::fs::read_to_string(path).unwrap();
         let mut wrong = 0;
         for row in text.split('\n') {
@@ -197,7 +197,7 @@ mod tests {
             if got != expected {
                 wrong += 1;
                 if wrong <= 25 {
-                    eprintln!("compiler [{expected}] dittomark [{got}]: {line}");
+                    eprintln!("compiler [{expected}] greenlight [{got}]: {line}");
                 }
             }
         }

@@ -194,7 +194,7 @@ mod tests {
     use super::*;
 
     fn tree(name: &str, files: &[(&str, &str)]) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("dittomark-key-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("greenlight-key-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         for (path, text) in files {
             let p = dir.join(path);
@@ -283,7 +283,7 @@ mod tests {
 
     #[test]
     fn external_include_build_hashes_build_scripts_only() {
-        let root = std::env::temp_dir().join(format!("dittomark-ext-key-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("greenlight-ext-key-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let app = root.join("app");
         let shared = root.join("shared");

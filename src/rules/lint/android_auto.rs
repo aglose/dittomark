@@ -22,7 +22,7 @@
 //! last `<application>` element met. The elements are looked for in `res/xml` files too, as lint
 //! does. lint's state is per lint run: one Gradle module, or lint's command-line project.
 //!
-//! Known gap: a Gradle module whose kind dittomark cannot tell (convention plugins) is taken to be a
+//! Known gap: a Gradle module whose kind greenlight cannot tell (convention plugins) is taken to be a
 //! library: nothing is reported there.
 
 use super::types::Typed;
@@ -78,7 +78,7 @@ pub static ISSUES: &[&RuleMeta] = &[
     &MISSING_ON_PLAY_FROM_SEARCH,
 ];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// An element the detector's state follows, in `n`: `META` (`a` the descriptor's file name),

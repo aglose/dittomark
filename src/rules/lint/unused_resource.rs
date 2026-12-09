@@ -14,7 +14,7 @@
 //! comment on the line before) is kept, *and so is everything it refers to*; the others are
 //! reported, once per module, at the declaration in the folder with the shortest name.
 //!
-//! dittomark's threads meet files in no order, and lint's model is in a few places sensitive to it
+//! greenlight's threads meet files in no order, and lint's model is in a few places sensitive to it
 //! (a lookup finds only what was added before). So each file notes what lint would have done to
 //! the model as a list of events, and `finish` replays them in the order lint visits files: the
 //! manifest, then `res` folders and their files by name (`Project::lint_rank`), then code.
@@ -44,20 +44,20 @@
 //!   are the tests' resources. Other source sets (flavors, other build types) are the build's
 //!   knowledge: their code and resources count as uses, their resources are not reported;
 //! - with `checkDependencies = true` lint merges the models of the modules the application
-//!   depends on: dittomark counts the uses in every module, and reports the resources of the modules
+//!   depends on: greenlight counts the uses in every module, and reports the resources of the modules
 //!   reached through `project(":a:b")` dependencies whose directory is `a/b`.
 //!
 //! Each of these errs towards reporting less.
 //!
-//! Not seen, because dittomark does not read the files: the references lint finds inside `res/raw`
+//! Not seen, because greenlight does not read the files: the references lint finds inside `res/raw`
 //! HTML, CSS, JavaScript and other non-XML files (`android_res/…` URLs, `href`/`src` file
 //! names). Resources made by `resValue(…)` in a build script are not known either (lint reports
 //! unused ones at the build file, once per component).
 //!
 //! Binding classes (`ActivityMainBinding`) stand for their layout: lint resolves the class and
-//! checks that it extends `ViewDataBinding`/`ViewBinding`; dittomark goes by the name being written
+//! checks that it extends `ViewDataBinding`/`ViewBinding`; greenlight goes by the name being written
 //! anywhere in the module's Kotlin. For ids, lint marks the id named like a field read off a
-//! binding object; dittomark, in a module that has binding classes, takes any `.name` in code.
+//! binding object; greenlight, in a module that has binding classes, takes any `.name` in code.
 
 use crate::engine::FileKind;
 use crate::rules::prelude::*;
@@ -88,7 +88,7 @@ pub static UNUSED_IDS: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&UNUSED_RESOURCES, &UNUSED_IDS];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 // --- resource types, as `com.android.resources.ResourceType` ----------------------------------
@@ -1214,7 +1214,7 @@ impl LintCheck for Check {
                 let custom = custom.as_deref().map(|c| &c[c.iter().rposition(|&b| b == b'.').map(|i| i + 1).unwrap_or(0)..]);
                 match custom {
                     Some(class) if class.ends_with(b"Binding") => w.event(BINDING, u32::MAX, 0, 0, class, 0, resource.as_bytes(), F_DATA_BINDING),
-                    // A class of any other name: dittomark only notes the names in code that end in
+                    // A class of any other name: greenlight only notes the names in code that end in
                     // `Binding`, so it takes this one as used.
                     Some(_) => w.reach(0, LAYOUT, resource.as_bytes()),
                     None => w.event(BINDING, u32::MAX, 0, 0, &binding_class(resource), 0, resource.as_bytes(), F_DATA_BINDING),

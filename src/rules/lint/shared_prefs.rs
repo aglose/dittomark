@@ -27,7 +27,7 @@ pub static MUTATING_SHARED_PREFS: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&MUTATING_SHARED_PREFS];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const SHARED_PREFERENCES: &str = "android.content.SharedPreferences";

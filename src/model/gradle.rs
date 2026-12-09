@@ -1,4 +1,4 @@
-//! `dittomark model`: run the project's Gradle wrapper with an init script and write the model.
+//! `greenlight model`: run the project's Gradle wrapper with an init script and write the model.
 
 use super::{key, Artifact, GeneratedField, Model, Module, Placeholder, MODEL_FILE};
 use std::collections::{BTreeMap, HashMap};
@@ -7,7 +7,7 @@ use std::process::Command;
 use std::time::Instant;
 
 const INIT_SCRIPT: &str = include_str!("classpath.init.gradle");
-const TASK: &str = "dittomarkModel";
+const TASK: &str = "greenlightModel";
 
 /// The arguments every run needs.
 const GRADLE_ARGS: &[&str] = &[
@@ -21,9 +21,9 @@ const GRADLE_ARGS: &[&str] = &[
 ];
 
 const USAGE: &str = "\
-Usage: dittomark model [ROOT] [options] [-- GRADLE_ARGS…]
+Usage: greenlight model [ROOT] [options] [-- GRADLE_ARGS…]
 
-Runs ROOT's Gradle wrapper and writes ROOT/.dittomark/model: each module's compile classpaths,
+Runs ROOT's Gradle wrapper and writes ROOT/.greenlight/model: each module's compile classpaths,
 android.jar, the JDK, lint/detekt configuration, library lint.jars, and source sets, for `check`.
 Run it again when the build files change (`check` says when). No project code is compiled; Gradle
 may download what the build's dependencies need.
@@ -33,8 +33,8 @@ may download what the build's dependencies need.
   --no-manifests            Skip Android runtime classpaths, AAR manifests, and library lint.jars (faster for detekt-only runs)
   --detekt-only             Alias for --no-manifests
   --print-key               Print ROOT's 32-hex staleness key (for CI cache keys) and exit 0 without running Gradle
-  --if-stale                Exit 0 without running Gradle if ROOT/.dittomark/model is already fresh and complete
-  --lint-jars               List the external library AAR lint.jars recorded in ROOT/.dittomark/model and exit 0
+  --if-stale                Exit 0 without running Gradle if ROOT/.greenlight/model is already fresh and complete
+  --lint-jars               List the external library AAR lint.jars recorded in ROOT/.greenlight/model and exit 0
   --no-configuration-cache  Pass --no-configuration-cache to Gradle (default: use the build's own setting, with automatic fallback)
   --gradlew PATH            Path to the Gradle wrapper (`gradlew` / `gradlew.bat`), else searched in ROOT and ancestors
   --java-home DIR           JAVA_HOME for Gradle, if the build wants another JDK than the environment's
@@ -123,7 +123,7 @@ pub fn command(args: &[String]) -> Result<i32, String> {
 fn print_lint_jars(a: &Args) -> Result<i32, String> {
     let root = crate::paths::plain(a.root.canonicalize().map_err(|e| format!("{}: {e}", a.root.display()))?);
     let path = root.join(MODEL_FILE);
-    let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e} (run `dittomark model` first)", path.display()))?;
+    let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e} (run `greenlight model` first)", path.display()))?;
     let homes = super::portable::Homes::from_env().with_root(&root);
     let model = Model::parse_with(&text, &homes).map_err(|e| format!("{}: {e}", path.display()))?;
     for art in &model.lint_jars {
@@ -135,7 +135,7 @@ fn print_lint_jars(a: &Args) -> Result<i32, String> {
         }
     }
     if !a.quiet {
-        eprintln!("dittomark: {} library lint.jars in {}", model.lint_jars.len(), path.display());
+        eprintln!("greenlight: {} library lint.jars in {}", model.lint_jars.len(), path.display());
     }
     Ok(0)
 }
@@ -169,7 +169,7 @@ fn find_wrapper(root: &Path, explicit: Option<&Path>) -> Result<PathBuf, String>
         dir = d.parent();
     }
     Err(format!(
-        "{}: no Gradle wrapper in this directory or its ancestors; pass --gradlew PATH or run `dittomark model` on the directory of the Gradle build",
+        "{}: no Gradle wrapper in this directory or its ancestors; pass --gradlew PATH or run `greenlight model` on the directory of the Gradle build",
         root.join(name).display()
     ))
 }
@@ -200,7 +200,7 @@ fn generate(a: &Args) -> Result<i32, String> {
     let key = key::staleness_key(&root);
     if a.if_stale && is_fresh_complete_model(&root, &key) {
         if !a.quiet {
-            eprintln!("dittomark: {} is up to date (key {key})", root.join(MODEL_FILE).display());
+            eprintln!("greenlight: {} is up to date (key {key})", root.join(MODEL_FILE).display());
         }
         return Ok(0);
     }
@@ -212,9 +212,9 @@ fn generate(a: &Args) -> Result<i32, String> {
         }
     }
 
-    // Keep the init script and output directory at stable paths under `ROOT/.dittomark/` so
+    // Keep the init script and output directory at stable paths under `ROOT/.greenlight/` so
     // Gradle's configuration cache can store and reuse the task graph across runs.
-    let meta_dir = root.join(".dittomark");
+    let meta_dir = root.join(".greenlight");
     std::fs::create_dir_all(&meta_dir).map_err(|e| format!("{}: {e}", meta_dir.display()))?;
     let ignore = meta_dir.join(".gitignore");
     if !ignore.exists() {
@@ -228,15 +228,15 @@ fn generate(a: &Args) -> Result<i32, String> {
 
     let build_args = |force_no_cc: bool| -> Vec<String> {
         let mut args: Vec<String> = vec!["--init-script".into(), script.display().to_string(), TASK.into()];
-        args.push(format!("-Ddittomark.outDir={}", out_dir.display()));
+        args.push(format!("-Dgreenlight.outDir={}", out_dir.display()));
         if !a.build_types.is_empty() {
-            args.push(format!("-Ddittomark.buildTypes={}", a.build_types.join(",")));
+            args.push(format!("-Dgreenlight.buildTypes={}", a.build_types.join(",")));
         }
         if !a.variants.is_empty() {
-            args.push(format!("-Ddittomark.variants={}", a.variants.join(",")));
+            args.push(format!("-Dgreenlight.variants={}", a.variants.join(",")));
         }
         if a.no_manifests {
-            args.push("-Ddittomark.noManifests=true".into());
+            args.push("-Dgreenlight.noManifests=true".into());
         }
         args.extend(GRADLE_ARGS.iter().map(|s| s.to_string()));
         if force_no_cc || a.no_configuration_cache {
@@ -259,7 +259,7 @@ fn generate(a: &Args) -> Result<i32, String> {
 
     let mut args = build_args(false);
     if !a.quiet {
-        eprintln!("dittomark: running Gradle in {} (it configures every module, which can take minutes)", root.display());
+        eprintln!("greenlight: running Gradle in {} (it configures every module, which can take minutes)", root.display());
     }
     let t = Instant::now();
     let mut status = run_gradle(&args)?;
@@ -271,7 +271,7 @@ fn generate(a: &Args) -> Result<i32, String> {
     let explicit_no_cc = a.no_configuration_cache || a.gradle.iter().any(|g| g == "--no-configuration-cache");
     if !status.success() && model.modules.is_empty() && !explicit_no_cc {
         if !a.quiet {
-            eprintln!("dittomark: Gradle failed; retrying with --no-configuration-cache");
+            eprintln!("greenlight: Gradle failed; retrying with --no-configuration-cache");
         }
         args = build_args(true);
         status = run_gradle(&args)?;
@@ -320,7 +320,7 @@ fn generate(a: &Args) -> Result<i32, String> {
         let android = model.modules.iter().filter(|m| !m.boot.is_empty()).count();
         let lint_note = if model.lint_jars.is_empty() { String::new() } else { format!(", {} library lint.jars", model.lint_jars.len()) };
         eprintln!(
-            "dittomark: wrote {}: {} modules ({android} Android), {} compile classpaths, {} library files{lint_note}, in {took:.0} s",
+            "greenlight: wrote {}: {} modules ({android} Android), {} compile classpaths, {} library files{lint_note}, in {took:.0} s",
             target.display(),
             model.modules.len(),
             model.modules.iter().map(|m| m.classpaths.len()).sum::<usize>(),
@@ -328,14 +328,14 @@ fn generate(a: &Args) -> Result<i32, String> {
         );
     }
     if key::staleness_key(&root) != model.key {
-        eprintln!("dittomark: warning: build files changed while Gradle ran; `check` will call the model out of date");
+        eprintln!("greenlight: warning: build files changed while Gradle ran; `check` will call the model out of date");
     }
     if !complete {
         if !status.success() {
-            eprintln!("dittomark: warning: Gradle failed ({status}); its messages are above");
+            eprintln!("greenlight: warning: Gradle failed ({status}); its messages are above");
         }
         if !model.failed.is_empty() {
-            eprintln!("dittomark: warning: {} things could not be resolved:", model.failed.len());
+            eprintln!("greenlight: warning: {} things could not be resolved:", model.failed.len());
             for (what, why) in model.failed.iter().take(10) {
                 eprintln!("  {what}: {}", shorten(why, 200));
             }
@@ -343,7 +343,7 @@ fn generate(a: &Args) -> Result<i32, String> {
                 eprintln!("  … and {} more (the `failed` lines of the model)", model.failed.len() - 10);
             }
         }
-        eprintln!("dittomark: the model is incomplete; the libraries it lacks are unknown to `check`. To run Gradle again by hand:\n  {}", rerun());
+        eprintln!("greenlight: the model is incomplete; the libraries it lacks are unknown to `check`. To run Gradle again by hand:\n  {}", rerun());
         return Ok(1);
     }
     Ok(0)
@@ -784,13 +784,13 @@ mod tests {
 
     #[test]
     fn rerun_words_are_quoted_for_a_shell() {
-        assert_eq!(quote("-Ddittomark.out=/tmp/a.tsv"), "-Ddittomark.out=/tmp/a.tsv");
+        assert_eq!(quote("-Dgreenlight.out=/tmp/a.tsv"), "-Dgreenlight.out=/tmp/a.tsv");
         assert_eq!(quote("/My Projects/it's"), "'/My Projects/it'\\''s'");
     }
 
     #[test]
     fn find_wrapper_walks_ancestors_and_honors_explicit_path() {
-        let base = std::env::temp_dir().join(format!("dittomark-gradlew-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("greenlight-gradlew-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         let name = if cfg!(windows) { "gradlew.bat" } else { "gradlew" };
         let sub = base.join("composite/sub");

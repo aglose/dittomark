@@ -20,7 +20,7 @@ pub static USE_COMPOUND_DRAWABLES: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&USE_COMPOUND_DRAWABLES];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// Where lint's `getElementLocation(element)` points: at the element (its `<`) when the whole of

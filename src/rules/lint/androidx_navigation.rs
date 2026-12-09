@@ -108,7 +108,7 @@ pub static ISSUES: &[&RuleMeta] = &[
     &MISSING_KEEP_ANNOTATION,
 ];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]
@@ -187,7 +187,7 @@ enum DeepLinkCall {
     Throws,
 }
 
-/// `navDeepLink { }`: the detector takes any resolved method of that name; dittomark takes
+/// `navDeepLink { }`: the detector takes any resolved method of that name; greenlight takes
 /// navigation's own `androidx.navigation.navDeepLink`, by the file's imports or written in full
 /// (a project function of that name is not followed).
 fn deep_link_call(f: &KtFile, call: u32) -> DeepLinkCall {

@@ -11,13 +11,13 @@
 //! a lambda) has another name. With no enclosing method (a property initializer) a `super` call is
 //! not reported.
 //!
-//! dittomark decides "resolves to a member of a `View` subclass" from what the source spells out:
+//! greenlight decides "resolves to a member of a `View` subclass" from what the source spells out:
 //!
 //! - the class is a View subclass when one of its supertypes is one of the framework's public
 //!   `View` subclasses (the list below, taken from `android.jar` of API 35) by import or by
 //!   qualified name, or is a class declared in the same file that is one;
 //! - `super.f(…)`: the supertype of the enclosing class; `f(…)` and `this.f(…)`: the nearest
-//!   enclosing class (a local function of that name shadows it, and dittomark then reports nothing);
+//!   enclosing class (a local function of that name shadows it, and greenlight then reports nothing);
 //!   `x.f(…)`: the declared type of `x` (a parameter, local or property with a written type, or
 //!   an `as` cast in its initializer), and `(e as T).f(…)`;
 //! - the call resolves when its argument count is the framework method's (`onDraw` 1, `onMeasure`
@@ -28,7 +28,7 @@
 //! class (AppCompat, Material, RecyclerView …) or a project class in another file, calls from an
 //! object literal or a nested class inside a view, receivers whose type is not written.
 //!
-//! Java sources are not parsed by dittomark; this port is for Kotlin.
+//! Java sources are not parsed by greenlight; this port is for Kotlin.
 
 use crate::rules::prelude::*;
 
@@ -46,7 +46,7 @@ pub static WRONG_CALL: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&WRONG_CALL];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// The public classes of `android.jar` (API 35) that extend `android.view.View`.
@@ -178,7 +178,7 @@ impl LintCheck for Check {
                     let c = match f.tree.child(r, K::LabelQualifier) {
                         None => enclosing_class(f, n),
                         // `this@Name`: the enclosing class of that name (a label of a lambda or
-                        // function is not a class, and dittomark does not follow it).
+                        // function is not a class, and greenlight does not follow it).
                         Some(l) => {
                             let label = f.text(l).strip_prefix(b"@").unwrap_or(b"");
                             let mut c = enclosing_class(f, n);
@@ -392,7 +392,7 @@ pub(crate) fn cast_type(f: &KtFile, e: u32) -> Option<u32> {
 /// property or destructuring entry declared before the use, a lambda's, function's, `for` or
 /// `catch` parameter, a member (or companion member, or constructor parameter) of an enclosing
 /// class, or a top-level property; a property without a written type counts when its initializer
-/// is an `as` cast. `None` when the name resolves to something without a written type, or dittomark
+/// is an `as` cast. `None` when the name resolves to something without a written type, or greenlight
 /// cannot tell (an explicit import, a member that could be inherited).
 pub(crate) fn declared_type(f: &KtFile, use_: u32) -> Option<u32> {
     let name = f.text(use_);

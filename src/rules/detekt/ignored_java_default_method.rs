@@ -427,7 +427,7 @@ mod tests {
     #[test]
     fn enhanced_jdk_interfaces_do_not_over_report() {
         let Some(classpath) = crate::test_support::classpath_file("ignored_java_default_method::enhanced_jdk_interfaces_do_not_over_report") else { return };
-        let dir = std::env::temp_dir().join(format!("dittomark-ignored-java-default-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("greenlight-ignored-java-default-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(

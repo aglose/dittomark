@@ -22,8 +22,8 @@ import java.util.regex.Pattern;
  *   C class | M class name desc | F class name | X from to
  *   then a tab-separated since, deprecated and removed ("-" for unknown), each as sdk:major.minor,…
  *
- * dittomark's reader is compared with it by the test `api_database_agrees_with_lint`
- * (DITTOMARK_TEST_API_DUMP names the output; see docs/PORTING-LINT.md).
+ * greenlight's reader is compared with it by the test `api_database_agrees_with_lint`
+ * (GREENLIGHT_TEST_API_DUMP names the output; see docs/PORTING-LINT.md).
  *
  * Usage: java -cp <lint's jars> -DLINT_API_DATABASE=<api-versions.xml> ApiDump <api-versions.xml> <out>
  */
@@ -41,7 +41,7 @@ public class ApiDump {
 
     public static void main(String[] args) throws Exception {
         File xml = new File(args[0]);
-        LintCliClient client = new LintCliClient("dittomark-api-dump");
+        LintCliClient client = new LintCliClient("greenlight-api-dump");
         ApiLookup lookup = ApiLookup.get(client, null);
         if (lookup == null) {
             System.err.println("no API database");

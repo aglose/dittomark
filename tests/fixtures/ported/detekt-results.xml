@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- What the original rule (the Kotlin in examples/ported/no_init_with_inject.rs), run by detekt
      with type resolution, reports on this fixture: written by hand from that code, in the shape
-     of detekt's checkstyle report, for `dittomark parity` to compare the port with. -->
+     of detekt's checkstyle report, for `greenlight parity` to compare the port with. -->
 <checkstyle version="4.3">
 <file name="app/src/main/java/com/example/Injected.kt">
 	<error line="6" column="5" severity="error" message="`Repository` has an `@Inject` constructor: move the work of its `init` block out of construction." source="detekt.NoInitBlockWithInject" />

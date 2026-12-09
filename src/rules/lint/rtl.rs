@@ -26,12 +26,12 @@
 //! - The levels are lint's `Project.getMinSdk()` / `getTargetSdk()`: in the command-line layout
 //!   the configured ones or the root manifest's `<uses-sdk>` (the target falls back to the
 //!   minimum, and is -1 when neither is stated); in a Gradle build the main module's build script
-//!   (`security::main_target_sdk`). A target dittomark cannot read there (a version catalog dittomark
+//!   (`security::main_target_sdk`). A target greenlight cannot read there (a version catalog greenlight
 //!   does not resolve, a convention plugin) is taken to be at least 17, which every build of the
 //!   last decade is; the "Redundant attribute … targetSdkVersion N" message then prints the
 //!   `minSdkVersion`. The lint command line refuses Gradle projects, so that part has no
 //!   fixture.
-//! - lint filters by the manifest of the app being analysed, merged with its libraries'. dittomark
+//! - lint filters by the manifest of the app being analysed, merged with its libraries'. greenlight
 //!   takes the main manifests of the whole tree together (the first `<application>` that sets
 //!   `android:supportsRtl` decides).
 //! - A folder's API level is its configuration's version qualifier, as sdk-common's
@@ -121,7 +121,7 @@ pub static RTL_HARDCODED: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&RTL_COMPAT, &RTL_ENABLED, &RTL_SYMMETRY, &RTL_HARDCODED];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// API level in which right-to-left support was added.
@@ -416,7 +416,7 @@ impl LintCheck for Check {
         // `supportsRtl`.
         let any_manifest = !modules.is_empty();
         let global_says_false = modules.iter().map(|m| m.2).find(|f| f.n & 1 != 0).is_some_and(|f| p.s(f.a) == b"false");
-        // `mainProject.targetSdk >= 17`; a level dittomark cannot read is taken to be (see the head
+        // `mainProject.targetSdk >= 17`; a level greenlight cannot read is taken to be (see the head
         // of the file).
         let target_17 = |file: u32| main_target_sdk(p, file).map_or(true, |t| t >= RTL_API as i64);
         let rtl = |file: u32| {
@@ -566,7 +566,7 @@ impl LintCheck for Check {
                     }
                     seen_mains.push(main);
                     let main_kind = p.module_info.get(main as usize).map(|i| i.kind).unwrap_or(crate::project::ModuleKind::Unknown);
-                    // In a multi-module build without `.dittomark/model`, convention plugins hide
+                    // In a multi-module build without `.greenlight/model`, convention plugins hide
                     // `com.android.application` / `com.android.library` (`ModuleKind::Unknown`),
                     // so a library manifest declaring `<application>` (e.g. for services or
                     // activities) cannot be distinguished from an application module. Stay silent
@@ -660,7 +660,7 @@ fn compute_merged_rtl(p: &Project, main: u32, modules: &[(u32, u8, &Fact)], spec
 }
 
 /// Reads `<application>` presence and `android:supportsRtl` from a raw manifest XML (used for
-/// external AAR manifests from `.dittomark/model`). Returns `(has_app, Option<is_false>)`.
+/// external AAR manifests from `.greenlight/model`). Returns `(has_app, Option<is_false>)`.
 fn lib_manifest_rtl(p: &Project, main: u32, src: &[u8]) -> (bool, Option<bool>) {
     let mut doc = crate::xml::XmlDoc::default();
     doc.parse(src);
@@ -681,7 +681,7 @@ fn lib_manifest_rtl(p: &Project, main: u32, src: &[u8]) -> (bool, Option<bool>) 
 }
 
 /// lint's `context.project.targetSdk` for a file, as the "Redundant attribute" message prints
-/// it: the module's own level (not the main project's), with lint's fallbacks; where dittomark
+/// it: the module's own level (not the main project's), with lint's fallbacks; where greenlight
 /// cannot read it, the configured `minSdkVersion`.
 fn own_target(p: &Project, file: u32) -> i64 {
     let run = p.target_sdk.or(if p.min_sdk_known { Some(p.min_sdk) } else { None });

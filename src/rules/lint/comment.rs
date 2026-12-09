@@ -12,30 +12,30 @@
 //! character after that one (quirk: `\xSTOPSHIP` hides the `S`, `\xySTOPSHIP` does not). It also
 //! reports every call of Kotlin's `TODO()` as StopShip.
 //!
-//! Where it looks, and what dittomark does:
+//! Where it looks, and what greenlight does:
 //! - Kotlin comments (`UFile.allCommentsInFile`: line and block comments; KDoc comments are not
-//!   among them). Java is not parsed by dittomark.
+//!   among them). Java is not parsed by greenlight.
 //! - Comments in resource XML files of every folder type but `raw` (lint does not parse those),
 //!   and in the manifest. lint reports at the comment's `<!--`, whatever the offset in it.
-//! - `kotlin.TODO` calls, resolved by lint (`kotlin.StandardKt`); dittomark goes by the name, see
+//! - `kotlin.TODO` calls, resolved by lint (`kotlin.StandardKt`); greenlight goes by the name, see
 //!   `todo_call`.
 //! - Gradle build scripts and `.properties` files: see `known gaps` below.
 //!
 //! A STOPSHIP comment is a provisional incident: `filterIncident` drops it when the main project
 //! has a build variant that is debuggable, and keeps it when there is no Gradle model. So lint's
 //! command line on a plain project reports it, and `./gradlew lint` (the debug variant, which is
-//! what dittomark's lint oracles are) does not. dittomark has no variant: it follows the debug variant,
+//! what greenlight's lint oracles are) does not. greenlight has no variant: it follows the debug variant,
 //! keeping STOPSHIP comments only in files that are not in a Gradle module (a directory with a
 //! `build.gradle(.kts)`), which needs the project's modules, so they are facts reported in
 //! `finish`. `TODO()` calls and EasterEgg findings are reported directly by lint, unfiltered.
 //!
 //! Known gaps: in a Gradle module of a release variant (`lintRelease`, `lintVitalRelease`) lint
-//! reports the STOPSHIP comments dittomark drops. Groovy build scripts and `.properties` files are not
-//! read by dittomark (lint scans their comments as plain text, and reports an escape there as
+//! reports the STOPSHIP comments greenlight drops. Groovy build scripts and `.properties` files are not
+//! read by greenlight (lint scans their comments as plain text, and reports an escape there as
 //! StopShip with the EasterEgg message); `.gradle.kts` comments are reported by lint only in a
-//! Gradle project, where the filter above drops them for a debug variant, so dittomark does not scan
+//! Gradle project, where the filter above drops them for a debug variant, so greenlight does not scan
 //! them. A `TODO` function declared in the same package by another file, or imported with a `*`,
-//! can shadow `kotlin.TODO`; dittomark does not see it.
+//! can shadow `kotlin.TODO`; greenlight does not see it.
 
 use crate::rules::prelude::*;
 
@@ -63,7 +63,7 @@ pub static STOP_SHIP: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&EASTER_EGG, &STOP_SHIP];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A STOPSHIP comment, kept or dropped in `finish` by the module its file is in.
@@ -363,7 +363,7 @@ fn innermost_at(f: &KtFile, t: u32) -> u32 {
 ///
 /// The Kotlin parser makes the separator part of what it ends: an enum entry takes its `,` or `;`,
 /// and a function without a block body, a type alias and a property that is not a local variable
-/// take a `;` (even one on the next line). dittomark's nodes stop before it.
+/// take a `;` (even one on the next line). greenlight's nodes stop before it.
 fn terminated_at(f: &KtFile, t: u32) -> Option<u32> {
     let tree = f.tree;
     let semicolon = match f.tok(t).kind {

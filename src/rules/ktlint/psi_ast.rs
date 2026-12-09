@@ -1,7 +1,7 @@
 //! The compiler's tree as ktlint walks it (`ASTNode`): every element, white space, comments and
 //! empty elements included, each with its parent, siblings and children.
 //!
-//! dittomark's tree leaves out the leaves, and differs from the compiler's in the ways
+//! greenlight's tree leaves out the leaves, and differs from the compiler's in the ways
 //! `docs/PORTING.md` lists. A rule that follows `treeParent`, `treeNext`, `firstChildNode` and
 //! `nextLeaf` step by step (`standard:indent` keeps a stack of contexts that open and close on
 //! exact nodes) needs the compiler's shape, so this module builds it, once per file, in one pass
@@ -13,7 +13,7 @@
 //!   takes every comment before its first statement and after its last), or else the innermost
 //!   node that holds the code on both sides. A doc comment is a `KDoc` element whose leaves are
 //!   its lexer's tokens (its sections, tags and links are not built: nothing here reads them);
-//! - the elements dittomark's tree does not have are added: the empty package directive and import
+//! - the elements greenlight's tree does not have are added: the empty package directive and import
 //!   list of a file without them, a package's or import's name as nested qualified expressions,
 //!   an import's alias, the constructor callee of an annotation and a supertype call, an annotation's
 //!   use-site target, a secondary constructor's (possibly empty) delegation call and its
@@ -30,7 +30,7 @@
 //!   run of blanks holding a line break is one white space, trailing blanks included.
 //!
 //! Nodes are numbered in document order (pre-order), so the leaf after a node is the next
-//! childless node and the leaf before it the previous one. `dittomark dump --psi` prints the tree
+//! childless node and the leaf before it the previous one. `greenlight dump --psi` prints the tree
 //! as `tools/ktlint/run.sh ast` prints ktlint's own.
 
 use crate::kotlin::token::{CommentKind, Soft};
@@ -110,7 +110,7 @@ pub mod et {
     pub const LABEL_QUALIFIER: Et = K::LabelQualifier as Et;
     pub const FUNCTION_LITERAL: Et = K::FunctionLiteral as Et;
 
-    // Elements dittomark's tree does not have.
+    // Elements greenlight's tree does not have.
     pub const CONSTRUCTOR_CALLEE: Et = 150;
     pub const CONSTRUCTOR_DELEGATION_REFERENCE: Et = 151;
     pub const INITIALIZER_LIST: Et = 152;
@@ -744,7 +744,7 @@ impl Builder<'_, '_> {
         self.close(root);
     }
 
-    /// A node of dittomark's tree, as a child of `parent`.
+    /// A node of greenlight's tree, as a child of `parent`.
     fn node(&mut self, n: u32, parent: u32) {
         let f = self.f;
         let tree = f.tree;

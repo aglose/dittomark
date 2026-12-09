@@ -1,30 +1,36 @@
 #!/bin/sh
-# Installs the prebuilt dittomark binary from a GitHub release; no Rust toolchain needed.
+# Installs the prebuilt greenlight binary from a GitHub release; no Rust toolchain needed.
 #
-#   curl -fsSL https://raw.githubusercontent.com/aglose/dittomark/main/scripts/install.sh | sh
+#   curl -fsSL https://github.com/aglose/greenlight/releases/latest/download/install.sh | sh
+#
+# Each release carries this script as its `install.sh` asset, with that release as its default
+# version: .../releases/download/v1.2.3/install.sh installs exactly 1.2.3.
 #
 # It picks the release archive for this machine (macOS or Linux, x86_64 or arm64; on Linux the
 # glibc build when glibc is 2.28 or newer, else the static musl one), downloads it with the
-# release's checksums.txt, checks its SHA-256 and only then installs `dittomark`.
+# release's checksums.txt, checks its SHA-256 and only then installs `greenlight`.
 #
 # Environment:
-#   DITTOMARK_VERSION      the release, `1.2.3` or `v1.2.3` (default: the latest)
-#   DITTOMARK_INSTALL_DIR  where to put the binary (default: ~/.local/bin)
-#   DITTOMARK_TARGET       the archive's target triple, instead of detecting it (e.g.
+#   GREENLIGHT_VERSION      the release, `1.2.3` or `v1.2.3` (default: the release this script
+#                          came with, or the latest)
+#   GREENLIGHT_INSTALL_DIR  where to put the binary (default: ~/.local/bin)
+#   GREENLIGHT_TARGET       the archive's target triple, instead of detecting it (e.g.
 #                          x86_64-unknown-linux-musl)
-#   DITTOMARK_LIBC         on Linux, `gnu` or `musl` instead of detecting it. The musl build is
+#   GREENLIGHT_LIBC         on Linux, `gnu` or `musl` instead of detecting it. The musl build is
 #                          static (Alpine, distroless) but cannot load rule plugins.
 #   GH_TOKEN / GITHUB_TOKEN  optional: sent to github.com only, against rate limits on shared CI
 #                          runners
-#   DITTOMARK_DOWNLOAD_URL a base URL (or file:// directory) holding the archives and
+#   GREENLIGHT_DOWNLOAD_URL a base URL (or file:// directory) holding the archives and
 #                          checksums.txt, instead of the GitHub release (mirrors, tests)
 #
-# Windows: download dittomark-x86_64-pc-windows-msvc.zip from the release page instead.
+# Windows: install.ps1, the PowerShell twin of this script.
 set -eu
 
-repo=aglose/dittomark
+repo=aglose/greenlight
+# Set to the tag in each release's copy of this script (.github/workflows/release.yml, `draft`).
+default_version=latest
 
-say() { echo "dittomark install: $*" >&2; }
+say() { echo "greenlight install: $*" >&2; }
 die() { say "error: $*"; exit 1; }
 
 # 0 if version $1 <= version $2.
@@ -41,10 +47,10 @@ version_le() {
 
 # gnu or musl: musl if the system's C library is musl, or a glibc older than the release's floor.
 detect_libc() {
-  if [ -n "${DITTOMARK_LIBC:-}" ]; then
-    case $DITTOMARK_LIBC in
-      gnu | musl) echo "$DITTOMARK_LIBC"; return ;;
-      *) die "DITTOMARK_LIBC must be gnu or musl, not $DITTOMARK_LIBC" ;;
+  if [ -n "${GREENLIGHT_LIBC:-}" ]; then
+    case $GREENLIGHT_LIBC in
+      gnu | musl) echo "$GREENLIGHT_LIBC"; return ;;
+      *) die "GREENLIGHT_LIBC must be gnu or musl, not $GREENLIGHT_LIBC" ;;
     esac
   fi
   if ldd --version 2>&1 | grep -qi musl || ls /lib/ld-musl-* >/dev/null 2>&1; then
@@ -64,8 +70,8 @@ detect_libc() {
 }
 
 detect_target() {
-  if [ -n "${DITTOMARK_TARGET:-}" ]; then
-    echo "$DITTOMARK_TARGET"
+  if [ -n "${GREENLIGHT_TARGET:-}" ]; then
+    echo "$GREENLIGHT_TARGET"
     return
   fi
   os=$(uname -s)
@@ -88,7 +94,7 @@ detect_target() {
       echo "$arch-unknown-linux-$libc"
       ;;
     MINGW* | MSYS* | CYGWIN* | Windows_NT)
-      die "on Windows, download dittomark-x86_64-pc-windows-msvc.zip from https://github.com/$repo/releases" ;;
+      die "on Windows, run in PowerShell: irm https://github.com/$repo/releases/latest/download/install.ps1 | iex" ;;
     *) die "no release build for $os" ;;
   esac
 }
@@ -127,18 +133,18 @@ sha256_of() {
 
 main() {
   target=$(detect_target)
-  asset=dittomark-$target.tar.gz
-  version=${DITTOMARK_VERSION:-latest}
-  if [ -n "${DITTOMARK_DOWNLOAD_URL:-}" ]; then
-    base=${DITTOMARK_DOWNLOAD_URL%/}
+  asset=greenlight-$target.tar.gz
+  version=${GREENLIGHT_VERSION:-$default_version}
+  if [ -n "${GREENLIGHT_DOWNLOAD_URL:-}" ]; then
+    base=${GREENLIGHT_DOWNLOAD_URL%/}
   elif [ "$version" = latest ]; then
     base=https://github.com/$repo/releases/latest/download
   else
     base=https://github.com/$repo/releases/download/v${version#v}
   fi
-  dir=${DITTOMARK_INSTALL_DIR:-$HOME/.local/bin}
+  dir=${GREENLIGHT_INSTALL_DIR:-$HOME/.local/bin}
 
-  tmp=$(mktemp -d 2>/dev/null || mktemp -d -t dittomark)
+  tmp=$(mktemp -d 2>/dev/null || mktemp -d -t greenlight)
   trap 'rm -rf "$tmp"' EXIT INT TERM
 
   say "downloading $asset ($version) from $base"
@@ -152,17 +158,29 @@ main() {
   say "checksum ok ($got)"
 
   mkdir -p "$tmp/x"
-  tar -xzf "$tmp/$asset" -C "$tmp/x" dittomark || die "$asset holds no dittomark"
+  tar -xzf "$tmp/$asset" -C "$tmp/x" greenlight || die "$asset holds no greenlight"
   mkdir -p "$dir" || die "cannot create $dir"
-  # Copied beside the old binary, then renamed over it: a running dittomark is never half-written.
-  cp "$tmp/x/dittomark" "$dir/.dittomark.new.$$" || die "cannot write to $dir (set DITTOMARK_INSTALL_DIR)"
-  chmod 755 "$dir/.dittomark.new.$$"
-  mv -f "$dir/.dittomark.new.$$" "$dir/dittomark"
-  say "installed $dir/dittomark ($target)"
+  # Copied beside the old binary, then renamed over it: a running greenlight is never half-written.
+  cp "$tmp/x/greenlight" "$dir/.greenlight.new.$$" || die "cannot write to $dir (set GREENLIGHT_INSTALL_DIR)"
+  chmod 755 "$dir/.greenlight.new.$$"
+  mv -f "$dir/.greenlight.new.$$" "$dir/greenlight"
+  say "installed $dir/greenlight ($target)"
 
   case ":$PATH:" in
     *":$dir:"*) ;;
-    *) say "$dir is not on your PATH; add it, e.g.: export PATH=\"$dir:\$PATH\"" ;;
+    *)
+      say "$dir is not on your PATH. Add it for new shells with:"
+      # shellcheck disable=SC2088 # printed for the user to run, so `~` stays as it is
+      case ${SHELL:-} in
+        */zsh) rc='~/.zshrc' ;;
+        */bash) rc='~/.bashrc' ;;
+        *) rc='~/.profile' ;;
+      esac
+      case ${SHELL:-} in
+        */fish) say "  fish_add_path $dir" ;;
+        *) say "  echo 'export PATH=\"$dir:\$PATH\"' >> $rc" ;;
+      esac
+      ;;
   esac
 }
 

@@ -1,4 +1,4 @@
-//! Stamps the binary with what `dittomark --version` prints: the commit it was built from and the
+//! Stamps the binary with what `greenlight --version` prints: the commit it was built from and the
 //! target it was built for. No dependencies: it asks `git` itself, and a build from a source
 //! tarball (no `.git`, or no `git` on the PATH) prints `unknown` for the commit instead of failing.
 
@@ -7,12 +7,12 @@ use std::process::Command;
 
 fn main() {
     let target = std::env::var("TARGET").unwrap_or_else(|_| "unknown".into());
-    println!("cargo:rustc-env=DITTOMARK_BUILD_TARGET={target}");
-    println!("cargo:rerun-if-env-changed=DITTOMARK_GIT_SHA");
+    println!("cargo:rustc-env=GREENLIGHT_BUILD_TARGET={target}");
+    println!("cargo:rerun-if-env-changed=GREENLIGHT_GIT_SHA");
 
     // A packager may state the commit (a tarball has no `.git` to ask).
-    let sha = std::env::var("DITTOMARK_GIT_SHA").ok().filter(|s| !s.trim().is_empty()).or_else(git_sha).unwrap_or_else(|| "unknown".into());
-    println!("cargo:rustc-env=DITTOMARK_GIT_SHA={}", sha.trim());
+    let sha = std::env::var("GREENLIGHT_GIT_SHA").ok().filter(|s| !s.trim().is_empty()).or_else(git_sha).unwrap_or_else(|| "unknown".into());
+    println!("cargo:rustc-env=GREENLIGHT_GIT_SHA={}", sha.trim());
 
     // Rebuild only when the commit can have changed: HEAD moved to another branch or commit, or
     // the branch it points at moved. Without these lines Cargo would rerun this script whenever
