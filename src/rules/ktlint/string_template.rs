@@ -19,7 +19,7 @@ impl Rule {
 
 /// `isPartOfIdentifier`: `_`, or only letters and digits, as Java's `Character.isLetterOrDigit`
 /// sees each UTF-16 unit (a character outside the basic plane is two surrogates, neither one).
-fn is_part_of_identifier(s: &str) -> bool {
+pub(super) fn is_part_of_identifier(s: &str) -> bool {
     s == "_" || s.chars().all(|c| (c as u32) <= 0xFFFF && java::is_letter_or_digit(c))
 }
 

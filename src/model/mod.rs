@@ -66,9 +66,9 @@ pub mod portable;
 
 use crate::config::Config;
 use std::cmp::Ordering;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 /// The model file, relative to the project root.
 pub const MODEL_FILE: &str = ".greenlight/model";
@@ -78,6 +78,22 @@ const HEADER: &str = "greenlight-model";
 const VERSION: &str = "2";
 /// The versions read: 1 (absolute paths only) and 2.
 const READS: [&str; 2] = ["1", "2"];
+
+#[derive(Debug, Default)]
+pub struct PathIndex(OnceLock<Box<ModelIndex>>);
+
+impl PartialEq for PathIndex {
+    fn eq(&self, _other: &Self) -> bool {
+        true
+    }
+}
+
+#[derive(Debug)]
+struct ModelIndex {
+    by_dir: HashMap<String, usize>,
+    source_dirs: HashMap<String, (usize, usize)>,
+    manifests: HashMap<String, (usize, usize)>,
+}
 
 #[derive(Debug, Default, PartialEq)]
 pub struct Model {
@@ -94,6 +110,9 @@ pub struct Model {
     pub modules: Vec<Module>,
     /// What Gradle could not resolve: where, and why.
     pub failed: Vec<(String, String)>,
+    /// Lazily built lookup tables for `find_module`, `module_for_file`, and `source_dir_for_file`.
+    #[doc(hidden)]
+    pub path_index: PathIndex,
 }
 
 #[derive(Debug, PartialEq)]
@@ -233,55 +252,80 @@ fn norm_dir(d: &str) -> &str {
 }
 
 impl Model {
+    fn index(&self) -> &ModelIndex {
+        self.path_index.0.get_or_init(|| {
+            let mut by_dir = HashMap::with_capacity(self.modules.len());
+            let mut source_dirs = HashMap::new();
+            let mut manifests = HashMap::new();
+            for (mi, m) in self.modules.iter().enumerate() {
+                by_dir.entry(norm_dir(&m.dir).to_string()).or_insert(mi);
+                for (si, sd) in m.source_dirs.iter().enumerate() {
+                    let p = sd.path.trim_matches('/');
+                    if p.is_empty() {
+                        continue;
+                    }
+                    if sd.kind == "manifest" {
+                        manifests.entry(p.to_string()).or_insert((mi, si));
+                    } else {
+                        source_dirs.entry(p.to_string()).or_insert((mi, si));
+                    }
+                }
+            }
+            Box::new(ModelIndex { by_dir, source_dirs, manifests })
+        })
+    }
+
     /// Look up a module by its directory relative to the project root (`"."` or `""` for root).
     pub fn find_module(&self, module_dir: &str) -> Option<&Module> {
         let norm = norm_dir(module_dir);
-        self.modules.iter().find(|m| norm_dir(&m.dir) == norm)
+        self.index().by_dir.get(norm).map(|&mi| &self.modules[mi])
     }
 
     /// Find the module owning a project-relative file path (longest matching module directory).
     pub fn module_for_file(&self, rel_path: &str) -> Option<&Module> {
-        let rel = rel_path.trim_start_matches('/');
-        let mut best: Option<(&Module, usize)> = None;
-        for m in &self.modules {
-            let d = norm_dir(&m.dir);
-            let matched = if d == "." {
-                Some(0)
-            } else if rel == d || rel.strip_prefix(d).is_some_and(|rest| rest.starts_with('/')) {
-                Some(d.len())
-            } else {
-                None
-            };
-            if let Some(len) = matched {
-                if best.is_none_or(|(_, best_len)| len > best_len) {
-                    best = Some((m, len));
+        let idx = self.index();
+        let rel = rel_path.trim_matches('/');
+        if !rel.is_empty() {
+            if let Some(&mi) = idx.by_dir.get(rel) {
+                return Some(&self.modules[mi]);
+            }
+            let mut cur = rel;
+            while let Some((up, _)) = cur.rsplit_once('/') {
+                if let Some(&mi) = idx.by_dir.get(up) {
+                    return Some(&self.modules[mi]);
                 }
+                cur = up;
             }
         }
-        best.map(|(m, _)| m)
+        idx.by_dir.get(".").map(|&mi| &self.modules[mi])
     }
 
     /// Find the module and AGP `sourceSets` directory owning project-relative `rel`.
     pub fn source_dir_for_file(&self, rel: &str) -> Option<(&Module, &SourceDir)> {
         let rel = rel.trim_start_matches('/');
-        let mut best: Option<(&Module, &SourceDir, usize)> = None;
-        for m in &self.modules {
-            for sd in &m.source_dirs {
-                let p = sd.path.trim_matches('/');
-                if p.is_empty() {
-                    continue;
-                }
-                let matched = if sd.kind == "manifest" {
-                    rel == p
-                } else {
-                    rel.strip_prefix(p).is_some_and(|r| r.is_empty() || r.starts_with('/'))
-                };
-                if matched && best.is_none_or(|(_, _, len)| p.len() > len) {
-                    best = Some((m, sd, p.len()));
-                }
-            }
+        if rel.is_empty() {
+            return None;
         }
-        best.map(|(m, sd, _)| (m, sd))
+        let idx = self.index();
+        if idx.manifests.is_empty() && idx.source_dirs.is_empty() {
+            return None;
+        }
+        let exact = match (idx.manifests.get(rel).copied(), idx.source_dirs.get(rel).copied()) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (Some(a), None) | (None, Some(a)) => Some(a),
+            (None, None) => None,
+        };
+        if let Some((mi, si)) = exact {
+            return Some((&self.modules[mi], &self.modules[mi].source_dirs[si]));
+        }
+        let mut cur = rel;
+        while let Some((up, _)) = cur.rsplit_once('/') {
+            if let Some(&(mi, si)) = idx.source_dirs.get(up) {
+                return Some((&self.modules[mi], &self.modules[mi].source_dirs[si]));
+            }
+            cur = up;
+        }
+        None
     }
 
     /// Whether the module at `module_dir` transitively depends on `group_artifact`
@@ -1217,6 +1261,7 @@ mod tests {
                 },
             ],
             failed: vec![(":lib debugCompileClasspath".into(), "not found".into())],
+            ..Model::default()
         }
     }
 

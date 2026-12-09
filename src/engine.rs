@@ -15,7 +15,7 @@ use crate::project::{Project, ProjectSink};
 use crate::rules::android;
 use crate::rules::{name_hash, FactBuf, IdHash, Origin, Registry, RuleMeta, Severity, Sink, Str, XmlKind, FILE_LEVEL};
 use crate::xml::{XmlDoc, XmlFile};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io::Read;
 use std::path::Path;
 use std::sync::atomic::{AtomicU32, AtomicUsize, Ordering};
@@ -334,7 +334,11 @@ impl Engine {
         // when the libraries are known. The main run's detekt rules skip the files the sets take.
         if cfg.detekt_enabled && cfg.detekt_sets.is_empty() && cfg.files_within.is_empty() {
             if let Some(model) = cfg.model.clone() {
-                let load_yaml = |configs: &[String]| -> (crate::yaml::Yaml, String) {
+                let mut yaml_cache: HashMap<Vec<String>, (crate::yaml::Yaml, String)> = HashMap::new();
+                let mut load_yaml = |configs: &[String]| -> (crate::yaml::Yaml, String) {
+                    if let Some(hit) = yaml_cache.get(configs) {
+                        return hit.clone();
+                    }
                     let mut y = crate::yaml::Yaml::Null;
                     let mut text = String::new();
                     for c in configs {
@@ -349,7 +353,9 @@ impl Engine {
                             text.push_str(&s);
                         }
                     }
-                    (y, text)
+                    let res = (y, text);
+                    yaml_cache.insert(configs.to_vec(), res.clone());
+                    res
                 };
                 let is_kts_task = |name: &str| name == "detektBuildScripts" || name.contains("Kts");
                 let primary_detekt = |m: &crate::model::Module| -> Option<crate::model::DetektModel> {
@@ -411,56 +417,87 @@ impl Engine {
                         }
                     }
                 };
-                let push_ignored_variant_excludes = |dm: &crate::model::DetektModel, mod_dir: &str, out: &mut Vec<String>| {
-                    let prefix = if mod_dir.is_empty() { "**/" } else { "" };
+                let mut seen_excludes: HashSet<String> = cfg.detekt_exclude.iter().cloned().collect();
+                let mut push_exclude = |p: String, out: &mut Vec<String>| {
+                    if seen_excludes.insert(p.clone()) {
+                        out.push(p);
+                    }
+                };
+                let push_variant_excludes = |bts: &[String], fls: &[String], vrs: &[String], mod_dir: &str, out: &mut Vec<String>, push: &mut dyn FnMut(String, &mut Vec<String>)| {
                     let scope = |pat: String| -> String {
-                        if mod_dir.is_empty() { format!("{prefix}{pat}") } else { format!("{mod_dir}/{pat}") }
+                        if mod_dir.is_empty() { format!("**/{pat}") } else { format!("{mod_dir}/{pat}") }
                     };
-                    let mut push = |p: String| {
-                        if !out.contains(&p) {
-                            out.push(p);
-                        }
-                    };
-                    for bt in &dm.ignored_build_types {
+                    for bt in bts {
                         if bt.is_empty() {
                             continue;
                         }
-                        push(scope(format!("src/{bt}/**")));
+                        push(scope(format!("src/{bt}/**")), out);
                         let mut chars = bt.chars();
                         if let Some(first) = chars.next() {
                             let cap = format!("{}{}", first.to_uppercase(), chars.as_str());
-                            push(scope(format!("src/*{cap}/**")));
+                            push(scope(format!("src/*{cap}/**")), out);
                         }
                     }
-                    for fl in &dm.ignored_flavors {
+                    for fl in fls {
                         if !fl.is_empty() {
-                            push(scope(format!("src/{fl}/**")));
+                            push(scope(format!("src/{fl}/**")), out);
                         }
                     }
-                    for vr in &dm.ignored_variants {
+                    for vr in vrs {
                         if !vr.is_empty() {
-                            push(scope(format!("src/{vr}/**")));
+                            push(scope(format!("src/{vr}/**")), out);
                         }
                     }
                 };
+
                 let root_mod = model.modules.iter().find(|m| m.dir == "." || m.dir.is_empty());
                 let root_dm = root_mod.and_then(primary_detekt);
-                let root_cfg: Vec<String> = root_dm.as_ref().map_or_else(Vec::new, |d| d.config.clone());
-                if let Some(rd) = &root_dm {
-                    for ex in &rd.excludes {
-                        if !cfg.detekt_exclude.contains(ex) {
-                            cfg.detekt_exclude.push(ex.clone());
+                let sub_primaries: Vec<(&str, crate::model::DetektModel)> = model
+                    .modules
+                    .iter()
+                    .filter(|m| m.dir != "." && !m.dir.is_empty())
+                    .filter_map(|m| primary_detekt(m).map(|d| (m.dir.as_str(), d)))
+                    .collect();
+
+                // Pick the base detekt config: root module's config when present, else the most
+                // frequent non-root module config so uniform multi-module builds stay in the main
+                // run instead of spawning one sub-engine per module.
+                let (base_cfg, base_defaults, base_all_rules): (Vec<String>, Option<bool>, Option<bool>) = if let Some(rd) = root_dm.as_ref().filter(|d| !d.config.is_empty()) {
+                    (rd.config.clone(), rd.build_upon_default_config, rd.all_rules)
+                } else {
+                    let mut counts: HashMap<(Vec<String>, Option<bool>, Option<bool>), usize> = HashMap::new();
+                    for (_, dm) in &sub_primaries {
+                        if !dm.config.is_empty() {
+                            *counts.entry((dm.config.clone(), dm.build_upon_default_config, dm.all_rules)).or_insert(0) += 1;
                         }
                     }
-                    push_ignored_variant_excludes(rd, "", &mut cfg.detekt_exclude);
-                    if cfg.detekt_text.is_empty() {
-                        if !rd.config.is_empty() {
-                            let (yaml, text) = load_yaml(&rd.config);
-                            if !text.is_empty() {
-                                cfg.detekt = yaml;
-                                cfg.detekt_text = text;
-                            }
-                        }
+                    counts
+                        .into_iter()
+                        .max_by(|a, b| a.1.cmp(&b.1).then_with(|| b.0.cmp(&a.0)))
+                        .map(|(k, _)| k)
+                        .unwrap_or_default()
+                };
+
+                if let Some(rd) = &root_dm {
+                    for ex in &rd.excludes {
+                        push_exclude(ex.clone(), &mut cfg.detekt_exclude);
+                    }
+                    push_variant_excludes(&rd.ignored_build_types, &rd.ignored_flavors, &rd.ignored_variants, "", &mut cfg.detekt_exclude, &mut push_exclude);
+                }
+                if cfg.detekt_text.is_empty() && !base_cfg.is_empty() {
+                    let (yaml, text) = load_yaml(&base_cfg);
+                    if !text.is_empty() {
+                        cfg.detekt = yaml;
+                        cfg.detekt_text = text;
+                    }
+                    if let Some(d) = base_defaults {
+                        cfg.detekt_defaults = d;
+                    }
+                    if let Some(a) = base_all_rules {
+                        cfg.detekt_all_rules = a;
+                    }
+                } else if cfg.detekt_text.is_empty() {
+                    if let Some(rd) = &root_dm {
                         if let Some(d) = rd.build_upon_default_config {
                             cfg.detekt_defaults = d;
                         }
@@ -469,64 +506,162 @@ impl Engine {
                         }
                     }
                 }
-                let mut sub_kts_sets = Vec::new();
-                let mut root_kts_sets = Vec::new();
-                let mut sub_sets = Vec::new();
+
+                // Lift excludes & ignoredBuildTypes shared by every submodule with detekt into
+                // single global globs instead of repeating one glob per module (avoids O(M) globs
+                // per file in 500+ module monorepos).
+                let mut global_bts: Vec<String> = Vec::new();
+                let mut global_fls: Vec<String> = Vec::new();
+                let mut global_vrs: Vec<String> = Vec::new();
+                let mut global_ex: Vec<String> = Vec::new();
+                if let Some((_, first)) = sub_primaries.first() {
+                    if sub_primaries.len() > 1 {
+                        for bt in &first.ignored_build_types {
+                            if sub_primaries.iter().all(|(_, d)| d.ignored_build_types.contains(bt)) {
+                                global_bts.push(bt.clone());
+                            }
+                        }
+                        for fl in &first.ignored_flavors {
+                            if sub_primaries.iter().all(|(_, d)| d.ignored_flavors.contains(fl)) {
+                                global_fls.push(fl.clone());
+                            }
+                        }
+                        for vr in &first.ignored_variants {
+                            if sub_primaries.iter().all(|(_, d)| d.ignored_variants.contains(vr)) {
+                                global_vrs.push(vr.clone());
+                            }
+                        }
+                        for ex in &first.excludes {
+                            if ex.starts_with("**/") && sub_primaries.iter().all(|(_, d)| d.excludes.contains(ex)) {
+                                global_ex.push(ex.clone());
+                            }
+                        }
+                        push_variant_excludes(&global_bts, &global_fls, &global_vrs, "", &mut cfg.detekt_exclude, &mut push_exclude);
+                        for ex in &global_ex {
+                            push_exclude(ex.clone(), &mut cfg.detekt_exclude);
+                        }
+                    }
+                }
+
+                // Coalesce synthesized `detektBuildScripts` and distinct submodule configs by
+                // `(config_paths, build_upon_default_config)` so 800 modules sharing one
+                // `detekt-kts.yml` become 1 DetektSet instead of 800 sub-engines.
+                type SetKey = (Vec<String>, Option<bool>);
+                let mut sub_kts_groups: Vec<(SetKey, Vec<String>, usize)> = Vec::new();
+                let mut root_kts_groups: Vec<(SetKey, Vec<String>)> = Vec::new();
+                let mut sub_groups: Vec<(SetKey, Vec<String>)> = Vec::new();
+                let non_root_count = model.modules.iter().filter(|m| m.dir != "." && !m.dir.is_empty()).count();
+
                 for mm in &model.modules {
                     let mod_dir = if mm.dir == "." { "" } else { mm.dir.as_str() };
                     let is_root = mod_dir.is_empty();
                     for dm in &mm.detekt {
                         if is_kts_task(&dm.task) && dm.enabled != Some(false) {
-                            let pat = if is_root { "**/*.gradle.kts".to_string() } else { format!("{mod_dir}/**/*.gradle.kts") };
-                            let (yaml, text) = load_yaml(&dm.config);
-                            if !text.is_empty() || dm.build_upon_default_config.is_some() {
-                                let set = crate::config::DetektSet {
-                                    line: 0,
-                                    include: vec![pat],
-                                    yaml,
-                                    defaults: dm.build_upon_default_config,
-                                    inherit: false,
-                                };
-                                if is_root {
-                                    root_kts_sets.push(set);
+                            let build_only = !dm.includes.is_empty()
+                                && dm.includes.iter().all(|i| i == "build.gradle.kts" || i.ends_with("/build.gradle.kts"));
+                            let pat = if is_root {
+                                if build_only { "build.gradle.kts".to_string() } else { "**/*.gradle.kts".to_string() }
+                            } else if build_only {
+                                format!("{mod_dir}/build.gradle.kts")
+                            } else {
+                                format!("{mod_dir}/**/*.gradle.kts")
+                            };
+                            let key = (dm.config.clone(), dm.build_upon_default_config);
+                            if is_root {
+                                if let Some((_, pats)) = root_kts_groups.iter_mut().find(|(k, _)| *k == key) {
+                                    if !pats.contains(&pat) {
+                                        pats.push(pat);
+                                    }
                                 } else {
-                                    sub_kts_sets.push(set);
+                                    root_kts_groups.push((key, vec![pat]));
                                 }
-                            }
-                        }
-                    }
-                    if !is_root {
-                        if let Some(dm) = primary_detekt(mm) {
-                            for ex in &dm.excludes {
-                                let ex = ex.trim_start_matches('/');
-                                let scoped = if ex == mod_dir || ex.starts_with(&format!("{mod_dir}/")) {
-                                    ex.to_string()
-                                } else {
-                                    format!("{mod_dir}/{ex}")
-                                };
-                                if !cfg.detekt_exclude.contains(&scoped) {
-                                    cfg.detekt_exclude.push(scoped);
+                            } else if let Some((_, pats, cnt)) = sub_kts_groups.iter_mut().find(|(k, _, _)| *k == key) {
+                                if !pats.contains(&pat) {
+                                    pats.push(pat);
+                                    *cnt += 1;
                                 }
-                            }
-                            push_ignored_variant_excludes(&dm, mod_dir, &mut cfg.detekt_exclude);
-                            if !dm.config.is_empty() && dm.config != root_cfg {
-                                let (yaml, text) = load_yaml(&dm.config);
-                                if !text.is_empty() {
-                                    sub_sets.push(crate::config::DetektSet {
-                                        line: 0,
-                                        include: vec![format!("{mod_dir}/**/*.kt"), format!("{mod_dir}/**/*.kts")],
-                                        yaml,
-                                        defaults: dm.build_upon_default_config,
-                                        inherit: false,
-                                    });
-                                }
+                            } else {
+                                sub_kts_groups.push((key, vec![pat], 1));
                             }
                         }
                     }
                 }
-                cfg.detekt_sets.extend(sub_kts_sets);
-                cfg.detekt_sets.extend(root_kts_sets);
-                cfg.detekt_sets.extend(sub_sets);
+                for (mod_dir, dm) in &sub_primaries {
+                    for ex in &dm.excludes {
+                        if global_ex.contains(ex) {
+                            continue;
+                        }
+                        let ex = ex.trim_start_matches('/');
+                        let scoped = if ex == *mod_dir || ex.starts_with(&format!("{mod_dir}/")) {
+                            ex.to_string()
+                        } else {
+                            format!("{mod_dir}/{ex}")
+                        };
+                        push_exclude(scoped, &mut cfg.detekt_exclude);
+                    }
+                    let extra_bts: Vec<String> = dm.ignored_build_types.iter().filter(|b| !global_bts.contains(b)).cloned().collect();
+                    let extra_fls: Vec<String> = dm.ignored_flavors.iter().filter(|f| !global_fls.contains(f)).cloned().collect();
+                    let extra_vrs: Vec<String> = dm.ignored_variants.iter().filter(|v| !global_vrs.contains(v)).cloned().collect();
+                    push_variant_excludes(&extra_bts, &extra_fls, &extra_vrs, mod_dir, &mut cfg.detekt_exclude, &mut push_exclude);
+
+                    if !dm.config.is_empty() && dm.config != base_cfg {
+                        let key = (dm.config.clone(), dm.build_upon_default_config);
+                        let p1 = format!("{mod_dir}/**/*.kt");
+                        let p2 = format!("{mod_dir}/**/*.kts");
+                        if let Some((_, pats)) = sub_groups.iter_mut().find(|(k, _)| *k == key) {
+                            if !pats.contains(&p1) {
+                                pats.push(p1);
+                            }
+                            if !pats.contains(&p2) {
+                                pats.push(p2);
+                            }
+                        } else {
+                            sub_groups.push((key, vec![p1, p2]));
+                        }
+                    }
+                }
+                for ((cfgs, defaults), mut pats, cnt) in sub_kts_groups {
+                    let (yaml, text) = load_yaml(&cfgs);
+                    if !text.is_empty() || defaults.is_some() {
+                        // When every non-root module shares this single kts set, collapse hundreds
+                        // of per-module globs into one `*/**/*.gradle.kts` / `*/**/build.gradle.kts` glob.
+                        if non_root_count > 1 && cnt == non_root_count {
+                            let all_build = pats.iter().all(|p| p.ends_with("/build.gradle.kts"));
+                            pats = vec![if all_build { "*/**/build.gradle.kts".to_string() } else { "*/**/*.gradle.kts".to_string() }];
+                        }
+                        cfg.detekt_sets.push(crate::config::DetektSet {
+                            line: 0,
+                            include: pats,
+                            yaml,
+                            defaults,
+                            inherit: false,
+                        });
+                    }
+                }
+                for ((cfgs, defaults), pats) in root_kts_groups {
+                    let (yaml, text) = load_yaml(&cfgs);
+                    if !text.is_empty() || defaults.is_some() {
+                        cfg.detekt_sets.push(crate::config::DetektSet {
+                            line: 0,
+                            include: pats,
+                            yaml,
+                            defaults,
+                            inherit: false,
+                        });
+                    }
+                }
+                for ((cfgs, defaults), pats) in sub_groups {
+                    let (yaml, text) = load_yaml(&cfgs);
+                    if !text.is_empty() {
+                        cfg.detekt_sets.push(crate::config::DetektSet {
+                            line: 0,
+                            include: pats,
+                            yaml,
+                            defaults,
+                            inherit: false,
+                        });
+                    }
+                }
             }
         }
         if cfg.detekt_enabled {
@@ -1454,7 +1589,11 @@ impl Engine {
     #[allow(clippy::too_many_arguments)]
     fn conclude(&self, files: Vec<SourceFile>, modules: Vec<String>, has_version_catalog: bool, mut findings: Vec<Finding>, mut stats: Stats, mut fact_bufs: Vec<FactBuf>, stubs: Vec<crate::sem::stub::FileStub>, hidden: Vec<u32>, parsed: Vec<Option<ParsedKt>>) -> Run {
         let (run_detekt_sem, run_lint_sem) = self.active_sem_passes();
-        if run_detekt_sem || run_lint_sem {
+        let has_sem_files = files.iter().any(|f| {
+            f.kind == FileKind::Kotlin
+                || (self.any_sem_scripts && matches!(f.kind, FileKind::Script | FileKind::Gradle))
+        });
+        if (run_detekt_sem || run_lint_sem) && has_sem_files {
             // `GREENLIGHT_SEM_REPEAT=n`: run the second pass n more times and throw those runs
             // away, so that a sampling profiler has something to look at.
             let repeat: u32 = std::env::var("GREENLIGHT_SEM_REPEAT").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
