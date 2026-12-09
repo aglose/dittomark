@@ -1,4 +1,4 @@
-//! Looks into a classpath the way `dittomark::classpath` reads it; for inspection and timing.
+//! Looks into a classpath the way `greenlight::classpath` reads it; for inspection and timing.
 //!
 //! ```text
 //! cargo run --release --example classpath_dump -- <classpath-file> <command>
@@ -15,7 +15,7 @@
 //! - `javap <fq>...`: the members of Java classes in Java's notation, and `raw <fq>...` their
 //!   names and descriptors, both to compare with `javap -s -p`.
 
-use dittomark::classpath::{callable_flags, Callable, CallableKind, Classpath, Null, Ty, TyArg, Variance};
+use greenlight::classpath::{callable_flags, Callable, CallableKind, Classpath, Null, Ty, TyArg, Variance};
 use std::path::PathBuf;
 use std::process::ExitCode;
 use std::time::Instant;

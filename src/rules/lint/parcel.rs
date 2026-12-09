@@ -25,17 +25,17 @@
 //! subclass without a field of its own finds its superclass's and is reported there, once per
 //! subclass; the nested-`CREATOR` test is made on the subclass, not on the class of the field.
 //!
-//! What dittomark decides from source: a supertype is `Parcelable` (or `ParcelableSpan`) by the
+//! What greenlight decides from source: a supertype is `Parcelable` (or `ParcelableSpan`) by the
 //! file's imports or spelled out in full, or it is a class of the project that is one,
 //! transitively (resolved in `finish` from facts, as Kotlin resolves supertype names; see
 //! `handler::Hierarchy`). Annotations go by name and imports.
 //!
-//! Not decided (dittomark does not report): a class whose hierarchy includes a class from a library
+//! Not decided (greenlight does not report): a class whose hierarchy includes a class from a library
 //! (a supertype with a constructor call, or written without one in a class with secondary
 //! constructors, that is not a class of the project): its fields, and whether it is
 //! `Parcelable` at all, come from the classpath. That is the usual `View.BaseSavedState`
-//! subclass: lint reports a companion `CREATOR` without `@JvmField` there, dittomark does not.
-//! Java sources are not parsed by dittomark; this port is for Kotlin.
+//! subclass: lint reports a companion `CREATOR` without `@JvmField` there, greenlight does not.
+//! Java sources are not parsed by greenlight; this port is for Kotlin.
 
 use super::handler::{class_offset, entry_type, names, supertype_entries, user_type_names, written_name, supertype_import, lexical, Lexical, Hierarchy};
 use crate::rules::prelude::*;
@@ -54,7 +54,7 @@ pub static PARCEL_CREATOR: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&PARCEL_CREATOR];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const PARCELABLE: &str = "android.os.Parcelable";

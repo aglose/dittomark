@@ -1,119 +1,135 @@
-# dittomark
+# greenlight
 
 detekt's rules, Android lint's checks and compose-rules as one fast check, with one baseline.
 
 ## Quickstart
 
-> No release is published yet: the first will be `v0.1.0`. Until it is, the installs below that
-> download a release (Homebrew, `install.sh`, `cargo binstall`, the GitHub Action) have nothing to
-> fetch; `cargo install --git https://github.com/aglose/dittomark` builds it from source.
+> greenlight was called dittomark until v0.1.3. It still reads a `dittomark.toml` and loads
+> plugins built for dittomark; rename the file to `greenlight.toml` when convenient.
 
-**Install** (details and other platforms: [Install](#install)):
+**Install** (one command; details and other ways: [Install](#install)):
 
 ```bash
-brew tap aglose/tap && brew trust aglose/tap && brew install --cask dittomark       # macOS
-curl -fsSL https://raw.githubusercontent.com/aglose/dittomark/main/scripts/install.sh | sh   # Linux (and macOS)
-cargo binstall --git https://github.com/aglose/dittomark dittomark                  # the release binary, with cargo
+curl -fsSL https://github.com/aglose/greenlight/releases/latest/download/install.sh | sh   # macOS, Linux
+```
+
+```powershell
+irm https://github.com/aglose/greenlight/releases/latest/download/install.ps1 | iex       # Windows
 ```
 
 **Set it up** in an existing Kotlin/Android repository, at its root:
 
 ```bash
-dittomark init                                 # writes dittomark.toml from the repository's detekt YAML,
+greenlight init                                 # writes greenlight.toml from the repository's detekt YAML,
                                                # lint.xml, .editorconfig and minSdk (never overwrites one)
-dittomark baseline --import '**/*baseline.xml' # takes over detekt's, lint's and ktlint's baselines
+greenlight baseline --import '**/*baseline.xml' # takes over detekt's, lint's and ktlint's baselines
                                                # (init prints the exact command for the ones it found)
-dittomark model                                # optional: the libraries, for the rules that need types
+greenlight model                                # optional: the libraries, for the rules that need types
 ```
 
 **Check:**
 
 ```bash
-dittomark check                                # the whole project: exit 1 on a new error, 2 on a failure
-dittomark check --changed-since origin/main    # only the files this branch changed
+greenlight check                                # the whole project: exit 1 on a new error, 2 on a failure
+greenlight check --changed-since origin/main    # only the files this branch changed
 ```
 
 **Before each commit**, with [pre-commit](https://pre-commit.com) (see [Pre-commit](#pre-commit)):
 
 ```yaml
 repos:
-  - repo: https://github.com/aglose/dittomark
+  - repo: https://github.com/aglose/greenlight
     rev: v0.1.0
     hooks:
-      - id: dittomark-check
+      - id: greenlight-check
 ```
 
 **On pull requests**, with the [GitHub Action](#github-action) (annotations on the diff, caching):
 
 ```yaml
       - uses: actions/checkout@v4
-      - uses: aglose/dittomark@v0.1.0
+      - uses: aglose/greenlight@v0    # runs the newest v0.x release; pin @v0.2.0 to stay on one
 ```
 
-The rest of this README: [Install](#install), [Use](#use) (`dittomark.toml`, targeted runs, exit
+The rest of this README: [Install](#install), [Use](#use) (`greenlight.toml`, targeted runs, exit
 status, JSON), [Library types](#library-types), [Taking over existing
 baselines](#taking-over-existing-baselines), [GitHub Action](#github-action),
 [Tests](#tests) and [Docs](#docs).
 
 ## What it is
 
-dittomark is a single Rust crate with no dependencies: its own Kotlin lexer and parser (a flat tree
+greenlight is a single Rust crate with no dependencies: its own Kotlin lexer and parser (a flat tree
 shaped like the Kotlin compiler's PSI), its own XML parser, and every rule running in one pass over
 each file on every core. There is no daemon, no source cache and no build step: a whole Android project
 is checked in tens of milliseconds, cold. (One thing is kept between runs, and only when the rules that
 need types have a classpath: what was read from the libraries. See `[types]` below.)
 
-Fidelity is the point. A dittomark rule reports exactly what the original rule of the same id
+Fidelity is the point. A greenlight rule reports exactly what the original rule of the same id
 reports: the same file, line, column and message. Each port is checked against the original tool's
 own output, on real projects and on fixtures made from the original's tests (`tests/fixtures/`,
 each with the real tool's `expected.xml`).
 
 Checks that need the compiler (resolved types, the classpath) are not guessed at. They keep running
-in the original tools, where they can afford to (nightly, on the main branch), and dittomark imports
+in the original tools, where they can afford to (nightly, on the main branch), and greenlight imports
 their reports, so every finding meets one baseline and one gate.
 
-> Status: in development. See `dittomark rules` for what is implemented, `scripts/verify.sh` for how
+> Status: in development. See `greenlight rules` for what is implemented, `scripts/verify.sh` for how
 > fidelity is measured, and [docs/TRYING-IT-OUT.md](docs/TRYING-IT-OUT.md) for running it on another
 > repository.
 
 ## Install
 
-Prebuilt binaries are attached to each [release](https://github.com/aglose/dittomark/releases), with
-`checksums.txt` and a build provenance attestation (`gh attestation verify FILE --repo aglose/dittomark`):
+Every [release](https://github.com/aglose/greenlight/releases) carries the installers, the
+prebuilt binaries, `checksums.txt` and a build provenance attestation
+(`gh attestation verify FILE --repo aglose/greenlight`). The installers pick the binary for the
+machine, check its SHA-256 before installing anything, and need nothing but `curl` (or `wget`) on
+macOS and Linux, or PowerShell on Windows:
 
 ```bash
-# macOS or Linux, x86_64 or arm64: checks the SHA-256, installs to ~/.local/bin
-curl -fsSL https://raw.githubusercontent.com/aglose/dittomark/main/scripts/install.sh | sh
-# a version, or another directory: DITTOMARK_VERSION=1.2.3 DITTOMARK_INSTALL_DIR=/usr/local/bin
+# macOS or Linux, x86_64 or arm64: installs to ~/.local/bin
+curl -fsSL https://github.com/aglose/greenlight/releases/latest/download/install.sh | sh
+# one release, for reproducible CI: that release's own copy of the installer
+curl -fsSL https://github.com/aglose/greenlight/releases/download/v0.2.0/install.sh | sh
+# another directory: ... | GREENLIGHT_INSTALL_DIR=/usr/local/bin sh
+```
 
-# Homebrew (macOS): Homebrew 7 loads casks only from trusted taps
-brew tap aglose/tap && brew trust aglose/tap && brew install --cask dittomark
-cargo binstall --git https://github.com/aglose/dittomark dittomark   # the release binary (not on crates.io)
-cargo install --git https://github.com/aglose/dittomark   # from source (Rust 1.88 or newer)
+```powershell
+# Windows (x64; Arm64 through emulation): installs to %LOCALAPPDATA%\Programs\greenlight\bin and
+# adds it to your PATH (GREENLIGHT_NO_MODIFY_PATH=1 to leave PATH alone)
+irm https://github.com/aglose/greenlight/releases/latest/download/install.ps1 | iex
+```
+
+Other ways:
+
+```bash
+brew tap aglose/tap && brew trust aglose/tap && brew install --cask greenlight   # Homebrew (macOS)
+cargo binstall --git https://github.com/aglose/greenlight greenlight   # the release binary, with cargo
+cargo install --git https://github.com/aglose/greenlight               # from source (Rust 1.88 or newer)
 ```
 
 On Linux the installer picks the glibc build (glibc 2.28 or newer; it can load rule plugins) or,
-on Alpine and older systems, the static musl build (`DITTOMARK_LIBC=musl` to choose it; it cannot
-load plugins). On Windows, unzip `dittomark-x86_64-pc-windows-msvc.zip` from the release.
+on Alpine and older systems, the static musl build (`GREENLIGHT_LIBC=musl` to choose it; it cannot
+load plugins). In GitHub Actions, use the [GitHub Action](#github-action) instead: it installs and
+caches the binary for you.
 
 ## Use
 
 ```bash
 cargo build --release
-./target/release/dittomark init PROJECT_DIR                  # a starter dittomark.toml (--force replaces one)
-./target/release/dittomark check PROJECT_DIR                 # findings not in the baseline; exit 1 if any
-./target/release/dittomark baseline PROJECT_DIR --baseline dittomark-baseline.txt
-./target/release/dittomark rules                             # every rule, and whether it is implemented
-./target/release/dittomark rules --json                      # the same as JSON (origin, set, default, needs types)
-./target/release/dittomark explain NewApi                    # one rule: origin, rule set, default, needs types
-./target/release/dittomark check PROJECT_DIR --no-types      # syntax only: no type rules, no libraries read
-./target/release/dittomark fix PROJECT_DIR --dry-run         # files ktlint's fixers would change; exit 1 if any
-./target/release/dittomark --version                         # dittomark 0.1.0 (<commit> <target>)
+./target/release/greenlight init PROJECT_DIR                  # a starter greenlight.toml (--force replaces one)
+./target/release/greenlight check PROJECT_DIR                 # findings not in the baseline; exit 1 if any
+./target/release/greenlight baseline PROJECT_DIR --baseline greenlight-baseline.txt
+./target/release/greenlight rules                             # every rule, and whether it is implemented
+./target/release/greenlight rules --json                      # the same as JSON (origin, set, default, needs types)
+./target/release/greenlight explain NewApi                    # one rule: origin, rule set, default, needs types
+./target/release/greenlight check PROJECT_DIR --no-types      # syntax only: no type rules, no libraries read
+./target/release/greenlight fix PROJECT_DIR --dry-run         # files ktlint's fixers would change; exit 1 if any
+./target/release/greenlight --version                         # greenlight 0.1.0 (<commit> <target>)
 ```
 
-Every command takes `--help` (`dittomark check --help`, or `dittomark help check`).
+Every command takes `--help` (`greenlight check --help`, or `greenlight help check`).
 
-Configuration lives in `dittomark.toml` at the project root. `dittomark init` writes a first one
+Configuration lives in `greenlight.toml` at the project root. `greenlight init` writes a first one
 from what the repository already has, with a comment on each choice: the detekt YAML a build script
 passes to detekt (else one where it is usually kept: `config/detekt/detekt.yml`, `detekt.yml`,
 `tools/detekt/*.yml`, ...), the detekt release its build names, and `buildUponDefaultConfig` as the
@@ -137,18 +153,18 @@ Groovy `build.gradle` build are not); `[ktlint] enabled = true` when the build r
 module (a ktlint, kotlinter or spotless ktlint plugin, or `ktlint_*` properties in `.editorconfig`;
 the modules are listed when only some do); `minSdk` from the build scripts, the manifests or the
 version catalog, when they agree (with none of those, the build logic's, when every line that sets
-it agrees); and an existing dittomark baseline. It lists the detekt, lint and
-ktlint baselines it found with the `dittomark baseline --import ...` command that takes them over,
+it agrees); and an existing greenlight baseline. It lists the detekt, lint and
+ktlint baselines it found with the `greenlight baseline --import ...` command that takes them over,
 loads the file it wrote to prove it valid, and exits 2 without touching an existing
-`dittomark.toml` unless given `--force` (which keeps the baseline the old file named). A full one
+`greenlight.toml` unless given `--force` (which keeps the baseline the old file named). A full one
 looks like this:
 
 ```toml
 # Scope by directory (not by file extension) so lint also sees drawables, resource folders, and Gradle scripts.
 include = ["*/src/**"]
 exclude = ["**/build/**"]
-baseline = "dittomark-baseline.txt"
-rules = ["dittomark/rules.yml"]          # custom rule packs
+baseline = "greenlight-baseline.txt"
+rules = ["greenlight/rules.yml"]          # custom rule packs
 
 [detekt]
 config = "config/detekt/detekt.yml"   # the project's existing detekt configuration, read as is
@@ -174,33 +190,33 @@ lint = ["build/reports/lint-results-debug.xml"]
 # classpath = ["build/classpath.txt"] # the jars the code compiles against, by hand (default: the model, see below)
 # cache = false                       # or a directory; see below
 # enabled = false                     # turn the rules that need types off (as --no-types does)
-# require-model = true                # fail when .dittomark/model is missing or out of date (--require-model)
+# require-model = true                # fail when .greenlight/model is missing or out of date (--require-model)
 ```
 
 With a classpath (the model's, or one named by hand; see Library types below), what a run reads
-from the libraries is kept in one file per classpath in the user's cache directory (`~/Library/Caches/dittomark`, `$XDG_CACHE_HOME/dittomark` or
-`~/.cache/dittomark`, `%LOCALAPPDATA%\dittomark`), so that the next run opens none of them. The
-file is used only for the same archives, unchanged, and the same build of dittomark, and the
-findings are the same with it and without. `DITTOMARK_CACHE_DIR` or `[types] cache` name another
+from the libraries is kept in one file per classpath in the user's cache directory (`~/Library/Caches/greenlight`, `$XDG_CACHE_HOME/greenlight` or
+`~/.cache/greenlight`, `%LOCALAPPDATA%\greenlight`), so that the next run opens none of them. The
+file is used only for the same archives, unchanged, and the same build of greenlight, and the
+findings are the same with it and without. `GREENLIGHT_CACHE_DIR` or `[types] cache` name another
 directory (on CI, one that is cached between jobs); `--no-cache` or `cache = false` keep nothing.
 Nothing of the sources is kept.
 
 ### Checking some files: paths, changes, pre-commit
 
 ```bash
-dittomark check app/src/main/kotlin/Foo.kt lib/Bar.kt   # only these files' findings
-dittomark check --changed-since origin/main             # files changed since a commit, and untracked ones
-dittomark check --staged                                # files staged for the next commit
-git diff --name-only main | dittomark check --files-from -
-dittomark fix --staged                                  # format the staged Kotlin files
+greenlight check app/src/main/kotlin/Foo.kt lib/Bar.kt   # only these files' findings
+greenlight check --changed-since origin/main             # files changed since a commit, and untracked ones
+greenlight check --staged                                # files staged for the next commit
+git diff --name-only main | greenlight check --files-from -
+greenlight fix --staged                                  # format the staged Kotlin files
 ```
 
 - **The root.** With paths, `--changed-since`, `--staged` or `--files-from`, the project root is the
   nearest directory above the paths (above the current directory, with no path) that has
-  `dittomark.toml`, `settings.gradle(.kts)` or `.git`; `--root DIR` names it instead. One directory
-  alone, without `--root`, is still the root as before (`dittomark check PROJECT_DIR` checks the
+  `greenlight.toml`, `settings.gradle(.kts)` or `.git`; `--root DIR` names it instead. One directory
+  alone, without `--root`, is still the root as before (`greenlight check PROJECT_DIR` checks the
   whole project); to check one directory of a project, give `--root`:
-  `dittomark check --root . app/`.
+  `greenlight check --root . app/`.
 - **The files.** `--changed-since REF` takes `git diff --name-only --diff-filter=ACMR REF` (the
   working tree against REF, staged or not) and the untracked files git does not ignore.
   `git diff` compares with REF itself: for "what this branch changed", pass the merge base,
@@ -220,27 +236,27 @@ dittomark fix --staged                                  # format the staged Kotl
   project check), only the targeted files are read: a few milliseconds instead of the whole
   project. `--stats` says which it did.
 - **The baseline.** Entries for files the run does not report on are neither matched nor counted
-  as gone, so `--strict` never fails because of them. `dittomark baseline` always takes the whole
+  as gone, so `--strict` never fails because of them. `greenlight baseline` always takes the whole
   project.
 
 #### Pre-commit
 
-[pre-commit](https://pre-commit.com) hooks run the `dittomark` on your `PATH` (`language: system`;
+[pre-commit](https://pre-commit.com) hooks run the `greenlight` on your `PATH` (`language: system`;
 install it with Homebrew or `scripts/install.sh`):
 
 ```yaml
 # .pre-commit-config.yaml
 repos:
-  - repo: https://github.com/aglose/dittomark
+  - repo: https://github.com/aglose/greenlight
     rev: v0.1.0
     hooks:
-      - id: dittomark-check   # dittomark check on the files being committed
-      - id: dittomark-fix     # dittomark fix on the Kotlin files being committed
+      - id: greenlight-check   # greenlight check on the files being committed
+      - id: greenlight-fix     # greenlight fix on the Kotlin files being committed
 ```
 
 pre-commit passes the staged files' names (with unstaged changes stashed, so what is checked is
-what is committed). `dittomark-fix` failing means it changed files: look, `git add` them and commit
-again. Without pre-commit, a plain `.git/hooks/pre-commit` can run `dittomark check --staged`.
+what is committed). `greenlight-fix` failing means it changed files: look, `git add` them and commit
+again. Without pre-commit, a plain `.git/hooks/pre-commit` can run `greenlight check --staged`.
 
 ### Exit status
 
@@ -282,7 +298,7 @@ options are not listed yet.
 
 Projects often run detekt more than once, each run over its own files with its own configuration:
 one for the sources, another with laxer rules for the Gradle build scripts. `[[detekt.sets]]` says
-that in one dittomark run. Each table names globs and the detekt configuration files, merged in
+that in one greenlight run. Each table names globs and the detekt configuration files, merged in
 order as `config` does, for the files they match:
 
 ```toml
@@ -305,7 +321,7 @@ A set is a detekt run of its own, as the real tool's second run is:
 - **Which set a file is in.** The first set (in the order written) one of whose `include` globs
   matches the file takes it, and no other set does. The main run checks the files no set takes.
   First match wins so that a narrow set written before a broad one overrides it, and because the
-  order a person reads the file in is the order dittomark applies it. A set that takes no file (no
+  order a person reads the file in is the order greenlight applies it. A set that takes no file (no
   match, or the earlier sets took everything it matches) is an error, as is one with no `include`
   or a `config` that does not exist.
 - **Replacing, not layering.** The real tool's runs share nothing, so a set's configuration is its
@@ -334,7 +350,7 @@ Which lint findings are reported, with which severity, and whether the run fails
 `./gradlew lint` decides them with the same options. They are read from the `lint { }` block of each
 module's `build.gradle.kts` (the literal statements of it: `warningsAsErrors = true`,
 `disable += setOf("A", "B")`, `error.add("C")`, `baseline = file("lint-baseline.xml")`, the old
-`lintOptions { isWarningsAsErrors = true }` too) and from the `[lint]` keys of `dittomark.toml`, which
+`lintOptions { isWarningsAsErrors = true }` too) and from the `[lint]` keys of `greenlight.toml`, which
 apply to every module and sit under each module's own:
 
 ```toml
@@ -372,8 +388,8 @@ it depends on (`project(":x")`, `projects.x`) in its own run: its flags, `lint.x
 to their files. The matrix behind this was measured with AGP 9.6.0-alpha02 (`tests/fixtures/lint/gradle_options`).
 
 What is out of reach: an option set in a convention plugin, `buildSrc`, a `subprojects { }` block, a
-Groovy script, or from a variable (`checkDependencies = isApp`) is not seen; dittomark warns about the
-last and you state the rest under `[lint]`. The module model (`dittomark model`) does not carry lint's
+Groovy script, or from a variable (`checkDependencies = isApp`) is not seen; greenlight warns about the
+last and you state the rest under `[lint]`. The module model (`greenlight model`) does not carry lint's
 options yet. `check-only` and `check-dependencies` are read from the build scripts per module; under
 `[lint]` the latter has no effect.
 
@@ -382,7 +398,7 @@ options yet. `check-only` and `check-dependencies` are read from the build scrip
 A few rules need to know what the project's libraries declare. Gradle says which those are, once:
 
 ```bash
-./target/release/dittomark model PROJECT_DIR                 # runs ./gradlew; writes .dittomark/model
+./target/release/greenlight model PROJECT_DIR                 # runs ./gradlew; writes .greenlight/model
 ```
 
 `check` then reads that file, without Gradle or a JVM. Run `model` again when the build files change
@@ -396,7 +412,7 @@ has by default; `ForbiddenSuperclass` only with parent classes to forbid), in `[
 too. A lint check with a part that needs types (or that reads the `--classpath` libraries) is off
 whole, so nothing reports from half its evidence; the baseline entries of those rules are held, not
 reported gone, and `baseline` refuses to rewrite a baseline that holds some (in a `[[detekt.sets]]`
-run's files, as that run decides). `dittomark explain RULE` says whether a rule needs types under
+run's files, as that run decides). `greenlight explain RULE` says whether a rule needs types under
 its default configuration (a check reading the `--classpath` libraries among them).
 The file holds paths into the Gradle cache, the SDK, the JDK and the project; it is not committed.
 They are written portably: a path under the Gradle user home, the Android SDK, `JAVA_HOME` or the
@@ -434,15 +450,15 @@ plugins.
 ### Taking over existing baselines
 
 ```bash
-./target/release/dittomark baseline PROJECT_DIR --baseline dittomark-baseline.txt --import '**/*baseline.xml'
+./target/release/greenlight baseline PROJECT_DIR --baseline greenlight-baseline.txt --import '**/*baseline.xml'
 ```
 
 reads detekt's `detekt-baseline.xml`, lint's `lint-baseline.xml` and ktlint's `ktlint-baseline.xml`
 (one per module; the pattern is a path or a glob over the project root, and may repeat; the kind is
-told by what is inside, not by the name) and writes the findings they hold into dittomark's baseline,
-so that adopting dittomark changes nothing about what is suppressed. Run it with the configuration
-dittomark will run with (`--detekt-config`, `--all-rules`, ...); ktlint's rules are switched on when a
-ktlint baseline is among the files. Each entry is matched to dittomark's findings the way its tool
+told by what is inside, not by the name) and writes the findings they hold into greenlight's baseline,
+so that adopting greenlight changes nothing about what is suppressed. Run it with the configuration
+greenlight will run with (`--detekt-config`, `--all-rules`, ...); ktlint's rules are switched on when a
+ktlint baseline is among the files. Each entry is matched to greenlight's findings the way its tool
 matches its own:
 
 - **detekt**: an entry is `Rule:File.kt:signature`. A finding is held when its rule, its file's *name*
@@ -455,61 +471,64 @@ matches its own:
   held, the one on the line that reads like the entry's `errorLine1` is.
 - **ktlint**: an entry is a file, a line, a column and a rule; it holds the findings there.
 
-Entries for rules that dittomark does not run (not ported, or off in this configuration) are not
+Entries for rules that greenlight does not run (not ported, or off in this configuration) are not
 lost: they are kept in the baseline as they are, in a `#pending` section at its end, and hold the
-findings of those rules, each tool's way, as soon as the rules run. `dittomark baseline` without
+findings of those rules, each tool's way, as soon as the rules run. `greenlight baseline` without
 `--import` keeps them while the rule still does not run. The report (printed, or written by
 `--output FILE`) counts the entries read, matched, kept and matched nothing, and lists the last, with
-what dittomark reports in a file of that name: they are code that was fixed since, or something
-dittomark misses. Importing again adds to the baseline file; delete it to start afresh.
+what greenlight reports in a file of that name: they are code that was fixed since, or something
+greenlight misses. Importing again adds to the baseline file; delete it to start afresh.
 
 ## GitHub Action
 
 ```yaml
 jobs:
-  dittomark:
+  greenlight:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
-      - uses: aglose/dittomark@vX.Y.Z
-        with:
-          version: vX.Y.Z          # or latest
+      - uses: aglose/greenlight@v0      # or a release, @v0.2.0, to stay on it
 ```
+
+The action is on [GitHub Marketplace](https://github.com/marketplace?type=actions&query=greenlight).
+It runs the release it is pinned to: `@v0.2.0` runs v0.2.0, `@v0` the newest v0.x release (the
+`v0` tag moves with each release), and any other ref (a branch, a commit) the latest release, unless
+`version` says otherwise.
 
 The action downloads the release's binary for the runner (Linux x64 and arm64, glibc or musl,
 macOS arm64 and x64, Windows x64; Windows on Arm runs the x64 build), checks it against the
-release's `checksums.txt`, puts it on `PATH` and runs `dittomark check` in `working-directory`. The
-step fails when the check does (exit 1: a new error; 2: dittomark could not run). Findings are
+release's `checksums.txt`, puts it on `PATH` and runs `greenlight check` in `working-directory`. The
+step fails when the check does (exit 1: a new error; 2: greenlight could not run). Findings are
 annotations on the pull request's diff, named relative to the repository root even when
 `working-directory` is a subdirectory of it (give the project root as `working-directory`, not as a
 path in `args`: annotation paths are corrected for the first only).
 
 | Input | Default | |
 |---|---|---|
-| `version` | `latest` | A release tag (`v0.1.0`; `0.1.0` is read as that), or `latest`, resolved through the API on every run. Pin one: a new release can change the findings. |
-| `args` | `check` | `dittomark`'s arguments, split as the shell splits them. Empty: only install it. |
+| `version` | the action's tag | A release tag (`v0.1.0`; `0.1.0` is read as that), or `latest`, resolved through the API on every run. Empty: the release the action is pinned to (`@v0.1.0`; `@v0` is the newest v0.x), else `latest`. |
+| `args` | `check` | `greenlight`'s arguments, split as the shell splits them. Empty: only install it. |
 | `working-directory` | `.` | The project root, relative to the workspace. |
 | `token` | `github.token` | The token releases are read with. The default reads this public repository; pass another for a fork's private releases or a separate rate limit. |
-| `repository` | `aglose/dittomark` | Where releases are downloaded from. |
-| `cache` | `true` | Keep the library type index (`DITTOMARK_CACHE_DIR`) between runs with `actions/cache`. |
-| `cache-key-prefix` | `dittomark` | The start of every cache key the action saves. |
+| `repository` | `aglose/greenlight` | Where releases are downloaded from. |
+| `cache` | `true` | Keep the library type index (`GREENLIGHT_CACHE_DIR`) between runs with `actions/cache`. |
+| `cache-key-prefix` | `greenlight` | The start of every cache key the action saves. |
 | `sarif-file` | | Write the findings as SARIF to this file (relative to the workspace) instead of annotations: adds `--format sarif --output FILE`. |
 
 | Output | |
 |---|---|
 | `binary-path` | The binary's absolute path, for later steps (it is on `PATH` too). |
 | `version` | The release that ran (what `latest` resolved to). |
-| `findings-count` | How many new findings (not in the baseline) the run reported: counted in the SARIF report when the action wrote one, else read from dittomark's summary on standard error, else counted in the report on standard output. Empty when it cannot be told (`args` empty or not a check, `--output` with `--quiet`, exit 2). |
+| `findings-count` | How many new findings (not in the baseline) the run reported: counted in the SARIF report when the action wrote one, else read from greenlight's summary on standard error, else counted in the report on standard output. Empty when it cannot be told (`args` empty or not a check, `--output` with `--quiet`, exit 2). |
 | `sarif-file` | The SARIF report's absolute path, when `sarif-file` is set. |
 
-Two caches, both with `actions/cache@v6`: the binary, keyed `dittomark-bin-TARGET-VERSION` (a
+Two caches, both with `actions/cache@v6`: the binary, keyed `greenlight-bin-TARGET-VERSION` (a
 cache hit skips the download, and with a pinned version, every API call); and with `cache: true`,
-`DITTOMARK_CACHE_DIR`, the libraries' type index (see `[types]`), keyed
-`dittomark-libs-TARGET-VERSION-HASH`, where HASH is of `**/*.gradle*`, `**/libs.versions.toml` and
-`.dittomark/model` under `working-directory`; a key with another HASH of the same release is
-restored when there is no exact one. `DITTOMARK_CACHE_DIR` stays set for the rest of the job, and
-takes precedence over `[types] cache` in `dittomark.toml`.
+`GREENLIGHT_CACHE_DIR`, the libraries' type index (see `[types]`), keyed
+`greenlight-libs-TARGET-VERSION-HASH`, where HASH is of `**/*.gradle*`, `**/libs.versions.toml` and
+`.greenlight/model` under `working-directory`; a key with another HASH of the same release is
+restored when there is no exact one. `GREENLIGHT_CACHE_DIR` stays set for the rest of the job, and
+takes precedence over `[types] cache` in `greenlight.toml`.
 
 Code Scanning, with the findings kept in the repository's Security tab instead of annotations:
 
@@ -519,22 +538,21 @@ Code Scanning, with the findings kept in the repository's Security tab instead o
       security-events: write
     steps:
       - uses: actions/checkout@v7
-      - uses: aglose/dittomark@vX.Y.Z
-        id: dittomark
+      - uses: aglose/greenlight@v0
+        id: greenlight
         with:
-          version: vX.Y.Z
-          sarif-file: dittomark.sarif
+          sarif-file: greenlight.sarif
         continue-on-error: true    # upload the report even when the check fails
       - uses: github/codeql-action/upload-sarif@v3
         with:
-          sarif_file: dittomark.sarif
-          category: dittomark
-      - if: steps.dittomark.outcome == 'failure'
+          sarif_file: greenlight.sarif
+          category: greenlight
+      - if: steps.greenlight.outcome == 'failure'
         run: exit 1
 ```
 
-A later step can run the binary again (`dittomark fix --dry-run`, `dittomark baseline`), or read
-`steps.dittomark.outputs.findings-count`; a step after a failed check needs `if: always()` (or the
+A later step can run the binary again (`greenlight fix --dry-run`, `greenlight baseline`), or read
+`steps.greenlight.outputs.findings-count`; a step after a failed check needs `if: always()` (or the
 check `continue-on-error: true`). `.github/workflows/action-test.yml` exercises the action on each
 kind of runner (run it by hand once a release exists).
 
@@ -545,9 +563,9 @@ warnings as errors, then every test binary with `cargo test --release --no-fail-
 fixtures (`tests/fixtures/types/`) read three libraries they were recorded with: kotlin-stdlib,
 kotlinx-coroutines and the JDK's `java.base.jmod`. `tools/ci/classpath.sh` fetches the two jars from
 Maven Central, checks them against the SHA-256 sums in `tools/ci/classpath.sha256` (a mismatch stops
-it), keeps them in `target/ci-libs`, and writes the list `DITTOMARK_TEST_CLASSPATH` names; the JDK is
+it), keeps them in `target/ci-libs`, and writes the list `GREENLIGHT_TEST_CLASSPATH` names; the JDK is
 the one in `JAVA_HOME` (CI uses Temurin 21.0.6+7). Under `tools/ci/test.sh`, and wherever `CI` is set,
-a missing classpath fails those tests; a plain `cargo test` without `DITTOMARK_TEST_CLASSPATH` skips
+a missing classpath fails those tests; a plain `cargo test` without `GREENLIGHT_TEST_CLASSPATH` skips
 them and prints why. Tests that need an Android SDK or a Gradle cache skip the same way.
 
 ## Docs
@@ -555,4 +573,4 @@ them and prints why. Tests that need an Android SDK or a Gradle cache skip the s
 - [docs/CUSTOM-RULES.md](docs/CUSTOM-RULES.md): your own rules (YAML rule packs, Rust rule crates, plugins), and keeping detekt and lint jars
 - [docs/PORTING.md](docs/PORTING.md): the Kotlin tree, and porting a detekt rule
 - [docs/PORTING-LINT.md](docs/PORTING-LINT.md): porting an Android lint detector
-- [docs/TRYING-IT-OUT.md](docs/TRYING-IT-OUT.md): checklist for trying dittomark on another repository
+- [docs/TRYING-IT-OUT.md](docs/TRYING-IT-OUT.md): checklist for trying greenlight on another repository

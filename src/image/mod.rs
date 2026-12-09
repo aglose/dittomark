@@ -11,7 +11,7 @@
 //! colour profiles ignored as it ignores them) and GIF (the first image, its transparent index
 //! applied). A JPEG that `ImageIO` can read is opaque; its colours are not decoded.
 //! What these readers would do with a file that is damaged or unusual (a checksum that does not
-//! match, data after the image, an ancillary chunk of a palette image that dittomark does not
+//! match, data after the image, an ancillary chunk of a palette image that greenlight does not
 //! parse as the JDK does) is `Unknown`, and a check that would need it says nothing.
 
 mod gif;
@@ -68,7 +68,7 @@ impl Format {
     }
 }
 
-/// An answer, or `Unknown` where dittomark cannot tell what `ImageIO` would say.
+/// An answer, or `Unknown` where greenlight cannot tell what `ImageIO` would say.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Known<T> {
     Is(T),

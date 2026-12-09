@@ -10,7 +10,7 @@
 //! reporting escapes (`field`, `array`, `argument`, `returns`), receiver calls (`receiver`), and
 //! callable references (`method_reference`).
 //!
-//! Follows dittomark's "unknown is silent" discipline: when resolution fails (`Why::*`) on a
+//! Follows greenlight's "unknown is silent" discipline: when resolution fails (`Why::*`) on a
 //! tracked value, receiver, or potential target call, `state.uncertain` / `state.failed_resolve`
 //! is set so callers never over-report where lint resolves.
 
@@ -1240,7 +1240,7 @@ fn tracked_receiver(cx: &mut Typed, call: u32, st: &mut FlowState) -> TrackedRec
 }
 
 /// Whether the innermost implicit receiver around `call` (the one a generic `T.scope { }` call
-/// binds) is a receiver lambda's `this`; `None` where dittomark cannot tell.
+/// binds) is a receiver lambda's `this`; `None` where greenlight cannot tell.
 fn implicit_receiver_is_lambda(cx: &mut Typed, call: u32) -> Option<bool> {
     let mut cur = cx.f.tree.parent_of(call);
     while let Some(a) = cur {
@@ -1667,7 +1667,7 @@ mod tests {
     }
 
     fn run_target_test(src: &str) -> Option<TargetResult> {
-        let cp_path = std::env::var_os("DITTOMARK_TEST_CLASSPATH").or_else(|| std::env::var_os("DITTOMARK_TEST_LINT_CLASSPATH"));
+        let cp_path = std::env::var_os("GREENLIGHT_TEST_CLASSPATH").or_else(|| std::env::var_os("GREENLIGHT_TEST_LINT_CLASSPATH"));
         let entries: Vec<_> = cp_path
             .as_ref()
             .and_then(|p| std::fs::read_to_string(p).ok())
@@ -1750,7 +1750,7 @@ fun Builder.customExt() {}
 
     #[test]
     fn tracks_scope_functions_when_stdlib_present() {
-        if std::env::var_os("DITTOMARK_TEST_CLASSPATH").is_none() && std::env::var_os("DITTOMARK_TEST_LINT_CLASSPATH").is_none() {
+        if std::env::var_os("GREENLIGHT_TEST_CLASSPATH").is_none() && std::env::var_os("GREENLIGHT_TEST_LINT_CLASSPATH").is_none() {
             return;
         }
         let cases = [

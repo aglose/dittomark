@@ -4,7 +4,7 @@
 //! Issues:
 //! - DuplicateDivider: Unnecessary Divider Copy (kotlin-syntactic)
 //!
-//! Ported for Kotlin (dittomark does not parse Java). lint visits the classes that extend
+//! Ported for Kotlin (greenlight does not parse Java). lint visits the classes that extend
 //! `android.support.v7.widget.RecyclerView.ItemDecoration` and reports, at the name, one named
 //! `DividerItemDecoration` whose light class declares fields `HORIZONTAL_LIST` and
 //! `VERTICAL_LIST` (`findFieldByName(…, false)`), unless it is
@@ -17,7 +17,7 @@
 //!
 //! The supertype is decided as the source says it: written as that class (by import, `*` import
 //! or in full; `RecyclerView.ItemDecoration` with `RecyclerView` imported), or through classes
-//! declared in this file. Not decided (lint reports, dittomark does not): a superclass chain through
+//! declared in this file. Not decided (lint reports, greenlight does not): a superclass chain through
 //! a class declared in another file.
 
 use crate::rules::lint::web_view_client::extends_any;
@@ -37,7 +37,7 @@ pub static DUPLICATE_DIVIDER: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&DUPLICATE_DIVIDER];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const ITEM_DECORATION: &str = "android.support.v7.widget.RecyclerView.ItemDecoration";

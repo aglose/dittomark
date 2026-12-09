@@ -4,7 +4,7 @@
 //! or an XML element/attribute selector, plus the message, severity and files. Packs are read on
 //! every run, so changing a rule needs no build, and a pack is versioned with the project (or
 //! shared between projects as a file). Custom rules are rules like any other: the same walk, the
-//! same baseline, `@Suppress("Id")` / `tools:ignore`, the same reports. `dittomark test-rules PACK`
+//! same baseline, `@Suppress("Id")` / `tools:ignore`, the same reports. `greenlight test-rules PACK`
 //! runs the examples each rule carries.
 //!
 //! ```yaml
@@ -30,8 +30,8 @@
 //! ```
 //!
 //! Rules that need more than patterns (state across a class, arithmetic, project-wide facts) are
-//! written in Rust against the same API as dittomark's own rules and compiled into a binary with
-//! `dittomark::cli::run_with`; see docs/CUSTOM-RULES.md.
+//! written in Rust against the same API as greenlight's own rules and compiled into a binary with
+//! `greenlight::cli::run_with`; see docs/CUSTOM-RULES.md.
 
 pub mod pattern;
 
@@ -164,7 +164,7 @@ fn regex_opt(v: Option<&Yaml>, what: &str) -> Result<Option<Regex>, String> {
     }
 }
 
-/// A node kind by its name in dittomark's tree (`Fun`, `Call`, `NameRef`, …).
+/// A node kind by its name in greenlight's tree (`Fun`, `Call`, `NameRef`, …).
 fn kind_by_name(name: &str) -> Option<K> {
     let last = K::FunctionLiteral as u8;
     (0..=last).map(|i| {
@@ -641,7 +641,7 @@ pub fn run_tests(pack: &Pack) -> Vec<String> {
 fn count(rule: &dyn KtRule, code: &str) -> usize {
     let mut ws = KtWorkspace::default();
     ws.parse(code.as_bytes());
-    let src: String = if ws.syntax_errors > 0 { format!("fun __dittomark_example() {{\n{code}\n}}\n") } else { code.to_string() };
+    let src: String = if ws.syntax_errors > 0 { format!("fun __greenlight_example() {{\n{code}\n}}\n") } else { code.to_string() };
     ws.parse(src.as_bytes());
     let f = KtFile::new("Example.kt", src.as_bytes(), &ws.lexed, &ws.tree);
     let mut sink = Sink::new();
@@ -660,7 +660,7 @@ mod tests {
     use super::*;
 
     fn pack(yaml: &str) -> Pack {
-        let dir = std::env::temp_dir().join(format!("dittomark-pack-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("greenlight-pack-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let p = dir.join(format!("{}.yml", yaml.len()));
         std::fs::write(&p, yaml).unwrap();
@@ -712,7 +712,7 @@ rules:
 
     #[test]
     fn errors_name_the_rule() {
-        let dir = std::env::temp_dir().join(format!("dittomark-pack-err-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("greenlight-pack-err-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let p = dir.join("bad.yml");
         std::fs::write(&p, "rules:\n  - id: Bad\n    message: m\n    pattern: \"fun (\"\n").unwrap();
@@ -725,7 +725,7 @@ rules:
 
     #[test]
     fn declaration_name_where_and_multiline_pack_tests_work() {
-        let dir = std::env::temp_dir().join(format!("dittomark-pack-name-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("greenlight-pack-name-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let p = dir.join("naming.yml");
         std::fs::write(

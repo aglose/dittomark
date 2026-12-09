@@ -1,7 +1,7 @@
 //! Android lint's `private-apis.txt` lookup (non-SDK restricted reflection APIs).
 //!
 //! Read lazily from the installed Android command-line tools' `tools.lint-checks.jar` (or
-//! `DITTOMARK_LINT_CHECKS_JAR`), once per process per jar path, with a binary-searched class index
+//! `GREENLIGHT_LINT_CHECKS_JAR`), once per process per jar path, with a binary-searched class index
 //! over the raw `private-apis.txt` bytes.
 
 use super::zip::{Store, Zip};
@@ -42,7 +42,7 @@ pub struct PrivateApiDb {
 }
 
 fn find_lint_checks_jar(entries: &[PathBuf]) -> Option<PathBuf> {
-    if let Some(p) = std::env::var_os("DITTOMARK_LINT_CHECKS_JAR").filter(|v| !v.is_empty()) {
+    if let Some(p) = std::env::var_os("GREENLIGHT_LINT_CHECKS_JAR").filter(|v| !v.is_empty()) {
         let p = PathBuf::from(p);
         if p.is_file() {
             return Some(p);

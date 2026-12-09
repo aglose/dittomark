@@ -1,5 +1,5 @@
 #!/bin/bash
-# The Kotlin compiler's tree for Kotlin files, in `dittomark dump`'s format, with dittomark's documented
+# The Kotlin compiler's tree for Kotlin files, in `greenlight dump`'s format, with greenlight's documented
 # differences applied (see PsiDump.java): the evidence the parser corpus is checked against.
 #   tools/psidump/run.sh FILE...                 print the trees
 #   tools/psidump/run.sh --corpus                (re)write tests/parser/*.tree

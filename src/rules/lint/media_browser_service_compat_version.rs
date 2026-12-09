@@ -7,9 +7,9 @@
 //!
 //! Reports on the module's `build.gradle.kts` (via lint's `GradleDetector.getDependencyLocation`
 //! heuristic) when a non-test class/object strictly extends
-//! `android.support.v4.media.MediaBrowserServiceCompat` and `.dittomark/model` shows the module's
+//! `android.support.v4.media.MediaBrowserServiceCompat` and `.greenlight/model` shows the module's
 //! resolved `com.android.support:support-v4` compile dependency is older than `24.0.0`.
-//! Stays silent when `.dittomark/model` is absent (matching CLI lint where `buildVariant` is null).
+//! Stays silent when `.greenlight/model` is absent (matching CLI lint where `buildVariant` is null).
 
 use super::types::Typed;
 use crate::rules::prelude::*;
@@ -32,7 +32,7 @@ pub static INCOMPATIBLE_MEDIA_BROWSER_SERVICE_COMPAT_VERSION: RuleMeta = RuleMet
 
 pub static ISSUES: &[&RuleMeta] = &[&INCOMPATIBLE_MEDIA_BROWSER_SERVICE_COMPAT_VERSION];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const MEDIA_BROWSER_SERVICE_COMPAT: &str = "android.support.v4.media.MediaBrowserServiceCompat";

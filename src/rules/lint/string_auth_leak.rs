@@ -10,7 +10,7 @@
 //! `StringFormatDetector.FORMAT`), and reports the range from one character after the match's
 //! start (the `+ 1` steps over a Java literal's opening quote).
 //!
-//! Ported for Kotlin (dittomark does not parse Java). What lint sees there:
+//! Ported for Kotlin (greenlight does not parse Java). What lint sees there:
 //! - each `ULiteralExpression` is one *token* of a string template: the lexer cuts the literal
 //!   text at every line break, `"` and `\` of a raw string and at every lone `$`; escapes and
 //!   templates end a token. So a match never spans a template, an escape or a line.
@@ -38,7 +38,7 @@ pub static AUTH_LEAK: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&AUTH_LEAK];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]

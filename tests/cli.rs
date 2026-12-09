@@ -1,16 +1,16 @@
-//! The command line's conventions, run as the `dittomark` binary: `--version`, each command's
+//! The command line's conventions, run as the `greenlight` binary: `--version`, each command's
 //! `--help`, the exit-code contract (0 clean, 1 findings, 2 errors) and `--exit-zero`,
 //! `--no-types` / `--require-model` (and their `[types]` keys), parallel `fix`, and `rules --json`
 //! / `explain`.
 
-use dittomark::model::{key, Model, MODEL_FILE};
+use greenlight::model::{key, Model, MODEL_FILE};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
-const BIN: &str = env!("CARGO_BIN_EXE_dittomark");
+const BIN: &str = env!("CARGO_BIN_EXE_greenlight");
 
 fn run(args: &[&str]) -> Output {
-    Command::new(BIN).args(args).env_remove("GITHUB_ACTIONS").env("DITTOMARK_CACHE_DIR", "").output().expect("run dittomark")
+    Command::new(BIN).args(args).env_remove("GITHUB_ACTIONS").env("GREENLIGHT_CACHE_DIR", "").output().expect("run greenlight")
 }
 
 fn code(o: &Output) -> i32 {
@@ -26,7 +26,7 @@ fn stderr(o: &Output) -> String {
 }
 
 fn temp_dir(tag: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("dittomark-cli-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("greenlight-cli-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir
@@ -56,7 +56,7 @@ fn version_prints_version_commit_and_target() {
     assert_eq!(outs[0], outs[1]);
     assert_eq!(outs[0], outs[2]);
     let line = outs[0].trim_end();
-    let prefix = format!("dittomark {} (", env!("CARGO_PKG_VERSION"));
+    let prefix = format!("greenlight {} (", env!("CARGO_PKG_VERSION"));
     assert!(line.starts_with(&prefix) && line.ends_with(')'), "{line}");
     // `(<commit> <target>)`: two words, the commit `unknown` without git.
     let inner = &line[prefix.len()..line.len() - 1];
@@ -71,7 +71,7 @@ fn every_command_has_its_own_help() {
         for flag in ["--help", "-h"] {
             let o = run(&[cmd, flag]);
             assert_eq!(code(&o), 0, "{cmd} {flag}: {}", stderr(&o));
-            assert!(stdout(&o).starts_with(&format!("Usage: dittomark {cmd}")), "{cmd} {flag}: {}", stdout(&o));
+            assert!(stdout(&o).starts_with(&format!("Usage: greenlight {cmd}")), "{cmd} {flag}: {}", stdout(&o));
         }
         // After other options too, and as `help COMMAND`.
         let o = run(&[cmd, "--quiet", "--help"]);
@@ -107,9 +107,24 @@ fn usage_errors_exit_2() {
     assert_eq!(code(&o), 2);
     let o = run(&["check", "--bogus"]);
     assert_eq!(code(&o), 2);
-    assert!(stderr(&o).contains("dittomark check --help"), "{}", stderr(&o));
+    assert!(stderr(&o).contains("greenlight check --help"), "{}", stderr(&o));
     let o = run(&["check", "--threads"]);
     assert_eq!(code(&o), 2);
+}
+
+// The configuration's name before the project was renamed from dittomark is still read, and
+// `greenlight.toml` wins when both are there.
+#[test]
+fn legacy_dittomark_toml_is_read() {
+    let dir = temp_dir("legacy-config");
+    std::fs::write(dir.join("dittomark.toml"), "[detekt]\nconfig-version = \"2.0.0-alpha.6\"\n").unwrap();
+    std::fs::write(dir.join("Clean.kt"), "package p\n").unwrap();
+    let o = run(&["check", s(&dir), "--quiet"]);
+    assert_eq!(code(&o), 2, "{}", stderr(&o));
+    assert!(stderr(&o).contains("dittomark.toml"), "{}", stderr(&o));
+    std::fs::write(dir.join("greenlight.toml"), "").unwrap();
+    let o = run(&["check", s(&dir), "--only", "EmptyFunctionBlock", "--quiet"]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
 }
 
 #[test]
@@ -129,7 +144,7 @@ fn exit_codes_clean_findings_and_errors() {
     assert_eq!(code(&shadow), 0);
     assert_eq!(stdout(&shadow), stdout(&found));
 
-    // Errors stay 2 with --exit-zero: a missing root, an invalid dittomark.toml, a bad format.
+    // Errors stay 2 with --exit-zero: a missing root, an invalid greenlight.toml, a bad format.
     let missing = dir.join("no-such-dir");
     assert_eq!(code(&run(&["check", s(&missing), "--exit-zero"])), 2);
     let toml = dir.join("bad.toml");
@@ -166,9 +181,9 @@ fn no_types_turns_typed_rules_off_and_skips_the_second_pass() {
     assert!(err.contains("type rules: off"), "{err}");
     assert!(err.contains("0 rules on"), "{err}");
 
-    // The same from dittomark.toml.
+    // The same from greenlight.toml.
     let dir = temp_dir("no-types-toml");
-    let toml = dir.join("dittomark.toml");
+    let toml = dir.join("greenlight.toml");
     std::fs::write(&toml, "[types]\nenabled = false # syntax only\n").unwrap();
     let from_toml = run(&["check", s(&fixture), "--only", TYPED_RULE, "--no-baseline", "--stats", "--config", s(&toml)]);
     assert_eq!(code(&from_toml), 0, "{}", stderr(&from_toml));
@@ -195,7 +210,7 @@ fn no_types_holds_the_baseline_entries_of_rules_typed_by_their_configuration() {
     let dir = temp_dir("no-types-sets");
     std::fs::create_dir_all(dir.join("src/main/kotlin")).unwrap();
     std::fs::create_dir_all(dir.join("src/test/kotlin")).unwrap();
-    std::fs::write(dir.join("dittomark.toml"), "[lint]\nenabled = false\n\n[[detekt.sets]]\ninclude = [\"src/test/**\"]\nconfig = \"tests.yml\"\n").unwrap();
+    std::fs::write(dir.join("greenlight.toml"), "[lint]\nenabled = false\n\n[[detekt.sets]]\ninclude = [\"src/test/**\"]\nconfig = \"tests.yml\"\n").unwrap();
     std::fs::write(dir.join("tests.yml"), "style:\n  ForbiddenSuperclass:\n    active: true\n    parentClasses:\n      - value: 'p.Base'\n").unwrap();
     std::fs::write(dir.join("src/main/kotlin/A.kt"), "package p\n\nclass A\n").unwrap();
     std::fs::write(dir.join("src/test/kotlin/T.kt"), "package p\n\nopen class Base\n\nclass T : Base()\n").unwrap();
@@ -222,7 +237,7 @@ fn no_types_holds_a_set_typed_rules_entries_only_in_that_sets_files() {
     let dir = temp_dir("no-types-set-scope");
     std::fs::create_dir_all(dir.join("src/main/kotlin")).unwrap();
     std::fs::create_dir_all(dir.join("src/test/kotlin")).unwrap();
-    std::fs::write(dir.join("dittomark.toml"), "[lint]\nenabled = false\n\n[[detekt.sets]]\ninclude = [\"src/test/**\"]\nconfig = \"tests.yml\"\n").unwrap();
+    std::fs::write(dir.join("greenlight.toml"), "[lint]\nenabled = false\n\n[[detekt.sets]]\ninclude = [\"src/test/**\"]\nconfig = \"tests.yml\"\n").unwrap();
     std::fs::write(dir.join("tests.yml"), "complexity:\n  LongParameterList:\n    active: true\n    ignoreAnnotatedParameter: ['Foo']\n").unwrap();
     let long = "fun f(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int) {}\n";
     let short = "fun f(a: Int) {}\n";
@@ -255,16 +270,16 @@ fn no_types_holds_a_set_typed_rules_entries_only_in_that_sets_files() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// `dittomark check FIXTURE ARGS…` with the fixture's own detekt configuration (`config.yml`),
-/// if it has one, and `DITTOMARK_CACHE_DIR` set to `cache`.
+/// `greenlight check FIXTURE ARGS…` with the fixture's own detekt configuration (`config.yml`),
+/// if it has one, and `GREENLIGHT_CACHE_DIR` set to `cache`.
 fn check_fixture(fixture: &Path, args: &[&str], cache: &str) -> Output {
     let mut c = Command::new(BIN);
-    c.arg("check").arg(fixture).args(args).env_remove("GITHUB_ACTIONS").env("DITTOMARK_CACHE_DIR", cache);
+    c.arg("check").arg(fixture).args(args).env_remove("GITHUB_ACTIONS").env("GREENLIGHT_CACHE_DIR", cache);
     let yml = fixture.join("config.yml");
     if yml.is_file() {
         c.arg("--detekt-config").arg(yml);
     }
-    c.output().expect("run dittomark")
+    c.output().expect("run greenlight")
 }
 
 /// The fixtures (each a directory with the real tool's `expected*.xml`) under `tests/fixtures/<kind>`.
@@ -351,9 +366,9 @@ fn no_types_never_adds_findings() {
     let classpath = |var: &str| std::env::var_os(var).map(PathBuf::from).filter(|p| p.is_file());
     // What is read from the libraries is kept for the next fixture's run.
     let cache = temp_dir("no-types-sweep");
-    let detekt_cp = classpath("DITTOMARK_TEST_CLASSPATH");
-    let lint_cp = classpath("DITTOMARK_TEST_LINT_CLASSPATH").map(|p| std::fs::read_to_string(p).unwrap());
-    let lint_modules = dittomark::rules::lint::modules();
+    let detekt_cp = classpath("GREENLIGHT_TEST_CLASSPATH");
+    let lint_cp = classpath("GREENLIGHT_TEST_LINT_CLASSPATH").map(|p| std::fs::read_to_string(p).unwrap());
+    let lint_modules = greenlight::rules::lint::modules();
     let every_rule = || vec!["--all-rules".to_string(), "--ktlint".to_string()];
     // Each fixture, with the flags of each pair of runs (with types and without) over it.
     let mut cases: Vec<(PathBuf, Vec<Vec<String>>)> = Vec::new();
@@ -468,10 +483,10 @@ fn require_model_fails_without_a_fresh_model() {
     // Missing.
     let missing = go(&["--require-model", "--exit-zero"]);
     assert_eq!(code(&missing), 2, "{}", stderr(&missing));
-    assert!(stderr(&missing).contains("--require-model: no .dittomark/model"), "{}", stderr(&missing));
+    assert!(stderr(&missing).contains("--require-model: no .greenlight/model"), "{}", stderr(&missing));
 
     // Out of date.
-    std::fs::create_dir_all(dir.join(".dittomark")).unwrap();
+    std::fs::create_dir_all(dir.join(".greenlight")).unwrap();
     let stale = Model { key: "00000000000000000000000000000000".into(), ..Model::default() };
     std::fs::write(dir.join(MODEL_FILE), stale.write()).unwrap();
     let out_of_date = go(&["--require-model"]);
@@ -488,13 +503,13 @@ fn require_model_fails_without_a_fresh_model() {
     let ok = go(&["--require-model"]);
     assert_eq!(code(&ok), 1, "{}", stderr(&ok));
 
-    // From dittomark.toml; the command line's --no-types over it; both on the command line clash.
+    // From greenlight.toml; the command line's --no-types over it; both on the command line clash.
     std::fs::remove_file(dir.join(MODEL_FILE)).unwrap();
-    std::fs::write(dir.join("dittomark.toml"), "[types]\nrequire-model = true\n").unwrap();
+    std::fs::write(dir.join("greenlight.toml"), "[types]\nrequire-model = true\n").unwrap();
     assert_eq!(code(&go(&[])), 2);
     assert_eq!(code(&go(&["--no-types"])), 0);
     assert_eq!(code(&go(&["--no-types", "--require-model"])), 2);
-    std::fs::write(dir.join("dittomark.toml"), "[types]\nrequire-model = true\nenabled = false\n").unwrap();
+    std::fs::write(dir.join("greenlight.toml"), "[types]\nrequire-model = true\nenabled = false\n").unwrap();
     assert_eq!(code(&go(&[])), 2);
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -512,7 +527,7 @@ fn fix_in_parallel_reports_in_path_order() {
             std::fs::write(&file, "package p\n\nfun f(a: Int) {\n    val x = 1\n}\n").unwrap();
         } else {
             std::fs::write(&file, "package p\n\nfun f(a :Int): Unit {\n    val x = 1;  \n}\n").unwrap();
-            expected.push(dittomark::paths::canonical(&file).unwrap());
+            expected.push(greenlight::paths::canonical(&file).unwrap());
         }
     }
     expected.sort();
@@ -601,7 +616,7 @@ fn github_actions_keeps_an_explicit_format() {
     let in_actions = |extra: &[&str]| {
         let mut args = vec!["check", s(&root), "--no-baseline"];
         args.extend_from_slice(extra);
-        let o = Command::new(BIN).args(&args).env("GITHUB_ACTIONS", "true").env("DITTOMARK_CACHE_DIR", "").output().expect("run dittomark");
+        let o = Command::new(BIN).args(&args).env("GITHUB_ACTIONS", "true").env("GREENLIGHT_CACHE_DIR", "").output().expect("run greenlight");
         assert_eq!(code(&o), 1, "{extra:?}: {}", stderr(&o));
         stdout(&o)
     };
@@ -620,8 +635,8 @@ fn write_file(p: &Path, text: &str) {
 
 #[test]
 fn parity_loads_model_before_engine_and_honors_require_model() {
-    use dittomark::lintopts::LintOptions;
-    use dittomark::model::{DetektModel, Module};
+    use greenlight::lintopts::LintOptions;
+    use greenlight::model::{DetektModel, Module};
     let dir = temp_dir("parity-model");
     write_file(&dir.join("settings.gradle.kts"), "include(\":app\")\n");
     write_file(&dir.join("app/build.gradle.kts"), "plugins { id(\"com.android.application\") }\n");
@@ -786,7 +801,7 @@ fn parity_accepts_repeatable_and_glob_reports() {
 
 #[test]
 fn model_print_key_if_stale_and_lint_jars_work_without_gradle() {
-    use dittomark::model::{Artifact, Module};
+    use greenlight::model::{Artifact, Module};
     let dir = temp_dir("model-cli-ergonomics");
     write_file(&dir.join("settings.gradle.kts"), "include(\":app\")\n");
     write_file(&dir.join("app/build.gradle.kts"), "plugins { id(\"com.android.application\") }\n");
@@ -854,11 +869,11 @@ fn parity_shadow_mode_targets_baseline_and_json() {
     );
     write_file(
         &dir.join("m2/src/main/kotlin/B.kt"),
-        "fun b() {\n    // TODO: only in dittomark\n}\n",
+        "fun b() {\n    // TODO: only in greenlight\n}\n",
     );
 
     // Record baseline when m1/A.kt has only the legacy TODO (m2/B.kt not yet touched or excluded via only m1).
-    let bl = dir.join("dittomark-baseline.txt");
+    let bl = dir.join("greenlight-baseline.txt");
     let mk_bl = run(&[
         "baseline",
         s(&dir),
@@ -962,7 +977,7 @@ fn baseline_prune_and_incremental_update() {
         &dir.join("m2/B.kt"),
         "fun b() {\n    // TODO: untouched module\n}\n",
     );
-    let bl = dir.join("dittomark-baseline.txt");
+    let bl = dir.join("greenlight-baseline.txt");
 
     // 1. Write initial whole-project baseline (3 findings).
     let init = run(&[

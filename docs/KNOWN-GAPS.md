@@ -1,31 +1,31 @@
 # Known gaps
 
-What dittomark does not yet do as detekt 2.0.0-alpha.7 and lint 9.6 do, kept current as work lands.
-`dittomark rules --unported` lists the issues that are not ported at all (they need types or the
+What greenlight does not yet do as detekt 2.0.0-alpha.7 and lint 9.6 do, kept current as work lands.
+`greenlight rules --unported` lists the issues that are not ported at all (they need types or the
 compiled classes) with the reason for each; this file is about the ones that are.
 
-The risks come first. An over-report (dittomark reports something the real tool does not) breaks
+The risks come first. An over-report (greenlight reports something the real tool does not) breaks
 a pull request for no reason; a miss only lets something through that the deep tier (the real
 tools, run off the pull request path) still catches.
 
 ## Over-report risks
 
-- **Java sources.** dittomark does not parse `.java` source files, so findings inside Java files are
+- **Java sources.** greenlight does not parse `.java` source files, so findings inside Java files are
   missed (not over-reported). Project checks whose answer can live in Java
   (`DefaultUncaughtExceptionDelegation`, `CredentialManagerMisuse`, `MissingClass`,
   `ScheduleExactAlarm`, `SetAndClearCommunicationDevice`, `ReportShortcutUsage`,
   `BadConfigurationProvider`, `FirebaseMessaging`) already record `.java` file facts (`p.has_java()`
   / `p.has_java_in_module()` / `p.java_may_declare()`) and stay silent where Java could decide.
-- **Command-line layout manifests.** Outside Gradle, dittomark checks manifests below the root with
+- **Command-line layout manifests.** Outside Gradle, greenlight checks manifests below the root with
   the root's SDK levels; lint checks only the root project, or each top-level subproject with
   its own levels (12 extra findings in one probe). Gradle builds are not affected.
-- **Gradle settings dittomark cannot evaluate.** lint checks see only the projects
+- **Gradle settings greenlight cannot evaluate.** lint checks see only the projects
   `settings.gradle(.kts)` includes. When the includes are not string literals (a loop, a list
   variable, a settings plugin) or a `projectDir` line is not `project("…").projectDir =
   file("…")` (or `File("…")`) with double quotes, every directory with a build script counts as a
   project, so a left-over module the settings leave out is still checked. A `src/` folder of a
   directory that is no project is left out either way.
-- **`<uses-sdk>` values with spaces.** `" 34"` is trimmed by dittomark and not by lint.
+- **`<uses-sdk>` values with spaces.** `" 34"` is trimmed by greenlight and not by lint.
 - **app_links_valid.rs** could report a split that lint drops when lint's manifest merger
   crashes (not modelled).
 - **ExifInterface** (lint-kt-08): shadowed local/same-file `ExifInterface` declarations and
@@ -39,7 +39,7 @@ tools, run off the pull request path) still catches.
   variables. Remaining limitations are syntactic misses (cross-file type aliases, inferred
   receivers without type resolution).
 - **Gradle script checks** (`gradle_dsl.rs`): a script that declares its own `String.invoke`
-  makes lint read `"name"("group:artifact:1.+")` differently; dittomark still reads it as
+  makes lint read `"name"("group:artifact:1.+")` differently; greenlight still reads it as
   Gradle's.
 - **LintImpl checks** (`lint_detector.rs`): a bad URL written twice in one detector is reported
   where it is first written, which assumes lint visits the class in that order.
@@ -62,18 +62,18 @@ tools, run off the pull request path) still catches.
 - **Wakelock flow messages.** lint's `ControlFlowGraph` visits an `if` before its condition,
   names binary operators (`→ == →`), constructor calls (`<init>()`), thrown and declared
   exception types (`→ java.lang.InterruptedException exit`), desugars `?:`/`?.`, and walks into
-  lambdas and loops in its own order. dittomark reports the "`release()` call is not always
+  lambdas and loops in its own order. greenlight reports the "`release()` call is not always
   reached" finding only where the method has none of those (no loop, `throw`, lambda, `?.`, `?:`
   or object literal; plain branch conditions; exception edges only out of project functions
   without `@Throws` or Kotlin standard-library calls); elsewhere it leaves the finding to lint
   (`wakelock/adversarial_flow`: 13 missed). A project function with `@Throws` but an empty body
   lint also treats as throwing.
 - **EnqueueWork** in a lambda whose value is unused (`val g = { wm.beginWith(w) }`,
-  `xs.map { wm.beginWith(w) }`): lint reports, dittomark does not (`work_manager/adversarial`).
+  `xs.map { wm.beginWith(w) }`): lint reports, greenlight does not (`work_manager/adversarial`).
 - **WrongThreadInterprocedural** wherever lint's breadth-first search has a choice: two
   thread-annotated entry points reaching the same call site, or one method with several
   violating calls (`l.a(); l.b()`). lint reports one path, picked by hash-map order, which
-  differs between lint versions and between two runs of the same lint 9.6; dittomark reports
+  differs between lint versions and between two runs of the same lint 9.6; greenlight reports
   none of them, nor any path that could meet one (`wrong_thread_interprocedural/basic` and
   `merged_paths`: 1 missed each; `adversarial`: 25, `contexts`: 10, these with the nodes the
   graph does not model: getters, constructors and `init` blocks, anonymous objects, callable
@@ -83,7 +83,7 @@ tools, run off the pull request path) still catches.
   overrides two (lint takes the first supertype's), and a method of an enum entry
   (`thread/adversarial`: 9 missed, `thread/contexts`: 3).
 - **Instantiatable** on a `sealed` Activity subclass (protected constructor): lint 9.6 reports
-  "The default constructor must be public", dittomark does not (`missing_class/basic`).
+  "The default constructor must be public", greenlight does not (`missing_class/basic`).
 - **UseSupportActionBar** after a smart cast or `as` cast to `AppCompatActivity`, and inside an
   anonymous or local `AppCompatActivity` subclass (`androidx_appcompat/use_support_action_bar`:
   5 missed, new in lint 9.6).
@@ -122,21 +122,21 @@ cases) is where the resolver cannot settle a type or callee, so the check stays 
 ## Findings lost coming from an earlier alpha
 
 Some rules that an earlier 2.0 alpha runs without a classpath run only with type resolution in
-alpha.7, so dittomark does not port them. A project that moves its pull-request gate from such an
-alpha to dittomark loses their findings silently.
+alpha.7, so greenlight does not port them. A project that moves its pull-request gate from such an
+alpha to greenlight loses their findings silently.
 
 - **UnusedParameter** (on by default). alpha.6 reports unused function parameters with no
   classpath; alpha.7 reports none.
 
 This is the only such rule between alpha.6 and alpha.7: of the rules both releases have, it is the
-only one that gained detekt's `RequiresAnalysisApi` marker, and on dittomark's detekt fixtures
-alpha.6, with no classpath, reports no other rule that `dittomark rules --unported` lists as needing
+only one that gained detekt's `RequiresAnalysisApi` marker, and on greenlight's detekt fixtures
+alpha.6, with no classpath, reports no other rule that `greenlight rules --unported` lists as needing
 type resolution. Releases before alpha.6 were not checked.
 
-The deep tier covers it: import a real detekt report (`[import]` in `dittomark.toml`) made by a
+The deep tier covers it: import a real detekt report (`[import]` in `greenlight.toml`) made by a
 run that includes the rule, which for alpha.7 means one with type resolution. Following an earlier
-alpha's defaults is [issue #2](https://github.com/aglose/dittomark/issues/2); as decided there, it
-covers only the rules dittomark implements, so it does not bring these back.
+alpha's defaults is [issue #2](https://github.com/aglose/greenlight/issues/2); as decided there, it
+covers only the rules greenlight implements, so it does not bring these back.
 
 ## Reviews not done
 
@@ -151,7 +151,7 @@ lint-typography-encoding; lint-drawables-misc; and the three library batches
 (lifecycle/activity/fragment, other androidx, third-party). Nor have the later `build.gradle.kts`
 checks (`gradle_dsl.rs`), the LintImpl checks and RecyclerView.
 
-Fixtures named `gap-*` record inputs where dittomark is known to miss findings (never to add
+Fixtures named `gap-*` record inputs where greenlight is known to miss findings (never to add
 them); the fixture test allows misses there and nothing else.
 
 ## Engine
@@ -161,14 +161,14 @@ them); the fixture test allows misses there and nothing else.
   whole XML visit when one detector throws (modelled only in app_links).
 - `ns_uri` returns the `xmlns` value undecoded (lint decodes entities).
 - The root manifest's `<uses-sdk>` is read under the literal `android:` prefix, not by namespace.
-- The module model carries `placeholder`, `res-value`, `build-config-field`, `res-config`, `compile_sdk`, and `variant-sdk` records from `.dittomark/model` (`#120`, Batch 4), with shared merged-manifest + placeholder helpers (`Project::merged_manifests` / `substitute_placeholders`) and `[lint] app-modules` / `--app-modules` app-scoped dependency filtering; full AGP variant manifest merging, non-manifest external-dependency inspection, version-catalog API, and `in_test_sources` in command-line layout remain partial.
+- The module model carries `placeholder`, `res-value`, `build-config-field`, `res-config`, `compile_sdk`, and `variant-sdk` records from `.greenlight/model` (`#120`, Batch 4), with shared merged-manifest + placeholder helpers (`Project::merged_manifests` / `substitute_placeholders`) and `[lint] app-modules` / `--app-modules` app-scoped dependency filtering; full AGP variant manifest merging, non-manifest external-dependency inspection, version-catalog API, and `in_test_sources` in command-line layout remain partial.
 - `XmlFile::stem()` cuts at the first dot.
-- `@SuppressLint` without its import suppresses in dittomark and not in lint 9.6.
+- `@SuppressLint` without its import suppresses in greenlight and not in lint 9.6.
 - The Gradle-path main target SDK has no command-line lint oracle (lint's CLI refuses Gradle
   layouts); it was checked against `./gradlew lint` on HomeSafe only.
 - MergeMarker scans manifest and resource XML; lint also scans Gradle scripts and .properties.
-- Without a `.dittomark/model`, lint's source sets are taken to be `<project>/src/<set>/`; when
-  `.dittomark/model` is present (`dittomark model`), custom Android `sourceSets` directories and
+- Without a `.greenlight/model`, lint's source sets are taken to be `<project>/src/<set>/`; when
+  `.greenlight/model` is present (`greenlight model`), custom Android `sourceSets` directories and
   manifests (`java.srcDirs`, `kotlin.srcDirs`, `res.srcDirs`, `assets.srcDirs`, `manifest.srcFile`)
   inside the project root are discovered and mapped to their owning module and source set.
 
@@ -194,7 +194,7 @@ them); the fixture test allows misses there and nothing else.
   not have (`EqualsWithHashCodeUseSameFields`, `OneTopLevelClassOrObjectPerFile` among the ported
   ones) do not run. Any other rules whose own behaviour changed between alpha.5 and alpha.7 still
   behave as in alpha.7. alpha.6 and other alphas are not supported; legacy 1.x signatures are
-  accepted during `baseline --import`. `dittomark rules` lists alpha.7's rule sets and defaults
+  accepted during `baseline --import`. `greenlight rules` lists alpha.7's rule sets and defaults
   whatever the version.
 - Imported reports (`[import]` / `--import-detekt` / `--import-lint` / `--import-ktlint`) preserve
   leading `/` on absolute paths outside the project root so imports skip outside-root paths
@@ -207,7 +207,7 @@ them); the fixture test allows misses there and nothing else.
   detekt `2.0.0-alpha.7` and `2.0.0-alpha.5` / `1.x` signatures when importing baselines. Imported
   detekt findings (`[import]`) resolve entity signatures from source line/column so `#pending`
   entries match them too.
-- **detekt** looks a finding up by file *name* in the module's baseline, so does dittomark; a
+- **detekt** looks a finding up by file *name* in the module's baseline, so does greenlight; a
   module is the nearest directory with a `build.gradle[.kts]` from the baseline's, else the
   baseline's own.
 - **lint** prefers an exact id, message and path match, and falls back to lint's normalized
@@ -233,16 +233,16 @@ KDoc code spans differently from detekt; 7 in 30,000 random comments still diffe
 
 Measured against `./gradlew lintDebug` (AGP 9.6.0-alpha02); fixtures in `tests/fixtures/lint/gradle_options`.
 
-- Without a `.dittomark/model`, options set anywhere but the literal statements of a module's
+- Without a `.greenlight/model`, options set anywhere but the literal statements of a module's
   `lint { }` block in its `build.gradle.kts` are not seen: a convention plugin, `buildSrc`,
-  `subprojects { }`, a Groovy script, a value from a variable (dittomark warns about the last).
-  Running `dittomark model` exports effective AGP `android.lint { ... }` options per module (along
+  `subprojects { }`, a Groovy script, a value from a variable (greenlight warns about the last).
+  Running `greenlight model` exports effective AGP `android.lint { ... }` options per module (along
   with `vectorDrawables.useSupportLibrary` and module `detekt` configs/excludes) so convention
   plugins and Groovy scripts apply automatically without duplicating them under `[lint]`.
 - A module that is not covered by `checkDependencies` is judged by its own options, as its own lint
   task does. A module covered by one (its `project(":x")` dependencies, transitively) is judged by
   its own options with that module's flags laid over them, as that module's task does; the module's
-  own task would report the same files with the module's options only, which dittomark does not
+  own task would report the same files with the module's options only, which greenlight does not
   also report. Flags are `warningsAsErrors`, `abortOnError` and so on; whether `disable`, the
   severity lists and `lint.xml` of a covering module apply to the dependencies' files was only
   checked for `lint.xml`, `warningsAsErrors` and the baseline.
@@ -255,4 +255,4 @@ Measured against `./gradlew lintDebug` (AGP 9.6.0-alpha02); fixtures in `tests/f
 - A finding a check reports with its own severity (`Incident.overrideSeverity`) and no option
   naming the issue keeps it; whether lint lets `lint.xml` override it was not measured.
 - `<option>` elements under `<issue>` in `lint.xml` are parsed and resolved across the `lint.xml` / `lintConfig` inheritance chain (`#120`, `src/lintopts.rs` and `src/config.rs`); individual lint checks read options via `LintOptions`/`Effective::option` on demand.
-- **Wave 5–6 deferrals (`#120`, `#121`, `#123`–`#125`):** `InvalidPackage` (`.jar`-only `JAVA_LIBRARY_SCOPE`), `TrulyRandom` (`.class`-only `CLASS_FILE_SCOPE`), `Aligned16KB` (absent from lint 8.9.0), and Layer-7 `Deprecation` remain in `src/rules/inventory.rs` `NOT_PORTED` so dittomark never over-reports (`UnsafeCast` was ported in Batch 3). All 42 newly ported `#41`–`#44` detekt type rules matched `detekt 2.0.0-alpha.7` with `0` extra and `0` missed findings across their 42 new fixtures and config-variant tests.
+- **Wave 5–6 deferrals (`#120`, `#121`, `#123`–`#125`):** `InvalidPackage` (`.jar`-only `JAVA_LIBRARY_SCOPE`), `TrulyRandom` (`.class`-only `CLASS_FILE_SCOPE`), `Aligned16KB` (absent from lint 8.9.0), and Layer-7 `Deprecation` remain in `src/rules/inventory.rs` `NOT_PORTED` so greenlight never over-reports (`UnsafeCast` was ported in Batch 3). All 42 newly ported `#41`–`#44` detekt type rules matched `detekt 2.0.0-alpha.7` with `0` extra and `0` missed findings across their 42 new fixtures and config-variant tests.

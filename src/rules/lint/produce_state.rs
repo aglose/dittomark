@@ -25,13 +25,13 @@
 //!
 //! A `value` qualified with a package is a top-level property; with a project `object`, that
 //! object's. A call to a function with context receivers (parameters to lint, not to
-//! dittomark's signature) is not known.
+//! greenlight's signature) is not known.
 //!
 //! Unknown is silent: a call that does not resolve (lint skips the calls it cannot resolve, and
 //! reports), a parameter type that is not known, a `value` target whose declaration is not
-//! known, leave the `produceState` call unreported. Known gaps (lint reports, dittomark does not):
+//! known, leave the `produceState` call unreported. Known gaps (lint reports, greenlight does not):
 //! a supertype constructor call (`object : Base() {}`, a local class's `: Base()`) and
-//! constructor delegation, whose constructors dittomark does not resolve; calls of a lambda's
+//! constructor delegation, whose constructors greenlight does not resolve; calls of a lambda's
 //! value such as `this()`, and other calls the resolver does not name.
 
 use super::composable_state_flow_value::inherits;
@@ -140,7 +140,7 @@ fn assigns(cx: &mut Typed, producer: u32) -> Option<bool> {
     let f = cx.f;
     let tree = f.tree;
     let nodes = std::iter::once(producer).chain(tree.descendants(producer));
-    // What syntax decides first: `value++`, and the constructs dittomark does not resolve.
+    // What syntax decides first: `value++`, and the constructs greenlight does not resolve.
     for n in nodes.clone() {
         match tree.k(n) {
             K::Prefix | K::Postfix if matches!(f.op_text(n), b"++" | b"--") => {

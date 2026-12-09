@@ -59,14 +59,14 @@ impl Lines<'_> {
 /// lines with code on them":
 ///
 /// - The compiler's lexer ends a string part at every line break of a raw string and makes the
-///   line break a part of its own (as dittomark's does), so every line a raw string runs over has a
+///   line break a part of its own (as greenlight's does), so every line a raw string runs over has a
 ///   leaf, blank ones included.
 /// - detekt means to skip doc comments, but lists the classes to skip by exact class and
 ///   `KDocImpl` is not among them (`KDocSection`, its content, is). So the `/**` and the `*/` of
 ///   every doc comment inside the class are leaves like any other: a one-line doc comment makes
 ///   its line a line of code, a longer one its first and last lines. That includes the class's
 ///   own doc comment, which in PSI is inside the class.
-/// - An enum entry's PSI element (as dittomark's) runs to the `,` after it, or for the last entry
+/// - An enum entry's PSI element (as greenlight's) runs to the `,` after it, or for the last entry
 ///   the `;`.
 fn lines_of_code(f: &KtFile, n: u32) -> i64 {
     let (from, toks) = psi_range(f, n);

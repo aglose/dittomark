@@ -14,7 +14,7 @@
 //!   `<uses-permission-sdk-23>` and `<uses-permission-sdk-m>` of the merged manifest. lint
 //!   reads the main project's merged manifest; in its command-line layout that is the root
 //!   `AndroidManifest.xml`. In a Gradle build the module's manifests, its local project
-//!   dependencies' manifests, and its AAR library manifests from `.dittomark/model` are merged
+//!   dependencies' manifests, and its AAR library manifests from `.greenlight/model` are merged
 //!   (respecting `tools:node="remove"` / `removeAll`); when the model or its library manifests
 //!   are absent or incomplete, this half stays silent.
 //! - "Call requires permission which may be rejected by user": a permission the requirement

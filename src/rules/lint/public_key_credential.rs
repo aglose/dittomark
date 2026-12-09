@@ -5,9 +5,9 @@
 //! - PublicKeyCredential: Creating public key credential (kotlin-semantic)
 //!
 //! Reports constructor calls of `androidx.credentials.CreatePublicKeyCredentialRequest` when the
-//! module depends on `androidx.credentials:credentials-play-services-auth` (via `.dittomark/model`
+//! module depends on `androidx.credentials:credentials-play-services-auth` (via `.greenlight/model`
 //! `Model::depends_on`), the main project's `minSdk < 28`, and the call is not guarded by an API
-//! 28+ version check (`api::effective_min_at`). Stays silent without `.dittomark/model` or when
+//! 28+ version check (`api::effective_min_at`). Stays silent without `.greenlight/model` or when
 //! the dependency/SDK level is unknown.
 
 use super::api::effective_min_at;
@@ -30,7 +30,7 @@ pub static PUBLIC_KEY_CREDENTIAL: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&PUBLIC_KEY_CREDENTIAL];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const CREATE_REQ_FQ: &str = "androidx.credentials.CreatePublicKeyCredentialRequest";

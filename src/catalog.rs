@@ -700,7 +700,7 @@ bare = { id = "java-library" }
 
     #[test]
     fn reads_every_catalog_of_a_project() {
-        let dir = std::env::temp_dir().join(format!("dittomark-catalog-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("greenlight-catalog-{}", std::process::id()));
         std::fs::create_dir_all(dir.join("gradle")).unwrap();
         std::fs::write(dir.join("gradle/libs.versions.toml"), "[versions]\na = \"1\"\n").unwrap();
         std::fs::write(dir.join("gradle/build.versions.toml"), "[bundles]\nb = []\n").unwrap();

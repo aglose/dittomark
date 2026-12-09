@@ -193,7 +193,7 @@ mod tests {
     /// `expected-<name>.xml`. (The fixture test of every type rule runs the default options.)
     /// `annotated` sets `ignoreAnnotatedParameter`, so it runs the resolver; it misses the one
     /// parameter whose annotation names nothing that resolves, which detekt guesses the name of
-    /// from the imports. Needs `DITTOMARK_TEST_CLASSPATH`.
+    /// from the imports. Needs `GREENLIGHT_TEST_CLASSPATH`.
     #[test]
     fn options_never_over_report() {
         let Some(classpath) = crate::test_support::classpath_file("long_parameter_list::options_never_over_report") else { return };

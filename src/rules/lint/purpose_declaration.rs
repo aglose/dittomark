@@ -17,15 +17,15 @@ pub const IMPLEMENTED: bool = true;
 
 pub static ISSUES: &[&RuleMeta] = &[];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[
     (
         "InvalidPurposeString",
-        "needs the compile SDK platform's data/permission-versions.xml (which permissions require a purpose string, from which target level), SDK data dittomark does not read",
+        "needs the compile SDK platform's data/permission-versions.xml (which permissions require a purpose string, from which target level), SDK data greenlight does not read",
     ),
     (
         "MissingPurpose",
-        "needs the compile SDK platform's data/permission-versions.xml (which permissions require purposes, the valid purposes and their API ranges), SDK data dittomark does not read",
+        "needs the compile SDK platform's data/permission-versions.xml (which permissions require purposes, the valid purposes and their API ranges), SDK data greenlight does not read",
     ),
 ];
 

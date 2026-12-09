@@ -170,7 +170,7 @@ pub fn register(r: &mut Registry) {
     r.kt.extend(ported());
 }
 
-/// Every ktlint rule dittomark knows of, and whether it is implemented.
+/// Every ktlint rule greenlight knows of, and whether it is implemented.
 pub fn known() -> Vec<(&'static RuleMeta, bool)> {
     let done: Vec<&'static str> = ported().iter().map(|r| r.meta().id).collect();
     inventory::METAS.iter().map(|m| (m, done.contains(&m.id))).collect()
@@ -560,9 +560,9 @@ pub fn is(f: &KtFile, t: u32, kinds: &[T]) -> bool {
 
 // --- Files the compiler rejects -------------------------------------------------------------------
 
-/// Whether the Kotlin compiler ktlint embeds (2.2.21) would fail to parse a file that dittomark's
+/// Whether the Kotlin compiler ktlint embeds (2.2.21) would fail to parse a file that greenlight's
 /// parser read without error: ktlint then reports only that the file is not valid Kotlin. These
-/// are the cases dittomark's parser accepts on purpose (newer syntax, lenient recovery): an
+/// are the cases greenlight's parser accepts on purpose (newer syntax, lenient recovery): an
 /// unterminated string or comment, a shebang line with no line break after it, a bad character, `companion { }` blocks, `[a, b]`
 /// destructuring, a destructuring declaration at the top level of a `.kt` file, an empty
 /// `context()`, and an annotation before `package` without `file:`.

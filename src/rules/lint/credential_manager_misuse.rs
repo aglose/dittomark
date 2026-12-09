@@ -10,7 +10,7 @@
 //! that is not a library, if none did, it reports each call (at the call expression, its
 //! qualified receiver included) with one message.
 //!
-//! What dittomark decides from source:
+//! What greenlight decides from source:
 //! - the call's receiver is a `CredentialManager` when it is `CredentialManager.create(…)`, or a
 //!   name (or `this.name`, `name!!`) that resolves in the file to a parameter, local variable or
 //!   property declared with the type `CredentialManager` (the imports decide which), or
@@ -18,16 +18,16 @@
 //!   (`with(cm) { getCredential(…) }`), and names whose declaration the file does not settle, are
 //!   not reported.
 //! - "named anywhere": any reference to the simple name `NoCredentialException` in the project's
-//!   Kotlin code counts (a superset of lint's type references, so dittomark can only say less).
+//!   Kotlin code counts (a superset of lint's type references, so greenlight can only say less).
 //!   Java sources are not read: a project with Java sources gets no finding, since it may handle
 //!   the exception there.
 //! - the project: lint reports from the app module, for the calls of the app and of the
-//!   libraries it depends on, and nothing for a library. dittomark knows neither which Gradle module
+//!   libraries it depends on, and nothing for a library. greenlight knows neither which Gradle module
 //!   is an app nor which depends on which, so in a Gradle build it reports nothing; in a project
-//!   without Gradle (an app, unless `project.properties` says otherwise, which dittomark does not read)
+//!   without Gradle (an app, unless `project.properties` says otherwise, which greenlight does not read)
 //!   it reports as lint does.
 //!
-//! Java sources are not parsed by dittomark; this port is for Kotlin.
+//! Java sources are not parsed by greenlight; this port is for Kotlin.
 
 use crate::rules::prelude::*;
 
@@ -45,7 +45,7 @@ pub static CREDENTIAL_MANAGER_MISUSE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&CREDENTIAL_MANAGER_MISUSE];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const MANAGER: &str = "androidx.credentials.CredentialManager";
@@ -94,7 +94,7 @@ impl LintCheck for Check {
     }
 
     fn finish(&self, p: &Project, out: &mut ProjectSink) {
-        // dittomark does not read Java: the exception may be handled in Java code.
+        // greenlight does not read Java: the exception may be handled in Java code.
         if !p.modules.is_empty() || !p.own(SAW).is_empty() || p.has_java() {
             return;
         }

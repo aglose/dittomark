@@ -8,7 +8,7 @@
 //! filters (following up to three redirects, 3 s timeout) and reports from the answer: the HTTP
 //! status, a connection failure, an unknown host, malformed JSON, or a file that does not name
 //! the app's package. Every finding is decided by that network response; the manifest alone
-//! decides only which hosts are asked, never whether anything is reported. dittomark makes no network
+//! decides only which hosts are asked, never whether anything is reported. greenlight makes no network
 //! requests, so the issue is not ported. (lint itself runs it only in batch mode, when the scope
 //! includes all Java files, and it is off by default.)
 
@@ -18,10 +18,10 @@ pub const IMPLEMENTED: bool = true;
 
 pub static ISSUES: &[&RuleMeta] = &[];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[(
     "AppLinksAutoVerify",
-    "every finding depends on fetching each host's /.well-known/assetlinks.json over the network (status, redirects, JSON contents vs the package name); dittomark makes no network requests",
+    "every finding depends on fetching each host's /.well-known/assetlinks.json over the network (status, redirects, JSON contents vs the package name); greenlight makes no network requests",
 )];
 
 #[derive(Default)]

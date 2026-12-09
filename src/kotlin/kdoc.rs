@@ -1,6 +1,6 @@
 //! Doc comments (KDoc), read as the Kotlin compiler's KDoc lexer and parser read them.
 //!
-//! A doc comment is not a node of dittomark's tree (comments are in `Lexed::comments`); in PSI it
+//! A doc comment is not a node of greenlight's tree (comments are in `Lexed::comments`); in PSI it
 //! is a `KDoc` element, the first child of the declaration it is bound to or a free-standing
 //! element where it is bound to nothing (`rules::psi::psi_kdoc`, `kdoc_owner`, `free_kdocs`, and
 //! `doc_comment` for `KtDeclaration.docComment`). Inside, PSI has sections (`KDocSection`: the

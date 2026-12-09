@@ -1,7 +1,7 @@
 //! Rules shaped like the ones a project already has: a lint `Detector` (`api::lint`) and a detekt
 //! `Rule` (`api::detekt`), so that porting one is a translation rather than a redesign.
 //!
-//! Both are layers over dittomark's own rule interfaces (`rules::LintCheck`, `rules::KtRule`):
+//! Both are layers over greenlight's own rule interfaces (`rules::LintCheck`, `rules::KtRule`):
 //! `api::lint::detector(d)` and `api::detekt::rule(r)` turn one into a check or rule like the
 //! built-in ones, which runs in the same single pass, honours `@Suppress` / `@SuppressLint` /
 //! `tools:ignore`, the baseline and the configuration, and works in a Rust rule crate
@@ -10,7 +10,7 @@
 //! The Kotlin hooks of both run in the second pass, where names and types are resolved, so their
 //! contexts can answer the questions custom rules ask: does this call resolve to
 //! `pkg.Class.method`? is this class a subtype of `X`? which annotations does this declaration
-//! carry? Every answer is three-valued, as everywhere in dittomark: `Some(true)`, `Some(false)`,
+//! carry? Every answer is three-valued, as everywhere in greenlight: `Some(true)`, `Some(false)`,
 //! or `None` when the resolver cannot tell (a library that is not on the classpath, an overload
 //! it does not choose between). A rule reports on `Some(true)` only, and on unknown says nothing.
 //!
@@ -221,7 +221,7 @@ impl Method {
 
     /// The class it is a member of (`PsiMethod.containingClass`); `None` for a top-level function.
     /// lint sees a top-level function as a member of its file's facade class (`ButtonKt`), which
-    /// dittomark does not name: compare `package()` and `name` instead.
+    /// greenlight does not name: compare `package()` and `name` instead.
     pub fn containing_class(&self) -> Option<&str> {
         self.member.then_some(self.owner.as_str())
     }
@@ -239,7 +239,7 @@ impl Method {
 }
 
 /// What the type queries are answered from. In a Rust rule crate, the resolver itself; in a
-/// plugin, dittomark across the plugin interface. Not for rules to implement.
+/// plugin, greenlight across the plugin interface. Not for rules to implement.
 #[doc(hidden)]
 pub trait Resolver {
     /// The declarations a call node can mean. `None`: unknown.
@@ -727,7 +727,7 @@ fn decide_subtype(names: &[String], complete: bool, sup: &str) -> Option<bool> {
 }
 
 /// A rule or check of this module that runs on any `Resolver`: what lets a plugin run it with
-/// dittomark answering the type queries across the plugin interface. Not for rules to implement.
+/// greenlight answering the type queries across the plugin interface. Not for rules to implement.
 #[doc(hidden)]
 pub trait Portable: Send + Sync {
     /// The node kinds `run` is called for.

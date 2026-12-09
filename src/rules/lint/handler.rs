@@ -17,7 +17,7 @@
 //!   declared in a function or object literal has no qualified name, so the message says
 //!   `(null)`.
 //!
-//! What dittomark decides from source: a supertype is `android.os.Handler` by the file's imports
+//! What greenlight decides from source: a supertype is `android.os.Handler` by the file's imports
 //! (aliases included) or spelled out in full, or it is a class of the project that is one,
 //! transitively. That needs every file, so the classes, their supertypes as written and the
 //! candidates are noted as facts and the hierarchy is resolved in `finish`, the way Kotlin
@@ -25,9 +25,9 @@
 //! innermost first; else the file's package; else a star import. A `Looper` parameter is
 //! recognised by name and imports.
 //!
-//! Not decided (dittomark does not report): an object literal whose superclass call has arguments
+//! Not decided (greenlight does not report): an object literal whose superclass call has arguments
 //! (whether one of them is a `Looper` is the type of an expression), and a supertype from a
-//! library that extends `Handler`. Java sources are not parsed by dittomark; this port is for
+//! library that extends `Handler`. Java sources are not parsed by greenlight; this port is for
 //! Kotlin.
 
 use crate::rules::prelude::*;
@@ -47,7 +47,7 @@ pub static HANDLER_LEAK: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&HANDLER_LEAK];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const HANDLER: &str = "android.os.Handler";

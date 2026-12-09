@@ -20,7 +20,7 @@ pub static NESTED_SCROLLING: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&NESTED_SCROLLING];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// Whether a tag is one of the scrolling widgets the detector visits, and if so whether it

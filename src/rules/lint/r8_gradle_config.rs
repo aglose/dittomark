@@ -37,7 +37,7 @@ pub static NOT_SHRINKING_RESOURCES: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&NOT_SHRINKING_RESOURCES];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// An `isShrinkResources` assignment, at its value: `a` the parent name, `n` 1 if the value is

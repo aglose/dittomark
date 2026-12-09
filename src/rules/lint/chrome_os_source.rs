@@ -6,7 +6,7 @@
 //! - UnsupportedChromeOsCameraSystemFeature: Looking for Rear Camera only feature (kotlin-syntactic)
 //! - SourceLockedOrientationActivity: Incompatible setRequestedOrientation value (kotlin-syntactic)
 //!
-//! Kotlin only (dittomark does not parse Java).
+//! Kotlin only (greenlight does not parse Java).
 //!
 //! - ChromeOsOnConfigurationChanged: every call `finish()` with no arguments (by name; lint does
 //!   not look at the class) inside the body of a function named `onConfigurationChanged` that is a
@@ -17,13 +17,13 @@
 //!   whose first argument is a reference whose *resolved* name is one of the portrait orientations /
 //!   `FEATURE_CAMERA`. The resolved name is the declaration's own name: through an import alias it
 //!   is the original name, for a parenthesized argument there is none, and for a Kotlin property
-//!   that is not `const` it is its getter's name (so lint reports nothing). dittomark decides it where
+//!   that is not `const` it is its getter's name (so lint reports nothing). greenlight decides it where
 //!   the source does: `ActivityInfo.X` / `PackageManager.X` (by import, or fully qualified), a name
 //!   imported from those classes (alias included), and a local variable, parameter or `const`
 //!   member of an enclosing class declared in the file. Other references (a constant of a class in
 //!   another file, a member inherited from a supertype) are left out.
 //!   Kotlin's property assignment `x.requestedOrientation = V` is a call of the Java setter in UAST
-//!   and is reported the same way, at the whole assignment; dittomark reports it where the receiver is
+//!   and is reported the same way, at the whole assignment; greenlight reports it where the receiver is
 //!   known to be an `Activity`: a parameter or local variable declared with that type, or the
 //!   implicit/`this` receiver of a class or extension function whose (direct) supertype or
 //!   receiver type is `Activity` or one of the androidx activity classes. An implicit receiver
@@ -65,7 +65,7 @@ pub static SOURCE_LOCKED_ORIENTATION_ACTIVITY: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&CHROME_OS_ON_CONFIGURATION_CHANGED, &UNSUPPORTED_CHROME_OS_CAMERA_SYSTEM_FEATURE, &SOURCE_LOCKED_ORIENTATION_ACTIVITY];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const UNSUPPORTED_ORIENTATIONS: &[&[u8]] = &[

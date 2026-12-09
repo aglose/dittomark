@@ -29,7 +29,7 @@ pub static EXTRA_TEXT: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&EXTRA_TEXT];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]
@@ -68,7 +68,7 @@ impl LintCheck for Check {
             "manifest"
         } else {
             let ty = split_folder(f.folder()).0;
-            // Of the folders dittomark has no kind for, `interpolator` is the one lint knows.
+            // Of the folders greenlight has no kind for, `interpolator` is the one lint knows.
             if f.kind == XmlKind::Other && ty != "interpolator" {
                 return;
             }

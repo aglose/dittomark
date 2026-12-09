@@ -25,7 +25,7 @@ pub static NFC_TECH_WHITESPACE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&NFC_TECH_WHITESPACE];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]

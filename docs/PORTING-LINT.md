@@ -1,18 +1,18 @@
-# Porting an Android lint detector to dittomark
+# Porting an Android lint detector to greenlight
 
-A dittomark check reports what the lint issue of the same id reports: the same findings, on the same
-lines and columns, with the same messages. A port is done when `dittomark parity` says so against the
+A greenlight check reports what the lint issue of the same id reports: the same findings, on the same
+lines and columns, with the same messages. A port is done when `greenlight parity` says so against the
 output of lint itself.
 
 Read `docs/PORTING.md` first for the Kotlin tree; this page is what is different for lint.
 
-## What dittomark can and cannot know
+## What greenlight can and cannot know
 
-dittomark reads source files: Kotlin, resource XML, manifests, Gradle Kotlin scripts. It has no
+greenlight reads source files: Kotlin, resource XML, manifests, Gradle Kotlin scripts. It has no
 compiler and reads no bytecode of the project; the libraries' class files it reads only for the
 checks of the second pass. So, per issue of the detector you are porting:
 
-- **XML, resources, manifest**: port it. Everything lint reads there, dittomark reads.
+- **XML, resources, manifest**: port it. Everything lint reads there, greenlight reads.
 - **Kotlin, decided by syntax and names**: port it. Where lint resolves a call or a type to check
   *which* `Log`, `Toast` or `remember` it is, go by the file's imports: `refers_to(f, b"Log",
   "android.util.Log")` is true when the file imports that class (by name, alias or `*`) or is in
@@ -28,7 +28,7 @@ checks of the second pass. So, per issue of the detector you are porting:
   builds.
 - **Images**: port it, reading them as below.
 - **Class files, the network, the Play SDK index**: `UNPORTED`, with the reason.
-- Java sources: dittomark does not parse Java. Port the check for Kotlin and say so in the notes.
+- Java sources: greenlight does not parse Java. Port the check for Kotlin and say so in the notes.
 
 A detector often mixes these. Port the issues that can be ported and list the rest.
 
@@ -69,7 +69,7 @@ In `configure(&mut self, cfg: &RuleConfig)`, once before any file:
     cfg.values_with_reason(key, default)   detekt's valuesWithReason: [(value, Option<reason>)]
 
 The SDK levels come from `--min-sdk` / `--target-sdk` (or `[lint] min-sdk` / `target-sdk` in
-`dittomark.toml`), else from the root `AndroidManifest.xml`'s `<uses-sdk>` (lint's command-line
+`greenlight.toml`), else from the root `AndroidManifest.xml`'s `<uses-sdk>` (lint's command-line
 layout). Per module, `p.module_info(file)` has the Gradle build's literal levels (below).
 
 While files go by, `out.is_enabled(&ISSUE)` answers the same on the `Sink`, and in `finish` on the
@@ -90,7 +90,7 @@ has no `line`, and is suppressed only by configuration (as in lint).
 
 ### Hooks
 
-| lint | dittomark |
+| lint | greenlight |
 | --- | --- |
 | `XmlScanner.appliesTo(folderType)` | `xml_kinds()` → `&[XmlKind::Layout, …]`, `ALL_RESOURCES`, `ALL_XML`, or `&[XmlKind::Manifest]` |
 | `getApplicableElements()` + `visitElement` | `elements()` → names, or `ALL`; `element(f, e, out)` |
@@ -155,7 +155,7 @@ file read by a byte order mark keeps a UTF-8 one at the start, which positions d
 
 Where lint reports:
 
-| lint location | dittomark |
+| lint location | greenlight |
 | --- | --- |
 | `context.getLocation(element)` | `out.report_elem(&ISSUE, f, e, msg)`: the `<` |
 | `getElementLocation(element)` / `context.getElementLocation(element)`, and `getLocation(element)` called on a `Context` that is not an `XmlContext` (in `afterCheckFile`) | `out.report_element(&ISSUE, f, e, msg)` (`f.element_location(e)`): the `<` if the whole element, end tag included, is on one line, else its name |
@@ -171,7 +171,7 @@ Where lint reports:
 
 Columns are UTF-16 units (an emoji is two); a byte order mark is not counted; `\r\n` files number
 like `\n` files. In a file with lone `\r` line ends, lint's DOM positions (elements, attributes,
-text) count `\r` as a line end and its offset-based ones do not; dittomark follows the offset-based ones.
+text) count `\r` as a line end and its offset-based ones do not; greenlight follows the offset-based ones.
 
 Check the column in the oracle; when it differs, the location kind is the usual reason.
 
@@ -217,7 +217,7 @@ As in `docs/PORTING.md`, plus, for what lint gets from resolving:
 alias) first, then the file's own package, then star imports, then the default imports; for a type,
 the compiler's built-in classifiers (`Any`, `String`, `List`, `IntRange`, `Target`, …) come before
 star imports. An aliased import (`import a.Foo as Bar`) hides `Foo` from every scope but explicit
-imports: in that file `Foo` is not `a.Foo`. dittomark cannot see what other packages declare, so a star
+imports: in that file `Foo` is not `a.Foo`. greenlight cannot see what other packages declare, so a star
 import of another package is taken not to declare the name.
 
 Typical translations: `visitMethodCall` on `android.util.Log#d` → `K::Call` whose callee is `d`,
@@ -315,7 +315,7 @@ not open a file no enabled check needs.
 `name()`, as `getFormatName`), `reader_size` (`getWidth(0)`/`getHeight(0)`), `lint_size`
 (`IconDetector.getSize`), `webp_header` (lint's own), `read` (`ImageIO.read`: `getRGB` per pixel,
 or `Pixels::Opaque` for a JPEG), `Format::by_suffix` (`getImageReadersBySuffix`). Each answer is
-`Known::Is(…)` or `Known::Unknown` where dittomark does not follow what the JDK would do (damaged
+`Known::Is(…)` or `Known::Unknown` where greenlight does not follow what the JDK would do (damaged
 data, 16-bit grey, BMP, TIFF); report nothing that depends on an unknown.
 
 ## Checking a port against lint itself
@@ -334,7 +334,7 @@ keep its report next to the fixture:
 
     # from the crate root
     cargo build
-    ./target/debug/dittomark parity tests/fixtures/lint/<detector>/<case> --only IssueA,IssueB \
+    ./target/debug/greenlight parity tests/fixtures/lint/<detector>/<case> --only IssueA,IssueB \
         --lint-report tests/fixtures/lint/<detector>/<case>/expected.xml --examples
 
 `lint96` is lint 9.6 (32.6.0-alpha02), the version of the project oracles and of the reference
@@ -345,18 +345,18 @@ Gradle build file: for a check of the build scripts, write a small Android proje
 `./gradlew lint` on it (`checkOnly` the issues, `xmlReport = true`), and merge the modules'
 reports into `expected.xml` with paths relative to the project.
 
-A case whose lint run needed options keeps them in its own `dittomark.toml` beside `expected.xml`
+A case whose lint run needed options keeps them in its own `greenlight.toml` beside `expected.xml`
 (`[lint] check-test-sources = true`, `config = "lint.xml"`, `min-sdk`, `target-sdk`); the fixture
 test reads it. One `expected.xml` per case: a second configuration is a second case.
 
 Options that only a Gradle build has (`lint { warningsAsErrors … }`, severity lists, `abortOnError`,
 `baseline`) have their cases in `tests/fixtures/lint/gradle_options/`, run by `tests/lint_options.rs`:
-a small AGP project (`app/build.gradle.kts` holds the `lint { }` block; or a `dittomark.toml` states
+a small AGP project (`app/build.gradle.kts` holds the `lint { }` block; or a `greenlight.toml` states
 the same options), `expected.xml` from a real `./gradlew :app:lintDebug` (its absolute paths made
-relative) and `expected-exit`, that run's exit status, which dittomark's gate must reproduce.
+relative) and `expected-exit`, that run's exit status, which greenlight's gate must reproduce.
 
 `--check` runs only those issues (and turns on ones that are off by default). The table lists, per
-issue, findings both made, those only lint made (`missed`), those only dittomark made (`extra`), and
+issue, findings both made, those only lint made (`missed`), those only greenlight made (`extra`), and
 how many of the matches agree on column (`col ok`) and message (`msg ok`). A rule is `exact` only
 when all four agree; `DIFFERS (col/msg)` means every finding was found but some column or message
 is off. Findings on one line are paired by column and message first, so one wrong message among
@@ -366,7 +366,7 @@ Write fixtures that exercise every branch of the detector that you ported: each 
 reports, and next to it the nearest case that must not report. The detector's source comments and
 its issue explanation give the cases. Keep each fixture small. Put a manifest with
 `<uses-sdk android:minSdkVersion="…">` where the detector depends on the SDK level, and pass the
-same to dittomark with `--min-sdk N`.
+same to greenlight with `--min-sdk N`.
 
 lint's own findings about your fixture that are not the issues under test do not matter (`--check`
 keeps them out).
@@ -391,9 +391,9 @@ the check is silent.
     // and wants_sem_file / sem_file, once per file before its nodes
 
 `cx` is `rules::lint::types::Typed`, the engine's own and not part of the crate's stable surface
-(`docs/CUSTOM-RULES.md`, "What a rule crate may depend on"): this is how dittomark's built-in
+(`docs/CUSTOM-RULES.md`, "What a rule crate may depend on"): this is how greenlight's built-in
 checks are written. A check in a rule crate of your own, or a plugin, that needs types asks them
-through `dittomark::api::lint` instead (`docs/CUSTOM-RULES.md`, section 5). `cx.f` is the file, `cx.sem` the resolver itself
+through `greenlight::api::lint` instead (`docs/CUSTOM-RULES.md`, section 5). `cx.f` is the file, `cx.sem` the resolver itself
 (`call_cands`, `type_of`, `resolve_value`, `lambda_sig`, `type_of_ref`…). Findings are reported
 as in the first pass (`out.report(&ISSUE, node, offset, message)`), and `@Suppress`,
 `@SuppressLint`, `//noinspection`, `lint.xml`, the baseline and test-source scoping apply to
@@ -438,11 +438,11 @@ writes the fixture's `expected.xml`. It takes `LINT`, `ANDROID_HOME`, `JAVA_HOME
 androidx.annotation's jar in that list, or lint resolves nothing and reports nothing. Fixtures
 of these checks live in `tests/fixtures/lint-types/<module>/<case>/` (the layout of
 `tests/fixtures/lint`), with two optional files: `requires.txt`, the start of the file name of
-each jar the case needs besides the two, and `missed.txt`, how many of lint's findings dittomark
+each jar the case needs besides the two, and `missed.txt`, how many of lint's findings greenlight
 is known to leave to lint. `tests/lint_types.rs` runs every case three times (no cache, cold
 cache, warm cache), requires the three to agree and the warm one to open no archive, and fails
 on any finding lint does not have, at another column or with another message, or on more
-misses than `missed.txt` allows. It needs `DITTOMARK_TEST_LINT_CLASSPATH`: a file listing the
+misses than `missed.txt` allows. It needs `GREENLIGHT_TEST_LINT_CLASSPATH`: a file listing the
 `android.jar` of the platform the reports were made against, kotlin-stdlib and the cases' jars.
 
 Write the fixture before the check: lint's answer on forty shapes of a statement tells more
@@ -451,9 +451,9 @@ last expression counts; a lambda passed to `Thread { }` is unused but one passed
 `Runnable { }` is not; an annotation on the class and one on the method are two findings.)
 
 Two more tools check the readers themselves. `tools/lint/apidump.sh API-VERSIONS.xml OUT`
-writes every answer of lint's own `ApiLookup` for a platform, and `DITTOMARK_TEST_API_XML` with
-`DITTOMARK_TEST_API_DUMP` make `cargo test api_database_agrees_with_lint` compare the reader of
-the API database against it. `DITTOMARK_TEST_JAVAP=<jdk>/bin/javap` makes
+writes every answer of lint's own `ApiLookup` for a platform, and `GREENLIGHT_TEST_API_XML` with
+`GREENLIGHT_TEST_API_DUMP` make `cargo test api_database_agrees_with_lint` compare the reader of
+the API database against it. `GREENLIGHT_TEST_JAVAP=<jdk>/bin/javap` makes
 `annotations_agree_with_javap` compare the class-file annotations against `javap -v`.
 
 What these checks still cannot have, and which stays `UNPORTED`: values that flow through
@@ -486,7 +486,7 @@ sides (`RestrictedApi`'s "same library group" needs the module's Maven coordinat
   Java's semantics hold throughout: `\w \d \s \b` and POSIX `\p{Alpha}` are ASCII unless `(?U)`;
   `(?i)` is ASCII-only unless `(?u)`; `.` and `^`/`$` know Java's line terminators; `\A \Z \z`,
   inline flags anywhere, lookbehind, backreferences, atomic groups and possessive quantifiers
-  work; `\p{…}` uses JDK 21's tables. What dittomark does not support (scripts, blocks, `\X`, `\N{}`,
+  work; `\p{…}` uses JDK 21's tables. What greenlight does not support (scripts, blocks, `\X`, `\N{}`,
   `CANON_EQ`, a few emoji and ideographic properties) makes `new` return `Err`: report it with
   `cfg.invalid`. Matching allocates nothing; compile the pattern once in `configure`.
 

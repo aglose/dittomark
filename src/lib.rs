@@ -1,16 +1,16 @@
-//! dittomark: detekt's rules, Android lint's checks, compose-rules and ktlint as one fast check.
+//! greenlight: detekt's rules, Android lint's checks, compose-rules and ktlint as one fast check.
 //!
-//! One library, no dependencies. The `dittomark` binary is a one-line `main` over [`cli::run`];
+//! One library, no dependencies. The `greenlight` binary is a one-line `main` over [`cli::run`];
 //! everything it does is here.
 //!
 //! # The supported surface
 //!
-//! A crate that depends on `dittomark` (a rule crate that builds its own `dittomark`, or a plugin)
+//! A crate that depends on `greenlight` (a rule crate that builds its own `greenlight`, or a plugin)
 //! should use only these. They are documented and kept stable within a major version:
 //!
 //! - [`cli::run`] and [`cli::run_with`]: the whole command line, as the binary runs it;
-//!   `run_with` adds a crate's own rules to the registry first (`examples/custom_dittomark.rs`,
-//!   `examples/ported_dittomark.rs`).
+//!   `run_with` adds a crate's own rules to the registry first (`examples/custom_greenlight.rs`,
+//!   `examples/ported_greenlight.rs`).
 //! - [`api`]: rules shaped like a lint `Detector` ([`api::lint`]) and a detekt `Rule`
 //!   ([`api::detekt`]), with type queries. The easiest way to port a rule you already have.
 //! - [`rules`]: the interfaces the built-in rules implement ([`rules::KtRule`],
@@ -23,7 +23,7 @@
 //!   the Java original does (also [`rules::prelude`]'s `java`).
 //! - [`kotlin`] and [`xml`]: the syntax trees those rules read ([`kotlin::KtFile`],
 //!   [`xml::XmlFile`]).
-//! - [`plugin`] and [`export_plugin!`]: rules built as a shared library that a `dittomark` loads at
+//! - [`plugin`] and [`export_plugin!`]: rules built as a shared library that a `greenlight` loads at
 //!   run time, and the versioned C interface between the two (`docs/CUSTOM-RULES.md`, section 3).
 //!
 //! `docs/CUSTOM-RULES.md` walks through all three ways of adding rules (YAML rule packs, Rust rule
@@ -32,7 +32,7 @@
 //! # Everything else
 //!
 //! The other modules (the engine, the configuration, the type resolver, the reports, the built-in
-//! rules themselves, …) are public only so that dittomark's own binary, tests and tools can reach
+//! rules themselves, …) are public only so that greenlight's own binary, tests and tools can reach
 //! them. They are hidden from these docs and are **not** semver-stable: they change whenever the
 //! engine does. Depend on them at your own risk.
 
@@ -46,7 +46,7 @@ pub mod plugin;
 pub mod rules;
 pub mod xml;
 
-// --- Internal: public for dittomark's own binary, tests and tools; not semver-stable ------------
+// --- Internal: public for greenlight's own binary, tests and tools; not semver-stable ------------
 
 #[doc(hidden)] // internal, not semver-stable
 pub mod baseline;

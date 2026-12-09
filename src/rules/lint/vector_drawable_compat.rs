@@ -11,14 +11,14 @@
 //! support library's vectors, and `app:srcCompat` naming one in a module that does not, are
 //! reported.
 //!
-//! What dittomark takes from where:
+//! What greenlight takes from where:
 //! - `useSupportLibrary` from the module's `build.gradle.kts`, where `defaultConfig` sets it. A
 //!   module without a build script is not a Gradle project and lint says nothing about it
 //!   (`buildVariant` is null); a module built by a Groovy script, or whose setting comes from a
-//!   convention plugin, is not known to dittomark, and for the Groovy one nothing is said either.
+//!   convention plugin, is not known to greenlight, and for the Groovy one nothing is said either.
 //! - lint finds a drawable by the *name* of the reference alone, whatever its type or package
 //!   (`@mipmap/icon`, `@android:drawable/icon` and `?attr/icon` all name the vector `icon`); so
-//!   does dittomark.
+//!   does greenlight.
 //! - lint knows only the vectors it has already visited when it reaches the layout: it takes a
 //!   module's `res` directories in source-set order (`main` first) and in each the drawable
 //!   folders before the layout folders, which is `Project::lint_rank`'s order.
@@ -48,7 +48,7 @@ pub static VECTOR_DRAWABLE_COMPAT: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&VECTOR_DRAWABLE_COMPAT];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A drawable file with a vector in it: `a` is the resource's name.

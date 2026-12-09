@@ -56,7 +56,7 @@ fn unquote(s: &[u8]) -> String {
 }
 
 /// The path of an import directive, `None` where the compiler has none (no name after `import`)
-/// or where dittomark does not know it as the compiler does (a directive with an error or a
+/// or where greenlight does not know it as the compiler does (a directive with an error or a
 /// comment inside).
 pub fn import_path(f: &KtFile, n: u32) -> Option<ImportPath> {
     let tree = f.tree;

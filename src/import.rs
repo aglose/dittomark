@@ -1,12 +1,12 @@
 //! The deep tier: findings of the real detekt or Android lint, taken from their reports.
 //!
-//! Some checks need what only a compiler has: resolved types, the classpath, bytecode. dittomark does
+//! Some checks need what only a compiler has: resolved types, the classpath, bytecode. greenlight does
 //! not pretend otherwise. Those checks keep running in the original tools, where they can afford
 //! to (a nightly job, the main branch, a merge queue), and their reports are read here, so that
 //! every finding, whichever tool made it, meets one baseline and one gate and is reported one way.
 //!
-//! For a rule dittomark also runs natively, the two are merged: every native finding stays, and an
-//! imported finding is added where dittomark made none at that place. A native port reports exactly
+//! For a rule greenlight also runs natively, the two are merged: every native finding stays, and an
+//! imported finding is added where greenlight made none at that place. A native port reports exactly
 //! what the original does wherever the source decides it, and nothing where it cannot (types);
 //! the imported report fills in the latter, so the merge is the original tool's answer.
 
@@ -21,7 +21,7 @@ pub fn merge(run: &mut Run, root: &Path, found: Vec<Expected>, origin: Origin, n
     let mut file_index: HashMap<String, u32> = run.files.iter().enumerate().map(|(i, f)| (f.rel.clone(), i as u32)).collect();
     let mut rule_index: HashMap<String, u16> = HashMap::new();
     // One file's findings together, so each file is read once.
-    // Where dittomark already reported this rule, at this place, the native finding stands.
+    // Where greenlight already reported this rule, at this place, the native finding stands.
     let mut have: std::collections::HashSet<(String, String, u32, u32)> = std::collections::HashSet::new();
     for f in &run.findings {
         let id = run.metas[f.rule as usize].id;

@@ -10,7 +10,7 @@
 //! `queryBroadcastReceivers`, `queryContentProviders`, `queryIntentServices`,
 //! `queryIntentActivities`) and `Intent` (`resolveActivity`, `resolveActivityInfo`) against
 //! `<queries>` and `QUERY_ALL_PACKAGES` in the merged manifest (including library AAR manifests
-//! from `.dittomark/model` in Gradle builds; stays silent in Gradle builds when library manifests
+//! from `.greenlight/model` in Gradle builds; stays silent in Gradle builds when library manifests
 //! are unavailable and neither declaration is already present in project manifests).
 
 use super::foreground_service_permission::{depends_on, mains, CLI};
@@ -43,7 +43,7 @@ pub static QUERY_PERMISSIONS_NEEDED: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&QUERY_ALL_PACKAGES_PERMISSION, &QUERY_PERMISSIONS_NEEDED];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// `<uses-permission android:name="android.permission.QUERY_ALL_PACKAGES">`, at the attribute.

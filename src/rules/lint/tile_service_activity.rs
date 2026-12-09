@@ -6,8 +6,8 @@
 //!
 //! lint resolves the call to `TileService#startActivityAndCollapse` (`isMemberInSubClassOf`) and
 //! asks for the type of its first argument: `android.content.Intent` is reported, a
-//! `PendingIntent` is not. dittomark has no types, so it reports only where the file itself proves
-//! both (Kotlin only; dittomark does not read Java):
+//! `PendingIntent` is not. greenlight has no types, so it reports only where the file itself proves
+//! both (Kotlin only; greenlight does not read Java):
 //!
 //! - the call is `TileService`'s: it has no receiver (or `this` / `super`) and is written inside
 //!   a class whose supertype is `android.service.quicksettings.TileService` (by the file's
@@ -22,7 +22,7 @@
 //! a call the file does not declare) needs types and is not reported.
 //!
 //! lint reports the same incident twice, as a warning while the target SDK is below 34 and as an
-//! error from 34 on (`targetSdkLessThan` / `targetSdkAtLeast`): exactly one survives. dittomark
+//! error from 34 on (`targetSdkLessThan` / `targetSdkAtLeast`): exactly one survives. greenlight
 //! notes the finding and decides its severity in `finish`, from the module's target SDK.
 
 use crate::rules::prelude::*;
@@ -41,7 +41,7 @@ pub static START_ACTIVITY_AND_COLLAPSE_DEPRECATED: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&START_ACTIVITY_AND_COLLAPSE_DEPRECATED];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A deprecated call, at its argument.
@@ -300,7 +300,7 @@ pub(super) mod types {
     /// Where the file declares the simple name used at `at`: the nearest local variable declared
     /// before it, parameter, property of an enclosing class, or top-level property. `None` when
     /// the file does not declare it (an inherited member, another file's declaration, `it`), or
-    /// when dittomark cannot be sure the declaration it finds is the one the compiler picks (see
+    /// when greenlight cannot be sure the declaration it finds is the one the compiler picks (see
     /// `resolve_name_in`). The node is a `Property`, a `ValueParameter` or a `DestructuringEntry`.
     pub fn resolve_name(f: &KtFile, at: u32, name: &[u8]) -> Option<u32> {
         match resolve_name_in(f, at, name) {
@@ -494,7 +494,7 @@ pub(super) mod types {
 
     /// The function of this file that an unqualified call at `at` names: a member of an enclosing
     /// class or a top-level function. `None` if the file has none, or more than one, by that name,
-    /// or dittomark cannot be sure it is the one called (see `resolve_fun_in`).
+    /// or greenlight cannot be sure it is the one called (see `resolve_fun_in`).
     pub fn resolve_fun(f: &KtFile, at: u32, name: &[u8]) -> Option<u32> {
         match resolve_fun_in(f, at, name) {
             Found::Decl(d) => Some(d),

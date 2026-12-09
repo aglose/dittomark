@@ -7,7 +7,7 @@
 //! When code calls the `androidx.credentials.CreatePasswordRequest` constructor, the app's merged
 //! manifest must declare `<meta-data android:name="asset_statements"
 //! android:resource="@string/…">` in `<application>`, and the string must contain `include` and
-//! `.well-known/assetlinks.json`. Kotlin only (dittomark does not parse Java): a call of
+//! `.well-known/assetlinks.json`. Kotlin only (greenlight does not parse Java): a call of
 //! `CreatePasswordRequest(…)` whose name the file's imports resolve to that class, or the fully
 //! qualified `androidx.credentials.CreatePasswordRequest(…)`.
 //!
@@ -25,7 +25,7 @@
 //!   collapsed outside quotes, trimmed).
 //!
 //! lint's command-line layout is reported. In a Gradle build the merged manifest is AGP's, and
-//! the resources include libraries' (AARs) that dittomark cannot see; dittomark reports there only when
+//! the resources include libraries' (AARs) that greenlight cannot see; greenlight reports there only when
 //! the answer does not depend on them (see `finish`).
 
 use super::foreground_service_permission::depends_on;
@@ -48,7 +48,7 @@ pub static CRED_MAN_MISSING_DAL: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&CRED_MAN_MISSING_DAL];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A `CreatePasswordRequest` constructor call.
@@ -65,7 +65,7 @@ const METADATA: u16 = 4;
 const INCLUDE: u16 = 5;
 
 const ASSET_LINKS: u64 = 1;
-/// dittomark cannot tell whether lint's merge of the manifest succeeds, which decides the place.
+/// greenlight cannot tell whether lint's merge of the manifest succeeds, which decides the place.
 const UNSURE_PLACE: u64 = 2;
 const SEQ_SHIFT: u32 = 8;
 

@@ -1,4 +1,4 @@
-//! A plugin whose extension says it has no fields (`size` 0). dittomark must run it as a plugin
+//! A plugin whose extension says it has no fields (`size` 0). greenlight must run it as a plugin
 //! without the extension, reading nothing past `size`: `AbiProbe` a custom rule, `check` called,
 //! no typed or XML hooks, whatever the rest of the struct says. `tests/plugin.rs` loads it.
 
@@ -7,7 +7,7 @@
 mod common;
 
 use common::*;
-use dittomark::plugin::{PluginExtV1, PluginV1, ABI};
+use greenlight::plugin::{PluginExtV1, PluginV1, ABI};
 
 static API: PluginV1 = plugin(ABI);
 // Everything after `size` the opposite of running as a plugin without the extension.
@@ -20,7 +20,7 @@ static EXT: PluginExtV1 = PluginExtV1 {
     xml_kinds: u32::MAX,
     check_typed: Some(never_check_typed),
     check_xml: Some(never_check_xml),
-    tree_abi: dittomark::plugin::TREE_ABI,
+    tree_abi: greenlight::plugin::TREE_ABI,
     wants_project: 1,
     check_kt_parsed: None,
     check_typed_parsed: None,
@@ -29,11 +29,11 @@ static EXT: PluginExtV1 = PluginExtV1 {
 };
 
 #[no_mangle]
-pub extern "C" fn dittomark_plugin_v1() -> *const PluginV1 {
+pub extern "C" fn greenlight_plugin_v1() -> *const PluginV1 {
     &API
 }
 
 #[no_mangle]
-pub extern "C" fn dittomark_plugin_v1_ext() -> *const PluginExtV1 {
+pub extern "C" fn greenlight_plugin_v1_ext() -> *const PluginExtV1 {
     &EXT
 }

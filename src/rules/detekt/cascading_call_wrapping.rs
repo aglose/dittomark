@@ -67,7 +67,7 @@ fn qualified_contains_newline(f: &KtFile, n: u32) -> bool {
 ///     .collections.List
 /// ```
 ///
-/// is reported at `List`. dittomark's tree has no nodes inside a directive; its tokens say the same.
+/// is reported at `List`. greenlight's tree has no nodes inside a directive; its tokens say the same.
 fn directive(f: &KtFile, n: u32, out: &mut Sink) {
     let range = f.tok_range(n);
     // After the keyword: a name, then `.name` for as long as there is one. `.*` and `as` end

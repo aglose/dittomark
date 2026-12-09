@@ -6,7 +6,7 @@
 //!
 //! lint reports a call of `startForeground` that resolves to a member of a subclass of
 //! `android.app.Service` (or of `androidx.core.app.ServiceCompat`) when the project's merged
-//! manifest has services and none of them has a `foregroundServiceType`. Without types, dittomark
+//! manifest has services and none of them has a `foregroundServiceType`. Without types, greenlight
 //! takes a call to resolve so where the source says it:
 //!
 //! - `ServiceCompat.startForeground(…)`, `ServiceCompat` imported (or written in full);
@@ -18,7 +18,7 @@
 //!   classes and anonymous objects that cannot have the member themselves.
 //!
 //! A call on any other receiver, and a class that extends a service class of the project's own
-//! or of another library, need types: dittomark says nothing there. Java is not parsed.
+//! or of another library, need types: greenlight says nothing there. Java is not parsed.
 
 use crate::rules::prelude::*;
 
@@ -39,7 +39,7 @@ pub static FOREGROUND_SERVICE_TYPE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&FOREGROUND_SERVICE_TYPE];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A call of `startForeground` that resolves to a service's, at its name.
@@ -226,7 +226,7 @@ impl LintCheck for Check {
                     })
                     .collect(),
             };
-            // The merged manifest is the merger's output: dittomark decides only where merger
+            // The merged manifest is the merger's output: greenlight decides only where merger
             // instructions cannot change which services there are. In lint's command line, a
             // manifest with two `<application>`s has them merged into one if the merger accepts
             // the manifest, and only the first is read if it does not: that is not decided here.

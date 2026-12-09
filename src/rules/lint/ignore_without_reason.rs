@@ -11,7 +11,7 @@
 //! sibling, past white space without a line break, or its previous sibling (the previous sibling
 //! of its parent when it is the first child), past white space without a blank line.
 //!
-//! What dittomark decides from source:
+//! What greenlight decides from source:
 //! - the annotation is `org.junit.Ignore` by the file's imports (or an alias), or written in full;
 //! - the value: a string literal (escapes decoded), a template or `+` of strings, a reference to a
 //!   `const val` of the same file (top level, or in an object or companion, by simple or
@@ -26,9 +26,9 @@
 //! - Quirk kept: a `@JvmStatic` function of a companion object appears twice in UAST (in the
 //!   companion and as a static method of the outer class), so lint reports it twice.
 //!
-//! The `allow-comments` option is read by lint from `lint.xml`; dittomark's configuration does not
+//! The `allow-comments` option is read by lint from `lint.xml`; greenlight's configuration does not
 //! carry lint options, so the default (true) is used.
-//! Java sources are not parsed by dittomark; this port is for Kotlin.
+//! Java sources are not parsed by greenlight; this port is for Kotlin.
 
 use crate::rules::prelude::*;
 
@@ -46,7 +46,7 @@ pub static IGNORE_WITHOUT_REASON: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&IGNORE_WITHOUT_REASON];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const MESSAGE: &str = "Test is ignored without giving any explanation";

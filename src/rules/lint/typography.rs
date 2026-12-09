@@ -29,7 +29,7 @@
 //!
 //! Not the same as lint: when TypographyQuotes is enabled (it is off by default) lint stops
 //! looking at a text node once it has reported its quotes, so that node gets no fraction or
-//! copyright finding. A check cannot ask which of its issues are enabled, so dittomark does what
+//! copyright finding. A check cannot ask which of its issues are enabled, so greenlight does what
 //! lint does in its default configuration and reports them all.
 
 use crate::rules::prelude::*;
@@ -88,7 +88,7 @@ pub static TYPOGRAPHY_QUOTES: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&TYPOGRAPHY_DASHES, &TYPOGRAPHY_ELLIPSIS, &TYPOGRAPHY_FRACTIONS, &TYPOGRAPHY_OTHER, &TYPOGRAPHY_QUOTES];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 // =============================================================================================

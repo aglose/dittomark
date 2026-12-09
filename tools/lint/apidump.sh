@@ -1,9 +1,9 @@
 #!/bin/sh
 # What lint's own ApiLookup answers for an api-versions.xml (see ApiDump.java), for comparing
-# dittomark's reader of the API database with it:
+# greenlight's reader of the API database with it:
 #
 #   tools/lint/apidump.sh <sdk>/platforms/android-NN/data/api-versions.xml lint-api.txt
-#   DITTOMARK_TEST_API_XML=<the same xml> DITTOMARK_TEST_API_DUMP=lint-api.txt \
+#   GREENLIGHT_TEST_API_XML=<the same xml> GREENLIGHT_TEST_API_DUMP=lint-api.txt \
 #       cargo test --release api_database_agrees_with_lint -- --nocapture
 #
 # From the environment:

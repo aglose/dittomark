@@ -9,7 +9,7 @@
 //! - FindViewByIdCast: `ViewTypeDetector.checkMissingCast` requires `Lint.getLanguageLevel(...)`
 //!   to be at least `JDK_1_8`. For Kotlin files (`KtFile`), `UFile.javaPsi` is not a
 //!   `PsiJavaFile`, so `Lint.getLanguageLevel` always returns `LanguageLevel.JDK_1_7` and
-//!   `FindViewByIdCast` never fires on Kotlin code; dittomark does not parse Java sources.
+//!   `FindViewByIdCast` never fires on Kotlin code; greenlight does not parse Java sources.
 
 use super::types::Typed;
 use crate::classpath::Classpath;
@@ -35,10 +35,10 @@ pub static WRONG_VIEW_CAST: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&WRONG_VIEW_CAST];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[(
     "FindViewByIdCast",
-    "Java-only: Lint.getLanguageLevel returns JDK_1_7 for Kotlin files (< JDK_1_8), so FindViewByIdCast never fires on Kotlin and dittomark does not parse Java",
+    "Java-only: Lint.getLanguageLevel returns JDK_1_7 for Kotlin files (< JDK_1_8), so FindViewByIdCast never fires on Kotlin and greenlight does not parse Java",
 )];
 
 /// Layout id -> view tag from `<Tag android:id="@+id/x" />` (files defining `@+id/x`).
@@ -578,7 +578,7 @@ fn default_sdk_parent(name: &str) -> Option<&'static str> {
 
 /// Port of `ViewTypeDetector.isCompatible(context, castClass, layoutTag)`.
 /// Checks `tagClass.isInheritor(castClass, true)`. Returns `true` if `tag` cannot be resolved
-/// or its hierarchy is incomplete so dittomark never over-reports.
+/// or its hierarchy is incomplete so greenlight never over-reports.
 fn is_compatible_class(cp: &Classpath, proj_supers: &HashMap<String, (Vec<String>, bool)>, cast_fq: &str, layout_tag: &str) -> bool {
     let Some(tag_fq) = find_view_for_tag(cp, proj_supers, layout_tag) else {
         return true;

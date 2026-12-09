@@ -45,7 +45,7 @@ pub static WRONG_THREAD_INTERPROCEDURAL: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&WRONG_THREAD_INTERPROCEDURAL];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const UI_ANN_NEW: &str = "androidx.annotation.UiThread";
@@ -986,7 +986,7 @@ mod tests {
     #[test]
     fn wrong_thread_interprocedural_is_opt_in_by_default() {
         assert!(!WRONG_THREAD_INTERPROCEDURAL.default_active);
-        let dir = std::env::temp_dir().join(format!("dittomark-wti-optin-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("greenlight-wti-optin-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("src/pkg")).unwrap();
         std::fs::write(dir.join("AndroidManifest.xml"), "<manifest package=\"pkg\"><application/></manifest>\n").unwrap();
@@ -1011,11 +1011,11 @@ mod tests {
         );
 
         std::fs::write(
-            dir.join("dittomark.toml"),
+            dir.join("greenlight.toml"),
             "[lint]\nenable = [\"WrongThreadInterprocedural\"]\n",
         )
         .unwrap();
-        let mut enabled_cfg = Config::load(dir.clone(), &dir.join("dittomark.toml")).unwrap();
+        let mut enabled_cfg = Config::load(dir.clone(), &dir.join("greenlight.toml")).unwrap();
         enabled_cfg.detekt_enabled = false;
         let engine_on = Engine::new(enabled_cfg);
         assert!(

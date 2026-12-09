@@ -20,7 +20,7 @@
 //! marker; for a constructor, whether the callee's
 //! name, where it is written, is a class (or an alias of one) inheriting from `State`.
 //!
-//! Known gaps (lint reports these; dittomark leaves them to it):
+//! Known gaps (lint reports these; greenlight leaves them to it):
 //! - an inner class's constructor called on an instance (`outer.Inner()`): the resolver does
 //!   not resolve that call;
 //! - a local class's constructor: the name is not resolved as a class where it is written;

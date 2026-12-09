@@ -4,26 +4,37 @@
 # - A pushed tag vX.Y.Z runs `build` (one leg per target), `containers` (each Linux archive in
 #   clean distribution containers) and then `draft`: a DRAFT GitHub release with the archives,
 #   checksums.txt (sha256sum format) and a build provenance attestation
-#   (actions/attest-build-provenance, which `gh attestation verify` checks).
+#   (actions/attest-build-provenance, which `gh attestation verify` checks), plus the installers
+#   install.sh and install.ps1 with this version as their default.
+# - The draft is protected: `draft` runs in the `release` environment (give it required reviewers
+#   in Settings -> Environments to gate every draft), checks that the tag is Cargo.toml's version,
+#   and refuses to touch a release that already exists for the tag, draft or published. Nothing
+#   here ever publishes: a person does, on the Releases page, which is also the only place the
+#   release can be listed on GitHub Marketplace ("Publish this Action to the GitHub Marketplace";
+#   GitHub has no API for it).
 # - Publishing the draft (by hand, after reading its notes) runs `tap`: it fills in
-#   the macOS cask packaging/homebrew/dittomark.rb (tools/release/homebrew-cask.sh) from the
-#   release's checksums.txt and pushes it to the aglose/homebrew-tap tap as Casks/dittomark.rb, with the
+#   the macOS cask packaging/homebrew/greenlight.rb (tools/release/homebrew-cask.sh) from the
+#   release's checksums.txt and pushes it to the aglose/homebrew-tap tap as Casks/greenlight.rb, with the
 #   TAP_DEPLOY_KEY secret, the private half of a deploy key with write access to that repository
 #   only. Skipped without one. Alongside it `verify-install` installs the published release with
 #   scripts/install.sh in fresh ubuntu:22.04, debian:12 and alpine:latest containers and on macOS
-#   (tools/release/verify-install.sh), with no token, and checks `dittomark --version`.
+#   (tools/release/verify-install.sh), and scripts/install.ps1 on Windows, with no token, and checks
+#   `greenlight --version`. And `action-tag` moves the major tag (v0, v1, ...) to the release, so
+#   `uses: aglose/greenlight@v0` follows the newest release of that major version (Marketplace's
+#   convention); a prerelease does not move it.
 # - Pull requests build and check every leg (no PGO, no release) when they change what a release
 #   is built from or ships (`changes` decides): this file, tools/release/, Cargo.toml/Cargo.lock,
-#   build.rs, src/plugin.rs (the platform loaders), packaging/, scripts/install.sh.
+#   build.rs, src/plugin.rs (the platform loaders), packaging/, scripts/install.sh, scripts/install.ps1.
 #   `release-checks` passes when every job that ran passed, so it can be a required check; a path
 #   filter on the workflow would leave it pending for ever on the pull requests it skips.
 # - A new push to a pull request cancels its older run; tag and release runs always finish.
 #
 # Assets: a contract. action.yml, scripts/install.sh, Cargo.toml's binstall metadata and the
 # Homebrew cask download them by these names:
-#   dittomark-<target>.tar.gz              the bare `dittomark` at the archive's root
-#   dittomark-x86_64-pc-windows-msvc.zip   `dittomark.exe` at the archive's root
+#   greenlight-<target>.tar.gz              the bare `greenlight` at the archive's root
+#   greenlight-x86_64-pc-windows-msvc.zip   `greenlight.exe` at the archive's root
 #   checksums.txt                          `sha256sum` of every archive
+#   install.sh, install.ps1                the installers, defaulting to this release
 #
 # Each leg (tools/release/build.sh, then tools/release/check-installed.sh):
 # - *-linux-gnu: built inside manylinux_2_28 (AlmaLinux 8, glibc 2.28) so it starts on any
@@ -37,7 +48,7 @@
 # - The arm64 Linux legs run natively on ubuntu-24.04-arm, not under QEMU.
 # - x86_64-apple-darwin is cross-built on the Apple Silicon runner and checked under Rosetta
 #   when the runner has it.
-# - The check unpacks the archive into a read-only folder and runs `dittomark --version` and a
+# - The check unpacks the archive into a read-only folder and runs `greenlight --version` and a
 #   real `check` of tests/fixtures/detekt-sets from it, as an installed copy runs.
 # - `containers` then runs that same check (tools/release/check-containers.sh) inside clean
 #   containers of the distributions users' CI runs on: the gnu archives in ubuntu:22.04 and
@@ -54,7 +65,8 @@ name: Release
 
 on:
   push:
-    tags: ['v*']
+    # vX.Y.Z only: not the major tags (v0, v1) that `action-tag` moves.
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
   release:
     types: [published]
   pull_request:
@@ -88,7 +100,7 @@ jobs:
           release=true
           if [ "${{ github.event_name }}" = pull_request ]; then
             files=$(git diff --no-renames --name-only "$BASE...$HEAD_SHA")
-            pattern='^(\.github/workflows/release\.yml|tools/release/|Cargo\.(toml|lock)$|build\.rs$|src/plugin\.rs$|packaging/|scripts/install\.sh$)'
+            pattern='^(\.github/workflows/release\.yml|tools/release/|Cargo\.(toml|lock)$|build\.rs$|src/plugin\.rs$|packaging/|scripts/install\.(sh|ps1)$)'
             printf '%s\n' "$files" | grep -qE "$pattern" || release=false
           fi
           echo "release=$release" >> "$GITHUB_OUTPUT"
@@ -161,26 +173,26 @@ jobs:
         run: tools/release/build.sh "${{ matrix.target }}" ${PGO:+"$PGO"}
       - name: Check the installed copy
         run: |
-          archive=dist/dittomark-${{ matrix.target }}.tar.gz
-          case ${{ matrix.target }} in *windows*) archive=dist/dittomark-${{ matrix.target }}.zip ;; esac
+          archive=dist/greenlight-${{ matrix.target }}.tar.gz
+          case ${{ matrix.target }} in *windows*) archive=dist/greenlight-${{ matrix.target }}.zip ;; esac
           if [ ${{ matrix.target }} = x86_64-apple-darwin ]; then
             if ! arch -x86_64 /usr/bin/true 2>/dev/null; then
               echo "::warning title=x86_64-apple-darwin not run::no Rosetta on this runner: the archive's layout is checked, not the binary"
-              tar -tzf "$archive" | grep -qx dittomark
+              tar -tzf "$archive" | grep -qx greenlight
               exit 0
             fi
-            export DITTOMARK_RUN_PREFIX="arch -x86_64"
+            export GREENLIGHT_RUN_PREFIX="arch -x86_64"
           fi
           tools/release/check-installed.sh ${{ matrix.target }} "$archive"
       - uses: actions/upload-artifact@v7
         with:
-          name: dittomark-${{ matrix.target }}
-          path: dist/dittomark-${{ matrix.target }}.*
+          name: greenlight-${{ matrix.target }}
+          path: dist/greenlight-${{ matrix.target }}.*
           if-no-files-found: error
           retention-days: 7
 
   # Each Linux archive in fresh containers of the distributions users' CI runs on, natively on
-  # the runner of its architecture: `dittomark --version` and the real `check` of
+  # the runner of its architecture: `greenlight --version` and the real `check` of
   # tests/fixtures/detekt-sets (tools/release/check-containers.sh, which runs check-installed.sh
   # in each container, with no network). Only once every `build` leg passed: `draft` needs them
   # all anyway, and a failed Linux leg uploaded no archive, so its containers leg would only fail
@@ -208,10 +220,10 @@ jobs:
             tests/fixtures/detekt-sets
       - uses: actions/download-artifact@v8
         with:
-          name: dittomark-${{ matrix.target }}
+          name: greenlight-${{ matrix.target }}
           path: dist
       - name: Run in clean containers
-        run: tools/release/check-containers.sh ${{ matrix.target }} dist/dittomark-${{ matrix.target }}.tar.gz
+        run: tools/release/check-containers.sh ${{ matrix.target }} dist/greenlight-${{ matrix.target }}.tar.gz
 
   # For a required check: passes when `changes` passed and every leg it chose passed (skipped
   # counts as passed).
@@ -235,15 +247,46 @@ jobs:
     needs: [build, containers]
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # Required reviewers on this environment (Settings -> Environments -> release) gate the draft.
+    environment: release
     permissions:
       contents: write
       id-token: write
       attestations: write
     steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            Cargo.toml
+            scripts
+          sparse-checkout-cone-mode: false
+      # A draft is never made over an existing release (a moved or re-pushed tag): delete the old
+      # one first if it really is to go (docs/RELEASING.md), and never for the wrong version.
+      - name: Protect the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error title=wrong version::the tag is $GITHUB_REF_NAME but Cargo.toml says $version"
+            exit 1
+          fi
+          if state=$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft --jq 'if .isDraft then "a draft" else "published" end' 2>/dev/null); then
+            echo "::error title=release exists::$GITHUB_REF_NAME already has a release ($state); it is left as it is"
+            exit 1
+          fi
+      # The installers, with this release as the version they install by default.
+      - name: Installers
+        run: |
+          mkdir -p dist
+          sed 's/^default_version=latest$/default_version='"$GITHUB_REF_NAME"'/' scripts/install.sh > dist/install.sh
+          sed 's/^\$DefaultVersion = .latest.$/$DefaultVersion = '"'$GITHUB_REF_NAME'"'/' scripts/install.ps1 > dist/install.ps1
+          grep -qx "default_version=$GITHUB_REF_NAME" dist/install.sh
+          grep -qx "\$DefaultVersion = '$GITHUB_REF_NAME'" dist/install.ps1
       - uses: actions/download-artifact@v8
         with:
           path: dist
-          pattern: dittomark-*
+          pattern: greenlight-*
           merge-multiple: true
       - name: Checksums
         working-directory: dist
@@ -251,27 +294,35 @@ jobs:
           ls -l
           # Every target's archive, or no release.
           for t in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu x86_64-unknown-linux-musl aarch64-unknown-linux-musl aarch64-apple-darwin x86_64-apple-darwin; do
-            test -s "dittomark-$t.tar.gz"
+            test -s "greenlight-$t.tar.gz"
           done
-          test -s dittomark-x86_64-pc-windows-msvc.zip
-          sha256sum dittomark-*.tar.gz dittomark-*.zip > checksums.txt
+          test -s greenlight-x86_64-pc-windows-msvc.zip
+          sha256sum greenlight-*.tar.gz greenlight-*.zip install.sh install.ps1 > checksums.txt
           cat checksums.txt
       - name: Build provenance
         uses: actions/attest-build-provenance@v4
         with:
           subject-path: |
-            dist/dittomark-*.tar.gz
-            dist/dittomark-*.zip
+            dist/greenlight-*.tar.gz
+            dist/greenlight-*.zip
+            dist/install.sh
+            dist/install.ps1
             dist/checksums.txt
       - name: Draft release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --verify-tag --title "dittomark ${GITHUB_REF_NAME#v}" \
-            --generate-notes dist/dittomark-*.tar.gz dist/dittomark-*.zip dist/checksums.txt
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --verify-tag --title "greenlight ${GITHUB_REF_NAME#v}" \
+            --generate-notes dist/greenlight-*.tar.gz dist/greenlight-*.zip dist/install.sh dist/install.ps1 dist/checksums.txt
+          {
+            echo "### Draft $GITHUB_REF_NAME is ready"
+            echo
+            echo "Open it on the Releases page, read the notes, tick **Publish this Action to the GitHub Marketplace**"
+            echo "(only possible there, once per release), then **Publish release**."
+          } >> "$GITHUB_STEP_SUMMARY"
 
-  # Publishing the draft: Casks/dittomark.rb in the aglose/homebrew-tap tap, so
-  # `brew install --cask aglose/tap/dittomark` gets this version (macOS; Linux uses install.sh).
+  # Publishing the draft: Casks/greenlight.rb in the aglose/homebrew-tap tap, so
+  # `brew install --cask aglose/tap/greenlight` gets this version (macOS; Linux uses install.sh).
   tap:
     if: github.event_name == 'release'
     runs-on: ubuntu-latest
@@ -287,26 +338,26 @@ jobs:
           if [ -z "$TAP_DEPLOY_KEY" ]; then echo "no TAP_DEPLOY_KEY secret: the tap is not updated"; exit 0; fi
           V="${TAG#v}"
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p checksums.txt
-          tools/release/homebrew-cask.sh "$V" checksums.txt > dittomark.rb
+          tools/release/homebrew-cask.sh "$V" checksums.txt > greenlight.rb
           mkdir -p ~/.ssh
           printf '%s\n' "$TAP_DEPLOY_KEY" > ~/.ssh/tap && chmod 600 ~/.ssh/tap
           export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/tap -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
           git clone git@github.com:aglose/homebrew-tap.git tap
           mkdir -p tap/Casks
-          cp dittomark.rb tap/Casks/dittomark.rb
+          cp greenlight.rb tap/Casks/greenlight.rb
           cd tap
           # A new, empty tap has no branch yet: start `main`.
           git rev-parse -q --verify HEAD >/dev/null || git checkout -q -b main
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Casks/dittomark.rb
+          git add Casks/greenlight.rb
           git diff --cached --quiet && { echo "the tap already has $V"; exit 0; }
-          git commit -m "dittomark $V"
+          git commit -m "greenlight $V"
           git push origin HEAD
 
   # Publishing the draft: the release as a user installs it, with scripts/install.sh (of the
   # release's own commit) and no token, in fresh containers with no Rust (curl and
-  # ca-certificates installed first) and natively on macOS. `dittomark --version` must print the
+  # ca-certificates installed first) and natively on macOS. `greenlight --version` must print the
   # tag's version.
   verify-install:
     if: github.event_name == 'release'
@@ -333,3 +384,53 @@ jobs:
           # Empty on macOS: the install runs on the runner itself.
           IMAGE: ${{ matrix.image }}
         run: tools/release/verify-install.sh "$TAG" ${IMAGE:+"$IMAGE"}
+
+  # Publishing the draft, on Windows: scripts/install.ps1 as a user runs it, with no token.
+  verify-install-windows:
+    if: github.event_name == 'release'
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts
+      - name: Install with scripts/install.ps1 and check the version
+        shell: pwsh
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Remove-Item Env:GH_TOKEN, Env:GITHUB_TOKEN -ErrorAction SilentlyContinue
+          $dir = Join-Path $env:RUNNER_TEMP 'greenlight-verify'
+          $env:GREENLIGHT_VERSION = $env:TAG
+          $env:GREENLIGHT_INSTALL_DIR = $dir
+          $env:GREENLIGHT_NO_MODIFY_PATH = '1'
+          ./scripts/install.ps1
+          $out = & (Join-Path $dir 'greenlight.exe') --version
+          Write-Host "greenlight --version: $out"
+          $want = "greenlight $($env:TAG.TrimStart('v'))"
+          if ($out -ne $want -and -not $out.StartsWith("$want ")) { throw "printed '$out', not $want" }
+
+  # Publishing the draft (not a prerelease): the major tag (v0, v1, ...) moves to the release's
+  # commit, so `uses: aglose/greenlight@v0` and Marketplace's major-version listing follow it. The
+  # push is made with the workflow's token, so it starts no workflow (and `push` above ignores
+  # major tags anyway).
+  action-tag:
+    if: github.event_name == 'release' && !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name }}
+      - name: Move the major tag
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          major="${TAG%%.*}"
+          case "$major" in v[0-9]*) ;; *) echo "::error::$TAG is not vX.Y.Z"; exit 1 ;; esac
+          git tag -f "$major" "$TAG^{commit}"
+          git push -f origin "refs/tags/$major"
+          echo "$major -> $TAG ($(git rev-parse --short "$TAG^{commit}"))"

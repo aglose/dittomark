@@ -40,7 +40,7 @@ pub static TOO_MANY_VIEWS: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&TOO_DEEP_LAYOUT, &TOO_MANY_VIEWS];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 pub struct Check {

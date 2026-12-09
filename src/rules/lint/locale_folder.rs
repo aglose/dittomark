@@ -91,7 +91,7 @@ pub static GET_LOCALES: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&LOCALE_FOLDER, &INVALID_RESOURCE_FOLDER, &USE_ALPHA2, &WRONG_REGION, &GET_LOCALES];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A call to `AssetManager.getLocales()` (or read of `.locales`).

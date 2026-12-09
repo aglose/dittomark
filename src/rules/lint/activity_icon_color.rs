@@ -34,7 +34,7 @@ pub static ACTIVITY_ICON_COLOR: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&ACTIVITY_ICON_COLOR];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A call to `OngoingActivity.Builder.setAnimatedIcon` / `setStaticIcon`:

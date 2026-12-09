@@ -26,7 +26,7 @@ pub static SET_AND_CLEAR_COMMUNICATION_DEVICE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&SET_AND_CLEAR_COMMUNICATION_DEVICE];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const MSG: &str = "Must call `clearCommunicationDevice()` after `setCommunicationDevice()`";

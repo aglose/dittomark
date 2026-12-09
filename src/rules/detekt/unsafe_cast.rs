@@ -214,7 +214,7 @@ mod tests {
     use std::path::PathBuf;
 
     fn test_classpath() -> Vec<PathBuf> {
-        let list = std::env::var_os("DITTOMARK_TEST_CLASSPATH")
+        let list = std::env::var_os("GREENLIGHT_TEST_CLASSPATH")
             .map(PathBuf::from)
             .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target/ci-libs/classpath.txt"));
         let Ok(text) = std::fs::read_to_string(&list) else { return Vec::new() };
@@ -222,7 +222,7 @@ mod tests {
     }
 
     fn run_unsafe_cast(tag: &str, src: &str, cp: Vec<PathBuf>) -> Vec<(u32, u32, String)> {
-        let dir = std::env::temp_dir().join(format!("dittomark-unsafe-cast-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("greenlight-unsafe-cast-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("Test.kt"), src).unwrap();

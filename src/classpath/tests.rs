@@ -1,8 +1,8 @@
 //! Tests of the readers on data made here, and of the whole on jars: the Kotlin standard library,
-//! kotlinx-coroutines and a JDK's `java.base.jmod` from the list `DITTOMARK_TEST_CLASSPATH` names,
+//! kotlinx-coroutines and a JDK's `java.base.jmod` from the list `GREENLIGHT_TEST_CLASSPATH` names,
 //! else from this machine's Gradle cache and JDKs; an Android SDK's `android.jar` and an `aar` from
 //! the Gradle cache. A test whose jars are not there says so and passes without checking anything,
-//! except where the libraries are required (`CI`, `DITTOMARK_REQUIRE_CLASSPATH`): then the
+//! except where the libraries are required (`CI`, `GREENLIGHT_REQUIRE_CLASSPATH`): then the
 //! standard library, coroutines and `java.base` must be there, and a missing one fails.
 
 use super::java_sig::{JavaNames, Sig};
@@ -201,7 +201,7 @@ fn gradle_artifact(group: &str, artifact: &str, ext: &str) -> Option<PathBuf> {
     versions.pop().map(|(_, p)| p)
 }
 
-/// The entry of the `DITTOMARK_TEST_CLASSPATH` list whose file name starts with `prefix` (and, if
+/// The entry of the `GREENLIGHT_TEST_CLASSPATH` list whose file name starts with `prefix` (and, if
 /// given, ends with `suffix`).
 fn listed(prefix: &str, suffix: &str) -> Option<PathBuf> {
     crate::test_support::classpath_entries()
@@ -218,13 +218,13 @@ fn missing<T>(what: &str, needed: bool) -> Option<T> {
 fn stdlib() -> Option<PathBuf> {
     listed("kotlin-stdlib-", ".jar")
         .or_else(|| gradle_artifact("org.jetbrains.kotlin", "kotlin-stdlib", "jar"))
-        .or_else(|| missing("kotlin-stdlib jar in DITTOMARK_TEST_CLASSPATH or the Gradle cache", true))
+        .or_else(|| missing("kotlin-stdlib jar in GREENLIGHT_TEST_CLASSPATH or the Gradle cache", true))
 }
 
 fn coroutines_jar() -> Option<PathBuf> {
     listed("kotlinx-coroutines-core-jvm-", ".jar")
         .or_else(|| gradle_artifact("org.jetbrains.kotlinx", "kotlinx-coroutines-core-jvm", "jar"))
-        .or_else(|| missing("kotlinx-coroutines-core-jvm jar in DITTOMARK_TEST_CLASSPATH or the Gradle cache", true))
+        .or_else(|| missing("kotlinx-coroutines-core-jvm jar in GREENLIGHT_TEST_CLASSPATH or the Gradle cache", true))
 }
 
 /// `android.jar` of the newest installed platform.
@@ -253,7 +253,7 @@ fn android_jar_in_sdk() -> Option<PathBuf> {
 fn java_base() -> Option<PathBuf> {
     listed("java.base", ".jmod")
         .or_else(|| java_base_of_a_jdk())
-        .or_else(|| missing("java.base.jmod in DITTOMARK_TEST_CLASSPATH, JAVA_HOME or /Library/Java", true))
+        .or_else(|| missing("java.base.jmod in GREENLIGHT_TEST_CLASSPATH, JAVA_HOME or /Library/Java", true))
 }
 
 fn java_base_of_a_jdk() -> Option<PathBuf> {
@@ -655,7 +655,7 @@ fn everything_decodes_on_many_threads() {
 
 /// A directory of this test's own, empty.
 fn scratch_dir(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("dittomark-test-{}-{name}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("greenlight-test-{}-{name}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir

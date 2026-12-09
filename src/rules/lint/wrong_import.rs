@@ -8,9 +8,9 @@
 //! alias, at the import directive. In Kotlin `import android.R` and `import android.R.*` both
 //! resolve to the class (measured); `import android.R.string` is the nested class and
 //! `import android.*` the package. `android.R` is in every `android.jar`, so the import always
-//! resolves: dittomark compares the imported path (whitespace between its tokens does not matter).
+//! resolves: greenlight compares the imported path (whitespace between its tokens does not matter).
 //!
-//! Java sources are not parsed by dittomark; this port is for Kotlin.
+//! Java sources are not parsed by greenlight; this port is for Kotlin.
 
 use crate::rules::prelude::*;
 
@@ -28,7 +28,7 @@ pub static SUSPICIOUS_IMPORT: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&SUSPICIOUS_IMPORT];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]

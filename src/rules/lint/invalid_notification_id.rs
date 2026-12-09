@@ -7,9 +7,9 @@
 //! lint visits every call of a method named `startForeground` that resolves to a member of
 //! `android.app.Service` (`startForeground(int, Notification)` and `(int, Notification, int)`, both
 //! final), evaluates its first argument with `ConstantEvaluator`, and reports an `Int` 0 at that
-//! argument. Kotlin only (dittomark does not parse Java).
+//! argument. Kotlin only (greenlight does not parse Java).
 //!
-//! Which method a call resolves to is a question about types; dittomark answers it only where the
+//! Which method a call resolves to is a question about types; greenlight answers it only where the
 //! source spells the receiver out:
 //! - the call is unqualified, or on `this` / `super` (no label);
 //! - going outwards from it, through blocks, expressions, properties and functions without an
@@ -42,7 +42,7 @@ pub static NOTIFICATION_ID0: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&NOTIFICATION_ID0];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]

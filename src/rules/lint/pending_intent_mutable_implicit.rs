@@ -35,7 +35,7 @@ pub static MUTABLE_IMPLICIT_PENDING_INTENT: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&MUTABLE_IMPLICIT_PENDING_INTENT];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const PENDING_INTENT: &str = "android.app.PendingIntent";

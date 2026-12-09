@@ -20,7 +20,7 @@
 //! WorkerHasAPublicModifier: every class or object extending `androidx.work.ListenableWorker`
 //! (`applicableSuperClasses`), not abstract and not an interface, that is not public on the JVM
 //! (`private` or `protected`: a Kotlin `internal` class is public there), at its name, unless the
-//! code calls `setWorkerFactory` on a `Configuration.Builder`. dittomark follows the superclass chain
+//! code calls `setWorkerFactory` on a `Configuration.Builder`. greenlight follows the superclass chain
 //! through the project's own classes to the library's workers (`WORKERS`); a chain through
 //! another library's class is not decided and not reported. It takes any `setWorkerFactory(…)`
 //! call (or `workerFactory = …` assignment) anywhere in the project to be that one, so it reports
@@ -31,7 +31,7 @@
 //! argument for `repeatInterval`, a `long` (with `repeatIntervalTimeUnit`, a `TimeUnit` constant)
 //! or a `Duration` made by `Duration.ofNanos/ofMillis/ofSeconds/ofMinutes/ofHours/ofDays(n)`,
 //! comes to less than 15 minutes (`TimeUnit.MINUTES.convert`: truncated), at the constructor
-//! call. lint's `evaluate()` is reproduced for what dittomark can evaluate: an integer literal (a
+//! call. lint's `evaluate()` is reproduced for what greenlight can evaluate: an integer literal (a
 //! Kotlin literal passed for a `long` is a `Long`), `-` before one, parentheses, and a `const val`
 //! of this file whose initializer is one; anything else (another file's constant, arithmetic,
 //! which lint evaluates as an `Int` and so leaves alone) is not decided. The overload is told by
@@ -146,7 +146,7 @@ pub static ISSUES: &[&RuleMeta] = &[
     &USE_RX_SET_PROGRESS_2,
 ];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[(
     "BadPeriodicWorkRequestEnqueue",
     "upstream work-runtime 2.12.0 PeriodicEnqueueIssueDetector passes method: PsiMethod instead of node: UCallExpression to context.getLocation, so real lint always reports on work-runtime-2.12.0.jar!/androidx/work/WorkManager.class outside the project rather than on any user .kt file",
@@ -468,7 +468,7 @@ fn time_unit<'a>(f: &KtFile<'a>, e: u32) -> Option<&'a [u8]> {
 }
 
 /// `Duration.ofX(n)` (or `java.time.Duration.ofX(n)`, or `ofX(n)` imported from it): the method's
-/// name and its argument's value, if dittomark can evaluate it.
+/// name and its argument's value, if greenlight can evaluate it.
 fn duration_call<'a>(f: &KtFile<'a>, e: u32) -> Option<(&'a [u8], Option<i64>)> {
     let call = match f.tree.k(e) {
         K::Call => {
@@ -498,7 +498,7 @@ fn duration_call<'a>(f: &KtFile<'a>, e: u32) -> Option<(&'a [u8], Option<i64>)> 
     Some((name, value))
 }
 
-/// lint's `evaluate()` of an argument for a `long` parameter, taken `as? Long`: what dittomark can
+/// lint's `evaluate()` of an argument for a `long` parameter, taken `as? Long`: what greenlight can
 /// evaluate is integer literals, `-`, `+ - * / %` and parentheses, and a `const val` of this
 /// file. Kotlin's types decide: a literal (or `-literal`) standing for the whole argument is a
 /// `Long` (its expected type); inside arithmetic it is an `Int` unless it has an `L` or does not
@@ -658,7 +658,7 @@ fn record_manifest_service(f: &XmlFile, svc: u32, out: &mut Sink) {
     }
 }
 
-/// Scans an external/AAR manifest XML buffer (e.g. from `.dittomark/model` `module_manifests`)
+/// Scans an external/AAR manifest XML buffer (e.g. from `.greenlight/model` `module_manifests`)
 /// for `SystemForegroundService` `foregroundServiceType` attributes and `InitializationProvider` /
 /// `WorkManagerInitializer` `tools:node="remove"` entries.
 fn scan_model_manifest_bytes(src: &[u8], fg_types: &mut HashSet<String>, removed_init: &mut bool) {
@@ -1186,7 +1186,7 @@ fn finish_remove_work_manager_initializer(p: &Project, out: &mut ProjectSink) {
                 removed = true;
             }
         }
-        // Also check any external/AAR manifests from `.dittomark/model` for this module.
+        // Also check any external/AAR manifests from `.greenlight/model` for this module.
         if !removed {
             if let (Some(model), Some(dir)) = (p.model.as_deref(), p.modules.get(module as usize)) {
                 if let Some(lib_manifests) = model.module_manifests(dir) {
@@ -1222,7 +1222,7 @@ fn finish_specify_foreground_service_type(p: &Project, out: &mut ProjectSink) {
             }
         }
     }
-    // Include any AAR/merged manifests listed in `.dittomark/model` for each module.
+    // Include any AAR/merged manifests listed in `.greenlight/model` for each module.
     if let Some(model) = p.model.as_deref() {
         for (idx, dir) in p.modules.iter().enumerate() {
             if let Some(lib_manifests) = model.module_manifests(dir) {

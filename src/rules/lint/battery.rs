@@ -12,18 +12,18 @@
 //! `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` of `android.provider.Settings` (at its name) when
 //! the target is at least 23.
 //!
-//! What dittomark decides from source:
+//! What greenlight decides from source:
 //! - the field by the receiver `Settings` (the file's imports, or written in full) or by an
 //!   import of the field itself (explicit or `Settings.*`); a callable reference
 //!   (`Settings::ACTION_…`) is not reported, as in lint;
-//! - the target: dittomark's configuration has no `targetSdkVersion` (a known shared gap), so the
+//! - the target: greenlight's configuration has no `targetSdkVersion` (a known shared gap), so the
 //!   findings that depend on it are made only where the source settles it: a project without
 //!   Gradle build files, whose manifest gives `targetSdkVersion` or, failing that,
 //!   `minSdkVersion` (lint's fallback; 1 when neither is given). In a Gradle build the target
 //!   comes from the build model (and, through the incident's `targetSdkAtLeast` constraint, from
 //!   the app module that consumes a library), so those findings are not made there.
 //!
-//! Java sources are not parsed by dittomark; this port is for Kotlin.
+//! Java sources are not parsed by greenlight; this port is for Kotlin.
 
 use crate::rules::prelude::*;
 
@@ -41,7 +41,7 @@ pub static BATTERY_LIFE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&BATTERY_LIFE];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const FIELD: &[u8] = b"ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS";

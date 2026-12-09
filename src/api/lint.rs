@@ -1,7 +1,7 @@
-//! A lint `Detector`, as dittomark runs it.
+//! A lint `Detector`, as greenlight runs it.
 //!
 //! ```
-//! use dittomark::api::lint::*;
+//! use greenlight::api::lint::*;
 //!
 //! static ISSUE: Issue = Issue::create("NoMaterialButton", "Use DsButton", "…", Category::CORRECTNESS, 6, Severity::Warning);
 //!
@@ -21,28 +21,28 @@
 //! }
 //!
 //! // A rule crate's `main` adds it to every run with `cli::run_with(args, |registry| …)`.
-//! dittomark::rules::extend_registry(|registry| registry.checks.push(detector(NoMaterialButtonDetector)));
+//! greenlight::rules::extend_registry(|registry| registry.checks.push(detector(NoMaterialButtonDetector)));
 //!
 //! // A project to run it on: a scratch one, whose stand-in for Material 3 takes the place of the
-//! // library a real project's classpath (`dittomark model`) has.
-//! let dir = std::env::temp_dir().join(format!("dittomark-doc-lint-{}", std::process::id()));
+//! // library a real project's classpath (`greenlight model`) has.
+//! let dir = std::env::temp_dir().join(format!("greenlight-doc-lint-{}", std::process::id()));
 //! std::fs::create_dir_all(dir.join("src/androidx/compose/material3")).unwrap();
 //! std::fs::write(dir.join("src/androidx/compose/material3/Button.kt"), "package androidx.compose.material3\n\nfun Button(onClick: () -> Unit, content: () -> Unit) {}\n").unwrap();
 //! std::fs::write(dir.join("src/Screen.kt"), "import androidx.compose.material3.Button\n\nfun Screen() {\n    Button(onClick = {}) {}\n}\n").unwrap();
 //!
-//! let mut cfg = dittomark::config::Config::new(dir.clone());
+//! let mut cfg = greenlight::config::Config::new(dir.clone());
 //! cfg.only = vec!["NoMaterialButton".into()];
-//! let run = dittomark::engine::Engine::new(cfg).run();
+//! let run = greenlight::engine::Engine::new(cfg).run();
 //! let found: Vec<String> = run.findings.iter().map(|f| format!("{}:{}:{} {}", run.files[f.file as usize].rel, f.line, f.col, f.msg)).collect();
 //! assert_eq!(found, ["src/Screen.kt:4:5 Use `DsButton` instead of Material's `Button`"]);
 //! # std::fs::remove_dir_all(&dir).unwrap();
 //! ```
 //!
-//! What lint has and this does not: Java sources (dittomark does not parse them), quick fixes,
+//! What lint has and this does not: Java sources (greenlight does not parse them), quick fixes,
 //! `LintFix`, lint options (`<option>` in `lint.xml`), `applicableSuperClasses` (use `visit_class`
 //! and `cx.is_subtype_of`), reference visits (`getApplicableReferenceNames`), the class-file,
 //! Gradle-Groovy and other-file scanners, and partial results across modules. An `Issue`'s
-//! `brief`, `explanation` and `priority` are kept but not printed: dittomark's reports carry
+//! `brief`, `explanation` and `priority` are kept but not printed: greenlight's reports carry
 //! the id, the category, the severity and the message.
 
 use super::{Portable, Resolver, SemResolver, Types};
@@ -85,7 +85,7 @@ impl Category {
 /// lint's `Issue`: what `Issue.create(…)` makes. `Fatal` and `Error` are `Severity::Error`,
 /// `Informational` is `Severity::Info`.
 pub struct Issue {
-    /// The issue as dittomark's engine knows it (id, category, severity, on by default).
+    /// The issue as greenlight's engine knows it (id, category, severity, on by default).
     pub meta: RuleMeta,
     pub brief: &'static str,
     pub explanation: &'static str,
@@ -249,7 +249,7 @@ pub struct JavaContext<'c, 'f> {
 
 impl<'c, 'f> JavaContext<'c, 'f> {
     /// The file: its tree, tokens and text (`f.text(n)`, `f.tree.children(n)`, the helpers in
-    /// `dittomark::rules::psi`).
+    /// `greenlight::rules::psi`).
     pub fn file(&self) -> &'c KtFile<'f> {
         self.f
     }
@@ -390,7 +390,7 @@ impl<'c, 'f> XmlContext<'c, 'f> {
         self.f
     }
 
-    /// `context.getResourceFolderType()`, as dittomark tells files apart.
+    /// `context.getResourceFolderType()`, as greenlight tells files apart.
     pub fn folder_type(&self) -> XmlKind {
         self.f.kind
     }
@@ -506,7 +506,7 @@ impl<'c, 'p, 'o> ProjectContext<'c, 'p, 'o> {
     }
 }
 
-/// A detector as a check of dittomark's: add it with `registry.checks.push(detector(d))`.
+/// A detector as a check of greenlight's: add it with `registry.checks.push(detector(d))`.
 pub fn detector<D: Detector + 'static>(d: D) -> Box<dyn LintCheck> {
     let metas: Vec<&'static RuleMeta> = d.issues().iter().map(|i| &i.meta).collect();
     let mut kinds = Vec::new();

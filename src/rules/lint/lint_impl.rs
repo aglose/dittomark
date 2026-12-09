@@ -47,7 +47,7 @@ pub static UAST_IMPLEMENTATION: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&KOTLINC_FE10, &UAST_IMPLEMENTATION];
 
-/// Issues of these detectors that dittomark does not report, with the reason for each.
+/// Issues of these detectors that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A `KotlincFE10` candidate finding: `a` = FE10 FQ name (for same-line dedup + message).

@@ -1465,10 +1465,10 @@ mod tests {
 
     /// Compares the three URL exemptions with what the JVM says of the same lines: a file of
     /// `<url><markdown><reference>\t<line>` rows (each flag `0` or `1`), named by
-    /// `DITTOMARK_MLL_CORPUS`. Without the variable there is nothing to compare.
+    /// `GREENLIGHT_MLL_CORPUS`. Without the variable there is nothing to compare.
     #[test]
     fn url_exemptions_agree_with_the_jvm() {
-        let Ok(path) = std::env::var("DITTOMARK_MLL_CORPUS") else { println!("url exemptions: skipped (DITTOMARK_MLL_CORPUS, a file made with a JVM, is not set)"); return };
+        let Ok(path) = std::env::var("GREENLIGHT_MLL_CORPUS") else { println!("url exemptions: skipped (GREENLIGHT_MLL_CORPUS, a file made with a JVM, is not set)"); return };
         let text = std::fs::read_to_string(path).unwrap();
         let mut wrong = 0;
         for row in text.split('\n') {
@@ -1483,7 +1483,7 @@ mod tests {
             if got != flags {
                 wrong += 1;
                 if wrong <= 60 {
-                    eprintln!("jvm {flags} dittomark {got}: {line}");
+                    eprintln!("jvm {flags} greenlight {got}: {line}");
                 }
             }
         }

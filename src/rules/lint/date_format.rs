@@ -5,21 +5,21 @@
 //! - SimpleDateFormat: Implied locale in date format (kotlin-syntactic)
 //! - WeekBasedYear: Week Based Year (kotlin-syntactic)
 //!
-//! Kotlin only (dittomark does not parse Java).
+//! Kotlin only (greenlight does not parse Java).
 //!
 //! The calls: a constructor `SimpleDateFormat(…)` of `java.text` or `android.icu.text` (by import
 //! or fully qualified), and `DateTimeFormatter.ofPattern(…)` (or `ofPattern` imported from it).
 //!
 //! SimpleDateFormat: the constructor lint resolved has no `java.util.Locale` parameter. With no or
 //! one argument there is one candidate (no locale); with three (ICU only) none takes a `Locale`.
-//! With two, the overload depends on the second argument's type, which dittomark takes from the
+//! With two, the overload depends on the second argument's type, which greenlight takes from the
 //! source where it is spelled out: `Locale.X`, `Locale(…)`, `Locale.getDefault(…)`,
 //! `Locale.forLanguageTag(…)`, a variable or parameter declared `Locale` (no finding);
 //! `DateFormatSymbols(…)`, `DateFormatSymbols.getInstance(…)`, `ULocale…` or a variable declared
 //! with one of those types (a finding). Any other second argument is left out.
 //!
 //! WeekBasedYear: the first (String) argument is evaluated as lint's `evaluateToString` /
-//! `ConstantEvaluator().allowUnknowns()` do. dittomark evaluates string literals (escapes decoded),
+//! `ConstantEvaluator().allowUnknowns()` do. greenlight evaluates string literals (escapes decoded),
 //! `+` concatenations and parentheses of them, and treats a reference to a parameter of an
 //! enclosing function or lambda (without a default value) or a lambda's `it` as unknown, which
 //! the evaluator drops from a concatenation or template (an argument that is nothing but unknowns
@@ -62,7 +62,7 @@ pub static WEEK_BASED_YEAR: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&SIMPLE_DATE_FORMAT, &WEEK_BASED_YEAR];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const DATE_FORMAT_MESSAGE: &str = "To get local formatting use `getDateInstance()`, `getDateTimeInstance()`, or `getTimeInstance()`, or use `new SimpleDateFormat(String template, Locale locale)` with for example `Locale.US` for ASCII dates.";
@@ -295,7 +295,7 @@ fn check_week_year(f: &KtFile, arg: u32, out: &mut Sink) {
     }
 }
 
-/// The value lint's evaluator gives an argument, or `None` where dittomark cannot tell.
+/// The value lint's evaluator gives an argument, or `None` where greenlight cannot tell.
 fn evaluate(f: &KtFile, e: u32) -> Option<Value> {
     match f.tree.k(e) {
         K::StringTemplate => {
@@ -405,7 +405,7 @@ fn is_raw(f: &KtFile, template: u32) -> bool {
 }
 
 /// Appends a literal entry's text; in a raw string lint decodes `\uXXXX` too, and any other
-/// backslash is left out (dittomark does not know what lint makes of it).
+/// backslash is left out (greenlight does not know what lint makes of it).
 fn decode_literal(text: &[u8], raw: bool, out: &mut Vec<char>) -> Option<()> {
     let s = std::str::from_utf8(text).ok()?;
     if !raw {

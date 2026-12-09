@@ -25,20 +25,20 @@
 //! an instance, so that is every way to call the member, except a statically imported bare
 //! `getInstance(…)`, which a member of an enclosing class could shadow: not reported (gap).
 //!
-//! Constants: dittomark evaluates string literals (escapes and nested `${"…"}` included),
+//! Constants: greenlight evaluates string literals (escapes and nested `${"…"}` included),
 //! parentheses and `+` between strings. lint's evaluator also follows constants, local variables
 //! and calls such as `toString()`; such arguments are not reported here (gap, never a wrong
 //! finding).
 //!
 //! Version checks: lint asks `getOuterVersionCheckConstraint` (enclosing `if`/`when` branches,
 //! `&&`/`||` operands, lambdas passed to functions that run them under a check, and functions
-//! annotated `@ChecksSdkIntAtLeast`). Deciding that takes resolved calls; dittomark reports a `BC`
+//! annotated `@ChecksSdkIntAtLeast`). Deciding that takes resolved calls; greenlight reports a `BC`
 //! provider only where no such construct encloses the call up to its function or property (gap
 //! elsewhere).
 //!
 //! `targetSdkVersion`: what a build script sets in `defaultConfig` with a number, else a
 //! manifest's `<uses-sdk>`, else lint's fallback, the `minSdkVersion`; the highest stated across
-//! the tree stands for lint's main project. In a Gradle build where dittomark can read no target (a
+//! the tree stands for lint's main project. In a Gradle build where greenlight can read no target (a
 //! version catalog, a convention plugin), it takes 28 or more, as every build that can be
 //! published is.
 //!
@@ -70,7 +70,7 @@ pub static GET_INSTANCE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&DEPRECATED_PROVIDER, &GET_INSTANCE];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A `BC` provider passed to `Cipher.getInstance`, at the argument.

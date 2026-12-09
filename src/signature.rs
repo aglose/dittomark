@@ -16,7 +16,7 @@
 //! - the names of the classes and objects around it, outermost first, joined by `.`, and `$`
 //!   between them and the element's own signature when that is not empty.
 //!
-//! A finding of dittomark's carries the node it is about (`Finding::node`, what a rule passes to
+//! A finding of greenlight's carries the node it is about (`Finding::node`, what a rule passes to
 //! the sink), which is the element detekt's rule gives `Entity`. The signature is worked out from
 //! it afterwards, for the findings a baseline could name, by parsing their files again.
 

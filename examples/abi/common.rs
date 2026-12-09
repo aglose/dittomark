@@ -6,7 +6,7 @@
 //! finding says the host called it, its origin says what the host read of the extension. What the
 //! host must never call aborts the process, so that calling it fails the test that loads it.
 
-use dittomark::plugin::{PluginV1, QueryFn, ReportFn, RuleInfoV1, ABI};
+use greenlight::plugin::{PluginV1, QueryFn, ReportFn, RuleInfoV1, ABI};
 use std::ffi::c_void;
 
 pub static RULES: [RuleInfoV1; 1] = [RuleInfoV1 { id: c"AbiProbe".as_ptr(), set: c"abi-probe".as_ptr(), severity: 1, default_active: 1 }];
@@ -55,5 +55,5 @@ pub extern "C" fn never_check_xml(_: *const u8, _: usize, _: *const u8, _: usize
     never("check_xml")
 }
 
-/// A version other than this dittomark's.
+/// A version other than this greenlight's.
 pub const OTHER_ABI: u32 = ABI + 1;

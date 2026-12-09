@@ -17,7 +17,7 @@
 //! puts in the constructor (default values of the primary constructor's parameters, the
 //! superclass call, `init` blocks). An expression body is an implicit `return`.
 //!
-//! What dittomark decides from source:
+//! What greenlight decides from source:
 //! - a supertype named `HostnameVerifier` by the file's imports (or written in full), or a class
 //!   of the same file that is one (a superclass from another file is not followed);
 //! - the method's parameter types as written (`String`, `kotlin.String`, `java.lang.String`, and
@@ -31,7 +31,7 @@
 //!   secondary constructors, enum entries and delegated supertypes, whose place in the order was
 //!   not measured.
 //!
-//! Java sources are not parsed by dittomark; this port is for Kotlin.
+//! Java sources are not parsed by greenlight; this port is for Kotlin.
 
 use crate::rules::prelude::*;
 
@@ -49,7 +49,7 @@ pub static BAD_HOSTNAME_VERIFIER: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&BAD_HOSTNAME_VERIFIER];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const VERIFIER: &str = "javax.net.ssl.HostnameVerifier";

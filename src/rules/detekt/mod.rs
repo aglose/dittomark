@@ -23,7 +23,7 @@ macro_rules! rules {
             ktlint_wrapper::register(r);
         }
 
-        /// Every detekt rule dittomark knows of, and whether it is implemented.
+        /// Every detekt rule greenlight knows of, and whether it is implemented.
         pub fn known() -> Vec<(&'static RuleMeta, bool)> {
             let mut v = vec![$((&$m::META, $m::IMPLEMENTED)),*];
             v.extend(ktlint_wrapper::known());

@@ -6,13 +6,13 @@
 //! - NotificationTrampoline (UNPORTED): lint 8.9.0's `findClassFromLiteral` rejects Kotlin
 //!   `KtLightClassForSourceDeclaration` as `PsiBinaryFile` (`FakeFileForLightClass extends
 //!   ClsFileImpl`), so `NotificationTrampoline` only fires on Java receiver/service classes,
-//!   which dittomark does not parse.
+//!   which greenlight does not parse.
 //!
 //! Reports `androidx.core.app.NotificationCompat.Builder.{setContentIntent, setFullScreenIntent}`
 //! (not `addAction`) when passed a `PendingIntent.getBroadcast` or `PendingIntent.getService`
 //! whose `Intent` is implicit/uninspectable or points to a Kotlin `BroadcastReceiver`/`Service`
 //! that does not launch an activity. Stays silent when the target Kotlin receiver/service calls
-//! `startActivity` or `startActivities`, so dittomark will never over-report
+//! `startActivity` or `startActivities`, so greenlight will never over-report
 //! `LaunchActivityFromNotification` even against newer lint versions that fix `PsiBinaryFile`.
 
 use super::intent_null_action::method_of;
@@ -37,10 +37,10 @@ pub static LAUNCH_ACTIVITY_FROM_NOTIFICATION: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&LAUNCH_ACTIVITY_FROM_NOTIFICATION];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[(
     "NotificationTrampoline",
-    "lint 8.9.0's findClassFromLiteral rejects Kotlin KtLightClassForSourceDeclaration as PsiBinaryFile, so NotificationTrampoline only fires on Java receiver/service classes, which dittomark does not parse",
+    "lint 8.9.0's findClassFromLiteral rejects Kotlin KtLightClassForSourceDeclaration as PsiBinaryFile, so NotificationTrampoline only fires on Java receiver/service classes, which greenlight does not parse",
 )];
 
 const BUILDER: &str = "androidx.core.app.NotificationCompat.Builder";

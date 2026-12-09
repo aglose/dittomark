@@ -10,16 +10,16 @@
 //! reference to `android.os.Build.VERSION.SDK_INT` (by the file's imports, or written out) in a
 //! comparison with an API level (`>=`, `>`, `<`, `<=`, `==`, `!=`, `in a..b`) is reported at the
 //! comparison when, given the module's minSdkVersion and the version checks around it (enclosing
-//! `if`, `when`, `&&`, `||`), it is always or never true. dittomark follows lint's `VersionChecks`
+//! `if`, `when`, `&&`, `||`), it is always or never true. greenlight follows lint's `VersionChecks`
 //! walk step by step (conditions, `when` cases one after another, operands of `&&`/`||`, the
 //! negation of a condition in an `else`) and lint's interval arithmetic, quirks included (a
 //! constraint from `a && b` cannot be negated; `max` of two constraints makes a negatable one; a
 //! comparison with `0` or with a `Long` literal is no version check; a name that matches a build
 //! code ignoring case, such as a variable `q`, is that API level).
 //!
-//! Where that walk needs what another file says, dittomark looks only as far as it can be sure:
+//! Where that walk needs what another file says, greenlight looks only as far as it can be sure:
 //! - a condition that calls a function or reads a property declared elsewhere: lint resolves it
-//!   and may find `@ChecksSdkIntAtLeast` or a one-line `SDK_INT` check in its body. dittomark notes
+//!   and may find `@ChecksSdkIntAtLeast` or a one-line `SDK_INT` check in its body. greenlight notes
 //!   the name and drops the finding in `finish` if the project declares a function (property) by
 //!   that name; a library one is taken to say nothing (one carrying `@ChecksSdkIntAtLeast` is
 //!   the known gap). A call whose name lint reads as a version check (`isAtLeastQ()`) is not
@@ -41,11 +41,11 @@
 //! version check whose right operand evaluates to a full SDK int (above 100000), with the same
 //! walk and the same deferral of names declared elsewhere; see `wrong_sdk_int`. Its
 //! `SDK_INT_FULL` half is not ported: the field exists only from API 36, so lint reports it only
-//! when compiling against API 36 or newer, which dittomark cannot tell.
+//! when compiling against API 36 or newer, which greenlight cannot tell.
 //!
 //! Not ported: the XML side (`-vNN` folders and `tools:targetApi` made obsolete by minSdkVersion):
 //! `ObsoleteSdkInt`'s scope is Java/Kotlin only, so lint reports those only while one of the
-//! detector's API-database issues (NewApi, InlinedApi, UnusedAttribute) is on, which dittomark does
+//! detector's API-database issues (NewApi, InlinedApi, UnusedAttribute) is on, which greenlight does
 //! not port; and redundant `@RequiresApi` annotations (`visitAnnotationUsage`).
 
 use super::types::{Callee, Typed};
@@ -119,7 +119,7 @@ pub static NIO_DESUGARING: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&OBSOLETE_SDK_INT, &WRONG_SDK_INT, &NEW_API, &INLINED_API, &UNUSED_ATTRIBUTE, &NIO_DESUGARING];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A comparison lint would test: `a` the comparison's constraint, the outer one and the
@@ -281,7 +281,7 @@ impl LintCheck for Check {
             a.extend(t.to_string().bytes());
         }
         if cx.full {
-            // lint decodes the full SDK int into a major and minor version; dittomark does not.
+            // lint decodes the full SDK int into a major and minor version; greenlight does not.
             return;
         }
         let mut c = Vec::new();
@@ -397,9 +397,9 @@ fn unsure_names(p: &Project, names: &[u8]) -> bool {
 /// `WrongSdkInt` for `SDK_INT` (`checkObsoleteSdkVersion` with `isFull = false`): once
 /// `getVersionCheckConditional` gives a constraint, lint evaluates the comparison's right operand
 /// and reports a number above 100000 (`ApiLevel.isFullSdkInt`; `Int.MAX_VALUE` is infinity) at
-/// the comparison. dittomark evaluates only a literal `Int` and a name of this file's `val`s whose
+/// the comparison. greenlight evaluates only a literal `Int` and a name of this file's `val`s whose
 /// initializer is one (or another such name); anything else is not reported. The `SDK_INT_FULL`
-/// half needs API 36, which dittomark does not compile against.
+/// half needs API 36, which greenlight does not compile against.
 fn wrong_sdk_int(cx: &mut Cx, binary: u32, out: &mut Sink) {
     let f = cx.f;
     let tree = f.tree;
@@ -430,7 +430,7 @@ fn wrong_sdk_int(cx: &mut Cx, binary: u32, out: &mut Sink) {
 }
 
 /// `UExpression.evaluate()` of an `Int` literal, or of a name of this file's `val` whose
-/// initializer evaluates; `None` for anything dittomark cannot be sure of.
+/// initializer evaluates; `None` for anything greenlight cannot be sure of.
 fn full_value(cx: &Cx, e: u32, depth: u32) -> Option<i64> {
     let f = cx.f;
     let tree = f.tree;
@@ -471,7 +471,7 @@ fn is_sdk_int(f: &KtFile, n: u32) -> bool {
 
 /// `getTargetApiAnnotation(evaluator, binary, ::isTargetAnnotation)`: the level the first
 /// `@RequiresApi` / `@TargetApi` around the comparison (or on the file) states. `Err` for the
-/// annotations dittomark does not read (`@SdkSuppress`, Robolectric's `@Config`, `@RequiresExtension`,
+/// annotations greenlight does not read (`@SdkSuppress`, Robolectric's `@Config`, `@RequiresExtension`,
 /// one on an expression) or a level it cannot evaluate.
 fn target_annotation(cx: &mut Cx, n: u32) -> Result<Option<u32>, ()> {
     let f = cx.f;
@@ -505,7 +505,7 @@ enum Kind {
     None,
     /// `@RequiresApi` / `@TargetApi`: the first argument is the level.
     Level,
-    /// An API-level annotation dittomark does not read.
+    /// An API-level annotation greenlight does not read.
     Other,
 }
 
@@ -771,7 +771,7 @@ fn api_by_build_code(name: &str) -> Option<u32> {
     name.eq_ignore_ascii_case("L").then_some(21)
 }
 
-/// What a step of the walk can say: a constraint, none, or "dittomark cannot tell" (`Err`).
+/// What a step of the walk can say: a constraint, none, or "greenlight cannot tell" (`Err`).
 type R = Result<Option<C>, ()>;
 
 /// lint's `getSdkVersionLookup`: whether an operand is SDK_INT.
@@ -787,7 +787,7 @@ struct Cx<'f, 'a> {
     /// function, `p` + a property.
     names: Vec<(u8, Vec<u8>)>,
     /// An API level of 100000 or more was read: lint takes it for a full SDK int (major and minor
-    /// version, `ApiLevel.isFullSdkInt`), which dittomark does not decode, so the constraints
+    /// version, `ApiLevel.isFullSdkInt`), which greenlight does not decode, so the constraints
     /// built from it are not lint's.
     full: bool,
 }
@@ -910,7 +910,7 @@ impl<'f, 'a> Cx<'f, 'a> {
                     K::NameRef => e,
                     _ => match qualified_parts(f, e) {
                         Some((_, s)) if tree.k(s) == K::NameRef => s,
-                        // A call: no reference's resolved name, no constant dittomark can evaluate.
+                        // A call: no reference's resolved name, no constant greenlight can evaluate.
                         _ => return Err(()),
                     },
                 };
@@ -927,7 +927,7 @@ impl<'f, 'a> Cx<'f, 'a> {
                     }
                 }
                 if let Some(l) = api_by_build_code(name) {
-                    // Codes past the platform dittomark compiles against may not resolve.
+                    // Codes past the platform greenlight compiles against may not resolve.
                     return if l > 35 { Err(()) } else { Ok(Some(l)) };
                 }
                 self.constant(e, name_node, depth)
@@ -1110,7 +1110,7 @@ impl<'f, 'a> Cx<'f, 'a> {
         let f = self.f;
         let Some(name) = callee_name(f, call) else { return Ok(None) };
         if min_sdk_from_method_name(std::str::from_utf8(name).unwrap_or("")).is_some() {
-            // lint's answer depends on the method's annotations, which dittomark cannot see.
+            // lint's answer depends on the method's annotations, which greenlight cannot see.
             return Err(());
         }
         // A function of this file: its annotations and one-line body would be read.
@@ -2016,7 +2016,7 @@ fn check_nio_desugaring_catch(cx: &mut Typed, catch_node: u32, min_sdk: u32, out
 }
 
 /// Whether `module` enables core library desugaring with `desugar_jdk_libs_nio` (from its
-/// `build.gradle.kts` / `build.gradle`, version catalog, or `.dittomark/model`).
+/// `build.gradle.kts` / `build.gradle`, version catalog, or `.greenlight/model`).
 fn module_has_nio_desugaring(p: &Project, module: u32) -> bool {
     let dir = if module == u32::MAX { "" } else { p.modules.get(module as usize).map(String::as_str).unwrap_or("") };
     let base = if dir.is_empty() { p.root.clone() } else { p.root.join(dir) };

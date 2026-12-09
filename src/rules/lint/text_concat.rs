@@ -4,7 +4,7 @@
 //! Issues:
 //! - TextConcatSpace: Missing space in text concatenation? (kotlin-syntactic)
 //!
-//! Kotlin only (dittomark does not parse Java). lint visits every `UBinaryExpression` with `+` and
+//! Kotlin only (greenlight does not parse Java). lint visits every `UBinaryExpression` with `+` and
 //! every `UPolyadicExpression` with `+`; in Kotlin the latter is a string template of two or more
 //! entries (`KotlinStringTemplateUPolyadicExpression`, whose operands are the entries). For each
 //! pair of neighbouring operands it takes the string text closest to the `+` on either side, and
@@ -32,7 +32,7 @@ pub static TEXT_CONCAT_SPACE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&TEXT_CONCAT_SPACE];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]

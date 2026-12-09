@@ -160,9 +160,9 @@ mod tests {
 
     #[test]
     fn options_never_over_report() {
-        let required = ["CI", "DITTOMARK_REQUIRE_CLASSPATH"].iter().any(|v| std::env::var(v).is_ok_and(|v| !matches!(v.trim(), "" | "0" | "false")));
-        let Some(cp) = std::env::var_os("DITTOMARK_TEST_CLASSPATH") else {
-            assert!(!required, "MaxChainedCallsOnSameLine: DITTOMARK_TEST_CLASSPATH is required");
+        let required = ["CI", "GREENLIGHT_REQUIRE_CLASSPATH"].iter().any(|v| std::env::var(v).is_ok_and(|v| !matches!(v.trim(), "" | "0" | "false")));
+        let Some(cp) = std::env::var_os("GREENLIGHT_TEST_CLASSPATH") else {
+            assert!(!required, "MaxChainedCallsOnSameLine: GREENLIGHT_TEST_CLASSPATH is required");
             return;
         };
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/types/MaxChainedCallsOnSameLine");

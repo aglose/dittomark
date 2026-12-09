@@ -30,12 +30,12 @@ pub enum FileKind {
     /// detekt rules as a script (detekt analyses every `.kts` under its input).
     Gradle,
     Xml(XmlKind),
-    /// A resource that is not XML (an image, a font): it exists, and that is all dittomark reads.
+    /// A resource that is not XML (an image, a font): it exists, and that is all greenlight reads.
     Asset,
     /// A resource folder (`res/values-fr`), empty or not, as lint's resource-folder scanners see
     /// it; listed only when a project check runs. Findings about it have no line.
     Dir,
-    /// A Java source file. dittomark does not check Java, but lint does, and a project check must
+    /// A Java source file. greenlight does not check Java, but lint does, and a project check must
     /// not conclude something Java code may contradict: Java files are listed (when a project
     /// check runs) with their package, as `core::JAVA_FILE` facts.
     Java,
@@ -263,14 +263,14 @@ pub struct Engine {
     /// not against each rule's globs.
     scopes: Vec<(Vec<String>, Vec<String>, Vec<String>)>,
     rule_scope: Vec<u16>,
-    /// `DITTOMARK_SLOW_MS=n`: name each file that takes longer than this to check, on stderr.
+    /// `GREENLIGHT_SLOW_MS=n`: name each file that takes longer than this to check, on stderr.
     slow_ms: Option<u128>,
     /// The root as text, for `KtFile::root`.
     root_str: String,
     /// Per rule: whether it is on in this run (what `is_enabled` answers).
     enabled: Vec<bool>,
     /// Options the rules found invalid while reading their configuration. detekt fails the run
-    /// on such a configuration; `dittomark check` does too.
+    /// on such a configuration; `greenlight check` does too.
     pub config_errors: Vec<String>,
     /// Active ktlint rules (their `.editorconfig` decides per file whether they run), and the
     /// `.editorconfig` files read so far.
@@ -549,7 +549,7 @@ impl Engine {
                     continue;
                 }
                 if line > 0 {
-                    let which = format!("[[detekt.sets]] number {} (line {line} of dittomark.toml)", i + 1);
+                    let which = format!("[[detekt.sets]] number {} (line {line} of greenlight.toml)", i + 1);
                     set_errors.extend(sub.config_errors.iter().map(|e| format!("{which}: {e}")));
                     set_warnings.extend(sub.cfg.warnings.iter().map(|w| format!("{which}: {w}")));
                     if !any {
@@ -892,7 +892,7 @@ impl Engine {
             any_gradle,
             scopes,
             rule_scope,
-            slow_ms: std::env::var("DITTOMARK_SLOW_MS").ok().and_then(|v| v.parse().ok()),
+            slow_ms: std::env::var("GREENLIGHT_SLOW_MS").ok().and_then(|v| v.parse().ok()),
             root_str,
             enabled,
             config_errors,
@@ -922,7 +922,7 @@ impl Engine {
     /// configuration, the build's layout and the `.editorconfig` files, which a targeted run reads
     /// all the same): no rule of the second pass is on (its resolver reads every file's
     /// declarations), no project check is (it reports from every file's facts), and every rule is
-    /// dittomark's own or a rule pack's (a plugin's or a rule crate's could keep state across
+    /// greenlight's own or a rule pack's (a plugin's or a rule crate's could keep state across
     /// files). Then a targeted run checks only the targeted files, and finds in them exactly what
     /// the whole run finds there: pass one runs each rule on one file at a time, lint's view of
     /// the build (`lint_sees`, the modules of `conclude`) comes from the file system and the
@@ -969,7 +969,7 @@ impl Engine {
         self.cfg.types_enabled && (!self.sem_active.is_empty() || !self.lint_sem_active.is_empty() || self.sets_need_types)
     }
 
-    /// Whether external library metadata (`classpath` or `.dittomark/model`) is available.
+    /// Whether external library metadata (`classpath` or `.greenlight/model`) is available.
     fn has_libraries(&self) -> bool {
         !self.cfg.classpath.is_empty() || self.cfg.model.is_some()
     }
@@ -992,7 +992,7 @@ impl Engine {
         (run_detekt, run_lint)
     }
 
-    /// Whether any active check reads `.dittomark/model` (`Model::depends_on`, library manifests).
+    /// Whether any active check reads `.greenlight/model` (`Model::depends_on`, library manifests).
     pub fn needs_model(&self) -> bool {
         self.needs_types() || self.project_checks.iter().any(|&ci| self.registry.checks[ci as usize].wants_model())
     }
@@ -1372,8 +1372,8 @@ impl Engine {
         let t_open = t0.elapsed();
         let world = crate::sem::stub::World::build(stubs, cp, !self.cfg.classpath.is_empty());
         stats.sem_world_us = t0.elapsed().as_micros() as u64;
-        // `DITTOMARK_TIMING=1`: where the time before the second pass went.
-        if std::env::var_os("DITTOMARK_TIMING").is_some() {
+        // `GREENLIGHT_TIMING=1`: where the time before the second pass went.
+        if std::env::var_os("GREENLIGHT_TIMING").is_some() {
             let l = world.cp.stats();
             eprintln!("timing: classpath open {:.1} ms, symbol table and default imports {:.1} ms (libraries so far: {} classes, {} packages, {:.1} ms summed)", t_open.as_secs_f64() * 1e3, (t0.elapsed() - t_open).as_secs_f64() * 1e3, l.classes, l.packages, l.decode_nanos as f64 / 1e6);
         }
@@ -1455,9 +1455,9 @@ impl Engine {
     fn conclude(&self, files: Vec<SourceFile>, modules: Vec<String>, has_version_catalog: bool, mut findings: Vec<Finding>, mut stats: Stats, mut fact_bufs: Vec<FactBuf>, stubs: Vec<crate::sem::stub::FileStub>, hidden: Vec<u32>, parsed: Vec<Option<ParsedKt>>) -> Run {
         let (run_detekt_sem, run_lint_sem) = self.active_sem_passes();
         if run_detekt_sem || run_lint_sem {
-            // `DITTOMARK_SEM_REPEAT=n`: run the second pass n more times and throw those runs
+            // `GREENLIGHT_SEM_REPEAT=n`: run the second pass n more times and throw those runs
             // away, so that a sampling profiler has something to look at.
-            let repeat: u32 = std::env::var("DITTOMARK_SEM_REPEAT").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
+            let repeat: u32 = std::env::var("GREENLIGHT_SEM_REPEAT").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
             for _ in 0..repeat {
                 self.sem_pass(&files, &modules, stubs.clone(), &parsed, &mut Vec::new(), &mut Vec::new(), &mut Stats::default());
             }
@@ -1510,7 +1510,7 @@ impl Engine {
             project.model = self.cfg.model.clone();
             project.classpath = self.cfg.classpath.clone();
             project.read_gradle_model(&self.cfg.root);
-            if std::env::var_os("DITTOMARK_DEBUG_MODULES").is_some() {
+            if std::env::var_os("GREENLIGHT_DEBUG_MODULES").is_some() {
                 for (i, m) in project.modules.iter().enumerate() {
                     let mi = &project.module_info[i];
                     eprintln!("{m:?} {:?} deps={:?} min={:?} target={:?} plugins={:?}", mi.kind, mi.dependencies.iter().map(|&d| &project.modules[d as usize]).collect::<Vec<_>>(), mi.min_sdk, mi.target_sdk, mi.plugins);
@@ -1885,7 +1885,7 @@ impl<'e> Worker<'e> {
                 self.check_file(id, file, retained_bytes);
                 let ms = t.elapsed().as_millis();
                 if ms >= limit {
-                    eprintln!("dittomark: {ms} ms {} ({} bytes)", file.rel, self.buf.len());
+                    eprintln!("greenlight: {ms} ms {} ({} bytes)", file.rel, self.buf.len());
                 }
             }
         }
@@ -1968,7 +1968,7 @@ impl<'e> Worker<'e> {
                 }
             }
             let kinds = &tree.kind;
-            // `DITTOMARK_SEM_STRESS=1`: ask for the type of every call and qualified expression
+            // `GREENLIGHT_SEM_STRESS=1`: ask for the type of every call and qualified expression
             // and the signature of every lambda, as many type rules together would. A measure of
             // what the resolver costs and knows, not a mode of use.
             if sem_stress() {
@@ -2844,7 +2844,7 @@ fn comment_offsets(f: &KtFile, n: u32) -> [Option<u32>; 2] {
 }
 
 /// Whether a `noinspection` comment silences a lint finding about `node`: lint asks at the node
-/// and at every element around it (`LintDriver.isSuppressed`). dittomark asks at every node of the
+/// and at every element around it (`LintDriver.isSuppressed`). greenlight asks at every node of the
 /// tree around it, a superset of UAST's elements, so it may stay quiet where lint reports but
 /// never reports where lint is quiet.
 fn kt_comment_suppressed(f: &KtFile, node: u32, meta: &RuleMeta) -> bool {
@@ -3084,7 +3084,7 @@ mod tests {
     /// Which files lint's model of a Gradle build has (`Engine::lint_sees`).
     #[test]
     fn lint_sees_the_included_projects_source_sets() {
-        let root = std::env::temp_dir().join(format!("dittomark-lint-sees-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("greenlight-lint-sees-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         for (path, text) in [
             ("settings.gradle.kts", "include(\":app\", \":lib\")\n"),
@@ -3166,7 +3166,7 @@ mod tests {
 
     #[test]
     fn missing_class_sees_java_files_even_when_include_omits_java() {
-        let root = std::env::temp_dir().join(format!("dittomark-missing-class-java-include-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("greenlight-missing-class-java-include-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let write = |rel: &str, body: &str| {
             let p = root.join(rel);
@@ -3207,7 +3207,7 @@ mod tests {
 
     #[test]
     fn sem_pass_reuses_pass_one_syntax_trees() {
-        let root = std::env::temp_dir().join(format!("dittomark-sem-reuse-tree-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("greenlight-sem-reuse-tree-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let write = |rel: &str, body: &str| {
             let p = root.join(rel);
@@ -3247,7 +3247,7 @@ mod tests {
 
     #[test]
     fn cross_module_val_is_not_smart_cast() {
-        let root = std::env::temp_dir().join(format!("dittomark-cross-module-smart-cast-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("greenlight-cross-module-smart-cast-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let write = |rel: &str, body: &str| {
             let p = root.join(rel);
@@ -3286,7 +3286,7 @@ mod tests {
 
     #[test]
     fn detekt_type_resolution_and_no_cp_lint_skip() {
-        let root = std::env::temp_dir().join(format!("dittomark-type-res-modes-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("greenlight-type-res-modes-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let write = |rel: &str, body: &str| {
             let p = root.join(rel);
@@ -3371,7 +3371,7 @@ mod tests {
 
     #[test]
     fn no_types_turns_off_what_needs_types_once_configured_and_drops_the_classpath() {
-        let root = std::env::temp_dir().join(format!("dittomark-no-types-configured-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("greenlight-no-types-configured-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root).unwrap();
         let engine = |only: &[&str], types: bool, classpath: bool| {
@@ -3405,7 +3405,7 @@ mod tests {
 
     #[test]
     fn extension_include_preserves_lint_assets_dirs_and_gradle_metadata() {
-        let root = std::env::temp_dir().join(format!("dittomark-ext-include-lint-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("greenlight-ext-include-lint-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let write = |rel: &str, body: &[u8]| {
             let p = root.join(rel);
@@ -3465,5 +3465,5 @@ mod tests {
 
 fn sem_stress() -> bool {
     static S: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *S.get_or_init(|| std::env::var_os("DITTOMARK_SEM_STRESS").is_some())
+    *S.get_or_init(|| std::env::var_os("GREENLIGHT_SEM_STRESS").is_some())
 }

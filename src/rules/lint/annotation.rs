@@ -9,7 +9,7 @@
 //! - UniqueConstants: Overlapping Enumeration Constants (kotlin-syntactic)
 //! - UseRequiresApi: Use @RequiresApi instead of @TargetApi (kotlin-syntactic)
 //!
-//! Kotlin only (dittomark does not parse Java). The detector visits every `UAnnotation`; dittomark walks
+//! Kotlin only (greenlight does not parse Java). The detector visits every `UAnnotation`; greenlight walks
 //! the file's annotation entries once (`kt_file`) and, for the few whose name can be one of the
 //! annotations the detector knows, works out from the tree what UAST would hand the detector:
 //!
@@ -115,7 +115,7 @@ pub static ISSUES: &[&RuleMeta] = &[
     &SWITCH_INT_DEF,
 ];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]

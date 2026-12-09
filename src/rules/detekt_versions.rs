@@ -1,8 +1,8 @@
 //! The detekt releases a configuration can be written for (`[detekt] config-version`), and how an
-//! earlier one's default configuration differs from the one dittomark's rules follow
+//! earlier one's default configuration differs from the one greenlight's rules follow
 //! (2.0.0-alpha.7): a rule in another rule set, on or off by default, with another default option
 //! value, or not there at all. From each tag's `default-detekt-config.yml`
-//! (`detekt-core/src/main/resources`), for every rule dittomark knows (ported or in
+//! (`detekt-core/src/main/resources`), for every rule greenlight knows (ported or in
 //! `inventory::NOT_PORTED`). Only the default configuration differs here: a rule whose own
 //! behaviour changed between the releases behaves as in alpha.7.
 
@@ -12,7 +12,7 @@ use std::sync::OnceLock;
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum DetektVersion {
     Alpha5,
-    /// The release dittomark's rules, rule sets and defaults follow.
+    /// The release greenlight's rules, rule sets and defaults follow.
     #[default]
     Alpha7,
 }
@@ -32,7 +32,7 @@ impl DetektVersion {
     }
 
     /// Whether this release runs the detekt rule `id` only with type resolution (its class is
-    /// `RequiresAnalysisApi`), though dittomark can run it without: with its configuration, it
+    /// `RequiresAnalysisApi`), though greenlight can run it without: with its configuration, it
     /// asks the resolver nothing. A run without type resolution (`./gradlew detekt` rather than
     /// `detektMain`) never runs such a rule, so neither does `[detekt] type-resolution = "off"`,
     /// nor `"auto"` without libraries. The rest of detekt's analysis rules have a second pass
@@ -89,7 +89,7 @@ pub struct Earlier {
 
 /// detekt 2.0.0-alpha.5. alpha.7 moved many rules to its new `standard-library` set, turned some
 /// on by default, added rules, and raised `maxDestructuringEntries` from 3 to 5. alpha.7's new
-/// options of rules dittomark does not port (`AbstractClassCanBeInterface`'s
+/// options of rules greenlight does not port (`AbstractClassCanBeInterface`'s
 /// `ignoreSealedClasses`, `NullableBooleanCheck`'s `onlyConditionals`,
 /// `UnnecessaryFullyQualifiedName`'s `ignoredFullyQualifiedNames`) are rule behaviour, not here.
 pub static ALPHA5: &[Earlier] = &[
@@ -151,7 +151,7 @@ pub static ALPHA5: &[Earlier] = &[
     Earlier { id: "UselessCallOnNotNull", set: Some("style"), default_active: true, options: "" },
 ];
 
-/// Every detekt rule dittomark knows, with its rule set and default in alpha.7: the ported ones
+/// Every detekt rule greenlight knows, with its rule set and default in alpha.7: the ported ones
 /// and those in `inventory::NOT_PORTED`.
 pub fn known_rules() -> Vec<(&'static str, &'static str, bool)> {
     let mut v: Vec<(&'static str, &'static str, bool)> = crate::rules::detekt::known().into_iter().map(|(m, _)| (m.id, m.set, m.default_active)).collect();
@@ -167,7 +167,7 @@ pub fn known_rules() -> Vec<(&'static str, &'static str, bool)> {
 mod tests {
     use super::*;
 
-    /// Each entry names a rule dittomark knows and differs from that rule's alpha.7 place.
+    /// Each entry names a rule greenlight knows and differs from that rule's alpha.7 place.
     #[test]
     fn alpha5_entries_are_known_and_differ() {
         let known = known_rules();

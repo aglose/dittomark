@@ -1,5 +1,5 @@
 #!/bin/sh
-# Writes the classpath list `tests/lint_types.rs` needs (DITTOMARK_TEST_LINT_CLASSPATH):
+# Writes the classpath list `tests/lint_types.rs` needs (GREENLIGHT_TEST_LINT_CLASSPATH):
 # Android SDK platform 35's android.jar (with data/ beside it), kotlin-stdlib-2.4.21.jar and
 # kotlinx-coroutines-core-jvm-1.9.0.jar (from classpath.sh), and the checksummed annotation jars
 # and AndroidX / Compose libraries listed in lint-classpath.sha256 (an .aar is read as its
@@ -10,8 +10,8 @@ set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../.." && pwd)
-dir=${DITTOMARK_CI_JARS:-$root/target/ci-libs}
-sums=${DITTOMARK_CI_LINT_SUMS:-$here/lint-classpath.sha256}
+dir=${GREENLIGHT_CI_JARS:-$root/target/ci-libs}
+sums=${GREENLIGHT_CI_LINT_SUMS:-$here/lint-classpath.sha256}
 sdk=${COMPILE_SDK:-35}
 list=$dir/lint-classpath.txt
 while getopts o: opt; do

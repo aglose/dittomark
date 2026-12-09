@@ -1,4 +1,4 @@
-//! lint's options: what `lint { }` in an Android Gradle build (or `[lint]` in `dittomark.toml`)
+//! lint's options: what `lint { }` in an Android Gradle build (or `[lint]` in `greenlight.toml`)
 //! says about which issues are reported, with which severity, and whether the run fails.
 //!
 //! The rules were measured against `./gradlew lintDebug` on small projects (AGP 9.6.0-alpha02, lint
@@ -27,7 +27,7 @@
 //!
 //! Each module's options are read from its `build.gradle.kts` (the literal statements of its `lint`
 //! block); a value computed elsewhere (a convention plugin, a variable) is out of reach and
-//! reported as a warning. The `[lint]` keys of `dittomark.toml` apply to every module and are
+//! reported as a warning. The `[lint]` keys of `greenlight.toml` apply to every module and are
 //! layered under each module's own.
 
 use crate::config::{Config, LintIssue};
@@ -324,7 +324,7 @@ fn read_script(src: &[u8], dir: &str, file: &str) -> Script {
 }
 
 /// Extract unconditional literal `lint { ... }` / `lintOptions { ... }` / `lint.apply { ... }`
-/// options from a convention plugin source (`.kt` or `.gradle.kts`) for `dittomark init`.
+/// options from a convention plugin source (`.kt` or `.gradle.kts`) for `greenlight init`.
 /// Conditional blocks (`if` / `when`) and module-relative paths (`baseline`, `lintConfig`) are
 /// skipped so only build-wide literal settings are returned.
 pub(crate) fn read_convention_lint_options(src: &[u8], file: &str) -> LintOptions {
@@ -439,7 +439,7 @@ pub(crate) fn read_convention_lint_options(src: &[u8], file: &str) -> LintOption
 fn statement(f: &KtFile, st: u32, dir: &str, s: &mut Script) {
     let tree = f.tree;
     let unread = |s: &mut Script, name: &str| {
-        s.warnings.push(format!("lint option `{name}` is not set from a literal: dittomark does not read it (set it in `[lint]` of dittomark.toml)"));
+        s.warnings.push(format!("lint option `{name}` is not set from a literal: greenlight does not read it (set it in `[lint]` of greenlight.toml)"));
     };
     match tree.k(st) {
         K::Binary => {
@@ -746,7 +746,7 @@ pub fn scan(cfg: &mut Config) {
             found.scopes.push(scope);
         }
     }
-    // Layer resolved `android.lint {}` options and `project_deps` from `.dittomark/model`, covering
+    // Layer resolved `android.lint {}` options and `project_deps` from `.greenlight/model`, covering
     // convention plugins and Groovy build scripts without warning.
     let mut from_model: HashSet<String> = HashSet::new();
     if let Some(model) = model.as_deref() {
@@ -1562,7 +1562,7 @@ android {
     // ---- `<option name="..." value="..."/>` of lint.xml ----
 
     fn xml_file(tag: &str, text: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("dittomark-lintopts-{}-{tag}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("greenlight-lintopts-{}-{tag}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let p = dir.join("lint.xml");
         std::fs::write(&p, text).unwrap();

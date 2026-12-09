@@ -4,7 +4,7 @@
 //! Issues:
 //! - BinderGetCallingInMainThread: Incorrect usage of getCallingUid() or getCallingPid() (kotlin-syntactic)
 //!
-//! Ported for Kotlin (dittomark does not parse Java). lint reports a call of
+//! Ported for Kotlin (greenlight does not parse Java). lint reports a call of
 //! `android.os.Binder.getCallingUid()` / `getCallingPid()` whose containing `UMethod` is one of
 //! `onCreate`, `onRestart`, `onStart` of an `android.app.Activity`; `onCreate`, `onBind`,
 //! `onRebind` of an `android.app.Service`; `onAttach`, `onCreate`, `onCreateView`, `onStart`,
@@ -17,7 +17,7 @@
 //! parameters belong to the constructor (never reported). Top-level functions belong to the file
 //! facade (never reported).
 //!
-//! What dittomark decides from source:
+//! What greenlight decides from source:
 //! - the call is `Binder`'s: its receiver names `android.os.Binder` (by import or in full), or it
 //!   has none and the file imports the function itself;
 //! - the class inherits from one of those: a supertype written as one of them, or as one of their
@@ -25,7 +25,7 @@
 //!   lifecycle-service and Material (listed below, read from those libraries' class files), or a
 //!   class declared in this file that does, at any depth.
 //!
-//! Not decided (lint reports, dittomark does not): a superclass declared in another file or in
+//! Not decided (lint reports, greenlight does not): a superclass declared in another file or in
 //! another library, a call made through an implicit receiver.
 
 use crate::rules::lint::bidirectional_text::uast_visits;
@@ -48,7 +48,7 @@ pub static BINDER_GET_CALLING_IN_MAIN_THREAD: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&BINDER_GET_CALLING_IN_MAIN_THREAD];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// `android.app.Activity` and its public subclasses in the SDK and androidx.

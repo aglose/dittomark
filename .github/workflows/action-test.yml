@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: The dittomark release to test the action with (a tag, or latest)
+        description: The greenlight release to test the action with (a tag, or latest)
         default: latest
 
 permissions:
@@ -63,9 +63,9 @@ jobs:
           [ "$COUNT" = 2 ] || { echo "expected 2 findings"; exit 1; }
           case "$VERSION" in v*) ;; *) echo "version is not a tag"; exit 1 ;; esac
           [ -f "$BINARY" ] || { echo "no binary at $BINARY"; exit 1; }
-          [ -n "${DITTOMARK_CACHE_DIR:-}" ] || { echo "DITTOMARK_CACHE_DIR is not set"; exit 1; }
+          [ -n "${GREENLIGHT_CACHE_DIR:-}" ] || { echo "GREENLIGHT_CACHE_DIR is not set"; exit 1; }
           # On PATH for later steps, and runnable directly.
-          command -v dittomark
+          command -v greenlight
           "$BINARY" rules > /dev/null
 
       - name: Check, as SARIF
@@ -75,7 +75,7 @@ jobs:
         with:
           version: ${{ steps.annotate.outputs.version }}
           working-directory: .github/action-test
-          sarif-file: reports/dittomark.sarif
+          sarif-file: reports/greenlight.sarif
 
       - name: Check the SARIF report
         env:
@@ -84,12 +84,12 @@ jobs:
           SARIF: ${{ steps.sarif.outputs.sarif-file }}
         run: |
           set -euo pipefail
-          cat reports/dittomark.sarif
+          cat reports/greenlight.sarif
           [ "$OUTCOME" = failure ] || { echo "expected the check to fail"; exit 1; }
           [ "$COUNT" = 2 ] || { echo "expected 2 findings"; exit 1; }
           [ -f "$SARIF" ] || { echo "no SARIF at $SARIF"; exit 1; }
           # Paths are relative to the repository root, not to working-directory.
-          [ "$(grep -c '"uri":".github/action-test/app/src/main/kotlin/demo/Sample.kt"' reports/dittomark.sarif)" = 2 ]
+          [ "$(grep -c '"uri":".github/action-test/app/src/main/kotlin/demo/Sample.kt"' reports/greenlight.sarif)" = 2 ]
 
       - name: Install only
         id: install

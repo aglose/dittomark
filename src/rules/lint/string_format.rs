@@ -115,7 +115,7 @@ pub static ISSUES: &[&RuleMeta] = &[
     &STRING_FORMAT_TRIVIAL,
 ];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A `<string>` that is a format string or plain text (not one lint ignores): `a` its name, `b`

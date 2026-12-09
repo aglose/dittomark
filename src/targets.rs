@@ -2,7 +2,7 @@
 //!
 //! They come from paths on the command line, `--files-from FILE|-` and git (`--changed-since REF`,
 //! `--staged`). The project root is then the nearest directory above them holding
-//! `dittomark.toml`, `settings.gradle(.kts)` or `.git`, unless `--root` says.
+//! `greenlight.toml`, `settings.gradle(.kts)` or `.git`, unless `--root` says.
 //!
 //! A targeted `check` still analyses the whole project by default (what crosses files, the
 //! resolver and lint's project checks, needs all of it) and reports only the targeted files'
@@ -88,10 +88,11 @@ impl Sources {
     }
 }
 
-/// The nearest directory at or above `start` that has `dittomark.toml`, `settings.gradle.kts`,
+/// The nearest directory at or above `start` that has `greenlight.toml` (or the older
+/// `dittomark.toml`), `settings.gradle.kts`,
 /// `settings.gradle` or `.git` (a directory, or the file of a worktree), if any.
 pub fn find_root(start: &Path) -> Option<PathBuf> {
-    const MARKERS: &[&str] = &["dittomark.toml", "settings.gradle.kts", "settings.gradle", ".git"];
+    const MARKERS: &[&str] = &["greenlight.toml", "dittomark.toml", "settings.gradle.kts", "settings.gradle", ".git"];
     let mut dir = Some(start);
     while let Some(d) = dir {
         if MARKERS.iter().any(|m| d.join(m).exists()) {
@@ -227,7 +228,7 @@ pub struct Scope {
 /// * One path, a directory, and no `--root`: that directory is the root (`check [ROOT]`), and the
 ///   whole project is checked, unless `--files-from` / `--changed-since` / `--staged` name files.
 /// * Otherwise the paths are targets, and the root is the nearest directory above them all (above
-///   the current directory, with no path) holding `dittomark.toml`, `settings.gradle(.kts)` or
+///   the current directory, with no path) holding `greenlight.toml`, `settings.gradle(.kts)` or
 ///   `.git`; failing that, the deepest directory holding them all.
 ///
 /// Paths given must exist and be under the root. Files from `--files-from` or git that do not
@@ -309,7 +310,7 @@ mod tests {
 
     #[test]
     fn common_dir_of_files() {
-        let d = crate::paths::canonical(&std::env::temp_dir()).unwrap().join(format!("dittomark-targets-{}", std::process::id()));
+        let d = crate::paths::canonical(&std::env::temp_dir()).unwrap().join(format!("greenlight-targets-{}", std::process::id()));
         std::fs::create_dir_all(d.join("a/b")).unwrap();
         std::fs::create_dir_all(d.join("a/c")).unwrap();
         std::fs::write(d.join("a/b/X.kt"), "").unwrap();

@@ -1,5 +1,5 @@
 //! ktlint's line measures (`ASTNodeExtension.kt`): `leavesOnLine20`, `dropTrailingEolComment`,
-//! `lineLength`, over dittomark's leaves, as byte ranges of the file.
+//! `lineLength`, over greenlight's leaves, as byte ranges of the file.
 //!
 //! `leavesOnLine20` of a node runs from the first leaf of its line (the nearest leaf before the
 //! node that holds a line break and is not a comment, else the file's first leaf) to the last leaf

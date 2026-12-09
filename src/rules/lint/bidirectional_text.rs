@@ -7,7 +7,7 @@
 //! lint looks at every comment of a Java or Kotlin file (`UFile.allCommentsInFile`) and at every
 //! string literal UAST visits, and reports one whose text leaves a bidirectional embedding,
 //! override or isolate open at its end (or before a line break). Ported for Kotlin; Java sources
-//! are not parsed by dittomark.
+//! are not parsed by greenlight.
 //!
 //! What lint sees, and so what this port reproduces:
 //! - Comments: line and block comments; not KDoc (a `KDoc` is not among `allCommentsInFile`).
@@ -38,7 +38,7 @@ pub static BIDI_SPOOFING: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&BIDI_SPOOFING];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 #[derive(Default)]
@@ -175,7 +175,7 @@ fn comment_owner(f: &KtFile, off: u32) -> u32 {
 /// `@get:`, …), a constructor parameter (`@param:`), not the Kotlin property (`@property:`). With
 /// no use site the annotation class's `@Target` decides (Kotlin 2's rule: a constructor's
 /// `val` parameter gets the parameter target if applicable and also the property, or the field
-/// when only that applies); when the class is not declared in this file dittomark cannot tell, and
+/// when only that applies); when the class is not declared in this file greenlight cannot tell, and
 /// counts 0 (never reporting what lint may not).
 pub(super) fn uast_times(f: &KtFile, n: u32) -> u32 {
     match annotation_visits(f, n) {

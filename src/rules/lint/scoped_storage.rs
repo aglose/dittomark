@@ -25,7 +25,7 @@ pub static SCOPED_STORAGE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&SCOPED_STORAGE];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 use super::fine_location::{merged_groups, to_int_or_null};
@@ -52,7 +52,7 @@ const Q: i32 = 29;
 const TIRAMISU: i32 = 33;
 
 /// lint's `getStoragePermissions` over a main project's merged manifest: (can manage storage,
-/// requested legacy storage), or `None` where dittomark cannot tell what the merged manifest says.
+/// requested legacy storage), or `None` where greenlight cannot tell what the merged manifest says.
 fn storage_state(main: u32, group: &[&Fact]) -> Option<(bool, bool)> {
     let manages = group.iter().any(|f| f.n & MANAGES != 0);
     let legacy = group.iter().any(|f| f.n & LEGACY_TRUE != 0);
@@ -60,7 +60,7 @@ fn storage_state(main: u32, group: &[&Fact]) -> Option<(bool, bool)> {
         // One document, read as it is: `tools:node="remove"` is only an attribute there.
         return Some((manages, legacy));
     }
-    // A Gradle build's merged manifest is the merger's output: dittomark decides only where that
+    // A Gradle build's merged manifest is the merger's output: greenlight decides only where that
     // cannot differ from the union of its manifests, with no merger instructions on these
     // elements and no two `<application>`s disagreeing about legacy storage.
     if group.iter().any(|f| f.n & EDITED != 0) || (legacy && group.iter().any(|f| f.n & LEGACY_OTHER != 0)) {

@@ -33,7 +33,7 @@ pub static JOB_SCHEDULER_SERVICE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&JOB_SCHEDULER_SERVICE];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const JOB_INFO_BUILDER: &str = "android.app.job.JobInfo.Builder";

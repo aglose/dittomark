@@ -21,7 +21,7 @@
 //! `ImageIO` readers of the file's extension (`getImageReadersBySuffix`), the first whose
 //! `getWidth` does not throw, else 0 by 0. An icon some file of which is not square, or under 384
 //! pixels either way, is reported at the `android:resource` value: once for the ratio and once for
-//! the size. A reader that dittomark does not follow (GIF, BMP and TIFF readers given another
+//! the size. A reader that greenlight does not follow (GIF, BMP and TIFF readers given another
 //! format, whose headers they do not check first) leaves the icon undecided.
 
 use crate::image::{self, Format, Known};
@@ -69,7 +69,7 @@ pub static TILE_PREVIEW_IMAGE_FORMAT: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&TILE_PROVIDER_PERMISSIONS, &TILE_PREVIEWS, &TILE_PREVIEW_IMAGE_FORMAT];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const BIND_TILE_PROVIDER_ACTION: &[u8] = b"androidx.wear.tiles.action.BIND_TILE_PROVIDER";

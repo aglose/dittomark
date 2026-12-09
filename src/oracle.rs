@@ -1,8 +1,8 @@
-//! Parity: how dittomark's findings compare with what detekt and Android lint themselves reported.
+//! Parity: how greenlight's findings compare with what detekt and Android lint themselves reported.
 //!
-//! dittomark's claim is that a rule here reports what the rule of the same id reports there. This is
+//! greenlight's claim is that a rule here reports what the rule of the same id reports there. This is
 //! the check of that claim: read the other tool's report, and for every rule count the findings
-//! both made, the ones only it made (missed) and the ones only dittomark made (extra).
+//! both made, the ones only it made (missed) and the ones only greenlight made (extra).
 
 use crate::engine::Run;
 use crate::rules::Severity;
@@ -568,13 +568,13 @@ fn own_dir(path: &Path, root: &Path) -> String {
     dir.strip_prefix(&root).map(|r| r.to_string_lossy().replace('\\', "/")).unwrap_or_default()
 }
 
-/// The line of an expected finding that has its line's text but no line of dittomark's reads the
-/// same: one that pairs with none of dittomark's findings, not even one without a line.
+/// The line of an expected finding that has its line's text but no line of greenlight's reads the
+/// same: one that pairs with none of greenlight's findings, not even one without a line.
 pub const UNPLACED: u32 = u32::MAX;
 
 /// Give a line to each expected finding that has none but has its line's text (a lint baseline's
-/// `errorLine1`): the line of a finding of dittomark's with the same rule and file whose source
-/// line reads the same, leading and trailing whitespace aside. Each of dittomark's findings is
+/// `errorLine1`): the line of a finding of greenlight's with the same rule and file whose source
+/// line reads the same, leading and trailing whitespace aside. Each of greenlight's findings is
 /// taken once; those with the same message and column are taken first, then the same message,
 /// then the same column, then any, so that a different message shows as one. A baseline cannot
 /// tell lines that read the same apart: a finding on one of them counts as on any. An expected
@@ -583,7 +583,7 @@ pub fn place_by_text(expected: &mut [Expected], run: &Run, root: &Path) {
     if !expected.iter().any(|e| e.line == 0 && e.text.is_some()) {
         return;
     }
-    // (rule, file) -> dittomark's (line, col, message, taken)
+    // (rule, file) -> greenlight's (line, col, message, taken)
     let mut ours: HashMap<(String, String), Vec<(u32, u32, &str, bool)>> = HashMap::new();
     for f in run.findings.iter().filter(|f| f.line > 0) {
         let key = (run.metas[f.rule as usize].id.to_string(), run.files[f.file as usize].rel.clone());
@@ -652,7 +652,7 @@ impl RuleParity {
 }
 
 /// A severity as a report writes it: lint's `Fatal`/`Error`/`Warning`/`Information`, detekt's
-/// checkstyle `error`/`warning`/`info`. dittomark has no fatal level: lint's `Fatal` is `Error`.
+/// checkstyle `error`/`warning`/`info`. greenlight has no fatal level: lint's `Fatal` is `Error`.
 fn report_severity(s: &str) -> Option<Severity> {
     match s.to_ascii_lowercase().as_str() {
         "fatal" | "error" => Some(Severity::Error),
@@ -662,7 +662,7 @@ fn report_severity(s: &str) -> Option<Severity> {
     }
 }
 
-/// Compare a run with what the other tool reported. Only rules dittomark implements and had switched
+/// Compare a run with what the other tool reported. Only rules greenlight implements and had switched
 /// on are compared, unless `all` is set, in which case every rule in the report is listed.
 ///
 /// Findings are matched per (rule, file, line); a finding without a line (a whole file or folder)
@@ -672,7 +672,7 @@ fn report_severity(s: &str) -> Option<Severity> {
 /// then the rest in order; so one wrong message among many findings at one place shows as one.
 pub fn compare(run: &Run, expected: &[Expected], active: &dyn Fn(&str) -> bool, all: bool) -> BTreeMap<String, RuleParity> {
     let mut table: BTreeMap<String, RuleParity> = BTreeMap::new();
-    // (rule, file, line) -> (expected (col, msg), dittomark's (col, msg))
+    // (rule, file, line) -> (expected (col, msg), greenlight's (col, msg))
     type Side<'a> = Vec<(u32, &'a str, Option<Severity>)>;
     let mut at: HashMap<(&str, &str, u32), (Side, Side)> = HashMap::new();
     for e in expected {
@@ -746,10 +746,10 @@ pub fn compare(run: &Run, expected: &[Expected], active: &dyn Fn(&str) -> bool, 
 }
 
 /// How many missed and extra findings `parity --examples` shows per rule: 8, or
-/// `DITTOMARK_EXAMPLES`.
+/// `GREENLIGHT_EXAMPLES`.
 fn example_limit() -> usize {
     static N: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
-    *N.get_or_init(|| std::env::var("DITTOMARK_EXAMPLES").ok().and_then(|v| v.parse().ok()).unwrap_or(8))
+    *N.get_or_init(|| std::env::var("GREENLIGHT_EXAMPLES").ok().and_then(|v| v.parse().ok()).unwrap_or(8))
 }
 
 #[cfg(test)]
@@ -778,7 +778,7 @@ mod tests {
 "#;
 
     fn project(name: &str) -> std::path::PathBuf {
-        let root = std::env::temp_dir().join(format!("dittomark-oracle-{name}-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("greenlight-oracle-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(root.join("app")).unwrap();
         crate::paths::canonical(&root).unwrap()
@@ -843,7 +843,7 @@ mod tests {
         let file = root.join("app/src/main/kotlin/A.kt");
         std::fs::create_dir_all(file.parent().unwrap()).unwrap();
         std::fs::write(&file, "class A\n").unwrap();
-        let alias = std::env::temp_dir().join(format!("dittomark-oracle-link-{}", std::process::id()));
+        let alias = std::env::temp_dir().join(format!("greenlight-oracle-link-{}", std::process::id()));
         let _ = std::fs::remove_file(&alias);
         std::os::unix::fs::symlink(&root, &alias).unwrap();
         let canon_root = crate::paths::canonical(&root).unwrap();

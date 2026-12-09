@@ -4,23 +4,23 @@
 //! Issues:
 //! - InternalInsetResource: Using internal inset dimension resource (kotlin-syntactic)
 //!
-//! Ported for Kotlin (dittomark does not parse Java). lint reports a call of
+//! Ported for Kotlin (greenlight does not parse Java). lint reports a call of
 //! `android.content.res.Resources#getIdentifier` with three arguments whose constant values are
 //! one of the six status/navigation bar dimensions, `"dimen"` and `"android"`, at the call with
 //! its receiver.
 //!
-//! Which `getIdentifier` it is takes the receiver's type. dittomark decides where the source writes
+//! Which `getIdentifier` it is takes the receiver's type. greenlight decides where the source writes
 //! it: a name (parameter, property, local variable) declared `Resources`, a cast, `x!!` / `x?.`,
 //! `Resources.getSystem()`, or `x.resources` / `x.getResources()` where `x` is declared as
 //! `Context`, `ContextWrapper`, `Application` or an `Activity` / `Service` class (whose
 //! `getResources()` returns `Resources`).
 //!
-//! The arguments are evaluated as lint's `ConstantEvaluator` does, for what dittomark can follow:
+//! The arguments are evaluated as lint's `ConstantEvaluator` does, for what greenlight can follow:
 //! string literals (escapes, `${…}` templates of constants), `+` between strings, and
 //! names that resolve in this file to a `const val` or to a `val` (local, member or top-level)
 //! with a constant initializer.
 //!
-//! Not decided (lint reports, dittomark does not): an implicit receiver (`resources` in an
+//! Not decided (lint reports, greenlight does not): an implicit receiver (`resources` in an
 //! `Activity`, `with(res) { … }`), receivers whose type is inferred, constants declared in
 //! another file or reached through a qualifier (`Names.N`), `$name` templates (the tree's
 //! `ShortTemplateEntry` has no name reference to resolve), local `var`s (lint follows their last
@@ -46,7 +46,7 @@ pub static INTERNAL_INSET_RESOURCE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&INTERNAL_INSET_RESOURCE];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const RESOURCES: &str = "android.content.res.Resources";

@@ -10,17 +10,17 @@
 //! constant (`ConstantEvaluator`), or else when it is a call of a method named
 //! `currentTimeMillis` or `nanoTime`.
 //!
-//! Ported for Kotlin (dittomark does not parse Java). The receiver must be one whose type the source
+//! Ported for Kotlin (greenlight does not parse Java). The receiver must be one whose type the source
 //! spells out as `SecureRandom` (by import, or the qualified name):
 //! - a constructor call `SecureRandom(…)`, or the static factories `SecureRandom.getInstance(…)`
 //!   / `getInstanceStrong()`;
 //! - a cast `(x as SecureRandom)`, or a name whose parameter, property or local variable declares
 //!   that type, or declares no type and is initialized with one of the calls above.
 //!
-//! Constants dittomark evaluates: number literals, `+`/`-` before them, parentheses, `+ - *`
+//! Constants greenlight evaluates: number literals, `+`/`-` before them, parentheses, `+ - *`
 //! between them, and `byteArrayOf(…)` of those.
 //!
-//! Not decided (lint reports, dittomark does not): receivers whose type only resolution knows (a
+//! Not decided (lint reports, greenlight does not): receivers whose type only resolution knows (a
 //! declared `Random` holding a `SecureRandom`, a call's return type, an implicit `this` in a
 //! subclass or a scope function such as `with(r) { setSeed(1) }`), and seeds held in constants
 //! or local variables.
@@ -43,7 +43,7 @@ pub static SECURE_RANDOM: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&SECURE_RANDOM];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const SECURE_RANDOM_CLASS: &str = "java.security.SecureRandom";
@@ -146,7 +146,7 @@ pub(super) fn skip_parens(f: &KtFile, mut n: u32) -> u32 {
     n
 }
 
-/// Whether lint's `ConstantEvaluator` gives a value for a number expression, as far as dittomark
+/// Whether lint's `ConstantEvaluator` gives a value for a number expression, as far as greenlight
 /// decides it: number literals, a sign before one, parentheses, `+ - *` between them, and
 /// `byteArrayOf(…)` of such (an array of known elements; lint matches the function by name).
 fn is_constant_number(f: &KtFile, e: u32) -> bool {

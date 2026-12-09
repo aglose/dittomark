@@ -19,19 +19,19 @@
 //! Quirk kept: an extension function `StatusBarNotification.onNotificationPosted()` counts, its
 //! receiver being the light method's one parameter.
 //!
-//! What dittomark decides from source: a supertype is `NotificationListenerService` by the file's
+//! What greenlight decides from source: a supertype is `NotificationListenerService` by the file's
 //! imports or spelled out in full, or a class of the project that is one, transitively, with the
 //! methods of those classes (resolved in `finish` from facts, see `handler::Hierarchy`); the
 //! target-API annotations `@RequiresApi(N)` / `@RequiresApi(api = N)` (androidx, the support
 //! library or the platform's) and `@TargetApi(N)` with an integer literal, several on one
 //! element combining to the largest.
 //!
-//! Not decided (dittomark does not report): a class under a target-API annotation whose level is
+//! Not decided (greenlight does not report): a class under a target-API annotation whose level is
 //! not an integer literal (`Build.VERSION_CODES.LOLLIPOP`, a constant), or under `@SdkSuppress`,
 //! Robolectric's `@Config` or `@RequiresExtension`, which need constant evaluation and SDK
 //! extension data; and a class whose hierarchy includes a library class other than
 //! `NotificationListenerService` (its methods come from the classpath). Java sources are not
-//! parsed by dittomark; this port is for Kotlin.
+//! parsed by greenlight; this port is for Kotlin.
 
 use super::handler::{class_offset, entry_type, names, supertype_entries, user_type_names, written_name, supertype_import, lexical, Lexical, Hierarchy};
 use crate::rules::prelude::*;
@@ -50,7 +50,7 @@ pub static OVERRIDE_ABSTRACT: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&OVERRIDE_ABSTRACT];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const SERVICE: &str = "android.service.notification.NotificationListenerService";
@@ -59,7 +59,7 @@ const METHODS: [&[u8]; 2] = [b"onNotificationPosted", b"onNotificationRemoved"];
 const CONCRETE_IN: u32 = 21;
 const REQUIRES_API: [&str; 3] = ["androidx.annotation.RequiresApi", "android.support.annotation.RequiresApi", "android.annotation.RequiresApi"];
 const TARGET_API: &str = "android.annotation.TargetApi";
-/// Other annotations lint takes an API level from, which dittomark does not evaluate.
+/// Other annotations lint takes an API level from, which greenlight does not evaluate.
 const OTHER_TARGETS: [&[u8]; 3] = [b"SdkSuppress", b"Config", b"RequiresExtension"];
 
 // Facts.
@@ -75,7 +75,7 @@ const METHOD: u16 = 4;
 
 const F_DIRECT: u64 = 1;
 const F_LOCAL: u64 = 2;
-/// Abstract, or under a target-API annotation dittomark cannot evaluate.
+/// Abstract, or under a target-API annotation greenlight cannot evaluate.
 const F_SKIP: u64 = 4;
 const TARGET_SHIFT: u32 = 16;
 
@@ -273,7 +273,7 @@ fn is_type(f: &KtFile, mut t: u32, fq: &str) -> bool {
 }
 
 /// The API level a declaration's target-API annotations give: `None` if it has none,
-/// `Some(None)` if dittomark cannot evaluate one of them.
+/// `Some(None)` if greenlight cannot evaluate one of them.
 fn target_api(f: &KtFile, decl: u32) -> Option<Option<u32>> {
     combine(f, f.annotations(decl))
 }

@@ -15,7 +15,7 @@
 //! - `RestrictedApi`: handles `RestrictTo.Scope.TESTS` and `RestrictTo.Scope.SUBCLASSES`
 //!   (and `@VisibleForTesting(otherwise = NONE)`). Scopes that depend on Maven artifact/group
 //!   coordinates (`LIBRARY`, `LIBRARY_GROUP`, `LIBRARY_GROUP_PREFIX`, `GROUP_ID`) stay silent
-//!   so dittomark never over-reports.
+//!   so greenlight never over-reports.
 
 use super::types::{Callee, Typed};
 use crate::classpath::{Ann, AnnValue};

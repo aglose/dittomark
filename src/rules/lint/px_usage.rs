@@ -74,7 +74,7 @@ pub static SMALL_SP: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&SP_USAGE, &IN_OR_MM_USAGE, &PX_USAGE, &SMALL_SP];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// `textSize="@dimen/NAME"`: `a` the name.

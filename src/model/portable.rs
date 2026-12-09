@@ -29,7 +29,7 @@
 //! not found, and `check` says which variable is missing.
 //!
 //! ```
-//! use dittomark::model::portable::Homes;
+//! use greenlight::model::portable::Homes;
 //! use std::path::Path;
 //!
 //! let writer = Homes::from_lookup(|name| (name == "GRADLE_USER_HOME").then(|| "/home/ci/.gradle".to_string()), false);
@@ -445,7 +445,7 @@ mod tests {
 
     #[test]
     fn a_jdks_release_and_feature_version() {
-        let dir = std::env::temp_dir().join(format!("dittomark-jdk-release-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("greenlight-jdk-release-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("jdk21/jmods")).unwrap();
         std::fs::create_dir_all(dir.join("jdk8/jre/lib")).unwrap();

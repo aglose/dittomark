@@ -277,7 +277,7 @@ pub struct Sem<'a> {
     /// Names of extension functions and properties declared inside functions or classes of this
     /// file: they can be meant wherever they are in scope, which is not worked out.
     inner_exts: Option<Vec<Box<[u8]>>>,
-    /// The line whose expressions are explained on standard error (`DITTOMARK_TRACE`).
+    /// The line whose expressions are explained on standard error (`GREENLIGHT_TRACE`).
     pub(crate) trace: Option<(u32, u32)>,
     /// What `solve::infer_env` found, by call, candidate and whether lambdas counted.
     pub(crate) envs: FxMap<(u32, usize, bool), (Arc<Sig>, Rc<Env>)>,
@@ -307,13 +307,13 @@ pub struct Sem<'a> {
     pub(crate) parsed_clean: Option<bool>,
 }
 
-/// `DITTOMARK_TRACE=<end of a file's path>:<line>` or `…:<from>-<to>`: what the resolver finds
+/// `GREENLIGHT_TRACE=<end of a file's path>:<line>` or `…:<from>-<to>`: what the resolver finds
 /// for the calls, lambdas and expressions that start on those lines (line 0: every line) is
 /// printed to standard error.
 fn trace_line(path: &str) -> Option<(u32, u32)> {
     static T: std::sync::OnceLock<Option<(String, u32, u32)>> = std::sync::OnceLock::new();
     let t = T.get_or_init(|| {
-        let v = std::env::var("DITTOMARK_TRACE").ok()?;
+        let v = std::env::var("GREENLIGHT_TRACE").ok()?;
         let (p, l) = v.rsplit_once(':')?;
         let (a, b) = match l.split_once('-') {
             Some((a, b)) => (a.parse().ok()?, b.parse().ok()?),

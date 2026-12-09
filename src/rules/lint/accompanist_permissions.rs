@@ -18,16 +18,16 @@
 //! default value, a local function, which UAST makes a lambda in a variable), by `@Composable`
 //! on the lambda (or local function) or on the variable's type.
 //!
-//! dittomark decides the call where the receiver's type is written: a name whose declaration
+//! greenlight decides the call where the receiver's type is written: a name whose declaration
 //! (parameter, property, local variable) declares `PermissionState` / `MultiplePermissionsState`
 //! (named by the file's imports or in full), a cast to it, or a variable initialized by
 //! `rememberPermissionState(…)` / `rememberMultiplePermissionsState(…)`, or such a call itself.
 //! These are interfaces whose member wins over any extension, so the call is theirs.
 //!
-//! Not decided (lint reports, dittomark does not): a lambda passed to a call (its composability is
+//! Not decided (lint reports, greenlight does not): a lambda passed to a call (its composability is
 //! the callee's parameter's type: `Column { state.launchPermissionRequest() }`), a receiver whose
 //! type comes from elsewhere (`multi.permissions.first()`, a function's result, an implicit
-//! receiver), and a `@Composable` function type written nullable. Kotlin only (dittomark does not
+//! receiver), and a `@Composable` function type written nullable. Kotlin only (greenlight does not
 //! parse Java).
 
 use crate::rules::lint::compose_stability::{accessor_is, names, own_entries, target};
@@ -48,7 +48,7 @@ pub static PERMISSION_LAUNCHED_DURING_COMPOSITION: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&PERMISSION_LAUNCHED_DURING_COMPOSITION];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const COMPOSABLE: &str = "androidx.compose.runtime.Composable";
@@ -151,7 +151,7 @@ fn is_factory_call(f: &KtFile, call: u32, factory: &str) -> bool {
 }
 
 /// `isInvokedWithinComposable`, where the source decides it (see the module comment): `false`
-/// when it is not composable or dittomark cannot tell.
+/// when it is not composable or greenlight cannot tell.
 fn within_composable(f: &KtFile, e: u32) -> bool {
     let mut cur = f.tree.parent_of(e);
     while let Some(n) = cur {

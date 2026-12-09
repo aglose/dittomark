@@ -40,7 +40,7 @@ pub static INFLATE_PARAMS: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&INFLATE_PARAMS];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// An `inflate` call passing `null` as the root, noted at the `null`: `a` the layout's name.

@@ -13,7 +13,7 @@
 //! The reference is in the manifest and the definitions are in `res`, so each reference is noted
 //! as a fact and decided in `finish` against the shared resource definitions of the same module
 //! (the repository lint asks is the project's own, without its dependencies). lint builds that
-//! repository from the source sets of the variant it analyses; dittomark counts the `res` folders of
+//! repository from the source sets of the variant it analyses; greenlight counts the `res` folders of
 //! every source set of the module but the test ones (`debug` and `release` both, say).
 //!
 //! The finding is at the value, as `getValueLocation` puts it: on the line of the attribute's
@@ -36,7 +36,7 @@ pub static MANIFEST_RESOURCE: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&MANIFEST_RESOURCE];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A manifest attribute that refers to a resource of the project and may not vary, at its value:

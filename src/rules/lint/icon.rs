@@ -38,7 +38,7 @@
 //! (`ic_launcher…`, `ic_action_…`/`ic_menu_…`, `ic_stat_…`), by the manifest's `android:icon` and
 //! `android:roundIcon` (read here from the module's own manifests), and by code: icons of menus
 //! that `onCreateOptionsMenu` inflates are action bar icons, drawables passed to `setSmallIcon` or
-//! `new Notification(…)` notification icons. dittomark does not resolve that code, so an icon some
+//! `new Notification(…)` notification icons. greenlight does not resolve that code, so an icon some
 //! menu uses may be an action bar icon, and one whose name Kotlin code mentions (or any, when the
 //! project has Java sources) may be a notification icon; where the answer would change what is
 //! reported, nothing is.
@@ -62,11 +62,11 @@
 //! - `IconDuplicates`, `IconDuplicatesConfig`: a group whose files all follow the `name_<N>dp.ext`
 //!   pattern is allowed.
 //! - `IconLauncherShape`: an icon counts as round when its opaque area, compared with the oval
-//!   Java2D fills in its bounding box, differs in less than 4% of the pixels. dittomark does not
+//!   Java2D fills in its bounding box, differs in less than 4% of the pixels. greenlight does not
 //!   draw Java2D's oval pixel for pixel: it knows which pixels are surely inside and surely
 //!   outside it, and decides only when the uncertain ones cannot change the answer.
 //!
-//! What dittomark does not know: a Gradle build's density splits (`getApplicableDensities`; taken
+//! What greenlight does not know: a Gradle build's density splits (`getApplicableDensities`; taken
 //! to be none) and which source sets lint's variant has (every `res` directory of a module
 //! that is not a test source set counts). A Watch Face Format project (no `IconLocation`) is
 //! recognised by the module's own manifests and `res/raw*` files; lint reads the merged
@@ -75,12 +75,12 @@
 //! in a method that constructs an `android.app.Notification.Builder`, which needs `R` resolved.
 //! Of several non-bitmap files of one notification icon, lint reports the last in the order the
 //! file system lists the folders (`File.listFiles`, unsorted: on APFS `drawable-v24` came before
-//! `drawable-anydpi`); dittomark takes the last by name.
+//! `drawable-anydpi`); greenlight takes the last by name.
 //! `IconMissingDensityFolder` reports at the `res` directory, which project checks can report at
 //! only if discovery lists it as a `FileKind::Dir` entry. The checks that depend on the minimum
 //! SDK level (`WebpUnsupported`, `ConvertToWebp`) say nothing for a Gradle module whose
 //! `minSdk` is not a literal of its build script. `IconDuplicates*` returns without reporting the
-//! rest when a configuration (`lint.xml`) ignores one of a group's files; dittomark applies
+//! rest when a configuration (`lint.xml`) ignores one of a group's files; greenlight applies
 //! `lint.xml` to the reported file only. `ConvertToWebp` reports at the largest file, the first
 //! of equals in a `HashMap`'s order: two largest files of one size are not decided.
 
@@ -280,7 +280,7 @@ pub static ISSUES: &[&RuleMeta] = &[
     &WEBP_UNSUPPORTED,
 ];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 /// A Watch Face Format project: its manifest's `<application>` has the WFF version `<property>`,
@@ -600,7 +600,7 @@ fn check_densities(p: &Project, out: &mut ProjectSink, res: &str, density: &[(&F
                 in_both.dedup();
                 // The last file in path order is where it is reported. A `-nodpi` name that the
                 // density folder does not have (`foo.png` against its `foo.jpg`) is a file that
-                // does not exist, which dittomark cannot report at.
+                // does not exist, which greenlight cannot report at.
                 files.sort();
                 let (_, idx) = files.last().unwrap();
                 if *idx != u32::MAX {
@@ -913,7 +913,7 @@ impl Enabled {
 
 /// The icons manifests and menus name, per module (lint analyses a module at a time; launcher
 /// and round icons are its own manifests'), and the menus' icons of the whole project (any of
-/// them may be inflated by code dittomark does not resolve).
+/// them may be inflated by code greenlight does not resolve).
 struct Names {
     launcher: HashMap<u32, HashSet<Vec<u8>>>,
     round: HashMap<u32, HashSet<Vec<u8>>>,
@@ -1412,7 +1412,7 @@ fn check_expected_sizes(out: &mut ProjectSink, names: &ModuleNames, folder: &Fol
 }
 
 /// The density `FolderConfiguration.getConfigForFolder(name)` finds in a folder name, for names
-/// dittomark parses as it does: a type, then a density, then perhaps a version. `Is(None)` when
+/// greenlight parses as it does: a type, then a density, then perhaps a version. `Is(None)` when
 /// there is no density qualifier or it is `nodpi` or `anydpi` (`hasFakeValue`); `Unknown` for
 /// other combinations of qualifiers.
 fn folder_density(folder: &str) -> Known<Option<u32>> {
@@ -1599,7 +1599,7 @@ fn check_duplicates(p: &Project, out: &mut ProjectSink, sizes: &Sizes) {
     }
     let dims: HashMap<u32, &Known<Option<(u32, u32)>>> = sizes.pixel.iter().map(|e| (e.0, &e.3)).collect();
     // What lint reports, held back: it returns from `checkDuplicates` at the first group one of
-    // whose files the configuration ignores, in an order (`HashMap`s of sizes) dittomark does not
+    // whose files the configuration ignores, in an order (`HashMap`s of sizes) greenlight does not
     // follow, so then nothing of this `res` directory is reported.
     let mut reports: Vec<(&'static RuleMeta, u32, String)> = Vec::new();
     let mut ignored = false;
@@ -1720,7 +1720,7 @@ fn java_hashmap_cap(n: usize) -> usize {
 
 /// `ConvertToWebp`: at the largest PNG or JPEG of a `res` directory, if the project's minimum
 /// SDK level is at least 18. Ties are broken by Java's `HashMap<File, Long>` bucket order so
-/// dittomark reports the same file as Android lint when run in the same checkout.
+/// greenlight reports the same file as Android lint when run in the same checkout.
 fn check_convert_to_webp(p: &Project, out: &mut ProjectSink, sizes: &Sizes, min_sdk: Option<u32>) {
     if min_sdk.is_none_or(|m| m < 18) {
         return;

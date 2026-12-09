@@ -1,5 +1,5 @@
-//! `dittomark baseline --import`: the baselines detekt, Android lint and ktlint already keep, read
-//! and matched to dittomark's findings the way each tool matches its own.
+//! `greenlight baseline --import`: the baselines detekt, Android lint and ktlint already keep, read
+//! and matched to greenlight's findings the way each tool matches its own.
 //!
 //! - **detekt** (`detekt-baseline.xml`, `<SmellBaseline>`): an entry is `<rule id>:<file name>:<signature>`.
 //!   A finding is in the baseline when its own such string is one of the entries (`DefaultBaseline.contains`,
@@ -17,10 +17,10 @@
 //!   (`BaselineKt.isSameAs`: column, line, rule id with `standard:` where it is missing; the message
 //!   is not compared). Nothing is used up.
 //!
-//! An entry whose rule dittomark does not run (not ported, or off in this configuration) is kept
+//! An entry whose rule greenlight does not run (not ported, or off in this configuration) is kept
 //! as it is in a `#pending` section at the end of the baseline file, and applied the same way when
-//! `dittomark check` meets findings of that rule. Entries of a rule that runs and found nothing the
-//! entry holds are reported: fixed code, or something dittomark misses.
+//! `greenlight check` meets findings of that rule. Entries of a rule that runs and found nothing the
+//! entry holds are reported: fixed code, or something greenlight misses.
 
 use crate::baseline::Baseline;
 use crate::engine::Run;
@@ -573,7 +573,7 @@ pub struct Report {
 }
 
 /// Read the baselines the patterns name, match their entries to the run's findings and add the
-/// held findings (as dittomark's fingerprints) and the entries of rules that do not run (as they
+/// held findings (as greenlight's fingerprints) and the entries of rules that do not run (as they
 /// are) to the baseline at `out`, which keeps what it already holds.
 pub fn import(run: &Run, root: &Path, patterns: &[String], out: &Path, active: &dyn Fn(Origin, &str) -> bool) -> Result<Report, String> {
     let files = expand(patterns, root);
@@ -631,7 +631,7 @@ pub fn import(run: &Run, root: &Path, patterns: &[String], out: &Path, active: &
 
     let matched = outcomes.iter().filter(|o| !o.inactive && o.hits > 0).count();
     let unmatched = outcomes.iter().filter(|o| !o.inactive && o.hits == 0).count();
-    let _ = writeln!(text, "dittomark baseline --import: {} baseline file(s), {} entries read", ranges.len(), entries.len());
+    let _ = writeln!(text, "greenlight baseline --import: {} baseline file(s), {} entries read", ranges.len(), entries.len());
     for (label, start, n) in &ranges {
         let os = &outcomes[*start..start + n];
         let tool = if *n == 0 { "" } else { entries[*start].tool() };
@@ -679,7 +679,7 @@ pub fn import(run: &Run, root: &Path, patterns: &[String], out: &Path, active: &
         for ((tool, rule), (none, all)) in by_rule.iter().filter(|(_, (none, _))| *none > 0) {
             let _ = writeln!(text, "  {tool} {rule}: {none} of {all}");
         }
-        let _ = writeln!(text, "Matched nothing (fixed code, or something dittomark does not report):");
+        let _ = writeln!(text, "Matched nothing (fixed code, or something greenlight does not report):");
         let hints = Hints::new(run, root, &missed);
         for (k, o) in outcomes.iter().enumerate() {
             if !o.inactive && o.hits == 0 {
@@ -691,7 +691,7 @@ pub fn import(run: &Run, root: &Path, patterns: &[String], out: &Path, active: &
     Ok(Report { text, read: entries.len(), matched, pending: pending.len(), unmatched, held: held_findings.len() })
 }
 
-/// Why an entry may have found nothing, for the report: what dittomark does report of the same rule
+/// Why an entry may have found nothing, for the report: what greenlight does report of the same rule
 /// in a file of the same name (for detekt, the signatures it would have given).
 struct Hints {
     by_rule_file: HashMap<(String, String), Vec<usize>>,
@@ -720,7 +720,7 @@ impl Hints {
             Foreign::Lint { id, path, .. } => (id.clone(), path.rsplit('/').next().unwrap_or("").to_string()),
             Foreign::Ktlint { rule, path, .. } => (rule.clone(), path.rsplit('/').next().unwrap_or("").to_string()),
         };
-        let Some(v) = self.by_rule_file.get(&(rule, name)) else { return "  [dittomark has no finding of this rule in a file of this name]".to_string() };
+        let Some(v) = self.by_rule_file.get(&(rule, name)) else { return "  [greenlight has no finding of this rule in a file of this name]".to_string() };
         let mut shown: Vec<String> = v
             .iter()
             .take(3)
@@ -732,7 +732,7 @@ impl Hints {
         if v.len() > 3 {
             shown.push("...".into());
         }
-        format!("  [dittomark reports in a file of this name: {}]", shown.join(", "))
+        format!("  [greenlight reports in a file of this name: {}]", shown.join(", "))
     }
 }
 
@@ -875,7 +875,7 @@ mod tests {
 
     #[test]
     fn read_deduplicates_positioned_lint_issues_and_keeps_unpositioned() {
-        let dir = std::env::temp_dir().join(format!("dittomark-bl-read-dedup-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("greenlight-bl-read-dedup-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("lint-baseline.xml");

@@ -7,7 +7,7 @@
 //!
 //! The detector reports a call of `rememberSaveable` that passes exactly one argument to its
 //! vararg `inputs` when that argument's type is a `Saver`: it was meant for the `saver` parameter,
-//! which comes after the vararg and must be named. dittomark knows the argument is a `Saver` when it
+//! which comes after the vararg and must be named. greenlight knows the argument is a `Saver` when it
 //! is a call of one of the library's factories, `Saver(…)`, `listSaver(…)`, `mapSaver(…)`,
 //! `autoSaver()`, or an object literal that names `Saver` among its supertypes; a property or a
 //! function of the project's holding a saver (`rememberSaveable(MySaver) { … }`) is the known gap.
@@ -31,7 +31,7 @@ pub static REMEMBER_SAVEABLE_SAVER_PARAMETER: RuleMeta = RuleMeta {
 
 pub static ISSUES: &[&RuleMeta] = &[&REMEMBER_SAVEABLE_SAVER_PARAMETER];
 
-/// Issues of this detector that dittomark does not report, with the reason for each.
+/// Issues of this detector that greenlight does not report, with the reason for each.
 pub static UNPORTED: &[(&str, &str)] = &[];
 
 const SAVER: &str = "androidx.compose.runtime.saveable.Saver";
