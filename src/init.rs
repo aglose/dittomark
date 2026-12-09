@@ -49,6 +49,7 @@
 use crate::config::Config;
 use std::path::Path;
 
+mod specialize;
 mod typed;
 
 /// What the build excludes from a tool, as globs: those `init` is sure hold for every module
@@ -232,7 +233,37 @@ pub fn detect(root: &Path) -> Found {
             None => modules.push((dir, kts)),
         }
     }
-    let catalogs = crate::catalog::Catalog::read_all(root);
+    // Build logic, for whether detekt runs with type resolution: buildSrc and build-logic
+    // directories, and the builds a settings script includes (not a nested Gradle root's sources).
+    let mut logic: Vec<String> = ["buildSrc", "build-logic"].iter().filter(|d| root.join(d).is_dir()).map(|d| d.to_string()).collect();
+    for f in &files {
+        let segments: Vec<&str> = f.split('/').collect();
+        if let Some(i) = segments.iter().position(|s| *s == "buildSrc" || *s == "build-logic") {
+            logic.push(segments[..=i].join("/"));
+        }
+    }
+    let mut ext_logic: Vec<(String, std::path::PathBuf)> = Vec::new();
+    for (f, text) in scripts.iter().filter(|(f, _)| f.ends_with("settings.gradle.kts") || f.ends_with("settings.gradle")) {
+        let base = script_dir(f);
+        for joined in include_build_paths(text, base) {
+            if !joined.starts_with("..") && !joined.contains("/..") {
+                logic.push(joined);
+            } else {
+                let abs = root.join(&joined);
+                if abs.is_dir() {
+                    if let Ok(canon) = crate::paths::canonical(&abs) {
+                        if !ext_logic.iter().any(|(_, p)| *p == canon) {
+                            ext_logic.push((joined, canon));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    logic.sort();
+    logic.dedup();
+    let mut catalogs = crate::catalog::Catalog::read_all(root);
+    load_extra_catalogs(root, &scripts, &ext_logic, &mut catalogs);
     let accessors = |ids: &[&str]| -> Vec<String> {
         catalogs.iter().flat_map(|c| c.plugins.iter().filter(|p| ids.contains(&p.id.as_str())).map(move |p| format!("{}.plugins.{}", c.name, p.alias.replace(['-', '_'], ".")))).collect()
     };
@@ -267,46 +298,11 @@ pub fn detect(root: &Path) -> Found {
         }
     }
     found.detekt_configs = detekt;
-    found.detekt_version = detekt_version(&catalogs, &scripts);
     let detekt_accessors = accessors(DETEKT_IDS);
     let applies_detekt = |t: &str| applies(t, DETEKT_IDS, &detekt_accessors).is_some() || applies_class(t, "DetektPlugin");
     found.detekt_plugin = module_scripts().find(|(_, text)| applies_detekt(text)).map(|(f, _)| f.to_string());
-    // Build logic, for whether detekt runs with type resolution: buildSrc and build-logic
-    // directories, and the builds a settings script includes (not a nested Gradle root's sources).
-    let mut logic: Vec<String> = ["buildSrc", "build-logic"].iter().filter(|d| root.join(d).is_dir()).map(|d| d.to_string()).collect();
-    for f in &files {
-        let segments: Vec<&str> = f.split('/').collect();
-        if let Some(i) = segments.iter().position(|s| *s == "buildSrc" || *s == "build-logic") {
-            logic.push(segments[..=i].join("/"));
-        }
-    }
-    let mut ext_logic: Vec<(String, std::path::PathBuf)> = Vec::new();
-    for (f, text) in scripts.iter().filter(|(f, _)| f.ends_with("settings.gradle.kts") || f.ends_with("settings.gradle")) {
-        let base = script_dir(f);
-        for joined in include_build_paths(text, base) {
-            if !joined.starts_with("..") && !joined.contains("/..") {
-                logic.push(joined);
-            } else {
-                let abs = root.join(&joined);
-                if abs.is_dir() {
-                    if let Ok(canon) = crate::paths::canonical(&abs) {
-                        if !ext_logic.iter().any(|(_, p)| *p == canon) {
-                            ext_logic.push((joined, canon));
-                        }
-                    }
-                }
-            }
-        }
-    }
-    logic.sort();
-    logic.dedup();
-    let detekt_major = found.detekt_version.as_ref().and_then(|(v, _)| v.split('.').next()?.parse::<u32>().ok());
     let mut build_texts = typed::build_texts(root, &scripts, &logic);
     typed::append_external_logic_texts(&ext_logic, &mut build_texts);
-    // A convention plugin's `extensions.configure<DetektExtension> { buildUponDefaultConfig = true }`
-    // counts as much as a script's.
-    found.build_upon_default = build_texts.iter().find_map(|(f, text)| build_upon_default(text).map(|b| (b, f.clone())));
-    found.detekt_typed = typed::typed_detekt_task(root, &files, &build_texts, detekt_major);
     // Convention plugins: the sources of the builds that make Gradle plugins (buildSrc,
     // build-logic, an included build with `kotlin-dsl`, `java-gradle-plugin` or `gradlePlugin { }`),
     // not their own build scripts; not an included build of the product's code.
@@ -331,16 +327,42 @@ pub fn detect(root: &Path) -> Found {
                 || build_texts.iter().any(|(f, t)| in_dir(f, d) && own_script(f) && (t.contains("kotlin-dsl") || t.contains("java-gradle-plugin") || t.contains("gradlePlugin")))
         })
         .collect();
-    let conventions: Vec<&(String, String)> = build_texts
-        .iter()
-        .filter(|(f, _)| (plugin_dirs.iter().any(|d| in_dir(f, d)) || ext_plugin_dirs.iter().any(|d| in_dir(f, d))) && !own_script(f))
-        .collect();
+    // Specialize convention plugin sources for the current composite project so per-composite
+    // `when (rootProject.name)` / `if (rootDir.name == ...)` branches only contribute this
+    // composite's detekt configs, `minSdk`, excludes, and `lint {}` options.
+    let is_convention = |f: &str| (plugin_dirs.iter().any(|d| in_dir(f, d)) || ext_plugin_dirs.iter().any(|d| in_dir(f, d))) && !own_script(f);
+    let comp_names = specialize::composite_names(root, &scripts);
+    if !comp_names.is_empty() {
+        let raw_conventions: Vec<&(String, String)> = build_texts.iter().filter(|(f, _)| is_convention(f)).collect();
+        if !raw_conventions.is_empty() {
+            let env = specialize::CompositeEnv::build(comp_names, &raw_conventions, root);
+            for (f, text) in &mut build_texts {
+                if is_convention(f) {
+                    *text = env.specialize(text, f, root);
+                }
+            }
+        }
+    }
+    found.detekt_version = detekt_version(&catalogs, &build_texts);
+    let detekt_major = found.detekt_version.as_ref().and_then(|(v, _)| v.split('.').next()?.parse::<u32>().ok());
+    // A convention plugin's `extensions.configure<DetektExtension> { buildUponDefaultConfig = true }`
+    // counts as much as a script's; ignore `buildUponDefaultConfig` inside `detektBuildScripts`
+    // tasks so a standalone kts task's `false` never overrides the main detekt config's `true`.
+    found.build_upon_default = build_texts.iter().find_map(|(f, text)| build_upon_default_main(text).map(|b| (b, f.clone())));
+    found.detekt_typed = typed::typed_detekt_task(root, &files, &build_texts, detekt_major);
+    let conventions: Vec<&(String, String)> = build_texts.iter().filter(|(f, _)| is_convention(f)).collect();
+    // Cross-file string-list constants defined in convention plugins (`val DISABLED = setOf(...)`,
+    // `val EXCLUDED = listOf(...)`).
+    let mut conv_list_consts: std::collections::HashMap<String, Vec<String>> = std::collections::HashMap::new();
+    for (_, text) in &conventions {
+        conv_list_consts.extend(typed::string_list_consts(text));
+    }
     // Unconditional literal `lint { ... }` options set in convention plugins.
     let mut conv_lint = crate::lintopts::LintOptions::default();
     let mut conv_lint_files: Vec<String> = Vec::new();
     for (f, text) in &conventions {
         if text.as_bytes().windows(4).any(|w| w.eq_ignore_ascii_case(b"lint")) {
-            let o = crate::lintopts::read_convention_lint_options(text.as_bytes(), f);
+            let o = crate::lintopts::read_convention_lint_options(text.as_bytes(), f, &conv_list_consts);
             if !o.is_empty() {
                 conv_lint = conv_lint.over(&o);
                 conv_lint_files.push(f.clone());
@@ -393,10 +415,20 @@ pub fn detect(root: &Path) -> Found {
         let once = applying.iter().all(|(_, t)| typed::applies_once(t, &needles));
         let elsewhere = build_texts.iter().any(|(f, t)| {
             !applying.iter().any(|(a, _)| a == f)
-                && t.lines().any(|l| l.contains("apply") && !l.contains("apply false") && !l.contains("apply(false)") && words.iter().any(|w| l.to_ascii_lowercase().contains(w)))
+                && t.lines().any(|l| {
+                    let is_plugin_apply = l.contains("apply(")
+                        || l.contains("apply ")
+                        || l.contains("apply<");
+                    is_plugin_apply
+                        && !l.contains(".apply {")
+                        && !l.contains(".apply{")
+                        && !l.contains("apply false")
+                        && !l.contains("apply(false)")
+                        && words.iter().any(|w| l.to_ascii_lowercase().contains(w))
+                })
         });
         for (f, text) in &conventions {
-            for e in pick(typed::convention_excludes(text)) {
+            for e in pick(typed::convention_excludes_with_consts(text, &conv_list_consts)) {
                 // Where the convention plugin that applies the tool reaches it: in its own body, or in a
                 // function it calls (Element X's `configureCommonQualityChecks()`).
                 let reached_from = |a: &&&(String, String)| match &e.function {
@@ -412,7 +444,7 @@ pub fn detect(root: &Path) -> Found {
         // `allprojects { }` for the modules under it.
         for (f, text) in module_scripts() {
             let dir = script_dir(f);
-            for e in pick(typed::convention_excludes(text)) {
+            for e in pick(typed::convention_excludes_with_consts(text, &conv_list_consts)) {
                 let at = match (e.scope, dir.is_empty()) {
                     (typed::Scope::Own, true) => String::new(),
                     (typed::Scope::Own, false) => format!("{dir}/"),
@@ -431,14 +463,26 @@ pub fn detect(root: &Path) -> Found {
     found.ktlint_excludes = read_excludes(|(_, k)| k, &applies_ktlint, &ktlint_needles, &["ktlint", "kotlinter"]);
     // `ignoredBuildTypes` / `ignoredFlavors` / `ignoredVariants` in detekt extensions.
     for (f, text) in conventions.iter().map(|(f, t)| (f.as_str(), t.as_str())).chain(module_scripts().map(|(f, t)| (f.as_str(), t.as_str()))) {
-        for (sure, globs) in typed::detekt_ignored_variant_globs(text) {
+        for (sure, globs) in typed::detekt_ignored_variant_globs(text, &conv_list_consts) {
             found.detekt_excludes.add(sure, globs, f);
         }
     }
-    // `detektBuildScripts` (or any Detekt task targeting `*.gradle.kts`): emit `[[detekt.sets]]`.
+    // `detektBuildScripts` (or any Detekt task targeting `*.gradle.kts` / `build.gradle.kts`): emit `[[detekt.sets]]`.
+    let has_submodules = modules.iter().any(|(d, _)| !d.is_empty());
+    let root_script_text = scripts.iter().find(|(f, _)| *f == "build.gradle.kts" || *f == "build.gradle").map(|(_, t)| t.as_str()).unwrap_or("");
+    let root_active_plugins: String = applied_plugins(root_script_text)
+        .lines()
+        .filter(|l| {
+            let t = l.trim();
+            !t.is_empty() && t != "{" && t != "plugins {" && t != "}" && !t.contains("apply false") && !t.contains("apply(false)")
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+    let root_applies_plugin = applies_detekt(root_script_text) || !root_active_plugins.is_empty();
     let mut script_task_cfgs: Vec<String> = Vec::new();
     for (f, text) in &build_texts {
         let dir = if f.starts_with("..") { "" } else { script_dir(f) };
+        let from_convention = is_convention(f);
         for task in typed::detekt_build_script_tasks(text) {
             let mut configs = detekt_configs_named(&task.block, dir, root, false);
             if configs.is_empty() {
@@ -479,10 +523,19 @@ pub fn detect(root: &Path) -> Found {
             if task.disabled || configs.is_empty() {
                 continue;
             }
+            let set_include = if task.build_gradle_only {
+                if task.subprojects_only || (from_convention && has_submodules && !root_applies_plugin) {
+                    vec!["*/**/build.gradle.kts".to_string()]
+                } else {
+                    vec!["**/build.gradle.kts".to_string()]
+                }
+            } else {
+                vec!["**/*.gradle.kts".to_string()]
+            };
             if !found.detekt_sets.iter().any(|s| s.config == configs) {
                 found.detekt_sets.push(DetectedDetektSet {
                     name: task.name,
-                    include: vec!["**/*.gradle.kts".to_string()],
+                    include: set_include,
                     config: configs,
                     build_upon_default: build_upon_default(&task.block),
                     source: f.clone(),
@@ -697,15 +750,6 @@ pub fn detect(root: &Path) -> Found {
             sdks.push((v, f.clone()));
         }
     }
-    if sdks.is_empty() {
-        for c in &catalogs {
-            if let Some(e) = c.versions.iter().find(|e| e.alias.replace(['-', '_', '.'], "").to_ascii_lowercase().ends_with("minsdk")) {
-                if let Some(v) = e.version.named().and_then(|v| v.parse().ok()) {
-                    sdks.push((v, format!("{} ({})", c.path, e.alias)));
-                }
-            }
-        }
-    }
     // The build logic's: when no module states one, the level to write; when some do, levels too
     // (the modules whose scripts state none get the convention's).
     let mut groups: Vec<Option<Vec<u32>>> = Vec::new();
@@ -731,6 +775,17 @@ pub fn detect(root: &Path) -> Found {
         found.logic_min_sdks = Some((levels, at.join(", "), agree));
         if !sdks.is_empty() {
             sdks.extend(logic_levels);
+        }
+    }
+    // Last resort: a `*minSdk` version entry in a catalog when neither module scripts, manifests,
+    // nor convention plugins state one directly.
+    if sdks.is_empty() && found.logic_min_sdks.is_none() {
+        for c in &catalogs {
+            if let Some(e) = c.versions.iter().find(|e| e.alias.replace(['-', '_', '.'], "").to_ascii_lowercase().ends_with("minsdk")) {
+                if let Some(v) = e.version.named().and_then(|v| v.parse().ok()) {
+                    sdks.push((v, format!("{} ({})", c.path, e.alias)));
+                }
+            }
         }
     }
     // A module whose level is not read may differ from the logic's.
@@ -1157,7 +1212,7 @@ fn resolve_script_path(s: &str, dir: &str, rooted: bool) -> Option<String> {
 }
 
 /// The words after `key` in `text`, at each place `key` stands as a whole word: what follows
-/// (` = 24`, `(24)`, ` 24`, `.set(24)`) with the punctuation skipped.
+/// (` = 24`, `(24)`, ` 24`, `.set(24)`, `.convention(24)`) with the punctuation skipped.
 fn values_of<'t>(text: &'t str, key: &str) -> Vec<&'t str> {
     let mut out = Vec::new();
     let mut from = 0;
@@ -1171,13 +1226,142 @@ fn values_of<'t>(text: &'t str, key: &str) -> Vec<&'t str> {
         if word(before) || word(after) {
             continue;
         }
-        let rest = text[end..].trim_start_matches(|c: char| c == ' ' || c == '\t');
-        let rest = rest.strip_prefix(".set").unwrap_or(rest);
-        let rest = rest.trim_start_matches([' ', '\t', '=', '(']);
+        let rest = text[end..].trim_start_matches([' ', '\t']);
+        let rest = rest.strip_prefix(".set").or_else(|| rest.strip_prefix(".convention")).unwrap_or(rest);
+        let rest = rest.trim_start_matches([' ', '\t', '\r', '\n', '=', '(']);
+        let rest = rest
+            .strip_prefix("value")
+            .and_then(|r| r.trim_start_matches([' ', '\t']).strip_prefix('='))
+            .map(|r| r.trim_start_matches([' ', '\t', '\r', '\n']))
+            .unwrap_or(rest);
         let len = rest.find(|c: char| !(c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-' | '(' | ')' | '"'))).unwrap_or(rest.len());
         out.push(rest[..len].trim_end_matches(')').trim_matches('"'));
     }
     out
+}
+
+/// Load additional version catalogs referenced from `settings.gradle(.kts)` (`from(files("../gradle/libs.versions.toml"))`),
+/// the enclosing monorepo `.git` root's `gradle/*.versions.toml`, or external `includeBuild`
+/// `gradle/*.versions.toml` directories.
+fn load_extra_catalogs(
+    root: &Path,
+    scripts: &[(&String, String)],
+    ext_logic: &[(String, std::path::PathBuf)],
+    catalogs: &mut Vec<crate::catalog::Catalog>,
+) {
+    let mut push_catalog = |rel: String, abs: &Path, custom_name: Option<String>| {
+        if !abs.is_file() || catalogs.iter().any(|c| c.path == rel) {
+            return;
+        }
+        let Ok(text) = std::fs::read_to_string(abs) else { return };
+        let file_name = abs.file_name().and_then(|n| n.to_str()).unwrap_or("");
+        let name = custom_name.unwrap_or_else(|| file_name.trim_end_matches(".versions.toml").to_string());
+        if name.is_empty() {
+            return;
+        }
+        let mut c = crate::catalog::Catalog::parse(&text);
+        c.name = name;
+        c.path = rel;
+        catalogs.push(c);
+    };
+
+    // 1. Explicit `versionCatalogs { create("name") { from(files("...")) } }` in settings scripts.
+    for (f, text) in scripts.iter().filter(|(f, _)| f.ends_with("settings.gradle.kts") || f.ends_with("settings.gradle")) {
+        let base = script_dir(f);
+        let mut from = 0;
+        while let Some(at) = text[from..].find("from(") {
+            let start = from + at;
+            from = start + 5;
+            let rest = &text[start + 5..];
+            let mut depth = 1i32;
+            let mut end = rest.len();
+            for (i, c) in rest.char_indices() {
+                match c {
+                    '(' => depth += 1,
+                    ')' => {
+                        depth -= 1;
+                        if depth == 0 {
+                            end = i;
+                            break;
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            let args = &rest[..end];
+            if !args.contains(".versions.toml") {
+                continue;
+            }
+            // Look backwards briefly for `create("libs")` / `maybeCreate("libs")`.
+            let before = &text[start.saturating_sub(160)..start];
+            let custom_name = before
+                .rfind("create(")
+                .or_else(|| before.rfind("Create("))
+                .and_then(|i| quoted(&before[i..]).into_iter().next())
+                .map(str::to_string);
+            let parent_call = args.contains("rootDir.parent") || args.contains("settingsDir.parent");
+            for s in quoted(args) {
+                if !s.ends_with(".versions.toml") {
+                    continue;
+                }
+                let (eff_dir, eff_rooted) = if parent_call && !s.contains('$') { ("..", false) } else { (base, false) };
+                if let Some(rel) = resolve_script_path(s, eff_dir, eff_rooted) {
+                    let abs = root.join(&rel);
+                    push_catalog(rel, &abs, custom_name.clone());
+                }
+            }
+        }
+    }
+
+    // 2. Enclosing monorepo git root's `gradle/*.versions.toml` (at most 3 levels up, never outside git).
+    if !root.join(".git").exists() {
+        let mut dir = root;
+        let mut prefix = String::new();
+        let mut candidates: Vec<(String, std::path::PathBuf)> = Vec::new();
+        let mut found_git = false;
+        for _ in 0..3 {
+            let Some(parent) = dir.parent() else { break };
+            prefix.push_str("../");
+            candidates.push((prefix.clone(), parent.to_path_buf()));
+            if parent.join(".git").exists() {
+                found_git = true;
+                break;
+            }
+            dir = parent;
+        }
+        if found_git {
+            for (up, pdir) in candidates {
+                let gdir = pdir.join("gradle");
+                let Ok(entries) = std::fs::read_dir(&gdir) else { continue };
+                let mut names: Vec<String> = entries
+                    .flatten()
+                    .filter_map(|e| e.file_name().into_string().ok())
+                    .filter(|n| n.ends_with(".versions.toml"))
+                    .collect();
+                names.sort();
+                for name in names {
+                    let rel = format!("{up}gradle/{name}");
+                    push_catalog(rel, &gdir.join(&name), None);
+                }
+            }
+        }
+    }
+
+    // 3. External convention builds' own `gradle/*.versions.toml`.
+    for (prefix, abs_dir) in ext_logic {
+        let gdir = abs_dir.join("gradle");
+        let Ok(entries) = std::fs::read_dir(&gdir) else { continue };
+        let mut names: Vec<String> = entries
+            .flatten()
+            .filter_map(|e| e.file_name().into_string().ok())
+            .filter(|n| n.ends_with(".versions.toml"))
+            .collect();
+        names.sort();
+        for name in names {
+            let rel = format!("{prefix}/gradle/{name}");
+            push_catalog(rel, &gdir.join(&name), None);
+        }
+    }
 }
 
 /// The `minSdk` levels a build script states: numbers, or a version catalog's entry.
@@ -1220,24 +1404,61 @@ fn build_upon_default(text: &str) -> Option<bool> {
     })
 }
 
-/// The detekt release the build uses: the version catalog's detekt plugin (or `detekt` version),
-/// else a plugin applied with `version "…"` in a script.
-fn detekt_version(catalogs: &[crate::catalog::Catalog], scripts: &[(&String, String)]) -> Option<(String, String)> {
+/// [`build_upon_default`] over `text` excluding any `detektBuildScripts` task blocks, so a
+/// standalone kts task's `buildUponDefaultConfig = false` never overrides the main detekt config.
+fn build_upon_default_main(text: &str) -> Option<bool> {
+    let tasks = typed::detekt_build_script_tasks(text);
+    if tasks.is_empty() {
+        return build_upon_default(text);
+    }
+    let mut masked = text.as_bytes().to_vec();
+    for t in tasks {
+        let end = t.end.min(masked.len());
+        for b in &mut masked[t.start..end] {
+            if *b != b'\n' {
+                *b = b' ';
+            }
+        }
+    }
+    let cleaned = std::str::from_utf8(&masked).unwrap_or(text);
+    build_upon_default(cleaned)
+}
+
+/// The detekt release the build uses: the version catalog's detekt plugin, detekt library
+/// (`dev.detekt:detekt-gradle-plugin`), or `detekt` version entry, else a plugin applied with
+/// `version "…"` or a detekt Maven coordinate in a build script.
+fn detekt_version(catalogs: &[crate::catalog::Catalog], build_texts: &[(String, String)]) -> Option<(String, String)> {
     for c in catalogs {
         let plugin = c.plugins.iter().find(|p| DETEKT_IDS.contains(&p.id.as_str())).and_then(|p| c.resolve(p.version.as_ref()?)?.named());
-        let version = plugin.or_else(|| c.version("detekt").and_then(|e| e.version.named()));
-        if let Some(v) = version {
+        let lib = c
+            .libraries
+            .iter()
+            .find(|l| DETEKT_IDS.contains(&l.group.as_str()) && (l.name == "detekt-gradle-plugin" || l.name.starts_with("detekt")))
+            .and_then(|l| c.resolve(l.version.as_ref()?)?.named());
+        let ver = ["detekt", "detekt-plugin", "detektPlugin", "detektVersion"]
+            .iter()
+            .find_map(|k| c.version(k).and_then(|e| e.version.named()));
+        if let Some(v) = plugin.or(lib).or(ver) {
             return Some((v.to_string(), c.path.clone()));
         }
     }
-    for (f, text) in scripts {
+    for (f, text) in build_texts {
         for id in DETEKT_IDS {
             for quote in ['"', '\''] {
                 let applied = format!("{quote}{id}{quote}");
-                let Some(at) = text.find(&applied) else { continue };
-                let rest = text[at + applied.len()..].trim_start_matches(')').trim_start();
-                if let Some(v) = rest.strip_prefix("version").map(|r| r.trim_start().trim_start_matches('(').trim_start()) {
-                    if let Some(v) = v.strip_prefix(['"', '\'']).and_then(|v| v.split(['"', '\'']).next()) {
+                if let Some(at) = text.find(&applied) {
+                    let rest = text[at + applied.len()..].trim_start_matches(')').trim_start();
+                    if let Some(v) = rest.strip_prefix("version").map(|r| r.trim_start().trim_start_matches('(').trim_start()) {
+                        if let Some(v) = v.strip_prefix(['"', '\'']).and_then(|v| v.split(['"', '\'']).next()) {
+                            return Some((v.to_string(), f.to_string()));
+                        }
+                    }
+                }
+                // Maven coordinate in convention build script: `"dev.detekt:detekt-gradle-plugin:2.0.0-alpha.5"`
+                let coord = format!("{quote}{id}:detekt-gradle-plugin:");
+                if let Some(at) = text.find(&coord) {
+                    let rest = &text[at + coord.len()..];
+                    if let Some(v) = rest.split(quote).next().filter(|v| !v.is_empty() && !v.contains('$')) {
                         return Some((v.to_string(), f.to_string()));
                     }
                 }

@@ -837,3 +837,188 @@ class LinterPlugin : Plugin<Project> {
     assert!(cfg.ktlint_enabled);
     let _ = std::fs::remove_dir_all(&mono);
 }
+
+#[test]
+fn init_specializes_per_composite_when_shared_catalog_excludes_and_build_scripts_scope() {
+    let mono = temp_dir("monorepo-composite-spec");
+    std::fs::create_dir_all(mono.join(".git")).unwrap();
+    write(
+        &mono,
+        ".github/workflows/ci.yml",
+        "jobs:\n  detekt:\n    steps:\n      - run: ./gradlew detektDebug ktlintCheck\n",
+    );
+    write(
+        &mono,
+        "gradle/libs.versions.toml",
+        "[versions]\ndetekt = \"2.0.0-alpha.5\"\nminSdk = \"28\"\n\n[libraries]\ndetekt-gradle-plugin = { module = \"dev.detekt:detekt-gradle-plugin\", version.ref = \"detekt\" }\n",
+    );
+    write(&mono, "detekt.yml", "style:\n  MagicNumber:\n    active: false\n");
+    write(&mono, "detekt-a.yml", "complexity:\n  LongMethod:\n    active: false\n");
+    write(&mono, "detekt-b.yml", "style:\n  WildcardImport:\n    active: false\n");
+    write(&mono, "detekt-kts.yml", "empty-blocks:\n  EmptyFunctionBlock:\n    active: true\n");
+
+    // Shared convention build with per-composite `when`, `buildUponDefaultConfig.set(true)`,
+    // constant-list excludes in a helper function, Android `withPlugin` `ignoredBuildTypes`,
+    // per-composite `ConvertToWebp`, per-composite `minSdk`, and subproject `buildFile` kts task.
+    write(&mono, "gradle-utilities/build.gradle.kts", "plugins {\n    `kotlin-dsl`\n}\n");
+    write(
+        &mono,
+        "gradle-utilities/src/main/kotlin/Constants.kt",
+        r#"internal val DETEKT_EXCLUDES = listOf(
+    "**/apollo/**",
+    "**/kotshi/**",
+)
+internal val IGNORED_TYPES = listOf("release", "benchmark")
+"#,
+    );
+    write(
+        &mono,
+        "gradle-utilities/src/main/kotlin/LinterPlugin.kt",
+        r#"import dev.detekt.gradle.Detekt
+import dev.detekt.gradle.extensions.DetektExtension
+import org.gradle.api.Plugin
+import org.gradle.api.Project
+
+class LinterPlugin : Plugin<Project> {
+    override fun apply(target: Project) {
+        target.configureDetekt()
+        target.configureLint()
+    }
+
+    private fun Project.configureDetekt() {
+        pluginManager.apply("dev.detekt")
+        // Registered BEFORE main DetektExtension with buildUponDefaultConfig = false:
+        tasks.register("detektBuildScripts", Detekt::class.java) {
+            setSource(files(project.buildFile))
+            config.setFrom(rootDir.resolve("../detekt-kts.yml"))
+            buildUponDefaultConfig.set(false)
+        }
+        val overlay = when (rootProject.name) {
+            "comp-a" -> rootDir.resolve("../detekt-a.yml")
+            "comp-b" -> rootDir.resolve("../detekt-b.yml")
+            else -> null
+        }
+        extensions.configure(DetektExtension::class.java) {
+            buildUponDefaultConfig.set(
+                true
+            )
+            config.setFrom(listOfNotNull(rootDir.resolve("../detekt.yml"), overlay))
+        }
+        pluginManager.withPlugin("com.android.base") {
+            extensions.configure(DetektExtension::class.java) {
+                ignoredBuildTypes.set(IGNORED_TYPES)
+            }
+        }
+        tasks.withType(Detekt::class.java).configureEach {
+            exclude(DETEKT_EXCLUDES)
+        }
+    }
+
+    private fun Project.configureLint() {
+        android {
+            lint {
+                warningsAsErrors = true
+                if (rootProject.name == "comp-a") {
+                    error += "ConvertToWebp"
+                }
+            }
+        }
+    }
+}
+"#,
+    );
+    write(
+        &mono,
+        "gradle-utilities/src/main/kotlin/CommonAndroidPlugin.kt",
+        r#"import org.gradle.api.Plugin
+import org.gradle.api.Project
+
+class CommonAndroidPlugin : Plugin<Project> {
+    override fun apply(target: Project) {
+        // Scope `.apply { }` mentioning detekt must NOT disable detekt excludes via `elsewhere`.
+        val detektHelper = Any().apply { toString() }
+        val min = when (target.rootProject.name) {
+            "comp-a" -> 28
+            "comp-b" -> 29
+            else -> 26
+        }
+        target.android {
+            defaultConfig {
+                minSdk = min
+            }
+        }
+    }
+}
+"#,
+    );
+
+    // Composite A (`comp-a`) and Composite B (`comp-b`).
+    let comp_a = mono.join("comp-a");
+    write(
+        &comp_a,
+        "settings.gradle.kts",
+        "rootProject.name = \"comp-a\"\npluginManagement {\n    includeBuild(\"${rootDir.parent}/gradle-utilities\")\n}\ninclude(\":app\")\n",
+    );
+    write(
+        &comp_a,
+        "build.gradle.kts",
+        "plugins {\n    id(\"com.android.application\") apply false\n}\n",
+    );
+    write(&comp_a, "app/build.gradle.kts", "plugins {\n    id(\"company.linter\")\n}\n");
+
+    let comp_b = mono.join("comp-b");
+    write(
+        &comp_b,
+        "settings.gradle.kts",
+        "rootProject.name = \"comp-b\"\npluginManagement {\n    includeBuild(\"${rootDir.parent}/gradle-utilities\")\n}\ninclude(\":app\")\n",
+    );
+    write(
+        &comp_b,
+        "build.gradle.kts",
+        "plugins {\n    id(\"com.android.application\") apply false\n}\n",
+    );
+    write(&comp_b, "app/build.gradle.kts", "plugins {\n    id(\"company.linter\")\n}\n");
+
+    // Check Composite A.
+    let oa = run(&["init", s(&comp_a)]);
+    assert_eq!(code(&oa), 0, "{}", text(&oa.stderr));
+    let toml_a = std::fs::read_to_string(comp_a.join("dittomark.toml")).unwrap();
+    assert!(toml_a.contains("config = [\"../detekt.yml\", \"../detekt-a.yml\"]\n"), "comp-a should get only ../detekt-a.yml:\n{toml_a}");
+    assert!(!toml_a.contains("detekt-b.yml"), "comp-a must NOT include detekt-b.yml:\n{toml_a}");
+    assert!(toml_a.contains("build-upon-default-config = true\n"), "main buildUponDefaultConfig.set(true) must win:\n{toml_a}");
+    assert!(toml_a.contains("config-version = \"2.0.0-alpha.5\"\n"), "shared catalog config-version missing:\n{toml_a}");
+    assert!(toml_a.contains("\nexclude = ["), "active detekt exclude missing:\n{toml_a}");
+    assert!(toml_a.contains("**/src/*/{kotlin,java}/**/apollo/**"), "apollo exclude missing:\n{toml_a}");
+    assert!(toml_a.contains("**/src/*/{kotlin,java}/**/kotshi/**"), "kotshi exclude missing:\n{toml_a}");
+    assert!(toml_a.contains("**/src/release/**"), "ignoredBuildTypes release missing:\n{toml_a}");
+    assert!(toml_a.contains("**/src/benchmark/**"), "ignoredBuildTypes benchmark missing:\n{toml_a}");
+    assert!(!toml_a.contains("# exclude = [<the above>"), "ignoredBuildTypes must be active, not commented out:\n{toml_a}");
+    assert!(
+        toml_a.contains("[[detekt.sets]]\ninclude = [\"*/**/build.gradle.kts\"]\nconfig = \"../detekt-kts.yml\"\nbuild-upon-default-config = false\n"),
+        "detektBuildScripts should scope to subproject build.gradle.kts only:\n{toml_a}"
+    );
+    assert!(toml_a.contains("min-sdk = 28\n"), "comp-a min-sdk 28 missing:\n{toml_a}");
+    assert!(toml_a.contains("error = [\"ConvertToWebp\"]\n"), "comp-a ConvertToWebp error missing:\n{toml_a}");
+
+    // Check Composite B.
+    let ob = run(&["init", s(&comp_b)]);
+    assert_eq!(code(&ob), 0, "{}", text(&ob.stderr));
+    let toml_b = std::fs::read_to_string(comp_b.join("dittomark.toml")).unwrap();
+    assert!(toml_b.contains("config = [\"../detekt.yml\", \"../detekt-b.yml\"]\n"), "comp-b should get only ../detekt-b.yml:\n{toml_b}");
+    assert!(!toml_b.contains("detekt-a.yml"), "comp-b must NOT include detekt-a.yml:\n{toml_b}");
+    assert!(toml_b.contains("min-sdk = 29\n"), "comp-b min-sdk 29 missing:\n{toml_b}");
+    assert!(!toml_b.contains("ConvertToWebp"), "comp-b must NOT get comp-a's ConvertToWebp:\n{toml_b}");
+
+    // Verify both load cleanly.
+    let cfg_a = Config::load(comp_a.clone(), &comp_a.join("dittomark.toml")).unwrap();
+    assert!(cfg_a.detekt_defaults);
+    assert_eq!(cfg_a.detekt_sets[0].include, vec!["*/**/build.gradle.kts"]);
+    assert_eq!(cfg_a.detekt_sets[0].defaults, Some(false));
+    assert_eq!(cfg_a.min_sdk, 28);
+    assert!(cfg_a.detekt_exclude.iter().any(|g| g == "**/src/release/**"), "{:?}", cfg_a.detekt_exclude);
+    assert!(cfg_a.detekt_exclude.iter().any(|g| g == "**/src/*/{kotlin,java}/**/apollo/**"), "{:?}", cfg_a.detekt_exclude);
+    let cfg_b = Config::load(comp_b.clone(), &comp_b.join("dittomark.toml")).unwrap();
+    assert_eq!(cfg_b.min_sdk, 29);
+    let _ = std::fs::remove_dir_all(&mono);
+}
+

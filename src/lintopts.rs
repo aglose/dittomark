@@ -327,7 +327,11 @@ fn read_script(src: &[u8], dir: &str, file: &str) -> Script {
 /// options from a convention plugin source (`.kt` or `.gradle.kts`) for `greenlight init`.
 /// Conditional blocks (`if` / `when`) and module-relative paths (`baseline`, `lintConfig`) are
 /// skipped so only build-wide literal settings are returned.
-pub(crate) fn read_convention_lint_options(src: &[u8], file: &str) -> LintOptions {
+pub(crate) fn read_convention_lint_options(
+    src: &[u8],
+    file: &str,
+    extra_consts: &HashMap<String, Vec<String>>,
+) -> LintOptions {
     let mut ws = KtWorkspace::default();
     if file.ends_with(".kts") {
         ws.parse_script(src);
@@ -337,12 +341,12 @@ pub(crate) fn read_convention_lint_options(src: &[u8], file: &str) -> LintOption
     let f = KtFile { path: file, src, lexed: &ws.lexed, tree: &ws.tree, root: "", script: file.ends_with(".kts") };
     let tree = f.tree;
     // Collect simple `val FOO = setOf("A", "B")` / `listOf(...)` string-list constants in the file.
-    let mut const_lists: HashMap<&[u8], Vec<String>> = HashMap::new();
+    let mut const_lists: HashMap<String, Vec<String>> = extra_consts.clone();
     for n in 0..tree.len() {
         if tree.k(n) != K::Property {
             continue;
         }
-        let Some(name) = f.name(n) else { continue };
+        let Some(name) = f.name(n).and_then(|b| std::str::from_utf8(b).ok()) else { continue };
         let Some(name_node) = f.name_node(n) else { continue };
         let init = tree
             .children(n)
@@ -350,7 +354,7 @@ pub(crate) fn read_convention_lint_options(src: &[u8], file: &str) -> LintOption
             .skip(1)
             .find(|&c| !matches!(tree.k(c), K::TypeReference | K::TypeConstraintList | K::PropertyDelegate | K::PropertyAccessor));
         if let Some(v) = init.and_then(|e| strings_of(&f, e)) {
-            const_lists.insert(name, v);
+            const_lists.insert(name.to_string(), v);
         }
     }
     let is_conditional = |mut n: u32| -> bool {
@@ -416,8 +420,8 @@ pub(crate) fn read_convention_lint_options(src: &[u8], file: &str) -> LintOption
                 }
                 let r = psi::deparenthesize(&f, rhs);
                 let key = match tree.k(r) {
-                    K::NameRef => Some(f.text(r)),
-                    K::DotQualified => psi::qualified_parts(&f, r).map(|(_, sel)| f.text(sel)),
+                    K::NameRef => std::str::from_utf8(f.text(r)).ok(),
+                    K::DotQualified => psi::qualified_parts(&f, r).and_then(|(_, sel)| std::str::from_utf8(f.text(sel)).ok()),
                     _ => None,
                 };
                 if let Some(ids) = key.and_then(|k| const_lists.get(k)) {
