@@ -1023,3 +1023,77 @@ class CommonAndroidPlugin : Plugin<Project> {
     let _ = std::fs::remove_dir_all(&mono);
 }
 
+
+#[test]
+fn convention_builds_own_detekt_settings_test_sets_and_helper_lists() {
+    // An included build of convention plugins whose own script runs detekt on the plugins' sources
+    // with buildUponDefaultConfig = false; the convention plugin it makes sets true for the modules,
+    // turns plain `detekt` off (CI runs `detektMain`/`detektDebug`), excludes a helper list one item
+    // at a time, and disables a lint issue in a helper function outside any `lint { }` block.
+    let root = temp_dir("conv-self");
+    write(&root, "settings.gradle.kts", "pluginManagement {\n    includeBuild(\"build-logic\")\n}\ninclude(\":app\", \":benchmark\")\n");
+    write(&root, "detekt.yml", "style:\n  MagicNumber:\n    active: false\n");
+    write(&root, "detekt-kts.yml", "style:\n  MaxLineLength:\n    active: false\n");
+    write(&root, "gradle/libs.versions.toml", "[versions]\ndetekt = \"1.23.7\"\n[plugins]\ndetekt = { id = \"io.gitlab.arturbosch.detekt\", version.ref = \"detekt\" }\n");
+    write(&root, "build-logic/settings.gradle.kts", "rootProject.name = \"build-logic\"\n");
+    write(
+        &root,
+        "build-logic/build.gradle.kts",
+        "plugins {\n    `kotlin-dsl`\n    alias(libs.plugins.detekt)\n}\ndetekt {\n    buildUponDefaultConfig = false\n    config.setFrom(\"../detekt.yml\")\n}\n",
+    );
+    write(
+        &root,
+        "build-logic/src/main/kotlin/Quality.kt",
+        r#"class QualityPlugin : Plugin<Project> {
+    override fun apply(target: Project) = with(target) {
+        pluginManager.apply("io.gitlab.arturbosch.detekt")
+        extensions.configure<DetektExtension> {
+            buildUponDefaultConfig = true
+            config.setFrom("$rootDir/detekt.yml")
+        }
+        val exclusions = listOf("**/generated/**", "**/di/**")
+        tasks.withType<Detekt>().configureEach {
+            exclusions.forEach(this::exclude)
+        }
+        tasks.named("detekt") { enabled = false }
+        tasks.register<Detekt>("detektBuildScripts") {
+            setSource(files("build.gradle.kts"))
+            config.setFrom("$rootDir/detekt-kts.yml")
+        }
+    }
+}
+
+fun Project.kotlinParcelize() {
+    pluginManager.apply("kotlin-parcelize")
+    android {
+        lint.disable += "ParcelCreator"
+    }
+}
+"#,
+    );
+    write(&root, ".github/workflows/ci.yml", "jobs:\n  check:\n    steps:\n      - run: ./gradlew detektMain detektDebug\n");
+    write(&root, "app/build.gradle.kts", "plugins {\n    id(\"company.quality\")\n    id(\"com.android.application\")\n}\n");
+    write(&root, "benchmark/build.gradle.kts", "plugins {\n    id(\"company.quality\")\n    id(\"com.android.test\")\n}\n");
+    let o = run(&["init", s(&root)]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
+    // The modules' setting, not the plugin build's own.
+    assert!(toml.contains("# build-logic/src/main/kotlin/Quality.kt sets buildUponDefaultConfig = true:\n") && toml.contains("\nbuild-upon-default-config = true\n"), "{toml}");
+    // A registered Detekt task of detekt 1.x does not build upon the default configuration.
+    assert!(toml.contains("[[detekt.sets]]\ninclude = [\"*/**/build.gradle.kts\"]\nconfig = \"detekt-kts.yml\"\nbuild-upon-default-config = false\n"), "{toml}");
+    for glob in ["**/src/*/{kotlin,java}/**/generated/**", "**/src/*/{kotlin,java}/**/di/**", "**/src/test*/**", "**/src/androidTest*/**", "**/src/*Test/**", "benchmark/**"] {
+        let active = toml.lines().any(|l| l.starts_with("exclude = [") && l.contains(&format!("\"{glob}\"")));
+        assert!(active, "{glob} not actively excluded in\n{toml}");
+    }
+    assert!(toml.contains("\"ParcelCreator\""), "{toml}");
+    let cfg = Config::load(root.clone(), &root.join("greenlight.toml")).unwrap();
+    assert!(cfg.detekt_defaults);
+
+    // A CI that also runs the test sets' tasks: the test sets stay checked.
+    write(&root, ".github/workflows/ci.yml", "jobs:\n  check:\n    steps:\n      - run: ./gradlew detektMain detektTest\n");
+    let o = run(&["init", s(&root), "--force"]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
+    assert!(!toml.contains("**/src/test*/**") && !toml.contains("benchmark/**"), "{toml}");
+    let _ = std::fs::remove_dir_all(&root);
+}

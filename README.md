@@ -382,7 +382,9 @@ own, and any of the three turns on an issue that is off by default (as `enable` 
 `check-all-warnings` do). `ignore-warnings` then drops warnings, and `warnings-as-errors` makes the
 rest errors, except one `lint.xml` stated. `check` exits 1 when a new finding is an error (lint's
 fatal counts), never for a warning or an informational finding, and never when `abort-on-error` is
-false for the module. A `lint.xml` is looked for in each module's directory and above it, the nearest
+false for the module: such an error is reported as a warning, in every format, so the reports agree
+with the exit code. `--only` runs the issues it names even where these options turn them off, at the
+severity they give them (`warnings-as-errors`, the lists, `lint.xml`) and with `abort-on-error`. A `lint.xml` is looked for in each module's directory and above it, the nearest
 first, then the module's `lintConfig`. A module with `checkDependencies = true` analyses the modules
 it depends on (`project(":x")`, `projects.x`) in its own run: its flags, `lint.xml` and baseline apply
 to their files. The matrix behind this was measured with AGP 9.6.0-alpha02 (`tests/fixtures/lint/gradle_options`).
