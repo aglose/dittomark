@@ -14,7 +14,7 @@
 //! }
 //! ```
 //!
-//! Before `dittomark init` extracts detekt configs, `buildUponDefaultConfig`, excludes, `minSdk`,
+//! Before `greenlight init` extracts detekt configs, `buildUponDefaultConfig`, excludes, `minSdk`,
 //! and convention `lint {}` options, this pass prunes `when` and `if` branches whose condition is
 //! provably decided by the current composite's root project/directory name. Subproject-level
 //! conditions (`project.name`, `target.name`, `project.path`) are never evaluated.

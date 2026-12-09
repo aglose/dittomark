@@ -981,7 +981,7 @@ class CommonAndroidPlugin : Plugin<Project> {
     // Check Composite A.
     let oa = run(&["init", s(&comp_a)]);
     assert_eq!(code(&oa), 0, "{}", text(&oa.stderr));
-    let toml_a = std::fs::read_to_string(comp_a.join("dittomark.toml")).unwrap();
+    let toml_a = std::fs::read_to_string(comp_a.join("greenlight.toml")).unwrap();
     assert!(toml_a.contains("config = [\"../detekt.yml\", \"../detekt-a.yml\"]\n"), "comp-a should get only ../detekt-a.yml:\n{toml_a}");
     assert!(!toml_a.contains("detekt-b.yml"), "comp-a must NOT include detekt-b.yml:\n{toml_a}");
     assert!(toml_a.contains("build-upon-default-config = true\n"), "main buildUponDefaultConfig.set(true) must win:\n{toml_a}");
@@ -1003,7 +1003,7 @@ class CommonAndroidPlugin : Plugin<Project> {
     // Check Composite B.
     let ob = run(&["init", s(&comp_b)]);
     assert_eq!(code(&ob), 0, "{}", text(&ob.stderr));
-    let toml_b = std::fs::read_to_string(comp_b.join("dittomark.toml")).unwrap();
+    let toml_b = std::fs::read_to_string(comp_b.join("greenlight.toml")).unwrap();
     assert!(toml_b.contains("config = [\"../detekt.yml\", \"../detekt-b.yml\"]\n"), "comp-b should get only ../detekt-b.yml:\n{toml_b}");
     assert!(!toml_b.contains("detekt-a.yml"), "comp-b must NOT include detekt-a.yml:\n{toml_b}");
     assert!(toml_b.contains("min-sdk = 24\n"), "comp-b min-sdk 24 from settings.gradle.kts missing:\n{toml_b}");
@@ -1011,14 +1011,14 @@ class CommonAndroidPlugin : Plugin<Project> {
     assert!(!toml_b.contains("error = [\"ConvertToWebp\"]"), "comp-b must NOT get error ConvertToWebp:\n{toml_b}");
 
     // Verify both load cleanly.
-    let cfg_a = Config::load(comp_a.clone(), &comp_a.join("dittomark.toml")).unwrap();
+    let cfg_a = Config::load(comp_a.clone(), &comp_a.join("greenlight.toml")).unwrap();
     assert!(cfg_a.detekt_defaults);
     assert_eq!(cfg_a.detekt_sets[0].include, vec!["*/**/build.gradle.kts"]);
     assert_eq!(cfg_a.detekt_sets[0].defaults, Some(false));
     assert_eq!(cfg_a.min_sdk, 25);
     assert!(cfg_a.detekt_exclude.iter().any(|g| g == "**/src/release/**"), "{:?}", cfg_a.detekt_exclude);
     assert!(cfg_a.detekt_exclude.iter().any(|g| g == "**/src/*/{kotlin,java}/**/apollo/**"), "{:?}", cfg_a.detekt_exclude);
-    let cfg_b = Config::load(comp_b.clone(), &comp_b.join("dittomark.toml")).unwrap();
+    let cfg_b = Config::load(comp_b.clone(), &comp_b.join("greenlight.toml")).unwrap();
     assert_eq!(cfg_b.min_sdk, 24);
     let _ = std::fs::remove_dir_all(&mono);
 }
