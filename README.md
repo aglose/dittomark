@@ -48,7 +48,7 @@ repos:
 
 ```yaml
       - uses: actions/checkout@v4
-      - uses: aglose/greenlight@v0    # runs the newest v0.x release; pin @v0.2.0 to stay on one
+      - uses: aglose/greenlight@v0    # runs the newest v0.x release; pin @v0.2.1 to stay on one
 ```
 
 The rest of this README: [Install](#install), [Use](#use) (`greenlight.toml`, targeted runs, exit
@@ -89,7 +89,7 @@ macOS and Linux, or PowerShell on Windows:
 # macOS or Linux, x86_64 or arm64: installs to ~/.local/bin
 curl -fsSL https://github.com/aglose/greenlight/releases/latest/download/install.sh | sh
 # one release, for reproducible CI: that release's own copy of the installer
-curl -fsSL https://github.com/aglose/greenlight/releases/download/v0.2.0/install.sh | sh
+curl -fsSL https://github.com/aglose/greenlight/releases/download/v0.2.1/install.sh | sh
 # another directory: ... | GREENLIGHT_INSTALL_DIR=/usr/local/bin sh
 ```
 
@@ -382,7 +382,9 @@ own, and any of the three turns on an issue that is off by default (as `enable` 
 `check-all-warnings` do). `ignore-warnings` then drops warnings, and `warnings-as-errors` makes the
 rest errors, except one `lint.xml` stated. `check` exits 1 when a new finding is an error (lint's
 fatal counts), never for a warning or an informational finding, and never when `abort-on-error` is
-false for the module. A `lint.xml` is looked for in each module's directory and above it, the nearest
+false for the module: such an error is reported as a warning, in every format, so the reports agree
+with the exit code. `--only` runs the issues it names even where these options turn them off, at the
+severity they give them (`warnings-as-errors`, the lists, `lint.xml`) and with `abort-on-error`. A `lint.xml` is looked for in each module's directory and above it, the nearest
 first, then the module's `lintConfig`. A module with `checkDependencies = true` analyses the modules
 it depends on (`project(":x")`, `projects.x`) in its own run: its flags, `lint.xml` and baseline apply
 to their files. The matrix behind this was measured with AGP 9.6.0-alpha02 (`tests/fixtures/lint/gradle_options`).
@@ -488,11 +490,11 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
-      - uses: aglose/greenlight@v0      # or a release, @v0.2.0, to stay on it
+      - uses: aglose/greenlight@v0      # or a release, @v0.2.1, to stay on it
 ```
 
 The action is on [GitHub Marketplace](https://github.com/marketplace?type=actions&query=greenlight).
-It runs the release it is pinned to: `@v0.2.0` runs v0.2.0, `@v0` the newest v0.x release (the
+It runs the release it is pinned to: `@v0.2.1` runs v0.2.1, `@v0` the newest v0.x release (the
 `v0` tag moves with each release), and any other ref (a branch, a commit) the latest release, unless
 `version` says otherwise.
 

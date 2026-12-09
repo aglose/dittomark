@@ -706,6 +706,22 @@ rules:
     }
 
     #[test]
+    fn a_packs_rule_set_is_not_noted_as_unknown() {
+        let dir = std::env::temp_dir().join(format!("greenlight-pack-set-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let p = dir.join("rules.yml");
+        std::fs::write(&p, "pack: house\nrules:\n  - id: NoFoo\n    message: No foo.\n    pattern: foo()\n").unwrap();
+        let mut cfg = crate::config::Config::new(dir.clone());
+        cfg.rule_packs = vec![p];
+        cfg.detekt = crate::yaml::parse("house:\n  active: true\n  NoFoo:\n    active: true\nother:\n  NoBar:\n    active: true\n");
+        let engine = crate::engine::Engine::new(cfg);
+        let _ = std::fs::remove_dir_all(&dir);
+        let notes: Vec<&String> = engine.cfg.warnings.iter().filter(|w| w.contains("rule set `")).collect();
+        assert_eq!(notes.len(), 1, "{notes:?}");
+        assert!(notes[0].contains("`other`"), "{notes:?}");
+    }
+
+    #[test]
     fn messages() {
         assert_eq!(render("Use `$A` not `$B`", |n| (n == "A").then(|| "x  +\n y".to_string())), "Use `x + y` not `$B`");
     }

@@ -385,6 +385,85 @@ fn capitalized(s: &str) -> String {
     c.next().map(|f| f.to_ascii_uppercase().to_string() + c.as_str()).unwrap_or_default()
 }
 
+/// Whether a script turns plain `detekt` off (`tasks.named("detekt") { enabled = false }`,
+/// `tasks.named<Detekt>("detekt").configure { isEnabled = false }`, `tasks.detekt { … }`,
+/// `getByName("detekt")`), not under a condition: then only the build's other Detekt tasks run,
+/// a compilation's or a variant's (`detektMain`, `detektDebug`).
+pub(super) fn disables_plain_detekt(text: &str) -> bool {
+    let code = mask_in_place(text);
+    // A statement of the task's own block, not of one nested in it (`reports { html { enabled = false } }`).
+    let off = |block: &str| {
+        let masked = mask_in_place(block);
+        let mut depth = 0i32;
+        masked.lines().zip(block.lines()).any(|(c, l)| {
+            let t = l.trim().trim_start_matches('{').trim();
+            let top = depth == 1 || (depth == 0 && c.trim_start().starts_with('{'));
+            for ch in c.chars() {
+                match ch {
+                    '{' => depth += 1,
+                    '}' => depth -= 1,
+                    _ => {}
+                }
+            }
+            top && (t.starts_with("enabled = false") || t.starts_with("isEnabled = false") || t.starts_with("enabled.set(false)") || t.starts_with("onlyIf { false }"))
+        })
+    };
+    for needle in ["named(\"detekt\")", "named<Detekt>(\"detekt\")", "named('detekt')", "getByName(\"detekt\")", "getByName('detekt')", "tasks.detekt"] {
+        for (at, _) in text.match_indices(needle) {
+            let end = at + needle.len();
+            if text.as_bytes().get(end).is_some_and(|c| c.is_ascii_alphanumeric() || *c == b'_') {
+                continue;
+            }
+            // Code, not a comment or a string (the mask keeps quotes, not what is between them).
+            let head = needle.split(['"', '\'']).next().unwrap_or(needle);
+            if !code[at..].starts_with(head) {
+                continue;
+            }
+            if block_heads(&code, at).iter().any(|h| conditional(h)) {
+                continue;
+            }
+            let rest = &text[end..];
+            let rest = rest.trim_start().strip_prefix(".configure").unwrap_or(rest);
+            if off(block_after(rest)) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// The blocks of a script that configure every Detekt task (`withType<Detekt>().configureEach {`,
+/// `withType(Detekt::class.java) {`, `withType<Detekt> {`).
+pub(super) fn with_type_detekt_blocks(text: &str) -> Vec<&str> {
+    let code = mask_in_place(text);
+    let mut out = Vec::new();
+    for (at, _) in code.match_indices("withType") {
+        let rest = &text[at + "withType".len()..];
+        let line = rest.split('\n').next().unwrap_or("");
+        let Some(d) = line.find("Detekt") else { continue };
+        let after = &rest[d + "Detekt".len()..];
+        if after.starts_with(|c: char| c.is_ascii_alphanumeric() || c == '_') || !rest[..d].chars().all(|c| matches!(c, '<' | '(' | ' ')) {
+            continue;
+        }
+        let block = block_after(after);
+        if !block.is_empty() {
+            out.push(block);
+        }
+    }
+    out
+}
+
+/// Whether a text runs or wires a test source set's detekt task (`detektTest`,
+/// `detektDebugUnitTest`, `detektAndroidTest`, `detektTestFixtures`).
+pub(super) fn names_detekt_test_task(text: &str) -> bool {
+    text.lines().any(|l| detekt_tasks_in(l).iter().any(|(_, name)| name.contains("Test")))
+}
+
+/// [`names_detekt_test_task`] in the repository's CI configuration.
+pub(super) fn ci_names_detekt_test_task(root: &Path, files: &[String]) -> bool {
+    ci_files(root, files).iter().any(|(_, t)| names_detekt_test_task(t))
+}
+
 /// The detekt tasks a line runs (`detektMain`, `:core:detektMain`, `tasks.detektMain`): each as
 /// written (with its project path) and its name (`detekt$` for one a template names,
 /// `"detekt${variant.name…}"`). Not a file or a package (`detekt.yml`, `detekt-cli`,
@@ -692,6 +771,52 @@ fn patterns_from_args(args: &str, consts: &std::collections::HashMap<String, Vec
     out
 }
 
+/// The list whose items a call of `exclude` takes one by one, from the text `before` the word
+/// `exclude` and that `after` it: `exclusions.forEach(this::exclude)` (or `::exclude`), or
+/// `exclusions.forEach { exclude(it) }` (`forEach { e -> exclude(e) }`). `None` for any other call.
+fn for_each_receiver<'t>(before: &'t str, after: &str) -> Option<&'t str> {
+    let receiver = |head: &'t str| -> Option<&'t str> {
+        let head = head.trim_end().strip_suffix(".forEach")?;
+        let start = head.char_indices().rev().find(|&(_, c)| !(c.is_alphanumeric() || c == '_' || c == '.')).map_or(0, |(i, c)| i + c.len_utf8());
+        let r = &head[start..];
+        (!r.is_empty() && !r.starts_with('.')).then_some(r)
+    };
+    if let Some(head) = before.strip_suffix("::").map(|b| b.strip_suffix("this").unwrap_or(b)) {
+        if !after.trim_start().starts_with(')') {
+            return None;
+        }
+        return receiver(head.trim_end().strip_suffix('(')?);
+    }
+    if !after.starts_with('(') {
+        return None;
+    }
+    let arg = balanced(after, b'(', b')');
+    let arg = arg.trim_start_matches('(').trim_end_matches(')').trim();
+    if arg.is_empty() || !arg.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
+        return None;
+    }
+    // The innermost `{` open before the call: a `forEach` lambda whose parameter is `arg`.
+    let mut depth = 0i32;
+    let open = before.char_indices().rev().find_map(|(i, c)| {
+        match c {
+            '}' => depth += 1,
+            '{' if depth == 0 => return Some(i),
+            '{' => depth -= 1,
+            _ => {}
+        }
+        None
+    })?;
+    let body = before[open + 1..].trim_start();
+    let param = match body.split_once("->") {
+        Some((p, _)) if p.trim().chars().all(|c| c.is_ascii_alphanumeric() || c == '_') && !p.trim().is_empty() => p.trim(),
+        _ => "it",
+    };
+    if arg != param {
+        return None;
+    }
+    receiver(&before[..open])
+}
+
 /// What a script excludes from every Detekt task (`withType<Detekt>().configureEach {
 /// exclude("org/x/**") }`, `withType(Detekt::class.java) { … }`) and from ktlint (the ktlint
 /// plugin's `filter { exclude("…") }`, kotlinter's `withType<LintTask> { exclude("…") }`), each
@@ -744,6 +869,14 @@ pub(super) fn convention_excludes_with_consts(
                     continue;
                 }
                 let rest = &block[at + kw.len()..];
+                // A list handed to `exclude` one item at a time: `exclusions.forEach(this::exclude)`,
+                // `exclusions.forEach { exclude(it) }`: the list.
+                if kw == "exclude" {
+                    if let Some(list) = for_each_receiver(&block[..at], rest) {
+                        record(offset + at, list, into);
+                        continue;
+                    }
+                }
                 let args = match kw {
                     "exclude" => {
                         if rest.starts_with('(') {
@@ -1032,6 +1165,8 @@ pub(super) struct ScriptDetektTask {
     /// True when the task is registered only for subprojects (e.g. `subprojects { }` or
     /// `project != rootProject`).
     pub subprojects_only: bool,
+    /// Registered (`register`, `create`) by the build, not an existing task it configures.
+    pub registered: bool,
     pub start: usize,
     pub end: usize,
 }
@@ -1095,6 +1230,7 @@ pub(super) fn detekt_build_script_tasks(text: &str) -> Vec<ScriptDetektTask> {
                 disabled,
                 build_gradle_only,
                 subprojects_only,
+                registered: prefix.contains("register") || prefix.contains("create"),
                 start: block_start,
                 end: block_start + block.len(),
             });
@@ -1114,12 +1250,15 @@ pub(super) fn detekt_build_script_tasks(text: &str) -> Vec<ScriptDetektTask> {
             let block_start = at + brace;
             let block = balanced(&text[block_start..], b'{', b'}');
             let (disabled, build_gradle_only, subprojects_only) = classify_build_script_task(&code, block_start, block);
+            let line_start = text[..at].rfind('\n').map_or(0, |j| j + 1);
+            let prefix = &text[line_start..at];
             out.push(ScriptDetektTask {
                 name: "detektBuildScripts".into(),
                 block: block.to_string(),
                 disabled,
                 build_gradle_only,
                 subprojects_only,
+                registered: prefix.contains("register") || prefix.contains("create"),
                 start: block_start,
                 end: block_start + block.len(),
             });
@@ -1943,6 +2082,23 @@ mod tests {
         let (detekt, _) = convention_excludes("if (project.path.startsWith(\":legacy\")) {\n    tasks.withType<Detekt>().configureEach { exclude(\"ui/**\") }\n}\npluginManager.withPlugin(\"com.android.library\") {\n    tasks.withType<Detekt>().configureEach { exclude(\"a/**\") }\n}\nsubprojects {\n    tasks.withType<Detekt>().configureEach { exclude(\"s/**\") }\n}\nfun Project.excludeLegacy() {\n    tasks.withType<Detekt>().configureEach { exclude(\"f/**\") }\n}\nclass P : Plugin<Project> {\n    override fun apply(target: Project) {\n        with(target) { tasks.withType<Detekt>().configureEach { exclude(\"o/**\") } }\n    }\n}\n");
         let found: Vec<(&str, bool, Scope, Option<&str>)> = detekt.iter().map(|e| (e.pattern.as_str(), e.sure, e.scope, e.function.as_deref())).collect();
         assert_eq!(found, [("ui/**", false, Scope::Own, None), ("a/**", false, Scope::Own, None), ("s/**", true, Scope::Sub, None), ("f/**", true, Scope::Own, Some("excludeLegacy")), ("o/**", true, Scope::Own, None)]);
+        // A local list handed to `exclude` item by item.
+        let (detekt, _) = convention_excludes("fun Project.q() {\n    val exclusions = listOf(\"**/gen/**\", \"**/di/**\")\n    val more = setOf(\"**/x/**\")\n    tasks.withType<Detekt>().configureEach {\n        exclusions.forEach(this::exclude)\n        more.forEach { p -> exclude(p) }\n    }\n}\nclass P : Plugin<Project> {\n    override fun apply(target: Project) {\n        val skip = listOf(\"**/s/**\")\n        target.tasks.withType(Detekt::class.java).configureEach { skip.forEach { exclude(it) } }\n        target.tasks.withType(Detekt::class.java).configureEach { skip.forEach { exclude(other) } }\n    }\n}\n");
+        let found: Vec<(&str, bool, Option<&str>)> = detekt.iter().map(|e| (e.pattern.as_str(), e.sure, e.function.as_deref())).collect();
+        assert_eq!(found, [("**/gen/**", true, Some("q")), ("**/di/**", true, Some("q")), ("**/x/**", true, Some("q")), ("**/s/**", true, None)]);
+        assert_eq!(for_each_receiver("a.b.forEach(::", ")"), Some("a.b"));
+        assert_eq!(for_each_receiver("x.forEach { e -> ", "(e)"), Some("x"));
+        assert_eq!(for_each_receiver("x.forEach { e -> ", "(it)"), None);
+        assert_eq!(for_each_receiver("x.map { ", "(it)"), None);
+        // A non-ASCII character before the list: no panic, and a Unicode identifier read whole.
+        assert_eq!(for_each_receiver("é listeÉtendue.forEach(::", ")"), Some("listeÉtendue"));
+        // Plain detekt turned off: in code, by the task's own block.
+        assert!(disables_plain_detekt("tasks.named(\"detekt\") { enabled = false }\n"));
+        assert!(disables_plain_detekt("tasks.named<Detekt>(\"detekt\").configure {\n    isEnabled = false\n}\n"));
+        assert!(!disables_plain_detekt("// tasks.named(\"detekt\") { enabled = false }\n"));
+        assert!(!disables_plain_detekt("tasks.named(\"detekt\") {\n    reports {\n        html {\n            enabled = false\n        }\n    }\n}\n"));
+        assert!(!disables_plain_detekt("if (ci) {\n    tasks.named(\"detekt\") { enabled = false }\n}\n"));
+        assert_eq!(with_type_detekt_blocks("tasks.withType<Detekt>().configureEach {\n    buildUponDefaultConfig = true\n}\ntasks.withType<DetektCreateBaselineTask> { x() }\n"), ["{\n    buildUponDefaultConfig = true\n}"]);
         // Gradle's patterns: a directory's subtree; braces as written (no file has them).
         assert_eq!(exclude_globs("org/x"), ["org/x", "org/x/**"]);
         assert_eq!(exclude_globs("gen/"), ["gen/**"]);

@@ -2958,3 +2958,38 @@ fn model_detekt_coalesces_uniform_monorepo_modules_without_sub_engine_explosion(
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+
+#[test]
+fn rtl_compat_stays_silent_where_the_min_sdk_is_unknown() {
+    // `textAlignment` without a gravity, and `paddingStart` alone, ask a project below API 17 for
+    // their pre-17 forms too (RtlCompat).
+    let layout = "<TextView xmlns:android=\"http://schemas.android.com/apk/res/android\" android:paddingStart=\"4dp\" android:textAlignment=\"viewStart\"/>\n";
+    let dir = temp_dir("rtl-compat-unknown-min");
+    write_file(&dir, "settings.gradle.kts", "include(\":app\")\n");
+    write_file(&dir, "app/build.gradle.kts", "plugins { id(\"company.android.application\") }\n");
+    write_file(
+        &dir,
+        "app/src/main/AndroidManifest.xml",
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><application android:supportsRtl=\"true\"/></manifest>\n",
+    );
+    write_file(&dir, "app/src/main/res/layout/a.xml", layout);
+    let run_with = |min: Option<u32>| {
+        let mut cfg = Config::new(dir.clone());
+        cfg.detekt_enabled = false;
+        cfg.only = vec!["RtlCompat".into()];
+        if let Some(m) = min {
+            cfg.min_sdk = m;
+            cfg.min_sdk_known = true;
+        }
+        cfg.target_sdk = Some(34);
+        Engine::new(cfg).run()
+    };
+    // No level greenlight can read: silent, not "project specifies 1".
+    let unknown = run_with(None);
+    assert!(unknown.findings.is_empty(), "expected no RtlCompat with an unknown minSdk, got {:?}", unknown.findings);
+    // A configured level below 17 still reports.
+    let low = run_with(Some(14));
+    assert_eq!(low.findings.len(), 2, "{:?}", low.findings);
+    assert!(low.findings.iter().all(|f| f.msg.contains("project specifies 14")), "{:?}", low.findings);
+    let _ = std::fs::remove_dir_all(&dir);
+}

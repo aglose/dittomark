@@ -536,6 +536,50 @@ impl Config {
         self.warnings.extend(warnings);
     }
 
+    /// Note each active part of the detekt configuration no rule of the run reads: a top-level
+    /// rule set that is neither detekt's (any release), compose-rules', a section detekt reads
+    /// for itself (`build`, `config`, `processors`, the reports, ...), nor a loaded plugin's or
+    /// rule pack's; and, under a set that is, a rule turned on (`active: true`) that no release
+    /// of detekt and no loaded rule has. Their rules do not run: without the note a custom rule
+    /// set would go unenforced in silence. `metas` are the run's rules, packs' and plugins'
+    /// included.
+    pub fn check_unknown_detekt_config(&mut self, metas: &[&RuleMeta]) {
+        const META_SECTIONS: &[&str] = &["build", "config", "processors", "console-reports", "output-reports", "baseline"];
+        let Yaml::Map(sets) = &self.detekt else { return };
+        let known = crate::rules::detekt_versions::known_rules();
+        let builtin_set = |s: &str| {
+            known.iter().any(|&(id, set, on)| set == s || DetektVersion::ALL.iter().any(|&v| v.place(id, set, on).0 == Some(s)))
+        };
+        let rule_set = |s: &str| metas.iter().any(|m| matches!(m.origin, Origin::Detekt | Origin::Custom) && m.set == s);
+        let rule_known = |s: &str, id: &str| known.iter().any(|&(i, _, _)| i == id) || metas.iter().any(|m| m.id == id && (m.set == s || m.origin == Origin::Detekt));
+        let off = |v: &Yaml| v.get("active").and_then(|a| a.as_bool()) == Some(false);
+        let on = |v: &Yaml| v.get("active").and_then(|a| a.as_bool()) == Some(true);
+        let mut warnings = Vec::new();
+        for (set, body) in sets {
+            let Yaml::Map(rules) = body else { continue };
+            if META_SECTIONS.contains(&set.as_str()) || off(body) {
+                continue;
+            }
+            let active_rules: Vec<&str> = rules.iter().filter(|(_, v)| matches!(v, Yaml::Map(_)) && on(v)).map(|(id, _)| id.as_str()).collect();
+            if !builtin_set(set) && !rule_set(set) {
+                if on(body) || !active_rules.is_empty() {
+                    let hint = if set == "formatting" { ": detekt-formatting's rules are ktlint's; greenlight runs them under `ktlint:` (detekt 2), or as ktlint with `[ktlint] enabled = true`" } else { "" };
+                    warnings.push(format!(
+                        "detekt configuration: rule set `{set}` is not detekt's, compose-rules', or a loaded plugin's or rule pack's, so its rules do not run{}{hint}",
+                        if active_rules.is_empty() { String::new() } else { format!(" ({})", active_rules.join(", ")) }
+                    ));
+                }
+                continue;
+            }
+            for id in active_rules {
+                if !rule_known(set, id) {
+                    warnings.push(format!("detekt configuration: {id} under `{set}` is on, but no release of detekt and no loaded rule has it, so it does not run"));
+                }
+            }
+        }
+        self.warnings.extend(warnings);
+    }
+
     /// Whether detekt's own default configuration is part of the configuration in effect: it is
     /// when no detekt configuration file is given, or when one is given to build upon it.
     pub fn detekt_defaults_in_effect(&self) -> bool {
@@ -1352,6 +1396,21 @@ mod tests {
         let yml = "performance:\n  ForEachOnRange:\n    excludes: []\n";
         assert!(config(ALPHA5, yml).rule_config(meta("ForEachOnRange")).has("excludes"));
         assert!(!config(ALPHA7, yml).rule_config(meta("ForEachOnRange")).has("excludes"));
+    }
+
+    #[test]
+    fn unknown_active_rule_sets_and_rules_are_noted() {
+        let yml = "build:\n  maxIssues: 0\nconfig:\n  validation: true\nmyrules:\n  active: true\n  NoFoo:\n    active: true\n  NoBar:\n    active: false\nofftoo:\n  active: false\n  NoBaz:\n    active: true\nquiet:\n  NoQux:\n    active: false\nstyle:\n  active: true\n  NoSuchStyleRule:\n    active: true\n  AnotherOne:\n    active: false\n  MagicNumber:\n    active: true\nCompose:\n  ModifierMissing:\n    active: true\n";
+        let mut cfg = config(ALPHA7, yml);
+        let reg = crate::rules::Registry::all();
+        cfg.check_unknown_detekt_config(&reg.metas());
+        assert_eq!(
+            cfg.warnings,
+            vec![
+                "detekt configuration: rule set `myrules` is not detekt's, compose-rules', or a loaded plugin's or rule pack's, so its rules do not run (NoFoo)",
+                "detekt configuration: NoSuchStyleRule under `style` is on, but no release of detekt and no loaded rule has it, so it does not run",
+            ]
+        );
     }
 
     #[test]

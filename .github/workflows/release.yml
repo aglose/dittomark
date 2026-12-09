@@ -144,6 +144,10 @@ jobs:
             /*
             !/tests/fixtures/detekt/InvalidPackageDeclaration/src/adv/a|b/
           sparse-checkout-cone-mode: false
+      # The commit `greenlight --version` prints. build.rs asks git, which refuses a checkout owned
+      # by another user (the container legs), so state it: the 9-character prefix build.rs uses.
+      - name: Commit
+        run: echo "GREENLIGHT_GIT_SHA=${GITHUB_SHA::9}" >> "$GITHUB_ENV"
       # manylinux has no Rust: rustup's installer, as on a developer's machine.
       - name: Rust (manylinux container)
         if: matrix.container
@@ -391,6 +395,9 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
+      # Git for Windows refuses a tree holding a path Windows can't (`a|b/`), even one the sparse
+      # checkout leaves out: as in `build`.
+      - run: git config --global core.protectNTFS false
       - uses: actions/checkout@v7
         with:
           sparse-checkout: scripts
