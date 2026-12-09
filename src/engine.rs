@@ -2081,27 +2081,6 @@ impl<'e> Worker<'e> {
                 any_lint |= check_on;
             }
         }
-        // A file a targeted run does not report on: as in the first pass, only what other files'
-        // findings depend on is worked out, the project checks' facts; the rules' own findings
-        // there would be dropped.
-        if (any || any_lint) && !e.reports(&file.rel) {
-            if any {
-                for &r in &e.sem_active {
-                    self.on[r as usize] = false;
-                }
-                any = false;
-            }
-            if any_lint {
-                any_lint = false;
-                for &ci in &e.lint_sem_active {
-                    if self.check_on[ci as usize] {
-                        let keep = e.registry.checks[ci as usize].wants_project();
-                        self.check_on[ci as usize] = keep;
-                        any_lint |= keep;
-                    }
-                }
-            }
-        }
         if !any && !any_lint {
             return;
         }
@@ -2394,11 +2373,8 @@ impl<'e> Worker<'e> {
                     let detekt_sem = run_detekt_sem && e.sem_active.iter().any(|&r| self.on[r as usize] && (!is_script || e.sem_scripts[r as usize]));
                     let lint_sem = run_lint_sem
                         && !hidden
-                        && e.lint_sem_active.iter().any(|&ci| {
-                            self.check_on[ci as usize] && (has_cp || e.lint_sem_no_cp[ci as usize]) && (!is_script || e.lint_sem_scripts[ci as usize]) && (!quiet || e.registry.checks[ci as usize].wants_project())
-                        });
-                    // An untargeted file's second pass runs only the project checks (`sem_check`).
-                    retain_for_sem = (detekt_sem && !quiet) || lint_sem;
+                        && e.lint_sem_active.iter().any(|&ci| self.check_on[ci as usize] && (has_cp || e.lint_sem_no_cp[ci as usize]) && (!is_script || e.lint_sem_scripts[ci as usize]));
+                    retain_for_sem = detekt_sem || lint_sem;
                 }
                 if quiet {
                     self.on.iter_mut().for_each(|b| *b = false);
