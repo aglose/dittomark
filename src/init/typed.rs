@@ -632,34 +632,87 @@ pub(super) struct Exclude {
     pub function: Option<String>,
 }
 
+/// Extract simple `val FOO = listOf("a", "b")` / `setOf(...)` / `arrayOf(...)` string-list
+/// constants from a Kotlin/Gradle source (supporting multiline lists).
+pub(super) fn string_list_consts(text: &str) -> std::collections::HashMap<String, Vec<String>> {
+    let mut map = std::collections::HashMap::new();
+    let code = mask_in_place(text);
+    for (at, _) in code.match_indices("val ") {
+        let b = text.as_bytes();
+        if at > 0 && (b[at - 1].is_ascii_alphanumeric() || b[at - 1] == b'_') {
+            continue;
+        }
+        let rest = text[at + 4..].trim_start();
+        let name: String = rest.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
+        if name.is_empty() {
+            continue;
+        }
+        let after = rest[name.len()..].trim_start();
+        // Skip optional `: Type`
+        let after = if let Some(r) = after.strip_prefix(':') {
+            match r.find('=') {
+                Some(i) => &r[i..],
+                None => continue,
+            }
+        } else {
+            after
+        };
+        let Some(rhs) = after.strip_prefix('=').filter(|r| !r.starts_with('=')) else { continue };
+        let rhs = rhs.trim_start();
+        let Some(open) = ["listOf(", "setOf(", "mutableListOf(", "mutableSetOf(", "arrayOf("]
+            .iter()
+            .find_map(|p| rhs.strip_prefix(p).map(|_| p.len() - 1))
+        else {
+            continue;
+        };
+        let args = balanced(&rhs[open..], b'(', b')');
+        let items: Vec<String> = super::quoted(args).into_iter().filter(|s| !s.is_empty() && !s.contains('$')).map(str::to_string).collect();
+        if !items.is_empty() {
+            map.insert(name, items);
+        }
+    }
+    map
+}
+
+/// Extract literal strings and string-list constant references from an argument list or RHS.
+fn patterns_from_args(args: &str, consts: &std::collections::HashMap<String, Vec<String>>) -> Vec<String> {
+    let mut out: Vec<String> = super::quoted(args).into_iter().map(str::to_string).collect();
+    if !consts.is_empty() {
+        let masked = mask_strings(args);
+        for word in masked.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_')).filter(|w| !w.is_empty()) {
+            if let Some(items) = consts.get(word) {
+                for item in items {
+                    if !out.contains(item) {
+                        out.push(item.clone());
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
 /// What a script excludes from every Detekt task (`withType<Detekt>().configureEach {
 /// exclude("org/x/**") }`, `withType(Detekt::class.java) { … }`) and from ktlint (the ktlint
 /// plugin's `filter { exclude("…") }`, kotlinter's `withType<LintTask> { exclude("…") }`), each
 /// with where it holds. Not an `exclude { element -> … }`, which is code, nor one for some tasks
 /// only (`withType<Detekt>().named("detektTest") { … }`).
+#[cfg(test)]
 pub(super) fn convention_excludes(text: &str) -> (Vec<Exclude>, Vec<Exclude>) {
+    convention_excludes_with_consts(text, &std::collections::HashMap::new())
+}
+
+pub(super) fn convention_excludes_with_consts(
+    text: &str,
+    extra_consts: &std::collections::HashMap<String, Vec<String>>,
+) -> (Vec<Exclude>, Vec<Exclude>) {
     let code = mask_in_place(text);
+    let mut consts = extra_consts.clone();
+    consts.extend(string_list_consts(text));
     let excludes = |block: &str, into: &mut Vec<Exclude>| {
         let offset = block.as_ptr() as usize - text.as_ptr() as usize;
         let b = block.as_bytes();
-        for (at, _) in block.match_indices("exclude") {
-            if at > 0 && (b[at - 1].is_ascii_alphanumeric() || b[at - 1] == b'_') || b.get(at + 7).is_some_and(|c| c.is_ascii_alphanumeric() || *c == b'_') {
-                continue;
-            }
-            // Code, not a comment or a string.
-            if !code[offset + at..].starts_with("exclude") {
-                continue;
-            }
-            let rest = &block[at + "exclude".len()..];
-            let args = if rest.starts_with('(') {
-                balanced(rest, b'(', b')')
-            } else if rest.starts_with([' ', '\t']) {
-                // Groovy: `exclude '**/gen/**', 'b/**'`: its quoted strings, not those after them.
-                groovy_arguments(rest)
-            } else {
-                continue;
-            };
-            let abs = offset + at;
+        let record = |abs: usize, args: &str, into: &mut Vec<Exclude>| {
             let heads = block_heads(&code, abs);
             // `if (…) exclude(…)` without braces: the statement before it.
             let statement_start = code[..abs].rfind(['{', '}', ';', '\n']).map_or(0, |j| j + 1);
@@ -674,11 +727,68 @@ pub(super) fn convention_excludes(text: &str) -> (Vec<Exclude>, Vec<Exclude>) {
                 Scope::Own
             };
             let function = function_in(&heads);
-            for p in super::quoted(args) {
+            for p in patterns_from_args(args, &consts) {
                 if p.is_empty() || p.contains(['$', '"', '\'', '[', ']']) || p.starts_with('/') || into.iter().any(|o| o.pattern == p && o.scope == scope && o.function == function) {
                     continue;
                 }
-                into.push(Exclude { pattern: p.to_string(), scope, sure, function: function.clone() });
+                into.push(Exclude { pattern: p, scope, sure, function: function.clone() });
+            }
+        };
+        for kw in ["exclude", "setExcludes", "excludes"] {
+            for (at, _) in block.match_indices(kw) {
+                if at > 0 && (b[at - 1].is_ascii_alphanumeric() || b[at - 1] == b'_') || b.get(at + kw.len()).is_some_and(|c| c.is_ascii_alphanumeric() || *c == b'_') {
+                    continue;
+                }
+                // Code, not a comment or a string.
+                if !code[offset + at..].starts_with(kw) {
+                    continue;
+                }
+                let rest = &block[at + kw.len()..];
+                let args = match kw {
+                    "exclude" => {
+                        if rest.starts_with('(') {
+                            balanced(rest, b'(', b')')
+                        } else if rest.starts_with([' ', '\t']) {
+                            // Groovy: `exclude '**/gen/**', 'b/**'`: its quoted strings, not those after them.
+                            groovy_arguments(rest)
+                        } else {
+                            continue;
+                        }
+                    }
+                    "setExcludes" => {
+                        if rest.starts_with('(') {
+                            balanced(rest, b'(', b')')
+                        } else {
+                            continue;
+                        }
+                    }
+                    _ => {
+                        // `excludes.add(...)`, `excludes.addAll(...)`, `excludes += ...`, `excludes = ...`
+                        let r = rest.trim_start_matches([' ', '\t']);
+                        if let Some(a) = r.strip_prefix(".addAll").or_else(|| r.strip_prefix(".add")).filter(|a| a.starts_with('(')) {
+                            balanced(a, b'(', b')')
+                        } else if let Some(a) = r.strip_prefix("+=").or_else(|| r.strip_prefix('=').filter(|x| !x.starts_with('='))) {
+                            let a = a.trim_start_matches([' ', '\t']);
+                            let mut depth = 0i32;
+                            let mut end = a.len();
+                            for (i, c) in a.char_indices() {
+                                match c {
+                                    '(' | '[' => depth += 1,
+                                    ')' | ']' => depth -= 1,
+                                    '\n' if depth <= 0 => {
+                                        end = i;
+                                        break;
+                                    }
+                                    _ => {}
+                                }
+                            }
+                            &a[..end]
+                        } else {
+                            continue;
+                        }
+                    }
+                };
+                record(offset + at, args, into);
             }
         }
     };
@@ -824,11 +934,28 @@ pub(super) fn applies_once(text: &str, needles: &[&str]) -> bool {
     let code = mask_in_place(text);
     let mut sites = needles.iter().flat_map(|n| text.match_indices(n).map(|(i, _)| i)).filter(|&i| {
         let line_start = text[..i].rfind('\n').map_or(0, |j| j + 1);
-        !text[line_start..i].trim_start().starts_with("import ")
+        let before = text[line_start..i].trim_start();
+        if before.starts_with("import ") {
+            return false;
+        }
+        let trimmed = before.trim_end();
+        if ["withPlugin(", "hasPlugin(", "findPlugin(", "withId(", "getPlugin("].iter().any(|w| trimmed.ends_with(w)) {
+            return false;
+        }
+        before.contains("apply") || before.contains("id(") || before.contains("id ") || before.contains("alias(") || before.contains("alias ")
     });
     let (Some(site), None) = (sites.next(), sites.next()) else { return false };
     let classes = code.matches("Plugin<Project>").count();
-    classes <= 1 && function_in(&block_heads(&code, site)).is_none()
+    if classes > 1 {
+        return false;
+    }
+    let heads = block_heads(&code, site);
+    match function_in(&heads) {
+        None => true,
+        // A private/internal helper function called unconditionally from `override fun apply(...)`
+        // inside the same plugin class still applies the tool once to every project.
+        Some(fun_name) => classes == 1 && !heads.iter().any(|h| conditional(h)) && calls(&code, &fun_name),
+    }
 }
 
 /// Whether a block's head (or a statement's start) makes what is in it hold for some modules
@@ -899,8 +1026,33 @@ pub(super) struct ScriptDetektTask {
     pub name: String,
     pub block: String,
     pub disabled: bool,
+    /// True when the task targets `build.gradle.kts` / `buildFile` specifically (not `*.gradle.kts`
+    /// or `settings.gradle.kts`).
+    pub build_gradle_only: bool,
+    /// True when the task is registered only for subprojects (e.g. `subprojects { }` or
+    /// `project != rootProject`).
+    pub subprojects_only: bool,
     pub start: usize,
     pub end: usize,
+}
+
+fn classify_build_script_task(code: &str, block_start: usize, block: &str) -> (bool, bool, bool) {
+    let disabled = block.lines().any(|l| {
+        let t = l.trim();
+        t == "enabled = false" || t == "isEnabled = false" || t.contains("enabled.set(false)")
+    });
+    let qs = super::quoted(block);
+    let includes_wildcard_kts = qs.iter().any(|q| *q == "*.gradle.kts" || *q == "**/*.gradle.kts" || *q == "*.kts" || *q == "**/*.kts");
+    let mentions_build_gradle = block.contains("buildFile")
+        || qs.iter().any(|q| *q == "build.gradle.kts" || q.ends_with("/build.gradle.kts"));
+    let excludes_settings = block.contains("settings.gradle.kts") && block.contains("exclude");
+    let build_gradle_only = (mentions_build_gradle && !includes_wildcard_kts) || excludes_settings;
+    let heads = block_heads(code, block_start);
+    let subprojects_only = heads.iter().any(|h| {
+        has_word(h, "subprojects")
+            || ((h.contains("!= ") || h.contains("!=")) && h.contains("rootProject"))
+    });
+    (disabled, build_gradle_only, subprojects_only)
 }
 
 /// Extract `detektBuildScripts` (or any registered `Detekt` task whose block includes
@@ -930,16 +1082,22 @@ pub(super) fn detekt_build_script_tasks(text: &str) -> Vec<ScriptDetektTask> {
         let block = balanced(&text[block_start..], b'{', b'}');
         let targets_kts = name == "detektBuildScripts"
             || name.to_ascii_lowercase().contains("buildscript")
-            || super::quoted(block).iter().any(|q| q.ends_with(".gradle.kts") || *q == "*.kts");
+            || super::quoted(block).iter().any(|q| q.ends_with(".gradle.kts") || *q == "*.kts")
+            || block.contains("buildFile");
         if !targets_kts {
             continue;
         }
-        let disabled = block.lines().any(|l| {
-            let t = l.trim();
-            t == "enabled = false" || t == "isEnabled = false" || t.contains("enabled.set(false)")
-        });
+        let (disabled, build_gradle_only, subprojects_only) = classify_build_script_task(&code, block_start, block);
         if !out.iter().any(|t: &ScriptDetektTask| t.name == name) {
-            out.push(ScriptDetektTask { name: name.to_string(), block: block.to_string(), disabled, start: block_start, end: block_start + block.len() });
+            out.push(ScriptDetektTask {
+                name: name.to_string(),
+                block: block.to_string(),
+                disabled,
+                build_gradle_only,
+                subprojects_only,
+                start: block_start,
+                end: block_start + block.len(),
+            });
         }
     }
     // Also catch `tasks.register("detektBuildScripts", Detekt::class...)` where `"detektBuildScripts"` came before `Detekt` or `named("detektBuildScripts")` without type arg.
@@ -955,11 +1113,16 @@ pub(super) fn detekt_build_script_tasks(text: &str) -> Vec<ScriptDetektTask> {
             }
             let block_start = at + brace;
             let block = balanced(&text[block_start..], b'{', b'}');
-            let disabled = block.lines().any(|l| {
-                let t = l.trim();
-                t == "enabled = false" || t == "isEnabled = false" || t.contains("enabled.set(false)")
+            let (disabled, build_gradle_only, subprojects_only) = classify_build_script_task(&code, block_start, block);
+            out.push(ScriptDetektTask {
+                name: "detektBuildScripts".into(),
+                block: block.to_string(),
+                disabled,
+                build_gradle_only,
+                subprojects_only,
+                start: block_start,
+                end: block_start + block.len(),
             });
-            out.push(ScriptDetektTask { name: "detektBuildScripts".into(), block: block.to_string(), disabled, start: block_start, end: block_start + block.len() });
         }
     }
     out
@@ -967,9 +1130,27 @@ pub(super) fn detekt_build_script_tasks(text: &str) -> Vec<ScriptDetektTask> {
 
 /// Extract `ignoredBuildTypes`, `ignoredFlavors`, and `ignoredVariants` from a build script or
 /// convention plugin, returning `(sure, globs)` entries matching `src/engine.rs` source-set globs.
-pub(super) fn detekt_ignored_variant_globs(text: &str) -> Vec<(bool, Vec<String>)> {
+pub(super) fn detekt_ignored_variant_globs(
+    text: &str,
+    extra_consts: &std::collections::HashMap<String, Vec<String>>,
+) -> Vec<(bool, Vec<String>)> {
     let mut out = Vec::new();
     let code = mask_in_place(text);
+    let mut consts = extra_consts.clone();
+    consts.extend(string_list_consts(text));
+    // Android build-type/flavor ignores only apply to Android source sets (`src/release/**`,
+    // `src/*Release/**`), so reacting to an Android plugin (`withPlugin("com.android...")` or
+    // `plugins.withType<BasePlugin>`) does not make them partial for non-Android modules.
+    let conditional_for_variant = |head: &str| -> bool {
+        if !conditional(head) {
+            return false;
+        }
+        let off = head.as_ptr() as usize - code.as_ptr() as usize;
+        let orig = text.get(off..off + head.len()).unwrap_or(head);
+        let android_plugin_guard = (orig.contains("withPlugin") || orig.contains("withId") || orig.contains("plugins.withType"))
+            && (orig.contains("com.android.") || orig.contains("Android") || orig.contains("BasePlugin") || orig.contains("AppPlugin") || orig.contains("LibraryPlugin"));
+        !android_plugin_guard
+    };
     for (key, kind) in [("ignoredBuildTypes", 0u8), ("ignoredFlavors", 1u8), ("ignoredVariants", 2u8)] {
         for (at, _) in code.match_indices(key) {
             let b = text.as_bytes();
@@ -980,7 +1161,12 @@ pub(super) fn detekt_ignored_variant_globs(text: &str) -> Vec<(bool, Vec<String>
                 continue;
             }
             let rest = text[end..].trim_start_matches([' ', '\t']);
-            let is_assign = rest.starts_with('=') && !rest.starts_with("==") || rest.starts_with(".set(") || rest.starts_with("+=");
+            let is_assign = rest.starts_with('=') && !rest.starts_with("==")
+                || rest.starts_with(".set(")
+                || rest.starts_with(".add(")
+                || rest.starts_with(".addAll(")
+                || rest.starts_with(".convention(")
+                || rest.starts_with("+=");
             if !is_assign {
                 continue;
             }
@@ -1002,9 +1188,9 @@ pub(super) fn detekt_ignored_variant_globs(text: &str) -> Vec<(bool, Vec<String>
             let heads = block_heads(&code, at);
             let statement_start = code[..at].rfind(['{', '}', ';', '\n']).map_or(0, |j| j + 1);
             let guarded = innermost_open(&code, at).is_some_and(|open| code[open..at].contains("return"));
-            let sure = !heads.iter().any(|h| conditional(h)) && !conditional(&code[statement_start..at]) && !guarded;
+            let sure = !heads.iter().any(|h| conditional_for_variant(h)) && !conditional_for_variant(&code[statement_start..at]) && !guarded;
             let mut globs = Vec::new();
-            for raw in super::quoted(stmt) {
+            for raw in patterns_from_args(stmt, &consts) {
                 let name = raw.trim();
                 if name.is_empty() || name.contains(['$', '/', '\\', '*']) {
                     continue;
@@ -1157,7 +1343,10 @@ fn catalog_version(expr: &str) -> Option<String> {
         super::quoted(r).first()?.to_string()
     } else {
         let (_, r) = expr.split_once("versions.")?;
-        r.split(".get(").next()?.to_string()
+        let r = r.split(".get(").next()?;
+        let r = r.split(".asProvider").next()?;
+        let r = r.split(".map").next()?;
+        r.split(".toInt").next()?.to_string()
     };
     let alias = alias.replace(['-', '_', '.'], "").to_ascii_lowercase();
     (!alias.is_empty() && alias.chars().all(|c| c.is_ascii_alphanumeric())).then_some(alias)
@@ -1231,6 +1420,11 @@ pub(super) fn logic_min_sdks(text: &str, constants: &[(String, u32)], min_sdk_fu
             continue;
         };
         let expr = expr.split([';', '}']).next().unwrap_or("").trim().trim_end_matches(')').trim();
+        // Self-forwarding inside a helper function (`defaultConfig { minSdk = minSdk }`): the
+        // helper's parameter default or caller gives the concrete value.
+        if expr == "minSdk" || expr == "minSdkVersion" {
+            continue;
+        }
         let is_path = !expr.is_empty() && expr.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '.');
         let group = if let Ok(v) = expr.parse::<u32>() {
             Some(vec![v]).filter(|_| (1..=99).contains(&v))
