@@ -2785,3 +2785,176 @@ fn rtl_enabled_stays_silent_on_convention_plugin_libraries_without_model() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+#[test]
+fn model_detekt_coalesces_uniform_monorepo_modules_without_sub_engine_explosion() {
+    use greenlight::model::{DetektModel, SourceDir};
+
+    let dir = temp_dir("model-detekt-coalesce");
+    write_file(
+        &dir,
+        "detekt.yml",
+        "style:\n  MagicNumber:\n    active: false\n  WildcardImport:\n    active: true\n",
+    );
+    write_file(
+        &dir,
+        "ratchet.yml",
+        "style:\n  WildcardImport:\n    active: false\n  MaxLineLength:\n    active: true\n    maxLineLength: 20\n",
+    );
+    write_file(
+        &dir,
+        "detekt-kts.yml",
+        "style:\n  MaxLineLength:\n    active: true\n    maxLineLength: 30\n",
+    );
+
+    let mut modules = vec![Module {
+        path: ":".into(),
+        dir: ".".into(),
+        ..Module::default()
+    }];
+    let total_subs = 60usize;
+    for i in 0..total_subs {
+        let mdir = format!("features/m{i:02}");
+        let is_ratchet = i >= total_subs - 2;
+        write_file(
+            &dir,
+            &format!("{mdir}/build.gradle.kts"),
+            if i == 0 {
+                "// this line in build.gradle.kts is definitely longer than thirty chars\n"
+            } else {
+                "plugins {}\n"
+            },
+        );
+        write_file(
+            &dir,
+            &format!("{mdir}/src/main/kotlin/Foo.kt"),
+            if i == 0 {
+                "import kotlin.collections.*\nfun f0() = 1\n"
+            } else if is_ratchet {
+                "import kotlin.collections.*\nval aVeryLongLineInRatchetModule = 1\n"
+            } else {
+                "fun ok() = 1\n"
+            },
+        );
+        // Should be excluded by lifted `ignoredBuildTypes = [release]` and `**/generated/**`.
+        if i == 0 {
+            write_file(&dir, &format!("{mdir}/src/release/kotlin/Rel.kt"), "import kotlin.collections.*\n");
+            write_file(&dir, &format!("{mdir}/src/main/kotlin/generated/Gen.kt"), "import kotlin.collections.*\n");
+        }
+        let cfg_path = if is_ratchet {
+            dir.join("ratchet.yml").to_string_lossy().into_owned()
+        } else {
+            dir.join("detekt.yml").to_string_lossy().into_owned()
+        };
+        let kts_path = dir.join("detekt-kts.yml").to_string_lossy().into_owned();
+        modules.push(Module {
+            path: format!(":features:m{i:02}"),
+            dir: mdir.clone(),
+            kind: Some("lib".into()),
+            source_dirs: vec![
+                SourceDir { set: "main".into(), kind: "kotlin".into(), path: format!("{mdir}/src/main/kotlin") },
+                SourceDir { set: "release".into(), kind: "kotlin".into(), path: format!("{mdir}/src/release/kotlin") },
+            ],
+            detekt: vec![
+                DetektModel {
+                    task: "detekt".into(),
+                    enabled: Some(false),
+                    ..DetektModel::default()
+                },
+                DetektModel {
+                    task: "detektDebug".into(),
+                    enabled: Some(true),
+                    config: vec![cfg_path],
+                    excludes: vec!["**/generated/**".into()],
+                    ignored_build_types: vec!["release".into()],
+                    build_upon_default_config: Some(false),
+                    ..DetektModel::default()
+                },
+                DetektModel {
+                    task: "detektBuildScripts".into(),
+                    enabled: Some(true),
+                    config: vec![kts_path],
+                    includes: vec!["build.gradle.kts".into()],
+                    build_upon_default_config: Some(false),
+                    ..DetektModel::default()
+                },
+            ],
+            ..Module::default()
+        });
+    }
+
+    let model = Arc::new(Model {
+        key: key::staleness_key(&dir),
+        modules,
+        ..Model::default()
+    });
+
+    // 1. No explicit detekt config: uniform 58 modules adopt base config (0 sets), 2 ratchet modules
+    //    coalesce into 1 set, and all 60 build.gradle.kts scripts coalesce into 1 set (total 2 sets).
+    let mut cfg = Config::new(dir.clone());
+    cfg.lint_enabled = false;
+    cfg.ktlint_enabled = false;
+    cfg.detekt_defaults = false;
+    cfg.model = Some(model.clone());
+    let engine = Engine::new(cfg);
+    assert_eq!(
+        engine.cfg.detekt_sets.len(),
+        2,
+        "expected 2 coalesced detekt_sets (1 kts + 1 ratchet), got {}: {:?}",
+        engine.cfg.detekt_sets.len(),
+        engine.cfg.detekt_sets.iter().map(|s| &s.include).collect::<Vec<_>>()
+    );
+    assert_eq!(engine.cfg.detekt_sets[0].include, vec!["*/**/build.gradle.kts"]);
+    assert!(
+        engine.cfg.detekt_exclude.len() <= 5,
+        "expected shared excludes/ignoredBuildTypes to lift into global globs, got {:?}",
+        engine.cfg.detekt_exclude
+    );
+    let run = engine.run();
+    let got: Vec<(String, &'static str)> = run
+        .findings
+        .iter()
+        .map(|f| (run.files[f.file as usize].rel.clone(), run.metas[f.rule as usize].id))
+        .collect();
+    assert_eq!(
+        got,
+        vec![
+            ("features/m00/build.gradle.kts".into(), "MaxLineLength"),
+            ("features/m00/src/main/kotlin/Foo.kt".into(), "WildcardImport"),
+            ("features/m58/src/main/kotlin/Foo.kt".into(), "MaxLineLength"),
+            ("features/m59/src/main/kotlin/Foo.kt".into(), "MaxLineLength"),
+        ]
+    );
+
+    // 2. Explicit detekt config already loaded (like greenlight.toml) must NOT be overwritten by
+    //    the uniform submodule base config, and still coalesces cleanly.
+    let override_yml = write_file(&dir, "override.yml", "style:\n  WildcardImport:\n    active: false\n");
+    let mut cfg_explicit = Config::new(dir.clone());
+    cfg_explicit.lint_enabled = false;
+    cfg_explicit.ktlint_enabled = false;
+    cfg_explicit.detekt_defaults = false;
+    cfg_explicit.load_detekt_configs(&[override_yml]).unwrap();
+    cfg_explicit.model = Some(model.clone());
+    let eng_explicit = Engine::new(cfg_explicit);
+    assert_eq!(eng_explicit.cfg.detekt_sets.len(), 2);
+    let run_explicit = eng_explicit.run();
+    let got_explicit: Vec<(String, &'static str)> = run_explicit
+        .findings
+        .iter()
+        .map(|f| (run_explicit.files[f.file as usize].rel.clone(), run_explicit.metas[f.rule as usize].id))
+        .collect();
+    assert!(
+        !got_explicit.iter().any(|(_, r)| *r == "WildcardImport"),
+        "explicit greenlight.toml detekt config should not be overridden by uniform submodule config: {got_explicit:?}"
+    );
+
+    // 3. Verify PathIndex lookups match exact module and source_dir.
+    assert_eq!(model.find_module("features/m42").map(|m| m.path.as_str()), Some(":features:m42"));
+    assert_eq!(model.module_for_file("features/m42/src/main/kotlin/Foo.kt").map(|m| m.path.as_str()), Some(":features:m42"));
+    assert_eq!(
+        model.source_dir_for_file("features/m42/src/main/kotlin/Foo.kt").map(|(m, sd)| (m.path.as_str(), sd.set.as_str())),
+        Some((":features:m42", "main"))
+    );
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+

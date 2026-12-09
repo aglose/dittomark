@@ -135,7 +135,7 @@ pub fn fix_source(path: &str, src: &str, props: &Props, only: &[String]) -> FixR
             fix_comma_spacing(&f, &supp, &mut edits);
         }
         if rule_active(props, only, "standard:curly-spacing") {
-            fix_curly_spacing(&f, &supp, &mut edits);
+            fix_curly_spacing(&f, props, &supp, &mut edits);
         }
         if rule_active(props, only, "standard:paren-spacing") {
             fix_paren_spacing(&f, &supp, &mut edits);
@@ -636,24 +636,47 @@ fn fix_no_semi(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
 }
 
 fn fix_no_empty_class_body(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    use super::util::{first_tok, last_tok, next_code, owner, text};
+    use crate::rules::psi::psi_start;
+
     let tree = f.tree;
     for n in 0..tree.len() {
         if tree.k(n) != K::ClassBody {
             continue;
         }
-        let Some(parent) = tree.parent_of(n) else { continue };
-        if !matches!(tree.k(parent), K::Class | K::ObjectDeclaration) {
-            continue;
-        }
         // Must have only `{` and `}` tokens and no comments inside.
-        let ts = tree.tok_start[n as usize];
-        let te = tree.tok_end[n as usize];
-        if te != ts + 2 || f.tok(ts).kind != T::LBrace || f.tok(ts + 1).kind != T::RBrace {
+        let Some(lb) = first_tok(f, n) else { continue };
+        if f.tok(lb).kind != T::LBrace
+            || next_code(f, lb).map(|t| f.tok(t).kind) != Some(T::RBrace)
+            || last_tok(f, n) != Some(lb + 1)
+        {
             continue;
         }
         let (s, e) = f.span(n);
         if has_comment_between(f, s, e) || supp.suppressed(s, "standard:no-empty-class-body") {
             continue;
+        }
+        // Anonymous object expressions (`object : Foo {}`) require their body.
+        if tree.ancestor(n, &[K::ObjectLiteral]).is_some() {
+            continue;
+        }
+        // ktlint keeps `companion object {}` unless a doc comment precedes the modifier list.
+        if let Some(decl) = tree.parent_of(n) {
+            let first = tree.tok_start[decl as usize];
+            let comment_first = psi_start(f, decl) < f.tok(first).start;
+            if !comment_first {
+                if let Some(ml) = tree.child(decl, K::ModifierList) {
+                    if first_tok(f, ml) == Some(first)
+                        && (tree.tok_start[ml as usize]..tree.tok_end[ml as usize]).any(|t| {
+                            owner(f, t) == ml
+                                && f.tok(t).kind == T::Ident
+                                && text(f, f.tok(t).start, f.tok(t).end) == b"companion"
+                        })
+                    {
+                        continue;
+                    }
+                }
+            }
         }
         // Also remove leading horizontal space before `{`.
         let mut start = s as usize;
@@ -853,17 +876,41 @@ fn fix_comma_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
     }
 }
 
-fn fix_curly_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
-    let toks = &f.lexed.toks;
-    for (i, tok) in toks.iter().enumerate() {
-        if tok.kind == T::LBrace && i > 0 {
-            if supp.suppressed(tok.start, "standard:curly-spacing") {
-                continue;
+fn fix_curly_spacing(f: &KtFile, props: &Props, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    use super::util::{inside, owner, prev_leaf, prev_leaf_of_tok, Leaf};
+
+    if (EcView { props }).indent_size() <= 0 {
+        return;
+    }
+    let tok_kind = |l: Option<Leaf>| match l {
+        Some(Leaf::Tok(t)) => Some(f.tok(t).kind),
+        _ => None,
+    };
+    let is_ws = |l: Option<Leaf>| l.is_some_and(|l| l.is_ws());
+    let ws_same_line = |l: Option<Leaf>| l.is_some_and(|l| l.is_ws() && !l.is_ws_with_newline(f));
+
+    for (i, tok) in f.lexed.toks.iter().enumerate() {
+        if tok.kind != T::LBrace || i == 0 {
+            continue;
+        }
+        let t = i as u32;
+        if inside(f, t, &[K::StringTemplate]) || supp.suppressed(tok.start, "standard:curly-spacing") {
+            continue;
+        }
+        let prev = prev_leaf_of_tok(f, t);
+        let o = owner(f, t);
+        let in_lambda =
+            f.tree.k(o) == K::FunctionLiteral && f.tree.parent_of(o).is_some_and(|p| f.tree.k(p) == K::Lambda);
+        let pk = tok_kind(prev);
+        if ws_same_line(prev) && matches!(tok_kind(prev_leaf(f, prev.unwrap())), Some(T::LPar | T::At)) {
+            if let Some(Leaf::Ws(s, e)) = prev {
+                edits.push(Edit { start: s as usize, end: e as usize, replacement: String::new() });
             }
-            let prev = toks[i - 1];
-            if !matches!(prev.kind, T::LPar | T::LBracket | T::LBrace | T::LongTemplateStart) {
-                ensure_single_space_between(f, prev.end, tok.start, edits);
-            }
+            continue;
+        }
+        let before = is_ws(prev) || pk == Some(T::At) || (matches!(pk, Some(T::LPar | T::LBracket)) && in_lambda);
+        if !before {
+            edits.push(Edit { start: tok.start as usize, end: tok.start as usize, replacement: " ".to_string() });
         }
     }
 }
@@ -891,14 +938,23 @@ fn fix_square_brackets_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<
 }
 
 fn fix_dot_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
-    let toks = &f.lexed.toks;
-    for (i, tok) in toks.iter().enumerate() {
-        if matches!(tok.kind, T::Dot | T::SafeAccess) && i > 0 && i + 1 < toks.len() {
-            if supp.suppressed(tok.start, "standard:dot-spacing") {
-                continue;
+    use super::util::{next_leaf_of_tok, prev_leaf_of_tok, Leaf};
+
+    for (i, tok) in f.lexed.toks.iter().enumerate() {
+        if tok.kind != T::Dot {
+            continue;
+        }
+        if supp.suppressed(tok.start, "standard:dot-spacing") {
+            continue;
+        }
+        let t = i as u32;
+        if let Some(l @ Leaf::Ws(s, e)) = prev_leaf_of_tok(f, t) {
+            if !l.is_ws_with_newline(f) {
+                edits.push(Edit { start: s as usize, end: e as usize, replacement: String::new() });
             }
-            ensure_no_space_between(f, toks[i - 1].end, tok.start, edits);
-            ensure_no_space_between(f, tok.end, toks[i + 1].start, edits);
+        }
+        if let Some(Leaf::Ws(s, e)) = next_leaf_of_tok(f, t) {
+            edits.push(Edit { start: s as usize, end: e as usize, replacement: String::new() });
         }
     }
 }
@@ -917,16 +973,34 @@ fn fix_range_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
 }
 
 fn fix_double_colon_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
-    let toks = &f.lexed.toks;
-    for (i, tok) in toks.iter().enumerate() {
-        if tok.kind == T::ColonColon && i > 0 && i + 1 < toks.len() {
-            if supp.suppressed(tok.start, "standard:double-colon-spacing") {
-                continue;
+    use super::util::{first_tok, inside, next_leaf_of_tok, owner, prev_leaf_of_tok, Leaf};
+
+    for (i, tok) in f.lexed.toks.iter().enumerate() {
+        if tok.kind != T::ColonColon {
+            continue;
+        }
+        if supp.suppressed(tok.start, "standard:double-colon-spacing") {
+            continue;
+        }
+        let t = i as u32;
+        if let Some(p @ Leaf::Ws(s, e)) = prev_leaf_of_tok(f, t) {
+            let same_line = !p.is_ws_with_newline(f);
+            if inside(f, t, &[K::ClassLiteral]) {
+                edits.push(Edit { start: s as usize, end: e as usize, replacement: String::new() });
+            } else if inside(f, t, &[K::CallableRef]) {
+                let o = owner(f, t);
+                let first = f.tree.k(o) == K::CallableRef && first_tok(f, o) == Some(t);
+                if first {
+                    if same_line && e - s > 1 {
+                        edits.push(Edit { start: s as usize, end: e as usize, replacement: " ".to_string() });
+                    }
+                } else if same_line {
+                    edits.push(Edit { start: s as usize, end: e as usize, replacement: String::new() });
+                }
             }
-            if !matches!(toks[i - 1].kind, T::LPar | T::LBracket | T::Comma | T::Eq | T::Return) {
-                ensure_no_space_between(f, toks[i - 1].end, tok.start, edits);
-            }
-            ensure_no_space_between(f, tok.end, toks[i + 1].start, edits);
+        }
+        if let Some(Leaf::Ws(s, e)) = next_leaf_of_tok(f, t) {
+            edits.push(Edit { start: s as usize, end: e as usize, replacement: String::new() });
         }
     }
 }
@@ -1026,15 +1100,25 @@ fn fix_comment_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
 }
 
 fn fix_fun_keyword_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
-    let toks = &f.lexed.toks;
-    for (i, tok) in toks.iter().enumerate() {
-        if tok.kind != T::Fun || i + 1 >= toks.len() {
+    use super::util::{next_leaf_of_tok, Leaf};
+
+    for (i, tok) in f.lexed.toks.iter().enumerate() {
+        if tok.kind != T::Fun {
             continue;
         }
         if supp.suppressed(tok.start, "standard:fun-keyword-spacing") {
             continue;
         }
-        ensure_single_space_between(f, tok.end, toks[i + 1].start, edits);
+        match next_leaf_of_tok(f, i as u32) {
+            Some(l @ Leaf::Ws(s, e)) if l.text(f) != b" " => {
+                edits.push(Edit { start: s as usize, end: e as usize, replacement: " ".to_string() });
+            }
+            Some(Leaf::Tok(n)) if f.tok(n).kind == T::Ident => {
+                let at = f.tok(n).start as usize;
+                edits.push(Edit { start: at, end: at, replacement: " ".to_string() });
+            }
+            _ => {}
+        }
     }
 }
 
@@ -1190,22 +1274,29 @@ fn fix_string_template(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
         let Some(inner) = text.strip_prefix("${").and_then(|t| t.strip_suffix('}')) else {
             continue;
         };
-        // Only simple Kotlin identifiers (`[A-Za-z_][A-Za-z0-9_]*`, not `this`).
-        if inner.is_empty()
-            || inner == "this"
-            || !inner.bytes().enumerate().all(|(i, b)| {
-                if i == 0 {
-                    b.is_ascii_alphabetic() || b == b'_'
-                } else {
-                    b.is_ascii_alphanumeric() || b == b'_'
-                }
-            })
-        {
+        if inner.is_empty() || !super::string_template::is_part_of_identifier(inner) {
             continue;
         }
-        // Must NOT be immediately followed by an identifier-continuation character.
-        let next_byte = f.src.get(e as usize).copied();
-        if next_byte.is_some_and(|b| b.is_ascii_alphanumeric() || b == b'_') {
+        // Only plain identifiers or `this` (excludes keywords/literals like `null`, `true`, `false`).
+        let Some(expr) = tree.first_child(n) else { continue };
+        if !matches!(tree.k(expr), K::NameRef | K::This) {
+            continue;
+        }
+        // Match ktlint's StringTemplateRule: when another template entry follows, it must be a
+        // literal entry (not an escape sequence such as `\n`) that cannot continue the identifier.
+        let Some(parent) = tree.parent_of(n) else { continue };
+        let next = tree.end[n as usize];
+        let closes = if next < tree.end[parent as usize] {
+            if tree.k(next) != K::LiteralStringEntry {
+                continue;
+            }
+            let t = f.text_str(next);
+            let Some(c) = t.chars().next() else { continue };
+            (c as u32) > 0xFFFF || !super::string_template::is_part_of_identifier(&t[..c.len_utf8()])
+        } else {
+            true
+        };
+        if !closes {
             continue;
         }
         edits.push(Edit {
@@ -1230,9 +1321,20 @@ fn fix_trailing_comma_in_list(
         if tree.k(n) != list_kind {
             continue;
         }
+        // Lambda parameter lists are owned by `FunctionLiteral` (no enclosing `(...)`; a
+        // destructuring parameter's own `(...)` would otherwise be mistaken for the list parens).
+        if list_kind == K::ValueParameterList
+            && tree.parent_of(n).is_some_and(|p| tree.k(p) == K::FunctionLiteral)
+        {
+            continue;
+        }
         let ts = tree.tok_start[n as usize];
         let te = tree.tok_end[n as usize];
-        if te < ts + 3 || f.tok(ts).kind != T::LPar || f.tok(te - 1).kind != T::RPar {
+        if te < ts + 3
+            || f.tok(ts).kind != T::LPar
+            || f.tok(te - 1).kind != T::RPar
+            || super::tree_util::last_own(f, n, T::RPar) != Some(te - 1)
+        {
             continue;
         }
         let Some(last_item) = tree.children(n).filter(|&c| tree.k(c) == item_kind).last() else {
@@ -1240,6 +1342,9 @@ fn fix_trailing_comma_in_list(
         };
         let last_end = f.span(last_item).1;
         let rpar_start = f.tok(te - 1).start;
+        if last_end > rpar_start {
+            continue;
+        }
         let trailing_comma = (tree.tok_end[last_item as usize]..te - 1).find(|&t| f.tok(t).kind == T::Comma);
         let multiline = f.src[last_end as usize..rpar_start as usize].contains(&b'\n');
         if !allow || !multiline {

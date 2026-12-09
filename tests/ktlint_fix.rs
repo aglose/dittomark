@@ -151,3 +151,127 @@ fn ktlint_fix_respects_only_and_formatter_tags() {
     );
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn ktlint_fix_no_panic_on_destructuring_lambda_with_trailing_comma() {
+    let props = greenlight::editorconfig::Props::default();
+    let kts = r#"tasks.register("verifyOverride") {
+    doLast {
+        val overrideStillAhead = parts(a).zip(parts(b))
+            ?.let { (left, right) -> left > right }
+        require(overrideStillAhead) {
+            """
+            """.trimIndent()
+        }
+    }
+}
+"#;
+    let only_tc = fix_source("build.gradle.kts", kts, &props, &["trailing-comma-on-declaration-site".to_string()]);
+    assert!(!only_tc.changed, "unexpected edit: {}", only_tc.output);
+    let full = fix_source("build.gradle.kts", kts, &props, &[]);
+    let again = fix_source("build.gradle.kts", &full.output, &props, &[]);
+    assert!(!again.changed, "full fix was not idempotent");
+}
+
+#[test]
+fn ktlint_fix_exact_parity_no_over_rewrites() {
+    let props = greenlight::editorconfig::Props::default();
+
+    // Valid Kotlin that ktlint 1.8.0 reports 0 findings on and leaves untouched under `-F`.
+    let clean = r#"package p
+
+open class TypeToken<T> {
+    val type: String = ""
+}
+
+interface Screen
+
+class Holder {
+    companion object {}
+}
+
+infix fun Int.using(fn: () -> Unit) = fn()
+
+fun handleEvent() {}
+
+fun ok(title: String, items: List<Int>, map: Map<String, Int>?) {
+    val token = object : TypeToken<Map<String, Int>>() {}.type
+    val screen = object : Screen {}
+    val sNull = "'${null}'"
+    val sTrue = "'${true}'"
+    val sEsc = "${title}\n"
+    items.forEach label@{ x -> println(x) }
+    1 using ::handleEvent
+    val m = map?.get("k") ?.let { it }
+    val f = fun() {}
+    println("$token $screen $sNull $sTrue $sEsc $m $f")
+}
+"#;
+    for rule in [
+        "no-empty-class-body",
+        "string-template",
+        "curly-spacing",
+        "double-colon-spacing",
+        "dot-spacing",
+        "fun-keyword-spacing",
+    ] {
+        let res = fix_source("Clean.kt", clean, &props, &[rule.to_string()]);
+        assert!(
+            !res.changed,
+            "fixer `{rule}` unexpectedly modified clean code:\n--- before ---\n{clean}\n--- after ---\n{}",
+            res.output
+        );
+    }
+
+    // Genuine violations for each of the 6 rules are still fixed cleanly.
+    let dirty = r#"package p
+
+class Empty {}
+
+fun  greet(name: String) {
+    val a = "Hello ${name}!"
+    val b = String :: length
+    val c = "abc" . length
+    1 using  ::handleEvent
+    if (a.isNotEmpty()){
+        println("$b $c")
+    }
+}
+
+infix fun Int.using(fn: () -> Unit) = fn()
+
+fun handleEvent() {}
+"#;
+    let fixed = fix_source(
+        "Dirty.kt",
+        dirty,
+        &props,
+        &[
+            "no-empty-class-body".into(),
+            "string-template".into(),
+            "curly-spacing".into(),
+            "double-colon-spacing".into(),
+            "dot-spacing".into(),
+            "fun-keyword-spacing".into(),
+        ],
+    );
+    let expected = r#"package p
+
+class Empty
+
+fun greet(name: String) {
+    val a = "Hello $name!"
+    val b = String::length
+    val c = "abc".length
+    1 using ::handleEvent
+    if (a.isNotEmpty()) {
+        println("$b $c")
+    }
+}
+
+infix fun Int.using(fn: () -> Unit) = fn()
+
+fun handleEvent() {}
+"#;
+    assert_eq!(fixed.output, expected);
+}
