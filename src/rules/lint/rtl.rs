@@ -440,6 +440,12 @@ impl LintCheck for Check {
         };
 
         let min_of = |file: u32| p.module_info(file).and_then(|i| i.min_sdk).unwrap_or(p.min_sdk);
+        // Whether the file's minSdk is known: its module's, the configured one, or lint's
+        // command-line layout (no Gradle build), where a manifest without `<uses-sdk>` means 1. In
+        // a Gradle build whose level greenlight cannot read (modules that disagree, no model),
+        // taking it to be 1 would ask every modern layout for pre-17 attributes: `RtlCompat`,
+        // which only asks for those, stays silent there.
+        let min_known = |file: u32| !gradle || p.min_sdk_known || p.module_info(file).is_some_and(|i| i.min_sdk.is_some());
 
         for c in candidates {
             let min = min_of(c.file);
@@ -458,7 +464,7 @@ impl LintCheck for Check {
                     }
                 }
                 K_ALSO_GRAVITY => {
-                    if rtl(c.file) && min < RTL_API {
+                    if rtl(c.file) && min < RTL_API && min_known(c.file) {
                         out.report(
                             &RTL_COMPAT,
                             c,
@@ -508,7 +514,7 @@ impl LintCheck for Check {
                     }
                 }
                 K_ALSO_OLD => {
-                    if rtl(c.file) && min < RTL_API {
+                    if rtl(c.file) && min < RTL_API && min_known(c.file) {
                         // `convertNewToOld` on the value too.
                         let old_value = if value.contains("Start") { value.replace("Start", "Left") } else { value.replace("End", "Right") };
                         out.report(
