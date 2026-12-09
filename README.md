@@ -48,7 +48,7 @@ repos:
 
 ```yaml
       - uses: actions/checkout@v4
-      - uses: aglose/greenlight@v0    # runs the newest v0.x release; pin @v0.2.0 to stay on one
+      - uses: aglose/greenlight@v0    # runs the newest v0.x release; pin @v0.2.1 to stay on one
 ```
 
 The rest of this README: [Install](#install), [Use](#use) (`greenlight.toml`, targeted runs, exit
@@ -89,7 +89,7 @@ macOS and Linux, or PowerShell on Windows:
 # macOS or Linux, x86_64 or arm64: installs to ~/.local/bin
 curl -fsSL https://github.com/aglose/greenlight/releases/latest/download/install.sh | sh
 # one release, for reproducible CI: that release's own copy of the installer
-curl -fsSL https://github.com/aglose/greenlight/releases/download/v0.2.0/install.sh | sh
+curl -fsSL https://github.com/aglose/greenlight/releases/download/v0.2.1/install.sh | sh
 # another directory: ... | GREENLIGHT_INSTALL_DIR=/usr/local/bin sh
 ```
 
@@ -490,11 +490,11 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
-      - uses: aglose/greenlight@v0      # or a release, @v0.2.0, to stay on it
+      - uses: aglose/greenlight@v0      # or a release, @v0.2.1, to stay on it
 ```
 
 The action is on [GitHub Marketplace](https://github.com/marketplace?type=actions&query=greenlight).
-It runs the release it is pinned to: `@v0.2.0` runs v0.2.0, `@v0` the newest v0.x release (the
+It runs the release it is pinned to: `@v0.2.1` runs v0.2.1, `@v0` the newest v0.x release (the
 `v0` tag moves with each release), and any other ref (a branch, a commit) the latest release, unless
 `version` says otherwise.
 
