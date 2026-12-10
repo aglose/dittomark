@@ -374,14 +374,30 @@ gradle.projectsEvaluated { g ->
         def isAndroid = (components != null || android != null)
         def detektExt = p.extensions.findByName("detekt")
         def detektTasks = new ArrayList()
+        def isDetektTaskName = { String n ->
+            !n.contains("Baseline") && !n.contains("Generate") && !n.contains("Create")
+        }
         try {
-            detektTasks = p.tasks.matching {
-                it.class.name.contains("Detekt") &&
-                    !it.name.contains("Baseline") &&
-                    !it.name.contains("Generate") &&
-                    !it.name.contains("Create")
-            }.toList().sort { it.name }
-        } catch (Throwable ignored) {}
+            // The collection schema names every task and its registered type without creating
+            // it: `tasks.matching { … }.toList()` would realize every lazily registered task of
+            // every project (about 100k on a 270-module Android build), serially, here.
+            def names = new ArrayList<String>()
+            p.tasks.collectionSchema.elements.each { el ->
+                def type = el.publicType?.concreteClass
+                if (type != null && type.name.contains("Detekt") && isDetektTaskName(el.name)) {
+                    names.add(el.name)
+                }
+            }
+            detektTasks = names.collect { p.tasks.getByName(it) }
+                .findAll { it.class.name.contains("Detekt") }
+                .sort { it.name }
+        } catch (Throwable ignored) {
+            try {
+                detektTasks = p.tasks.matching {
+                    it.class.name.contains("Detekt") && isDetektTaskName(it.name)
+                }.toList().sort { it.name }
+            } catch (Throwable ignored2) {}
+        }
 
         def wanted = new ArrayList(p.configurations).findAll { c ->
             (c.name == "compileClasspath" || c.name.endsWith("CompileClasspath")) &&

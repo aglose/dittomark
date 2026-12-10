@@ -16,6 +16,10 @@ const GRADLE_ARGS: &[&str] = &[
     "-Dorg.gradle.isolated-projects=false",
     // One module that fails does not keep the others out of the model.
     "--continue",
+    // Each module's `greenlightModel` task only resolves its own classpaths, so they can run
+    // side by side even when the build itself does not opt in (about 2x on the resolution
+    // phase of a 270-module build). `-- --no-parallel` comes later and still wins.
+    "--parallel",
     "--quiet",
     "--console=plain",
 ];
