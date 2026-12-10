@@ -1,0 +1,41 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UnnamedParameterUse:Case06.kt:f</ID>
+    <ID>UnnamedParameterUse:Case09.kt:f</ID>
+    <ID>UnnamedParameterUse:Case10.kt:f</ID>
+    <ID>UnnamedParameterUse:Case13.kt:f</ID>
+    <ID>UnnamedParameterUse:Case20.kt:f</ID>
+    <ID>UnnamedParameterUse:Case26.kt:useLambda</ID>
+    <ID>UnnamedParameterUse:Case27.kt:useLambda</ID>
+    <ID>UnnamedParameterUse:Case30.kt:A</ID>
+    <ID>UnnamedParameterUse:Case31.kt:A</ID>
+    <ID>UnnamedParameterUse:Case41.kt:listOfChecked</ID>
+    <ID>UnnamedParameterUse:Case42.kt:maxOf</ID>
+    <ID>UnnamedParameterUse:Own01Shapes.kt:Ctor</ID>
+    <ID>UnnamedParameterUse:Own01Shapes.kt:Pair</ID>
+    <ID>UnnamedParameterUse:Own01Shapes.kt:Triple</ID>
+    <ID>UnnamedParameterUse:Own01Shapes.kt:anyAny</ID>
+    <ID>UnnamedParameterUse:Own01Shapes.kt:coerceIn</ID>
+    <ID>UnnamedParameterUse:Own01Shapes.kt:ext</ID>
+    <ID>UnnamedParameterUse:Own01Shapes.kt:gen</ID>
+    <ID>UnnamedParameterUse:Own01Shapes.kt:genList</ID>
+    <ID>UnnamedParameterUse:Own01Shapes.kt:joinToString</ID>
+    <ID>UnnamedParameterUse:Own01Shapes.kt:longLong</ID>
+    <ID>UnnamedParameterUse:Own01Shapes.kt:maxOf</ID>
+    <ID>UnnamedParameterUse:Own01Shapes.kt:minOf</ID>
+    <ID>UnnamedParameterUse:Own01Shapes.kt:numInt</ID>
+    <ID>UnnamedParameterUse:Own01Shapes.kt:op</ID>
+    <ID>UnnamedParameterUse:Own01Shapes.kt:overloaded</ID>
+    <ID>UnnamedParameterUse:Own01Shapes.kt:regionMatches</ID>
+    <ID>UnnamedParameterUse:Own01Shapes.kt:removeRange</ID>
+    <ID>UnnamedParameterUse:Own01Shapes.kt:replace</ID>
+    <ID>UnnamedParameterUse:Own01Shapes.kt:seqStr</ID>
+    <ID>UnnamedParameterUse:Own01Shapes.kt:strNull</ID>
+    <ID>UnnamedParameterUse:Own01Shapes.kt:subList</ID>
+    <ID>UnnamedParameterUse:Own01Shapes.kt:substring</ID>
+    <ID>UnnamedParameterUse:Own01Shapes.kt:three</ID>
+    <ID>UnnamedParameterUse:Own01Shapes.kt:withDefault</ID>
+  </CurrentIssues>
+</SmellBaseline>

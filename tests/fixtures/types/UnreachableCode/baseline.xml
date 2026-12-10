@@ -1,0 +1,177 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UnreachableCode:Case01.kt:println()</ID>
+    <ID>UnreachableCode:Case02.kt:println()</ID>
+    <ID>UnreachableCode:Case02.kt:return false</ID>
+    <ID>UnreachableCode:Case03.kt:println()</ID>
+    <ID>UnreachableCode:Case04.kt:println()</ID>
+    <ID>UnreachableCode:Case05.kt:println()</ID>
+    <ID>UnreachableCode:Case09.kt:return 0</ID>
+    <ID>UnreachableCode:Case10.kt:return 0</ID>
+    <ID>UnreachableCode:Case11.kt:return 0</ID>
+    <ID>UnreachableCode:Case12.kt:2 ?: run { 3 }</ID>
+    <ID>UnreachableCode:Own01Basics.kt:a ?: return</ID>
+    <ID>UnreachableCode:Own01Basics.kt:println("a")</ID>
+    <ID>UnreachableCode:Own01Basics.kt:println("b")</ID>
+    <ID>UnreachableCode:Own01Basics.kt:println()</ID>
+    <ID>UnreachableCode:Own01Basics.kt:println(i)</ID>
+    <ID>UnreachableCode:Own01Basics.kt:println(return 1)</ID>
+    <ID>UnreachableCode:Own01Basics.kt:return 1</ID>
+    <ID>UnreachableCode:Own01Basics.kt:return x</ID>
+    <ID>UnreachableCode:Own01Basics.kt:return y</ID>
+    <ID>UnreachableCode:Own01Basics.kt:return z</ID>
+    <ID>UnreachableCode:Own01Basics.kt:val x = (return 1) + 2</ID>
+    <ID>UnreachableCode:Own01Basics.kt:val y = x + 1</ID>
+    <ID>UnreachableCode:Own01Basics.kt:val z = 1</ID>
+    <ID>UnreachableCode:Own02.kt:"str"</ID>
+    <ID>UnreachableCode:Own02.kt:1..2</ID>
+    <ID>UnreachableCode:Own02.kt:@Suppress("unused") val z = 1</ID>
+    <ID>UnreachableCode:Own02.kt:X</ID>
+    <ID>UnreachableCode:Own02.kt:bar()</ID>
+    <ID>UnreachableCode:Own02.kt:foo(bar(), return 1)</ID>
+    <ID>UnreachableCode:Own02.kt:foo(never(), bar())</ID>
+    <ID>UnreachableCode:Own02.kt:for (i in 1..2) { bar() }</ID>
+    <ID>UnreachableCode:Own02.kt:fun local</ID>
+    <ID>UnreachableCode:Own02.kt:never().let { 1 }</ID>
+    <ID>UnreachableCode:Own02.kt:never().toString()</ID>
+    <ID>UnreachableCode:Own02.kt:return 1</ID>
+    <ID>UnreachableCode:Own02.kt:return 2</ID>
+    <ID>UnreachableCode:Own02.kt:return 3</ID>
+    <ID>UnreachableCode:Own02.kt:return a</ID>
+    <ID>UnreachableCode:Own02.kt:return foo(return 1, bar())</ID>
+    <ID>UnreachableCode:Own02.kt:return return 1</ID>
+    <ID>UnreachableCode:Own02.kt:return s</ID>
+    <ID>UnreachableCode:Own02.kt:return x</ID>
+    <ID>UnreachableCode:Own02.kt:s ?: run { bar() "a" }</ID>
+    <ID>UnreachableCode:Own02.kt:throw IllegalStateException(never())</ID>
+    <ID>UnreachableCode:Own02.kt:v = 2</ID>
+    <ID>UnreachableCode:Own02.kt:v &gt; 1</ID>
+    <ID>UnreachableCode:Own02.kt:v++</ID>
+    <ID>UnreachableCode:Own02.kt:val a = 1</ID>
+    <ID>UnreachableCode:Own02.kt:val l = { 1 }</ID>
+    <ID>UnreachableCode:Own02.kt:val o = object {}</ID>
+    <ID>UnreachableCode:Own02.kt:val s = "a${return "x"}b"</ID>
+    <ID>UnreachableCode:Own02.kt:val x = bar() + (return 1)</ID>
+    <ID>UnreachableCode:Own02.kt:val x = foo(1, never())</ID>
+    <ID>UnreachableCode:Own02.kt:val x = if (c) never() else return 1</ID>
+    <ID>UnreachableCode:Own02.kt:val x: Int = throw IllegalStateException()</ID>
+    <ID>UnreachableCode:Own02.kt:var v = 1</ID>
+    <ID>UnreachableCode:Own03.kt:!c</ID>
+    <ID>UnreachableCode:Own03.kt:"a" ?: "b"</ID>
+    <ID>UnreachableCode:Own03.kt:"a$s${bar()}"</ID>
+    <ID>UnreachableCode:Own03.kt:(n ?: 3) ?: 4</ID>
+    <ID>UnreachableCode:Own03.kt:-bar()</ID>
+    <ID>UnreachableCode:Own03.kt:1</ID>
+    <ID>UnreachableCode:Own03.kt:2</ID>
+    <ID>UnreachableCode:Own03.kt:::bar</ID>
+    <ID>UnreachableCode:Own03.kt:C4$bar()</ID>
+    <ID>UnreachableCode:Own03.kt:String::class</ID>
+    <ID>UnreachableCode:Own03.kt:bar()</ID>
+    <ID>UnreachableCode:Own03.kt:bar() + bar()</ID>
+    <ID>UnreachableCode:Own03.kt:bar() ?: 2</ID>
+    <ID>UnreachableCode:Own03.kt:c</ID>
+    <ID>UnreachableCode:Own03.kt:do { bar() } while (c)</ID>
+    <ID>UnreachableCode:Own03.kt:listOf(1)[0]</ID>
+    <ID>UnreachableCode:Own03.kt:n</ID>
+    <ID>UnreachableCode:Own03.kt:n ?: 3</ID>
+    <ID>UnreachableCode:Own03.kt:n ?: bar()</ID>
+    <ID>UnreachableCode:Own03.kt:n as Int</ID>
+    <ID>UnreachableCode:Own03.kt:n is Int</ID>
+    <ID>UnreachableCode:Own03.kt:n!!</ID>
+    <ID>UnreachableCode:Own03.kt:n?.let { bar() }</ID>
+    <ID>UnreachableCode:Own03.kt:never() ?: bar()</ID>
+    <ID>UnreachableCode:Own03.kt:null</ID>
+    <ID>UnreachableCode:Own03.kt:object : Runnable { override fun run() { bar() } }</ID>
+    <ID>UnreachableCode:Own03.kt:return</ID>
+    <ID>UnreachableCode:Own03.kt:return 1</ID>
+    <ID>UnreachableCode:Own03.kt:return 2</ID>
+    <ID>UnreachableCode:Own03.kt:s</ID>
+    <ID>UnreachableCode:Own03.kt:s.length</ID>
+    <ID>UnreachableCode:Own03.kt:s.length.toString()</ID>
+    <ID>UnreachableCode:Own03.kt:s[0]</ID>
+    <ID>UnreachableCode:Own03.kt:this</ID>
+    <ID>UnreachableCode:Own03.kt:throw IllegalStateException()</ID>
+    <ID>UnreachableCode:Own03.kt:try { bar() } catch (e: Exception) { bar() } finally { bar() }</ID>
+    <ID>UnreachableCode:Own03.kt:u ?: bar()</ID>
+    <ID>UnreachableCode:Own03.kt:use { bar() }</ID>
+    <ID>UnreachableCode:Own03.kt:use(if (c) 1 else 2)</ID>
+    <ID>UnreachableCode:Own03.kt:use(n)</ID>
+    <ID>UnreachableCode:Own03.kt:use(s.length)</ID>
+    <ID>UnreachableCode:Own03.kt:v ?: never()</ID>
+    <ID>UnreachableCode:Own03.kt:val x = if (c) 1 else 2</ID>
+    <ID>UnreachableCode:Own03.kt:val y = when (n) { 1 -&gt; bar() else -&gt; 3 }</ID>
+    <ID>UnreachableCode:Own03.kt:val z = try { bar() } catch (e: Exception) { 2 }</ID>
+    <ID>UnreachableCode:Own03.kt:while (c) { bar() }</ID>
+    <ID>UnreachableCode:Own03.kt:{ bar() }</ID>
+    <ID>UnreachableCode:Own06.kt:E2.A$bar()</ID>
+    <ID>UnreachableCode:Own06.kt:K1$bar()</ID>
+    <ID>UnreachableCode:Own06.kt:L$bar()</ID>
+    <ID>UnreachableCode:Own06.kt:L$return</ID>
+    <ID>UnreachableCode:Own06.kt:L$run { never() bar() }</ID>
+    <ID>UnreachableCode:Own06.kt:bar()</ID>
+    <ID>UnreachableCode:Own06.kt:local()</ID>
+    <ID>UnreachableCode:Own06.kt:use(o)</ID>
+    <ID>UnreachableCode:Own06.kt:val o = object { init { never() bar() } val z = run { never() bar() } }</ID>
+    <ID>UnreachableCode:Own06.kt:x ?: "a"</ID>
+    <ID>UnreachableCode:Own07.kt:bar()</ID>
+    <ID>UnreachableCode:Own07.kt:return 2</ID>
+    <ID>UnreachableCode:Own07.kt:return bar()</ID>
+    <ID>UnreachableCode:Own09DeadCode.kt:bar()</ID>
+    <ID>UnreachableCode:Own09DeadCode.kt:never()</ID>
+    <ID>UnreachableCode:Own09DeadCode.kt:null</ID>
+    <ID>UnreachableCode:Own09DeadCode.kt:require(x != null)</ID>
+    <ID>UnreachableCode:Own09DeadCode.kt:return</ID>
+    <ID>UnreachableCode:Own09DeadCode.kt:s ?: "b"</ID>
+    <ID>UnreachableCode:Own09DeadCode.kt:s ?: "c"</ID>
+    <ID>UnreachableCode:Own09DeadCode.kt:s?.length</ID>
+    <ID>UnreachableCode:Own09DeadCode.kt:use(s ?: "c")</ID>
+    <ID>UnreachableCode:Own09DeadCode.kt:use(s!!)</ID>
+    <ID>UnreachableCode:Own09DeadCode.kt:use(s?.length)</ID>
+    <ID>UnreachableCode:Own09DeadCode.kt:use(x.length)</ID>
+    <ID>UnreachableCode:Own09DeadCode.kt:use(y)</ID>
+    <ID>UnreachableCode:Own09DeadCode.kt:val s = "a"</ID>
+    <ID>UnreachableCode:Own09DeadCode.kt:val y = x ?: return</ID>
+    <ID>UnreachableCode:Own09DeadCode.kt:while (x == null) { bar() }</ID>
+    <ID>UnreachableCode:Own09DeadCode.kt:x</ID>
+    <ID>UnreachableCode:Own09DeadCode.kt:x != null</ID>
+    <ID>UnreachableCode:Own09DeadCode.kt:x !is String</ID>
+    <ID>UnreachableCode:Own09DeadCode.kt:x == null</ID>
+    <ID>UnreachableCode:Own09DeadCode.kt:x ?: return</ID>
+    <ID>UnreachableCode:Own09DeadCode.kt:x!!</ID>
+    <ID>UnreachableCode:Own09DeadCode.kt:x?.length</ID>
+    <ID>UnreachableCode:Own10.kt:L$5</ID>
+    <ID>UnreachableCode:Own10.kt:L$bar()</ID>
+    <ID>UnreachableCode:Own10.kt:L$return</ID>
+    <ID>UnreachableCode:Own10.kt:bar()</ID>
+    <ID>UnreachableCode:Own10.kt:t ?: bar()</ID>
+    <ID>UnreachableCode:Own10.kt:use(o)</ID>
+    <ID>UnreachableCode:Own10.kt:val o = object { fun m() { bar() } init { never() } val q = 5 fun n() { bar() } }</ID>
+    <ID>UnreachableCode:Own11.kt:K1$p ?: "x"</ID>
+    <ID>UnreachableCode:Own11.kt:top1 ?: "b"</ID>
+    <ID>UnreachableCode:Own12Aliases.kt:x ?: bar()</ID>
+    <ID>UnreachableCode:Own14Suppress.kt:bar()</ID>
+    <ID>UnreachableCode:Own14Suppress.kt:return 2</ID>
+    <ID>UnreachableCode:Own15SuppressFile.kt:x ?: bar()</ID>
+    <ID>UnreachableCode:Own16Nullness.kt:h2() ?: bar()</ID>
+    <ID>UnreachableCode:Own16Nullness.kt:y.also { } ?: bar()</ID>
+    <ID>UnreachableCode:Own16Nullness.kt:y.let { it } ?: bar()</ID>
+    <ID>UnreachableCode:Own16Nullness.kt:y.trim() ?: bar()</ID>
+    <ID>UnreachableCode:Own17Generics.kt:id(y) ?: bar()</ID>
+    <ID>UnreachableCode:Own17Generics.kt:listOf(y).first() ?: bar()</ID>
+    <ID>UnreachableCode:Own17Generics.kt:use(1)</ID>
+    <ID>UnreachableCode:Own17Generics.kt:y.let { it } ?: bar()</ID>
+    <ID>UnreachableCode:Own17Generics.kt:y.let { return }!!</ID>
+    <ID>UnreachableCode:Own17Generics.kt:y.let { x } ?: bar()</ID>
+    <ID>UnreachableCode:Own18OtherFile.kt:tc!!</ID>
+    <ID>UnreachableCode:Own18OtherFile.kt:tc?.length</ID>
+    <ID>UnreachableCode:Own18OtherFile.kt:tg?.length</ID>
+    <ID>UnreachableCode:Own18OtherFile.kt:ti!!</ID>
+    <ID>UnreachableCode:Own18OtherFile.kt:tq!!</ID>
+    <ID>UnreachableCode:Own18OtherFile.kt:ts?.length</ID>
+    <ID>UnreachableCode:Own18OtherFile.kt:tx?.length</ID>
+    <ID>UnreachableCode:Own18OtherFile.kt:ty?.length</ID>
+    <ID>UnreachableCode:Own18OtherFile.kt:tz0?.name</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -81,6 +81,7 @@ pub(super) fn fix_expression_operand_wrapping(
     let unit = indent_unit(&ec);
     let tree = f.tree;
     for n in 0..tree.len() {
+        super::fix::site_break(edits);
         if !expr_op_wrappable(f, n) {
             continue;
         }
@@ -246,6 +247,7 @@ pub(super) fn fix_argument_list_wrapping(
     };
     let tree = f.tree;
     for n in 0..tree.len() {
+        super::fix::site_break(edits);
         if tree.k(n) != K::ValueArgumentList {
             continue;
         }
@@ -416,6 +418,7 @@ pub(super) fn fix_parameter_list_wrapping(
     let official = ec.code_style() == CodeStyle::KtlintOfficial;
     let tree = f.tree;
     for n in 0..tree.len() {
+        super::fix::site_break(edits);
         match tree.k(n) {
             K::NullableType => {
                 let (s, e) = f.span(n);
@@ -710,6 +713,7 @@ pub(super) fn fix_chain_method_continuation(
     };
     let tree = f.tree;
     for n in 0..tree.len() {
+        super::fix::site_break(edits);
         if !cmc_chainable(tree.k(n)) {
             continue;
         }
@@ -1005,6 +1009,7 @@ pub(super) fn fix_function_signature(
     let unit = indent_unit(&ec);
     let tree = f.tree;
     for n in 0..tree.len() {
+        super::fix::site_break(edits);
         if tree.k(n) != K::Fun {
             continue;
         }
@@ -1249,6 +1254,7 @@ pub(super) fn fix_class_signature(
     let unit = indent_unit(&ec);
     let tree = f.tree;
     for n in 0..tree.len() {
+        super::fix::site_break(edits);
         if tree.k(n) != K::Class {
             continue;
         }
@@ -1526,6 +1532,7 @@ pub(super) fn fix_function_literal(
     let max = max_line_length_for(props);
     let tree = f.tree;
     for n in 0..tree.len() {
+        super::fix::site_break(edits);
         if tree.k(n) != K::FunctionLiteral {
             continue;
         }

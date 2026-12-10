@@ -1,0 +1,16 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>OptionalUnit:Cases.kt:Base$Unit</ID>
+    <ID>OptionalUnit:Cases.kt:Iface$Unit</ID>
+    <ID>OptionalUnit:Cases.kt:Unit</ID>
+    <ID>OptionalUnit:Cases.kt:if (flag) println(1) Unit</ID>
+    <ID>OptionalUnit:Cases.kt:if (flag) println(1) else println(2) Unit</ID>
+    <ID>OptionalUnit:Cases.kt:println(2) Unit</ID>
+    <ID>OptionalUnit:Cases.kt:var a = 1 a = 2 Unit</ID>
+    <ID>OptionalUnit:Cases.kt:{ Unit println(1) if (flag) { Unit } val x = if (flag) { println(1) Unit } else { Unit } val y = run { println(2) Unit } val z = run { Unit } val w = run { var a = 1 a = 2 Unit } val u = run { if (flag) println(1) Unit } val u2 = run { if (flag) println(1) else println(2) Unit } val fn1: () -&gt; Unit = { Unit } val fn2: () -&gt; Any = { Unit } listOf(1).forEach { Unit } val a1: Any = run { Unit } println("$x $y $z $w $u $u2 $fn1 $fn2 $a1") }</ID>
+    <ID>OptionalUnit:Cases.kt:{ Unit }</ID>
+    <ID>OptionalUnit:Cases.kt:{ println(1) Unit }</ID>
+  </CurrentIssues>
+</SmellBaseline>

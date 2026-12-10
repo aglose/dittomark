@@ -60,6 +60,55 @@ pub fn apply_edits(src: &str, mut edits: Vec<Edit>) -> Option<(String, usize)> {
     Some((out, applied))
 }
 
+/// Marks the end of one site's edits in a fixer's output: a fixer whose corrections depend on
+/// what is on a line (its length) calls this before each node it visits. ktlint corrects one
+/// node after the other, each on the file as the corrections before it left it; so of the sites
+/// that share lines only the first one's edits are applied, and the fixer runs again for the rest.
+pub(super) fn site_break(edits: &mut Vec<Edit>) {
+    if edits.last().is_some_and(|e| e.start != usize::MAX) {
+        edits.push(Edit { start: usize::MAX, end: usize::MAX, replacement: String::new() });
+    }
+}
+
+/// The edits to apply now, of a fixer's sites in the order it visited them: those of every site
+/// whose lines no site before it touches. `true` when a site was left for the next round.
+fn select_sites(src: &str, edits: Vec<Edit>) -> (Vec<Edit>, bool) {
+    if !edits.iter().any(|e| e.start == usize::MAX) {
+        return (edits, false);
+    }
+    let bytes = src.as_bytes();
+    let line_start = |at: usize| bytes[..at.min(bytes.len())].iter().rposition(|&c| c == b'\n').map_or(0, |i| i + 1);
+    let line_end = |at: usize| bytes[at.min(bytes.len())..].iter().position(|&c| c == b'\n').map_or(bytes.len(), |i| at + i);
+    let mut chosen: Vec<Edit> = Vec::new();
+    let mut taken: Vec<(usize, usize)> = Vec::new();
+    let mut deferred = false;
+    let mut group: Vec<Edit> = Vec::new();
+    let flush = |group: &mut Vec<Edit>, chosen: &mut Vec<Edit>, taken: &mut Vec<(usize, usize)>, deferred: &mut bool| {
+        group.retain(|e| e.start <= e.end && e.end <= bytes.len() && src.get(e.start..e.end) != Some(e.replacement.as_str()));
+        if group.is_empty() {
+            return;
+        }
+        let lo = line_start(group.iter().map(|e| e.start).min().unwrap_or(0));
+        let hi = line_end(group.iter().map(|e| e.end).max().unwrap_or(0));
+        if taken.iter().any(|&(a, b)| lo <= b && a <= hi) {
+            *deferred = true;
+        } else {
+            taken.push((lo, hi));
+            chosen.append(group);
+        }
+        group.clear();
+    };
+    for e in edits {
+        if e.start == usize::MAX {
+            flush(&mut group, &mut chosen, &mut taken, &mut deferred);
+        } else {
+            group.push(e);
+        }
+    }
+    flush(&mut group, &mut chosen, &mut taken, &mut deferred);
+    (chosen, deferred)
+}
+
 fn rule_active(props: &Props, only: &[String], id: &str) -> bool {
     if !only.is_empty() {
         let short = id.strip_prefix("standard:").unwrap_or(id);
@@ -70,321 +119,300 @@ fn rule_active(props: &Props, only: &[String], id: &str) -> bool {
     enabled(props, id)
 }
 
-/// Format a Kotlin source string with all enabled ktlint fixers.
+/// A rule's fixer: the edits that correct what the rule reports in a file.
+type Fixer = fn(&KtFile, &Props, &Suppressions, &mut Vec<Edit>);
+
+/// Every fixer, by rule id (in the order of the ids).
+const FIXERS: &[(&str, Fixer)] = &[
+    ("standard:annotation", |f, p, s, e| super::fix_wrapping::fix_annotation(f, p, s, e)),
+    ("standard:annotation-spacing", |f, _, s, e| fix_annotation_spacing(f, s, e)),
+    ("standard:argument-list-wrapping", |f, p, s, e| super::fix_signatures::fix_argument_list_wrapping(f, p, s, e)),
+    ("standard:binary-expression-wrapping", |f, p, s, e| super::fix_wrapping::fix_binary_expression_wrapping(f, p, s, e)),
+    ("standard:blank-line-before-declaration", |f, _, s, e| super::fix_blank_lines::fix_blank_line_before_declaration(f, s, e)),
+    ("standard:blank-line-between-when-conditions", |f, p, s, e| super::fix_blank_lines::fix_blank_line_between_when_conditions(f, p, s, e)),
+    ("standard:block-comment-initial-star-alignment", |f, _, s, e| super::fix_comments::fix_block_comment_initial_star_alignment(f, s, e)),
+    ("standard:chain-method-continuation", |f, p, s, e| super::fix_signatures::fix_chain_method_continuation(f, p, s, e)),
+    ("standard:chain-wrapping", |f, _, s, e| super::fix_wrapping::fix_chain_wrapping(f, s, e)),
+    ("standard:class-signature", |f, p, s, e| super::fix_signatures::fix_class_signature(f, p, s, e)),
+    ("standard:colon-spacing", |f, _, s, e| fix_colon_spacing(f, s, e)),
+    ("standard:comma-spacing", |f, p, s, e| fix_comma_spacing(f, p, s, e)),
+    ("standard:comment-spacing", |f, p, s, e| fix_comment_spacing(f, p, s, e)),
+    ("standard:comment-wrapping", |f, _, s, e| super::fix_comments::fix_comment_wrapping(f, s, e)),
+    ("standard:context-receiver-list-wrapping", |f, p, s, e| super::fix_wrapping::fix_context_receiver_list_wrapping(f, p, s, e)),
+    ("standard:context-receiver-wrapping", |f, p, s, e| super::fix_wrapping::fix_context_receiver_wrapping(f, p, s, e)),
+    ("standard:curly-spacing", |f, p, s, e| fix_curly_spacing(f, p, s, e)),
+    ("standard:dot-spacing", |f, _, s, e| fix_dot_spacing(f, s, e)),
+    ("standard:double-colon-spacing", |f, _, s, e| fix_double_colon_spacing(f, s, e)),
+    ("standard:enum-wrapping", |f, p, s, e| super::fix_wrapping::fix_enum_wrapping(f, p, s, e)),
+    ("standard:expression-operand-wrapping", |f, p, s, e| super::fix_signatures::fix_expression_operand_wrapping(f, p, s, e)),
+    ("standard:final-newline", |f, p, s, e| fix_final_newline(f, p, s, e)),
+    ("standard:fun-keyword-spacing", |f, _, s, e| fix_fun_keyword_spacing(f, s, e)),
+    ("standard:function-expression-body", |f, p, s, e| super::fix_bracing::fix_function_expression_body(f, p, s, e)),
+    ("standard:function-literal", |f, p, s, e| super::fix_signatures::fix_function_literal(f, p, s, e)),
+    ("standard:function-return-type-spacing", |f, p, s, e| super::fix_spacing::fix_function_return_type_spacing(f, p, s, e)),
+    ("standard:function-signature", |f, p, s, e| super::fix_signatures::fix_function_signature(f, p, s, e)),
+    ("standard:function-start-of-body-spacing", |f, _, s, e| fix_function_start_of_body_spacing(f, s, e)),
+    ("standard:function-type-modifier-spacing", |f, _, s, e| super::fix_spacing::fix_function_type_modifier_spacing(f, s, e)),
+    ("standard:function-type-reference-spacing", |f, _, s, e| super::fix_spacing::fix_function_type_reference_spacing(f, s, e)),
+    ("standard:if-else-bracing", |f, p, s, e| super::fix_bracing::fix_if_else_bracing(f, p, s, e)),
+    ("standard:if-else-wrapping", |f, p, s, e| super::fix_bracing::fix_if_else_wrapping(f, p, s, e)),
+    ("standard:import-ordering", |f, p, s, e| fix_import_ordering(f, p, s, e)),
+    ("standard:indent", |f, p, s, e| super::indent::fix_indent(f, p, s, e)),
+    ("standard:kdoc-wrapping", |f, _, s, e| super::fix_comments::fix_kdoc_wrapping(f, s, e)),
+    ("standard:keyword-spacing", |f, _, s, e| fix_keyword_spacing(f, s, e)),
+    ("standard:modifier-list-spacing", |f, _, s, e| super::fix_spacing::fix_modifier_list_spacing(f, s, e)),
+    ("standard:modifier-order", |f, _, s, e| fix_modifier_order(f, s, e)),
+    ("standard:multiline-expression-wrapping", |f, p, s, e| super::fix_wrapping::fix_multiline_expression_wrapping(f, p, s, e)),
+    ("standard:multiline-if-else", |f, p, s, e| super::fix_bracing::fix_multiline_if_else(f, p, s, e)),
+    ("standard:multiline-loop", |f, p, s, e| super::fix_bracing::fix_multiline_loop(f, p, s, e)),
+    ("standard:no-blank-line-before-rbrace", |f, _, s, e| fix_no_blank_line_before_rbrace(f, s, e)),
+    ("standard:no-blank-line-in-list", |f, _, s, e| fix_no_blank_line_in_list(f, s, e)),
+    ("standard:no-blank-lines-in-chained-method-calls", |f, _, s, e| super::fix_blank_lines::fix_no_blank_lines_in_chained_method_calls(f, s, e)),
+    ("standard:no-consecutive-blank-lines", |f, _, s, e| fix_no_consecutive_blank_lines(f, s, e)),
+    ("standard:no-empty-class-body", |f, _, s, e| fix_no_empty_class_body(f, s, e)),
+    ("standard:no-empty-first-line-in-class-body", |f, _, s, e| fix_no_empty_first_line_in_class_body(f, s, e)),
+    ("standard:no-empty-first-line-in-method-block", |f, _, s, e| fix_no_empty_first_line_in_method_block(f, s, e)),
+    ("standard:no-line-break-after-else", |f, _, s, e| fix_no_line_break_after_else(f, s, e)),
+    ("standard:no-line-break-before-assignment", |f, _, s, e| fix_no_line_break_before_assignment(f, s, e)),
+    ("standard:no-multi-spaces", |f, p, s, e| fix_no_multi_spaces(f, p, s, e)),
+    ("standard:no-semi", |f, p, s, e| fix_no_semi(f, p, s, e)),
+    ("standard:no-single-line-block-comment", |f, p, s, e| fix_no_single_line_block_comment(f, p, s, e)),
+    ("standard:no-trailing-spaces", |f, p, s, e| fix_no_trailing_spaces(f, p, s, e)),
+    ("standard:no-unit-return", |f, _, s, e| fix_no_unit_return(f, s, e)),
+    ("standard:no-unused-imports", |f, _, s, e| fix_no_unused_imports(f, s, e)),
+    ("standard:nullable-type-spacing", |f, _, s, e| fix_nullable_type_spacing(f, s, e)),
+    ("standard:op-spacing", |f, p, s, e| fix_op_spacing(f, p, s, e)),
+    ("standard:parameter-list-spacing", |f, _, s, e| fix_parameter_list_spacing(f, s, e)),
+    ("standard:parameter-list-wrapping", |f, p, s, e| super::fix_signatures::fix_parameter_list_wrapping(f, p, s, e)),
+    ("standard:parameter-wrapping", |f, p, s, e| super::fix_wrapping::fix_parameter_wrapping(f, p, s, e)),
+    ("standard:paren-spacing", |f, p, s, e| fix_paren_spacing(f, p, s, e)),
+    ("standard:property-wrapping", |f, p, s, e| super::fix_wrapping::fix_property_wrapping(f, p, s, e)),
+    ("standard:range-spacing", |f, p, s, e| fix_range_spacing(f, p, s, e)),
+    ("standard:spacing-around-angle-brackets", |f, _, s, e| fix_spacing_around_angle_brackets(f, s, e)),
+    ("standard:spacing-between-declarations-with-annotations", |f, _, s, e| super::fix_blank_lines::fix_spacing_between_declarations_with_annotations(f, s, e)),
+    ("standard:spacing-between-declarations-with-comments", |f, _, s, e| super::fix_blank_lines::fix_spacing_between_declarations_with_comments(f, s, e)),
+    ("standard:spacing-between-function-name-and-opening-parenthesis", |f, _, s, e| fix_spacing_between_fun_name_and_lparen(f, s, e)),
+    ("standard:square-brackets-spacing", |f, _, s, e| fix_square_brackets_spacing(f, s, e)),
+    ("standard:statement-wrapping", |f, p, s, e| super::fix_wrapping::fix_statement_wrapping(f, p, s, e)),
+    ("standard:string-template", |f, _, s, e| fix_string_template(f, s, e)),
+    ("standard:string-template-indent", |f, p, s, e| super::fix_wrapping::fix_string_template_indent(f, p, s, e)),
+    ("standard:then-spacing", |f, _, s, e| fix_then_spacing(f, s, e)),
+    ("standard:trailing-comma-on-call-site", |f, p, s, e| fix_trailing_comma_call(f, p, s, e)),
+    ("standard:trailing-comma-on-declaration-site", |f, p, s, e| fix_trailing_comma_decl(f, p, s, e)),
+    ("standard:try-catch-finally-spacing", |f, _, s, e| fix_try_catch_finally_spacing(f, s, e)),
+    ("standard:type-argument-list-spacing", |f, _, s, e| fix_type_argument_list_spacing(f, s, e)),
+    ("standard:type-parameter-list-spacing", |f, _, s, e| fix_type_parameter_list_spacing(f, s, e)),
+    ("standard:unary-op-spacing", |f, _, s, e| fix_unary_op_spacing(f, s, e)),
+    ("standard:unnecessary-parentheses-before-trailing-lambda", |f, _, s, e| fix_unnecessary_parens_before_trailing_lambda(f, s, e)),
+    ("standard:when-entry-bracing", |f, p, s, e| super::fix_bracing::fix_when_entry_bracing(f, p, s, e)),
+    ("standard:wrapping", |f, p, s, e| super::fix_wrapping::fix_wrapping(f, p, s, e)),
+];
+
+/// The rules ktlint runs as late as possible (`RunAsLateAsPossible`).
+const LATE: &[&str] = &[
+    "standard:block-comment-initial-star-alignment",
+    "standard:indent",
+    "standard:max-line-length",
+    "standard:string-template-indent",
+];
+
+/// The rules that run after others (`RunAfterRule`), each with the rules it waits for when they
+/// are on. As ktlint 1.8.0 orders them, whichever of them are on.
+const RUN_AFTER: &[(&str, &[&str])] = &[
+    ("standard:annotation", &[]),
+    ("standard:argument-list-wrapping", &["standard:wrapping", "standard:class-signature", "standard:function-signature"]),
+    ("standard:block-comment-initial-star-alignment", &["standard:indent"]),
+    ("standard:chain-method-continuation", &["standard:argument-list-wrapping"]),
+    ("standard:class-signature", &["standard:wrapping", "standard:no-semi"]),
+    ("standard:function-literal", &["standard:chain-method-continuation"]),
+    ("standard:function-signature", &["standard:wrapping", "standard:no-semi"]),
+    ("standard:indent", &[]),
+    ("standard:max-line-length", &["standard:string-template-indent"]),
+    ("standard:modifier-list-spacing", &["standard:annotation"]),
+    ("standard:no-semi", &["standard:wrapping"]),
+    ("standard:no-single-line-block-comment", &[]),
+    ("standard:string-template-indent", &["standard:indent"]),
+    ("standard:trailing-comma-on-call-site", &["standard:wrapping"]),
+    ("standard:trailing-comma-on-declaration-site", &["standard:wrapping"]),
+    ("standard:wrapping", &[]),
+];
+
+/// The rules whose fixer corrects in more than one application what ktlint's rule corrects in
+/// one visit of a node (a signature joined, then its super types or body wrapped): each runs
+/// until it has nothing left to do before the next rule's turn.
+const MULTI_STEP: &[&str] = &["standard:class-signature", "standard:function-signature"];
+
+/// The fixers of the rules that are on, in ktlint's execution order (`RuleProviderSorter`): by
+/// id, the rules that run as late as possible after the others; among each of the two groups,
+/// first the rules that wait for no rule, then, one at a time, the first rule whose rules to run
+/// after (those that are on) have all been placed.
+fn execution_order(props: &Props, only: &[String]) -> Vec<(&'static str, Fixer)> {
+    let on = |id: &str| enabled(props, id);
+    let mut order: Vec<(&'static str, Fixer)> = Vec::new();
+    let mut placed: Vec<&'static str> = Vec::new();
+    for late in [false, true] {
+        let group: Vec<&(&'static str, Fixer)> = FIXERS.iter().filter(|(id, _)| LATE.contains(id) == late && on(id)).collect();
+        let mut waiting: Vec<&(&'static str, Fixer)> = Vec::new();
+        for r in group {
+            if RUN_AFTER.iter().any(|(id, _)| *id == r.0) {
+                waiting.push(r);
+            } else {
+                placed.push(r.0);
+                order.push(*r);
+            }
+        }
+        while !waiting.is_empty() {
+            let ready = waiting.iter().position(|r| {
+                let after = RUN_AFTER.iter().find(|(id, _)| *id == r.0).map_or(&[][..], |(_, a)| *a);
+                // A rule to run after that has no fixer here changes nothing: it counts as placed.
+                after.iter().all(|a| !on(a) || placed.contains(a) || !FIXERS.iter().any(|(id, _)| id == a))
+            });
+            let r = waiting.remove(ready.unwrap_or(0));
+            placed.push(r.0);
+            order.push(*r);
+        }
+    }
+    order.retain(|(id, _)| rule_active(props, only, id));
+    order
+}
+
+/// Format a Kotlin source string with all enabled ktlint fixers: as ktlint does, one rule after
+/// the other in its execution order, each on the file as the rules before it left it, and all of
+/// them again as long as one of them changed something.
 pub fn fix_source(path: &str, src: &str, props: &Props, only: &[String]) -> FixResult {
+    use std::hash::{Hash, Hasher};
     let script = path.ends_with(".kts");
+    let order = execution_order(props, only);
     let mut cur = src.to_string();
     let mut total_edits = 0usize;
     let mut passes = 0u32;
+    // The texts the file had after each run of the rules, the one it came with included: when
+    // rules undo each other's work for ever the file is left at the first text seen twice, which
+    // the next call then leaves alone.
     let mut seen: std::collections::HashSet<u64> = std::collections::HashSet::new();
-    let mut converged = false;
+    {
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        cur.hash(&mut h);
+        seen.insert(h.finish());
+    }
+    let mut ws = KtWorkspace::default();
+    let mut supp = Suppressions::default();
+    // Whether `ws` and `supp` are those of `cur`.
+    let mut parsed = false;
+    // The text before the last fixer's edits and that fixer, until the result is known to parse.
+    let mut undo: Option<(String, usize, usize)> = None;
+    // Fixers whose edits broke the file: not run again.
+    let mut banned: Vec<usize> = Vec::new();
 
-    for _ in 0..32 {
-        let bytes = cur.as_bytes();
-        let mut ws = KtWorkspace::default();
-        if script {
-            ws.parse_script(bytes);
-        } else {
-            ws.parse(bytes);
-        }
-        if ws.syntax_errors > 0 {
-            break;
-        }
-        let f = KtFile::new(path, bytes, &ws.lexed, &ws.tree);
-        if compiler_rejects(&f) {
-            break;
-        }
-        let supp = Suppressions::of(&f, Some(props));
-        let mut edits = Vec::new();
-
-        if rule_active(props, only, "standard:no-trailing-spaces") {
-            fix_no_trailing_spaces(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:final-newline") {
-            fix_final_newline(&f, props, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:no-consecutive-blank-lines") {
-            fix_no_consecutive_blank_lines(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:no-empty-first-line-in-method-block") {
-            fix_no_empty_first_line_in_method_block(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:no-empty-first-line-in-class-body") {
-            fix_no_empty_first_line_in_class_body(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:no-blank-line-before-rbrace") {
-            fix_no_blank_line_before_rbrace(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:no-semi") {
-            fix_no_semi(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:no-empty-class-body") {
-            fix_no_empty_class_body(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:no-unit-return") {
-            fix_no_unit_return(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:modifier-order") {
-            fix_modifier_order(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:import-ordering") {
-            fix_import_ordering(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:colon-spacing") {
-            fix_colon_spacing(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:comma-spacing") {
-            fix_comma_spacing(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:curly-spacing") {
-            fix_curly_spacing(&f, props, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:paren-spacing") {
-            fix_paren_spacing(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:square-brackets-spacing") {
-            fix_square_brackets_spacing(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:dot-spacing") {
-            fix_dot_spacing(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:range-spacing") {
-            fix_range_spacing(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:double-colon-spacing") {
-            fix_double_colon_spacing(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:op-spacing") {
-            fix_op_spacing(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:unary-op-spacing") {
-            fix_unary_op_spacing(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:keyword-spacing") {
-            fix_keyword_spacing(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:comment-spacing") {
-            fix_comment_spacing(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:fun-keyword-spacing") {
-            fix_fun_keyword_spacing(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:spacing-between-function-name-and-opening-parenthesis") {
-            fix_spacing_between_fun_name_and_lparen(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:function-start-of-body-spacing") {
-            fix_function_start_of_body_spacing(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:nullable-type-spacing") {
-            fix_nullable_type_spacing(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:spacing-around-angle-brackets") {
-            fix_spacing_around_angle_brackets(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:try-catch-finally-spacing") {
-            fix_try_catch_finally_spacing(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:unnecessary-parentheses-before-trailing-lambda") {
-            fix_unnecessary_parens_before_trailing_lambda(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:string-template") {
-            fix_string_template(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:trailing-comma-on-declaration-site") {
-            fix_trailing_comma_decl(&f, props, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:trailing-comma-on-call-site") {
-            fix_trailing_comma_call(&f, props, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:no-blank-line-in-list") {
-            fix_no_blank_line_in_list(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:no-single-line-block-comment") {
-            fix_no_single_line_block_comment(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:no-line-break-before-assignment") {
-            fix_no_line_break_before_assignment(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:no-unused-imports") {
-            fix_no_unused_imports(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:no-line-break-after-else") {
-            fix_no_line_break_after_else(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:then-spacing") {
-            fix_then_spacing(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:type-argument-list-spacing") {
-            fix_type_argument_list_spacing(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:type-parameter-list-spacing") {
-            fix_type_parameter_list_spacing(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:annotation-spacing") {
-            fix_annotation_spacing(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:parameter-list-spacing") {
-            fix_parameter_list_spacing(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:function-return-type-spacing") {
-            super::fix_spacing::fix_function_return_type_spacing(&f, props, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:function-type-modifier-spacing") {
-            super::fix_spacing::fix_function_type_modifier_spacing(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:function-type-reference-spacing") {
-            super::fix_spacing::fix_function_type_reference_spacing(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:modifier-list-spacing") {
-            super::fix_spacing::fix_modifier_list_spacing(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:no-blank-lines-in-chained-method-calls") {
-            super::fix_blank_lines::fix_no_blank_lines_in_chained_method_calls(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:blank-line-before-declaration") {
-            super::fix_blank_lines::fix_blank_line_before_declaration(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:blank-line-between-when-conditions") {
-            super::fix_blank_lines::fix_blank_line_between_when_conditions(&f, props, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:spacing-between-declarations-with-annotations") {
-            super::fix_blank_lines::fix_spacing_between_declarations_with_annotations(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:spacing-between-declarations-with-comments") {
-            super::fix_blank_lines::fix_spacing_between_declarations_with_comments(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:block-comment-initial-star-alignment") {
-            super::fix_comments::fix_block_comment_initial_star_alignment(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:comment-wrapping") {
-            super::fix_comments::fix_comment_wrapping(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:kdoc-wrapping") {
-            super::fix_comments::fix_kdoc_wrapping(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:function-expression-body") {
-            super::fix_bracing::fix_function_expression_body(&f, props, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:if-else-bracing") {
-            super::fix_bracing::fix_if_else_bracing(&f, props, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:multiline-if-else") {
-            super::fix_bracing::fix_multiline_if_else(&f, props, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:multiline-loop") {
-            super::fix_bracing::fix_multiline_loop(&f, props, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:when-entry-bracing") {
-            super::fix_bracing::fix_when_entry_bracing(&f, props, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:if-else-wrapping") {
-            super::fix_bracing::fix_if_else_wrapping(&f, props, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:chain-wrapping") {
-            super::fix_wrapping::fix_chain_wrapping(&f, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:enum-wrapping") {
-            super::fix_wrapping::fix_enum_wrapping(&f, props, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:statement-wrapping") {
-            super::fix_wrapping::fix_statement_wrapping(&f, props, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:annotation") {
-            super::fix_wrapping::fix_annotation(&f, props, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:string-template-indent") {
-            super::fix_wrapping::fix_string_template_indent(&f, props, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:property-wrapping") {
-            super::fix_wrapping::fix_property_wrapping(&f, props, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:parameter-wrapping") {
-            super::fix_wrapping::fix_parameter_wrapping(&f, props, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:context-receiver-wrapping") {
-            super::fix_wrapping::fix_context_receiver_wrapping(&f, props, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:context-receiver-list-wrapping") {
-            super::fix_wrapping::fix_context_receiver_list_wrapping(&f, props, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:binary-expression-wrapping") {
-            super::fix_wrapping::fix_binary_expression_wrapping(&f, props, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:multiline-expression-wrapping") {
-            super::fix_wrapping::fix_multiline_expression_wrapping(&f, props, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:expression-operand-wrapping") {
-            super::fix_signatures::fix_expression_operand_wrapping(&f, props, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:argument-list-wrapping") {
-            super::fix_signatures::fix_argument_list_wrapping(&f, props, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:parameter-list-wrapping") {
-            super::fix_signatures::fix_parameter_list_wrapping(&f, props, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:chain-method-continuation") {
-            super::fix_signatures::fix_chain_method_continuation(&f, props, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:function-signature") {
-            super::fix_signatures::fix_function_signature(&f, props, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:class-signature") {
-            super::fix_signatures::fix_class_signature(&f, props, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:function-literal") {
-            super::fix_signatures::fix_function_literal(&f, props, &supp, &mut edits);
-        }
-        if rule_active(props, only, "standard:no-multi-spaces") {
-            fix_no_multi_spaces(&f, &supp, &mut edits);
-        }
-        if edits.is_empty() && rule_active(props, only, "standard:wrapping") {
-            super::fix_wrapping::fix_wrapping(&f, props, &supp, &mut edits);
-        }
-        if edits.is_empty() && rule_active(props, only, "standard:indent") {
-            super::indent::fix_indent(&f, props, &supp, &mut edits);
-        }
-
-        match apply_edits(&cur, edits) {
-            Some((next, n)) => {
-                use std::hash::{Hash, Hasher};
-                let mut h = std::collections::hash_map::DefaultHasher::new();
-                next.hash(&mut h);
-                if !seen.insert(h.finish()) {
-                    break;
+    'runs: for _ in 0..12 {
+        let mut mutated = false;
+        for (i, (id, fixer)) in order.iter().enumerate() {
+            if banned.contains(&i) {
+                continue;
+            }
+            if !parsed {
+                loop {
+                    let bytes = cur.as_bytes();
+                    if script {
+                        ws.parse_script(bytes);
+                    } else {
+                        ws.parse(bytes);
+                    }
+                    let ok = ws.syntax_errors == 0 && {
+                        let f = KtFile::new(path, bytes, &ws.lexed, &ws.tree);
+                        let ok = !compiler_rejects(&f);
+                        if ok {
+                            supp = Suppressions::of(&f, Some(props));
+                        }
+                        ok
+                    };
+                    if ok {
+                        undo = None;
+                        break;
+                    }
+                    // A file that does not parse is never modified; edits that broke it are undone.
+                    match undo.take() {
+                        Some((before, by, n)) => {
+                            cur = before;
+                            banned.push(by);
+                            total_edits -= n;
+                        }
+                        None => break 'runs,
+                    }
                 }
-                cur = next;
+                parsed = true;
+                if banned.contains(&i) {
+                    continue;
+                }
+            }
+            // A fixer that leaves sites for the next round runs again on what it made of the file;
+            // so does one that corrects in steps what ktlint corrects in one visit of a node.
+            let mut steps = if MULTI_STEP.contains(id) { 4 } else { 0 };
+            let mut slot_seen: Vec<u64> = Vec::new();
+            for round in 0..200 {
+                if round > 0 {
+                    let bytes = cur.as_bytes();
+                    if script {
+                        ws.parse_script(bytes);
+                    } else {
+                        ws.parse(bytes);
+                    }
+                    let f = KtFile::new(path, bytes, &ws.lexed, &ws.tree);
+                    if ws.syntax_errors > 0 || compiler_rejects(&f) {
+                        // Left unparsed: the check before the next fixer undoes the last edits.
+                        break;
+                    }
+                    supp = Suppressions::of(&f, Some(props));
+                    parsed = true;
+                    undo = None;
+                }
+                let (next, again) = {
+                    let f = KtFile::new(path, cur.as_bytes(), &ws.lexed, &ws.tree);
+                    let mut edits = Vec::new();
+                    fixer(&f, props, &supp, &mut edits);
+                    let (edits, again) = select_sites(&cur, edits);
+                    (apply_edits(&cur, edits), again)
+                };
+                let Some((next, n)) = next else { break };
+                undo = Some((std::mem::replace(&mut cur, next), i, n));
+                parsed = false;
+                mutated = true;
                 total_edits += n;
                 passes += 1;
-            }
-            None => {
-                converged = true;
-                break;
+                if !again {
+                    if steps == 0 {
+                        break;
+                    }
+                    steps -= 1;
+                    let mut h = std::collections::hash_map::DefaultHasher::new();
+                    cur.hash(&mut h);
+                    if slot_seen.contains(&h.finish()) {
+                        break;
+                    }
+                    slot_seen.push(h.finish());
+                }
             }
         }
+        if !mutated {
+            break;
+        }
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        cur.hash(&mut h);
+        if !seen.insert(h.finish()) {
+            break;
+        }
     }
-
-    // If the loop hit the pass cap or broke an oscillation before `standard:indent` got a clean
-    // pass, run `fix_indent` once so indentation is not left broken across the file.
-    if !converged && rule_active(props, only, "standard:indent") {
+    // The last edits, if the file does not parse with them, are undone too.
+    if let Some((before, _, n)) = undo {
         let bytes = cur.as_bytes();
-        let mut ws = KtWorkspace::default();
         if script {
             ws.parse_script(bytes);
         } else {
             ws.parse(bytes);
         }
-        if ws.syntax_errors == 0 {
-            let f = KtFile::new(path, bytes, &ws.lexed, &ws.tree);
-            if !compiler_rejects(&f) {
-                let supp = Suppressions::of(&f, Some(props));
-                let mut edits = Vec::new();
-                super::indent::fix_indent(&f, props, &supp, &mut edits);
-                if let Some((next, n)) = apply_edits(&cur, edits) {
-                    cur = next;
-                    total_edits += n;
-                    passes += 1;
-                }
-            }
+        if ws.syntax_errors > 0 || compiler_rejects(&KtFile::new(path, bytes, &ws.lexed, &ws.tree)) {
+            cur = before;
+            total_edits -= n;
         }
     }
 
@@ -409,6 +437,79 @@ fn in_string_or_comment(f: &KtFile, offset: usize) -> bool {
         }
     }
     false
+}
+
+/// What the check rule `id` reports in this file, as (offset, message), without what a
+/// suppression covers: a fixer that goes by it edits exactly where its rule reports.
+pub(super) fn rule_findings(f: &KtFile, props: &Props, supp: &Suppressions, id: &str) -> Vec<(u32, String)> {
+    let Some(rule) = super::by_id(id) else { return Vec::new() };
+    let mut sink = crate::rules::Sink::new();
+    sink.ktlint = Some(std::sync::Arc::new(props.clone()));
+    rule.file(f, &mut sink);
+    let kinds = rule.kinds();
+    if !kinds.is_empty() {
+        for n in 0..f.tree.len() {
+            if kinds.contains(&f.tree.k(n)) {
+                rule.node(f, n, &mut sink);
+            }
+        }
+    }
+    let tok_kinds = rule.tokens();
+    let gaps = rule.wants_gaps();
+    if gaps || !tok_kinds.is_empty() {
+        let toks = &f.lexed.toks;
+        for t in 0..toks.len() {
+            if gaps {
+                let from = if t > 0 {
+                    toks[t - 1].end
+                } else if f.src.starts_with(&[0xEF, 0xBB, 0xBF]) {
+                    3
+                } else {
+                    0
+                };
+                if from < toks[t].start {
+                    rule.gap(f, t as u32, from, toks[t].start, &mut sink);
+                }
+            }
+            if tok_kinds.contains(&toks[t].kind) {
+                rule.token(f, t as u32, &mut sink);
+            }
+        }
+    }
+    sink.raw.into_iter().filter(|r| r.line == 0 && !supp.suppressed(r.off, id)).map(|r| (r.off, r.msg)).collect()
+}
+
+/// ktlint's `ASTNode.indent()` for a node that starts at `off`: a line break, then what follows
+/// the last line break of the nearest white space before it that holds one.
+pub(super) fn indent_before(f: &KtFile, off: u32) -> String {
+    let cs = &f.lexed.comments;
+    let toks = &f.lexed.toks;
+    let mut i = (off as usize).min(f.src.len());
+    while let Some(nl) = f.src[..i].iter().rposition(|&c| c == b'\n') {
+        // A line break of white space: in no comment and no token (a string's, say).
+        let ci = cs.partition_point(|c| c.end as usize <= nl);
+        let ti = toks.partition_point(|t| t.end as usize <= nl);
+        let in_comment = ci < cs.len() && cs[ci].start as usize <= nl;
+        let in_tok = ti < toks.len() && (toks[ti].start as usize) <= nl;
+        if !in_comment && !in_tok {
+            let mut e = f.src.len();
+            if ci < cs.len() {
+                e = e.min(cs[ci].start as usize);
+            }
+            if ti < toks.len() {
+                e = e.min(toks[ti].start as usize);
+            }
+            let e = e.max(nl + 1);
+            let tail = &f.src[nl + 1..e];
+            let tail = match tail.iter().rposition(|&c| c == b'\n') {
+                Some(p) => &tail[p + 1..],
+                None => tail,
+            };
+            return format!("\n{}", String::from_utf8_lossy(tail));
+        }
+        i = nl;
+    }
+    "\n".to_string()
 }
 
 pub(super) fn has_comment_between(f: &KtFile, a: u32, b: u32) -> bool {
@@ -473,20 +574,18 @@ pub(super) fn upsert_ws_after(f: &KtFile, offset: u32, replacement: String, edit
 // ---------------------------------------------------------------------------------------------
 // Whitespace & Blank Lines
 
-fn fix_no_trailing_spaces(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
+/// `NoTrailingSpacesRule`: the white space at the end of each line it reports goes (in comments
+/// too).
+fn fix_no_trailing_spaces(f: &KtFile, props: &Props, supp: &Suppressions, edits: &mut Vec<Edit>) {
     let src = f.src;
-    let mut pos = 0usize;
-    while pos < src.len() {
-        let nl = src[pos..].iter().position(|&b| b == b'\n').map(|i| pos + i).unwrap_or(src.len());
-        let line_end = if nl > pos && src[nl - 1] == b'\r' { nl - 1 } else { nl };
-        let mut trim = line_end;
-        while trim > pos && (src[trim - 1] == b' ' || src[trim - 1] == b'\t') {
-            trim -= 1;
+    for (off, _) in rule_findings(f, props, supp, "standard:no-trailing-spaces") {
+        let at = off as usize;
+        let nl = src[at..].iter().position(|&b| b == b'\n').map_or(src.len(), |i| at + i);
+        let end = if nl > at && src[nl - 1] == b'\r' { nl - 1 } else { nl };
+        // In a line comment the rest of the line is the comment's own text: any white space.
+        if end > at && std::str::from_utf8(&src[at..end]).is_ok_and(|t| t.chars().all(super::util::kt_whitespace)) {
+            edits.push(Edit { start: at, end, replacement: String::new() });
         }
-        if trim < line_end && !in_string_or_comment(f, trim) && !supp.suppressed(trim as u32, "standard:no-trailing-spaces") {
-            edits.push(Edit { start: trim, end: line_end, replacement: String::new() });
-        }
-        pos = if nl < src.len() { nl + 1 } else { src.len() };
     }
 }
 
@@ -655,15 +754,18 @@ fn fix_no_blank_line_before_rbrace(f: &KtFile, supp: &Suppressions, edits: &mut 
     }
 }
 
-fn fix_no_multi_spaces(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
-    let toks = &f.lexed.toks;
-    for i in 0..toks.len().saturating_sub(1) {
-        let a = toks[i].end;
-        let b = toks[i + 1].start;
-        if let Some(gap) = same_line_gap(f, a, b) {
-            if gap.len() >= 2 && gap.iter().all(|&c| c == b' ') && !supp.suppressed(a, "standard:no-multi-spaces") {
-                edits.push(Edit { start: a as usize, end: b as usize, replacement: " ".to_string() });
-            }
+/// `NoMultipleSpacesRule`: the white space it reports (what comes before its first line break)
+/// becomes a single space.
+fn fix_no_multi_spaces(f: &KtFile, props: &Props, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    let src = f.src;
+    for (off, _) in rule_findings(f, props, supp, "standard:no-multi-spaces") {
+        let Some(start) = (off as usize).checked_sub(1) else { continue };
+        let mut end = start;
+        while end < src.len() && matches!(src[end], b' ' | b'\t' | b'\x0c') {
+            end += 1;
+        }
+        if end > start + 1 {
+            edits.push(Edit { start, end, replacement: " ".to_string() });
         }
     }
 }
@@ -671,41 +773,27 @@ fn fix_no_multi_spaces(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
 // ---------------------------------------------------------------------------------------------
 // Declarations & Semicolons
 
-fn fix_no_semi(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
+/// `NoSemicolonsRule`: an unnecessary semicolon goes, with the white space before it when white
+/// space (or nothing) follows it too; a space is added after one that lacks it.
+fn fix_no_semi(f: &KtFile, props: &Props, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    use super::util::{next_leaf_of_tok, prev_leaf_of_tok, Leaf};
     let toks = &f.lexed.toks;
-    for (i, tok) in toks.iter().enumerate() {
-        if tok.kind != T::Semi {
-            continue;
-        }
-        if supp.suppressed(tok.start, "standard:no-semi") {
-            continue;
-        }
-        // Keep semicolons inside enum bodies (separating entries from members) or separating
-        // two statements on the same line.
-        let next = toks.get(i + 1);
-        let at_eol = match next {
-            None => true,
-            Some(nt) => {
-                nt.kind == T::Eof
-                    || f.src[tok.end as usize..nt.start as usize].contains(&b'\n')
-                    || nt.kind == T::RBrace
+    for (off, msg) in rule_findings(f, props, supp, "standard:no-semi") {
+        if msg == "Unnecessary semicolon" {
+            let t = toks.partition_point(|t| t.start < off);
+            if t >= toks.len() || toks[t].start != off || toks[t].kind != T::Semi {
+                continue;
             }
-        };
-        if !at_eol {
-            continue;
-        }
-        // Skip enum class bodies conservatively.
-        let in_enum = (0..f.tree.len()).any(|n| {
-            f.tree.k(n) == K::EnumEntry && {
-                let p = f.tree.parent_of(n).unwrap_or(0);
-                let (s, e) = f.span(p);
-                s <= tok.start && tok.end <= e
+            let mut start = off;
+            if let Some(Leaf::Ws(s, _)) = prev_leaf_of_tok(f, t as u32) {
+                if matches!(next_leaf_of_tok(f, t as u32), None | Some(Leaf::Ws(..))) {
+                    start = s;
+                }
             }
-        });
-        if in_enum {
-            continue;
+            edits.push(Edit { start: start as usize, end: toks[t].end as usize, replacement: String::new() });
+        } else if msg.starts_with("Missing spacing after") {
+            edits.push(Edit { start: off as usize, end: off as usize, replacement: " ".to_string() });
         }
-        edits.push(Edit { start: tok.start as usize, end: tok.end as usize, replacement: String::new() });
     }
 }
 
@@ -869,24 +957,28 @@ fn fix_modifier_order(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
     }
 }
 
-fn fix_import_ordering(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
+/// `ImportOrderingRule`: a list out of order is rewritten in the layout's order, without its
+/// repeated directives; one that only repeats directives loses them. A list with a comment
+/// between two directives is left as it is.
+fn fix_import_ordering(f: &KtFile, props: &Props, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    const ID: &str = "standard:import-ordering";
     let tree = f.tree;
-    let Some(list) = tree.child(0, K::ImportList) else { return };
-    let imports: Vec<u32> = tree.children(list).filter(|&c| tree.k(c) == K::ImportDirective).collect();
-    if imports.len() < 2 {
-        return;
-    }
-    let (start, end) = f.span(list);
-    if has_comment_between(f, start, end) || supp.suppressed(start, "standard:import-ordering") {
-        return;
-    }
-    let lines: Vec<&str> = imports.iter().map(|&n| f.text_str(n).trim()).collect();
-    let mut sorted = lines.clone();
-    sorted.sort();
-    sorted.dedup();
-    let replacement = sorted.join("\n");
-    if replacement != f.text_str(list).trim() {
-        edits.push(Edit { start: start as usize, end: end as usize, replacement });
+    for list in 0..tree.len() {
+        if tree.k(list) != K::ImportList {
+            continue;
+        }
+        let Some(a) = super::import_ordering::analyse(f, list, &EcView { props }) else { continue };
+        if a.has_comments {
+            continue;
+        }
+        let replacement = if a.out_of_order && !supp.suppressed(a.start, ID) {
+            a.sorted
+        } else if a.duplicates.iter().any(|(off, _)| !supp.suppressed(*off, ID)) {
+            a.as_written
+        } else {
+            continue;
+        };
+        edits.push(Edit { start: a.start as usize, end: a.end as usize, replacement });
     }
 }
 
@@ -934,18 +1026,35 @@ fn fix_colon_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
     }
 }
 
-fn fix_comma_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
+/// `SpacingAroundCommaRule`: the white space before a comma goes (a comma on a line of its own
+/// after a comment moves up to the code before the comment instead); a space is added after one
+/// that lacks it.
+fn fix_comma_spacing(f: &KtFile, props: &Props, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    use super::util::{next_leaf_of_tok, Leaf};
     let toks = &f.lexed.toks;
-    for (i, tok) in toks.iter().enumerate() {
-        if tok.kind != T::Comma || i == 0 || i + 1 >= toks.len() {
-            continue;
-        }
-        if supp.suppressed(tok.start, "standard:comma-spacing") {
-            continue;
-        }
-        ensure_no_space_between(f, toks[i - 1].end, tok.start, edits);
-        if !matches!(toks[i + 1].kind, T::RPar | T::RBracket | T::RBrace | T::Gt) {
-            ensure_single_space_between(f, tok.end, toks[i + 1].start, edits);
+    for (off, msg) in rule_findings(f, props, supp, "standard:comma-spacing") {
+        if msg.starts_with("Unexpected spacing before") {
+            // The white space from `off` to the comma.
+            let t = toks.partition_point(|t| t.start < off);
+            if t == 0 || t >= toks.len() || toks[t].kind != T::Comma {
+                continue;
+            }
+            let comma = toks[t];
+            let ws = &f.src[off as usize..comma.start as usize];
+            let after_comment = f.lexed.comments.iter().any(|c| c.end == off);
+            if after_comment && ws.contains(&b'\n') {
+                let prev_end = toks[t - 1].end as usize;
+                let mut end = comma.end;
+                if let Some(Leaf::Ws(_, e)) = next_leaf_of_tok(f, t as u32) {
+                    end = e;
+                }
+                edits.push(Edit { start: prev_end, end: prev_end, replacement: ",".to_string() });
+                edits.push(Edit { start: comma.start as usize, end: end as usize, replacement: String::new() });
+            } else {
+                edits.push(Edit { start: off as usize, end: comma.start as usize, replacement: String::new() });
+            }
+        } else if msg.starts_with("Missing spacing after") {
+            edits.push(Edit { start: off as usize, end: off as usize, replacement: " ".to_string() });
         }
     }
 }
@@ -989,13 +1098,34 @@ fn fix_curly_spacing(f: &KtFile, props: &Props, supp: &Suppressions, edits: &mut
     }
 }
 
-fn fix_paren_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
+/// `SpacingAroundParensRule`: the white space it reports before or after a parenthesis goes (a
+/// line break too, when the rule reports it: after `(` or before `)` of a list otherwise on one line).
+fn fix_paren_spacing(f: &KtFile, props: &Props, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    use super::util::{next_leaf_of_tok, prev_leaf_of_tok, Leaf};
     let toks = &f.lexed.toks;
-    for (i, tok) in toks.iter().enumerate() {
-        if tok.kind == T::LPar && i + 1 < toks.len() && !supp.suppressed(tok.start, "standard:paren-spacing") {
-            ensure_no_space_between(f, tok.end, toks[i + 1].start, edits);
-        } else if tok.kind == T::RPar && i > 0 && !supp.suppressed(tok.start, "standard:paren-spacing") {
-            ensure_no_space_between(f, toks[i - 1].end, tok.start, edits);
+    for (off, msg) in rule_findings(f, props, supp, "standard:paren-spacing") {
+        let (before, after) = (msg.contains("around") || msg.contains("before"), msg.contains("around") || msg.contains("after"));
+        // The parenthesis: at the offset, right before it (spacing after), or the first token
+        // after it (spacing before, reported at the white space).
+        let t = if msg.contains("around") {
+            toks.partition_point(|t| t.start < off)
+        } else if after {
+            toks.partition_point(|t| t.end < off)
+        } else {
+            toks.partition_point(|t| t.start <= off)
+        };
+        if t >= toks.len() || !matches!(toks[t].kind, T::LPar | T::RPar) {
+            continue;
+        }
+        if before {
+            if let Some(Leaf::Ws(s, e)) = prev_leaf_of_tok(f, t as u32) {
+                edits.push(Edit { start: s as usize, end: e as usize, replacement: String::new() });
+            }
+        }
+        if after {
+            if let Some(Leaf::Ws(s, e)) = next_leaf_of_tok(f, t as u32) {
+                edits.push(Edit { start: s as usize, end: e as usize, replacement: String::new() });
+            }
         }
     }
 }
@@ -1033,15 +1163,32 @@ fn fix_dot_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
     }
 }
 
-fn fix_range_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
+/// `SpacingAroundRangeOperatorRule`: the white space it reports around `..` or `..<` goes.
+fn fix_range_spacing(f: &KtFile, props: &Props, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    use super::util::{next_leaf_of_tok, prev_leaf_of_tok, Leaf};
     let toks = &f.lexed.toks;
-    for (i, tok) in toks.iter().enumerate() {
-        if matches!(tok.kind, T::Range | T::RangeUntil) && i > 0 && i + 1 < toks.len() {
-            if supp.suppressed(tok.start, "standard:range-spacing") {
-                continue;
+    for (off, msg) in rule_findings(f, props, supp, "standard:range-spacing") {
+        // The operator: at the offset (spacing around), the first token after the white space
+        // reported (before), or the token that ends where it starts (after).
+        let (t, before, after) = if msg.contains("around") {
+            (toks.partition_point(|t| t.start < off), true, true)
+        } else if msg.contains("before") {
+            (toks.partition_point(|t| t.start <= off), true, false)
+        } else {
+            (toks.partition_point(|t| t.end < off), false, true)
+        };
+        if t >= toks.len() || !matches!(toks[t].kind, T::Range | T::RangeUntil) {
+            continue;
+        }
+        if before {
+            if let Some(Leaf::Ws(s, e)) = prev_leaf_of_tok(f, t as u32) {
+                edits.push(Edit { start: s as usize, end: e as usize, replacement: String::new() });
             }
-            ensure_no_space_between(f, toks[i - 1].end, tok.start, edits);
-            ensure_no_space_between(f, tok.end, toks[i + 1].start, edits);
+        }
+        if after {
+            if let Some(Leaf::Ws(s, e)) = next_leaf_of_tok(f, t as u32) {
+                edits.push(Edit { start: s as usize, end: e as usize, replacement: String::new() });
+            }
         }
     }
 }
@@ -1079,34 +1226,21 @@ fn fix_double_colon_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edi
     }
 }
 
-fn fix_op_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
-    let tree = f.tree;
-    for n in 0..tree.len() {
-        if tree.k(n) != K::Binary {
-            continue;
-        }
-        let Some(op) = tree.child(n, K::OperationRef) else { continue };
-        let op_t = tree.tok_start[op as usize];
-        let kind = f.tok(op_t).kind;
-        if !matches!(
-            kind,
-            T::Plus | T::Minus | T::Mul | T::Div | T::Perc
-                | T::Eq | T::PlusEq | T::MinusEq | T::MulEq | T::DivEq | T::PercEq
-                | T::EqEq | T::ExclEq | T::EqEqEq | T::ExclEqEq
-                | T::Lt | T::Gt | T::LtEq | T::GtEq
-                | T::AndAnd | T::OrOr | T::Elvis
-        ) {
-            continue;
-        }
-        let (op_s, op_e) = f.span(op);
-        if supp.suppressed(op_s, "standard:op-spacing") {
-            continue;
-        }
-        if op_t > 0 {
-            ensure_single_space_between(f, f.tok(op_t - 1).end, op_s, edits);
-        }
-        if (op_t as usize) + 1 < f.lexed.toks.len() {
-            ensure_single_space_between(f, op_e, f.tok(op_t + 1).start, edits);
+/// `SpacingAroundOperatorsRule`: a space on each side of the operator, arrow, assignment or infix
+/// function name the rule reports as lacking one.
+fn fix_op_spacing(f: &KtFile, props: &Props, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    let toks = &f.lexed.toks;
+    for (off, msg) in rule_findings(f, props, supp, "standard:op-spacing") {
+        let at = off as usize;
+        if msg.starts_with("Missing spacing around") {
+            let t = toks.partition_point(|t| t.start < off);
+            if t < toks.len() && toks[t].start == off {
+                edits.push(Edit { start: at, end: at, replacement: " ".to_string() });
+                let end = toks[t].end as usize;
+                edits.push(Edit { start: end, end, replacement: " ".to_string() });
+            }
+        } else if msg.starts_with("Missing spacing before") || msg.starts_with("Missing spacing after") {
+            edits.push(Edit { start: at, end: at, replacement: " ".to_string() });
         }
     }
 }
@@ -1148,28 +1282,18 @@ fn fix_keyword_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
     }
 }
 
-fn fix_comment_spacing(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
-    for cm in &f.lexed.comments {
-        if cm.kind != CommentKind::Line {
+/// `CommentSpacingRule`: a space before the `//` the rule reports as lacking one, and one after it.
+fn fix_comment_spacing(f: &KtFile, props: &Props, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    for (off, msg) in rule_findings(f, props, supp, "standard:comment-spacing") {
+        let at = off as usize;
+        if !f.src[at..].starts_with(b"//") {
             continue;
         }
-        if supp.suppressed(cm.start, "standard:comment-spacing") {
-            continue;
+        if msg == "Missing space before //" {
+            edits.push(Edit { start: at, end: at, replacement: " ".to_string() });
+        } else if msg == "Missing space after //" {
+            edits.push(Edit { start: at + 2, end: at + 2, replacement: " ".to_string() });
         }
-        let raw = &f.src[cm.start as usize..cm.end as usize];
-        let Some(rest) = raw.strip_prefix(b"//") else { continue };
-        if rest.is_empty() || matches!(rest[0], b' ' | b'\t' | b'/' | b'!' | b'#') {
-            continue;
-        }
-        // Keep `//noinspection` and `//region`/`//endregion`.
-        if rest.starts_with(b"noinspection") || rest.starts_with(b"region") || rest.starts_with(b"endregion") {
-            continue;
-        }
-        edits.push(Edit {
-            start: (cm.start + 2) as usize,
-            end: (cm.start + 2) as usize,
-            replacement: " ".to_string(),
-        });
     }
 }
 
@@ -1381,158 +1505,137 @@ fn fix_string_template(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
     }
 }
 
-fn fix_trailing_comma_in_list(
-    f: &KtFile,
-    list_kind: K,
-    item_kind: K,
-    allow: bool,
-    rule_id: &str,
-    supp: &Suppressions,
-    edits: &mut Vec<Edit>,
-) {
-    let tree = f.tree;
-    for n in 0..tree.len() {
-        if tree.k(n) != list_kind {
-            continue;
-        }
-        // Lambda parameter lists are owned by `FunctionLiteral` (no enclosing `(...)`; a
-        // destructuring parameter's own `(...)` would otherwise be mistaken for the list parens).
-        if list_kind == K::ValueParameterList
-            && tree.parent_of(n).is_some_and(|p| tree.k(p) == K::FunctionLiteral)
-        {
-            continue;
-        }
-        let ts = tree.tok_start[n as usize];
-        let te = tree.tok_end[n as usize];
-        if te < ts + 3
-            || f.tok(ts).kind != T::LPar
-            || f.tok(te - 1).kind != T::RPar
-            || super::tree_util::last_own(f, n, T::RPar) != Some(te - 1)
-        {
-            continue;
-        }
-        let Some(last_item) = tree.children(n).filter(|&c| tree.k(c) == item_kind).last() else {
-            continue;
-        };
-        let last_end = f.span(last_item).1;
-        let rpar_start = f.tok(te - 1).start;
-        if last_end > rpar_start {
-            continue;
-        }
-        let trailing_comma = (tree.tok_end[last_item as usize]..te - 1).find(|&t| f.tok(t).kind == T::Comma);
-        let multiline = f.src[last_end as usize..rpar_start as usize].contains(&b'\n');
-        if !allow || !multiline {
-            if let Some(ct) = trailing_comma {
-                let ct_tok = f.tok(ct);
-                if !supp.suppressed(ct_tok.start, rule_id) {
-                    edits.push(Edit {
-                        start: ct_tok.start as usize,
-                        end: ct_tok.end as usize,
-                        replacement: String::new(),
-                    });
-                }
+/// The comma a trailing-comma rule reports as unnecessary goes; a missing one is added where the
+/// rule reports it (the end of the code leaf before the closing token).
+fn fix_trailing_comma_call(f: &KtFile, props: &Props, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    for (off, msg) in rule_findings(f, props, supp, "standard:trailing-comma-on-call-site") {
+        let at = off as usize;
+        if msg.starts_with("Unnecessary trailing comma") {
+            if f.src.get(at) == Some(&b',') {
+                edits.push(Edit { start: at, end: at + 1, replacement: String::new() });
             }
-            continue;
+        } else if msg.starts_with("Missing trailing comma") {
+            edits.push(Edit { start: at, end: at, replacement: ",".to_string() });
         }
-        if trailing_comma.is_some() || supp.suppressed(last_end, rule_id) {
-            continue;
-        }
-        edits.push(Edit {
-            start: last_end as usize,
-            end: last_end as usize,
-            replacement: ",".to_string(),
-        });
     }
 }
 
+/// `TrailingCommaOnDeclarationSiteRule`'s corrections, for each of its findings: an unnecessary
+/// comma is removed; a missing one is added after the last code leaf (with a line break before
+/// the arrow of a lambda or a `when` entry that has none; before the `;` that ends an enum's
+/// entries, which then goes to a line of its own).
 fn fix_trailing_comma_decl(f: &KtFile, props: &Props, supp: &Suppressions, edits: &mut Vec<Edit>) {
-    let ec = EcView { props };
-    let allow = ec.bool("ij_kotlin_allow_trailing_comma", true);
-    fix_trailing_comma_in_list(
-        f,
-        K::ValueParameterList,
-        K::ValueParameter,
-        allow,
-        "standard:trailing-comma-on-declaration-site",
-        supp,
-        edits,
-    );
-}
-
-fn fix_trailing_comma_call(f: &KtFile, props: &Props, supp: &Suppressions, edits: &mut Vec<Edit>) {
-    let ec = EcView { props };
-    let allow = ec.bool("ij_kotlin_allow_trailing_comma_on_call_site", true);
-    fix_trailing_comma_in_list(
-        f,
-        K::ValueArgumentList,
-        K::ValueArgument,
-        allow,
-        "standard:trailing-comma-on-call-site",
-        supp,
-        edits,
-    );
-}
-
-fn fix_no_blank_line_in_list(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
-    let tree = f.tree;
-    for n in 0..tree.len() {
-        if !matches!(tree.k(n), K::ValueParameterList | K::ValueArgumentList) {
+    use super::util::{owner, prev_leaf_of_tok, Leaf};
+    let toks = &f.lexed.toks;
+    for (off, msg) in rule_findings(f, props, supp, "standard:trailing-comma-on-declaration-site") {
+        let at = off as usize;
+        if msg.starts_with("Unnecessary trailing comma") {
+            if f.src.get(at) == Some(&b',') {
+                edits.push(Edit { start: at, end: at + 1, replacement: String::new() });
+            }
             continue;
         }
-        let ts = tree.tok_start[n as usize];
-        let te = tree.tok_end[n as usize];
-        for t in ts..te.saturating_sub(1) {
-            let a = f.tok(t).end as usize;
-            let b = f.tok(t + 1).start as usize;
-            if a >= b || has_comment_between(f, a as u32, b as u32) {
+        // The closing token: the first one at or after the reported offset (a missing comma is
+        // reported at the end of the code leaf before it; a misplaced arrow at its comma).
+        let close = toks.partition_point(|t| t.start < off) as u32;
+        if close == 0 || close as usize >= toks.len() {
+            continue;
+        }
+        if msg.starts_with("Expected a newline between the trailing comma and") {
+            // `close` is the comma; the arrow follows it.
+            let arrow = close + 1;
+            if (arrow as usize) < toks.len() && f.tok(arrow).kind == T::Arrow {
+                let entry = owner(f, arrow);
+                let indent = indent_before(f, f.span(entry).0);
+                let (s, e) = match prev_leaf_of_tok(f, arrow) {
+                    Some(Leaf::Ws(s, e)) => (s, e),
+                    _ => (f.tok(arrow).start, f.tok(arrow).start),
+                };
+                edits.push(Edit { start: s as usize, end: e as usize, replacement: indent });
+            }
+            continue;
+        }
+        if !msg.starts_with("Missing trailing comma") {
+            continue;
+        }
+        let prev = close - 1;
+        if f.tok(prev).end != off {
+            continue;
+        }
+        if f.tok(close).kind == T::Semi {
+            // `B;` → `B,⏎;`: the comma goes right before the `;`, which moves to a line indented
+            // as the white space before the last code leaf's parent (else as that leaf's line).
+            let parent = owner(f, prev);
+            let pstart = crate::rules::psi::psi_start(f, parent);
+            let indent = match super::line_util::leaf_at(f, pstart).and_then(|l| super::util::prev_leaf(f, l)) {
+                Some(l @ Leaf::Ws(..)) => String::from_utf8_lossy(l.text(f)).into_owned(),
+                _ => indent_before(f, f.tok(prev).start),
+            };
+            let semi = f.tok(close);
+            edits.push(Edit { start: semi.start as usize, end: semi.end as usize, replacement: format!(",{indent};") });
+            continue;
+        }
+        if msg.starts_with("Missing trailing comma and newline") {
+            let indent = indent_before(f, f.span(owner(f, prev)).0);
+            match prev_leaf_of_tok(f, close) {
+                // White space before the arrow: it becomes the line break.
+                Some(Leaf::Ws(s, e)) => {
+                    if s as usize == at {
+                        edits.push(Edit { start: at, end: e as usize, replacement: format!(",{indent}") });
+                    } else {
+                        edits.push(Edit { start: at, end: at, replacement: ",".to_string() });
+                        edits.push(Edit { start: s as usize, end: e as usize, replacement: indent });
+                    }
+                }
+                // A comment or the code leaf itself: the line break goes right after the code leaf.
+                _ => edits.push(Edit { start: at, end: at, replacement: format!(",{indent}") }),
+            }
+            continue;
+        }
+        edits.push(Edit { start: at, end: at, replacement: ",".to_string() });
+    }
+}
+
+/// `NoBlankLineInListRule`: the white space it reports becomes a single line break (keeping what
+/// follows its last one), or a single space where ktlint puts one.
+fn fix_no_blank_line_in_list(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    let toks = &f.lexed.toks;
+    for t in 1..toks.len() {
+        let (from, to) = (toks[t - 1].end, toks[t].start);
+        if from >= to {
+            continue;
+        }
+        for b in super::no_blank_line_in_list::blanks(f, t as u32, from, to) {
+            let (s, e) = (b.ws.0 as usize, b.ws.1 as usize);
+            if supp.suppressed(b.ws.0 + 1, "standard:no-blank-line-in-list") {
                 continue;
             }
-            let gap = &f.src[a..b];
-            let nls = gap.iter().filter(|&&c| c == b'\n').count();
-            if nls >= 2 && !supp.suppressed(a as u32, "standard:no-blank-line-in-list") {
-                if let (Some(first_nl), Some(last_nl)) =
-                    (gap.iter().position(|&c| c == b'\n'), gap.iter().rposition(|&c| c == b'\n'))
-                {
-                    edits.push(Edit {
-                        start: a + first_nl,
-                        end: a + last_nl,
-                        replacement: String::new(),
-                    });
-                }
-            }
+            let ws = &f.src[s..e];
+            let replacement = if b.single_space {
+                " ".to_string()
+            } else {
+                let tail = ws.iter().rposition(|&c| c == b'\n').map_or(ws, |p| &ws[p + 1..]);
+                format!("\n{}", String::from_utf8_lossy(tail))
+            };
+            edits.push(Edit { start: s, end: e, replacement });
         }
     }
 }
 
-fn fix_no_single_line_block_comment(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
-    let src = f.src;
-    for cm in &f.lexed.comments {
-        if cm.kind != CommentKind::Block {
+/// `NoSingleLineBlockCommentRule`: the block comment it reports becomes an end-of-line comment.
+fn fix_no_single_line_block_comment(f: &KtFile, props: &Props, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    let cs = &f.lexed.comments;
+    for (off, _) in rule_findings(f, props, supp, "standard:no-single-line-block-comment") {
+        let c = cs.partition_point(|c| c.start < off);
+        if c >= cs.len() || cs[c].start != off || cs[c].kind != CommentKind::Block {
             continue;
         }
-        if supp.suppressed(cm.start, "standard:no-single-line-block-comment") {
-            continue;
-        }
-        let raw = &src[cm.start as usize..cm.end as usize];
-        if raw.contains(&b'\n') || raw.starts_with(b"/**") {
-            continue;
-        }
-        let Some(inner) = raw.strip_prefix(b"/*").and_then(|b| b.strip_suffix(b"*/")) else {
-            continue;
-        };
-        // Only standalone block comments (nothing but whitespace before/after on the same line).
-        let line_start = src[..cm.start as usize].iter().rposition(|&b| b == b'\n').map_or(0, |i| i + 1);
-        let line_end = src[cm.end as usize..].iter().position(|&b| b == b'\n').map_or(src.len(), |i| cm.end as usize + i);
-        if !src[line_start..cm.start as usize].iter().all(|&b| b == b' ' || b == b'\t') {
-            continue;
-        }
-        if !src[cm.end as usize..line_end].iter().all(|&b| b == b' ' || b == b'\t' || b == b'\r') {
-            continue;
-        }
+        let raw = &f.src[cs[c].start as usize..cs[c].end as usize];
+        let Some(inner) = raw.strip_prefix(b"/*").and_then(|b| b.strip_suffix(b"*/")) else { continue };
         let Ok(text) = std::str::from_utf8(inner) else { continue };
-        let trimmed = text.trim();
+        let trimmed = text.trim_matches(super::util::kt_whitespace);
         let replacement = if trimmed.is_empty() { "//".to_string() } else { format!("// {trimmed}") };
-        edits.push(Edit { start: cm.start as usize, end: cm.end as usize, replacement });
+        edits.push(Edit { start: cs[c].start as usize, end: cs[c].end as usize, replacement });
     }
 }
 

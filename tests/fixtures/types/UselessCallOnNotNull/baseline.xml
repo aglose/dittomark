@@ -1,0 +1,22 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UselessCallOnNotNull:Case01.kt:listOf("string").orEmpty()</ID>
+    <ID>UselessCallOnNotNull:Case02.kt:listOf("string")?.orEmpty()</ID>
+    <ID>UselessCallOnNotNull:Case03.kt:listOf("string").orEmpty()</ID>
+    <ID>UselessCallOnNotNull:Case04.kt:System.getenv().keys.toList().orEmpty()</ID>
+    <ID>UselessCallOnNotNull:Case06.kt:""?.isNullOrBlank()</ID>
+    <ID>UselessCallOnNotNull:Case08.kt:"".isNullOrEmpty()</ID>
+    <ID>UselessCallOnNotNull:Case09.kt:""?.isNullOrEmpty()</ID>
+    <ID>UselessCallOnNotNull:Case11.kt:"".orEmpty()</ID>
+    <ID>UselessCallOnNotNull:Case13.kt:listOf(1).asSequence().orEmpty()</ID>
+    <ID>UselessCallOnNotNull:Case15.kt:listOf(1, 2, 3).orEmpty()</ID>
+    <ID>UselessCallOnNotNull:Case16.kt:listOfNotNull("string")</ID>
+    <ID>UselessCallOnNotNull:Case17.kt:listOfNotNull&lt;String&gt;()</ID>
+    <ID>UselessCallOnNotNull:Case20.kt:listOfNotNull(*nonNullableArray)</ID>
+    <ID>UselessCallOnNotNull:Case23.kt:listOfNotNull("string", *nonNullableArray, "foo", *otherNonNullableArray)</ID>
+    <ID>UselessCallOnNotNull:Case27.kt:list.isNullOrEmpty()</ID>
+    <ID>UselessCallOnNotNull:Case28.kt:setOfNotNull("string")</ID>
+  </CurrentIssues>
+</SmellBaseline>

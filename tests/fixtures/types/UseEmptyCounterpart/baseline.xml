@@ -1,0 +1,27 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UseEmptyCounterpart:Case01.kt:arrayOf&lt;Any&gt;()</ID>
+    <ID>UseEmptyCounterpart:Case01.kt:listOf&lt;Any&gt;()</ID>
+    <ID>UseEmptyCounterpart:Case01.kt:listOfNotNull&lt;Any&gt;()</ID>
+    <ID>UseEmptyCounterpart:Case01.kt:mapOf&lt;Any, Any&gt;()</ID>
+    <ID>UseEmptyCounterpart:Case01.kt:sequenceOf&lt;Any&gt;()</ID>
+    <ID>UseEmptyCounterpart:Case01.kt:setOf&lt;Any&gt;()</ID>
+    <ID>UseEmptyCounterpart:Case02.kt:arrayOf()</ID>
+    <ID>UseEmptyCounterpart:Case02.kt:listOf()</ID>
+    <ID>UseEmptyCounterpart:Case02.kt:listOfNotNull()</ID>
+    <ID>UseEmptyCounterpart:Case02.kt:mapOf()</ID>
+    <ID>UseEmptyCounterpart:Case02.kt:sequenceOf()</ID>
+    <ID>UseEmptyCounterpart:Case02.kt:setOf()</ID>
+    <ID>UseEmptyCounterpart:OwnAlias.kt:mapOf&lt;Int, Int&gt;()</ID>
+    <ID>UseEmptyCounterpart:OwnCalls.kt:arrayOf()</ID>
+    <ID>UseEmptyCounterpart:OwnCalls.kt:arrayOf&lt;Int&gt;()</ID>
+    <ID>UseEmptyCounterpart:OwnCalls.kt:listOf()</ID>
+    <ID>UseEmptyCounterpart:OwnCalls.kt:listOf&lt;Int&gt;()</ID>
+    <ID>UseEmptyCounterpart:OwnCalls.kt:listOfNotNull&lt;Int&gt;()</ID>
+    <ID>UseEmptyCounterpart:OwnCalls.kt:mapOf()</ID>
+    <ID>UseEmptyCounterpart:OwnCalls.kt:sequenceOf&lt;String&gt;()</ID>
+    <ID>UseEmptyCounterpart:OwnCalls.kt:setOf()</ID>
+  </CurrentIssues>
+</SmellBaseline>

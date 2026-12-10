@@ -1,0 +1,15 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UseDataClass:Case01.kt:ImplIface : SameFileIface</ID>
+    <ID>UseDataClass:Case01.kt:Simple</ID>
+    <ID>UseDataClass:Case01.kt:WithBodyVal</ID>
+    <ID>UseDataClass:Case01.kt:WithBodyVar</ID>
+    <ID>UseDataClass:Case01.kt:WithCompanion</ID>
+    <ID>UseDataClass:Case01.kt:WithDefaults</ID>
+    <ID>UseDataClass:Case01.kt:WithEmptySetter</ID>
+    <ID>UseDataClass:Case01.kt:WithInit</ID>
+    <ID>UseDataClass:Case01.kt:WithVar</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -1,0 +1,74 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>BooleanPropertyNaming:Case01.kt:Test$var default: Boolean</ID>
+    <ID>BooleanPropertyNaming:Case02.kt:Test$val default: Boolean</ID>
+    <ID>BooleanPropertyNaming:Case03.kt:Test$var default: Boolean?</ID>
+    <ID>BooleanPropertyNaming:Case04.kt:Test$val default: Boolean?</ID>
+    <ID>BooleanPropertyNaming:Case05.kt:Test$var default: Boolean = false</ID>
+    <ID>BooleanPropertyNaming:Case06.kt:Test$val default: Boolean</ID>
+    <ID>BooleanPropertyNaming:Case07.kt:Test$var default: java.lang.Boolean</ID>
+    <ID>BooleanPropertyNaming:Case08.kt:Test$val default: java.lang.Boolean</ID>
+    <ID>BooleanPropertyNaming:Case09.kt:Test$val default: java.lang.Boolean</ID>
+    <ID>BooleanPropertyNaming:Case12.kt:Test$/** * True if the user's e-mail address has been verified; otherwise false. */ @Deprecated("Don't use this", replaceWith = ReplaceWith("email_verified")) val emailVerified: Boolean?</ID>
+    <ID>BooleanPropertyNaming:Case13.kt:Test$var default: Boolean = true</ID>
+    <ID>BooleanPropertyNaming:Case14.kt:Test$val default: Boolean</ID>
+    <ID>BooleanPropertyNaming:Case16.kt:Test$var default: Boolean? = null</ID>
+    <ID>BooleanPropertyNaming:Case17.kt:Test$val default: Boolean?</ID>
+    <ID>BooleanPropertyNaming:Case18.kt:Test$var default: Boolean = false</ID>
+    <ID>BooleanPropertyNaming:Case19.kt:Test$val default: Boolean</ID>
+    <ID>BooleanPropertyNaming:Case20.kt:Test$var default = true</ID>
+    <ID>BooleanPropertyNaming:Case21.kt:Test$val default: Boolean</ID>
+    <ID>BooleanPropertyNaming:Case22.kt:Test$var default: java.lang.Boolean = java.lang.Boolean(true)</ID>
+    <ID>BooleanPropertyNaming:Case23.kt:Test$val default: java.lang.Boolean</ID>
+    <ID>BooleanPropertyNaming:Case26.kt:Test$var needReload: Boolean = true</ID>
+    <ID>BooleanPropertyNaming:Case27.kt:Test$/** * True if the user's e-mail address has been verified; otherwise false. */ @Deprecated("Don't use this", replaceWith = ReplaceWith("email_verified")) var emailVerified: Boolean? = false</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:&lt;no name provided&gt;$val inObject = true</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Base$val base: Boolean</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Base$val fromBase: kotlin.Boolean</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Dc$private val three: Boolean = true</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Dc$val one: Boolean</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Dc$var two: Boolean? = null</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:E$val enumFlag: Boolean</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:E.A$val inEntry = true</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Generic$val flag: Boolean</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Types$lateinit var late: java.lang.Boolean</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Types$private val hidden = false</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Types$val ISNT = true</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Types$val Isnt = true</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Types$val `quoted` = true</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Types$val aliased: Flag</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Types$val aliasedNullable: MaybeFlag</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Types$val anIsolated = true</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Types$val elvis = (null as Boolean?) ?: false</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Types$val fromCall = listOf(1).isEmpty()</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Types$val fromComparison = 1 &lt; 2</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Types$val fromLiteral = true</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Types$val fromNot = !fromLiteral</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Types$val fromString = "a".equals("b")</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Types$val getterOnly get() = fromLiteral</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Types$val getterTyped: Boolean get() = fromLiteral</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Types$val ifExpr = if (fromLiteral) true else false</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Types$val javaBoolean: java.lang.Boolean?</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Types$val javaParse = java.lang.Boolean.parseBoolean("true")</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Types$val javaSystem = System.getProperty("a") == null</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Types$val lazyDelegate by lazy { true }</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Types$val lazyNullable: Boolean? by lazy { null }</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Types$val lazyTyped: Boolean by lazy { true }</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Types$val notNull = (null as Boolean?)!!</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Types$val plainParam: Boolean</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Types$val tail: Boolean? = null</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Types$val viaGenericField = generic.flag</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Types$val viaGenericValue = generic.value</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Types$var withGetterAndSetter: Boolean get() = fromLiteral set(value) {}</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Types.Companion$@JvmField val jvmField = false</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Types.Companion$val inCompanion = false</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:Types.Inner$val inObject = false</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:val Types.extension: Boolean get() = true</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:val local = true</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:val topLevelDelegated by lazy { false }</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:var localVar: Boolean = false</ID>
+    <ID>BooleanPropertyNaming:OwnTypes.kt:var topLevel = false</ID>
+  </CurrentIssues>
+</SmellBaseline>

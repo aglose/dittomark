@@ -1,0 +1,9 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ReplaceSafeCallChainWithRun:Case01.kt:s?.trim()?.uppercase()</ID>
+    <ID>ReplaceSafeCallChainWithRun:Case02.kt:s?.trim()?.uppercase()?.lowercase()</ID>
+    <ID>ReplaceSafeCallChainWithRun:Case05.kt:a?.b?.c</ID>
+  </CurrentIssues>
+</SmellBaseline>

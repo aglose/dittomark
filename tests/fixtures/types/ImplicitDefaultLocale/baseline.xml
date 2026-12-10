@@ -1,0 +1,13 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ImplicitDefaultLocale:Case01.kt:String.format("%d", 1)</ID>
+    <ID>ImplicitDefaultLocale:Case04.kt:"%d".format(1)</ID>
+    <ID>ImplicitDefaultLocale:Case12.kt:String.format("%.2f", 1.0)</ID>
+    <ID>ImplicitDefaultLocale:Case13.kt:"%tY".format(0L)</ID>
+    <ID>ImplicitDefaultLocale:Case14.kt:"id 0x%X count %d".format(255, 1)</ID>
+    <ID>ImplicitDefaultLocale:Case15.kt:"${'$'}prefix %x".format(255)</ID>
+    <ID>ImplicitDefaultLocale:Case16.kt:pattern.format(255)</ID>
+  </CurrentIssues>
+</SmellBaseline>

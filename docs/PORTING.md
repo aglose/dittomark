@@ -165,6 +165,15 @@ Where greenlight's tree differs from PSI, and what to do about it:
   branch, an error) sits there (`comment_binder`, `trailing_binder_at` for the plain comments
   after a declaration on its line). `Entity.atName(decl)` is `out.name(f, decl, msg)`. For "the
   last child is a comment"-style checks, look in `f.lexed.comments` by offset.
+- **The entity also names the finding in a baseline**, by the signature of the element it was
+  made from, and two entities at the same place can be named differently. Say which one the
+  original has: `Entity.atName(decl)` is `out.name` (named by the declaration);
+  `Entity.from(decl.nameIdentifier)` is `out.name_leaf` (named by the identifier, after the
+  classes around it); `Entity.from(leaf)` for a keyword or operator is `out.tok` (named by the
+  leaf); `Entity.from(leaf, element)` is `out.at(element, offset, msg)` (reported at the leaf,
+  named by the element); `Entity.from(element, other)` for two nodes is `out.node(f, element, msg)`
+  followed by `out.sig_node(other)`. The report cannot tell these apart; detekt's baseline for
+  the fixture can (`--create-baseline`, see PORTING-TYPES.md).
 - **A doc comment is an element in PSI** (a `KDoc`, which `children` and descendant walks see),
   a plain comment a leaf. A bound one is the first child of its declaration (`psi_kdoc`; the
   declaration's `docComment` is `doc_comment`, which also finds one written inside its header),

@@ -1,0 +1,154 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UnnecessaryApply:Case01.kt:apply { plus(1) }</ID>
+    <ID>UnnecessaryApply:Case02.kt:apply { plus(1) }</ID>
+    <ID>UnnecessaryApply:Case03.kt:apply { b() }</ID>
+    <ID>UnnecessaryApply:Case09.kt:apply { bar.bar() }</ID>
+    <ID>UnnecessaryApply:Case10.kt:apply { this.bar.bar() }</ID>
+    <ID>UnnecessaryApply:Case11.kt:apply { this }</ID>
+    <ID>UnnecessaryApply:Case12.kt:apply { prop = 1 }</ID>
+    <ID>UnnecessaryApply:Case20.kt:apply { prop }</ID>
+    <ID>UnnecessaryApply:Case20.kt:apply { this.prop }</ID>
+    <ID>UnnecessaryApply:Case24.kt:apply { a[0] = 1 }</ID>
+    <ID>UnnecessaryApply:Case24.kt:apply { a[0] }</ID>
+    <ID>UnnecessaryApply:Case24.kt:apply { f() }</ID>
+    <ID>UnnecessaryApply:Case24.kt:apply { g(1) }</ID>
+    <ID>UnnecessaryApply:Case24.kt:apply { g(x) }</ID>
+    <ID>UnnecessaryApply:Case24.kt:apply { h&lt;String&gt;("a") }</ID>
+    <ID>UnnecessaryApply:Case24.kt:apply { listOf(p) }</ID>
+    <ID>UnnecessaryApply:Case24.kt:apply { p += 1 }</ID>
+    <ID>UnnecessaryApply:Case24.kt:apply { p = 1 }</ID>
+    <ID>UnnecessaryApply:Case24.kt:apply { p }</ID>
+    <ID>UnnecessaryApply:Case24.kt:apply { p.plus(1) }</ID>
+    <ID>UnnecessaryApply:Case24.kt:apply { println(p) }</ID>
+    <ID>UnnecessaryApply:Case24.kt:apply { this }</ID>
+    <ID>UnnecessaryApply:Case24.kt:apply { this.f() }</ID>
+    <ID>UnnecessaryApply:Case24.kt:apply { this.p = 1 }</ID>
+    <ID>UnnecessaryApply:Case24.kt:apply { this.p }</ID>
+    <ID>UnnecessaryApply:Case25.kt:Outer$apply { f() }</ID>
+    <ID>UnnecessaryApply:Case25.kt:Outer$apply { f(); }</ID>
+    <ID>UnnecessaryApply:Case25.kt:Outer$apply { p }</ID>
+    <ID>UnnecessaryApply:Case25.kt:Outer$apply { this }</ID>
+    <ID>UnnecessaryApply:Case25.kt:Outer$apply { this.ext() }</ID>
+    <ID>UnnecessaryApply:Case25.kt:Outer$apply { this@apply }</ID>
+    <ID>UnnecessaryApply:Case25.kt:Outer$apply { this@apply.p = 1 }</ID>
+    <ID>UnnecessaryApply:Case26.kt:apply { ext() }</ID>
+    <ID>UnnecessaryApply:Case26.kt:apply { extp }</ID>
+    <ID>UnnecessaryApply:Case26.kt:apply { this.ext() }</ID>
+    <ID>UnnecessaryApply:Case26.kt:apply { this.extp }</ID>
+    <ID>UnnecessaryApply:Case27.kt:apply { k { p = 1 } }</ID>
+    <ID>UnnecessaryApply:Case27.kt:apply { k { this.p = 1 } }</ID>
+    <ID>UnnecessaryApply:Case27.kt:apply { listOf(1).forEach { p } }</ID>
+    <ID>UnnecessaryApply:Case27.kt:apply { listOf(1).map { it + p } }</ID>
+    <ID>UnnecessaryApply:Case27.kt:apply { listOf(p).forEach { println(it) } }</ID>
+    <ID>UnnecessaryApply:Case27.kt:apply { p }</ID>
+    <ID>UnnecessaryApply:Case27.kt:apply { run { p } }</ID>
+    <ID>UnnecessaryApply:Case28.kt:apply { p = 1 }</ID>
+    <ID>UnnecessaryApply:Case28.kt:apply { p = 10 }</ID>
+    <ID>UnnecessaryApply:Case28.kt:apply { p = 11 }</ID>
+    <ID>UnnecessaryApply:Case28.kt:apply { p = 12 }</ID>
+    <ID>UnnecessaryApply:Case28.kt:apply { p = 13 }</ID>
+    <ID>UnnecessaryApply:Case28.kt:apply { p = 14 }</ID>
+    <ID>UnnecessaryApply:Case28.kt:apply { p = 15 }</ID>
+    <ID>UnnecessaryApply:Case28.kt:apply { p = 17 }</ID>
+    <ID>UnnecessaryApply:Case28.kt:apply { p = 18 }</ID>
+    <ID>UnnecessaryApply:Case28.kt:apply { p = 2 }</ID>
+    <ID>UnnecessaryApply:Case28.kt:apply { p = 24 }</ID>
+    <ID>UnnecessaryApply:Case28.kt:apply { p = 30 }</ID>
+    <ID>UnnecessaryApply:Case28.kt:apply { p = 4 }</ID>
+    <ID>UnnecessaryApply:Case28.kt:apply { p = 5 }</ID>
+    <ID>UnnecessaryApply:Case28.kt:apply { p = 7 }</ID>
+    <ID>UnnecessaryApply:Case28.kt:apply { p = 8 }</ID>
+    <ID>UnnecessaryApply:Case29.kt:C$apply { p = 1 }</ID>
+    <ID>UnnecessaryApply:Case29.kt:C$apply { p = 10 }</ID>
+    <ID>UnnecessaryApply:Case29.kt:C$apply { p = 11 }</ID>
+    <ID>UnnecessaryApply:Case29.kt:C$apply { p = 12 }</ID>
+    <ID>UnnecessaryApply:Case29.kt:C$apply { p = 2 }</ID>
+    <ID>UnnecessaryApply:Case29.kt:C$apply { p = 5 }</ID>
+    <ID>UnnecessaryApply:Case29.kt:C$apply { p = 6 }</ID>
+    <ID>UnnecessaryApply:Case29.kt:C$apply { p = 7 }</ID>
+    <ID>UnnecessaryApply:Case29.kt:C$apply { p = 9 }</ID>
+    <ID>UnnecessaryApply:Case30.kt:apply @Suppress("x") { p = 12 }</ID>
+    <ID>UnnecessaryApply:Case30.kt:apply lbl@{ p = 11 }</ID>
+    <ID>UnnecessaryApply:Case30.kt:apply { f() }</ID>
+    <ID>UnnecessaryApply:Case30.kt:apply { p = 1 }</ID>
+    <ID>UnnecessaryApply:Case30.kt:apply { p = 14 }</ID>
+    <ID>UnnecessaryApply:Case30.kt:apply { p = 2 }</ID>
+    <ID>UnnecessaryApply:Case30.kt:apply { p = 3 }</ID>
+    <ID>UnnecessaryApply:Case30.kt:apply { p = 6 }</ID>
+    <ID>UnnecessaryApply:Case30.kt:apply { p = 7 }</ID>
+    <ID>UnnecessaryApply:Case30.kt:apply { p = 8 }</ID>
+    <ID>UnnecessaryApply:Case30.kt:apply { this }</ID>
+    <ID>UnnecessaryApply:Case31.kt:apply { p = 2 }</ID>
+    <ID>UnnecessaryApply:Case31.kt:apply { p = 4 }</ID>
+    <ID>UnnecessaryApply:Case32.kt:apply { list += 1 }</ID>
+    <ID>UnnecessaryApply:Case32.kt:apply { list }</ID>
+    <ID>UnnecessaryApply:Case32.kt:apply { list.add(1) }</ID>
+    <ID>UnnecessaryApply:Case32.kt:apply { list[0] = 1 }</ID>
+    <ID>UnnecessaryApply:Case32.kt:apply { next = null }</ID>
+    <ID>UnnecessaryApply:Case32.kt:apply { next!!.p }</ID>
+    <ID>UnnecessaryApply:Case32.kt:apply { next?.p = 1 }</ID>
+    <ID>UnnecessaryApply:Case32.kt:apply { p %= 2 }</ID>
+    <ID>UnnecessaryApply:Case32.kt:apply { p *= 2 }</ID>
+    <ID>UnnecessaryApply:Case32.kt:apply { p -= 1 }</ID>
+    <ID>UnnecessaryApply:Case32.kt:apply { p /= 2 }</ID>
+    <ID>UnnecessaryApply:Case33.kt:apply { p = 2 }</ID>
+    <ID>UnnecessaryApply:Case33.kt:apply { p = 4 }</ID>
+    <ID>UnnecessaryApply:Case33.kt:apply { p = 5 }</ID>
+    <ID>UnnecessaryApply:Case33.kt:apply { p = 6 }</ID>
+    <ID>UnnecessaryApply:Case33.kt:apply { p = 7 }</ID>
+    <ID>UnnecessaryApply:Case34.kt:apply { p = 1 }</ID>
+    <ID>UnnecessaryApply:Case34.kt:apply { p = 2 }</ID>
+    <ID>UnnecessaryApply:Case34.kt:apply { p = 3 }</ID>
+    <ID>UnnecessaryApply:Case34.kt:apply { p = 4 }</ID>
+    <ID>UnnecessaryApply:Case34.kt:apply { p = 5 }</ID>
+    <ID>UnnecessaryApply:Case35.kt:apply { p = 1 }</ID>
+    <ID>UnnecessaryApply:Case35.kt:apply { p = 10 }</ID>
+    <ID>UnnecessaryApply:Case35.kt:apply { p = 11 }</ID>
+    <ID>UnnecessaryApply:Case35.kt:apply { p = 14 }</ID>
+    <ID>UnnecessaryApply:Case35.kt:apply { p = 15 }</ID>
+    <ID>UnnecessaryApply:Case35.kt:apply { p = 16 }</ID>
+    <ID>UnnecessaryApply:Case35.kt:apply { p = 20 }</ID>
+    <ID>UnnecessaryApply:Case35.kt:apply { p = 22 }</ID>
+    <ID>UnnecessaryApply:Case35.kt:apply { p = 4 }</ID>
+    <ID>UnnecessaryApply:Case35.kt:apply { p = 5 }</ID>
+    <ID>UnnecessaryApply:Case35.kt:apply { p = 7 }</ID>
+    <ID>UnnecessaryApply:Case35.kt:apply { p = 8 }</ID>
+    <ID>UnnecessaryApply:Case35.kt:apply { p = it }</ID>
+    <ID>UnnecessaryApply:Case36.kt:apply { f().let { println(it) } }</ID>
+    <ID>UnnecessaryApply:Case36.kt:apply { p = 1 }</ID>
+    <ID>UnnecessaryApply:Case36.kt:apply { p = d.p }</ID>
+    <ID>UnnecessaryApply:Case36.kt:apply { p = q }</ID>
+    <ID>UnnecessaryApply:Case36.kt:apply { p }</ID>
+    <ID>UnnecessaryApply:Case36.kt:apply { p.let { it } }</ID>
+    <ID>UnnecessaryApply:Case36.kt:apply { p.toString().length }</ID>
+    <ID>UnnecessaryApply:Case36.kt:apply { println(p.toString()) }</ID>
+    <ID>UnnecessaryApply:Case36.kt:apply { q = 1 }</ID>
+    <ID>UnnecessaryApply:Case36.kt:apply { this.also { it.p = 1 } }</ID>
+    <ID>UnnecessaryApply:Case36.kt:apply { this.apply { p = 1 } }</ID>
+    <ID>UnnecessaryApply:Case36.kt:apply { this.p = p }</ID>
+    <ID>UnnecessaryApply:Case36.kt:apply { this.p.toString() }</ID>
+    <ID>UnnecessaryApply:Case37.kt:C.In$apply { p }</ID>
+    <ID>UnnecessaryApply:Case37.kt:C.In$apply { z }</ID>
+    <ID>UnnecessaryApply:Case37.kt:apply { e() }</ID>
+    <ID>UnnecessaryApply:Case37.kt:apply { entries.size }</ID>
+    <ID>UnnecessaryApply:Case37.kt:apply { first() }</ID>
+    <ID>UnnecessaryApply:Case37.kt:apply { get("a") }</ID>
+    <ID>UnnecessaryApply:Case37.kt:apply { im() }</ID>
+    <ID>UnnecessaryApply:Case37.kt:apply { isEmpty() }</ID>
+    <ID>UnnecessaryApply:Case37.kt:apply { iv }</ID>
+    <ID>UnnecessaryApply:Case37.kt:apply { keys }</ID>
+    <ID>UnnecessaryApply:Case37.kt:apply { length }</ID>
+    <ID>UnnecessaryApply:Case37.kt:apply { m }</ID>
+    <ID>UnnecessaryApply:Case37.kt:apply { mm() }</ID>
+    <ID>UnnecessaryApply:Case37.kt:apply { name }</ID>
+    <ID>UnnecessaryApply:Case37.kt:apply { ordinal }</ID>
+    <ID>UnnecessaryApply:Case37.kt:apply { size }</ID>
+    <ID>UnnecessaryApply:Case37.kt:apply { this }</ID>
+    <ID>UnnecessaryApply:Case37.kt:apply { trim() }</ID>
+    <ID>UnnecessaryApply:Case37.kt:apply { v = 1 }</ID>
+    <ID>UnnecessaryApply:Case37.kt:apply { v = 2 }</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -1,0 +1,52 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ErrorUsageWithThrowable:Case01.kt:err</ID>
+    <ID>ErrorUsageWithThrowable:Case04.kt:illegalStateExceptionJava</ID>
+    <ID>ErrorUsageWithThrowable:Case04.kt:throwableJava</ID>
+    <ID>ErrorUsageWithThrowable:Case05.kt:illegalStateExceptionJava</ID>
+    <ID>ErrorUsageWithThrowable:Case05.kt:throwableJava</ID>
+    <ID>ErrorUsageWithThrowable:Own01Shapes.kt:(e)</ID>
+    <ID>ErrorUsageWithThrowable:Own01Shapes.kt:IllegalStateException("x")</ID>
+    <ID>ErrorUsageWithThrowable:Own01Shapes.kt:IllegalStateException()</ID>
+    <ID>ErrorUsageWithThrowable:Own01Shapes.kt:RuntimeException("x", e)</ID>
+    <ID>ErrorUsageWithThrowable:Own01Shapes.kt:WithMember$e</ID>
+    <ID>ErrorUsageWithThrowable:Own01Shapes.kt:a</ID>
+    <ID>ErrorUsageWithThrowable:Own01Shapes.kt:a as Throwable</ID>
+    <ID>ErrorUsageWithThrowable:Own01Shapes.kt:a as? Throwable</ID>
+    <ID>ErrorUsageWithThrowable:Own01Shapes.kt:c</ID>
+    <ID>ErrorUsageWithThrowable:Own01Shapes.kt:e</ID>
+    <ID>ErrorUsageWithThrowable:Own01Shapes.kt:e as Throwable</ID>
+    <ID>ErrorUsageWithThrowable:Own01Shapes.kt:e.cause</ID>
+    <ID>ErrorUsageWithThrowable:Own01Shapes.kt:e.cause ?: e</ID>
+    <ID>ErrorUsageWithThrowable:Own01Shapes.kt:e.cause!!</ID>
+    <ID>ErrorUsageWithThrowable:Own01Shapes.kt:err</ID>
+    <ID>ErrorUsageWithThrowable:Own01Shapes.kt:if (s.isEmpty()) e else th</ID>
+    <ID>ErrorUsageWithThrowable:Own01Shapes.kt:java.lang.Exception()</ID>
+    <ID>ErrorUsageWithThrowable:Own01Shapes.kt:t</ID>
+    <ID>ErrorUsageWithThrowable:Own01Shapes.kt:th</ID>
+    <ID>ErrorUsageWithThrowable:Own01Shapes.kt:x</ID>
+    <ID>ErrorUsageWithThrowable:Own01Shapes.kt:y</ID>
+    <ID>ErrorUsageWithThrowable:Own02Package.kt:e</ID>
+    <ID>ErrorUsageWithThrowable:Own03Alias.kt:e</ID>
+    <ID>ErrorUsageWithThrowable:Own04Reachable.kt:Holder$ex ?: th</ID>
+    <ID>ErrorUsageWithThrowable:Own04Reachable.kt:Holder$ex!!</ID>
+    <ID>ErrorUsageWithThrowable:Own04Reachable.kt:Holder$th</ID>
+    <ID>ErrorUsageWithThrowable:Own04Reachable.kt:Holder$this.th</ID>
+    <ID>ErrorUsageWithThrowable:Own04Reachable.kt:RuntimeException()</ID>
+    <ID>ErrorUsageWithThrowable:Own04Reachable.kt:Throwable()</ID>
+    <ID>ErrorUsageWithThrowable:Own04Reachable.kt:a</ID>
+    <ID>ErrorUsageWithThrowable:Own04Reachable.kt:e</ID>
+    <ID>ErrorUsageWithThrowable:Own04Reachable.kt:e.cause ?: e</ID>
+    <ID>ErrorUsageWithThrowable:Own04Reachable.kt:f()</ID>
+    <ID>ErrorUsageWithThrowable:Own04Reachable.kt:g(1)</ID>
+    <ID>ErrorUsageWithThrowable:Own04Reachable.kt:l.first()</ID>
+    <ID>ErrorUsageWithThrowable:Own04Reachable.kt:l[0]</ID>
+    <ID>ErrorUsageWithThrowable:Own04Reachable.kt:m.getValue("a")</ID>
+    <ID>ErrorUsageWithThrowable:Own04Reachable.kt:m.values.first()</ID>
+    <ID>ErrorUsageWithThrowable:Own04Reachable.kt:m["a"]</ID>
+    <ID>ErrorUsageWithThrowable:Own04Reachable.kt:t</ID>
+    <ID>ErrorUsageWithThrowable:Own04Reachable.kt:th</ID>
+  </CurrentIssues>
+</SmellBaseline>

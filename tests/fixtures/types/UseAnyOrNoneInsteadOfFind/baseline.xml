@@ -1,0 +1,52 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UseAnyOrNoneInsteadOfFind:Case01.kt:find { it == 4 }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case02.kt:find { it == 4 }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case03.kt:find { it == '4' }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case04.kt:firstOrNull { it == 4 }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case05.kt:firstOrNull { it == 4 }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case06.kt:firstOrNull { it == '4' }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case07.kt:find { it == 4 }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case08.kt:find { it == 4 }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case09.kt:find { it == 4 }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case10.kt:lastOrNull { it == 4 }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case12.kt:firstOrNull()</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case12.kt:lastOrNull()</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case13.kt:find { it &gt; 1 }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case13.kt:firstOrNull()</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case14.kt:find { it &gt; 1 }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case14.kt:firstOrNull { it &gt; 1 }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case14.kt:lastOrNull { it &gt; 1 }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case15.kt:find { it == 'a' }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case15.kt:find { it &gt; 1 }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case15.kt:find { it.isEmpty() }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case15.kt:find { it.value &gt; 1 }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case15.kt:firstOrNull { it == 'a' }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case15.kt:firstOrNull()</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case15.kt:lastOrNull()</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case16.kt:find { it &gt; 1 }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case17.kt:find { it &gt; 1 }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case17.kt:firstOrNull()</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case18.kt:find { it &gt; 1 }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case19.kt:find { it &gt; 1 }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case20.kt:firstOrNull { it &gt; 1 }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case20.kt:lookup { it &gt; 1 }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case21.kt:find { it &gt; 1 }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case21.kt:firstOrNull { it &gt; 1 }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case21.kt:lastOrNull()</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case22.kt:find { it == null }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case22.kt:find { it &gt; 1 }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case22.kt:find { it.find { x -&gt; x &gt; 1 } != null }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case22.kt:find { x -&gt; x &gt; 1 }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case22.kt:firstOrNull()</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case23.kt:find { it != null }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case23.kt:find { it &gt; t }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case23.kt:firstOrNull()</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case23.kt:lastOrNull()</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case24.kt:find { it &gt; 1 }</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case24.kt:firstOrNull()</ID>
+    <ID>UseAnyOrNoneInsteadOfFind:Case25.kt:find { it &gt; 1 }</ID>
+  </CurrentIssues>
+</SmellBaseline>

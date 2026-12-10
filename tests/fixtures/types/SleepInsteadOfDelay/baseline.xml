@@ -1,0 +1,48 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>SleepInsteadOfDelay:Case02.kt:sleep(1000L)</ID>
+    <ID>SleepInsteadOfDelay:Case03.kt:sleep(1000L, 1000)</ID>
+    <ID>SleepInsteadOfDelay:Case04.kt:sleep(1000L)</ID>
+    <ID>SleepInsteadOfDelay:Case05.kt:sleep(1000L)</ID>
+    <ID>SleepInsteadOfDelay:Case10.kt:sleep(1000L)</ID>
+    <ID>SleepInsteadOfDelay:Case11.kt:sleep(1000L)</ID>
+    <ID>SleepInsteadOfDelay:Case12.kt:sleep(1000L)</ID>
+    <ID>SleepInsteadOfDelay:Case13.kt:sleep(1000L)</ID>
+    <ID>SleepInsteadOfDelay:Case14.kt:sleep(1000L)</ID>
+    <ID>SleepInsteadOfDelay:Case15.kt:Thread::sleep</ID>
+    <ID>SleepInsteadOfDelay:Case17.kt:sleep(1000L)</ID>
+    <ID>SleepInsteadOfDelay:Case18.kt:sleep(1000L)</ID>
+    <ID>SleepInsteadOfDelay:Case19.kt:sleep(1000L)</ID>
+    <ID>SleepInsteadOfDelay:Case20.kt:sleep(1000L)</ID>
+    <ID>SleepInsteadOfDelay:Case21.kt:sleep(1000L)</ID>
+    <ID>SleepInsteadOfDelay:Case23.kt:Thread::sleep</ID>
+    <ID>SleepInsteadOfDelay:Case24.kt:sleep(it)</ID>
+    <ID>SleepInsteadOfDelay:Case25.kt:sleep(it)</ID>
+    <ID>SleepInsteadOfDelay:Case27.kt:sleep(1000L)</ID>
+    <ID>SleepInsteadOfDelay:Case28.kt:sleep(1000L)</ID>
+    <ID>SleepInsteadOfDelay:Case29.kt:sleep(1000L)</ID>
+    <ID>SleepInsteadOfDelay:Case30.kt:sleep(1000)</ID>
+    <ID>SleepInsteadOfDelay:Case31.kt:sleep(1000)</ID>
+    <ID>SleepInsteadOfDelay:Case32.kt:sleep(1000)</ID>
+    <ID>SleepInsteadOfDelay:Case33.kt:sleep(1000L)</ID>
+    <ID>SleepInsteadOfDelay:Case34.kt:sleep(1000L)</ID>
+    <ID>SleepInsteadOfDelay:Case35.kt:sleep(1000L)</ID>
+    <ID>SleepInsteadOfDelay:Case38.kt:sleep(1000)</ID>
+    <ID>SleepInsteadOfDelay:Case39.kt:sleep(1000)</ID>
+    <ID>SleepInsteadOfDelay:Case40.kt:sleep(1000)</ID>
+    <ID>SleepInsteadOfDelay:Case41.kt:sleep(1000)</ID>
+    <ID>SleepInsteadOfDelay:Case42.kt:sleep(1000)</ID>
+    <ID>SleepInsteadOfDelay:Case45.kt:sleep(1000)</ID>
+    <ID>SleepInsteadOfDelay:Case46.kt:sleep(1000L)</ID>
+    <ID>SleepInsteadOfDelay:Case47.kt:sleep(1000)</ID>
+    <ID>SleepInsteadOfDelay:OwnInline.kt:sleep(1)</ID>
+    <ID>SleepInsteadOfDelay:OwnSuspend.kt:Api$sleep(1)</ID>
+    <ID>SleepInsteadOfDelay:OwnSuspend.kt:Sleeper$sleep(1)</ID>
+    <ID>SleepInsteadOfDelay:OwnSuspend.kt:Sleeper$sleep(10)</ID>
+    <ID>SleepInsteadOfDelay:OwnSuspend.kt:Thread::sleep</ID>
+    <ID>SleepInsteadOfDelay:OwnSuspend.kt:java.lang.Thread::sleep</ID>
+    <ID>SleepInsteadOfDelay:OwnSuspend.kt:sleep(1)</ID>
+  </CurrentIssues>
+</SmellBaseline>

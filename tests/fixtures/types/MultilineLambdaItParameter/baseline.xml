@@ -1,0 +1,16 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MultilineLambdaItParameter:Case01.kt:{ listOf(it) println(it) }</ID>
+    <ID>MultilineLambdaItParameter:Case02.kt:{ it -&gt; listOf(it) println(it) }</ID>
+    <ID>MultilineLambdaItParameter:Case08.kt:{ check(it &gt; 0) { println("error") } }</ID>
+    <ID>MultilineLambdaItParameter:Case09.kt:{ Foo( x = it, y = 2 ) }</ID>
+    <ID>MultilineLambdaItParameter:Case10.kt:{ it .reader() .readLines() }</ID>
+    <ID>MultilineLambdaItParameter:Case16.kt:{ index, it -&gt; println(it) it + index }</ID>
+    <ID>MultilineLambdaItParameter:Own01Nested.kt:{ "$it" println() }</ID>
+    <ID>MultilineLambdaItParameter:Own01Nested.kt:{ block() run { println(it) } }</ID>
+    <ID>MultilineLambdaItParameter:Own01Nested.kt:{ if (it &gt; 3) return@label println() }</ID>
+    <ID>MultilineLambdaItParameter:Own01Nested.kt:{ println( it) }</ID>
+  </CurrentIssues>
+</SmellBaseline>

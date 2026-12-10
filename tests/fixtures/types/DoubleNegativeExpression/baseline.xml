@@ -1,0 +1,15 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>DoubleNegativeExpression:Cases.kt:!!!b</ID>
+    <ID>DoubleNegativeExpression:Cases.kt:!!b</ID>
+    <ID>DoubleNegativeExpression:Cases.kt:!b.not()</ID>
+    <ID>DoubleNegativeExpression:Cases.kt:!b.not().not()</ID>
+    <ID>DoubleNegativeExpression:Cases.kt:!box.flag.not()</ID>
+    <ID>DoubleNegativeExpression:Cases.kt:b.not().not()</ID>
+    <ID>DoubleNegativeExpression:Cases.kt:b.not().not().not()</ID>
+    <ID>DoubleNegativeExpression:Cases.kt:box.flag.not().not()</ID>
+    <ID>DoubleNegativeExpression:Cases.kt:nb?.not()?.not()</ID>
+  </CurrentIssues>
+</SmellBaseline>

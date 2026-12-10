@@ -332,6 +332,9 @@ impl Engine {
         // `[[detekt.sets]]`: each set is a run of its own (an `Engine` over its files, under its
         // configuration), built here once to find what is wrong with it; `run` builds them again
         // when the libraries are known. The main run's detekt rules skip the files the sets take.
+        // The model has detekt tasks made for build scripts (`detektBuildScripts`): a Gradle script
+        // is checked by the task that takes it, and by nothing else.
+        let mut scripts_by_task = false;
         if cfg.detekt_enabled && cfg.detekt_sets.is_empty() && cfg.files_within.is_empty() {
             if let Some(model) = cfg.model.clone() {
                 let mut yaml_cache: HashMap<Vec<String>, (crate::yaml::Yaml, String)> = HashMap::new();
@@ -606,6 +609,12 @@ impl Engine {
                 if (!sub_kts_groups.is_empty() || !root_kts_groups.is_empty()) && !any_explicitly_settings {
                     push_exclude("**/settings.gradle.kts".to_string(), &mut cfg.detekt_exclude);
                 }
+                // A project without such a task (often the root, which applies no convention
+                // plugin) has its `build.gradle.kts` checked by no task at all: the variant tasks
+                // (`detektDebug`, `detektMain`) take source sets, never the project directory. Left
+                // to the main run it would be checked under the main configuration, which the
+                // build never applies to a script.
+                scripts_by_task = !sub_kts_groups.is_empty() || !root_kts_groups.is_empty();
                 for (mod_dir, dm) in &sub_primaries {
                     for ex in &dm.excludes {
                         if global_ex.contains(ex) {
@@ -737,6 +746,10 @@ impl Engine {
                 });
             }
             sets_taken = cfg.detekt_sets.iter().flat_map(|s| s.include.iter().cloned()).collect();
+        }
+        if scripts_by_task {
+            // After the sets' own patterns: only the main run skips the scripts no set took.
+            sets_taken.push("**/*.gradle.kts".to_string());
         }
         if !cfg.types_enabled {
             sets_need_types = false;

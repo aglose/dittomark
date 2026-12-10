@@ -1,0 +1,20 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>NoNameShadowing:Case01.kt:i</ID>
+    <ID>NoNameShadowing:Case02.kt:j</ID>
+    <ID>NoNameShadowing:Case03.kt:k</ID>
+    <ID>NoNameShadowing:Case04.kt:it</ID>
+    <ID>NoNameShadowing:Case09.kt:a</ID>
+    <ID>NoNameShadowing:Case11.kt:rotation</ID>
+    <ID>NoNameShadowing:Case13.kt:MySettingsPlugin${ java.io.File(it) }</ID>
+    <ID>NoNameShadowing:Case15.kt:a</ID>
+    <ID>NoNameShadowing:Case15.kt:b</ID>
+    <ID>NoNameShadowing:Case16.kt:Test$a</ID>
+    <ID>NoNameShadowing:Case16.kt:Test$b</ID>
+    <ID>NoNameShadowing:Case22.kt:Foo$a</ID>
+    <ID>NoNameShadowing:Case25.kt:Foo$a</ID>
+    <ID>NoNameShadowing:Case25.kt:Foo$b</ID>
+  </CurrentIssues>
+</SmellBaseline>

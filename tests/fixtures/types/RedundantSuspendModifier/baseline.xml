@@ -1,0 +1,32 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>RedundantSuspendModifier:Case01.kt:RedundantSuspend$suspend</ID>
+    <ID>RedundantSuspendModifier:OwnDeclarations.kt:suspend</ID>
+    <ID>RedundantSuspendModifier:OwnLocal.kt:C$suspend</ID>
+    <ID>RedundantSuspendModifier:OwnLocal.kt:suspend</ID>
+    <ID>RedundantSuspendModifier:OwnLocalClasses.kt:&lt;no name provided&gt;$suspend</ID>
+    <ID>RedundantSuspendModifier:OwnLocalClasses.kt:Face$suspend</ID>
+    <ID>RedundantSuspendModifier:OwnLocalClasses.kt:Outer$suspend</ID>
+    <ID>RedundantSuspendModifier:OwnLocalClasses.kt:Outer.&lt;no name provided&gt;$suspend</ID>
+    <ID>RedundantSuspendModifier:OwnLocalClasses.kt:suspend</ID>
+    <ID>RedundantSuspendModifier:OwnMembers.kt:Dao$suspend</ID>
+    <ID>RedundantSuspendModifier:OwnMembers.kt:En$suspend</ID>
+    <ID>RedundantSuspendModifier:OwnMembers.kt:Holder.Companion$suspend</ID>
+    <ID>RedundantSuspendModifier:OwnMembers.kt:Impl$suspend</ID>
+    <ID>RedundantSuspendModifier:OwnMembers.kt:Open$suspend</ID>
+    <ID>RedundantSuspendModifier:OwnMembers.kt:Overloads$suspend</ID>
+    <ID>RedundantSuspendModifier:OwnMembers.kt:Repo$suspend</ID>
+    <ID>RedundantSuspendModifier:OwnMembers.kt:ReturnsUnitSuspend$suspend</ID>
+    <ID>RedundantSuspendModifier:OwnMembers.kt:Singleton$suspend</ID>
+    <ID>RedundantSuspendModifier:OwnMembers.kt:Suppress1$suspend</ID>
+    <ID>RedundantSuspendModifier:OwnMore.kt:suspend</ID>
+    <ID>RedundantSuspendModifier:OwnOther.kt:SuspendContains$suspend</ID>
+    <ID>RedundantSuspendModifier:OwnOther.kt:SuspendDelegate$suspend</ID>
+    <ID>RedundantSuspendModifier:OwnOther.kt:SuspendGet$suspend</ID>
+    <ID>RedundantSuspendModifier:OwnOther.kt:SuspendInc$suspend</ID>
+    <ID>RedundantSuspendModifier:OwnOther.kt:SuspendIterator$suspend</ID>
+    <ID>RedundantSuspendModifier:OwnOther.kt:SuspendPlus$suspend</ID>
+  </CurrentIssues>
+</SmellBaseline>

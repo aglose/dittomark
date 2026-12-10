@@ -88,10 +88,11 @@ impl KtRule for Rule {
         if !self.mutable_types.iter().any(|t| **t == *fq) {
             return;
         }
-        out.tok(
-            f,
+        // `Entity.from(valOrVarKeyword, property)`: reported at the keyword, named in a baseline by
+        // the property (its whole text, the doc comment included).
+        out.at(
             prop,
-            var,
+            f.tok(var).start,
             format!(
                 "Variable {} is declared as `var` with a mutable type {}. Consider using `val` or an immutable collection or value type",
                 String::from_utf8_lossy(unquote(name)),

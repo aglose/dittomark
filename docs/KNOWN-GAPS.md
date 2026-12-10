@@ -206,7 +206,25 @@ them); the fixture test allows misses there and nothing else.
   other node it names with `Sink::sig_span` / `sig_node` (`tok()` names its token), matching both
   detekt `2.0.0-alpha.7` and `2.0.0-alpha.5` / `1.x` signatures when importing baselines. Imported
   detekt findings (`[import]`) resolve entity signatures from source line/column so `#pending`
-  entries match them too.
+  entries match them too. Which element a rule's entity is cannot be told from where it reports:
+  `Entity.from(nameIdentifier)` and `Entity.atName(declaration)` report at the same place and are
+  named differently (`Sink::name_leaf` and `Sink::name`), and `Entity.from(keyword, property)` is
+  named by the property. The type fixtures carry the baseline real detekt wrote for them
+  (`tests/fixtures/types/<Rule>/baseline.xml`), and every finding there must be held by it;
+  a rule with a two-element entity also keeps the name detekt 1.x gave it (`LongParameterList`:
+  the parameter list). A ktlint wrapper rule's finding is named by the leaf at ktlint's offset
+  (`root.findElementAt(offset)`): a token, the white space between two (one space, once detekt
+  has collapsed it), or a leaf of a doc comment (`/**`) inside the declaration the comment is
+  bound to (`tests/fixtures/baseline-wrapper` holds detekt's baseline for these). A few
+  malformed-code shapes (a doc comment that never ends before a loop
+  body, a declaration after a stray block) are still named otherwise than detekt names them.
+- **Build scripts under a model.** When `.greenlight/model` has a detekt task made for build
+  scripts (`detektBuildScripts`, or one with `Kts` in its name), a `*.gradle.kts` file is checked
+  by the task that takes it and by nothing else: a project without such a task (the root, a
+  module that does not apply the convention plugin) has its script left unchecked, as the build
+  leaves it. A plain `detekt` task whose `source` was set to the project directory in the same
+  build would check those scripts too; the model does not record a task's sources, so that
+  combination is not seen.
 - **detekt** looks a finding up by file *name* in the module's baseline, so does greenlight; a
   module is the nearest directory with a `build.gradle[.kts]` from the baseline's, else the
   baseline's own.

@@ -1,0 +1,27 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>InstanceOfCheckForException:Case01.kt:e as IllegalArgumentException</ID>
+    <ID>InstanceOfCheckForException:Case01.kt:e is IllegalArgumentException</ID>
+    <ID>InstanceOfCheckForException:Case02.kt:e !is IllegalArgumentException</ID>
+    <ID>InstanceOfCheckForException:Case02.kt:e as IllegalArgumentException</ID>
+    <ID>InstanceOfCheckForException:Own01Shapes.kt:e !is Custom</ID>
+    <ID>InstanceOfCheckForException:Own01Shapes.kt:e as Exception</ID>
+    <ID>InstanceOfCheckForException:Own01Shapes.kt:e as IOException</ID>
+    <ID>InstanceOfCheckForException:Own01Shapes.kt:e is Alias</ID>
+    <ID>InstanceOfCheckForException:Own01Shapes.kt:e is Custom</ID>
+    <ID>InstanceOfCheckForException:Own01Shapes.kt:e is Exception</ID>
+    <ID>InstanceOfCheckForException:Own01Shapes.kt:e is IOException</ID>
+    <ID>InstanceOfCheckForException:Own01Shapes.kt:e is IllegalStateException</ID>
+    <ID>InstanceOfCheckForException:Own01Shapes.kt:e is java.lang.RuntimeException</ID>
+    <ID>InstanceOfCheckForException:Own01Shapes.kt:ex is Error</ID>
+    <ID>InstanceOfCheckForException:Own01Shapes.kt:ex is Exception</ID>
+    <ID>InstanceOfCheckForException:Own02Generic.kt:Wrap$e is T</ID>
+    <ID>InstanceOfCheckForException:Own02Generic.kt:e as T</ID>
+    <ID>InstanceOfCheckForException:Own02Generic.kt:e as java.io.IOException</ID>
+    <ID>InstanceOfCheckForException:Own02Generic.kt:e is Nothing</ID>
+    <ID>InstanceOfCheckForException:Own02Generic.kt:e is T</ID>
+    <ID>InstanceOfCheckForException:Own02Generic.kt:e is java.io.IOException</ID>
+  </CurrentIssues>
+</SmellBaseline>

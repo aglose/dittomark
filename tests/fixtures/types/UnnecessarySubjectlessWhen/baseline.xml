@@ -1,0 +1,10 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UnnecessarySubjectlessWhen:Case01.kt:when { x is String -&gt; 1; x is Int -&gt; 2; else -&gt; 3 }</ID>
+    <ID>UnnecessarySubjectlessWhen:Case02.kt:when { x == null -&gt; 0; x is String || x is Int -&gt; 1; else -&gt; 2 }</ID>
+    <ID>UnnecessarySubjectlessWhen:Case03.kt:when { null === x -&gt; 0; (x) is String -&gt; 1; else -&gt; 2 }</ID>
+    <ID>UnnecessarySubjectlessWhen:Case04.kt:C$when { this is String -&gt; 1; this is Int -&gt; 2; else -&gt; 3 }</ID>
+  </CurrentIssues>
+</SmellBaseline>

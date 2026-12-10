@@ -1,0 +1,10 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CouldBeSequence:Case01.kt:map { it + 1 }</ID>
+    <ID>CouldBeSequence:Case02.kt:split(",")</ID>
+    <ID>CouldBeSequence:Case03.kt:toList()</ID>
+    <ID>CouldBeSequence:Case07.kt:map { it + 1 }</ID>
+  </CurrentIssues>
+</SmellBaseline>

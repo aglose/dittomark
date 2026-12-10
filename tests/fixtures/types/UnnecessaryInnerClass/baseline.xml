@@ -1,0 +1,11 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UnnecessaryInnerClass:Case01.kt:Outer$MidBothUnused</ID>
+    <ID>UnnecessaryInnerClass:Case01.kt:Outer$Unnecessary</ID>
+    <ID>UnnecessaryInnerClass:Case01.kt:Outer$UsesCompanion</ID>
+    <ID>UnnecessaryInnerClass:Case01.kt:Outer.MidBothUnused$DeepUnused</ID>
+    <ID>UnnecessaryInnerClass:Case01.kt:Outer.MidUsesOuter$DeepUnusedBefore</ID>
+  </CurrentIssues>
+</SmellBaseline>

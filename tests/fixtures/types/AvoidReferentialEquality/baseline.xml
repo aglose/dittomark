@@ -1,0 +1,49 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>AvoidReferentialEquality:Case01.kt:s === "something"</ID>
+    <ID>AvoidReferentialEquality:Case01.kt:s === other</ID>
+    <ID>AvoidReferentialEquality:Case02.kt:"something" === s</ID>
+    <ID>AvoidReferentialEquality:Case02.kt:s === "something"</ID>
+    <ID>AvoidReferentialEquality:Case02.kt:s === other</ID>
+    <ID>AvoidReferentialEquality:Case03.kt:s !== "something"</ID>
+    <ID>AvoidReferentialEquality:Case07.kt:s === "other"</ID>
+    <ID>AvoidReferentialEquality:OwnMore.kt:Derived$v === o.v</ID>
+    <ID>AvoidReferentialEquality:OwnMore.kt:Singleton$s === o</ID>
+    <ID>AvoidReferentialEquality:OwnMore.kt:a === b</ID>
+    <ID>AvoidReferentialEquality:OwnMore.kt:a.lowercase().uppercase() === b</ID>
+    <ID>AvoidReferentialEquality:OwnMore.kt:a.name === b</ID>
+    <ID>AvoidReferentialEquality:OwnMore.kt:a?.let { it.trim() } === "b"</ID>
+    <ID>AvoidReferentialEquality:OwnMore.kt:b === c</ID>
+    <ID>AvoidReferentialEquality:OwnMore.kt:c !== b</ID>
+    <ID>AvoidReferentialEquality:OwnMore.kt:m.keys.first() === b</ID>
+    <ID>AvoidReferentialEquality:OwnMore.kt:m["k"] === b</ID>
+    <ID>AvoidReferentialEquality:OwnMore.kt:readlnOrNull() === "q"</ID>
+    <ID>AvoidReferentialEquality:OwnMore.kt:run { "a" } === "b"</ID>
+    <ID>AvoidReferentialEquality:OwnMore.kt:sb.toString() === b</ID>
+    <ID>AvoidReferentialEquality:OwnMore.kt:topLevel === topOther</ID>
+    <ID>AvoidReferentialEquality:OwnMore.kt:x === y</ID>
+    <ID>AvoidReferentialEquality:OwnTypes.kt:(a ?: "") === b</ID>
+    <ID>AvoidReferentialEquality:OwnTypes.kt:(a as String) === b</ID>
+    <ID>AvoidReferentialEquality:OwnTypes.kt:(a as? String) === b</ID>
+    <ID>AvoidReferentialEquality:OwnTypes.kt:(if (c) a else b) === b</ID>
+    <ID>AvoidReferentialEquality:OwnTypes.kt:Holder$"x$a" === b</ID>
+    <ID>AvoidReferentialEquality:OwnTypes.kt:Holder$a + b === b</ID>
+    <ID>AvoidReferentialEquality:OwnTypes.kt:Holder$a.substring(1) === a</ID>
+    <ID>AvoidReferentialEquality:OwnTypes.kt:Holder$a.trim() !== a</ID>
+    <ID>AvoidReferentialEquality:OwnTypes.kt:Holder$it === name</ID>
+    <ID>AvoidReferentialEquality:OwnTypes.kt:Holder$name === other.name</ID>
+    <ID>AvoidReferentialEquality:OwnTypes.kt:Holder$nick === other.nick</ID>
+    <ID>AvoidReferentialEquality:OwnTypes.kt:Holder$p === name</ID>
+    <ID>AvoidReferentialEquality:OwnTypes.kt:Holder$parts[0] === o</ID>
+    <ID>AvoidReferentialEquality:OwnTypes.kt:a === b</ID>
+    <ID>AvoidReferentialEquality:OwnTypes.kt:a.toString() === b</ID>
+    <ID>AvoidReferentialEquality:OwnTypes.kt:a[0] === b</ID>
+    <ID>AvoidReferentialEquality:OwnTypes.kt:b === c</ID>
+    <ID>AvoidReferentialEquality:OwnTypes.kt:e.name === b</ID>
+    <ID>AvoidReferentialEquality:OwnTypes.kt:it === "a"</ID>
+    <ID>AvoidReferentialEquality:OwnTypes.kt:x === "b"</ID>
+    <ID>AvoidReferentialEquality:OwnTypes.kt:xs[0] === xs[1]</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -1,0 +1,32 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ObjectExtendsThrowable:Case01.kt:AuthException : RuntimeException</ID>
+    <ID>ObjectExtendsThrowable:Case01.kt:BanException : Throwable</ID>
+    <ID>ObjectExtendsThrowable:Case01.kt:FatalException : Error</ID>
+    <ID>ObjectExtendsThrowable:Case01.kt:ReportedException : Exception</ID>
+    <ID>ObjectExtendsThrowable:Case02.kt:DomainException$Exception3 : DomainException</ID>
+    <ID>ObjectExtendsThrowable:Case03.kt:ObjectCustomException : CustomException</ID>
+    <ID>ObjectExtendsThrowable:Case04.kt:Test1$Companion : Throwable</ID>
+    <ID>ObjectExtendsThrowable:Case04.kt:Test2$Companion : Exception</ID>
+    <ID>ObjectExtendsThrowable:Case04.kt:Test3$Named : Error</ID>
+    <ID>ObjectExtendsThrowable:Case04.kt:Test4$Named : RuntimeException</ID>
+    <ID>ObjectExtendsThrowable:Own01Supers.kt:Back Tick : Exception</ID>
+    <ID>ObjectExtendsThrowable:Own01Supers.kt:DataObj : Exception</ID>
+    <ID>ObjectExtendsThrowable:Own01Supers.kt:Deep : Base2</ID>
+    <ID>ObjectExtendsThrowable:Own01Supers.kt:Documented : Exception</ID>
+    <ID>ObjectExtendsThrowable:Own01Supers.kt:ExcAndMarker : ExceptionMarker</ID>
+    <ID>ObjectExtendsThrowable:Own01Supers.kt:LocalObj : Exception</ID>
+    <ID>ObjectExtendsThrowable:Own01Supers.kt:Outer$Named : Exception</ID>
+    <ID>ObjectExtendsThrowable:Own01Supers.kt:Outer$Nested : Error</ID>
+    <ID>ObjectExtendsThrowable:Own01Supers.kt:OuterB$Companion : Throwable</ID>
+    <ID>ObjectExtendsThrowable:Own01Supers.kt:Sealed$A : Sealed</ID>
+    <ID>ObjectExtendsThrowable:Own01Supers.kt:ViaAlias : Alias</ID>
+    <ID>ObjectExtendsThrowable:Own01Supers.kt:ViaGeneric : Generic</ID>
+    <ID>ObjectExtendsThrowable:Own01Supers.kt:ViaJava : IOException</ID>
+    <ID>ObjectExtendsThrowable:Own01Supers.kt:ViaJavaLang : RuntimeException</ID>
+    <ID>ObjectExtendsThrowable:Own01Supers.kt:ViaQualifiedKotlin : Exception</ID>
+    <ID>ObjectExtendsThrowable:Own01Supers.kt:WithBody : Exception</ID>
+  </CurrentIssues>
+</SmellBaseline>

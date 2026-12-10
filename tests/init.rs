@@ -1104,3 +1104,120 @@ fun Project.kotlinParcelize() {
     assert!(!toml.contains("**/src/test*/**") && !toml.contains("benchmark/**"), "{toml}");
     let _ = std::fs::remove_dir_all(&root);
 }
+
+/// A module is a `com.android.test` one when it applies a convention plugin that applies that
+/// plugin, by the id the plugin build registers the class under: in an included build outside the
+/// root, among other plugins' registrations, the id written out or read from the catalog. A
+/// convention plugin that only reacts to `com.android.test` makes no module one.
+#[test]
+fn modules_a_convention_plugin_makes_com_android_test_are_left_out_of_detekt() {
+    let mono = temp_dir("conv-android-test");
+    std::fs::create_dir_all(mono.join(".git")).unwrap();
+    write(&mono, ".github/workflows/ci.yml", "jobs:\n  detekt:\n    steps:\n      - run: ./gradlew detektDebug detektMain\n");
+    write(
+        &mono,
+        "gradle/libs.versions.toml",
+        "[versions]\ndetekt = \"2.0.0-alpha.5\"\n\n[plugins]\ncompany-android-test = { id = \"company.android.test\" }\ncompany-android-benchmark = { id = \"company.android.benchmark\" }\n",
+    );
+    write(&mono, "detekt.yml", "style:\n  MagicNumber:\n    active: false\n");
+    write(
+        &mono,
+        "gradle-utilities/build.gradle.kts",
+        r#"plugins {
+    `kotlin-dsl`
+}
+gradlePlugin {
+    plugins {
+        register("linter") {
+            id = "company.linter"
+            implementationClass = "LinterPlugin"
+        }
+        register("androidLibrary") {
+            id = "company.android.library"
+            implementationClass = "com.company.AndroidLibraryPlugin"
+        }
+        register("androidTest") {
+            id = "company.android.test"
+            implementationClass = "com.company.AndroidTestPlugin"
+        }
+        register("benchmark") {
+            id = libs.plugins.company.android.benchmark.get().pluginId
+            implementationClass = "BenchmarkPlugin"
+        }
+        register("anyKind") {
+            id = "company.android.any"
+            implementationClass = "AnyKindPlugin"
+        }
+    }
+}
+"#,
+    );
+    write(
+        &mono,
+        "gradle-utilities/src/main/kotlin/LinterPlugin.kt",
+        r#"import dev.detekt.gradle.extensions.DetektExtension
+import org.gradle.api.Plugin
+import org.gradle.api.Project
+
+class LinterPlugin : Plugin<Project> {
+    override fun apply(target: Project) = with(target) {
+        pluginManager.apply("dev.detekt")
+        extensions.configure(DetektExtension::class.java) {
+            config.setFrom(rootDir.resolve("../detekt.yml"))
+        }
+        tasks.named("detekt") { enabled = false }
+        // A reaction, not an application: the modules this plugin is applied to are not test modules.
+        pluginManager.withPlugin("com.android.test") {
+            logger.info("a test module")
+        }
+    }
+}
+"#,
+    );
+    write(
+        &mono,
+        "gradle-utilities/src/main/kotlin/com/company/AndroidLibraryPlugin.kt",
+        "package com.company\n\nclass AndroidLibraryPlugin : Plugin<Project> {\n    override fun apply(target: Project) = with(target) {\n        pluginManager.apply(\"com.android.library\")\n        pluginManager.apply(\"company.linter\")\n    }\n}\n",
+    );
+    write(
+        &mono,
+        "gradle-utilities/src/main/kotlin/com/company/AndroidTestPlugin.kt",
+        "package com.company\n\nclass AndroidTestPlugin : Plugin<Project> {\n    override fun apply(target: Project) = with(target) {\n        pluginManager.apply(\"com.android.test\")\n        pluginManager.apply(\"company.linter\")\n    }\n}\n",
+    );
+    write(
+        &mono,
+        "gradle-utilities/src/main/kotlin/BenchmarkPlugin.kt",
+        "import com.android.build.gradle.TestPlugin\n\nclass BenchmarkPlugin : Plugin<Project> {\n    override fun apply(target: Project) = with(target) {\n        apply<TestPlugin>()\n        pluginManager.apply(\"company.linter\")\n    }\n}\n",
+    );
+    // One plugin for every kind of module: its id does not say which modules are test modules.
+    write(
+        &mono,
+        "gradle-utilities/src/main/kotlin/AnyKindPlugin.kt",
+        "class AnyKindPlugin : Plugin<Project> {\n    override fun apply(target: Project) = with(target) {\n        when (kind) {\n            Kind.LIBRARY -> pluginManager.apply(\"com.android.library\")\n            Kind.TEST -> pluginManager.apply(\"com.android.test\")\n        }\n        pluginManager.apply(\"company.linter\")\n    }\n}\n",
+    );
+    let comp = mono.join("comp");
+    write(
+        &comp,
+        "settings.gradle.kts",
+        "rootProject.name = \"comp\"\npluginManagement {\n    includeBuild(\"../gradle-utilities\")\n}\ndependencyResolutionManagement {\n    versionCatalogs {\n        create(\"libs\") {\n            from(files(\"../gradle/libs.versions.toml\"))\n        }\n    }\n}\ninclude(\":app\", \":lib\", \":e2e\", \":macro\", \":bench\", \":any\")\n",
+    );
+    write(&comp, "build.gradle.kts", "plugins {\n    id(\"com.android.application\") apply false\n}\n");
+    write(&comp, "app/build.gradle.kts", "plugins {\n    id(\"com.android.application\")\n    id(\"company.linter\")\n}\n");
+    write(&comp, "lib/build.gradle.kts", "plugins {\n    id(\"company.android.library\")\n}\n");
+    write(&comp, "e2e/build.gradle.kts", "plugins {\n    id(\"company.android.test\")\n}\n");
+    write(&comp, "macro/build.gradle.kts", "plugins {\n    alias(libs.plugins.company.android.test)\n}\n");
+    write(&comp, "bench/build.gradle.kts", "plugins {\n    id(\"company.android.benchmark\")\n}\n");
+    write(&comp, "any/build.gradle.kts", "plugins {\n    id(\"company.android.any\")\n}\n");
+
+    let o = run(&["init", s(&comp)]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml = std::fs::read_to_string(comp.join("greenlight.toml")).unwrap();
+    let active = |glob: &str| toml.lines().any(|l| l.starts_with("exclude = [") && l.contains(&format!("\"{glob}\"")));
+    for glob in ["e2e/**", "macro/**", "bench/**", "**/src/test*/**"] {
+        assert!(active(glob), "{glob} not actively excluded in\n{toml}");
+    }
+    for glob in ["app/**", "lib/**", "any/**"] {
+        assert!(!toml.contains(&format!("\"{glob}\"")), "{glob} must stay checked:\n{toml}");
+    }
+    let _ = std::fs::remove_dir_all(&mono);
+}

@@ -1,0 +1,110 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UseOrEmpty:Case01.kt:x ?: emptyList()</ID>
+    <ID>UseOrEmpty:Case02.kt:x ?: emptySet()</ID>
+    <ID>UseOrEmpty:Case03.kt:x ?: emptyMap()</ID>
+    <ID>UseOrEmpty:Case04.kt:x ?: emptySequence()</ID>
+    <ID>UseOrEmpty:Case05.kt:x ?: emptyArray()</ID>
+    <ID>UseOrEmpty:Case06.kt:x ?: listOf()</ID>
+    <ID>UseOrEmpty:Case07.kt:x ?: setOf()</ID>
+    <ID>UseOrEmpty:Case08.kt:x ?: mapOf()</ID>
+    <ID>UseOrEmpty:Case09.kt:x ?: sequenceOf()</ID>
+    <ID>UseOrEmpty:Case10.kt:x ?: arrayOf()</ID>
+    <ID>UseOrEmpty:Case11.kt:x ?: ""</ID>
+    <ID>UseOrEmpty:Case12.kt:x ?: emptyList()</ID>
+    <ID>UseOrEmpty:Case13.kt:c["key"] ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own01Types.kt:Box$items ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own01Types.kt:Box$tagged ?: emptyMap()</ID>
+    <ID>UseOrEmpty:Own01Types.kt:Box$this.items ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own01Types.kt:a ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own01Types.kt:e ?: emptySet()</ID>
+    <ID>UseOrEmpty:Own01Types.kt:f ?: emptyMap()</ID>
+    <ID>UseOrEmpty:Own01Types.kt:g ?: emptyMap()</ID>
+    <ID>UseOrEmpty:Own01Types.kt:h ?: emptyMap()</ID>
+    <ID>UseOrEmpty:Own01Types.kt:i ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own01Types.kt:j ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own01Types.kt:k ?: emptySet()</ID>
+    <ID>UseOrEmpty:Own01Types.kt:k ?: setOf()</ID>
+    <ID>UseOrEmpty:Own01Types.kt:l ?: emptyMap()</ID>
+    <ID>UseOrEmpty:Own01Types.kt:l ?: mapOf()</ID>
+    <ID>UseOrEmpty:Own01Types.kt:m ?: emptySequence()</ID>
+    <ID>UseOrEmpty:Own01Types.kt:m ?: sequenceOf()</ID>
+    <ID>UseOrEmpty:Own01Types.kt:n ?: arrayOf()</ID>
+    <ID>UseOrEmpty:Own01Types.kt:n ?: emptyArray()</ID>
+    <ID>UseOrEmpty:Own01Types.kt:p ?: ""</ID>
+    <ID>UseOrEmpty:Own01Types.kt:p ?: """"""</ID>
+    <ID>UseOrEmpty:Own01Types.kt:s ?: emptyArray()</ID>
+    <ID>UseOrEmpty:Own01Types.kt:t ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own01Types.kt:u ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own01Types.kt:u ?: emptyList&lt;Int&gt;()</ID>
+    <ID>UseOrEmpty:Own01Types.kt:u ?: listOf&lt;Int&gt;()</ID>
+    <ID>UseOrEmpty:Own01Types.kt:x ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own02Resolution.kt:Shadow$x ?: emptyMap()</ID>
+    <ID>UseOrEmpty:Own02Resolution.kt:v ?: arrayOf&lt;String&gt;()</ID>
+    <ID>UseOrEmpty:Own02Resolution.kt:v ?: emptyArray&lt;String&gt;()</ID>
+    <ID>UseOrEmpty:Own02Resolution.kt:w ?: emptySequence&lt;Int&gt;()</ID>
+    <ID>UseOrEmpty:Own02Resolution.kt:w ?: sequenceOf&lt;Int&gt;()</ID>
+    <ID>UseOrEmpty:Own02Resolution.kt:x ?: listOf&lt;Int&gt;()</ID>
+    <ID>UseOrEmpty:Own02Resolution.kt:y ?: emptyMap&lt;String, Int&gt;()</ID>
+    <ID>UseOrEmpty:Own02Resolution.kt:y ?: mapOf&lt;String, Int&gt;()</ID>
+    <ID>UseOrEmpty:Own02Resolution.kt:z ?: emptySet&lt;String&gt;()</ID>
+    <ID>UseOrEmpty:Own02Resolution.kt:z ?: setOf&lt;String&gt;()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:(if (x == null) y else x) ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:(m[k]) ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:(x ?: y) ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:Holder$(inner?.items) ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:Holder$(items) ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:Holder$call() ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:Holder$inner!!.items ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:Holder$inner?.inner?.call() ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:Holder$inner?.items ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:Holder$items ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:Holder$mutable ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:Holder$own ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:Holder$this.call() ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:System.getenv()["x"] ?: ""</ID>
+    <ID>UseOrEmpty:Own03Left.kt:a[0] ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:h ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:h.call() ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:h.inner?.items ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:h.items ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:hm[k] ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:hn?.call() ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:hn?.items ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:jm[k] ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:l.get(0) ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:l[0] ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:m.get(k) ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:m["a"] ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:m[k] ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:ml[0] ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:mm[k] ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:o["a"] ?: emptySet()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:o[1] ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:when { x != null -&gt; x; else -&gt; y } ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:x ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:x ?: emptyList() ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:x ?: y ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:x.takeIf { it?.isNotEmpty() == true } ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:x?.filter { it &gt; 0 } ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:x?.let { it } ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:x?.map { it + 1 } ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own03Left.kt:z ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own04Let.kt:(x?.let { "a$it" }) ?: ""</ID>
+    <ID>UseOrEmpty:Own04Let.kt:x?.let { "a$it" } ?: ""</ID>
+    <ID>UseOrEmpty:Own04Let.kt:x?.let { "multi$it" } ?: ""</ID>
+    <ID>UseOrEmpty:Own04Let.kt:x?.let { describe(it) } ?: ""</ID>
+    <ID>UseOrEmpty:Own04Let.kt:x?.let { if (it &gt; 0) "a" else "b" } ?: ""</ID>
+    <ID>UseOrEmpty:Own04Let.kt:x?.let { it.toString() } ?: ""</ID>
+    <ID>UseOrEmpty:Own04Let.kt:x?.let { listOfIt(it) } ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own04Let.kt:x?.let { maybe(it) } ?: ""</ID>
+    <ID>UseOrEmpty:Own04Let.kt:x?.let { val s = "a$it"; s } ?: ""</ID>
+    <ID>UseOrEmpty:Own04Let.kt:x?.let(::describe) ?: ""</ID>
+    <ID>UseOrEmpty:Own04Let.kt:y?.let { it.name } ?: ""</ID>
+    <ID>UseOrEmpty:Own04Let.kt:y?.let { it.tags } ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own04Let.kt:y?.let { n -&gt; n.tags.map { it.length } } ?: emptyList()</ID>
+    <ID>UseOrEmpty:Own05LetShadow.kt:x?.let { "a$it" } ?: ""</ID>
+  </CurrentIssues>
+</SmellBaseline>

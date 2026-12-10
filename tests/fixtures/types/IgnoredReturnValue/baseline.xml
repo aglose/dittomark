@@ -1,0 +1,28 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>IgnoredReturnValue:Case15.kt:listOfChecked("hello")</ID>
+    <ID>IgnoredReturnValue:Case24.kt:isTheAnswer()</ID>
+    <ID>IgnoredReturnValue:Case38.kt:listOfChecked("hello")</ID>
+    <ID>IgnoredReturnValue:Case39.kt:listOfChecked("hello")</ID>
+    <ID>IgnoredReturnValue:Case42.kt:insert(sql)</ID>
+    <ID>IgnoredReturnValue:Case43.kt:insert(sql)</ID>
+    <ID>IgnoredReturnValue:Case44.kt:insert(sql)</ID>
+    <ID>IgnoredReturnValue:Case51.kt:flowOfChecked("hello")</ID>
+    <ID>IgnoredReturnValue:Case60.kt:flowOf(1, 2, 3)</ID>
+    <ID>IgnoredReturnValue:Case61.kt:onEach { println(it) }</ID>
+    <ID>IgnoredReturnValue:Case64.kt:returnsALambda()</ID>
+    <ID>IgnoredReturnValue:Case65.kt:returnsALambda()</ID>
+    <ID>IgnoredReturnValue:Own01.kt:Holder$checked()</ID>
+    <ID>IgnoredReturnValue:Own01.kt:Holder$seq()</ID>
+    <ID>IgnoredReturnValue:Own01.kt:checked()</ID>
+    <ID>IgnoredReturnValue:Own01.kt:declaredStream()</ID>
+    <ID>IgnoredReturnValue:Own01.kt:lambda()</ID>
+    <ID>IgnoredReturnValue:Own01.kt:nullableSeq()</ID>
+    <ID>IgnoredReturnValue:Own01.kt:otherFileChecked()</ID>
+    <ID>IgnoredReturnValue:Own01.kt:seq()</ID>
+    <ID>IgnoredReturnValue:Own01.kt:with(1) { return@with seq() }</ID>
+    <ID>IgnoredReturnValue:Own01.kt:with(list) { seq() }</ID>
+  </CurrentIssues>
+</SmellBaseline>

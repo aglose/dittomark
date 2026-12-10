@@ -1,0 +1,43 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>LongParameterList:Own01Functions.kt:Base$fun six</ID>
+    <ID>LongParameterList:Own01Functions.kt:Impl$fun defaults</ID>
+    <ID>LongParameterList:Own01Functions.kt:Impl$fun seven</ID>
+    <ID>LongParameterList:Own01Functions.kt:Impl$private fun mixed</ID>
+    <ID>LongParameterList:Own01Functions.kt:fun &lt;T, R&gt; generic</ID>
+    <ID>LongParameterList:Own01Functions.kt:fun String.ext</ID>
+    <ID>LongParameterList:Own01Functions.kt:fun `back ticked`</ID>
+    <ID>LongParameterList:Own01Functions.kt:fun commented</ID>
+    <ID>LongParameterList:Own01Functions.kt:fun crossinlined</ID>
+    <ID>LongParameterList:Own01Functions.kt:fun expressionBody</ID>
+    <ID>LongParameterList:Own01Functions.kt:fun nullable</ID>
+    <ID>LongParameterList:Own01Functions.kt:fun spaced</ID>
+    <ID>LongParameterList:Own01Functions.kt:fun top</ID>
+    <ID>LongParameterList:Own01Functions.kt:fun useSite</ID>
+    <ID>LongParameterList:Own01Functions.kt:fun vararged</ID>
+    <ID>LongParameterList:Own01Functions.kt:fun withReceiverType</ID>
+    <ID>LongParameterList:Own02Ctors.kt:A</ID>
+    <ID>LongParameterList:Own02Ctors.kt:Annotated</ID>
+    <ID>LongParameterList:Own02Ctors.kt:Defaults</ID>
+    <ID>LongParameterList:Own02Ctors.kt:E</ID>
+    <ID>LongParameterList:Own02Ctors.kt:Explicit</ID>
+    <ID>LongParameterList:Own02Ctors.kt:Multi</ID>
+    <ID>LongParameterList:Own02Ctors.kt:Open</ID>
+    <ID>LongParameterList:Own02Ctors.kt:Outer.Companion$fun make</ID>
+    <ID>LongParameterList:Own02Ctors.kt:Outer.Inner</ID>
+    <ID>LongParameterList:Own02Ctors.kt:Outer.Nested</ID>
+    <ID>LongParameterList:Own02Ctors.kt:Props</ID>
+    <ID>LongParameterList:Own02Ctors.kt:S</ID>
+    <ID>LongParameterList:Own02Ctors.kt:Secondaries$constructor</ID>
+    <ID>LongParameterList:Own02Ctors.kt:Seven</ID>
+    <ID>LongParameterList:Own03Nested.kt:&lt;no name provided&gt;$fun inTopProp</ID>
+    <ID>LongParameterList:Own03Nested.kt:Holder$fun inGetter</ID>
+    <ID>LongParameterList:Own03Nested.kt:Holder$fun inInit</ID>
+    <ID>LongParameterList:Own03Nested.kt:Holder$fun inLambda</ID>
+    <ID>LongParameterList:Own03Nested.kt:Holder.&lt;no name provided&gt;$fun inProp</ID>
+    <ID>LongParameterList:Own03Nested.kt:fun</ID>
+    <ID>LongParameterList:Own03Nested.kt:fun inTopLambda</ID>
+  </CurrentIssues>
+</SmellBaseline>

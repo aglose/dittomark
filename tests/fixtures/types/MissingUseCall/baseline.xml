@@ -1,0 +1,20 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MissingUseCall:Case03.kt:BufferedReader( FileReader("some_file.txt") )</ID>
+    <ID>MissingUseCall:Case08.kt:Closeable { /* no-op */ }</ID>
+    <ID>MissingUseCall:Case11.kt:Closeable { /* no-op */ }</ID>
+    <ID>MissingUseCall:Case14.kt:object : Closeable { override fun close() { /* no-op */ } }</ID>
+    <ID>MissingUseCall:Case19.kt:FileOutputStream(File(""))</ID>
+    <ID>MissingUseCall:Own01Shapes.kt:BufferedReader(StringReader("a"))</ID>
+    <ID>MissingUseCall:Own01Shapes.kt:FileInputStream(f)</ID>
+    <ID>MissingUseCall:Own01Shapes.kt:HandleImpl()</ID>
+    <ID>MissingUseCall:Own01Shapes.kt:Res()</ID>
+    <ID>MissingUseCall:Own01Shapes.kt:StringReader("a")</ID>
+    <ID>MissingUseCall:Own01Shapes.kt:object : Closeable { override fun close() {} }</ID>
+    <ID>MissingUseCall:Own01Shapes.kt:open()</ID>
+    <ID>MissingUseCall:Own01Shapes.kt:openHandle()</ID>
+    <ID>MissingUseCall:Own01Shapes.kt:self()</ID>
+  </CurrentIssues>
+</SmellBaseline>

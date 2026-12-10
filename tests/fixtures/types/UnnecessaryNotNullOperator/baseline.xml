@@ -1,0 +1,285 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UnnecessaryNotNullOperator:Case01.kt:a!!</ID>
+    <ID>UnnecessaryNotNullOperator:Case02.kt:a!!</ID>
+    <ID>UnnecessaryNotNullOperator:Case03.kt:a!!</ID>
+    <ID>UnnecessaryNotNullOperator:Case03.kt:a!!.plus(42)!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own01Basics.kt:a!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own01Basics.kt:b!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own04.kt:a!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own04.kt:b!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own04.kt:it!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own04.kt:m!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own04.kt:p!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own04.kt:t!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own04.kt:u!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own04.kt:v!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own04.kt:w!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own04.kt:x!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own04.kt:y!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own04.kt:z!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own05.kt:Comp$cv!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own05.kt:Fin$iv!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own05.kt:Fin$o!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own05.kt:Fin$o.o!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own05.kt:Fin$o.v!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own05.kt:Fin$other!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own05.kt:Fin$other.v!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own05.kt:Fin$pv!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own05.kt:Fin$this.v!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own05.kt:Fin$v!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own05.kt:Obj$ov!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own05.kt:Obj.ov!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own05.kt:Op$fv!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own05.kt:Sub$ov!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own05.kt:Sub$s.fv!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own05.kt:Sub$s.ov!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own05.kt:a!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own05.kt:e!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own05.kt:f!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own05.kt:f.o.o.v!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own05.kt:f.v!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own05.kt:i.iv!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own05.kt:it.v!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own05.kt:this!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own05.kt:this.v!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own05.kt:topV!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own05.kt:v!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own06.kt:&lt;no name provided&gt;$x!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own06.kt:L$x!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own06.kt:v!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own06.kt:x!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own06.kt:y!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own07.kt:e!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own07.kt:s!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own07.kt:v!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own07.kt:x!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own07.kt:y!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own09DeadCode.kt:s!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own09DeadCode.kt:x!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own10.kt:c!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own10.kt:d!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own10.kt:e!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own10.kt:f!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own10.kt:h!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own10.kt:it!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own10.kt:l[0]!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own10.kt:t!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own10.kt:this!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own10.kt:u!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own10.kt:v!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own10.kt:x!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own10.kt:y!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own11.kt:K1$p!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own11.kt:a!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own11.kt:b!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own11.kt:c!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own11.kt:e!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own11.kt:f.v!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own11.kt:f.w!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own11.kt:it!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own11.kt:l!![0]!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own11.kt:l.first()!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own11.kt:n!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own11.kt:o!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own11.kt:o.o!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own11.kt:o.v!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own11.kt:s!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own11.kt:this!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own11.kt:u!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own11.kt:v!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own11.kt:x!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own11.kt:y!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own11.kt:z!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own12Aliases.kt:s!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own12Aliases.kt:x!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own12Aliases.kt:y!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own13JavaAndChains.kt:String.format("a")!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own13JavaAndChains.kt:it!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own13JavaAndChains.kt:java.util.UUID.randomUUID().toString()!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own13JavaAndChains.kt:l.first()!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own13JavaAndChains.kt:l.get(0)!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own13JavaAndChains.kt:l.removeAt(0)!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own13JavaAndChains.kt:l[0]!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own13JavaAndChains.kt:m.entries.first().value!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own13JavaAndChains.kt:m.getOrDefault("a", "b")!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own13JavaAndChains.kt:m.getOrPut("a") { "b" }!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own13JavaAndChains.kt:m.keys!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own13JavaAndChains.kt:m.size!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own13JavaAndChains.kt:m.values.first()!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own13JavaAndChains.kt:n!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own13JavaAndChains.kt:o!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own13JavaAndChains.kt:o.v!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own13JavaAndChains.kt:p!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own13JavaAndChains.kt:p.q!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own13JavaAndChains.kt:p.q.v!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own13JavaAndChains.kt:s.toString()!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own14Suppress.kt:S11$x!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own14Suppress.kt:x!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:"$x"!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:"a".also { }!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:"a".let { it.length }!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:'c'!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:(!cond())!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:("a" + x)!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:(-n)!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:(1 + 2)!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:(1 in q)!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:(n + 1L)!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:(n == 1)!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:(n in 1..3)!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:(n shl 1)!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:(n until 3)!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:(n..3)!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:(q &lt; q)!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:(q == q)!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:(q === q)!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:(s to n)!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:(s[0])!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:(x as String)!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:(x is String)!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:1!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:1.5!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:C$b!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:C$d!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:C$e!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:C$i!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:C.cb!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:String::class!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:arrayOf("a")[0]!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:c!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:c.b!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:c.d!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:c.e!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:c.i!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:e!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:e.value!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:h2()!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:h5()!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:h7()!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:h7()[0]!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:i!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:it!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:k!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:listOf("a").first()!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:listOf(y).first { true }!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:listOf(y).map { it }!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:listOf(y).map { it }[0]!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:m!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:o!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:object {}!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:p!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:q!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:tb!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:tc!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:true!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:u!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:v!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:with("a") { length }!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:x!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:y.apply { }!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:y.let { it }!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:y.run { this }!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own16Nullness.kt:z!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:Box("a", null).get()!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:Box("a", null).v!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:Box(x, null).v!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:Pair("a", foo()).first!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:Triple(1, foo(), "a").third!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:b!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:b.get()!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:b.map { it.length }!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:b.v!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:d.first()!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:d[0]!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:e.get()!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:e.v!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:e[0]!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:emptyList&lt;String&gt;()[0]!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:f!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:first(listOf(y))!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:h[0]!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:id(id(y))!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:id(x)!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:id(y)!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:listOf("a", "b")[0]!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:listOf(x).first()!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:listOf(x)[0]!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:listOf(y, y).first()!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:listOfNotNull(foo()).first()!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:listOfNotNull(foo())[0]!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:maxOf(1, 2)!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:minOf(y, y)!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:mutableListOf("a").first()!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:nn(x)!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:pick(x, y)!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:pick(y, y)!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:run { x }!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:run { y }!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:run { }!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:value(mapOf(x to y))!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:with(x) { this }!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:with(y) { length }!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:x.let { it }!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:y.let { 1 }!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:y.let { a -&gt; a }!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:y.let { a -&gt; x }!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:y.let { it }!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:y.let { it }.let { it }!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:y.let { return }!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:y.let { use(it) }!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:y.let { val z = 1 }!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:y.let { var z = 1; z = 2 }!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:y.let { }!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own17Generics.kt:y.run { length }!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:E.entries!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:E.entries.first()!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:E.valueOf("A")!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:E.values()!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:Foo("a")!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:Holder.CC!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:Holder.ca!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:Holder.cb!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:Single.a!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:Single.b!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:Single.c!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:d.component2()!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:d.copy().y!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:d.hashCode()!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:d.toString()!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:d.x!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:d.y!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:e.label!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:e.name!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:e.ordinal!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:gen("a")!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:h.a!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:h.b!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:h.c!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:h.declared!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:h.e!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:h.f!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:h.g!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:h.m2()!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:h.sure!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:inf2()!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:inf4()!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:it.y!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:mk2()!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:n!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:n.declared!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:n.sure!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:s!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:tc!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:tg!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:ti!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:tl!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:ts!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:tx!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:ty!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:tz0!!</ID>
+    <ID>UnnecessaryNotNullOperator:Own18OtherFile.kt:y!!</ID>
+  </CurrentIssues>
+</SmellBaseline>

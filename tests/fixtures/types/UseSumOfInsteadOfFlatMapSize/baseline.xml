@@ -1,0 +1,12 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UseSumOfInsteadOfFlatMapSize:Case01.kt:flatMap { it }</ID>
+    <ID>UseSumOfInsteadOfFlatMapSize:Case02.kt:flatMap { it }</ID>
+    <ID>UseSumOfInsteadOfFlatMapSize:Case03.kt:flatten()</ID>
+    <ID>UseSumOfInsteadOfFlatMapSize:Case04.kt:flatten()</ID>
+    <ID>UseSumOfInsteadOfFlatMapSize:Case05.kt:flatMap { it }</ID>
+    <ID>UseSumOfInsteadOfFlatMapSize:Case06.kt:flatMap { it }</ID>
+  </CurrentIssues>
+</SmellBaseline>

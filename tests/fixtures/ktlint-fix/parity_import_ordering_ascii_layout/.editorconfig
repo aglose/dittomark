@@ -1,0 +1,6 @@
+root = true
+
+[*.kt]
+ktlint_code_style = android_studio
+ktlint_standard = disabled
+ktlint_standard_import-ordering = enabled

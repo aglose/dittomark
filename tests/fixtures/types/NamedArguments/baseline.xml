@@ -1,0 +1,23 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>NamedArguments:Case12.kt:bar(1, 2, 3, *arrayOf("a"))</ID>
+    <ID>NamedArguments:Case13.kt:foo(a = 1, b = 2, c = 3, { it })</ID>
+    <ID>NamedArguments:Own01Shapes.kt:Box(1, 2, 3, 4)</ID>
+    <ID>NamedArguments:Own01Shapes.kt:ext(1, 2, 3, 4)</ID>
+    <ID>NamedArguments:Own01Shapes.kt:four(1, 2, 3, 4)</ID>
+    <ID>NamedArguments:Own01Shapes.kt:four(1, b = 2, c = 3, d = 4)</ID>
+    <ID>NamedArguments:Own01Shapes.kt:four(a = 1, 2, 3, 4)</ID>
+    <ID>NamedArguments:Own01Shapes.kt:four(four(1, 2, 3, 4), 2, 3, 4)</ID>
+    <ID>NamedArguments:Own01Shapes.kt:fourL(1, 2, 3, { })</ID>
+    <ID>NamedArguments:Own01Shapes.kt:fourV(1, 2, 3, *arr)</ID>
+    <ID>NamedArguments:Own01Shapes.kt:fourV(1, 2, 3, d = intArrayOf(1))</ID>
+    <ID>NamedArguments:Own01Shapes.kt:regionMatches(0, "b", 0, 1)</ID>
+    <ID>NamedArguments:Own02Unresolved.kt:Two(1, "", 3, 4)</ID>
+    <ID>NamedArguments:Own02Unresolved.kt:Two(1, 2, 3, 4)</ID>
+    <ID>NamedArguments:Own02Unresolved.kt:Two(Undefined.z, 2, 3, 4)</ID>
+    <ID>NamedArguments:Own02Unresolved.kt:one(Undefined.x, 2, 3, 4)</ID>
+    <ID>NamedArguments:Own02Unresolved.kt:one(undefined(), 2, 3, 4)</ID>
+  </CurrentIssues>
+</SmellBaseline>

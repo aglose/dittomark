@@ -1,0 +1,22 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>AvoidDollarLiteralInterpolation:Cases.kt:$$${'$'}</ID>
+    <ID>AvoidDollarLiteralInterpolation:Cases.kt:$$localDollar</ID>
+    <ID>AvoidDollarLiteralInterpolation:Cases.kt:$${"$"}</ID>
+    <ID>AvoidDollarLiteralInterpolation:Cases.kt:$${'$'}</ID>
+    <ID>AvoidDollarLiteralInterpolation:Cases.kt:$CONST_DOLLAR</ID>
+    <ID>AvoidDollarLiteralInterpolation:Cases.kt:$localChar</ID>
+    <ID>AvoidDollarLiteralInterpolation:Cases.kt:$localDollar</ID>
+    <ID>AvoidDollarLiteralInterpolation:Cases.kt:$localEscaped</ID>
+    <ID>AvoidDollarLiteralInterpolation:Cases.kt:$localRef</ID>
+    <ID>AvoidDollarLiteralInterpolation:Cases.kt:$topValAlias</ID>
+    <ID>AvoidDollarLiteralInterpolation:Cases.kt:$topValDollar</ID>
+    <ID>AvoidDollarLiteralInterpolation:Cases.kt:${"$"}</ID>
+    <ID>AvoidDollarLiteralInterpolation:Cases.kt:${"\$"}</ID>
+    <ID>AvoidDollarLiteralInterpolation:Cases.kt:${'$'}</ID>
+    <ID>AvoidDollarLiteralInterpolation:Cases.kt:${localDollar}</ID>
+    <ID>AvoidDollarLiteralInterpolation:Cases.kt:Holder$$memberFinal</ID>
+  </CurrentIssues>
+</SmellBaseline>

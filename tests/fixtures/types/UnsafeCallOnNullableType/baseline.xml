@@ -1,0 +1,226 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UnsafeCallOnNullableType:Case01.kt:str!!</ID>
+    <ID>UnsafeCallOnNullableType:Own01Basics.kt:a!!</ID>
+    <ID>UnsafeCallOnNullableType:Own01Basics.kt:c!!</ID>
+    <ID>UnsafeCallOnNullableType:Own02.kt:null!!</ID>
+    <ID>UnsafeCallOnNullableType:Own03.kt:n!!</ID>
+    <ID>UnsafeCallOnNullableType:Own04.kt:b!!</ID>
+    <ID>UnsafeCallOnNullableType:Own04.kt:q!!</ID>
+    <ID>UnsafeCallOnNullableType:Own04.kt:r!!</ID>
+    <ID>UnsafeCallOnNullableType:Own04.kt:s!!</ID>
+    <ID>UnsafeCallOnNullableType:Own04.kt:u!!</ID>
+    <ID>UnsafeCallOnNullableType:Own04.kt:v!!</ID>
+    <ID>UnsafeCallOnNullableType:Own04.kt:w!!</ID>
+    <ID>UnsafeCallOnNullableType:Own04.kt:x!!</ID>
+    <ID>UnsafeCallOnNullableType:Own05.kt:Comp$Comp.cv!!</ID>
+    <ID>UnsafeCallOnNullableType:Own05.kt:Comp$cv!!</ID>
+    <ID>UnsafeCallOnNullableType:Own05.kt:Fin$d!!</ID>
+    <ID>UnsafeCallOnNullableType:Own05.kt:Fin$g!!</ID>
+    <ID>UnsafeCallOnNullableType:Own05.kt:Fin$v!!</ID>
+    <ID>UnsafeCallOnNullableType:Own05.kt:Fin$w!!</ID>
+    <ID>UnsafeCallOnNullableType:Own05.kt:Obj.ow!!</ID>
+    <ID>UnsafeCallOnNullableType:Own05.kt:Op$ov!!</ID>
+    <ID>UnsafeCallOnNullableType:Own05.kt:Sub$s.ov!!</ID>
+    <ID>UnsafeCallOnNullableType:Own05.kt:e.message!!</ID>
+    <ID>UnsafeCallOnNullableType:Own05.kt:f.v!!</ID>
+    <ID>UnsafeCallOnNullableType:Own05.kt:i.iv!!</ID>
+    <ID>UnsafeCallOnNullableType:Own05.kt:l[0]!!</ID>
+    <ID>UnsafeCallOnNullableType:Own05.kt:p.first!!</ID>
+    <ID>UnsafeCallOnNullableType:Own05.kt:topG!!</ID>
+    <ID>UnsafeCallOnNullableType:Own05.kt:topW!!</ID>
+    <ID>UnsafeCallOnNullableType:Own06.kt:(s?.length)!!</ID>
+    <ID>UnsafeCallOnNullableType:Own06.kt:v!!</ID>
+    <ID>UnsafeCallOnNullableType:Own06.kt:x!!</ID>
+    <ID>UnsafeCallOnNullableType:Own06.kt:y!!</ID>
+    <ID>UnsafeCallOnNullableType:Own07.kt:&lt;no name provided&gt;$x!!</ID>
+    <ID>UnsafeCallOnNullableType:Own07.kt:L$x!!</ID>
+    <ID>UnsafeCallOnNullableType:Own07.kt:n!!</ID>
+    <ID>UnsafeCallOnNullableType:Own07.kt:x!!</ID>
+    <ID>UnsafeCallOnNullableType:Own07.kt:y!!</ID>
+    <ID>UnsafeCallOnNullableType:Own09DeadCode.kt:x!!</ID>
+    <ID>UnsafeCallOnNullableType:Own10.kt:&lt;no name provided&gt;$x!!</ID>
+    <ID>UnsafeCallOnNullableType:Own10.kt:L$x!!</ID>
+    <ID>UnsafeCallOnNullableType:Own10.kt:g!!</ID>
+    <ID>UnsafeCallOnNullableType:Own10.kt:it!!</ID>
+    <ID>UnsafeCallOnNullableType:Own10.kt:m[0]!!</ID>
+    <ID>UnsafeCallOnNullableType:Own10.kt:this!!</ID>
+    <ID>UnsafeCallOnNullableType:Own10.kt:v!!</ID>
+    <ID>UnsafeCallOnNullableType:Own10.kt:x!!</ID>
+    <ID>UnsafeCallOnNullableType:Own10.kt:z!!</ID>
+    <ID>UnsafeCallOnNullableType:Own11.kt:K1$q!!</ID>
+    <ID>UnsafeCallOnNullableType:Own11.kt:a!!</ID>
+    <ID>UnsafeCallOnNullableType:Own11.kt:c!!</ID>
+    <ID>UnsafeCallOnNullableType:Own11.kt:e!!</ID>
+    <ID>UnsafeCallOnNullableType:Own11.kt:f.v!!</ID>
+    <ID>UnsafeCallOnNullableType:Own11.kt:f.w!!</ID>
+    <ID>UnsafeCallOnNullableType:Own11.kt:it!!</ID>
+    <ID>UnsafeCallOnNullableType:Own11.kt:l!!</ID>
+    <ID>UnsafeCallOnNullableType:Own11.kt:l.firstOrNull()!!</ID>
+    <ID>UnsafeCallOnNullableType:Own11.kt:m.get("a")!!</ID>
+    <ID>UnsafeCallOnNullableType:Own11.kt:m["a"]!!</ID>
+    <ID>UnsafeCallOnNullableType:Own11.kt:q!!</ID>
+    <ID>UnsafeCallOnNullableType:Own11.kt:top4!!</ID>
+    <ID>UnsafeCallOnNullableType:Own11.kt:v!!</ID>
+    <ID>UnsafeCallOnNullableType:Own11.kt:w!!</ID>
+    <ID>UnsafeCallOnNullableType:Own11.kt:y!!</ID>
+    <ID>UnsafeCallOnNullableType:Own12Aliases.kt:&lt;no name provided&gt;$x!!</ID>
+    <ID>UnsafeCallOnNullableType:Own12Aliases.kt:C4$p!!</ID>
+    <ID>UnsafeCallOnNullableType:Own12Aliases.kt:L$x!!</ID>
+    <ID>UnsafeCallOnNullableType:Own12Aliases.kt:v!!</ID>
+    <ID>UnsafeCallOnNullableType:Own12Aliases.kt:x!!</ID>
+    <ID>UnsafeCallOnNullableType:Own13JavaAndChains.kt:"a".toRegex().find("a")!!</ID>
+    <ID>UnsafeCallOnNullableType:Own13JavaAndChains.kt:c.putIfAbsent("a", "b")!!</ID>
+    <ID>UnsafeCallOnNullableType:Own13JavaAndChains.kt:c.remove("a")!!</ID>
+    <ID>UnsafeCallOnNullableType:Own13JavaAndChains.kt:c["a"]!!</ID>
+    <ID>UnsafeCallOnNullableType:Own13JavaAndChains.kt:m.get("a")!!</ID>
+    <ID>UnsafeCallOnNullableType:Own13JavaAndChains.kt:m.remove("a")!!</ID>
+    <ID>UnsafeCallOnNullableType:Own13JavaAndChains.kt:m["a"]!!</ID>
+    <ID>UnsafeCallOnNullableType:Own13JavaAndChains.kt:mm.remove("a")!!</ID>
+    <ID>UnsafeCallOnNullableType:Own13JavaAndChains.kt:n!!</ID>
+    <ID>UnsafeCallOnNullableType:Own13JavaAndChains.kt:price!!</ID>
+    <ID>UnsafeCallOnNullableType:Own14Suppress.kt:x!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:"a".takeIf { true }!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:(!q)!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:(-q)!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:(q + q)!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:(q with q)!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:(q..q)!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:(x as? String)!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:C$a!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:C$g!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:C$h!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:C$j!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:C$k!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:C$m!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:C.ca!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:c.a!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:c.g!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:c.h!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:c.j!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:c.k!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:c.m!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:e!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:foo().also { }!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:foo()?.let { it.length }!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:h1()!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:h3()!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:h4()!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:h6(1)!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:it!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:k!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:l[0]!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:listOf(x).first()!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:listOf(y).firstOrNull()!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:mapOf("a" to 1)["a"]!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:n!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:n?.w!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:null!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:o?.w!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:p!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:q[0]!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:run { foo() }!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:t!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:ta!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:tc[0]!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:td["a"]!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:w!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:x.let { it }!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:x?.takeIf { true }!!</ID>
+    <ID>UnsafeCallOnNullableType:Own16Nullness.kt:y!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:("a" to foo()).second!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:Box(foo(), null).get()!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:Box(x, null).get()!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:Box(x, null).v!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:Pair("a", foo()).second!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:Pair(foo(), "a").first!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:a!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:arrayOf(foo(), "a")[0]!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:b.getN()!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:b.map { foo() }!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:b.n!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:c.get()!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:c.getN()!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:c.n!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:c.v!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:c[0]!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:d.get()!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:d.v!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:first(listOf(x))!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:g!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:g?.first()!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:id(foo())!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:id(listOf(x)).first()!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:id(x)!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:idn(y)!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:listOf("a", foo())[0]!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:listOf(foo(), "a")[0]!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:listOf(y, null).first()!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:listOf(y, x).first()!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:listOf(y, x)[0]!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:listOf&lt;String?&gt;("a").first()!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:listOf&lt;String?&gt;("a")[0]!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:mutableListOf(foo()).first()!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:mutableListOf&lt;String?&gt;()[0]!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:pick(x, y)!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:pick(y, null)!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:pick(y, x)!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:setOf(1, null).first()!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:t!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:value(mapOf(y to x))!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:with(y) { foo() }!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:x.let { it }!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:x?.run { length }!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:y.let { foo() }!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:y.let { if (cond()) "b" else null }!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:y.let { if (cond()) return@let null; "a" }!!</ID>
+    <ID>UnsafeCallOnNullableType:Own17Generics.kt:y.run { foo() }!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:Bar()!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:E.A.label!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:Foo(1)!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:Holder.ca!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:Single.a!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:Single.c!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:c.x!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:d.component1()!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:d.x!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:e.label!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:gen(mk())!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:h.a!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:h.d!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:h.declared!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:h.f!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:h.h!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:h.lazyOne!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:h.m()!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:h.v!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:h.w!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:i.x!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:inf()!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:inf3()!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:inf5()!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:it.x!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:l.first().x!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:l.firstOrNull()!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:l.firstOrNull()!!.x!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:l[0].x!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:m.getValue("a").x!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:m["a"]!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:m["a"]!!.x!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:mk()!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:mk2(1)!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:n?.declared!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:n?.sure!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:tb!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:tgn!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:tl[0]!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:tn!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:tq!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:tx!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:ty1!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:tz!!</ID>
+    <ID>UnsafeCallOnNullableType:Own18OtherFile.kt:x!!</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -1,0 +1,12 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>NullCheckOnMutableProperty:Cases.kt:Holder$if (beforeVar != null &amp;&amp; ctorVar != null) { val sum = beforeVar.length + ctorVar.length }</ID>
+    <ID>NullCheckOnMutableProperty:Cases.kt:Holder$if (beforeVar != null) { beforeVar.length beforeVar.hashCode() } else { beforeVar?.length }</ID>
+    <ID>NullCheckOnMutableProperty:Cases.kt:Holder$if (beforeVar != null) { other.beforeVar }</ID>
+    <ID>NullCheckOnMutableProperty:Cases.kt:Holder$if (customGetter != null) { customGetter.length }</ID>
+    <ID>NullCheckOnMutableProperty:Cases.kt:Holder$if (null != beforeVar) { beforeVar.length }</ID>
+    <ID>NullCheckOnMutableProperty:Cases.kt:Holder$if (topProp != null) { topProp?.length }</ID>
+  </CurrentIssues>
+</SmellBaseline>

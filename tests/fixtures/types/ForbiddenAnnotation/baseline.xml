@@ -1,0 +1,9 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ForbiddenAnnotation:Case01.kt:A$@SuppressWarnings("unused")</ID>
+    <ID>ForbiddenAnnotation:Case01.kt:A$@field:SuppressWarnings("unused")</ID>
+    <ID>ForbiddenAnnotation:Case01.kt:A$@java.lang.Deprecated</ID>
+  </CurrentIssues>
+</SmellBaseline>

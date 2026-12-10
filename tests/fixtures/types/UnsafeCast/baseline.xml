@@ -1,0 +1,14 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UnsafeCast:Cases.kt:a as Int</ID>
+    <ID>UnsafeCast:Cases.kt:f as Beta</ID>
+    <ID>UnsafeCast:Cases.kt:f as FinalTwo</ID>
+    <ID>UnsafeCast:Cases.kt:null as Int</ID>
+    <ID>UnsafeCast:Cases.kt:o as OpenTwo</ID>
+    <ID>UnsafeCast:Cases.kt:s as Int</ID>
+    <ID>UnsafeCast:Cases.kt:s as? Int</ID>
+    <ID>UnsafeCast:Cases.kt:sn as Int</ID>
+  </CurrentIssues>
+</SmellBaseline>

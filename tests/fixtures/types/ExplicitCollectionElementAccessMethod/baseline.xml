@@ -1,0 +1,133 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ExplicitCollectionElementAccessMethod:Case01.kt:map.get("key")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case03.kt:map.set("key", "value")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case04.kt:map.put("key", "val")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case08.kt:map.get("key")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case09.kt:map.put("key", "value")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case12.kt:listOf("1", "2").associateBy { it }.get("1")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case13.kt:map.get("key")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case15.kt:map.put(123, "abc")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case16.kt:map.put(123, "abc")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case16.kt:map.put(456, "def")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case16.kt:map.put(789, "ghi")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case17.kt:list.get(0)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case18.kt:list.get(0)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case20.kt:list.get(0)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case22.kt:map.get("key")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case23.kt:map.set("key", "val")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case24.kt:map.put("key", "val")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case27.kt:listOf("1", "2").associateBy { it }.get("1")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case30.kt:custom.get(0)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case32.kt:custom.set("key", "value")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case39.kt:c.get("key")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case40.kt:c.get("key", 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case41.kt:c.get(0)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case42.kt:list.get(0)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case49.kt:custom.get("key")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case50.kt:custom.get("key", "fallback")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case55.kt:a.get(0)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case55.kt:a.set(0, "x")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case55.kt:cs.get(0)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case55.kt:ia.get(0)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case55.kt:ia.set(0, 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case55.kt:l.get(0)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case55.kt:m.get("a")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case55.kt:ml.get(0)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case55.kt:ml.set(0, 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case55.kt:mm.get("a")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case55.kt:mm.put("a", 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case55.kt:mm.set("a", 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case55.kt:s.get(0)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case55.kt:sb.get(0)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case56.kt:c.put("a", 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case56.kt:h.get("a")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case56.kt:h.put("a", 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case56.kt:l.get(0)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case56.kt:l.set(0, 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case56.kt:lh.get("a")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case56.kt:lh.put("a", 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case56.kt:t.put("a", 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case57.kt:h.get("a")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case57.kt:h.put("a", 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case57.kt:l.get(0)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case57.kt:l.set(0, 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case57.kt:lh.get("a")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case57.kt:lh.put("a", 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case58.kt:c.get(0)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case58.kt:c.get(0, 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case58.kt:c.get(0, 1, 2)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case58.kt:c.set(0, 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case59.kt:g.get("a", 2)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case59.kt:g.get(1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case59.kt:g.set(1, "a")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case59.kt:g.set(1, 2)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case60.kt:d.get("a")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case60.kt:d.get("a", 1, 2, 3)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case60.kt:d.get(0)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case60.kt:d.get(0, 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case60.kt:d.get(0, 1, 2)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case60.kt:d.set(0, 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case60.kt:d.set(0, 1, 2)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case61.kt:v.get(1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case61.kt:v.get(1, 2)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case61.kt:v.get(i = 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case61.kt:v.set(*a, 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case61.kt:v.set(1, 2)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case62.kt:(m).put("a", 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case62.kt:l!!.get(0)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case62.kt:m!!.put("a", 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case62.kt:x.get("a")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case62.kt:x.get("b")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case63.kt:m.put("a", 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case63.kt:m.put("a", i)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case63.kt:m.put("b", 2)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case64.kt:K$m.put("a", 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case64.kt:K$m.put("c", 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case64.kt:K$m.put("init", 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case64.kt:m.put("a", 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case65.kt:it.put("a", 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case65.kt:l.set(0, 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case65.kt:m.put("a", 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case65.kt:m.put("a", it)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case65.kt:m.put("a", x)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case65.kt:m.put("b", 2)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case66.kt:Impl$this.get("a")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case66.kt:Impl$this.put("a", 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case66.kt:MyMap$super.get("a")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case66.kt:MyMap$super.put("a", 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case66.kt:MyMap$this.get("a")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case66.kt:MyMap$this.put("a", 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case66.kt:i.get("a")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case66.kt:i.put("a", 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case66.kt:m.get("a")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case66.kt:m.put("a", 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case67.kt:sub.get("a")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case67.kt:sub.put("a", 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case68.kt:l.set("a", "b")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case68.kt:l.set(0, "b")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case68.kt:m.put("a", 2)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case68.kt:m2.get("a")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case68.kt:ms.get("a")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case68.kt:ms.get(1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case69.kt:Impl$this.get(0)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case69.kt:i.get(0)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case69.kt:it.get(0)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case69.kt:this.get(0)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case70.kt:fn.get(0)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case70.kt:fn.set(0, 1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case71.kt:a.get(0)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case71.kt:a.get(0).get(1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case71.kt:a.get(0).set(1, 2)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case71.kt:a.set(0, intArrayOf())</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case71.kt:l.first().get(0)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case71.kt:l.get(0)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case71.kt:l.get(0).get(1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case71.kt:l[0].get(1)</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case71.kt:m.get("a")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case71.kt:m.get("a")!!.get("b")</ID>
+    <ID>ExplicitCollectionElementAccessMethod:Case72.kt:p.put("a", "b")</ID>
+  </CurrentIssues>
+</SmellBaseline>

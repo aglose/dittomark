@@ -1,0 +1,13 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UnnecessaryNotNullCheck:Cases.kt:checkNotNull(casted)</ID>
+    <ID>UnnecessaryNotNullCheck:Cases.kt:checkNotNull(nonNull)</ID>
+    <ID>UnnecessaryNotNullCheck:Cases.kt:checkNotNull(nonNull) { "msg" }</ID>
+    <ID>UnnecessaryNotNullCheck:Cases.kt:checkNotNull(nullable)</ID>
+    <ID>UnnecessaryNotNullCheck:Cases.kt:requireNotNull(nonNull)</ID>
+    <ID>UnnecessaryNotNullCheck:Cases.kt:requireNotNull(nullable)</ID>
+    <ID>UnnecessaryNotNullCheck:Cases.kt:requireNotNull(value = nonNull)</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -1,0 +1,12 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UnnecessaryLet:Case01.kt:let { it + 1 }</ID>
+    <ID>UnnecessaryLet:Case02.kt:let { 42 }</ID>
+    <ID>UnnecessaryLet:Case03.kt:let { println("hi") }</ID>
+    <ID>UnnecessaryLet:Case05.kt:let { it.length }</ID>
+    <ID>UnnecessaryLet:Case06.kt:let { it.trim().length }</ID>
+    <ID>UnnecessaryLet:Case08.kt:let { it.length }</ID>
+  </CurrentIssues>
+</SmellBaseline>

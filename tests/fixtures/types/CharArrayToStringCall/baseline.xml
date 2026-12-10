@@ -1,0 +1,42 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CharArrayToStringCall:Case01.kt:"hello".toCharArray()</ID>
+    <ID>CharArrayToStringCall:Case01.kt:"hello".toCharArray().toString()</ID>
+    <ID>CharArrayToStringCall:Case01.kt:charArray</ID>
+    <ID>CharArrayToStringCall:Case01.kt:charArray.toString()</ID>
+    <ID>CharArrayToStringCall:Case04.kt:ca</ID>
+    <ID>CharArrayToStringCall:Case04.kt:ca?.toString()</ID>
+    <ID>CharArrayToStringCall:Case05.kt:ca</ID>
+    <ID>CharArrayToStringCall:Case05.kt:ca!!.toString()</ID>
+    <ID>CharArrayToStringCall:Case08.kt:ca</ID>
+    <ID>CharArrayToStringCall:Case08.kt:ca.toString()</ID>
+    <ID>CharArrayToStringCall:Case09.kt:a</ID>
+    <ID>CharArrayToStringCall:Case09.kt:b</ID>
+    <ID>CharArrayToStringCall:Case09.kt:c</ID>
+    <ID>CharArrayToStringCall:Case10.kt:arr[0]</ID>
+    <ID>CharArrayToStringCall:Case10.kt:chars.first().toString()</ID>
+    <ID>CharArrayToStringCall:Case10.kt:chars[0]</ID>
+    <ID>CharArrayToStringCall:Case10.kt:chars[0].toString()</ID>
+    <ID>CharArrayToStringCall:Case10.kt:it</ID>
+    <ID>CharArrayToStringCall:Case10.kt:it.toString()</ID>
+    <ID>CharArrayToStringCall:Case10.kt:m["a"]</ID>
+    <ID>CharArrayToStringCall:Case11.kt:Holder$ca</ID>
+    <ID>CharArrayToStringCall:Case11.kt:Holder$ca.toString()</ID>
+    <ID>CharArrayToStringCall:Case11.kt:Holder$cn</ID>
+    <ID>CharArrayToStringCall:Case11.kt:Holder$cn!!.toString()</ID>
+    <ID>CharArrayToStringCall:Case11.kt:Holder$this.ca.toString()</ID>
+    <ID>CharArrayToStringCall:Case12.kt:ca</ID>
+    <ID>CharArrayToStringCall:Case12.kt:ca.toString()</ID>
+    <ID>CharArrayToStringCall:Case13.kt:ca</ID>
+    <ID>CharArrayToStringCall:Case14.kt:ca</ID>
+    <ID>CharArrayToStringCall:Case14.kt:ca.toString()</ID>
+    <ID>CharArrayToStringCall:Case14.kt:top</ID>
+    <ID>CharArrayToStringCall:Case14.kt:top.toString()</ID>
+    <ID>CharArrayToStringCall:Case15.kt:cs</ID>
+    <ID>CharArrayToStringCall:Case15.kt:cs.toString()</ID>
+    <ID>CharArrayToStringCall:Case16.kt:"x".toCharArray()</ID>
+    <ID>CharArrayToStringCall:Case16.kt:ca</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -1,0 +1,18 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>IgnoredJavaDefaultMethod:Cases.kt:&lt;no name provided&gt;$java.util.function.Function&lt;String, Int&gt; by java.util.function.Function({ it.length })</ID>
+    <ID>IgnoredJavaDefaultMethod:Cases.kt:CharSeqWrap$java.lang.CharSequence by d</ID>
+    <ID>IgnoredJavaDefaultMethod:Cases.kt:CompPartial$java.util.Comparator&lt;Int&gt; by d</ID>
+    <ID>IgnoredJavaDefaultMethod:Cases.kt:CompWrap$java.util.Comparator&lt;Int&gt; by d</ID>
+    <ID>IgnoredJavaDefaultMethod:Cases.kt:ConsWrap$java.util.function.Consumer&lt;String&gt; by d</ID>
+    <ID>IgnoredJavaDefaultMethod:Cases.kt:CrossSubWrap$CrossSubPred&lt;String&gt; by d</ID>
+    <ID>IgnoredJavaDefaultMethod:Cases.kt:FnWrap$java.util.function.Function&lt;String, Int&gt; by d</ID>
+    <ID>IgnoredJavaDefaultMethod:Cases.kt:IterWrap$java.lang.Iterable&lt;String&gt; by d</ID>
+    <ID>IgnoredJavaDefaultMethod:Cases.kt:PredWrap$java.util.function.Predicate&lt;String&gt; by d</ID>
+    <ID>IgnoredJavaDefaultMethod:Cases.kt:SubCompWrap$SubComp&lt;String&gt; by d</ID>
+    <ID>IgnoredJavaDefaultMethod:Cases.kt:SubOverrideWrap$SubOverride&lt;String&gt; by d</ID>
+    <ID>IgnoredJavaDefaultMethod:Cases.kt:UnaryWrap$java.util.function.UnaryOperator&lt;String&gt; by d</ID>
+  </CurrentIssues>
+</SmellBaseline>

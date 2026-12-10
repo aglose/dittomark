@@ -1,0 +1,22 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CanBeNonNullable:Cases.kt:BaseFn$a: String?</ID>
+    <ID>CanBeNonNullable:Cases.kt:PropCases$private var privVar: String? = "a"</ID>
+    <ID>CanBeNonNullable:Cases.kt:PropCases$private var privVarReassignedNonNull: String? = "a"</ID>
+    <ID>CanBeNonNullable:Cases.kt:PropCases$val aliasVal: NullableString = "a"</ID>
+    <ID>CanBeNonNullable:Cases.kt:PropCases$val blockGetterVal: String? get() { return "a" }</ID>
+    <ID>CanBeNonNullable:Cases.kt:PropCases$val getterVal: String? get() = "a"</ID>
+    <ID>CanBeNonNullable:Cases.kt:PropCases$val pubVal: String? = "a"</ID>
+    <ID>CanBeNonNullable:Cases.kt:PropCases$var pubVarPrivateSet: String? = "a" private set</ID>
+    <ID>CanBeNonNullable:Cases.kt:a: String?</ID>
+    <ID>CanBeNonNullable:Cases.kt:b: String?</ID>
+    <ID>CanBeNonNullable:Cases.kt:c: String?</ID>
+    <ID>CanBeNonNullable:Cases.kt:d: String?</ID>
+    <ID>CanBeNonNullable:Cases.kt:val localUnnecessarySafeCall: Int? = "a"?.length</ID>
+    <ID>CanBeNonNullable:Cases.kt:val localVal: String? = "hello"</ID>
+    <ID>CanBeNonNullable:Cases.kt:var localVar: String? = "hello"</ID>
+    <ID>CanBeNonNullable:Cases.kt:var localVarNoInit: String?</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -1,0 +1,107 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>DoubleMutabilityForCollection:Case01.kt:var myList = mutableListOf(1, 2, 3)</ID>
+    <ID>DoubleMutabilityForCollection:Case02.kt:/** * This is list is important */ var myList = mutableListOf(1, 2, 3)</ID>
+    <ID>DoubleMutabilityForCollection:Case03.kt:var mySet = mutableSetOf(1, 2, 3)</ID>
+    <ID>DoubleMutabilityForCollection:Case04.kt:var myMap = mutableMapOf("answer" to 42)</ID>
+    <ID>DoubleMutabilityForCollection:Case05.kt:var myArrayList = ArrayList&lt;Int&gt;()</ID>
+    <ID>DoubleMutabilityForCollection:Case06.kt:var myLinkedHashSet = LinkedHashSet&lt;Int&gt;()</ID>
+    <ID>DoubleMutabilityForCollection:Case07.kt:var myHashSet = HashSet&lt;Int&gt;()</ID>
+    <ID>DoubleMutabilityForCollection:Case08.kt:var myLinkedHashMap = LinkedHashMap&lt;String, Int&gt;()</ID>
+    <ID>DoubleMutabilityForCollection:Case09.kt:var myHashMap = HashMap&lt;String, Int&gt;()</ID>
+    <ID>DoubleMutabilityForCollection:Case10.kt:var myState = MutableState("foo")</ID>
+    <ID>DoubleMutabilityForCollection:Case11.kt:var myState = mutableStateOf("foo")</ID>
+    <ID>DoubleMutabilityForCollection:Case12.kt:var myState = remember { mutableStateOf("foo") }</ID>
+    <ID>DoubleMutabilityForCollection:Case25.kt:var myList = mutableListOf(1, 2, 3)</ID>
+    <ID>DoubleMutabilityForCollection:Case26.kt:var mySet = mutableSetOf(1, 2, 3)</ID>
+    <ID>DoubleMutabilityForCollection:Case27.kt:var myMap = mutableMapOf("answer" to 42)</ID>
+    <ID>DoubleMutabilityForCollection:Case28.kt:var myArrayList = ArrayList&lt;Int&gt;()</ID>
+    <ID>DoubleMutabilityForCollection:Case29.kt:var myLinkedHashSet = LinkedHashSet&lt;Int&gt;()</ID>
+    <ID>DoubleMutabilityForCollection:Case30.kt:var myHashSet = HashSet&lt;Int&gt;()</ID>
+    <ID>DoubleMutabilityForCollection:Case31.kt:var myLinkedHashMap = LinkedHashMap&lt;String, Int&gt;()</ID>
+    <ID>DoubleMutabilityForCollection:Case32.kt:var myHashMap = HashMap&lt;String, Int&gt;()</ID>
+    <ID>DoubleMutabilityForCollection:Case33.kt:var myState = MutableState("foo")</ID>
+    <ID>DoubleMutabilityForCollection:Case34.kt:var myState = mutableStateOf("foo")</ID>
+    <ID>DoubleMutabilityForCollection:Case35.kt:var myState = remember { mutableStateOf("foo") }</ID>
+    <ID>DoubleMutabilityForCollection:Case48.kt:MyClass$var myOtherList = mutableListOf(1, 2, 3)</ID>
+    <ID>DoubleMutabilityForCollection:Case49.kt:MyClass$var mySet = mutableSetOf(1, 2, 3)</ID>
+    <ID>DoubleMutabilityForCollection:Case50.kt:MyClass$var myMap = mutableMapOf("answer" to 42)</ID>
+    <ID>DoubleMutabilityForCollection:Case51.kt:MyClass$var myArrayList = ArrayList&lt;Int&gt;()</ID>
+    <ID>DoubleMutabilityForCollection:Case52.kt:MyClass$var myLinkedHashSet = LinkedHashSet&lt;Int&gt;()</ID>
+    <ID>DoubleMutabilityForCollection:Case53.kt:MyClass$var myHashSet = HashSet&lt;Int&gt;()</ID>
+    <ID>DoubleMutabilityForCollection:Case54.kt:MyClass$var myLinkedHashMap = LinkedHashMap&lt;String, Int&gt;()</ID>
+    <ID>DoubleMutabilityForCollection:Case55.kt:MyClass$var myHashMap = HashMap&lt;String, Int&gt;()</ID>
+    <ID>DoubleMutabilityForCollection:Case56.kt:MyClass$var myState = MutableState("foo")</ID>
+    <ID>DoubleMutabilityForCollection:Case57.kt:MyClass$var myState = mutableStateOf("foo")</ID>
+    <ID>DoubleMutabilityForCollection:Case58.kt:MyClass$var myState = remember { mutableStateOf("foo") }</ID>
+    <ID>DoubleMutabilityForCollection:Own01Declared.kt:Base$abstract var map: MutableMap&lt;String, Int&gt;</ID>
+    <ID>DoubleMutabilityForCollection:Own01Declared.kt:Holder$var items: MutableList&lt;Int&gt;</ID>
+    <ID>DoubleMutabilityForCollection:Own01Declared.kt:Impl$lateinit var late: MutableSet&lt;String&gt;</ID>
+    <ID>DoubleMutabilityForCollection:Own01Declared.kt:Impl$override var items: MutableList&lt;Int&gt; = mutableListOf()</ID>
+    <ID>DoubleMutabilityForCollection:Own01Declared.kt:Impl$override var map: MutableMap&lt;String, Int&gt; = mutableMapOf()</ID>
+    <ID>DoubleMutabilityForCollection:Own01Declared.kt:Impl$var `back ticked`: MutableList&lt;Int&gt; = mutableListOf()</ID>
+    <ID>DoubleMutabilityForCollection:Own01Declared.kt:Impl$var aliased: Names = mutableListOf()</ID>
+    <ID>DoubleMutabilityForCollection:Own01Declared.kt:Impl$var fullyQualified: kotlin.collections.MutableList&lt;Int&gt; = mutableListOf()</ID>
+    <ID>DoubleMutabilityForCollection:Own01Declared.kt:Impl$var javaHashSet: java.util.HashSet&lt;Int&gt; = java.util.HashSet()</ID>
+    <ID>DoubleMutabilityForCollection:Own01Declared.kt:Impl$var kotlinArrayList: ArrayList&lt;Int&gt; = ArrayList()</ID>
+    <ID>DoubleMutabilityForCollection:Own01Declared.kt:Impl$var kotlinHashMap: kotlin.collections.HashMap&lt;String, Int&gt; = HashMap()</ID>
+    <ID>DoubleMutabilityForCollection:Own01Declared.kt:Impl$var nullableList: MutableList&lt;Int&gt;? = null</ID>
+    <ID>DoubleMutabilityForCollection:Own01Declared.kt:Impl$var withAccessors: MutableList&lt;Int&gt; get() = mutableListOf() set(value) {}</ID>
+    <ID>DoubleMutabilityForCollection:Own01Declared.kt:Obj$var inObject: MutableSet&lt;Int&gt; = mutableSetOf()</ID>
+    <ID>DoubleMutabilityForCollection:Own01Declared.kt:Obj$var inferredInObject = hashSetOf(1)</ID>
+    <ID>DoubleMutabilityForCollection:Own01Declared.kt:WithCompanion.Companion$var inCompanion = linkedMapOf("a" to 1)</ID>
+    <ID>DoubleMutabilityForCollection:Own01Declared.kt:var List&lt;Int&gt;.extension: MutableList&lt;Int&gt; get() = toMutableList() set(value) {}</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:Fields$var copy = source</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:Fields$var fromFun = make()</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:Fields$var fromInferredFun = makeInferred()</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:Fields$var fromThis = this.make()</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:Fields$var lazyList = run { mutableListOf(1) }</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:var a = arrayListOf(1)</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:var a = id(mutableListOf(1))</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:var b = hashMapOf("a" to 1)</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:var b: MutableList&lt;Int&gt;? = null</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:var c = b ?: mutableListOf()</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:var c = linkedMapOf("a" to 1)</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:var d = b!!</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:var d = hashSetOf(1)</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:var e = b?.toMutableList()</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:var e = linkedSetOf(1)</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:var f: java.util.HashMap&lt;String, Int&gt; = java.util.HashMap.newHashMap(3)</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:var g = f</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:var g = mutableListOf&lt;Int&gt;()</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:var h = listOf(1).toMutableList()</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:var i = setOf(1).toMutableSet()</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:var inLambda = mutableListOf(it)</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:var j = mapOf(1 to 2).toMutableMap()</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:var m = (mutableListOf(1))</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:var n = mutableMapOf&lt;String, Int&gt;().entries</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:var o = mutableMapOf&lt;String, Int&gt;().keys</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:var p = ArrayList(listOf(1))</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:var q = LinkedHashMap&lt;String, Int&gt;()</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:var r = java.util.ArrayList&lt;Int&gt;()</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:var s = mutableListOf&lt;Int&gt;().also { it.add(1) }</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:var t = mutableListOf&lt;Int&gt;().apply { add(1) }</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:var u = if (a.isEmpty()) mutableListOf(1) else mutableListOf(2)</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:var w = mutableListOf(1).asReversed()</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:var x = emptyList&lt;Int&gt;().toCollection(ArrayList())</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:var y = mutableListOf(1).subList(0, 1)</ID>
+    <ID>DoubleMutabilityForCollection:Own02Inferred.kt:var z = arrayOf(1).toMutableList()</ID>
+    <ID>DoubleMutabilityForCollection:Own03Shadow.kt:var c: kotlin.collections.MutableList&lt;Int&gt; = mutableListOf()</ID>
+    <ID>DoubleMutabilityForCollection:Own04Delegates.kt:D$var declared: MutableList&lt;Int&gt; by Delegates.notNull()</ID>
+    <ID>DoubleMutabilityForCollection:Own04Delegates.kt:D$var fromMap: MutableList&lt;Int&gt; by map</ID>
+    <ID>DoubleMutabilityForCollection:Own04Delegates.kt:D$var map = mutableMapOf&lt;String, Any?&gt;()</ID>
+    <ID>DoubleMutabilityForCollection:Own04Delegates.kt:D$var observed by Delegates.observable(mutableListOf(1)) { _, _, _ -&gt; }</ID>
+    <ID>DoubleMutabilityForCollection:Own05Resolution.kt:B$var b = items()</ID>
+    <ID>DoubleMutabilityForCollection:Own05Resolution.kt:var a = B().items()</ID>
+    <ID>DoubleMutabilityForCollection:Own05Resolution.kt:var a = Box(mutableListOf(1)).v</ID>
+    <ID>DoubleMutabilityForCollection:Own05Resolution.kt:var a = make(1)</ID>
+    <ID>DoubleMutabilityForCollection:Own05Resolution.kt:var b = m.getOrPut("k") { mutableListOf() }</ID>
+    <ID>DoubleMutabilityForCollection:Own05Resolution.kt:var c = m["k"]</ID>
+    <ID>DoubleMutabilityForCollection:Own05Resolution.kt:var d = m.getValue("k")</ID>
+    <ID>DoubleMutabilityForCollection:Own05Resolution.kt:var e = m.values.first()</ID>
+    <ID>DoubleMutabilityForCollection:Own07Alias.kt:var a = JMap&lt;String, Int&gt;()</ID>
+    <ID>DoubleMutabilityForCollection:Own07Alias.kt:var b = mlo(1)</ID>
+  </CurrentIssues>
+</SmellBaseline>

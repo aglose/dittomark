@@ -1,0 +1,74 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ArrayPrimitive:Case01.kt:Array&lt;Int&gt;</ID>
+    <ID>ArrayPrimitive:Case07.kt:Array&lt;Int&gt;</ID>
+    <ID>ArrayPrimitive:Case08.kt:Array&lt;Int&gt;</ID>
+    <ID>ArrayPrimitive:Case09.kt:Array&lt;Int&gt;</ID>
+    <ID>ArrayPrimitive:Case10.kt:Array&lt;Double&gt;</ID>
+    <ID>ArrayPrimitive:Case10.kt:Array&lt;Int&gt;</ID>
+    <ID>ArrayPrimitive:Case11.kt:Array&lt;Float&gt;</ID>
+    <ID>ArrayPrimitive:Case11.kt:emptyArray()</ID>
+    <ID>ArrayPrimitive:Case16.kt:Array&lt;Int&gt;?</ID>
+    <ID>ArrayPrimitive:Case17.kt:Array&lt;Boolean&gt;</ID>
+    <ID>ArrayPrimitive:Case18.kt:arrayOf(x)</ID>
+    <ID>ArrayPrimitive:Case19.kt:arrayOf(x)</ID>
+    <ID>ArrayPrimitive:Case20.kt:arrayOf(x)</ID>
+    <ID>ArrayPrimitive:Case21.kt:arrayOf(x)</ID>
+    <ID>ArrayPrimitive:Case22.kt:arrayOf(x)</ID>
+    <ID>ArrayPrimitive:Case23.kt:arrayOf(x)</ID>
+    <ID>ArrayPrimitive:Case24.kt:arrayOf(x)</ID>
+    <ID>ArrayPrimitive:Case25.kt:arrayOf(x)</ID>
+    <ID>ArrayPrimitive:Case28.kt:emptyArray&lt;Char&gt;()</ID>
+    <ID>ArrayPrimitive:Case29.kt:emptyArray&lt;Byte&gt;()</ID>
+    <ID>ArrayPrimitive:Case30.kt:emptyArray&lt;Short&gt;()</ID>
+    <ID>ArrayPrimitive:Case31.kt:emptyArray&lt;Int&gt;()</ID>
+    <ID>ArrayPrimitive:Case32.kt:emptyArray&lt;Long&gt;()</ID>
+    <ID>ArrayPrimitive:Case33.kt:emptyArray&lt;Float&gt;()</ID>
+    <ID>ArrayPrimitive:Case34.kt:emptyArray&lt;Double&gt;()</ID>
+    <ID>ArrayPrimitive:Case35.kt:emptyArray&lt;Boolean&gt;()</ID>
+    <ID>ArrayPrimitive:Case38.kt:Boxes&lt;Int&gt;</ID>
+    <ID>ArrayPrimitive:Case38.kt:IntBoxes</ID>
+    <ID>ArrayPrimitive:Case38.kt:IntBoxes?</ID>
+    <ID>ArrayPrimitive:Case38.kt:emptyArray()</ID>
+    <ID>ArrayPrimitive:Case39.kt:Array&lt;Char&gt;</ID>
+    <ID>ArrayPrimitive:Case39.kt:Array&lt;Int?&gt;</ID>
+    <ID>ArrayPrimitive:Case39.kt:Array&lt;Int?&gt;?</ID>
+    <ID>ArrayPrimitive:Case39.kt:Array&lt;Long&gt;</ID>
+    <ID>ArrayPrimitive:Case39.kt:Array&lt;Short&gt;</ID>
+    <ID>ArrayPrimitive:Case39.kt:Array&lt;in Int&gt;</ID>
+    <ID>ArrayPrimitive:Case39.kt:Array&lt;out Int&gt;</ID>
+    <ID>ArrayPrimitive:Case39.kt:arrayOf(1, null)</ID>
+    <ID>ArrayPrimitive:Case39.kt:arrayOf(x)</ID>
+    <ID>ArrayPrimitive:Case39.kt:arrayOf&lt;Byte&gt;()</ID>
+    <ID>ArrayPrimitive:Case39.kt:arrayOf&lt;Int?&gt;(1, null)</ID>
+    <ID>ArrayPrimitive:Case39.kt:emptyArray&lt;Byte&gt;()</ID>
+    <ID>ArrayPrimitive:Case39.kt:kotlin.Array&lt;kotlin.Int&gt;</ID>
+    <ID>ArrayPrimitive:Case40.kt:Array&lt;Char&gt;</ID>
+    <ID>ArrayPrimitive:Case40.kt:Array&lt;Long&gt;</ID>
+    <ID>ArrayPrimitive:Case40.kt:arrayOf('a')</ID>
+    <ID>ArrayPrimitive:Case40.kt:arrayOf(1)</ID>
+    <ID>ArrayPrimitive:Case40.kt:emptyArray()</ID>
+    <ID>ArrayPrimitive:Case41.kt:Api$Array&lt;Int&gt;</ID>
+    <ID>ArrayPrimitive:Case41.kt:Array&lt;Int&gt;</ID>
+    <ID>ArrayPrimitive:Case41.kt:Holder$Array&lt;Double&gt;</ID>
+    <ID>ArrayPrimitive:Case41.kt:Holder$Array&lt;Float&gt;</ID>
+    <ID>ArrayPrimitive:Case41.kt:Holder$Array&lt;Int&gt;</ID>
+    <ID>ArrayPrimitive:Case41.kt:Holder$Array&lt;Long&gt;</ID>
+    <ID>ArrayPrimitive:Case41.kt:Holder$emptyArray()</ID>
+    <ID>ArrayPrimitive:Case41.kt:emptyArray()</ID>
+    <ID>ArrayPrimitive:Case42.kt:Array&lt;Int&gt;</ID>
+    <ID>ArrayPrimitive:Case42.kt:arrayOf('a')</ID>
+    <ID>ArrayPrimitive:Case42.kt:arrayOf(1)</ID>
+    <ID>ArrayPrimitive:Case42.kt:arrayOf(1, 2)</ID>
+    <ID>ArrayPrimitive:Case42.kt:arrayOf(1, 2L)</ID>
+    <ID>ArrayPrimitive:Case42.kt:arrayOf(1L)</ID>
+    <ID>ArrayPrimitive:Case42.kt:arrayOf(2)</ID>
+    <ID>ArrayPrimitive:Case43.kt:Array&lt;Int&gt;</ID>
+    <ID>ArrayPrimitive:Case43.kt:Ctor$Char?</ID>
+    <ID>ArrayPrimitive:Case43.kt:Int?</ID>
+    <ID>ArrayPrimitive:Case43.kt:Long?</ID>
+    <ID>ArrayPrimitive:Case43.kt:NullableInt</ID>
+  </CurrentIssues>
+</SmellBaseline>

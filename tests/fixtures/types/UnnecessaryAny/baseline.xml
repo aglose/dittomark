@@ -1,0 +1,12 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UnnecessaryAny:Case01.kt:any { it == target }</ID>
+    <ID>UnnecessaryAny:Case02.kt:any { target == it }</ID>
+    <ID>UnnecessaryAny:Case03.kt:any { it.equals(target) }</ID>
+    <ID>UnnecessaryAny:Case06.kt:any { true }</ID>
+    <ID>UnnecessaryAny:Case07.kt:any { (a, _) -&gt; true }</ID>
+    <ID>UnnecessaryAny:Case10.kt:any(fun(x) = true)</ID>
+  </CurrentIssues>
+</SmellBaseline>

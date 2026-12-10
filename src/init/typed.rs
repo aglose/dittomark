@@ -1293,7 +1293,21 @@ pub(super) fn detekt_ignored_variant_globs(
         let orig = text.get(off..off + head.len()).unwrap_or(head);
         let android_plugin_guard = (orig.contains("withPlugin") || orig.contains("withId") || orig.contains("plugins.withType"))
             && (orig.contains("com.android.") || orig.contains("Android") || orig.contains("BasePlugin") || orig.contains("AppPlugin") || orig.contains("LibraryPlugin"));
-        !android_plugin_guard
+        // Asking whether the module is an Android one, not reacting to its plugin:
+        // `if (pluginManager.hasPlugin("com.android.application"))`, `if (isAndroidModule)`,
+        // `extensions.findByType<CommonExtension<*, *, *, *, *, *>>()?.let { … }`,
+        // `extensions.findByName("android")?.let { … }`. Not its negation, nor an `else`.
+        let words: Vec<&str> = orig.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_')).filter(|w| !w.is_empty()).collect();
+        let asks = ["hasPlugin", "findPlugin", "findByType", "findByName"].iter().any(|k| orig.contains(k));
+        let android = orig.contains("com.android.")
+            || orig.contains("\"android\"")
+            || ["BasePlugin", "AppPlugin", "LibraryPlugin", "CommonExtension", "BaseExtension", "ApplicationExtension", "LibraryExtension", "TestedExtension", "AndroidComponentsExtension"].iter().any(|k| words.contains(k));
+        let named = words.iter().any(|w| w.starts_with("isAndroid") || w.starts_with("hasAndroid"));
+        let android_question = ((asks && android) || named) && !orig.contains('!') && !words.contains(&"else");
+        // `extensions.findByType<DetektExtension>()?.apply { … }`: where detekt is applied, which is
+        // where its files are.
+        let tool_question = orig.contains("?.") && orig.contains("DetektExtension") && !orig.contains('!') && !words.iter().any(|w| matches!(*w, "if" | "when" | "else" | "takeIf" | "takeUnless"));
+        !(android_plugin_guard || android_question || tool_question)
     };
     for (key, kind) in [("ignoredBuildTypes", 0u8), ("ignoredFlavors", 1u8), ("ignoredVariants", 2u8)] {
         for (at, _) in code.match_indices(key) {
@@ -2181,5 +2195,27 @@ mod tests {
         // A Detekt task registered across lines, with a classpath.
         assert!(build("tasks.register(\"detektAll\",\n    Detekt::class.java) {\n    setSource(files(projectDir))\n    classpath.setFrom(configurations.getByName(\"detektClasspath\"))\n}\n").is_typed("detektAll"));
         assert_eq!(aggregates_registered("tasks.register(\"detektFull\")\ntasks.register<Detekt>(\"detektX\")\ntask detektY(type: Detekt) {}\nval detektZ by tasks.registering\nfoo.register(\"lint\")\n"), ["detektFull", "detektZ"]);
+    }
+
+    #[test]
+    fn ignored_build_types_are_sure_under_a_question_only_android_modules_answer() {
+        let consts = std::collections::HashMap::new();
+        let sure = |text: &str| -> Vec<bool> { detekt_ignored_variant_globs(text, &consts).into_iter().map(|(s, _)| s).collect() };
+        let set = "extensions.configure<DetektExtension> {\n        ignoredBuildTypes.set(listOf(\"release\", \"benchmark\"))\n    }\n";
+        // Unconditional, reacting to an Android plugin, and asking whether the module is one.
+        assert_eq!(sure(set), [true]);
+        assert_eq!(sure(&format!("pluginManager.withPlugin(\"com.android.base\") {{\n    {set}}}\n")), [true]);
+        assert_eq!(sure(&format!("if (pluginManager.hasPlugin(\"com.android.application\") || pluginManager.hasPlugin(\"com.android.library\")) {{\n    {set}}}\n")), [true]);
+        assert_eq!(sure(&format!("if (isAndroidModule) {{\n    {set}}}\n")), [true]);
+        assert_eq!(sure(&format!("extensions.findByType<CommonExtension<*, *, *, *, *, *>>()?.let {{\n    {set}}}\n")), [true]);
+        assert_eq!(sure(&format!("extensions.findByName(\"android\")?.let {{\n    {set}}}\n")), [true]);
+        assert_eq!(sure(&format!("extensions.findByType<DetektExtension>()?.apply {{\n    {set}}}\n")), [true]);
+        // Some Android modules only, a negation, an `else`: not sure.
+        assert_eq!(sure(&format!("if (name != \"app\") {{\n    {set}}}\n")), [false]);
+        assert_eq!(sure(&format!("if (!pluginManager.hasPlugin(\"com.android.application\")) {{\n    {set}}}\n")), [false]);
+        assert_eq!(sure(&format!("if (isAndroidModule) {{\n}} else {{\n    {set}}}\n")), [false]);
+        assert_eq!(sure(&format!("when (rootProject.name) {{\n    \"a\" -> {{\n    {set}}}\n}}\n")), [false]);
+        let globs = detekt_ignored_variant_globs(set, &consts);
+        assert!(globs[0].1.contains(&"**/src/release/**".to_string()) && globs[0].1.contains(&"**/src/benchmark/**".to_string()), "{globs:?}");
     }
 }

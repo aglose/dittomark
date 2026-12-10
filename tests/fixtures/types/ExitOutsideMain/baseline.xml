@@ -1,0 +1,15 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ExitOutsideMain:Cases.kt:ObjAppNoStatic$exitProcess(0)</ID>
+    <ID>ExitOutsideMain:Cases.kt:exit(0)</ID>
+    <ID>ExitOutsideMain:Cases.kt:exit(1)</ID>
+    <ID>ExitOutsideMain:Cases.kt:exitProcess(1)</ID>
+    <ID>ExitOutsideMain:Cases.kt:exitProcess(3)</ID>
+    <ID>ExitOutsideMain:Cases.kt:exitProcess(4)</ID>
+    <ID>ExitOutsideMain:Cases.kt:halt(2)</ID>
+    <ID>ExitOutsideMain:MainInvalid.kt:PrivateHolder$exitProcess(0)</ID>
+    <ID>ExitOutsideMain:MainInvalid.kt:exitProcess(0)</ID>
+  </CurrentIssues>
+</SmellBaseline>

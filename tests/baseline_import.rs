@@ -544,3 +544,124 @@ fn imported_findings_hold_pending_entries_across_detekt_lint_and_ktlint() {
 
     let _ = std::fs::remove_dir_all(&root);
 }
+
+/// `tests/fixtures/types/<RuleId>/baseline.xml` is the baseline detekt 2.0.0-alpha.7 wrote for the
+/// fixture, run as its `expected.xml` was (`--analysis-mode full --create-baseline`). greenlight
+/// reports nothing there that detekt does not (`type_fixtures_never_over_report`), so detekt's own
+/// baseline must hold every one of its findings: one it does not hold is named by another
+/// signature than detekt's entity has (`Entity.from(nameIdentifier)` is not
+/// `Entity.atName(declaration)`, `Entity.from(keyword, property)` is not `Entity.from(keyword)`).
+///
+/// Needs the libraries, as the type fixtures do: skipped without `GREENLIGHT_TEST_CLASSPATH`
+/// unless they are required (`CI` or `GREENLIGHT_REQUIRE_CLASSPATH` is set).
+#[test]
+fn type_fixture_findings_are_named_as_detekt_names_them() {
+    let required = ["CI", "GREENLIGHT_REQUIRE_CLASSPATH"].iter().any(|v| std::env::var(v).is_ok_and(|v| !matches!(v.trim(), "" | "0" | "false")));
+    let Some(cp) = std::env::var_os("GREENLIGHT_TEST_CLASSPATH") else {
+        assert!(!required, "type fixture baselines: GREENLIGHT_TEST_CLASSPATH is not set, and the libraries are required here; run tools/ci/classpath.sh");
+        println!("type fixture baselines: skipped (GREENLIGHT_TEST_CLASSPATH is not set)");
+        return;
+    };
+    let cp_text = std::fs::read_to_string(&cp).unwrap_or_default();
+    let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/types");
+    let mut dirs: Vec<PathBuf> = std::fs::read_dir(&base).unwrap().flatten().map(|e| e.path()).filter(|p| p.join("baseline.xml").is_file()).collect();
+    dirs.sort();
+    assert!(dirs.len() >= 90, "type fixture baselines: only {} fixtures have a baseline.xml", dirs.len());
+    let out = std::env::temp_dir().join(format!("greenlight-import-types-{}.txt", std::process::id()));
+    let (mut held, mut failures) = (0, Vec::new());
+    for dir in dirs {
+        let rule = dir.file_name().unwrap().to_string_lossy().to_string();
+        let requires = std::fs::read_to_string(dir.join("requires.txt")).unwrap_or_default();
+        if requires.lines().map(str::trim).any(|r| !r.is_empty() && !cp_text.lines().any(|l| Path::new(l.trim()).file_name().is_some_and(|n| n.to_string_lossy().contains(r)))) {
+            assert!(!required, "type fixture baselines: {rule} needs a library the classpath does not have");
+            continue;
+        }
+        let mut cfg = Config::new(dir.clone());
+        cfg.only = vec![rule.clone()];
+        cfg.lint_enabled = false;
+        cfg.detekt_all_rules = true;
+        cfg.exclude.push("expected.xml".into());
+        cfg.exclude.push("baseline.xml".into());
+        cfg.read_classpath_file(Path::new(&cp));
+        cfg.lib_cache = None;
+        let engine = Engine::new(cfg);
+        let run = engine.run();
+        let report = import(&dir, &engine, &run, &["baseline.xml"], &out);
+        held += report.held;
+        let new = fresh(&engine, &run, &out);
+        if !new.is_empty() {
+            failures.push(format!("{rule}: {} of {} findings are not held by detekt's baseline, e.g. {}", new.len(), run.findings.len(), new[0]));
+        }
+    }
+    let _ = std::fs::remove_file(&out);
+    println!("type fixture baselines: {held} findings held");
+    assert!(failures.is_empty(), "findings named otherwise than detekt names them:\n{}", failures.join("\n"));
+}
+
+/// `LongParameterList` is reported at the parameter list and named by its function or constructor
+/// (`Entity.from(parameterList, function)`); detekt 1.x named it by the list itself
+/// (`Entity.from(parameterList)`), and a baseline it wrote still holds the finding.
+#[test]
+fn long_parameter_list_is_named_by_its_function_and_by_its_list_in_detekt_1() {
+    let root = std::env::temp_dir().join(format!("greenlight-import-lpl-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(root.join("src/demo")).unwrap();
+    let root = greenlight::paths::canonical(&root).unwrap();
+    std::fs::write(
+        root.join("src/demo/Long.kt"),
+        "package demo\n\nclass Holder {\n    private fun many(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int): Int = a\n}\n\nclass Wide(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int, h: Int)\n\nfun top(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int) {}\n",
+    )
+    .unwrap();
+    std::fs::write(
+        root.join("detekt-baseline.xml"),
+        "<?xml version=\"1.0\" ?>\n<SmellBaseline><CurrentIssues>\n<ID>LongParameterList:Long.kt:Holder$private fun many: Int</ID>\n<ID>LongParameterList:Long.kt:Wide</ID>\n<ID>LongParameterList:Long.kt:fun top</ID>\n</CurrentIssues></SmellBaseline>\n",
+    )
+    .unwrap();
+    std::fs::write(
+        root.join("detekt1-baseline.xml"),
+        "<?xml version=\"1.0\" ?>\n<SmellBaseline><CurrentIssues>\n<ID>LongParameterList:Long.kt$Holder$(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int)</ID>\n<ID>LongParameterList:Long.kt$Wide$(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int, h: Int)</ID>\n<ID>LongParameterList:Long.kt$(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int)</ID>\n</CurrentIssues></SmellBaseline>\n",
+    )
+    .unwrap();
+    let (engine, run) = analyse(&root, false, false, &["LongParameterList"]);
+    assert_eq!(run.findings.len(), 3);
+    for name in ["detekt-baseline.xml", "detekt1-baseline.xml"] {
+        let out = root.join(format!("{name}.txt"));
+        let report = import(&root, &engine, &run, &[name], &out);
+        assert_eq!((report.read, report.matched, report.unmatched), (3, 3, 0), "{name}: {}", report.text);
+        assert!(fresh(&engine, &run, &out).is_empty(), "{name}: {}", report.text);
+    }
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+/// `tests/fixtures/baseline-wrapper`: one file, and the baseline detekt 2.0.0-alpha.7 wrote for it
+/// with its ktlint wrapper plugin (`--all-rules --plugins detekt-rules-ktlint-wrapper --create-baseline`).
+/// A wrapper finding is named by the leaf at ktlint's offset (`root.findElementAt(offset)`): the
+/// white space there (one space, once collapsed), or a doc comment's own leaf (`/**`) inside the
+/// declaration the comment is bound to. Every entry must meet a finding, and every finding of
+/// detekt's an entry.
+#[test]
+fn ktlint_wrapper_findings_are_named_by_the_leaf_at_their_offset() {
+    let from = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/baseline-wrapper");
+    let root = std::env::temp_dir().join(format!("greenlight-import-wrapper-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    copy_dir(&from, &root);
+    let root = greenlight::paths::canonical(&root).unwrap();
+    let mut cfg = Config::new(root.clone());
+    cfg.detekt_all_rules = true;
+    cfg.detekt = greenlight::yaml::parse(&std::fs::read_to_string(root.join("detekt.yml")).unwrap());
+    cfg.lint_enabled = false;
+    cfg.types_enabled = false;
+    let engine = Engine::new(cfg);
+    let run = engine.run();
+    let out = root.join("db.txt");
+    let report = import(&root, &engine, &run, &["detekt-baseline.xml"], &out);
+    assert_eq!((report.read, report.matched, report.pending, report.unmatched), (40, 40, 0, 0), "{}", report.text);
+    // Named by white space, in and out of a class, and by a doc comment's opening.
+    for id in ["NoEmptyFirstLineInClassBody:Wrapped.kt:Wrapped.Inner$ ", "Wrapping:Wrapped.kt: ", "Kdoc:Wrapped.kt:/**", "NoConsecutiveComments:Wrapped.kt:Wrapped$/**"] {
+        assert!(std::fs::read_to_string(root.join("detekt-baseline.xml")).unwrap().contains(&format!("<ID>{id}</ID>")), "{id}");
+    }
+    // What is left is what detekt runs only with type resolution, which its baseline was made without.
+    let left: Vec<String> = fresh(&engine, &run, &out).into_iter().filter(|f| !f.starts_with("LongParameterList ")).collect();
+    assert!(left.is_empty(), "not held by detekt's baseline: {left:?}");
+    let _ = std::fs::remove_dir_all(&root);
+}
