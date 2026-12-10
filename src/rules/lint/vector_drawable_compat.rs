@@ -78,7 +78,7 @@ impl LintCheck for Check {
     }
 
     fn configure(&mut self, cfg: &RuleConfig) {
-        self.skip = cfg.min_sdk >= 21;
+        self.skip = cfg.min_sdk_known && cfg.min_sdk >= 21;
     }
 
     fn xml_kinds(&self) -> &'static [XmlKind] {
@@ -152,6 +152,19 @@ impl LintCheck for Check {
         for fact in uses {
             let module = p.module(fact.file);
             if module == u32::MAX {
+                continue;
+            }
+            // Match RtlCompat/ConvertToWebp: silent where a Gradle module's minSdk is unknown,
+            // and skip where minSdk >= 21.
+            let Some(min_sdk) = p
+                .module_info
+                .get(module as usize)
+                .and_then(|i| i.min_sdk)
+                .or_else(|| p.min_sdk_known.then_some(p.min_sdk))
+            else {
+                continue;
+            };
+            if min_sdk >= 21 {
                 continue;
             }
             let dir = p.modules[module as usize].as_str();

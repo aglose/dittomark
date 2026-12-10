@@ -3079,3 +3079,59 @@ fn model_detekt_build_scripts_skips_settings_and_defaults_budc_false() {
     );
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn vector_checks_stay_silent_when_gradle_min_sdk_is_unknown() {
+    let dir = temp_dir("vector-unknown-min-sdk");
+    write_file(&dir, "settings.gradle.kts", "include(\":app\")\n");
+    write_file(&dir, "app/build.gradle.kts", "plugins { id(\"company.android.application\") }\n");
+    write_file(
+        &dir,
+        "app/src/main/AndroidManifest.xml",
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><application/></manifest>\n",
+    );
+    // Leading `.5` triggers InvalidVectorPath when minSdk < 23; vector + app:srcCompat triggers
+    // VectorDrawableCompat when minSdk < 21.
+    write_file(
+        &dir,
+        "app/src/main/res/drawable/ic_sample.xml",
+        "<vector xmlns:android=\"http://schemas.android.com/apk/res/android\" android:width=\"24dp\" android:height=\"24dp\" android:viewportWidth=\"24\" android:viewportHeight=\"24\"><path android:pathData=\"M.5,1e-2 L10,10\"/></vector>\n",
+    );
+    write_file(
+        &dir,
+        "app/src/main/res/layout/screen.xml",
+        "<ImageView xmlns:android=\"http://schemas.android.com/apk/res/android\" xmlns:app=\"http://schemas.android.com/apk/res-auto\" app:srcCompat=\"@drawable/ic_sample\"/>\n",
+    );
+
+    let run_with = |min: Option<u32>| {
+        let mut cfg = Config::new(dir.clone());
+        cfg.detekt_enabled = false;
+        cfg.ktlint_enabled = false;
+        cfg.only = vec!["InvalidVectorPath".into(), "VectorDrawableCompat".into()];
+        if let Some(m) = min {
+            cfg.min_sdk = m;
+            cfg.min_sdk_known = true;
+        }
+        Engine::new(cfg).run()
+    };
+
+    // Unknown minSdk in a Gradle project: both checks stay silent (matching RtlCompat & ConvertToWebp).
+    let unknown = run_with(None);
+    assert!(
+        unknown.findings.is_empty(),
+        "expected 0 InvalidVectorPath/VectorDrawableCompat with unknown minSdk, got {:?}",
+        unknown.findings
+    );
+
+    // Known low minSdk (19): both checks fire.
+    let low = run_with(Some(19));
+    let ids: Vec<&str> = low.findings.iter().map(|f| low.metas[f.rule as usize].id).collect();
+    assert!(ids.contains(&"InvalidVectorPath"), "expected InvalidVectorPath at minSdk 19, got {ids:?}");
+    assert!(ids.contains(&"VectorDrawableCompat"), "expected VectorDrawableCompat at minSdk 19, got {ids:?}");
+
+    // Known minSdk >= 23: neither check fires.
+    let high = run_with(Some(24));
+    assert!(high.findings.is_empty(), "expected 0 findings at minSdk 24, got {:?}", high.findings);
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
