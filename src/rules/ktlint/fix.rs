@@ -76,8 +76,10 @@ pub fn fix_source(path: &str, src: &str, props: &Props, only: &[String]) -> FixR
     let mut cur = src.to_string();
     let mut total_edits = 0usize;
     let mut passes = 0u32;
+    let mut seen: std::collections::HashSet<u64> = std::collections::HashSet::new();
+    let mut converged = false;
 
-    for _ in 0..16 {
+    for _ in 0..32 {
         let bytes = cur.as_bytes();
         let mut ws = KtWorkspace::default();
         if script {
@@ -344,11 +346,45 @@ pub fn fix_source(path: &str, src: &str, props: &Props, only: &[String]) -> FixR
 
         match apply_edits(&cur, edits) {
             Some((next, n)) => {
+                use std::hash::{Hash, Hasher};
+                let mut h = std::collections::hash_map::DefaultHasher::new();
+                next.hash(&mut h);
+                if !seen.insert(h.finish()) {
+                    break;
+                }
                 cur = next;
                 total_edits += n;
                 passes += 1;
             }
-            None => break,
+            None => {
+                converged = true;
+                break;
+            }
+        }
+    }
+
+    // If the loop hit the pass cap or broke an oscillation before `standard:indent` got a clean
+    // pass, run `fix_indent` once so indentation is not left broken across the file.
+    if !converged && rule_active(props, only, "standard:indent") {
+        let bytes = cur.as_bytes();
+        let mut ws = KtWorkspace::default();
+        if script {
+            ws.parse_script(bytes);
+        } else {
+            ws.parse(bytes);
+        }
+        if ws.syntax_errors == 0 {
+            let f = KtFile::new(path, bytes, &ws.lexed, &ws.tree);
+            if !compiler_rejects(&f) {
+                let supp = Suppressions::of(&f, Some(props));
+                let mut edits = Vec::new();
+                super::indent::fix_indent(&f, props, &supp, &mut edits);
+                if let Some((next, n)) = apply_edits(&cur, edits) {
+                    cur = next;
+                    total_edits += n;
+                    passes += 1;
+                }
+            }
         }
     }
 
@@ -537,11 +573,49 @@ fn remove_empty_first_line_after_lbrace(f: &KtFile, node: u32, rule_id: &str, su
     }
 }
 
-fn fix_no_empty_first_line_in_method_block(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
-    for n in 0..f.tree.len() {
-        if f.tree.k(n) == K::Block && f.tree.parent_of(n).is_some_and(|p| f.tree.k(p) == K::Fun) {
-            remove_empty_first_line_after_lbrace(f, n, "standard:no-empty-first-line-in-method-block", supp, edits);
+fn remove_empty_first_line_after_tok(f: &KtFile, lbrace_end: usize, rule_id: &str, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    let src = f.src;
+    let mut j = lbrace_end;
+    while j < src.len() && (src[j] == b' ' || src[j] == b'\t' || src[j] == b'\r') {
+        j += 1;
+    }
+    if j >= src.len() || src[j] != b'\n' {
+        return;
+    }
+    let first_nl = j;
+    let mut k = first_nl + 1;
+    let mut blank_end = None;
+    while k < src.len() {
+        if src[k] == b' ' || src[k] == b'\t' || src[k] == b'\r' {
+            k += 1;
+        } else if src[k] == b'\n' {
+            blank_end = Some(k + 1);
+            k += 1;
+        } else {
+            break;
         }
+    }
+    if let Some(end) = blank_end {
+        if !has_comment_between(f, lbrace_end as u32, end as u32) && !supp.suppressed((first_nl + 1) as u32, rule_id) {
+            edits.push(Edit { start: first_nl + 1, end, replacement: String::new() });
+        }
+    }
+}
+
+fn fix_no_empty_first_line_in_method_block(f: &KtFile, supp: &Suppressions, edits: &mut Vec<Edit>) {
+    use super::util::{inside, owner, ws_after};
+    for (ti, tok) in f.lexed.toks.iter().enumerate() {
+        if tok.kind != T::LBrace {
+            continue;
+        }
+        let t = ti as u32;
+        if ws_after(f, t).is_none() {
+            continue;
+        }
+        if f.tree.k(owner(f, t)) == K::ClassBody || !inside(f, t, &[K::Fun]) {
+            continue;
+        }
+        remove_empty_first_line_after_tok(f, tok.end as usize, "standard:no-empty-first-line-in-method-block", supp, edits);
     }
 }
 

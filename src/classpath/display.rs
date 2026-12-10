@@ -15,7 +15,7 @@ impl Display for Ty {
         match self {
             Ty::Unknown => f.write_str("???"),
             Ty::Param { name, null } => write!(f, "{name}{}", mark(null)),
-            Ty::Class { fq, args, null, ext_fn, suspend_fn } => {
+            Ty::Class { fq, args, null, ext_fn, suspend_fn, .. } => {
                 // A function type, if the class is one and has an argument for each parameter.
                 let arity = fq
                     .strip_prefix("kotlin.Function")

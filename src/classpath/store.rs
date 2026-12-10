@@ -26,7 +26,7 @@ use std::sync::{Arc, OnceLock};
 
 const MAGIC: &[u8; 8] = b"dittolib";
 /// Changes with the layout of the file or of an answer in it.
-const FORMAT: u64 = 4;
+const FORMAT: u64 = 5;
 /// The fixed fields before the key.
 const HEADER: usize = 88;
 /// One entry of the answers' index: where its key and its answer are.
@@ -380,10 +380,10 @@ impl W {
                 self.s(name);
                 self.u(*null as u64);
             }
-            Ty::Class { fq, args, null, ext_fn, suspend_fn } => {
+            Ty::Class { fq, args, null, ext_fn, suspend_fn, flex_mut } => {
                 self.u(2);
                 self.s(fq);
-                self.u(*null as u64 | (*ext_fn as u64) << 2 | (*suspend_fn as u64) << 3);
+                self.u(*null as u64 | (*ext_fn as u64) << 2 | (*suspend_fn as u64) << 3 | (*flex_mut as u64) << 4);
                 self.u(args.len() as u64);
                 for a in args {
                     self.u(a.variance as u64);
@@ -599,7 +599,7 @@ impl<'a> R<'a> {
             2 => {
                 let fq = self.arc();
                 let bits = self.u();
-                if bits > 15 {
+                if bits > 31 {
                     self.bad = true;
                 }
                 let n = self.len();
@@ -608,7 +608,7 @@ impl<'a> R<'a> {
                     let variance = self.variance();
                     args.push(TyArg { variance, ty: self.ty(depth + 1) });
                 }
-                Ty::Class { fq, args, null: self.null(bits & 3), ext_fn: bits & 4 != 0, suspend_fn: bits & 8 != 0 }
+                Ty::Class { fq, args, null: self.null(bits & 3), ext_fn: bits & 4 != 0, suspend_fn: bits & 8 != 0, flex_mut: bits & 16 != 0 }
             }
             _ => {
                 self.bad = true;

@@ -4,11 +4,11 @@
 pub use crate::classpath::{Null, Ty, TyArg, Variance};
 
 pub fn cls(fq: &str) -> Ty {
-    Ty::Class { fq: fq.into(), args: Vec::new(), null: Null::NotNull, ext_fn: false, suspend_fn: false }
+    Ty::Class { fq: fq.into(), args: Vec::new(), null: Null::NotNull, ext_fn: false, suspend_fn: false, flex_mut: false }
 }
 
 pub fn cls_args(fq: &str, args: Vec<Ty>) -> Ty {
-    Ty::Class { fq: fq.into(), args: args.into_iter().map(|ty| TyArg { variance: Variance::Inv, ty }).collect(), null: Null::NotNull, ext_fn: false, suspend_fn: false }
+    Ty::Class { fq: fq.into(), args: args.into_iter().map(|ty| TyArg { variance: Variance::Inv, ty }).collect(), null: Null::NotNull, ext_fn: false, suspend_fn: false, flex_mut: false }
 }
 
 /// The class a type names, if it names one.
@@ -81,12 +81,13 @@ pub fn subst(t: &Ty, env: &Env) -> Ty {
             None => t.clone(),
         },
         Ty::Class { args, .. } if args.is_empty() => t.clone(),
-        Ty::Class { fq, args, null, ext_fn, suspend_fn } => Ty::Class {
+        Ty::Class { fq, args, null, ext_fn, suspend_fn, flex_mut } => Ty::Class {
             fq: fq.clone(),
             args: args.iter().map(|a| TyArg { variance: a.variance, ty: subst(&a.ty, env) }).collect(),
             null: *null,
             ext_fn: *ext_fn,
             suspend_fn: *suspend_fn,
+            flex_mut: *flex_mut,
         },
     }
 }
@@ -96,12 +97,13 @@ pub fn subst(t: &Ty, env: &Env) -> Ty {
 pub fn erase_params(t: &Ty) -> Ty {
     match t {
         Ty::Param { .. } | Ty::Unknown => Ty::Unknown,
-        Ty::Class { fq, args, null, ext_fn, suspend_fn } => Ty::Class {
+        Ty::Class { fq, args, null, ext_fn, suspend_fn, flex_mut } => Ty::Class {
             fq: fq.clone(),
             args: args.iter().map(|a| TyArg { variance: a.variance, ty: erase_params(&a.ty) }).collect(),
             null: *null,
             ext_fn: *ext_fn,
             suspend_fn: *suspend_fn,
+            flex_mut: *flex_mut,
         },
     }
 }

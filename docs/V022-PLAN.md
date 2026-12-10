@@ -45,10 +45,14 @@ Eliminates the remaining hand edits after `greenlight init` and tightens config 
 
 Closes remaining typed detekt/lint disagreements and improves all-rules `ktlint -F` parity.
 
-- [ ] **3.1 Audit typed detekt & lint over-reports (`src/rules/detekt/double_mutability_for_collection.rs`, `src/rules/detekt/no_name_shadowing.rs`, typed lint checks)**
-  - Audit `DoubleMutabilityForCollection` and `NoNameShadowing` against detekt 2.0-alpha.5 on real edge cases (delegates, `private set`, inferred collection types, implicit `it` scopes, receiver lambdas).
-  - Audit model-backed lint extras (`NewApi`, `PrivateResource`, `ResourceAsColor`, `InlinedApi`) for module baseline / scope / API-level parity.
-- [ ] **3.2 Improve all-rules `greenlight fix` parity with `ktlint -F` (`src/rules/ktlint/fix*.rs`, `src/rules/ktlint/indent.rs`)**
-  - Address top remaining all-rules fixer gaps (`indent`, `max-line-length` / argument wrapping, `function-signature`, `no-empty-first-line-in-method-block`).
-- [ ] **3.3 Release `v0.2.2` (`Cargo.toml`, `Cargo.lock`)**
-  - Bump version to `0.2.2` and publish once Batches 1–3 merge.
+- [x] **3.1 Audit typed detekt & lint over-reports (`src/rules/detekt/double_mutability_for_collection.rs`, `src/rules/detekt/no_name_shadowing.rs`, `src/rules/lint/api.rs`, `src/rules/lint/private_resource.rs`, `src/rules/lint/resource_type.rs`)**
+  - Tracked `flex_mut` on mutability-flexible Java collections (`(Mutable)List<T>`, `(Mutable)Set<T>`, `(Mutable)Map<K, V>`, etc.) across `java_sig.rs`, `kotlin_metadata.rs`, `store.rs` (cache format bumped to 5), and `sem`, keeping `DoubleMutabilityForCollection` silent on Java-origin flexible collections even when annotated `@NonNull`/`@Nullable` or followed by `!!`.
+  - Fixed `NoNameShadowing` over-reports on function type parameter labels (`(x: T) -> Unit`), non-local member properties, anonymous `object : ...` literals inside `object`/`companion object` methods, and qualified/named-arg `it` references.
+  - Deferred `NewApi`, `InlinedApi`, and `UnusedAttribute` to `finish()` so they use per-module `minSdk` from `.greenlight/model` (staying silent in Gradle modules with unknown `minSdk`), suppress `desugar_jdk_libs` APIs (`java.time.*`, `java.util.stream.*`, `java.util.function.*`, `java.util.Optional*`, etc.) when core library desugaring is enabled, and avoid API 35 Kotlin stdlib overlap false positives.
+  - Required `R.txt` in `PrivateResource`'s `LibVisibility::is_private`, normalized dotted resource names, skipped XML refs to deliberate `tools:override="true"` overrides, and hardened `ResourceAsColor`'s `parse_r_ref_type` AST check.
+- [x] **3.2 Improve all-rules `greenlight fix` parity with `ktlint -F` (`src/rules/ktlint/fix.rs`, `src/rules/ktlint/fix_signatures.rs`)**
+  - Fixed `fix_no_empty_first_line_in_method_block` to cover all non-`ClassBody` `{` blocks inside functions (`if`, `when`, lambdas, etc.), matching the check rule.
+  - Removed the single-line-only restriction in `fix_function_signature`'s `fun_fix_body_expr` so multiline expression bodies are wrapped when required.
+  - Increased `fix_source`'s pass cap to 32, added hash-based cycle detection, and ran a final `fix_indent` pass when convergence stops early so indentation is never left broken.
+- [x] **3.3 Release `v0.2.2` (`Cargo.toml`, `Cargo.lock`)**
+  - Bumped version to `0.2.2` and ready to tag and publish once Batch 3 merges.

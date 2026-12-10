@@ -974,12 +974,7 @@ fn fun_fix_body_expr(
         } else if (first_len + 1 > remaining || (wrapping == "multiline" && lines.len() > 1) || wrapping == "always")
             && !supp.suppressed(expr_start, "standard:function-signature")
         {
-            // Only wrap single-line expressions here if lines.len() == 1 (multiline expressions are
-            // wrapped with inner-line shifting by multiline-expression-wrapping, or wrapped here if
-            // single-line).
-            if lines.len() == 1 {
-                upsert_ws_before(f, expr_start, fx.child_indent.clone(), edits);
-            }
+            upsert_ws_before(f, expr_start, fx.child_indent.clone(), edits);
         }
     }
 }

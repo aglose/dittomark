@@ -532,6 +532,7 @@ impl<'a> ClassFile<'a> {
                     null: Null::Platform,
                     ext_fn: false,
                     suspend_fn: false,
+                    flex_mut: false,
                 };
                 if self.super_class != 0 {
                     supers.push(plain(self.class_name(self.super_class)?));
@@ -548,8 +549,9 @@ impl<'a> ClassFile<'a> {
             supertypes.remove(0);
         }
         for s in &mut supertypes {
-            if let Ty::Class { null, .. } = s {
+            if let Ty::Class { null, flex_mut, .. } = s {
                 *null = Null::NotNull;
+                *flex_mut = false;
             }
         }
         let owner = Ty::Class {
@@ -561,6 +563,7 @@ impl<'a> ClassFile<'a> {
             null: Null::NotNull,
             ext_fn: false,
             suspend_fn: false,
+            flex_mut: false,
         };
 
         let mut members = Vec::new();

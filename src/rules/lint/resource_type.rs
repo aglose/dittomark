@@ -118,17 +118,46 @@ fn strip_parens(f: &KtFile, mut e: u32) -> u32 {
 /// Extract the resource type from `R.<type>.<name>` or `foo.bar.R.<type>.<name>`.
 fn parse_r_ref_type<'a>(f: &'a KtFile<'a>, e: u32) -> Option<&'a str> {
     let e = strip_parens(f, e);
-    if f.tree.k(e) != K::DotQualified {
+    let tree = f.tree;
+    if tree.k(e) != K::DotQualified {
         return None;
     }
-    let text = f.text_str(e).trim();
-    // Split `...R.<type>.<name>` from the right.
-    let (prefix, _name) = text.rsplit_once('.')?;
-    let (r_part, ty) = prefix.rsplit_once('.')?;
-    let r_ident = r_part.rsplit('.').next().unwrap_or(r_part);
-    if r_ident != "R" {
+    let (lhs, name_node) = qualified_parts(f, e)?;
+    if tree.k(name_node) != K::NameRef || tree.k(lhs) != K::DotQualified {
         return None;
     }
+    let (r_node, ty_node) = qualified_parts(f, lhs)?;
+    if tree.k(ty_node) != K::NameRef {
+        return None;
+    }
+    // Receiver must be `R` or `<pkg>.R` (only NameRef / DotQualified chain).
+    let r_ok = if tree.k(r_node) == K::NameRef {
+        f.text(r_node) == b"R"
+    } else if tree.k(r_node) == K::DotQualified {
+        let Some((mut pkg, sel)) = qualified_parts(f, r_node) else { return None };
+        if tree.k(sel) != K::NameRef || f.text(sel) != b"R" {
+            return None;
+        }
+        loop {
+            match tree.k(pkg) {
+                K::NameRef => break true,
+                K::DotQualified => {
+                    let Some((l, r)) = qualified_parts(f, pkg) else { break false };
+                    if tree.k(r) != K::NameRef {
+                        break false;
+                    }
+                    pkg = l;
+                }
+                _ => break false,
+            }
+        }
+    } else {
+        false
+    };
+    if !r_ok {
+        return None;
+    }
+    let ty = f.text_str(ty_node).trim_matches('`');
     if matches!(
         ty,
         "anim" | "animator" | "array" | "attr" | "bool" | "color" | "dimen" | "drawable"

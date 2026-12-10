@@ -129,12 +129,19 @@ const CHECK: u16 = 1;
 /// A candidate `NioDesugaring` finding waiting to check whether the module enables NIO core
 /// library desugaring: `a` = message, `n` = 1 for Warning severity override else 0 (Error).
 const NIO_FINDING: u16 = 2;
-/// A `NewApi` finding on a `java.nio.*` call deferred to `finish` so it is suppressed when the
-/// module enables NIO core library desugaring: `a` = message.
-const NIO_NEW_API: u16 = 3;
 /// A `WrongSdkInt` finding (an `SDK_INT` comparison with a full SDK int): `a` = message, `c` =
 /// names whose declarations in other files could change the answer (as for `CHECK`).
 const WRONG: u16 = 4;
+/// A candidate `NewApi` call deferred to `finish` for per-module `minSdk` and core library
+/// desugaring checks: `a` = target, `b` = owner, `c` = optional exclusive upper bound,
+/// `n` = `(since << 32) | guard_min`.
+const NEW_API_FACT: u16 = 5;
+/// A candidate `InlinedApi` field access deferred to `finish` for per-module `minSdk`:
+/// `a` = target, `c` = optional exclusive upper bound, `n` = `(since << 32) | guard_min`.
+const INLINED_API_FACT: u16 = 6;
+/// A candidate `UnusedAttribute` deferred to `finish` for per-module `minSdk`:
+/// `a` = attribute local name, `n` = `(since << 32) | folder_api`.
+const UNUSED_ATTR_FACT: u16 = 7;
 
 #[derive(Default)]
 pub struct Check {
@@ -176,12 +183,8 @@ impl LintCheck for Check {
             return;
         }
         let since = info.since.major() as u32;
-        if since <= self.min_sdk {
-            return;
-        }
         let folder_api = folder_api_level(f.folder()).unwrap_or(1);
-        let effective_min = self.min_sdk.max(folder_api);
-        if since <= effective_min {
+        if since <= folder_api {
             return;
         }
         // Check `tools:targetApi` on this element or any ancestor.
@@ -198,12 +201,7 @@ impl LintCheck for Check {
             }
             cur = f.parent(el);
         }
-        out.report_attr(
-            &UNUSED_ATTRIBUTE,
-            e,
-            a,
-            format!("Attribute `{local}` is only used in API level {since} and higher (current min is {effective_min})"),
-        );
+        out.fact(UNUSED_ATTR_FACT, e, a.name_start, local.as_bytes(), b"", b"", ((since as u64) << 32) | (folder_api as u64));
     }
 
     fn kinds(&self) -> &'static [K] {
@@ -221,7 +219,7 @@ impl LintCheck for Check {
             K::Call => {
                 if out.is_enabled(&NEW_API) {
                     if let Some(api) = cx.api() {
-                        check_new_api_call(cx, api, node, min_sdk, out);
+                        check_new_api_call(cx, api, node, out);
                     }
                 }
                 if out.is_enabled(&NIO_DESUGARING) {
@@ -233,7 +231,7 @@ impl LintCheck for Check {
                     return;
                 }
                 let Some(api) = cx.api() else { return };
-                check_inlined_api_field(cx, api, node, min_sdk, out);
+                check_inlined_api_field(cx, api, node, out);
             }
             K::Catch => {
                 if out.is_enabled(&NIO_DESUGARING) {
@@ -345,25 +343,102 @@ impl LintCheck for Check {
             out.report(&OBSOLETE_SDK_INT, fact, msg);
         }
 
-        let nio_findings = p.own(NIO_FINDING);
-        let nio_new_api = p.own(NIO_NEW_API);
-        if nio_findings.is_empty() && nio_new_api.is_empty() {
-            return;
-        }
         let gradle = !p.modules.is_empty();
-        let mut desugaring_cache: std::collections::HashMap<u32, bool> = std::collections::HashMap::new();
-        let mut is_nio_desugared = |file: u32| -> bool {
-            let m = p.module(file);
-            *desugaring_cache.entry(m).or_insert_with(|| module_has_nio_desugaring(p, m))
+        let resolve_min = |file: u32| -> Option<u32> {
+            let min = if gradle {
+                p.module_info(file).and_then(|m| m.min_sdk).or_else(|| p.min_sdk_known.then_some(p.min_sdk))?
+            } else {
+                p.min_sdk
+            };
+            Some(min.max(1))
         };
-        if out.is_enabled(&NEW_API) {
-            for fact in nio_new_api {
+
+        let unused_attrs = p.own(UNUSED_ATTR_FACT);
+        if out.is_enabled(&UNUSED_ATTRIBUTE) && !unused_attrs.is_empty() {
+            for fact in unused_attrs {
                 if gradle && p.in_test_sources(fact.file) {
                     continue;
                 }
-                if !is_nio_desugared(fact.file) {
-                    out.report(&NEW_API, fact, p.str(fact.a).to_string());
+                let Some(min_sdk) = resolve_min(fact.file) else { continue };
+                let since = (fact.n >> 32) as u32;
+                let folder_api = fact.n as u32;
+                let effective_min = min_sdk.max(folder_api);
+                if since <= effective_min {
+                    continue;
                 }
+                let local = p.str(fact.a);
+                out.report(
+                    &UNUSED_ATTRIBUTE,
+                    fact,
+                    format!("Attribute `{local}` is only used in API level {since} and higher (current min is {effective_min})"),
+                );
+            }
+        }
+
+        let inlined_facts = p.own(INLINED_API_FACT);
+        if out.is_enabled(&INLINED_API) && !inlined_facts.is_empty() {
+            for fact in inlined_facts {
+                if gradle && p.in_test_sources(fact.file) {
+                    continue;
+                }
+                let Some(min_sdk) = resolve_min(fact.file) else { continue };
+                let since = (fact.n >> 32) as u32;
+                let guard_min = fact.n as u32;
+                if let Some(upper) = parse_opt_u32(p.s(fact.c)) {
+                    if upper <= min_sdk {
+                        continue;
+                    }
+                }
+                let effective_min = min_sdk.max(guard_min);
+                if since <= effective_min {
+                    continue;
+                }
+                let target = p.str(fact.a);
+                out.report(&INLINED_API, fact, format!("Field requires API level {since} (current min is {min_sdk}): `{target}`"));
+            }
+        }
+
+        let new_api_facts = p.own(NEW_API_FACT);
+        let nio_findings = p.own(NIO_FINDING);
+        if new_api_facts.is_empty() && nio_findings.is_empty() {
+            return;
+        }
+        let mut nio_desugaring_cache: std::collections::HashMap<u32, bool> = std::collections::HashMap::new();
+        let mut core_desugaring_cache: std::collections::HashMap<u32, bool> = std::collections::HashMap::new();
+        let mut is_nio_desugared = |file: u32| -> bool {
+            let m = p.module(file);
+            *nio_desugaring_cache.entry(m).or_insert_with(|| module_has_nio_desugaring(p, m))
+        };
+        let mut is_core_desugared = |file: u32| -> bool {
+            let m = p.module(file);
+            *core_desugaring_cache.entry(m).or_insert_with(|| module_has_core_lib_desugaring(p, m))
+        };
+        if out.is_enabled(&NEW_API) {
+            for fact in new_api_facts {
+                if gradle && p.in_test_sources(fact.file) {
+                    continue;
+                }
+                let Some(min_sdk) = resolve_min(fact.file) else { continue };
+                let since = (fact.n >> 32) as u32;
+                let guard_min = fact.n as u32;
+                if let Some(upper) = parse_opt_u32(p.s(fact.c)) {
+                    if upper <= min_sdk {
+                        continue;
+                    }
+                }
+                let effective_min = min_sdk.max(guard_min);
+                if since <= effective_min {
+                    continue;
+                }
+                let owner = p.str(fact.b);
+                let target = p.str(fact.a);
+                if owner.starts_with("java.nio.") && is_nio_desugared(fact.file) {
+                    continue;
+                }
+                if is_core_lib_desugared_api(owner) && is_core_desugared(fact.file) {
+                    continue;
+                }
+                out.report(&NEW_API, fact, format!("Call requires API level {since} (current min is {min_sdk}): `{target}`"));
             }
         }
         if out.is_enabled(&NIO_DESUGARING) {
@@ -374,7 +449,7 @@ impl LintCheck for Check {
                 if !is_nio_desugared(fact.file) {
                     continue;
                 }
-                let min = p.module_info(fact.file).and_then(|m| m.min_sdk).unwrap_or(p.min_sdk).max(1);
+                let Some(min) = resolve_min(fact.file) else { continue };
                 if min >= 26 {
                     continue;
                 }
@@ -382,6 +457,14 @@ impl LintCheck for Check {
                 out.report_with(&NIO_DESUGARING, fact, sev, p.str(fact.a).to_string());
             }
         }
+    }
+}
+
+fn parse_opt_u32(b: &[u8]) -> Option<u32> {
+    if b.is_empty() {
+        None
+    } else {
+        std::str::from_utf8(b).ok()?.parse().ok()
     }
 }
 
@@ -1578,17 +1661,17 @@ fn unconditionally_exits(f: &KtFile, node: u32) -> bool {
     }
 }
 
-/// Compute the effective minimum API level guaranteed at `node` in `f` from `min_sdk`,
-/// enclosing `if`/`when`/`&&`/`||` version checks, early-return `if` guards, and
-/// `@RequiresApi`/`@TargetApi`. Returns `None` if an unmodelled guard is present (stay silent).
-pub(super) fn effective_min_at(f: &KtFile, node: u32, min_sdk: u32) -> Option<u32> {
+/// Compute the `(min_inclusive, max_exclusive)` API bounds guaranteed at `node` by enclosing
+/// `if`/`when`/`&&`/`||` version checks, early-return `if` guards, and `@RequiresApi`/`@TargetApi`
+/// (independent of module `minSdk`). Returns `None` if an unmodelled guard is present.
+fn effective_bounds_at(f: &KtFile, node: u32) -> Option<(u32, Option<u32>)> {
     let mut cx = Cx { f, names: Vec::new(), full: false };
     let outer = cx.within(node).ok()?;
     let target = target_annotation(&mut cx, node).ok()?;
     if !cx.names.is_empty() || cx.full {
         return None;
     }
-    let mut env = C::at_least(min_sdk.max(1));
+    let mut env = C::at_least(1);
     if let Some(o) = outer.filter(|o| o.sdk == 0) {
         if !o.is_empty() {
             env = env.and(&o);
@@ -1631,8 +1714,21 @@ pub(super) fn effective_min_at(f: &KtFile, node: u32, min_sdk: u32) -> Option<u3
     if !cx.names.is_empty() || cx.full || env.is_empty() {
         return None;
     }
-    let min_val = env.iv.from_inclusive();
-    u32::try_from(min_val.max(1)).ok()
+    let min_val = u32::try_from(env.iv.from_inclusive().max(1)).ok()?;
+    let max_excl = if env.is_open_ended() { None } else { Some(env.iv.to_exclusive()) };
+    Some((min_val, max_excl))
+}
+
+/// Compute the effective minimum API level guaranteed at `node` in `f` from `min_sdk`,
+/// enclosing `if`/`when`/`&&`/`||` version checks, early-return `if` guards, and
+/// `@RequiresApi`/`@TargetApi`. Returns `None` if an unmodelled guard is present (stay silent).
+pub(super) fn effective_min_at(f: &KtFile, node: u32, min_sdk: u32) -> Option<u32> {
+    let (guard_min, guard_max) = effective_bounds_at(f, node)?;
+    let base = min_sdk.max(1);
+    if guard_max.is_some_and(|u| u <= base) {
+        return None;
+    }
+    Some(base.max(guard_min))
 }
 
 /// Compute the effective inclusive upper-bound API level guaranteed by enclosing `SDK_INT`
@@ -1734,7 +1830,21 @@ fn jvm_param_desc(params: &[crate::sem::SParam]) -> Option<String> {
     Some(s)
 }
 
-fn check_new_api_callee(api: &ApiDb, callee: &Callee, effective_min: u32, min_sdk: u32) -> Option<Option<(String, bool)>> {
+/// API 35 JDK-21 methods whose names collide with Kotlin stdlib extensions (`isEmpty`, `reversed`,
+/// `getFirst`, `getLast`, `removeFirst`, `removeLast`), where Kotlin compiles/desugars them safely.
+fn is_kotlin_stdlib_api35_overlap(owner: &str, name: &str, since: u32) -> bool {
+    if since < 35 {
+        return false;
+    }
+    matches!(
+        (owner, name),
+        ("java.lang.CharSequence", "isEmpty")
+            | ("java.util.List" | "java.util.Deque" | "java.util.ArrayList" | "java.util.LinkedList" | "java.util.LinkedHashSet" | "java.util.LinkedHashMap",
+               "getFirst" | "getLast" | "removeFirst" | "removeLast" | "reversed")
+    )
+}
+
+fn check_new_api_callee(api: &ApiDb, callee: &Callee, guard_min: u32) -> Option<Option<(u32, String, String)>> {
     let sig = &callee.sig;
     if sig.decl.is_some() {
         return Some(None);
@@ -1759,7 +1869,10 @@ fn check_new_api_callee(api: &ApiDb, callee: &Callee, effective_min: u32, min_sd
         return Some(None);
     }
     let since = info.since.major() as u32;
-    if since <= effective_min {
+    if since <= guard_min {
+        return Some(None);
+    }
+    if sig.kind == SigKind::Fun && is_kotlin_stdlib_api35_overlap(owner, &sig.name, since) {
         return Some(None);
     }
     let target = match sig.kind {
@@ -1767,24 +1880,28 @@ fn check_new_api_callee(api: &ApiDb, callee: &Callee, effective_min: u32, min_sd
         SigKind::Fun => format!("{owner}#{}", sig.name),
         SigKind::Prop => unreachable!(),
     };
-    let is_nio = owner.starts_with("java.nio.");
-    Some(Some((format!("Call requires API level {since} (current min is {min_sdk}): `{target}`"), is_nio)))
+    Some(Some((since, owner.to_string(), target)))
 }
 
-fn check_new_api_call(cx: &mut Typed, api: &ApiDb, call: u32, min_sdk: u32, out: &mut Sink) {
+fn check_new_api_call(cx: &mut Typed, api: &ApiDb, call: u32, out: &mut Sink) {
     let f = cx.f;
-    let Some(effective_min) = effective_min_at(f, call, min_sdk) else { return };
-    let Some(Some((msg, is_nio))) = cx.for_all_callees(call, |_, callee| check_new_api_callee(api, callee, effective_min, min_sdk)) else {
+    let Some((guard_min, guard_max)) = effective_bounds_at(f, call) else { return };
+    let Some(Some((since, owner, target))) = cx.for_all_callees(call, |_, callee| check_new_api_callee(api, callee, guard_min)) else {
         return;
     };
-    if is_nio {
-        out.fact(NIO_NEW_API, call, f.span(call).0, msg.as_bytes(), b"", b"", 0);
-    } else {
-        out.report(&NEW_API, call, f.span(call).0, msg);
-    }
+    let max_bytes = guard_max.map(|u| u.to_string()).unwrap_or_default();
+    out.fact(
+        NEW_API_FACT,
+        call,
+        f.span(call).0,
+        target.as_bytes(),
+        owner.as_bytes(),
+        max_bytes.as_bytes(),
+        ((since as u64) << 32) | (guard_min as u64),
+    );
 }
 
-fn check_inlined_api_field(cx: &mut Typed, api: &ApiDb, node: u32, min_sdk: u32, out: &mut Sink) {
+fn check_inlined_api_field(cx: &mut Typed, api: &ApiDb, node: u32, out: &mut Sink) {
     let f = cx.f;
     let tree = f.tree;
     let Some(recv) = tree.first_child(node) else { return };
@@ -1825,18 +1942,20 @@ fn check_inlined_api_field(cx: &mut Typed, api: &ApiDb, node: u32, min_sdk: u32,
         return;
     }
     let since = info.since.major() as u32;
-    if since <= min_sdk {
+    let Some((guard_min, guard_max)) = effective_bounds_at(f, node) else { return };
+    if since <= guard_min {
         return;
     }
-    let Some(effective_min) = effective_min_at(f, node, min_sdk) else { return };
-    if since <= effective_min {
-        return;
-    }
-    out.report(
-        &INLINED_API,
+    let target = format!("{owner}#{field_name}");
+    let max_bytes = guard_max.map(|u| u.to_string()).unwrap_or_default();
+    out.fact(
+        INLINED_API_FACT,
         node,
         f.span(node).0,
-        format!("Field requires API level {since} (current min is {min_sdk}): `{owner}#{field_name}`"),
+        target.as_bytes(),
+        b"",
+        max_bytes.as_bytes(),
+        ((since as u64) << 32) | (guard_min as u64),
     );
 }
 
@@ -2015,6 +2134,79 @@ fn check_nio_desugaring_catch(cx: &mut Typed, catch_node: u32, min_sdk: u32, out
     );
 }
 
+/// Whether `owner` belongs to the standard `desugar_jdk_libs` core-library desugared APIs
+/// (`java.time.*`, `java.util.stream.*`, `java.util.function.*`, `java.util.Optional*`, etc.).
+fn is_core_lib_desugared_api(owner: &str) -> bool {
+    owner.starts_with("java.time.")
+        || owner.starts_with("java.util.stream.")
+        || owner.starts_with("java.util.function.")
+        || matches!(
+            owner,
+            "java.util.Optional"
+                | "java.util.OptionalInt"
+                | "java.util.OptionalLong"
+                | "java.util.OptionalDouble"
+                | "java.util.StringJoiner"
+                | "java.util.DoubleSummaryStatistics"
+                | "java.util.IntSummaryStatistics"
+                | "java.util.LongSummaryStatistics"
+                | "java.util.Comparator"
+                | "java.util.Spliterator"
+                | "java.util.Spliterators"
+                | "java.util.Date"
+                | "java.util.Calendar"
+                | "java.util.TimeZone"
+        )
+}
+
+/// Whether `module` enables Android core library desugaring (`desugar_jdk_libs*`).
+fn module_has_core_lib_desugaring(p: &Project, module: u32) -> bool {
+    let dir = if module == u32::MAX { "" } else { p.modules.get(module as usize).map(String::as_str).unwrap_or("") };
+    let base = if dir.is_empty() { p.root.clone() } else { p.root.join(dir) };
+    let script = std::fs::read_to_string(base.join("build.gradle.kts"))
+        .or_else(|_| std::fs::read_to_string(base.join("build.gradle")))
+        .unwrap_or_default();
+    if script_enables_core_lib_desugaring(&script) {
+        return true;
+    }
+    if let Some(model) = p.model.as_deref() {
+        if let Some(mm) = model.find_module(dir) {
+            let has_art = mm
+                .classpaths
+                .iter()
+                .flat_map(|(_, idxs)| idxs.iter())
+                .filter_map(|&i| model.artifacts.get(i))
+                .any(|a| a.coordinates.contains("desugar_jdk_libs"));
+            if has_art {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+fn script_enables_core_lib_desugaring(script: &str) -> bool {
+    script.lines().any(|line| {
+        let code = line.split("//").next().unwrap_or("");
+        for key in ["isCoreLibraryDesugaringEnabled", "coreLibraryDesugaringEnabled"] {
+            let mut search = code;
+            while let Some(pos) = search.find(key) {
+                let prev_ok = pos == 0 || !search.as_bytes()[pos - 1].is_ascii_alphanumeric() && search.as_bytes()[pos - 1] != b'_';
+                let after = &search[pos + key.len()..];
+                if prev_ok {
+                    let rest = after.trim_start();
+                    let rest = rest.strip_prefix('=').unwrap_or(rest).trim_start();
+                    if rest.starts_with("true") && rest[4..].bytes().next().is_none_or(|b| !b.is_ascii_alphanumeric() && b != b'_') {
+                        return true;
+                    }
+                }
+                search = after;
+            }
+        }
+        false
+    })
+}
+
 /// Whether `module` enables core library desugaring with `desugar_jdk_libs_nio` (from its
 /// `build.gradle.kts` / `build.gradle`, version catalog, or `.greenlight/model`).
 fn module_has_nio_desugaring(p: &Project, module: u32) -> bool {
@@ -2026,19 +2218,7 @@ fn module_has_nio_desugaring(p: &Project, module: u32) -> bool {
     if script.is_empty() {
         return false;
     }
-    let enabled = script.lines().any(|line| {
-        let code = line.split("//").next().unwrap_or("").trim();
-        let Some(rest) = code
-            .strip_prefix("isCoreLibraryDesugaringEnabled")
-            .or_else(|| code.strip_prefix("coreLibraryDesugaringEnabled"))
-        else {
-            return false;
-        };
-        let rest = rest.trim_start();
-        let rest = rest.strip_prefix('=').unwrap_or(rest).trim_start();
-        rest.starts_with("true") && rest[4..].bytes().next().is_none_or(|b| !b.is_ascii_alphanumeric() && b != b'_')
-    });
-    if !enabled {
+    if !script_enables_core_lib_desugaring(&script) {
         return false;
     }
     if script.contains("desugar_jdk_libs_nio") {

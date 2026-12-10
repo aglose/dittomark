@@ -446,6 +446,7 @@ impl<'a> Sem<'a> {
             null: Null::NotNull,
             ext_fn: false,
             suspend_fn: false,
+            flex_mut: false,
         }
     }
 
@@ -686,6 +687,7 @@ impl<'a> Sem<'a> {
                     null: if *null { Null::Nullable } else { Null::NotNull },
                     ext_fn: recv.is_some(),
                     suspend_fn: *suspend,
+                    flex_mut: false,
                 }
             }
             TExpr::User { segs, args, null } => {
@@ -695,7 +697,7 @@ impl<'a> Sem<'a> {
                     TypeRes::Param => Ty::Param { name: segs[0].as_str().into(), null },
                     TypeRes::Class(fq) => {
                         let args = args.iter().map(|(v, a)| TyArg { variance: *v, ty: self.resolve_texpr(a, ctx) }).collect();
-                        Ty::Class { fq: fq.into(), args, null, ext_fn: false, suspend_fn: false }
+                        Ty::Class { fq: fq.into(), args, null, ext_fn: false, suspend_fn: false, flex_mut: false }
                     }
                     TypeRes::AliasProj(id) => {
                         if self.c.depth > 16 {
@@ -1295,6 +1297,7 @@ impl<'a> Sem<'a> {
                                 null: Null::NotNull,
                                 ext_fn: false,
                                 suspend_fn: false,
+                                flex_mut: false,
                             };
                         }
                         Arc::new(s)

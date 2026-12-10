@@ -104,8 +104,22 @@ fn map_java(internal: &[u8]) -> Option<&'static str> {
     })
 }
 
+fn is_flex_mut_java(internal: &[u8]) -> bool {
+    matches!(
+        internal,
+        b"java/lang/Iterable"
+            | b"java/util/Iterator"
+            | b"java/util/Collection"
+            | b"java/util/List"
+            | b"java/util/Set"
+            | b"java/util/ListIterator"
+            | b"java/util/Map"
+            | b"java/util/Map$Entry"
+    )
+}
+
 fn class(fq: &str, args: Vec<TyArg>, null: Null) -> Ty {
-    Ty::Class { fq: fq.into(), args, null, ext_fn: false, suspend_fn: false }
+    Ty::Class { fq: fq.into(), args, null, ext_fn: false, suspend_fn: false, flex_mut: false }
 }
 
 /// The Kotlin class of a primitive type's descriptor letter, and of an array of it.
@@ -233,8 +247,9 @@ impl<'a> Sig<'a> {
             args.extend(outer);
         }
         self.expect(b';')?;
-        let fq = self.names.kotlin_fq(nested.as_deref().unwrap_or(name));
-        Ok(Ty::Class { fq: fq.into(), args, null: Null::Platform, ext_fn: false, suspend_fn: false })
+        let raw = nested.as_deref().unwrap_or(name);
+        let fq = self.names.kotlin_fq(raw);
+        Ok(Ty::Class { fq: fq.into(), args, null: Null::Platform, ext_fn: false, suspend_fn: false, flex_mut: is_flex_mut_java(raw) })
     }
 
     /// `<...>`: each argument a type, `+` or `-` and a type (`? extends`, `? super`), or `*`.
