@@ -3135,3 +3135,217 @@ fn vector_checks_stay_silent_when_gradle_min_sdk_is_unknown() {
 
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn batch3_typed_detekt_and_lint_over_report_regressions() {
+    let dir = temp_dir("batch3-over-reports");
+
+    // 1. NoNameShadowing: function type param labels, non-local member properties, anonymous
+    //    objects inside companion/object methods, and qualified/named-arg `it` must not report;
+    //    real local shadowing and real nested implicit `it` still report.
+    write_file(
+        &dir,
+        "shadow/Sample.kt",
+        r#"package shadow
+
+interface Callback {
+    val state: Int
+    fun onEvent(state: Int)
+}
+
+object Holder {
+    val it: Int = 0
+}
+
+fun accept(it: Int) {}
+
+object Factory {
+    fun create(state: Int): Callback {
+        val cb: (state: Int) -> Unit = { _ -> }
+        fun nested(listener: (state: Int) -> Unit) {}
+        val obj = object : Callback {
+            override val state: Int = 1
+            override fun onEvent(state: Int) {}
+        }
+        return obj
+    }
+
+    fun realShadow(x: Int) {
+        val x = 2
+        println(x)
+    }
+
+    fun lambdaQualifiedIt(xs: List<Int>, ys: List<Int>) {
+        xs.forEach {
+            ys.forEach {
+                println(Holder.it)
+                accept(it = 1)
+            }
+        }
+    }
+
+    fun lambdaRealImplicitIt(xs: List<Int>, ys: List<Int>) {
+        xs.forEach {
+            ys.forEach {
+                println(it)
+            }
+        }
+    }
+}
+"#,
+    );
+    {
+        let mut cfg = Config::new(dir.join("shadow"));
+        cfg.lint_enabled = false;
+        cfg.ktlint_enabled = false;
+        cfg.only = vec!["NoNameShadowing".into()];
+        if let Some(cp) = std::env::var_os("GREENLIGHT_TEST_LINT_CLASSPATH") {
+            cfg.read_classpath_file(Path::new(&cp));
+        }
+        let run = Engine::new(cfg).run();
+        let got: Vec<(u32, String)> = run.findings.iter().map(|f| (f.line, f.msg.clone())).collect();
+        let has_cp = std::env::var_os("GREENLIGHT_TEST_LINT_CLASSPATH").is_some();
+        if has_cp {
+            assert_eq!(
+                got,
+                vec![
+                    (26, "Name shadowed: x".to_string()),
+                    (41, "Name shadowed: implicit lambda parameter 'it'".to_string()),
+                ],
+                "unexpected NoNameShadowing findings: {got:?}"
+            );
+        } else {
+            assert_eq!(got, vec![(26, "Name shadowed: x".to_string())], "unexpected NoNameShadowing findings: {got:?}");
+        }
+    }
+
+    // 2. PrivateResource: an AAR directory with public.txt but NO R.txt must not claim arbitrary
+    //    resources are private, and XML refs to a `tools:override="true"` resource stay silent.
+    let pr_dir = dir.join("priv");
+    write_file(&pr_dir, "settings.gradle.kts", "include(\":app\")\n");
+    write_file(&pr_dir, "app/build.gradle.kts", "plugins { id(\"com.android.application\") }\n");
+    write_file(&pr_dir, "app/src/main/AndroidManifest.xml", "<manifest package=\"app.pkg\"><application/></manifest>\n");
+    let no_r_manifest = write_file(&pr_dir, "aar-no-r/AndroidManifest.xml", "<manifest package=\"lib.no_r\"/>\n");
+    write_file(&pr_dir, "aar-no-r/public.txt", "string only_public\n");
+    let with_r_manifest = write_file(&pr_dir, "aar-with-r/AndroidManifest.xml", "<manifest package=\"lib.with_r\"/>\n");
+    write_file(&pr_dir, "aar-with-r/public.txt", "string pub_a\n");
+    write_file(&pr_dir, "aar-with-r/R.txt", "int string pub_a 0x1\nint color priv_override 0x2\n");
+    write_file(
+        &pr_dir,
+        "app/src/main/res/values/colors.xml",
+        r#"<resources xmlns:tools="http://schemas.android.com/tools">
+    <color name="priv_override" tools:override="true">#ffffff</color>
+</resources>
+"#,
+    );
+    write_file(
+        &pr_dir,
+        "app/src/main/res/layout/screen.xml",
+        r#"<View xmlns:android="http://schemas.android.com/apk/res/android"
+    android:background="@color/priv_override"
+    android:contentDescription="@string/unrelated_app_string" />
+"#,
+    );
+    {
+        let model = Arc::new(Model {
+            key: key::staleness_key(&pr_dir),
+            lib_manifests: vec![
+                Artifact { coordinates: "com.lib:no-r:1.0".into(), path: no_r_manifest },
+                Artifact { coordinates: "com.lib:with-r:1.0".into(), path: with_r_manifest },
+            ],
+            modules: vec![Module {
+                path: ":app".into(),
+                dir: "app".into(),
+                kind: Some("app".into()),
+                manifests: vec![("debugRuntimeClasspath".into(), vec![0, 1])],
+                ..Module::default()
+            }],
+            ..Model::default()
+        });
+        let mut cfg = Config::new(pr_dir.clone());
+        cfg.detekt_enabled = false;
+        cfg.ktlint_enabled = false;
+        cfg.only = vec!["PrivateResource".into()];
+        cfg.model = Some(model);
+        let run = Engine::new(cfg).run();
+        assert!(run.findings.is_empty(), "expected 0 PrivateResource over-reports, got {:?}", run.findings);
+    }
+
+    // 3. DoubleMutabilityForCollection + NewApi / InlinedApi per-module minSdk & coreLibraryDesugaring
+    //    (requires GREENLIGHT_TEST_LINT_CLASSPATH).
+    if let Some(cp) = std::env::var_os("GREENLIGHT_TEST_LINT_CLASSPATH") {
+        let cp_path = Path::new(&cp);
+
+        // 3a. DoubleMutabilityForCollection must stay silent on mutability-flexible Java
+        //     collections (even when annotated @NonNull/@Nullable in SDK or followed by `!!`),
+        //     while still reporting explicit MutableList.
+        let dm_dir = dir.join("dm");
+        write_file(
+            &dm_dir,
+            "Sample.kt",
+            r#"package dm
+import android.content.SharedPreferences
+import java.util.Collections
+
+fun check(prefs: SharedPreferences) {
+    var fromSdkNullable = prefs.getStringSet("k", null)
+    var fromSdkNonNull = prefs.getStringSet("k", null)!!
+    var fromCollections = Collections.emptyList<String>()!!
+    var explicit: MutableList<String> = mutableListOf()
+    println("$fromSdkNullable $fromSdkNonNull $fromCollections $explicit")
+}
+"#,
+        );
+        let mut cfg = Config::new(dm_dir);
+        cfg.lint_enabled = false;
+        cfg.ktlint_enabled = false;
+        cfg.only = vec!["DoubleMutabilityForCollection".into()];
+        cfg.read_classpath_file(cp_path);
+        let run = Engine::new(cfg).run();
+        let got: Vec<u32> = run.findings.iter().map(|f| f.line).collect();
+        assert_eq!(got, vec![9], "expected only explicit MutableList on line 9, got {:?}", run.findings);
+
+        // 3b. NewApi & InlinedApi honor per-module minSdk from `.greenlight/model` and suppress
+        //     `java.time.*` when `isCoreLibraryDesugaringEnabled = true`.
+        let api_dir = dir.join("api");
+        write_file(&api_dir, "settings.gradle.kts", "include(\":legacy\", \":modern\", \":desugared\")\n");
+        write_file(&api_dir, "legacy/build.gradle.kts", "plugins { id(\"com.android.library\") }\n");
+        write_file(&api_dir, "modern/build.gradle.kts", "plugins { id(\"com.android.library\") }\n");
+        write_file(
+            &api_dir,
+            "desugared/build.gradle.kts",
+            "plugins { id(\"com.android.library\") }\nandroid { compileOptions { isCoreLibraryDesugaringEnabled = true } }\n",
+        );
+        let kt_src = r#"package api
+import java.time.Instant
+
+fun now(): Instant = Instant.now()
+"#;
+        write_file(&api_dir, "legacy/src/main/java/api/Use.kt", kt_src);
+        write_file(&api_dir, "modern/src/main/java/api/Use.kt", kt_src);
+        write_file(&api_dir, "desugared/src/main/java/api/Use.kt", kt_src);
+
+        let model = Arc::new(Model {
+            key: key::staleness_key(&api_dir),
+            modules: vec![
+                Module { path: ":legacy".into(), dir: "legacy".into(), kind: Some("lib".into()), min_sdk: Some(24), ..Module::default() },
+                Module { path: ":modern".into(), dir: "modern".into(), kind: Some("lib".into()), min_sdk: Some(29), ..Module::default() },
+                Module { path: ":desugared".into(), dir: "desugared".into(), kind: Some("lib".into()), min_sdk: Some(24), ..Module::default() },
+            ],
+            ..Model::default()
+        });
+        let mut cfg = Config::new(api_dir);
+        cfg.detekt_enabled = false;
+        cfg.ktlint_enabled = false;
+        cfg.min_sdk = 24;
+        cfg.min_sdk_known = true;
+        cfg.only = vec!["NewApi".into()];
+        cfg.model = Some(model);
+        cfg.read_classpath_file(cp_path);
+        let run = Engine::new(cfg).run();
+        let files: Vec<&str> = run.findings.iter().map(|f| run.files[f.file as usize].rel.as_str()).collect();
+        assert_eq!(files, vec!["legacy/src/main/java/api/Use.kt"], "expected NewApi only in :legacy, got {:?}", run.findings);
+    }
+
+    let _ = std::fs::remove_dir_all(&dir);
+}

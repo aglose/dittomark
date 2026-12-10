@@ -609,7 +609,19 @@ impl<'a> Decoder<'a> {
             if suspend_fn {
                 unwrap_suspend(&mut fq, &mut targs);
             }
-            return Ok(Ty::Class { fq: fq.into(), args: targs, null, ext_fn, suspend_fn });
+            let flex_mut = !matches!(upper, TypeRef::None)
+                && matches!(
+                    &*fq,
+                    "kotlin.collections.MutableIterable"
+                        | "kotlin.collections.MutableIterator"
+                        | "kotlin.collections.MutableCollection"
+                        | "kotlin.collections.MutableList"
+                        | "kotlin.collections.MutableSet"
+                        | "kotlin.collections.MutableListIterator"
+                        | "kotlin.collections.MutableMap"
+                        | "kotlin.collections.MutableMap.MutableEntry"
+                );
+            return Ok(Ty::Class { fq: fq.into(), args: targs, null, ext_fn, suspend_fn, flex_mut });
         }
         // Bit 1 of the flags: definitely not null (`T & Any`).
         let null = if flags & 2 != 0 { Null::NotNull } else { null };
@@ -1026,6 +1038,7 @@ fn class(names: &Names, msg: &[u8], origin: Origin, lookup: &dyn Fn(&str) -> Opt
         null: Null::NotNull,
         ext_fn: false,
         suspend_fn: false,
+        flex_mut: false,
     };
     let mut members = Vec::with_capacity(ctors.len() + functions.len() + properties.len());
     for c in ctors {

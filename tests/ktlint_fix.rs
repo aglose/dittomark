@@ -275,3 +275,68 @@ fun handleEvent() {}
 "#;
     assert_eq!(fixed.output, expected);
 }
+
+#[test]
+fn ktlint_fix_nested_method_block_and_multiline_fun_body() {
+    let props = greenlight::editorconfig::Props::default();
+
+    // 1. `no-empty-first-line-in-method-block` must fix blank lines after `{` in nested `if` /
+    //    `when` / lambda blocks inside a function, while leaving `class` bodies alone.
+    let nested = r#"package p
+
+class Keep {
+
+    fun work(x: Int) {
+
+        if (x > 0) {
+
+            listOf(1).forEach {
+
+                println(it)
+            }
+        }
+    }
+}
+"#;
+    let fixed_nested = fix_source("Nested.kt", nested, &props, &["no-empty-first-line-in-method-block".into()]);
+    assert_eq!(
+        fixed_nested.output,
+        r#"package p
+
+class Keep {
+
+    fun work(x: Int) {
+        if (x > 0) {
+            listOf(1).forEach {
+                println(it)
+            }
+        }
+    }
+}
+"#
+    );
+
+    // 2. `function-signature` must wrap multiline expression bodies when required (e.g. a `when`
+    //    expression whose first line exceeds `max_line_length`), and converge with `indent`.
+    let long_expr = r#"package p
+
+fun chooseVeryLongFunctionNameToExceedTheDefaultMaxLineLengthLimit(flag: Boolean): Int = when (flag) {
+    true -> 1
+    false -> 2
+}
+"#;
+    let fixed_sig = fix_source("Sig.kt", long_expr, &props, &["function-signature".into(), "indent".into()]);
+    assert_eq!(
+        fixed_sig.output,
+        r#"package p
+
+fun chooseVeryLongFunctionNameToExceedTheDefaultMaxLineLengthLimit(flag: Boolean): Int =
+    when (flag) {
+        true -> 1
+        false -> 2
+    }
+"#
+    );
+    let again = fix_source("Sig.kt", &fixed_sig.output, &props, &["function-signature".into(), "indent".into()]);
+    assert!(!again.changed, "fix should converge cleanly: {}", again.output);
+}

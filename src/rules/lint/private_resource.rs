@@ -272,6 +272,36 @@ impl LintCheck for Check {
             false
         };
 
+        // Deliberate `tools:override="true"` value declarations in each module.
+        let mut deliberate_overrides: HashMap<u32, HashSet<(String, String)>> = HashMap::new();
+        for fact in p.own(XML_VALUE_OVERRIDE) {
+            if !p.in_test_sources(fact.file) && !p.s(fact.c).is_empty() {
+                let m = p.module(fact.file);
+                if m != u32::MAX {
+                    deliberate_overrides
+                        .entry(m)
+                        .or_default()
+                        .insert((p.str(fact.a).to_string(), p.str(fact.b).to_string()));
+                }
+            }
+        }
+        let is_deliberate_override = |m: u32, ty: &str, name: &str| -> bool {
+            let mut stack = vec![m];
+            let mut seen = HashSet::new();
+            while let Some(cur) = stack.pop() {
+                if !seen.insert(cur) {
+                    continue;
+                }
+                if deliberate_overrides.get(&cur).is_some_and(|s| s.contains(&(ty.to_string(), name.to_string()))) {
+                    return true;
+                }
+                if let Some(mi) = p.module_info.get(cur as usize) {
+                    stack.extend(mi.dependencies.iter().copied());
+                }
+            }
+            false
+        };
+
         // 1. XML attribute references.
         for fact in p.own(XML_ATTR_REF) {
             if p.in_test_sources(fact.file) || out.suppressed_at(&PRIVATE_RESOURCE, fact) {
@@ -279,10 +309,14 @@ impl LintCheck for Check {
             }
             let m = p.module(fact.file);
             let Some(Some(vis)) = vis_by_module.get(m as usize) else { continue };
-            let (ty, name) = (p.str(fact.a), p.str(fact.b));
-            if let Some(lib) = vis.private_in(ty, name) {
+            let (ty, raw_name) = (p.str(fact.a), p.str(fact.b));
+            let fname = String::from_utf8_lossy(&field_name(raw_name.as_bytes())).into_owned();
+            if let Some(lib) = vis.private_in(ty, &fname) {
+                if is_deliberate_override(m, ty, &fname) {
+                    continue;
+                }
                 let (line, col) = ((fact.n >> 32) as u32, fact.n as u32);
-                out.report_at(&PRIVATE_RESOURCE, fact.file, line, col, usage_msg(ty, name, lib));
+                out.report_at(&PRIVATE_RESOURCE, fact.file, line, col, usage_msg(ty, raw_name, lib));
             }
         }
 
@@ -307,10 +341,14 @@ impl LintCheck for Check {
             }
             let m = p.module(fact.file);
             let Some(Some(vis)) = vis_by_module.get(m as usize) else { continue };
-            let (ty, name) = (p.str(fact.a), p.str(fact.b));
-            if let Some(lib) = vis.private_in(ty, name) {
+            let (ty, raw_name) = (p.str(fact.a), p.str(fact.b));
+            let fname = String::from_utf8_lossy(&field_name(raw_name.as_bytes())).into_owned();
+            if let Some(lib) = vis.private_in(ty, &fname) {
+                if is_deliberate_override(m, ty, &fname) {
+                    continue;
+                }
                 let (line, col) = ((fact.n >> 32) as u32, fact.n as u32);
-                out.report_at(&PRIVATE_RESOURCE, fact.file, line, col, usage_msg(ty, name, lib));
+                out.report_at(&PRIVATE_RESOURCE, fact.file, line, col, usage_msg(ty, raw_name, lib));
             }
         }
 
@@ -324,7 +362,8 @@ impl LintCheck for Check {
             let (ty, name) = (p.str(fact.a), p.str(fact.b));
             let Some(lib) = vis.private_in(ty, name) else { continue };
             let r_pkg = p.s(fact.c);
-            let is_foreign = !r_pkg.is_empty() && !mod_pkgs.get(&m).is_some_and(|pkgs| pkgs.contains(r_pkg));
+            let is_foreign = !r_pkg.is_empty()
+                && !mod_pkgs.values().any(|pkgs| pkgs.contains(r_pkg));
             if !is_foreign && defined_in_module_or_deps(m, ty, name) {
                 continue;
             }
@@ -478,10 +517,13 @@ impl LibVisibility {
         let Some(public) = &self.public else {
             return false;
         };
-        if let Some(all) = &self.all {
-            if !all.contains(&(ty.to_string(), name.to_string())) {
-                return false;
-            }
+        // Without `R.txt` we cannot know which resources belong to this library; never claim
+        // arbitrary resources are private to it.
+        let Some(all) = &self.all else {
+            return false;
+        };
+        if !all.contains(&(ty.to_string(), name.to_string())) {
+            return false;
         }
         !public.contains(&(ty.to_string(), name.to_string()))
     }
@@ -521,7 +563,7 @@ impl ModuleVisibility {
             }
             for &idx in ids {
                 let Some(art) = model.artifacts.get(idx) else { continue };
-                if !seen_coords.insert(art.coordinates.as_str()) {
+                if !art.coordinates.is_empty() && !seen_coords.insert(art.coordinates.as_str()) {
                     continue;
                 }
                 if let Some(lv) = loads.lib(&art.coordinates, &art.path) {

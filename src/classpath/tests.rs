@@ -271,7 +271,7 @@ fn shown(callables: &[Callable]) -> Vec<String> {
 }
 
 fn class_ty(fq: &str, null: Null) -> Ty {
-    Ty::Class { fq: fq.into(), args: Vec::new(), null, ext_fn: false, suspend_fn: false }
+    Ty::Class { fq: fq.into(), args: Vec::new(), null, ext_fn: false, suspend_fn: false, flex_mut: false }
 }
 
 #[test]
@@ -315,6 +315,7 @@ fn stdlib_top_level() {
         null: Null::NotNull,
         ext_fn: true,
         suspend_fn: false,
+        flex_mut: false,
     };
     assert_eq!(apply[0].params[0].ty, block);
     assert_eq!(apply[0].receiver, Some(t.clone()));
@@ -530,6 +531,7 @@ fn coroutines() {
         null: Null::NotNull,
         ext_fn: true,
         suspend_fn: true,
+        flex_mut: false,
     };
     assert_eq!(block.ty, expected);
     assert!(on_scope.params.iter().filter(|p| p.has_default).count() >= 2);
@@ -669,6 +671,7 @@ fn sample_class() -> Class {
         null: Null::NotNull,
         ext_fn: true,
         suspend_fn: true,
+        flex_mut: true,
     };
     let member = Callable {
         name: "walk".into(),

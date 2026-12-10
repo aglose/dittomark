@@ -82,7 +82,7 @@ impl KtRule for Rule {
         let Some(var) = f.own_token(prop, T::Var) else { return };
         let Some(name) = f.name(prop) else { return };
         let fq = match cx.local_type(Local::Var(prop)) {
-            Ty::Class { fq, null: Null::NotNull | Null::Nullable, .. } => fq,
+            Ty::Class { fq, null: Null::NotNull | Null::Nullable, flex_mut: false, .. } => fq,
             _ => return,
         };
         if !self.mutable_types.iter().any(|t| **t == *fq) {

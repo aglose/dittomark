@@ -1261,14 +1261,18 @@ fn smart_cast_names(f: &crate::kotlin::KtFile) -> Vec<(Box<[u8]>, u32, u32)> {
 /// Two types of one class: the arguments they agree on, the others unknown.
 fn merge_args(a: &Ty, b: &Ty) -> Ty {
     match (a, b) {
-        (Ty::Class { fq, args, null, ext_fn, suspend_fn }, Ty::Class { args: bargs, .. }) if args.len() == bargs.len() => Ty::Class {
+        (Ty::Class { fq, args, null, ext_fn, suspend_fn, flex_mut }, Ty::Class { args: bargs, flex_mut: bflex, .. }) if args.len() == bargs.len() => Ty::Class {
             fq: fq.clone(),
             args: args.iter().zip(bargs).map(|(x, y)| if x == y { x.clone() } else { TyArg { variance: x.variance, ty: Ty::Unknown } }).collect(),
             null: *null,
             ext_fn: *ext_fn,
             suspend_fn: *suspend_fn,
+            flex_mut: *flex_mut && *bflex,
         },
-        (Ty::Class { fq, null, .. }, _) => Ty::Class { fq: fq.clone(), args: Vec::new(), null: *null, ext_fn: false, suspend_fn: false },
+        (Ty::Class { fq, null, flex_mut, .. }, Ty::Class { flex_mut: bflex, .. }) => {
+            Ty::Class { fq: fq.clone(), args: Vec::new(), null: *null, ext_fn: false, suspend_fn: false, flex_mut: *flex_mut && *bflex }
+        }
+        (Ty::Class { fq, null, .. }, _) => Ty::Class { fq: fq.clone(), args: Vec::new(), null: *null, ext_fn: false, suspend_fn: false, flex_mut: false },
         _ => Ty::Unknown,
     }
 }
@@ -1439,12 +1443,13 @@ impl<'a> Sem<'a> {
 /// A type with platform nullability read as not null.
 fn platform_free(t: &Ty) -> Ty {
     match t {
-        Ty::Class { fq, args, null, ext_fn, suspend_fn } => Ty::Class {
+        Ty::Class { fq, args, null, ext_fn, suspend_fn, flex_mut } => Ty::Class {
             fq: fq.clone(),
             args: args.iter().map(|a| TyArg { variance: a.variance, ty: platform_free(&a.ty) }).collect(),
             null: if *null == Null::Platform { Null::NotNull } else { *null },
             ext_fn: *ext_fn,
             suspend_fn: *suspend_fn,
+            flex_mut: *flex_mut,
         },
         Ty::Param { name, null } => Ty::Param { name: name.clone(), null: if *null == Null::Platform { Null::NotNull } else { *null } },
         Ty::Unknown => Ty::Unknown,

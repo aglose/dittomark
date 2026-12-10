@@ -76,17 +76,30 @@ fn accessible_classes(f: &KtFile, decl: u32) -> Vec<u32> {
                 cur = if f.has_modifier(c, Soft::Inner) { outer_class(f, c) } else { None };
             }
         }
-        _ => {
-            let mut p = Some(decl);
-            while let Some(x) = p {
+        Some(c) => {
+            // Walk only directly enclosing named objects (stopping at anonymous `object : ...`
+            // literals so methods/properties of an anonymous object inside a companion/object
+            // function do not see the enclosing function's parameters).
+            let mut cur = Some(c);
+            while let Some(x) = cur {
                 if f.tree.k(x) == K::ObjectDeclaration {
                     out.push(x);
                 }
-                p = f.tree.parent_of(x);
+                cur = outer_class(f, x).filter(|&p| f.tree.k(p) == K::ObjectDeclaration);
             }
         }
+        None => {}
     }
     out
+}
+
+fn is_unqualified_value_ref(f: &KtFile, n: u32) -> bool {
+    let Some(p) = f.tree.parent_of(n) else { return true };
+    match f.tree.k(p) {
+        K::DotQualified | K::SafeQualified | K::CallableRef => f.tree.first_child(p) == Some(n),
+        K::ValueArgumentName | K::LabelQualifier | K::UserType | K::ImportDirective | K::PackageDirective => false,
+        _ => true,
+    }
 }
 
 fn has_param_named(f: &KtFile, owner: u32, name: &[u8]) -> bool {
@@ -191,15 +204,29 @@ impl KtRule for Rule {
     fn sem_node(&self, cx: &mut Sem, n: u32, out: &mut Sink) {
         let f = cx.f;
         match f.tree.k(n) {
-            K::Property => self.check(cx, n, n, out),
+            K::Property => {
+                // detekt's `NoNameShadowing` checks local properties only (`property.isLocal`),
+                // not top-level or class/object member properties.
+                if matches!(f.tree.parent_of(n).map(|p| f.tree.k(p)), Some(K::ClassBody | K::File)) {
+                    return;
+                }
+                self.check(cx, n, n, out);
+            }
             K::DestructuringEntry => {
                 if let Some(p) = f.tree.parent_of(n) {
                     self.check(cx, n, p, out);
                 }
             }
             K::ValueParameter => {
+                // Skip named parameters in function types (`(x: Int) -> Unit`), which are type
+                // annotations rather than declarations.
+                let parent = f.tree.parent_of(n);
+                let gp = parent.and_then(|p| f.tree.parent_of(p));
+                if gp.is_some_and(|g| f.tree.k(g) == K::FunctionType) {
+                    return;
+                }
                 // `parameter.parent.parent.parent as? KtLambdaExpression`.
-                let ggp = f.tree.parent_of(n).and_then(|p| f.tree.parent_of(p)).and_then(|p| f.tree.parent_of(p));
+                let ggp = gp.and_then(|p| f.tree.parent_of(p));
                 let start = match ggp {
                     Some(l) if f.tree.k(l) == K::Lambda => l,
                     _ => {
@@ -226,7 +253,11 @@ impl KtRule for Rule {
                 if lambda_declares_params(f, outer) {
                     return;
                 }
-                let its: Vec<u32> = f.tree.descendants(n).filter(|&d| f.tree.k(d) == K::NameRef && f.text(d) == b"it").collect();
+                let its: Vec<u32> = f
+                    .tree
+                    .descendants(n)
+                    .filter(|&d| f.tree.k(d) == K::NameRef && f.text(d) == b"it" && is_unqualified_value_ref(f, d))
+                    .collect();
                 if its.is_empty() {
                     return;
                 }

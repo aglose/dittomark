@@ -95,8 +95,11 @@ pub enum Ty {
     /// result as arguments; `ext_fn` says the first argument is the receiver (`T.() -> Unit`). A
     /// suspend function type has `suspend_fn` and is `kotlin.coroutines.SuspendFunctionN`, again
     /// with the parameters and the result as arguments (the metadata writes it as the
-    /// `FunctionN+1` taking a `Continuation` that it compiles to; it is put back).
-    Class { fq: Arc<str>, args: Vec<TyArg>, null: Null, ext_fn: bool, suspend_fn: bool },
+    /// `FunctionN+1` taking a `Continuation` that it compiles to; it is put back). `flex_mut`
+    /// marks a Java mutability-flexible collection type (`(Mutable)List<T>`, `(Mutable)Set<T>`,
+    /// `(Mutable)Map<K, V>`, etc.), which remains a flexible type in Kotlin even when annotated
+    /// `@NonNull`/`@Nullable`.
+    Class { fq: Arc<str>, args: Vec<TyArg>, null: Null, ext_fn: bool, suspend_fn: bool, flex_mut: bool },
     /// A type parameter of the callable or of a class around it.
     Param { name: Arc<str>, null: Null },
     /// A type that could not be read, or the absent type of a `*` argument.
@@ -680,6 +683,7 @@ fn function_class(fq: &str) -> Option<Class> {
         null: Null::NotNull,
         ext_fn: false,
         suspend_fn: false,
+        flex_mut: false,
     };
     let mut type_params: Vec<TypeParam> =
         (1..=arity).map(|i| TypeParam { name: format!("P{i}").into(), bounds: Vec::new(), variance: Variance::In }).collect();
