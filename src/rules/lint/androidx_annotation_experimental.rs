@@ -137,6 +137,10 @@ impl LintCheck for Check {
         true
     }
 
+    fn wanted_annotations(&self) -> &'static [&'static [&'static str]] {
+        &[&[JAVA_REQUIRES_OPT_IN, JAVA_EXPERIMENTAL]]
+    }
+
     fn sem_file(&self, cx: &mut Typed, out: &mut Sink) {
         check_experimental_usages(cx, out);
     }

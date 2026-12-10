@@ -549,6 +549,42 @@ impl Classpath {
         found
     }
 
+    /// Pre-compute multiple `annotated_names` queries in a single pass over the classpath
+    /// archives (skipping any already in memory or in the on-disk library cache).
+    pub fn prefetch_annotated_names(&self, sets: &[&[&str]]) {
+        if self.file.is_none() || sets.is_empty() {
+            return;
+        }
+        let mut known = self.annotated_names.lock().unwrap_or_else(|e| e.into_inner());
+        let mut missing: Vec<(String, &[&str], Vec<u8>)> = Vec::new();
+        for &wanted in sets {
+            let memo = wanted.join("\0");
+            if known.contains_key(&*memo) || missing.iter().any(|(m, _, _)| m == &memo) {
+                continue;
+            }
+            let key = key1(b'N', &memo);
+            let kept = self.timed(|| self.kept(&key, |r| AnnotatedNames { complete: r.u() == 1, names: r.names(), packages: r.names() }));
+            if let Some(found) = kept {
+                known.insert(memo.into(), Arc::new(found));
+            } else {
+                missing.push((memo, wanted, key));
+            }
+        }
+        if missing.is_empty() {
+            return;
+        }
+        let batch_wanted: Vec<&[&str]> = missing.iter().map(|(_, w, _)| *w).collect();
+        let results = self.timed(|| self.jars().annotated_names_batch(&batch_wanted));
+        for ((memo, _, key), found) in missing.into_iter().zip(results) {
+            let mut w = W::new();
+            w.u(found.complete as u64);
+            w.names(&found.names);
+            w.names(&found.packages);
+            self.record(key, w.finish());
+            known.insert(memo.into(), Arc::new(found));
+        }
+    }
+
     /// See `Jars::typealias`.
     pub fn typealias(&self, fq: &str) -> Option<Ty> {
         self.typealias_decl(fq).map(|a| a.expansion.clone())

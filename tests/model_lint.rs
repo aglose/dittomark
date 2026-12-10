@@ -2993,3 +2993,89 @@ fn rtl_compat_stays_silent_where_the_min_sdk_is_unknown() {
     assert!(low.findings.iter().all(|f| f.msg.contains("project specifies 14")), "{:?}", low.findings);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn model_detekt_build_scripts_skips_settings_and_defaults_budc_false() {
+    use greenlight::model::DetektModel;
+
+    let dir = temp_dir("model-detekt-build-scripts");
+    // Main config enables build-upon-default-config = true; kts config turns on ONLY ForbiddenComment.
+    let main_yml = write_file(&dir, "detekt.yml", "style:\n  MagicNumber:\n    active: false\n");
+    let kts_yml = write_file(&dir, "detekt-kts.yml", "style:\n  ForbiddenComment:\n    active: true\n");
+
+    // `settings.gradle.kts` has a ForbiddenComment AND default-config violations; must NOT be checked
+    // by `detektBuildScripts` when `includes` is empty.
+    write_file(&dir, "settings.gradle.kts", "// TODO: settings\nfun emptySettings() {}\n");
+    // `build.gradle.kts` and `app/build.gradle.kts` have both a ForbiddenComment (configured in
+    // detekt-kts.yml) AND an EmptyFunctionBlock (only active if build-upon-default-config = true!).
+    write_file(&dir, "build.gradle.kts", "// TODO: root build\nfun emptyRoot() {}\n");
+    write_file(&dir, "app/build.gradle.kts", "// TODO: app build\nfun emptyApp() {}\n");
+    write_file(&dir, "app/src/main/kotlin/Ok.kt", "fun ok(x: Int) = x + 1\n");
+
+    let model = Arc::new(Model {
+        key: key::staleness_key(&dir),
+        modules: vec![
+            Module {
+                path: ":".into(),
+                dir: ".".into(),
+                detekt: vec![DetektModel {
+                    task: "detektBuildScripts".into(),
+                    enabled: Some(true),
+                    config: vec![kts_yml.to_string_lossy().into_owned()],
+                    // Empty includes (e.g. `setSource(file("build.gradle.kts"))`) and unset BUDC.
+                    includes: vec![],
+                    build_upon_default_config: None,
+                    ..DetektModel::default()
+                }],
+                ..Module::default()
+            },
+            Module {
+                path: ":app".into(),
+                dir: "app".into(),
+                kind: Some("app".into()),
+                detekt: vec![
+                    DetektModel {
+                        task: "detektDebug".into(),
+                        enabled: Some(true),
+                        config: vec![main_yml.to_string_lossy().into_owned()],
+                        build_upon_default_config: Some(true),
+                        ..DetektModel::default()
+                    },
+                    DetektModel {
+                        task: "detektBuildScripts".into(),
+                        enabled: Some(true),
+                        config: vec![kts_yml.to_string_lossy().into_owned()],
+                        includes: vec![],
+                        build_upon_default_config: None,
+                        ..DetektModel::default()
+                    },
+                ],
+                ..Module::default()
+            },
+        ],
+        ..Model::default()
+    });
+
+    let mut cfg = Config::new(dir.clone());
+    cfg.lint_enabled = false;
+    cfg.ktlint_enabled = false;
+    cfg.detekt_defaults = true;
+    cfg.load_detekt_configs(&[main_yml]).unwrap();
+    cfg.model = Some(model);
+
+    let run = Engine::new(cfg).run();
+    let got: Vec<(String, &'static str)> = run
+        .findings
+        .iter()
+        .map(|f| (run.files[f.file as usize].rel.clone(), run.metas[f.rule as usize].id))
+        .collect();
+    assert_eq!(
+        got,
+        vec![
+            ("app/build.gradle.kts".into(), "ForbiddenComment"),
+            ("build.gradle.kts".into(), "ForbiddenComment"),
+        ],
+        "expected only ForbiddenComment on build.gradle.kts (no settings.gradle.kts, no default-config EmptyFunctionBlock), got {got:?}"
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}

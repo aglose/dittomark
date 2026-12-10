@@ -92,6 +92,10 @@ impl LintCheck for Check {
         &[K::Fun]
     }
 
+    fn wanted_annotations(&self) -> &'static [&'static [&'static str]] {
+        &[ANNOTATIONS]
+    }
+
     fn sem_node(&self, cx: &mut Typed, fun: u32, out: &mut Sink) {
         let f = cx.f;
         let tree = f.tree;
