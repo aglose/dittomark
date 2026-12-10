@@ -876,6 +876,10 @@ impl LintCheck for Check {
         &[K::Call, K::NameRef, K::Binary, K::Property]
     }
 
+    fn wanted_annotations(&self) -> &'static [&'static [&'static str]] {
+        &[HALF_FLOAT_ANNS]
+    }
+
     fn sem_node(&self, cx: &mut Typed, node: u32, out: &mut Sink) {
         match cx.f.tree.k(node) {
             K::Call => check_call_node(cx, node, out),

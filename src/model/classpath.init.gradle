@@ -561,7 +561,20 @@ gradle.projectsEvaluated { g ->
             asFiles(prop(obj, "config")).each { File f ->
                 emit("detekt-config", projPath, taskName, f.absolutePath)
             }
-            asStrings(prop(obj, "includes")).each { String s ->
+            def incs = asStrings(prop(obj, "includes"))
+            if (incs.isEmpty() && (taskName == "detektBuildScripts" || taskName.contains("Kts"))) {
+                try {
+                    def srcFiles = asFiles(prop(obj, "source")).findAll { File f -> f.isFile() }
+                    if (!srcFiles.isEmpty()) {
+                        def pAbs = p.projectDir.toPath().toAbsolutePath().normalize()
+                        incs = srcFiles.collect { File f ->
+                            def fAbs = f.toPath().toAbsolutePath().normalize()
+                            fAbs.startsWith(pAbs) ? pAbs.relativize(fAbs).toString().replace('\\', '/') : f.name
+                        }.unique().sort()
+                    }
+                } catch (Throwable ignored) {}
+            }
+            incs.each { String s ->
                 emit("detekt-include", projPath, taskName, s)
             }
             asStrings(prop(obj, "excludes")).each { String s ->

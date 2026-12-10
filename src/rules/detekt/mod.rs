@@ -68,6 +68,7 @@ rules! {
     compose_invalid_read_only_composable,
     compose_lambda_parameter_event_trailing,
     compose_lambda_parameter_in_restartable_effect,
+    compose_material2,
     compose_missing_non_restartable_composable,
     compose_missing_read_only_composable,
     compose_modifier_clickable_order,

@@ -745,6 +745,10 @@ impl LintCheck for Check {
         ISSUES
     }
 
+    fn wanted_annotations(&self) -> &'static [&'static [&'static str]] {
+        &[CONTRACT_ANN]
+    }
+
     fn sem_kinds(&self) -> &'static [K] {
         &[
             K::IntConst,

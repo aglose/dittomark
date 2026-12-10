@@ -551,22 +551,39 @@ impl Engine {
                 let mut root_kts_groups: Vec<(SetKey, Vec<String>)> = Vec::new();
                 let mut sub_groups: Vec<(SetKey, Vec<String>)> = Vec::new();
                 let non_root_count = model.modules.iter().filter(|m| m.dir != "." && !m.dir.is_empty()).count();
+                let mut any_explicitly_settings = false;
 
                 for mm in &model.modules {
                     let mod_dir = if mm.dir == "." { "" } else { mm.dir.as_str() };
                     let is_root = mod_dir.is_empty();
                     for dm in &mm.detekt {
                         if is_kts_task(&dm.task) && dm.enabled != Some(false) {
-                            let build_only = !dm.includes.is_empty()
-                                && dm.includes.iter().all(|i| i == "build.gradle.kts" || i.ends_with("/build.gradle.kts"));
+                            let explicitly_settings = dm.includes.iter().any(|i| i.contains("settings.gradle.kts"));
+                            any_explicitly_settings |= explicitly_settings;
+                            let build_only = if dm.includes.is_empty() {
+                                // `detektBuildScripts` registered with `setSource(file("build.gradle.kts"))`
+                                // has empty `includes`; scope to `build.gradle.kts` rather than `settings.gradle.kts`.
+                                dm.task == "detektBuildScripts"
+                            } else {
+                                dm.includes.iter().all(|i| i == "build.gradle.kts" || i.ends_with("/build.gradle.kts"))
+                            };
                             let pat = if is_root {
-                                if build_only { "build.gradle.kts".to_string() } else { "**/*.gradle.kts".to_string() }
+                                if build_only {
+                                    "build.gradle.kts".to_string()
+                                } else if explicitly_settings {
+                                    "**/*.gradle.kts".to_string()
+                                } else {
+                                    "**/build.gradle.kts".to_string()
+                                }
                             } else if build_only {
                                 format!("{mod_dir}/build.gradle.kts")
                             } else {
                                 format!("{mod_dir}/**/*.gradle.kts")
                             };
-                            let key = (dm.config.clone(), dm.build_upon_default_config);
+                            // Manually registered Detekt build-script tasks default `buildUponDefaultConfig`
+                            // to `false` unless explicitly set on the task (must not inherit main's `true`).
+                            let defaults = dm.build_upon_default_config.or(Some(false));
+                            let key = (dm.config.clone(), defaults);
                             if is_root {
                                 if let Some((_, pats)) = root_kts_groups.iter_mut().find(|(k, _)| *k == key) {
                                     if !pats.contains(&pat) {
@@ -585,6 +602,9 @@ impl Engine {
                             }
                         }
                     }
+                }
+                if (!sub_kts_groups.is_empty() || !root_kts_groups.is_empty()) && !any_explicitly_settings {
+                    push_exclude("**/settings.gradle.kts".to_string(), &mut cfg.detekt_exclude);
                 }
                 for (mod_dir, dm) in &sub_primaries {
                     for ex in &dm.excludes {
@@ -1521,6 +1541,19 @@ impl Engine {
         if !self.lint_sem_active.is_empty() && run_lint_sem {
             // Java files are listed only when a project check wants them.
             self.lint_types.begin(!self.project_checks.is_empty(), files.iter().filter(|f| f.kind == FileKind::Java).map(|f| f.rel.as_str()));
+            if self.has_libraries() {
+                let mut ann_sets: Vec<&[&str]> = Vec::new();
+                for &ci in &self.lint_sem_active {
+                    for &set in self.registry.checks[ci as usize].wanted_annotations() {
+                        if !set.is_empty() {
+                            ann_sets.push(set);
+                        }
+                    }
+                }
+                if !ann_sets.is_empty() {
+                    world.cp.prefetch_annotated_names(&ann_sets);
+                }
+            }
         }
         let _ = run_detekt_sem;
         let t1 = std::time::Instant::now();

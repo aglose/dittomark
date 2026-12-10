@@ -56,7 +56,7 @@ pub static UNPORTED: &[(&str, &str)] = &[];
 
 const STATE: &str = "androidx.compose.runtime.State";
 const MARKER: &str = "androidx.compose.runtime.snapshots.StateFactoryMarker";
-static MARKERS: &[&str] = &[MARKER];
+const MARKERS: &[&str] = &[MARKER];
 const MESSAGE: &str = "Creating a state object during composition without using `remember`";
 
 #[derive(Default)]
@@ -109,6 +109,10 @@ impl LintCheck for Check {
 
     fn sem_kinds(&self) -> &'static [K] {
         &[K::Call, K::ObjectLiteral]
+    }
+
+    fn wanted_annotations(&self) -> &'static [&'static [&'static str]] {
+        &[MARKERS]
     }
 
     fn sem_node(&self, cx: &mut Typed, n: u32, out: &mut Sink) {

@@ -233,6 +233,12 @@ pub trait LintCheck: Send + Sync {
     fn sem_needs_classpath(&self) -> bool {
         true
     }
+    /// Annotation-reach sets queried via `Typed::may_be_annotated` or `Classpath::annotated_names`.
+    /// When a check is active on the typed pass, `Engine::sem_pass` pre-scans all uncached sets in
+    /// one pass over the classpath archives instead of decompressing every archive per check.
+    fn wanted_annotations(&self) -> &'static [&'static [&'static str]] {
+        &[]
+    }
 
     // Gradle Kotlin scripts (`*.gradle.kts`), parsed as Kotlin.
     fn gradle_kinds(&self) -> &'static [K] {

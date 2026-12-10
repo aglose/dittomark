@@ -229,6 +229,10 @@ impl LintCheck for Check {
         &[K::NameRef]
     }
 
+    fn wanted_annotations(&self) -> &'static [&'static [&'static str]] {
+        &[NAMES]
+    }
+
     fn sem_node(&self, cx: &mut Typed, n: u32, out: &mut Sink) {
         let f = cx.f;
         let name = f.text(n);

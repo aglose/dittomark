@@ -194,6 +194,10 @@ impl LintCheck for Check {
         &[K::SuperTypeCallEntry, K::SuperTypeEntry, K::Fun]
     }
 
+    fn wanted_annotations(&self) -> &'static [&'static [&'static str]] {
+        &[ANNOTATIONS]
+    }
+
     fn sem_node(&self, cx: &mut Typed, node: u32, out: &mut Sink) {
         if cx.is_test_source() {
             return;

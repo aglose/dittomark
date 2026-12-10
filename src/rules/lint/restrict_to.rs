@@ -411,6 +411,10 @@ impl LintCheck for Check {
         &[K::Call, K::UserType]
     }
 
+    fn wanted_annotations(&self) -> &'static [&'static [&'static str]] {
+        &[&[RESTRICT_TO], ANNOTATIONS]
+    }
+
     fn sem_node(&self, cx: &mut Typed, node: u32, out: &mut Sink) {
         if cx.is_test_source() {
             return;

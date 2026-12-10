@@ -190,6 +190,51 @@ fn annotated_names_of_the_sdk() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+#[test]
+fn prefetch_annotated_names_matches_individual_and_inflates_once() {
+    let Some(jar) = android_jar() else { return };
+    if !jar.with_file_name("data").join("annotations.zip").exists() {
+        return;
+    }
+    let sets: [&[&str]; 4] = [
+        &["CheckResult", "CheckReturnValue"],
+        &["java.lang.Deprecated"],
+        &["RequiresPermission"],
+        &["IntRange", "FloatRange", "Size"],
+    ];
+
+    let dir_sep = std::env::temp_dir().join(format!("greenlight-test-{}-names-sep", std::process::id()));
+    let dir_batch = std::env::temp_dir().join(format!("greenlight-test-{}-names-batch", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir_sep);
+    let _ = std::fs::remove_dir_all(&dir_batch);
+
+    let sep = Classpath::open_cached(std::slice::from_ref(&jar), Some(&dir_sep));
+    let expected: Vec<_> = sets.iter().map(|s| sep.annotated_names(s)).collect();
+    let sep_inflated = sep.stats().bytes_inflated;
+
+    let batch = Classpath::open_cached(std::slice::from_ref(&jar), Some(&dir_batch));
+    batch.prefetch_annotated_names(&sets);
+    let batch_inflated = batch.stats().bytes_inflated;
+    for (s, exp) in sets.iter().zip(&expected) {
+        assert_eq!(*batch.annotated_names(s), **exp, "batch result differed for {s:?}");
+    }
+    // Single-pass batch should inflate far less than 4 independent full-archive passes.
+    assert!(
+        batch_inflated * 2 < sep_inflated,
+        "expected batch inflation ({batch_inflated}) to be much less than separate ({sep_inflated})"
+    );
+    assert!(batch.save());
+    let warm = Classpath::open_cached(std::slice::from_ref(&jar), Some(&dir_batch));
+    warm.prefetch_annotated_names(&sets);
+    assert!(!warm.opened(), "warm prefetch must read from cache without opening archives");
+    for (s, exp) in sets.iter().zip(&expected) {
+        assert_eq!(*warm.annotated_names(s), **exp);
+    }
+
+    let _ = std::fs::remove_dir_all(&dir_sep);
+    let _ = std::fs::remove_dir_all(&dir_batch);
+}
+
 fn annotation_answers(cp: &Classpath) -> Vec<String> {
     let mut out = Vec::new();
     for fq in ["android.content.Context", "android.view.View", "android.app.Notification.Builder", "android.graphics.Color", "androidx.collection.LruCache", "androidx.annotation.IntRange", "kotlin.Pair", "no.Such"] {
