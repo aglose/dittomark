@@ -1,0 +1,72 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UnnecessarySafeCall:Case01.kt:a?.toString()</ID>
+    <ID>UnnecessarySafeCall:Case02.kt:a?.plus(42)</ID>
+    <ID>UnnecessarySafeCall:Case03.kt:a?.plus(42)</ID>
+    <ID>UnnecessarySafeCall:Case07.kt:a?.plus(42)</ID>
+    <ID>UnnecessarySafeCall:Own01Basics.kt:a?.length</ID>
+    <ID>UnnecessarySafeCall:Own01Basics.kt:b?.length</ID>
+    <ID>UnnecessarySafeCall:Own03.kt:n?.toString()</ID>
+    <ID>UnnecessarySafeCall:Own04.kt:p?.length</ID>
+    <ID>UnnecessarySafeCall:Own04.kt:t?.toString()</ID>
+    <ID>UnnecessarySafeCall:Own06.kt:s?.length</ID>
+    <ID>UnnecessarySafeCall:Own09DeadCode.kt:s?.length</ID>
+    <ID>UnnecessarySafeCall:Own10.kt:t?.toString()</ID>
+    <ID>UnnecessarySafeCall:Own11.kt:K1$p?.length</ID>
+    <ID>UnnecessarySafeCall:Own11.kt:l?.size</ID>
+    <ID>UnnecessarySafeCall:Own11.kt:s?.length</ID>
+    <ID>UnnecessarySafeCall:Own11.kt:top1?.length</ID>
+    <ID>UnnecessarySafeCall:Own11.kt:x?.length</ID>
+    <ID>UnnecessarySafeCall:Own11.kt:x?.trim()</ID>
+    <ID>UnnecessarySafeCall:Own12Aliases.kt:x?.length</ID>
+    <ID>UnnecessarySafeCall:Own13JavaAndChains.kt:m.entries.first().key?.length</ID>
+    <ID>UnnecessarySafeCall:Own13JavaAndChains.kt:o?.v</ID>
+    <ID>UnnecessarySafeCall:Own13JavaAndChains.kt:p?.q</ID>
+    <ID>UnnecessarySafeCall:Own14Suppress.kt:S10$"a"?.length</ID>
+    <ID>UnnecessarySafeCall:Own14Suppress.kt:x?.length</ID>
+    <ID>UnnecessarySafeCall:Own14Suppress.kt:y?.length</ID>
+    <ID>UnnecessarySafeCall:Own15SuppressFile.kt:x?.length</ID>
+    <ID>UnnecessarySafeCall:Own16Nullness.kt:(n * 2)?.toString()</ID>
+    <ID>UnnecessarySafeCall:Own16Nullness.kt:(s + s)?.length</ID>
+    <ID>UnnecessarySafeCall:Own16Nullness.kt:c.a?.length</ID>
+    <ID>UnnecessarySafeCall:Own16Nullness.kt:c.b?.length</ID>
+    <ID>UnnecessarySafeCall:Own16Nullness.kt:c.e?.length</ID>
+    <ID>UnnecessarySafeCall:Own16Nullness.kt:h2()?.length</ID>
+    <ID>UnnecessarySafeCall:Own16Nullness.kt:h5()?.length</ID>
+    <ID>UnnecessarySafeCall:Own16Nullness.kt:n?.w</ID>
+    <ID>UnnecessarySafeCall:Own16Nullness.kt:o?.w</ID>
+    <ID>UnnecessarySafeCall:Own16Nullness.kt:p?.toInt()</ID>
+    <ID>UnnecessarySafeCall:Own16Nullness.kt:q?.price</ID>
+    <ID>UnnecessarySafeCall:Own16Nullness.kt:tb?.length</ID>
+    <ID>UnnecessarySafeCall:Own16Nullness.kt:x?.length</ID>
+    <ID>UnnecessarySafeCall:Own16Nullness.kt:y.also { }?.length</ID>
+    <ID>UnnecessarySafeCall:Own16Nullness.kt:y.let { it }?.length</ID>
+    <ID>UnnecessarySafeCall:Own16Nullness.kt:y.trim()?.length</ID>
+    <ID>UnnecessarySafeCall:Own17Generics.kt:b.get()?.length</ID>
+    <ID>UnnecessarySafeCall:Own17Generics.kt:b.v?.length</ID>
+    <ID>UnnecessarySafeCall:Own17Generics.kt:c.v?.length</ID>
+    <ID>UnnecessarySafeCall:Own17Generics.kt:g?.first()</ID>
+    <ID>UnnecessarySafeCall:Own17Generics.kt:id(x)?.length</ID>
+    <ID>UnnecessarySafeCall:Own17Generics.kt:id(y)?.length</ID>
+    <ID>UnnecessarySafeCall:Own17Generics.kt:pick(y, y)?.length</ID>
+    <ID>UnnecessarySafeCall:Own17Generics.kt:x?.let { it }</ID>
+    <ID>UnnecessarySafeCall:Own17Generics.kt:y.let { it.length }?.toString()</ID>
+    <ID>UnnecessarySafeCall:Own18OtherFile.kt:Single.b?.length</ID>
+    <ID>UnnecessarySafeCall:Own18OtherFile.kt:h.b?.length</ID>
+    <ID>UnnecessarySafeCall:Own18OtherFile.kt:h.c?.name</ID>
+    <ID>UnnecessarySafeCall:Own18OtherFile.kt:h.e?.length</ID>
+    <ID>UnnecessarySafeCall:Own18OtherFile.kt:h.sure?.length</ID>
+    <ID>UnnecessarySafeCall:Own18OtherFile.kt:inf2()?.length</ID>
+    <ID>UnnecessarySafeCall:Own18OtherFile.kt:inf4()?.length</ID>
+    <ID>UnnecessarySafeCall:Own18OtherFile.kt:n?.declared</ID>
+    <ID>UnnecessarySafeCall:Own18OtherFile.kt:n?.sure</ID>
+    <ID>UnnecessarySafeCall:Own18OtherFile.kt:tc?.length</ID>
+    <ID>UnnecessarySafeCall:Own18OtherFile.kt:tg?.length</ID>
+    <ID>UnnecessarySafeCall:Own18OtherFile.kt:ts?.length</ID>
+    <ID>UnnecessarySafeCall:Own18OtherFile.kt:tx?.length</ID>
+    <ID>UnnecessarySafeCall:Own18OtherFile.kt:ty?.length</ID>
+    <ID>UnnecessarySafeCall:Own18OtherFile.kt:tz0?.name</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -1,0 +1,12 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>NestedScopeFunctions:Case01.kt:apply { length }</ID>
+    <ID>NestedScopeFunctions:Case02.kt:also { with(it) { run { length } } }</ID>
+    <ID>NestedScopeFunctions:Case02.kt:run { length }</ID>
+    <ID>NestedScopeFunctions:Case02.kt:with(it) { run { length } }</ID>
+    <ID>NestedScopeFunctions:Case04.kt:apply { }</ID>
+    <ID>NestedScopeFunctions:Case06.kt:apply { }</ID>
+  </CurrentIssues>
+</SmellBaseline>

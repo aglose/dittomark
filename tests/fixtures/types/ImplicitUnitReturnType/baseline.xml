@@ -1,0 +1,28 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ImplicitUnitReturnType:Case01.kt:fun String.errorProneUnitWithReceiver</ID>
+    <ID>ImplicitUnitReturnType:Case01.kt:fun errorProneUnit</ID>
+    <ID>ImplicitUnitReturnType:Case01.kt:fun errorProneUnitWithParam</ID>
+    <ID>ImplicitUnitReturnType:Case07.kt:C$protected fun protectedUnit</ID>
+    <ID>ImplicitUnitReturnType:Case09.kt:Derived$override fun base</ID>
+    <ID>ImplicitUnitReturnType:Own01Shapes.kt:@PublishedApi internal fun published</ID>
+    <ID>ImplicitUnitReturnType:Own01Shapes.kt:E$open fun f</ID>
+    <ID>ImplicitUnitReturnType:Own01Shapes.kt:I$fun inInterface</ID>
+    <ID>ImplicitUnitReturnType:Own01Shapes.kt:Open$open fun openFun</ID>
+    <ID>ImplicitUnitReturnType:Own01Shapes.kt:Open$protected fun prot</ID>
+    <ID>ImplicitUnitReturnType:Own01Shapes.kt:Open.Companion$fun inCompanion</ID>
+    <ID>ImplicitUnitReturnType:Own01Shapes.kt:Open.Nested$fun inNested</ID>
+    <ID>ImplicitUnitReturnType:Own01Shapes.kt:Sub$override fun openFun</ID>
+    <ID>ImplicitUnitReturnType:Own01Shapes.kt:fun &lt;T&gt; generic</ID>
+    <ID>ImplicitUnitReturnType:Own01Shapes.kt:fun `backticked name`</ID>
+    <ID>ImplicitUnitReturnType:Own01Shapes.kt:fun assignment</ID>
+    <ID>ImplicitUnitReturnType:Own01Shapes.kt:fun ifNoElse</ID>
+    <ID>ImplicitUnitReturnType:Own01Shapes.kt:fun javaVoid</ID>
+    <ID>ImplicitUnitReturnType:Own01Shapes.kt:fun listClear</ID>
+    <ID>ImplicitUnitReturnType:Own01Shapes.kt:fun nullableLet</ID>
+    <ID>ImplicitUnitReturnType:Own01Shapes.kt:fun qualifiedUnit</ID>
+    <ID>ImplicitUnitReturnType:Own01Shapes.kt:fun runUnit</ID>
+  </CurrentIssues>
+</SmellBaseline>

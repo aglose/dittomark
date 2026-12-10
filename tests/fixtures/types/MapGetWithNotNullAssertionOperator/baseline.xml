@@ -1,0 +1,16 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MapGetWithNotNullAssertionOperator:Case01.kt:map["key"]!!</ID>
+    <ID>MapGetWithNotNullAssertionOperator:Case02.kt:map.get("key")!!</ID>
+    <ID>MapGetWithNotNullAssertionOperator:Case07.kt:map.get("key")!!</ID>
+    <ID>MapGetWithNotNullAssertionOperator:Case08.kt:map["key"]!!</ID>
+    <ID>MapGetWithNotNullAssertionOperator:Case09.kt:map.get("key")!!</ID>
+    <ID>MapGetWithNotNullAssertionOperator:Case10.kt:map["key"]!!</ID>
+    <ID>MapGetWithNotNullAssertionOperator:Case11.kt:LinkedHashMap&lt;String, String&gt;().get("key")!!</ID>
+    <ID>MapGetWithNotNullAssertionOperator:Case12.kt:LinkedHashMap&lt;String, String&gt;()["key"]!!</ID>
+    <ID>MapGetWithNotNullAssertionOperator:Case13.kt:g().get("key")!!</ID>
+    <ID>MapGetWithNotNullAssertionOperator:Case14.kt:g()["key"]!!</ID>
+  </CurrentIssues>
+</SmellBaseline>

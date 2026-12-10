@@ -1,0 +1,12 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>PropertyUsedBeforeDeclaration:Cases.kt:Sample$fifth</ID>
+    <ID>PropertyUsedBeforeDeclaration:Cases.kt:Sample$fourth</ID>
+    <ID>PropertyUsedBeforeDeclaration:Cases.kt:Sample$second</ID>
+    <ID>PropertyUsedBeforeDeclaration:Cases.kt:Sample$sixth</ID>
+    <ID>PropertyUsedBeforeDeclaration:Cases.kt:Sample$third</ID>
+    <ID>PropertyUsedBeforeDeclaration:Cases.kt:Sample.Nested$b</ID>
+  </CurrentIssues>
+</SmellBaseline>

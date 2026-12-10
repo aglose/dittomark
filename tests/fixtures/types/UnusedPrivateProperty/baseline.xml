@@ -1,0 +1,37 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UnusedPrivateProperty:Case01.kt:Test$private val unused = "This is not used"</ID>
+    <ID>UnusedPrivateProperty:Case02.kt:Test$private val unused = "This is not used"</ID>
+    <ID>UnusedPrivateProperty:Case06.kt:Test$private val unused = "This is not used"</ID>
+    <ID>UnusedPrivateProperty:Case08.kt:LocalClass$private val commonVal: Int = 42</ID>
+    <ID>UnusedPrivateProperty:Case09.kt:UnusedPrivatePropertyPositive$private val clashingName = 4</ID>
+    <ID>UnusedPrivateProperty:Case09.kt:UnusedPrivatePropertyPositive$private val unusedField = 5</ID>
+    <ID>UnusedPrivateProperty:Case10.kt:Test$private val unused = "This is not used"</ID>
+    <ID>UnusedPrivateProperty:Case14.kt:UnusedPrivateMemberPositiveObject$private const val unusedObjectConst = 2</ID>
+    <ID>UnusedPrivateProperty:Case14.kt:UnusedPrivateMemberPositiveObject$private val unusedField = 5</ID>
+    <ID>UnusedPrivateProperty:Case14.kt:UnusedPrivateMemberPositiveObject$private val unusedObjectField = 4</ID>
+    <ID>UnusedPrivateProperty:Case14.kt:UnusedPrivateMemberPositiveObject.Foo$private val unusedNestedVal = 1</ID>
+    <ID>UnusedPrivateProperty:Case19.kt:private const val unusedTopLevelConst = 1</ID>
+    <ID>UnusedPrivateProperty:Case19.kt:private val unusedTopLevelVal = usedTopLevelVal</ID>
+    <ID>UnusedPrivateProperty:Case21.kt:private val foo = 1</ID>
+    <ID>UnusedPrivateProperty:Case22.kt:private val foo = 2 // not ignored</ID>
+    <ID>UnusedPrivateProperty:Case24.kt:Foo$private val value: Int</ID>
+    <ID>UnusedPrivateProperty:Case25.kt:Class$private val commonVal: Int = 0</ID>
+    <ID>UnusedPrivateProperty:Case25.kt:Class.LocalClass1.LocalClass2$private val commonVal: Int = 0</ID>
+    <ID>UnusedPrivateProperty:Case26.kt:Test.Inner$private val unused = 1</ID>
+    <ID>UnusedPrivateProperty:Case29.kt:Test$private val bar: String</ID>
+    <ID>UnusedPrivateProperty:Case33.kt:Test$private val bar: String = "bar"</ID>
+    <ID>UnusedPrivateProperty:Case36.kt:Test$/** * kdoc */ private val foo = 1</ID>
+    <ID>UnusedPrivateProperty:Case38.kt:Foo$private val bar: String</ID>
+    <ID>UnusedPrivateProperty:Case40.kt:Parent$private vararg val unused: Any</ID>
+    <ID>UnusedPrivateProperty:Case43.kt:Test$private val unused: Any</ID>
+    <ID>UnusedPrivateProperty:Case47.kt:Foo$val</ID>
+    <ID>UnusedPrivateProperty:Case48.kt:Foo$val</ID>
+    <ID>UnusedPrivateProperty:Case49.kt:Foo$val</ID>
+    <ID>UnusedPrivateProperty:Case62.kt:Other$private val size: Int</ID>
+    <ID>UnusedPrivateProperty:Case62.kt:Source$private val cache: Int</ID>
+    <ID>UnusedPrivateProperty:Case62.kt:Third$private val depth: Int</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -1,0 +1,51 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ObjectLiteralToLambda:Case01.kt:object : Sam { override fun foo() { } }</ID>
+    <ID>ObjectLiteralToLambda:Case02.kt:object : Sam { override fun foo() { } }</ID>
+    <ID>ObjectLiteralToLambda:Case03.kt:B$object : Sam { override fun foo() { } }</ID>
+    <ID>ObjectLiteralToLambda:Case04.kt:object : Sam&lt;Int&gt; { override fun foo(): Int { return 1 } }</ID>
+    <ID>ObjectLiteralToLambda:Case05.kt:object : Sam { override fun foo() { } }</ID>
+    <ID>ObjectLiteralToLambda:Case06.kt:object : Second { override fun foo(){ } }</ID>
+    <ID>ObjectLiteralToLambda:Case07.kt:object : Sam { override fun foo() = 3 }</ID>
+    <ID>ObjectLiteralToLambda:Case19.kt:object : Runnable { override fun run(){ } }</ID>
+    <ID>ObjectLiteralToLambda:Case20.kt:object : Callable&lt;Int&gt; { override fun call(): Int { return 1 } }</ID>
+    <ID>ObjectLiteralToLambda:Case26.kt:object : Sam { override fun foo() { object : Sam { override fun foo() { this } } } }</ID>
+    <ID>ObjectLiteralToLambda:Case27.kt:Target$object : Sam { override fun foo() { this@Target } }</ID>
+    <ID>ObjectLiteralToLambda:Case29.kt:object : Sam { override fun foo() { } }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:Outer$object : Sam { override fun foo(x: Int): Int = Math.max(x, 1) }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:Outer$object : Sam { override fun foo(x: Int): Int = Outer().member }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:Outer$object : Sam { override fun foo(x: Int): Int = super.helper() }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:Outer$object : Sam { override fun foo(x: Int): Int = unknownFunction(x) }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:Outer$object : Sam { override fun foo(x: Int): Int = unknownProperty }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:Outer$object : Sam { override fun foo(x: Int): Int = with(x) { this + 1 } }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:Outer$object : Sam { override fun foo(x: Int): Int = x }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:Outer$object : Sam { override fun foo(x: Int): Int = x.coerceAtLeast(1) }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:Outer$object : Sam { override fun foo(x: Int): Int = x.run { this + 1 } }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:Outer$object : Sam { override fun foo(x: Int): Int { class Local { fun m() = this } return x } }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:Outer$object : Sam { override fun foo(x: Int): Int { fun inner() = x return inner() } }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:Outer$object : Sam { override fun foo(x: Int): Int { println("x") return x } }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:Outer$object : Sam { override fun foo(x: Int): Int { return listOf(x).map { it + 1 }.sum() } }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:Outer$object : Sam { override fun foo(x: Int): Int { return this@Outer.member + x } }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:Outer$object : Sam { override fun foo(x: Int): Int { return x + "$x$member".length } }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:Outer$object : Sam { override fun foo(x: Int): Int { return x + helper } }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:Outer$object : Sam { override fun foo(x: Int): Int { return x + local + param } }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:Outer$object : Sam { override fun foo(x: Int): Int { return x + topLevel() + topProp + outerFun() + member } }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:Outer$object : Sam { override fun foo(x: Int): Int { return x.toString().hashCode() } }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:Outer$object : Sam { override fun foo(x: Int): Int { val o = object : Other { override fun other() { println(this) } } return x } }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:Outer$object : Sam { override fun foo(x: Int): Int { val o = object { val v = x } return o.v } }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:Outer$object : Sam { override fun foo(x: Int): Int { val prop = 1 val helper = { 2 } return x + prop + helper() } }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:Outer.Inner2$object : Sam { override fun foo(x: Int): Int = Inner().hashCode() }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:object : Alias { override fun foo(x: Int) = x }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:object : Callable&lt;Int&gt; { override fun call(): Int = 1 }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:object : Comparator&lt;String&gt; { override fun compare(a: String, b: String): Int = a.length - b.length }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:object : Comparator&lt;String&gt; { override fun compare(a: String, b: String): Int = compareTo(a) }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:object : Cross { override fun cross() {} }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:object : Generic&lt;String&gt; { override fun make(): String = "" }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:object : Runnable { override fun run() { println() } }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:object : Supplier&lt;String&gt; { override fun get(): String = "x" }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:object : SuspendSam { override suspend fun run() {} }</ID>
+    <ID>ObjectLiteralToLambda:OwnBodies.kt:object : java.util.function.Function&lt;String, Int&gt; { override fun apply(t: String): Int = t.length }</ID>
+  </CurrentIssues>
+</SmellBaseline>

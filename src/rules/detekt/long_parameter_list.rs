@@ -142,6 +142,9 @@ impl Rule {
             printed.push(format!("{}: {}", String::from_utf8_lossy(unquote(name)), ty));
         }
         out.node(f, list, format!("The {identifier}({}) has too many parameters. The current maximum allowed parameters are {limit}.", printed.join(", ")));
+        // `Entity.from(parameterList, function)`: reported at the list, named in a baseline by the
+        // function or constructor.
+        out.sig_node(n);
     }
 }
 

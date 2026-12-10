@@ -60,6 +60,14 @@ are, and does not report.
    `stdlib.txt` names kotlin-stdlib's jar. Compiler errors in the log are expected where a test
    case is wrong on purpose.
 
+   Keep the baseline it writes for the same input too, as the fixture's `baseline.xml` (the same
+   command with `--create-baseline --baseline baseline.xml` in place of `--report`): it is how
+   detekt names each finding, which the report does not say. `Entity.from(nameIdentifier)` and
+   `Entity.atName(declaration)` are at the same line and column and are named differently, so a
+   port that matches `expected.xml` can still fail to take over a real baseline.
+   `type_fixture_findings_are_named_as_detekt_names_them` (`tests/baseline_import.rs`) imports
+   it and fails when a finding is left that it does not hold.
+
 4. **Write the rule** in `src/rules/detekt/<rule>.rs` as a rule of the second pass
    (`wants_sem_file` and `sem_file`, or `sem_kinds` and `sem_node`), and add it to the list in
    `src/rules/detekt/mod.rs`. `unused_parameter.rs` is the smallest example;

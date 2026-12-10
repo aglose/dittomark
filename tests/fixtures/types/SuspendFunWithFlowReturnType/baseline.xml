@@ -1,0 +1,19 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>SuspendFunWithFlowReturnType:Case01.kt:suspend</ID>
+    <ID>SuspendFunWithFlowReturnType:Case02.kt:suspend</ID>
+    <ID>SuspendFunWithFlowReturnType:Case03.kt:suspend</ID>
+    <ID>SuspendFunWithFlowReturnType:Case04.kt:suspend</ID>
+    <ID>SuspendFunWithFlowReturnType:Case05.kt:ValuesRepository$suspend</ID>
+    <ID>SuspendFunWithFlowReturnType:Case06.kt:ValuesRepository$suspend</ID>
+    <ID>SuspendFunWithFlowReturnType:Case07.kt:ValuesRepository$suspend</ID>
+    <ID>SuspendFunWithFlowReturnType:Case08.kt:suspend</ID>
+    <ID>SuspendFunWithFlowReturnType:Case09.kt:suspend</ID>
+    <ID>SuspendFunWithFlowReturnType:OwnReturns.kt:Base$suspend</ID>
+    <ID>SuspendFunWithFlowReturnType:OwnReturns.kt:Impl$suspend</ID>
+    <ID>SuspendFunWithFlowReturnType:OwnReturns.kt:Source$suspend</ID>
+    <ID>SuspendFunWithFlowReturnType:OwnReturns.kt:suspend</ID>
+  </CurrentIssues>
+</SmellBaseline>

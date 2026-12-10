@@ -1,0 +1,72 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UseRequire:Case01.kt:throw IllegalArgumentException()</ID>
+    <ID>UseRequire:Case02.kt:throw IllegalArgumentException()</ID>
+    <ID>UseRequire:Case03.kt:throw IllegalArgumentException("More details")</ID>
+    <ID>UseRequire:Case04.kt:throw java.lang.IllegalArgumentException()</ID>
+    <ID>UseRequire:Case05.kt:throw kotlin.IllegalArgumentException()</ID>
+    <ID>UseRequire:Case14.kt:throw IllegalArgumentException(s)</ID>
+    <ID>UseRequire:Case19.kt:throw IllegalArgumentException("neg")</ID>
+    <ID>UseRequire:Case20.kt:throw IllegalArgumentException("neg")</ID>
+    <ID>UseRequire:Case21.kt:throw IllegalArgumentException("loop")</ID>
+    <ID>UseRequire:Case23.kt:throw IllegalArgumentException("only")</ID>
+    <ID>UseRequire:Case23.kt:throw java.lang.IllegalArgumentException("qualified")</ID>
+    <ID>UseRequire:Case23.kt:throw kotlin.IllegalArgumentException("qualified")</ID>
+    <ID>UseRequire:Case24.kt:throw IllegalArgumentException("a" + a)</ID>
+    <ID>UseRequire:Case24.kt:throw IllegalArgumentException(String.format("%d", a))</ID>
+    <ID>UseRequire:Case24.kt:throw IllegalArgumentException(a.toString())</ID>
+    <ID>UseRequire:Case24.kt:throw IllegalArgumentException(e.message)</ID>
+    <ID>UseRequire:Case24.kt:throw IllegalArgumentException(n)</ID>
+    <ID>UseRequire:Case24.kt:throw IllegalArgumentException(s)</ID>
+    <ID>UseRequire:Case26.kt:throw IllegalArgumentException("mine")</ID>
+    <ID>UseRequire:Case27.kt:throw IllegalArgumentException("direct")</ID>
+    <ID>UseRequire:Case28.kt:throw IllegalArgumentException(foo(IllegalArgumentException("inner")))</ID>
+    <ID>UseRequire:Case29.kt:throw e ?: IllegalArgumentException("fallback")</ID>
+    <ID>UseRequire:Case30.kt:throw IllegalArgumentException("expr")</ID>
+    <ID>UseRequire:Case31.kt:throw IllegalArgumentException("expr")</ID>
+    <ID>UseRequire:Case31.kt:throw IllegalArgumentException("in lambda")</ID>
+    <ID>UseRequire:Case32.kt:throw IllegalArgumentException("in lambda if")</ID>
+    <ID>UseRequire:Case34.kt:throw IllegalArgumentException("""raw""")</ID>
+    <ID>UseRequire:Case34.kt:throw IllegalArgumentException("a" + "b")</ID>
+    <ID>UseRequire:Case34.kt:throw IllegalArgumentException(message = "named")</ID>
+    <ID>UseRequire:Case35.kt:Holder$throw IllegalArgumentException(msg)</ID>
+    <ID>UseRequire:Case35.kt:Holder$throw IllegalArgumentException(msg.trim())</ID>
+    <ID>UseRequire:Case35.kt:Holder$throw IllegalArgumentException(opt ?: "x")</ID>
+    <ID>UseRequire:Case35.kt:Holder$throw IllegalArgumentException(opt!!)</ID>
+    <ID>UseRequire:Case35.kt:Holder$throw IllegalArgumentException(opt)</ID>
+    <ID>UseRequire:Case35.kt:Holder$throw IllegalArgumentException(this.msg)</ID>
+    <ID>UseRequire:Case36.kt:throw IllegalArgumentException(items.first())</ID>
+    <ID>UseRequire:Case36.kt:throw IllegalArgumentException(items.joinToString())</ID>
+    <ID>UseRequire:Case36.kt:throw IllegalArgumentException(items.size.toString())</ID>
+    <ID>UseRequire:Case36.kt:throw IllegalArgumentException(items[0])</ID>
+    <ID>UseRequire:Case36.kt:throw IllegalArgumentException(xs[0])</ID>
+    <ID>UseRequire:Case37.kt:throw IllegalArgumentException(cs.toString())</ID>
+    <ID>UseRequire:Case38.kt:throw IllegalArgumentException("x").also { println(it) }</ID>
+    <ID>UseRequire:Case38.kt:throw IllegalArgumentException("x").apply { println() }</ID>
+    <ID>UseRequire:Case39.kt:throw (IllegalArgumentException("paren"))</ID>
+    <ID>UseRequire:Case39.kt:throw /* c */ IllegalArgumentException("comment")</ID>
+    <ID>UseRequire:Case39.kt:throw IllegalArgumentException(("paren arg"))</ID>
+    <ID>UseRequire:Case40.kt:throw IllegalArgumentException("else on next line")</ID>
+    <ID>UseRequire:Case40.kt:throw IllegalArgumentException("then on next line")</ID>
+    <ID>UseRequire:Case41.kt:throw IllegalArgumentException("x")</ID>
+    <ID>UseRequire:Case41.kt:throw IllegalArgumentException("y")</ID>
+    <ID>UseRequire:Case42.kt:throw IllegalArgumentException("in labeled loop")</ID>
+    <ID>UseRequire:Case42.kt:throw IllegalArgumentException("in try")</ID>
+    <ID>UseRequire:Case43.kt:throw IllegalArgumentException(t.toString())</ID>
+    <ID>UseRequire:Case43.kt:throw IllegalArgumentException(u.let { "$it" })</ID>
+    <ID>UseRequire:Case43.kt:throw IllegalArgumentException(u.let { it })</ID>
+    <ID>UseRequire:Case44.kt:throw IllegalArgumentException(l.removeAt(0))</ID>
+    <ID>UseRequire:Case44.kt:throw IllegalArgumentException(m.get("k"))</ID>
+    <ID>UseRequire:Case44.kt:throw IllegalArgumentException(m.getValue("k"))</ID>
+    <ID>UseRequire:Case44.kt:throw IllegalArgumentException(m["k"])</ID>
+    <ID>UseRequire:Case45.kt:throw IllegalArgumentException(::f.name)</ID>
+    <ID>UseRequire:Case45.kt:throw IllegalArgumentException(MSG)</ID>
+    <ID>UseRequire:Case45.kt:throw IllegalArgumentException(a::class.simpleName)</ID>
+    <ID>UseRequire:Case45.kt:throw IllegalArgumentException(top)</ID>
+    <ID>UseRequire:Case46.kt:throw IllegalArgumentException("x")</ID>
+    <ID>UseRequire:Case46.kt:throw IllegalArgumentException("y")</ID>
+    <ID>UseRequire:Case46.kt:throw IllegalArgumentException("z")</ID>
+  </CurrentIssues>
+</SmellBaseline>

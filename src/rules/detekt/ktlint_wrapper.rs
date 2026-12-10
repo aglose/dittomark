@@ -332,6 +332,22 @@ impl KtRule for WrapperRule {
             if r.sig == NO_SIG {
                 r.sig = sig_span_at_offset(f, r.off);
             }
+            // A doc comment is an element of the declaration it is bound to, and its `/**`, text,
+            // asterisks and `*/` are leaves of their own: `findElementAt(offset)` is one of those,
+            // inside the declaration.
+            let comments = &f.lexed.comments;
+            let ci = comments.partition_point(|c| c.end <= r.off);
+            if let Some(c) = comments.get(ci).filter(|c| c.kind == crate::kotlin::CommentKind::KDoc && c.start <= r.off) {
+                if let Some(owner) = crate::rules::psi::kdoc_owner(f, ci) {
+                    r.node = owner;
+                }
+                if r.sig == (c.start, c.end) {
+                    let off = r.off;
+                    if let Some(leaf) = crate::kotlin::kdoc::tokens(f.src, c.start, c.end, |toks| toks.iter().find(|t| t.start <= off && off < t.end).map(|t| (t.start, t.end))) {
+                        r.sig = leaf;
+                    }
+                }
+            }
         }
     }
 }
@@ -395,6 +411,20 @@ fn sig_span_at_offset(f: &KtFile, off: u32) -> (u32, u32) {
         if c.start <= off && off < c.end {
             return (c.start, c.end);
         }
+    }
+    // White space: `findElementAt(offset)` is the `PsiWhiteSpace` there, the whole run between the
+    // token or comment before it and the one after, and a baseline names the finding by its text
+    // (one space, once detekt has collapsed it).
+    let mut start = if ti == 0 { 0 } else { toks[ti - 1].end };
+    if ci > 0 {
+        start = start.max(f.lexed.comments[ci - 1].end);
+    }
+    let mut end = toks.get(ti).map_or(f.src.len() as u32, |t| t.start);
+    if let Some(c) = f.lexed.comments.get(ci) {
+        end = end.min(c.start);
+    }
+    if start <= off && off < end {
+        return (start, end);
     }
     NO_SIG
 }

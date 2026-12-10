@@ -1,0 +1,9 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UnnecessaryCompanionObjectAccess:Case01.kt:Bar.Factory</ID>
+    <ID>UnnecessaryCompanionObjectAccess:Case01.kt:Foo.Companion</ID>
+    <ID>UnnecessaryCompanionObjectAccess:Case01.kt:case01.Foo.Companion</ID>
+  </CurrentIssues>
+</SmellBaseline>

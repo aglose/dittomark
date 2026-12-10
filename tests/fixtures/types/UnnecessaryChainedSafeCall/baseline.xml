@@ -1,0 +1,14 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UnnecessaryChainedSafeCall:Cases.kt:checkNotNull(n?.next?.name)</ID>
+    <ID>UnnecessaryChainedSafeCall:Cases.kt:checkNotNull(value = n?.next)</ID>
+    <ID>UnnecessaryChainedSafeCall:Cases.kt:n?.next!!</ID>
+    <ID>UnnecessaryChainedSafeCall:Cases.kt:n?.next?.name!!</ID>
+    <ID>UnnecessaryChainedSafeCall:Cases.kt:nn?.next!!</ID>
+    <ID>UnnecessaryChainedSafeCall:Cases.kt:reqNN(n?.next)</ID>
+    <ID>UnnecessaryChainedSafeCall:Cases.kt:requireNotNull(n?.next)</ID>
+    <ID>UnnecessaryChainedSafeCall:Cases.kt:requireNotNull(n?.next) { "must not be null" }</ID>
+  </CurrentIssues>
+</SmellBaseline>

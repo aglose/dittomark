@@ -1047,6 +1047,7 @@ pub(super) fn fix_property_wrapping(
     let max = max_line_length_for(props);
     let unit = indent_unit(&ec);
     for n in 0..f.tree.len() {
+        super::fix::site_break(edits);
         if f.tree.k(n) == K::Property {
             fix_param_or_prop_wrapping(f, n, false, max, &unit, "standard:property-wrapping", supp, edits);
         }
@@ -1066,6 +1067,7 @@ pub(super) fn fix_parameter_wrapping(
     let max = max_line_length_for(props);
     let unit = indent_unit(&ec);
     for n in 0..f.tree.len() {
+        super::fix::site_break(edits);
         if f.tree.k(n) == K::ValueParameter {
             fix_param_or_prop_wrapping(f, n, true, max, &unit, "standard:parameter-wrapping", supp, edits);
         }
@@ -1260,6 +1262,7 @@ pub(super) fn fix_binary_expression_wrapping(
     let unit = indent_unit(&ec);
     let tree = f.tree;
     for n in 0..tree.len() {
+        super::fix::site_break(edits);
         if tree.k(n) != K::Binary {
             continue;
         }
@@ -1457,11 +1460,6 @@ fn expr_needs_wrap(f: &KtFile, n: u32, ec: &EcView) -> bool {
     first > 0 && f.tok(first - 1).kind == T::Arrow
 }
 
-fn has_raw_string_inside(f: &KtFile, n: u32) -> bool {
-    let (ns, ne) = f.span(n);
-    f.src[ns as usize..ne as usize].windows(3).any(|w| w == b"\"\"\"")
-}
-
 pub(super) fn fix_multiline_expression_wrapping(
     f: &KtFile,
     props: &Props,
@@ -1475,6 +1473,7 @@ pub(super) fn fix_multiline_expression_wrapping(
     let unit = indent_unit(&ec);
     let tree = f.tree;
     for n in 0..tree.len() {
+        super::fix::site_break(edits);
         let k = tree.k(n);
         if !chainable(k) && k != K::Binary {
             continue;
@@ -1506,42 +1505,53 @@ pub(super) fn fix_multiline_expression_wrapping(
         if prev.is_some_and(|l| l.is_ws_with_newline(f)) {
             continue;
         }
-        let (ns, ne) = f.span(n);
+        let (ns, _) = f.span(n);
         if supp.suppressed(ns, "standard:multiline-expression-wrapping") {
             continue;
         }
         // Indent one level past the line this expression currently starts on.
         let line_ind = indent20(f, ns);
         let child_ind = format!("{line_ind}{unit}");
-        if has_raw_string_inside(f, n) {
-            upsert_ws_before(f, ns, child_ind, edits);
-            continue;
-        }
-        // Replace the whitespace before `n` and shift each subsequent non-blank line inside `n`
-        // by one indent unit so nested lines align with the wrapped expression.
-        let Ok(body) = std::str::from_utf8(&f.src[ns as usize..ne as usize]) else { continue };
-        let mut shifted = String::with_capacity(body.len() + 32);
-        for (idx, ln) in body.split('\n').enumerate() {
-            if idx == 0 {
-                shifted.push_str(ln);
+        upsert_ws_before(f, ns, child_ind.clone(), edits);
+        // What follows the expression on its last line goes to a line of its own: after the
+        // comma of an argument or parameter list, before anything else but an operator. The
+        // indent rule gives those lines (and the expression's own) their final indentation.
+        let Some(last) = last_tok(f, n) else { continue };
+        let mut after = next_leaf_of_tok(f, last);
+        while let Some(l) = after {
+            if l.is_comment() || (l.is_ws() && !l.is_ws_with_newline(f)) {
+                after = next_leaf(f, l);
             } else {
-                shifted.push('\n');
-                if !ln.trim().is_empty() {
-                    shifted.push_str(&unit);
-                }
-                shifted.push_str(ln);
+                break;
             }
         }
-        let start = if let Some(Leaf::Ws(s, e)) = prev_leaf_of_tok(f, first) {
-            if e == ns { s } else { ns }
-        } else {
-            ns
+        let Some(Leaf::Tok(t)) = after else { continue };
+        if f.tok(t).kind == T::Eof {
+            continue;
+        }
+        // One level past the line the expression's parent starts on (as it is once the
+        // expression has moved).
+        let after_ind = match tree.parent_of(n).map(|p| f.span(p).0) {
+            Some(ps) if ps != ns => format!("{}{unit}", indent20(f, ps)),
+            _ => format!("{child_ind}{unit}"),
         };
-        edits.push(Edit {
-            start: start as usize,
-            end: ne as usize,
-            replacement: format!("{child_ind}{shifted}"),
-        });
+        let ok = owner_kind(f, t);
+        if ok == K::OperationRef {
+            continue;
+        }
+        if f.tok(t).kind == T::Comma && matches!(ok, K::ValueArgumentList | K::ValueParameterList) {
+            match next_leaf_of_tok(f, t) {
+                Some(l) if l.is_ws_with_newline(f) => {}
+                Some(Leaf::Ws(s, e)) => edits.push(Edit { start: s as usize, end: e as usize, replacement: after_ind }),
+                Some(_) => {
+                    let at = f.tok(t).end as usize;
+                    edits.push(Edit { start: at, end: at, replacement: after_ind });
+                }
+                None => {}
+            }
+        } else {
+            upsert_ws_before(f, f.tok(t).start, after_ind, edits);
+        }
     }
 }
 
@@ -1562,6 +1572,7 @@ pub(super) fn fix_wrapping(f: &KtFile, props: &Props, supp: &Suppressions, edits
     let mut seen_off = Vec::new();
     for fix in fixes {
         match fix {
+            WrapFix::Site => super::fix::site_break(edits),
             WrapFix::After(t) => {
                 if supp.suppressed(f.tok(t).start + 1, "standard:wrapping") || seen_after.contains(&t) {
                     continue;

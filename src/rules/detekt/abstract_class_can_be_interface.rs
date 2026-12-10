@@ -176,7 +176,7 @@ impl KtRule for Rule {
             if ctor_param || ctor_body || internal_class {
                 return;
             }
-            out.name(f, n, message);
+            out.name_leaf(f, n, message);
             return;
         }
         // With a supertype the compiler's member scope has the concrete members of `Any`.
@@ -202,7 +202,7 @@ impl KtRule for Rule {
             return;
         }
         if concrete == 0 {
-            out.name(f, n, message);
+            out.name_leaf(f, n, message);
         }
     }
 }

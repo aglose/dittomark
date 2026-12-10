@@ -1,0 +1,9 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>SuspendFunWithCoroutineScopeReceiver:Case01.kt:suspend</ID>
+    <ID>SuspendFunWithCoroutineScopeReceiver:Case02.kt:suspend</ID>
+    <ID>SuspendFunWithCoroutineScopeReceiver:Case03.kt:suspend</ID>
+  </CurrentIssues>
+</SmellBaseline>

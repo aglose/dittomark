@@ -1,0 +1,80 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UnusedPrivateFunction:Case12.kt:private fun unusedTopLevelFunction</ID>
+    <ID>UnusedPrivateFunction:Case15.kt:Test$private fun unusedFunction: Int</ID>
+    <ID>UnusedPrivateFunction:Case17.kt:Test$private fun unusedFunction</ID>
+    <ID>UnusedPrivateFunction:Case18.kt:Test$private fun unusedFunction: Int</ID>
+    <ID>UnusedPrivateFunction:Case20.kt:private fun foo: String</ID>
+    <ID>UnusedPrivateFunction:Case29.kt:A.Companion$private operator fun invoke: Int</ID>
+    <ID>UnusedPrivateFunction:Case30.kt:private operator fun A.invoke: Int</ID>
+    <ID>UnusedPrivateFunction:Case31.kt:private operator fun A.invoke: Int</ID>
+    <ID>UnusedPrivateFunction:Case38.kt:Foo.Companion$private operator fun Date.minus: Date</ID>
+    <ID>UnusedPrivateFunction:Case39.kt:Test$private fun f: Int</ID>
+    <ID>UnusedPrivateFunction:Case39.kt:Test2$private fun f: Int</ID>
+    <ID>UnusedPrivateFunction:Case40.kt:Test$private fun f: Int</ID>
+    <ID>UnusedPrivateFunction:Case41.kt:Test$private fun String.f: Int</ID>
+    <ID>UnusedPrivateFunction:Case41.kt:Test$private fun f: Int</ID>
+    <ID>UnusedPrivateFunction:Case43.kt:Test$private operator fun Foo.minus: Foo</ID>
+    <ID>UnusedPrivateFunction:Case49.kt:Test$private operator fun String.getValue: String</ID>
+    <ID>UnusedPrivateFunction:Case49.kt:Test$private operator fun String.setValue</ID>
+    <ID>UnusedPrivateFunction:Case50.kt:TestWrapper$private operator fun List&lt;StringWrapper&gt;.get</ID>
+    <ID>UnusedPrivateFunction:Case54.kt:private operator fun List&lt;StringWrapper&gt;.get</ID>
+    <ID>UnusedPrivateFunction:Case57.kt:Test$private fun foo</ID>
+    <ID>UnusedPrivateFunction:OwnDelegates.kt:SingleGetValue$private operator fun Long.getValue: Long</ID>
+    <ID>UnusedPrivateFunction:OwnDelegates.kt:Unrelated$private operator fun Int.getValue: Int</ID>
+    <ID>UnusedPrivateFunction:OwnExpectActual.kt:Platform$private fun helper</ID>
+    <ID>UnusedPrivateFunction:OwnExpectActual.kt:private actual fun topExpect</ID>
+    <ID>UnusedPrivateFunction:OwnExpectActual.kt:private expect fun topExpect: Int</ID>
+    <ID>UnusedPrivateFunction:OwnInvoke.kt:Action$private operator fun invoke</ID>
+    <ID>UnusedPrivateFunction:OwnInvoke.kt:Unused$private operator fun invoke</ID>
+    <ID>UnusedPrivateFunction:OwnKDoc.kt:Doc$private fun alsoDocumented</ID>
+    <ID>UnusedPrivateFunction:OwnKDoc.kt:Doc$private fun documented</ID>
+    <ID>UnusedPrivateFunction:OwnKDoc.kt:Doc$private fun overloaded</ID>
+    <ID>UnusedPrivateFunction:OwnNames.kt:Names$private fun label</ID>
+    <ID>UnusedPrivateFunction:OwnOperators.kt:Assign$private operator fun minusAssign</ID>
+    <ID>UnusedPrivateFunction:OwnOperators.kt:Comp$private operator fun component1</ID>
+    <ID>UnusedPrivateFunction:OwnOperators.kt:Comp$private operator fun component2</ID>
+    <ID>UnusedPrivateFunction:OwnOperators.kt:Idx$private operator fun set</ID>
+    <ID>UnusedPrivateFunction:OwnOperators.kt:Inc$private operator fun dec</ID>
+    <ID>UnusedPrivateFunction:OwnOperators.kt:Infix$private infix fun with</ID>
+    <ID>UnusedPrivateFunction:OwnOperators.kt:Iter$private operator fun iterator: Iterator&lt;Int&gt;</ID>
+    <ID>UnusedPrivateFunction:OwnOperators.kt:MinusOnInt$private operator fun Int.minus</ID>
+    <ID>UnusedPrivateFunction:OwnOperators.kt:Num$private operator fun compareTo: Int</ID>
+    <ID>UnusedPrivateFunction:OwnOperators.kt:PlusOnInts$private operator fun plus</ID>
+    <ID>UnusedPrivateFunction:OwnOperators.kt:Range$private operator fun rangeUntil</ID>
+    <ID>UnusedPrivateFunction:OwnOperators.kt:Times$private operator fun times</ID>
+    <ID>UnusedPrivateFunction:OwnOperators.kt:Unary$private operator fun unaryPlus</ID>
+    <ID>UnusedPrivateFunction:OwnOverloads.kt:Arity$private fun f</ID>
+    <ID>UnusedPrivateFunction:OwnOverloads.kt:Defaults$private fun h</ID>
+    <ID>UnusedPrivateFunction:OwnOverloads.kt:Lambda$private fun l</ID>
+    <ID>UnusedPrivateFunction:OwnOverloads.kt:Named$private fun k</ID>
+    <ID>UnusedPrivateFunction:OwnOverloads.kt:OtherReceiver$private fun append</ID>
+    <ID>UnusedPrivateFunction:OwnOverloads.kt:SameArity$private fun g</ID>
+    <ID>UnusedPrivateFunction:OwnOverloads.kt:TwoClassesB$private fun same</ID>
+    <ID>UnusedPrivateFunction:OwnOverloads.kt:Vararg$private fun v</ID>
+    <ID>UnusedPrivateFunction:OwnOverloads.kt:private fun top</ID>
+    <ID>UnusedPrivateFunction:OwnSameName.kt:Ext$private fun Int.ext</ID>
+    <ID>UnusedPrivateFunction:OwnSameName.kt:First$private fun shared</ID>
+    <ID>UnusedPrivateFunction:OwnSameName.kt:Lib$private fun println</ID>
+    <ID>UnusedPrivateFunction:OwnSameName.kt:Recursive$private fun rec: Int</ID>
+    <ID>UnusedPrivateFunction:OwnSameName.kt:Refs$private fun r</ID>
+    <ID>UnusedPrivateFunction:OwnSameName.kt:Third$private fun lone</ID>
+    <ID>UnusedPrivateFunction:OwnScopes.kt:&lt;no name provided&gt;$private fun inLiteral</ID>
+    <ID>UnusedPrivateFunction:OwnScopes.kt:Companion.Companion$private fun fromClass</ID>
+    <ID>UnusedPrivateFunction:OwnScopes.kt:E$private fun inEnum</ID>
+    <ID>UnusedPrivateFunction:OwnScopes.kt:E.A$private fun inEntry</ID>
+    <ID>UnusedPrivateFunction:OwnScopes.kt:Obj$private fun inObject</ID>
+    <ID>UnusedPrivateFunction:OwnScopes.kt:WithCompanion.NestedClass$private fun inInterfaceClass</ID>
+    <ID>UnusedPrivateFunction:OwnSmartCast.kt:Casts$private fun Any.ext</ID>
+    <ID>UnusedPrivateFunction:OwnSmartCast.kt:Casts$private fun Bar.ext</ID>
+    <ID>UnusedPrivateFunction:OwnSmartCast.kt:Casts$private operator fun Bar.plus</ID>
+    <ID>UnusedPrivateFunction:OwnSmartCast.kt:Casts$private operator fun Foo.minus</ID>
+    <ID>UnusedPrivateFunction:OwnSmartCast.kt:Instances$private fun peer</ID>
+    <ID>UnusedPrivateFunction:OwnSmartCast.kt:Nullable$private fun take</ID>
+    <ID>UnusedPrivateFunction:OwnSmartCast.kt:Unrelated$private fun peer</ID>
+    <ID>UnusedPrivateFunction:OwnSuppress.kt:Suppressed$@Suppress("UNUSED") private fun byOtherCase</ID>
+    <ID>UnusedPrivateFunction:OwnSuppress.kt:Suppressed$@Suppress("UnusedPrivateMember") private fun byOldName</ID>
+  </CurrentIssues>
+</SmellBaseline>

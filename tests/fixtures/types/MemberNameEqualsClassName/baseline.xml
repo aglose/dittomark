@@ -1,0 +1,54 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MemberNameEqualsClassName:Case04.kt:MethodNameEqualsClassName$fun methodNameEqualsClassName</ID>
+    <ID>MemberNameEqualsClassName:Case05.kt:MethodNameEqualsObjectName$fun MethodNameEqualsObjectName</ID>
+    <ID>MemberNameEqualsClassName:Case06.kt:PropertyNameEqualsClassName$val propertyNameEqualsClassName = 0</ID>
+    <ID>MemberNameEqualsClassName:Case07.kt:PropertyNameEqualsObjectName$val propertyNameEqualsObjectName = 0</ID>
+    <ID>MemberNameEqualsClassName:Case08.kt:StaticMethodNameEqualsClassName.Companion$fun StaticMethodNameEqualsClassName</ID>
+    <ID>MemberNameEqualsClassName:Case09.kt:MethodNameContainer.MethodNameEqualsNestedClassName$fun MethodNameEqualsNestedClassName</ID>
+    <ID>MemberNameEqualsClassName:Case15.kt:WrongFactoryClass1.Companion$fun wrongFactoryClass1</ID>
+    <ID>MemberNameEqualsClassName:Case16.kt:WrongFactoryClass2.Companion$fun wrongFactoryClass2: Int</ID>
+    <ID>MemberNameEqualsClassName:Case17.kt:WrongFactoryClass3.Companion$fun wrongFactoryClass3</ID>
+    <ID>MemberNameEqualsClassName:OwnFactories.kt:Abstract.Companion$abstract fun abstract</ID>
+    <ID>MemberNameEqualsClassName:OwnFactories.kt:Annotated.Companion$@JvmStatic fun annotated</ID>
+    <ID>MemberNameEqualsClassName:OwnFactories.kt:Generic.Companion$fun Generic: List&lt;Generic&lt;Int&gt;&gt;</ID>
+    <ID>MemberNameEqualsClassName:OwnFactories.kt:Imported.Companion$fun IMPORTED</ID>
+    <ID>MemberNameEqualsClassName:OwnFactories.kt:Imported.Companion$fun imported</ID>
+    <ID>MemberNameEqualsClassName:OwnFactories.kt:Named.Factory$val Named = 1</ID>
+    <ID>MemberNameEqualsClassName:OwnFactories.kt:Other.Companion$fun &lt;T&gt; other</ID>
+    <ID>MemberNameEqualsClassName:OwnFactories.kt:Other.Companion$fun OTHER</ID>
+    <ID>MemberNameEqualsClassName:OwnFactories.kt:Other.Companion$fun other</ID>
+    <ID>MemberNameEqualsClassName:OwnFactories.kt:Outer.Companion$fun outer</ID>
+    <ID>MemberNameEqualsClassName:OwnFactories.kt:Outer.Nested.Companion$fun nested</ID>
+    <ID>MemberNameEqualsClassName:OwnFactories.kt:Plain.Companion$const val PLAIN = 2</ID>
+    <ID>MemberNameEqualsClassName:OwnFactories.kt:Plain.Companion$fun Plain: Plain?</ID>
+    <ID>MemberNameEqualsClassName:OwnFactories.kt:Plain.Companion$val plain = 1</ID>
+    <ID>MemberNameEqualsClassName:OwnFactories.kt:Product.Companion$fun PRODUCT: Product&lt;String&gt;?</ID>
+    <ID>MemberNameEqualsClassName:OwnFactories.kt:WithBlock.Companion$fun withBlock</ID>
+    <ID>MemberNameEqualsClassName:OwnMembers.kt:Ann$val ann: Int get() = 0</ID>
+    <ID>MemberNameEqualsClassName:OwnMembers.kt:Base$abstract fun base</ID>
+    <ID>MemberNameEqualsClassName:OwnMembers.kt:Base$open val base: Int = 0</ID>
+    <ID>MemberNameEqualsClassName:OwnMembers.kt:Case$fun CASE</ID>
+    <ID>MemberNameEqualsClassName:OwnMembers.kt:Case$fun `Case`</ID>
+    <ID>MemberNameEqualsClassName:OwnMembers.kt:Case$val `case`: Int = 0</ID>
+    <ID>MemberNameEqualsClassName:OwnMembers.kt:Case.Deep$val deep = 1</ID>
+    <ID>MemberNameEqualsClassName:OwnMembers.kt:Case.Inner$fun inner</ID>
+    <ID>MemberNameEqualsClassName:OwnMembers.kt:Case.Local$fun local</ID>
+    <ID>MemberNameEqualsClassName:OwnMembers.kt:Case.Obj$fun obj</ID>
+    <ID>MemberNameEqualsClassName:OwnMembers.kt:Color$fun color</ID>
+    <ID>MemberNameEqualsClassName:OwnMembers.kt:Color$val COLOR = 1</ID>
+    <ID>MemberNameEqualsClassName:OwnMembers.kt:Color.RED$fun red</ID>
+    <ID>MemberNameEqualsClassName:OwnMembers.kt:Color.RED$val Red = 1</ID>
+    <ID>MemberNameEqualsClassName:OwnMembers.kt:Data$fun data</ID>
+    <ID>MemberNameEqualsClassName:OwnMembers.kt:Derived$fun derived</ID>
+    <ID>MemberNameEqualsClassName:OwnMembers.kt:Derived$var derived: Int = 0</ID>
+    <ID>MemberNameEqualsClassName:OwnMembers.kt:Sealed$fun sealed</ID>
+    <ID>MemberNameEqualsClassName:OwnMembers.kt:Single$fun single</ID>
+    <ID>MemberNameEqualsClassName:OwnMembers.kt:Single$val SINGLE = 1</ID>
+    <ID>MemberNameEqualsClassName:OwnMembers.kt:Straße$fun straße</ID>
+    <ID>MemberNameEqualsClassName:OwnMembers.kt:Ünder$fun ÜNDER</ID>
+    <ID>MemberNameEqualsClassName:OwnMembers.kt:Ünder$fun ünder</ID>
+  </CurrentIssues>
+</SmellBaseline>

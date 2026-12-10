@@ -1,0 +1,33 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UnusedParameter:Case01.kt:unusedParameter: Int</ID>
+    <ID>UnusedParameter:Case04.kt:unusedParameter: Int</ID>
+    <ID>UnusedParameter:Case05.kt:unusedParameter: Int</ID>
+    <ID>UnusedParameter:Case06.kt:Test$unusedParameter: Int</ID>
+    <ID>UnusedParameter:Case07.kt:Test$unusedParameter: Int</ID>
+    <ID>UnusedParameter:Case10.kt:Test$unusedParameter: Int</ID>
+    <ID>UnusedParameter:Case11.kt:Test$unusedParameter: Int</ID>
+    <ID>UnusedParameter:Case14.kt:unusedWithoutAnnotation: String</ID>
+    <ID>UnusedParameter:Case19.kt:unused: Int</ID>
+    <ID>UnusedParameter:Case23.kt:Test$/** * kdoc */ x: Int</ID>
+    <ID>UnusedParameter:Case24.kt:modifier: Int</ID>
+    <ID>UnusedParameter:Case26.kt:unused: Int</ID>
+    <ID>UnusedParameter:Case27.kt:A$unused: String</ID>
+    <ID>UnusedParameter:Case28.kt:A$unused: String</ID>
+    <ID>UnusedParameter:Case30.kt:Test$unused: Any</ID>
+    <ID>UnusedParameter:Case33.kt:ClassWithSecondaryConstructor$unused: Any</ID>
+    <ID>UnusedParameter:Case33.kt:ClassWithSecondaryConstructor$used: Any</ID>
+    <ID>UnusedParameter:Case34.kt:Test$vararg unused: Any</ID>
+    <ID>UnusedParameter:Case35.kt:C$d:Float</ID>
+    <ID>UnusedParameter:Case35.kt:C$initial:Int = 0</ID>
+    <ID>UnusedParameter:Case42.kt:A$unused: Int</ID>
+    <ID>UnusedParameter:Case43.kt:unused: Int</ID>
+    <ID>UnusedParameter:Case45.kt:d: Int</ID>
+    <ID>UnusedParameter:Case45.kt:other: Scope.() -&gt; Unit</ID>
+    <ID>UnusedParameter:Case45.kt:size: Int</ID>
+    <ID>UnusedParameter:Case45.kt:unused: T.() -&gt; Unit</ID>
+    <ID>UnusedParameter:Case46.kt:Tiles$step: Int</ID>
+  </CurrentIssues>
+</SmellBaseline>

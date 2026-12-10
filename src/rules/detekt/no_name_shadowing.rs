@@ -184,7 +184,7 @@ impl Rule {
                 false
             };
             if matched {
-                out.name(f, decl, format!("Name shadowed: {}", String::from_utf8_lossy(name)));
+                out.name_leaf(f, decl, format!("Name shadowed: {}", String::from_utf8_lossy(name)));
                 return;
             }
         }

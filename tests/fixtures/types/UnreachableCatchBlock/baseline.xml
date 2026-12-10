@@ -1,0 +1,16 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UnreachableCatchBlock:Case01.kt:catch (e: Exception) { }</ID>
+    <ID>UnreachableCatchBlock:Case02.kt:catch (e: Exception) { }</ID>
+    <ID>UnreachableCatchBlock:Case03.kt:catch (e: IllegalArgumentException) { }</ID>
+    <ID>UnreachableCatchBlock:Case03.kt:catch (e: IllegalStateException) { }</ID>
+    <ID>UnreachableCatchBlock:Own01.kt:catch (e: FileNotFoundException) { }</ID>
+    <ID>UnreachableCatchBlock:Own01.kt:catch (e: IllegalStateException) { }</ID>
+    <ID>UnreachableCatchBlock:Own01.kt:catch (e: MyException) { }</ID>
+    <ID>UnreachableCatchBlock:Own01.kt:catch (e: NumberFormatException) { }</ID>
+    <ID>UnreachableCatchBlock:Own01.kt:catch (e: StackOverflowError) { }</ID>
+    <ID>UnreachableCatchBlock:Own01.kt:catch (e: java.lang.RuntimeException) { }</ID>
+  </CurrentIssues>
+</SmellBaseline>

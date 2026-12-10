@@ -1,0 +1,14 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>SuspendFunSwallowedCancellation:Case01.kt:catch (e: Exception) { }</ID>
+    <ID>SuspendFunSwallowedCancellation:Case02.kt:catch (e: Throwable) { println(e) }</ID>
+    <ID>SuspendFunSwallowedCancellation:Case03.kt:catch (e: CancellationException) { }</ID>
+    <ID>SuspendFunSwallowedCancellation:Case06.kt:catch (e: Exception) { println(e); throw e }</ID>
+    <ID>SuspendFunSwallowedCancellation:Case08.kt:runCatching</ID>
+    <ID>SuspendFunSwallowedCancellation:Case09.kt:runCatching</ID>
+    <ID>SuspendFunSwallowedCancellation:Case12.kt:catch (e: Exception) {}</ID>
+    <ID>SuspendFunSwallowedCancellation:Case13.kt:catch (e: Exception) {}</ID>
+  </CurrentIssues>
+</SmellBaseline>

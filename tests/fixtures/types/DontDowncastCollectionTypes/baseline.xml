@@ -1,0 +1,16 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>DontDowncastCollectionTypes:Case01.kt:l as MutableList&lt;Int&gt;</ID>
+    <ID>DontDowncastCollectionTypes:Case01.kt:m as MutableMap&lt;String, Int&gt;</ID>
+    <ID>DontDowncastCollectionTypes:Case01.kt:s as? MutableSet&lt;Int&gt;</ID>
+    <ID>DontDowncastCollectionTypes:Case02.kt:l is ArrayList&lt;*&gt;</ID>
+    <ID>DontDowncastCollectionTypes:Case02.kt:l is MutableList&lt;*&gt;</ID>
+    <ID>DontDowncastCollectionTypes:Case02.kt:m is HashMap&lt;*, *&gt;</ID>
+    <ID>DontDowncastCollectionTypes:Case02.kt:m is LinkedHashMap&lt;*, *&gt;</ID>
+    <ID>DontDowncastCollectionTypes:Case02.kt:s is HashSet&lt;*&gt;</ID>
+    <ID>DontDowncastCollectionTypes:Case02.kt:s is LinkedHashSet&lt;*&gt;</ID>
+    <ID>DontDowncastCollectionTypes:Case05.kt:l !is MutableList&lt;*&gt;</ID>
+  </CurrentIssues>
+</SmellBaseline>

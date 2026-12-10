@@ -1,0 +1,14 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MaxChainedCallsOnSameLine:Cases.kt:Holder.create().f().f().f().f().f()</ID>
+    <ID>MaxChainedCallsOnSameLine:Cases.kt:Obj.a().a().a().a().a().a()</ID>
+    <ID>MaxChainedCallsOnSameLine:Cases.kt:Obj.prop.a().a().a().a().a()</ID>
+    <ID>MaxChainedCallsOnSameLine:Cases.kt:h.f().f().f().f().block { println("hi") }</ID>
+    <ID>MaxChainedCallsOnSameLine:Cases.kt:h.f().f().f().f().block { println("hi") }.f()</ID>
+    <ID>MaxChainedCallsOnSameLine:Cases.kt:h.f().f().f().f().f()</ID>
+    <ID>MaxChainedCallsOnSameLine:Cases.kt:h.f().f().f().f().f().f()</ID>
+    <ID>MaxChainedCallsOnSameLine:Cases.kt:nh?.f()?.f()?.f()!!.f().f().f()</ID>
+  </CurrentIssues>
+</SmellBaseline>

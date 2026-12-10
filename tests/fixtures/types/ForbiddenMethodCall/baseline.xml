@@ -1,0 +1,18 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ForbiddenMethodCall:Case01.kt:BigDecimal("1.0")</ID>
+    <ID>ForbiddenMethodCall:Case01.kt:BigDecimal(1.0)</ID>
+    <ID>ForbiddenMethodCall:Case01.kt:measureTimeMillis { }</ID>
+    <ID>ForbiddenMethodCall:Case01.kt:print("hello")</ID>
+    <ID>ForbiddenMethodCall:Case01.kt:println("world")</ID>
+    <ID>ForbiddenMethodCall:Case01.kt:println(1)</ID>
+    <ID>ForbiddenMethodCall:Case01.kt:println(a)</ID>
+    <ID>ForbiddenMethodCall:Case01.kt:println(ref)</ID>
+    <ID>ForbiddenMethodCall:Case01.kt:println(v3)</ID>
+    <ID>ForbiddenMethodCall:Case01.kt:println(v4)</ID>
+    <ID>ForbiddenMethodCall:Case01.kt:println(v5)</ID>
+    <ID>ForbiddenMethodCall:Case03.kt:p("aliased")</ID>
+  </CurrentIssues>
+</SmellBaseline>

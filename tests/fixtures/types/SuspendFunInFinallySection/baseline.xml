@@ -1,0 +1,12 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>SuspendFunInFinallySection:Case01.kt:cleanup</ID>
+    <ID>SuspendFunInFinallySection:Case02.kt:cleanup</ID>
+    <ID>SuspendFunInFinallySection:Case02.kt:withContext</ID>
+    <ID>SuspendFunInFinallySection:Case04.kt:cleanup</ID>
+    <ID>SuspendFunInFinallySection:Case04.kt:withContext</ID>
+    <ID>SuspendFunInFinallySection:Case06.kt:cleanup</ID>
+  </CurrentIssues>
+</SmellBaseline>

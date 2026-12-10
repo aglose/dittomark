@@ -1,0 +1,82 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>SpreadOperator:Case01.kt:(xs = *xsArray)</ID>
+    <ID>SpreadOperator:Case02.kt:(*xsArray)</ID>
+    <ID>SpreadOperator:Case09.kt:(*bla)</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:("%d", *a.toTypedArray())</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:("%s", *a)</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:("a", *a)</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:("a", *boxed)</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:("a", *boxed, b = "c")</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:(*(arr ?: xs))</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:(*(intArrayOf(1)))</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:(*Holder.shared)</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:(*Holder.shared.copyOf())</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:(*a)</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:(*a, *a)</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:(*arr ?: intArrayOf())</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:(*arr ?: xs)</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:(*arr!!)</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:(*arr)</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:(*arr, *arr)</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:(*arr, 1)</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:(*arr.copyOf())</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:(*bla)</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:(*boxed)</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:(*boxed.copyOf())</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:(*boxed.sortedArray())</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:(*boxedInts(boxed))</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:(*if (arr.isEmpty()) arr else rest)</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:(*it.toTypedArray())</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:(*java.util.Collections.emptyList&lt;Int&gt;().toIntArray())</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:(*list.map { it.length }.toIntArray())</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:(*list.toTypedArray())</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:(*rest.toTypedArray())</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:(*run { arr })</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:(*uintArrayToInts())</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:(1, *arr, *rest)</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:(xs = *arr)</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:Child2$(*arr)</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:Child3$(*a)</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:Ctor$(*items)</ID>
+    <ID>SpreadOperator:Own01Shapes.kt:Holder$(*shared)</ID>
+    <ID>SpreadOperator:Own02Kinds.kt:(*(a + 1))</ID>
+    <ID>SpreadOperator:Own02Kinds.kt:(*(a + a))</ID>
+    <ID>SpreadOperator:Own02Kinds.kt:(*(intArrayOf()))</ID>
+    <ID>SpreadOperator:Own02Kinds.kt:(*(o as IntArray))</ID>
+    <ID>SpreadOperator:Own02Kinds.kt:(*(rest))</ID>
+    <ID>SpreadOperator:Own02Kinds.kt:(*Props.Companion.shared)</ID>
+    <ID>SpreadOperator:Own02Kinds.kt:(*Props.make())</ID>
+    <ID>SpreadOperator:Own02Kinds.kt:(*Props.shared)</ID>
+    <ID>SpreadOperator:Own02Kinds.kt:(*a.clone())</ID>
+    <ID>SpreadOperator:Own02Kinds.kt:(*a.let { it })</ID>
+    <ID>SpreadOperator:Own02Kinds.kt:(*a.plus(1))</ID>
+    <ID>SpreadOperator:Own02Kinds.kt:(*a.sortedArray())</ID>
+    <ID>SpreadOperator:Own02Kinds.kt:(*arrs[0])</ID>
+    <ID>SpreadOperator:Own02Kinds.kt:(*b.apply { })</ID>
+    <ID>SpreadOperator:Own02Kinds.kt:(*b.clone())</ID>
+    <ID>SpreadOperator:Own02Kinds.kt:(*b.copyOfRange(0, 1))</ID>
+    <ID>SpreadOperator:Own02Kinds.kt:(*b.sliceArray(0..1))</ID>
+    <ID>SpreadOperator:Own02Kinds.kt:(*intArrayOf(1) + a)</ID>
+    <ID>SpreadOperator:Own02Kinds.kt:(*o as IntArray)</ID>
+    <ID>SpreadOperator:Own02Kinds.kt:(*rest.also { })</ID>
+    <ID>SpreadOperator:Own02Kinds.kt:(*strs)</ID>
+    <ID>SpreadOperator:Own02Kinds.kt:(*strs.copyOf())</ID>
+    <ID>SpreadOperator:Own02Kinds.kt:(*try { a } catch (e: Exception) { rest })</ID>
+    <ID>SpreadOperator:Own02Kinds.kt:(*when { c -&gt; a else -&gt; rest })</ID>
+    <ID>SpreadOperator:Own02Kinds.kt:(*{ a }())</ID>
+    <ID>SpreadOperator:Own02Kinds.kt:ChildX$(*a)</ID>
+    <ID>SpreadOperator:Own02Kinds.kt:Props$(*q)</ID>
+    <ID>SpreadOperator:Own02Kinds.kt:Props$(*this.items)</ID>
+    <ID>SpreadOperator:Own02Kinds.kt:Props$(*this.q)</ID>
+    <ID>SpreadOperator:Own02Kinds.kt:VarargCtorProp$(*strs)</ID>
+    <ID>SpreadOperator:Own02Kinds.kt:VarargCtorProp$(*this.strs)</ID>
+    <ID>SpreadOperator:Own03Shadow.kt:(*a)</ID>
+    <ID>SpreadOperator:Own03Shadow.kt:(*arrayOf(1))</ID>
+    <ID>SpreadOperator:Own03Shadow.kt:(*emptyArray())</ID>
+    <ID>SpreadOperator:Own03Shadow.kt:(*intArrayOf(1))</ID>
+    <ID>SpreadOperator:Own03Shadow.kt:Holder$(*intArrayOf(1))</ID>
+  </CurrentIssues>
+</SmellBaseline>

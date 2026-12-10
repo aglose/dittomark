@@ -1,0 +1,37 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ReturnFromFinally:Case01.kt:return</ID>
+    <ID>ReturnFromFinally:Case03.kt:return</ID>
+    <ID>ReturnFromFinally:Case05.kt:return@label</ID>
+    <ID>ReturnFromFinally:Case06.kt:finally { "finally" }</ID>
+    <ID>ReturnFromFinally:Case07.kt:finally { "finally" }</ID>
+    <ID>ReturnFromFinally:Case08.kt:finally { compute() }</ID>
+    <ID>ReturnFromFinally:Case13.kt:finally { println("finally") property }</ID>
+    <ID>ReturnFromFinally:Case14.kt:finally { tidyUpButReturnInt() }</ID>
+    <ID>ReturnFromFinally:OwnReturns.kt:Holder$return</ID>
+    <ID>ReturnFromFinally:OwnReturns.kt:Holder$return 2</ID>
+    <ID>ReturnFromFinally:OwnReturns.kt:Holder$return@lazy 2</ID>
+    <ID>ReturnFromFinally:OwnReturns.kt:Holder$return@run</ID>
+    <ID>ReturnFromFinally:OwnReturns.kt:Holder$return@run 2</ID>
+    <ID>ReturnFromFinally:OwnReturns.kt:return</ID>
+    <ID>ReturnFromFinally:OwnReturns.kt:return 1</ID>
+    <ID>ReturnFromFinally:OwnReturns.kt:return 2</ID>
+    <ID>ReturnFromFinally:OwnReturns.kt:return 3</ID>
+    <ID>ReturnFromFinally:OwnReturns.kt:return 5</ID>
+    <ID>ReturnFromFinally:OwnReturns.kt:return@labeledFun 5</ID>
+    <ID>ReturnFromFinally:OwnReturns.kt:return@map 3</ID>
+    <ID>ReturnFromFinally:OwnUsedAsExpression.kt:Props$finally { "b" }</ID>
+    <ID>ReturnFromFinally:OwnUsedAsExpression.kt:finally { "$a" }</ID>
+    <ID>ReturnFromFinally:OwnUsedAsExpression.kt:finally { "abc".trim() }</ID>
+    <ID>ReturnFromFinally:OwnUsedAsExpression.kt:finally { "b" }</ID>
+    <ID>ReturnFromFinally:OwnUsedAsExpression.kt:finally { "c" }</ID>
+    <ID>ReturnFromFinally:OwnUsedAsExpression.kt:finally { 2 * 3 }</ID>
+    <ID>ReturnFromFinally:OwnUsedAsExpression.kt:finally { 2 }</ID>
+    <ID>ReturnFromFinally:OwnUsedAsExpression.kt:finally { a }</ID>
+    <ID>ReturnFromFinally:OwnUsedAsExpression.kt:finally { if (c) "x" else "y" }</ID>
+    <ID>ReturnFromFinally:OwnUsedAsExpression.kt:finally { listOf(2) }</ID>
+    <ID>ReturnFromFinally:OwnUsedAsExpression.kt:finally { when (c) { 1 -&gt; "x" else -&gt; "y" } }</ID>
+  </CurrentIssues>
+</SmellBaseline>

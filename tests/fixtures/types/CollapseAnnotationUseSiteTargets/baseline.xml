@@ -1,0 +1,12 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CollapseAnnotationUseSiteTargets:Cases.kt:ConstHolder$@property:PropFieldGet</ID>
+    <ID>CollapseAnnotationUseSiteTargets:Cases.kt:Demo$@property:AllTargets</ID>
+    <ID>CollapseAnnotationUseSiteTargets:Cases.kt:Demo$@property:AllTargets("a")</ID>
+    <ID>CollapseAnnotationUseSiteTargets:Cases.kt:Demo$@property:NoTarget</ID>
+    <ID>CollapseAnnotationUseSiteTargets:Cases.kt:Demo$@property:PropFieldGet</ID>
+    <ID>CollapseAnnotationUseSiteTargets:Cases.kt:Demo$@property:PropFieldGet(1)</ID>
+  </CurrentIssues>
+</SmellBaseline>

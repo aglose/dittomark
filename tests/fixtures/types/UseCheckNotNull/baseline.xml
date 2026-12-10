@@ -1,0 +1,26 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UseCheckNotNull:Case01.kt:check(i != null)</ID>
+    <ID>UseCheckNotNull:Case02.kt:check(null != i)</ID>
+    <ID>UseCheckNotNull:Case04.kt:check(null != null)</ID>
+    <ID>UseCheckNotNull:Case04.kt:check(null != x)</ID>
+    <ID>UseCheckNotNull:Case04.kt:check(value = x != null)</ID>
+    <ID>UseCheckNotNull:Case04.kt:check(x != null) { "msg" }</ID>
+    <ID>UseCheckNotNull:Case04.kt:check(x != null, { "m" })</ID>
+    <ID>UseCheckNotNull:Case05.kt:check(x != /* c */ null)</ID>
+    <ID>UseCheckNotNull:Case05.kt:check(x?.plus(1) != null)</ID>
+    <ID>UseCheckNotNull:Case06.kt:check(x != null)</ID>
+    <ID>UseCheckNotNull:Case06.kt:check(x != null) { "q" }</ID>
+    <ID>UseCheckNotNull:Case08.kt:Own$check(x != null)</ID>
+    <ID>UseCheckNotNull:Case10.kt:req(x != null)</ID>
+    <ID>UseCheckNotNull:Case10.kt:req(x != null) { "m" }</ID>
+    <ID>UseCheckNotNull:Case11.kt:check(x != null)</ID>
+    <ID>UseCheckNotNull:Case12.kt:check(items != null, { "none" })</ID>
+    <ID>UseCheckNotNull:Case12.kt:check(items?.size != null)</ID>
+    <ID>UseCheckNotNull:Case12.kt:check(x != null) { "x is $x" }</ID>
+    <ID>UseCheckNotNull:Case12.kt:check(x?.length != null)</ID>
+    <ID>UseCheckNotNull:Case13.kt:check(x != null)</ID>
+  </CurrentIssues>
+</SmellBaseline>

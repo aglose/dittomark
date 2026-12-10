@@ -1,0 +1,119 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ForbiddenVoid:Case01.kt:Void</ID>
+    <ID>ForbiddenVoid:Case01.kt:Void?</ID>
+    <ID>ForbiddenVoid:Case04.kt:B$Void</ID>
+    <ID>ForbiddenVoid:Case05.kt:B$Void</ID>
+    <ID>ForbiddenVoid:Case06.kt:B$Void?</ID>
+    <ID>ForbiddenVoid:Case07.kt:Void</ID>
+    <ID>ForbiddenVoid:Case08.kt:B$Void</ID>
+    <ID>ForbiddenVoid:Case08.kt:C$Void</ID>
+    <ID>ForbiddenVoid:Case08.kt:D$Void</ID>
+    <ID>ForbiddenVoid:Case09.kt:C$Void</ID>
+    <ID>ForbiddenVoid:Case10.kt:Void</ID>
+    <ID>ForbiddenVoid:Case11.kt:Void</ID>
+    <ID>ForbiddenVoid:Case11.kt:Void?</ID>
+    <ID>ForbiddenVoid:OwnAnnotationsAndDoc.kt:@Unknown Void?</ID>
+    <ID>ForbiddenVoid:OwnAnnotationsAndDoc.kt:Void</ID>
+    <ID>ForbiddenVoid:OwnCalls.kt:Del$Void?</ID>
+    <ID>ForbiddenVoid:OwnCalls.kt:Void</ID>
+    <ID>ForbiddenVoid:OwnCalls.kt:Void?</ID>
+    <ID>ForbiddenVoid:OwnClassHeader.kt:C$Void</ID>
+    <ID>ForbiddenVoid:OwnClassHeader.kt:E$Void</ID>
+    <ID>ForbiddenVoid:OwnCompanion.kt:&lt;no name provided&gt;$Void?</ID>
+    <ID>ForbiddenVoid:OwnCompanion.kt:Derived$Void?</ID>
+    <ID>ForbiddenVoid:OwnCompanion.kt:Impl$Void?</ID>
+    <ID>ForbiddenVoid:OwnCompanion.kt:L$Void?</ID>
+    <ID>ForbiddenVoid:OwnCompanion.kt:Leaf$Void?</ID>
+    <ID>ForbiddenVoid:OwnCompanion.kt:SuperPos$Void</ID>
+    <ID>ForbiddenVoid:OwnCompanionScope.kt:Void?</ID>
+    <ID>ForbiddenVoid:OwnDestructuring.kt:Void</ID>
+    <ID>ForbiddenVoid:OwnDesugared.kt:&lt;no name provided&gt;$Void</ID>
+    <ID>ForbiddenVoid:OwnDesugared.kt:E.X$Void</ID>
+    <ID>ForbiddenVoid:OwnDesugared.kt:E.Y$Void?</ID>
+    <ID>ForbiddenVoid:OwnDesugared.kt:H$Void</ID>
+    <ID>ForbiddenVoid:OwnDesugared.kt:I$Void</ID>
+    <ID>ForbiddenVoid:OwnDesugared.kt:J$Void</ID>
+    <ID>ForbiddenVoid:OwnDesugared.kt:K$Void</ID>
+    <ID>ForbiddenVoid:OwnDesugared.kt:Void</ID>
+    <ID>ForbiddenVoid:OwnDesugared.kt:Void?</ID>
+    <ID>ForbiddenVoid:OwnExplicitImport.kt:Void?</ID>
+    <ID>ForbiddenVoid:OwnExpressions.kt:&lt;no name provided&gt;$Void</ID>
+    <ID>ForbiddenVoid:OwnExpressions.kt:G$Void</ID>
+    <ID>ForbiddenVoid:OwnExpressions.kt:O$Void</ID>
+    <ID>ForbiddenVoid:OwnExpressions.kt:O$Void?</ID>
+    <ID>ForbiddenVoid:OwnExpressions.kt:Void</ID>
+    <ID>ForbiddenVoid:OwnExpressions.kt:Void?</ID>
+    <ID>ForbiddenVoid:OwnFunInterface.kt:Void</ID>
+    <ID>ForbiddenVoid:OwnImportAlias.kt:JVoid?</ID>
+    <ID>ForbiddenVoid:OwnImportAlias.kt:java.lang.Void?</ID>
+    <ID>ForbiddenVoid:OwnJavaCalls.kt:&lt;no name provided&gt;$Void</ID>
+    <ID>ForbiddenVoid:OwnJavaCalls.kt:Sup1$Void</ID>
+    <ID>ForbiddenVoid:OwnJavaCalls.kt:Void</ID>
+    <ID>ForbiddenVoid:OwnJavaCalls.kt:Void?</ID>
+    <ID>ForbiddenVoid:OwnLocalClass.kt:C$Void?</ID>
+    <ID>ForbiddenVoid:OwnLocalClass.kt:Void?</ID>
+    <ID>ForbiddenVoid:OwnLocalClassScope.kt:Holder$Void?</ID>
+    <ID>ForbiddenVoid:OwnLocalClassScope.kt:Void?</ID>
+    <ID>ForbiddenVoid:OwnOddPlaces.kt:((Void))?</ID>
+    <ID>ForbiddenVoid:OwnOddPlaces.kt:(Void?)?</ID>
+    <ID>ForbiddenVoid:OwnOddPlaces.kt:&lt;no name provided&gt;$Void</ID>
+    <ID>ForbiddenVoid:OwnOddPlaces.kt:B$Void</ID>
+    <ID>ForbiddenVoid:OwnOddPlaces.kt:C$Void</ID>
+    <ID>ForbiddenVoid:OwnOddPlaces.kt:D$Void</ID>
+    <ID>ForbiddenVoid:OwnOddPlaces.kt:Void</ID>
+    <ID>ForbiddenVoid:OwnOddPlaces.kt:Void /* c */ ?</ID>
+    <ID>ForbiddenVoid:OwnOddPlaces.kt:Void ?</ID>
+    <ID>ForbiddenVoid:OwnOddPlaces.kt:Void?</ID>
+    <ID>ForbiddenVoid:OwnOddPlaces.kt:`Void`?</ID>
+    <ID>ForbiddenVoid:OwnOddPlaces.kt:java .lang .Void?</ID>
+    <ID>ForbiddenVoid:OwnOddPlaces.kt:java.lang./* c */Void?</ID>
+    <ID>ForbiddenVoid:OwnOtherNames.kt:E$Void?</ID>
+    <ID>ForbiddenVoid:OwnOtherNames.kt:Outer$Void?</ID>
+    <ID>ForbiddenVoid:OwnOverride.kt:B$Void</ID>
+    <ID>ForbiddenVoid:OwnOverride.kt:B$Void?</ID>
+    <ID>ForbiddenVoid:OwnOverride.kt:B.&lt;no name provided&gt;$Void</ID>
+    <ID>ForbiddenVoid:OwnOverride.kt:B.&lt;no name provided&gt;$Void?</ID>
+    <ID>ForbiddenVoid:OwnOverride.kt:B.L$Void</ID>
+    <ID>ForbiddenVoid:OwnOverride.kt:B.L$Void?</ID>
+    <ID>ForbiddenVoid:OwnOverride.kt:Both$Void</ID>
+    <ID>ForbiddenVoid:OwnOverride.kt:Both$Void?</ID>
+    <ID>ForbiddenVoid:OwnOverride.kt:Void</ID>
+    <ID>ForbiddenVoid:OwnPositions.kt:(Void)?</ID>
+    <ID>ForbiddenVoid:OwnPositions.kt:&lt;no name provided&gt;$Void</ID>
+    <ID>ForbiddenVoid:OwnPositions.kt:@Ann&lt;Int&gt; Void?</ID>
+    <ID>ForbiddenVoid:OwnPositions.kt:Alias?</ID>
+    <ID>ForbiddenVoid:OwnPositions.kt:D$Void</ID>
+    <ID>ForbiddenVoid:OwnPositions.kt:E$Void</ID>
+    <ID>ForbiddenVoid:OwnPositions.kt:F$Void</ID>
+    <ID>ForbiddenVoid:OwnPositions.kt:F$Void?</ID>
+    <ID>ForbiddenVoid:OwnPositions.kt:F.&lt;no name provided&gt;$Void</ID>
+    <ID>ForbiddenVoid:OwnPositions.kt:G$Void</ID>
+    <ID>ForbiddenVoid:OwnPositions.kt:H$Void</ID>
+    <ID>ForbiddenVoid:OwnPositions.kt:Void</ID>
+    <ID>ForbiddenVoid:OwnPositions.kt:Void?</ID>
+    <ID>ForbiddenVoid:OwnPositions.kt:java.lang.Void?</ID>
+    <ID>ForbiddenVoid:OwnPrivateClassOtherFile.kt:Void?</ID>
+    <ID>ForbiddenVoid:OwnProjectClass.kt:java.lang.Void?</ID>
+    <ID>ForbiddenVoid:OwnQualifiers.kt:Void</ID>
+    <ID>ForbiddenVoid:OwnShadowedGeneric.kt:Nothingness?</ID>
+    <ID>ForbiddenVoid:OwnStarJava.kt:Void?</ID>
+    <ID>ForbiddenVoid:OwnStarMissing.kt:Void?</ID>
+    <ID>ForbiddenVoid:OwnSupertypeNested.kt:J$Void?</ID>
+    <ID>ForbiddenVoid:OwnSupertypeNested.kt:K$Void?</ID>
+    <ID>ForbiddenVoid:OwnSuppressArgument.kt:Void</ID>
+    <ID>ForbiddenVoid:OwnTypeArguments.kt:Alias2</ID>
+    <ID>ForbiddenVoid:OwnTypeArguments.kt:Chain?</ID>
+    <ID>ForbiddenVoid:OwnTypeArguments.kt:Nul</ID>
+    <ID>ForbiddenVoid:OwnTypeArguments.kt:Nul?</ID>
+    <ID>ForbiddenVoid:OwnTypeArguments.kt:Outer$Void</ID>
+    <ID>ForbiddenVoid:OwnTypeArguments.kt:Void</ID>
+    <ID>ForbiddenVoid:OwnTypeArguments.kt:Void?</ID>
+    <ID>ForbiddenVoid:OwnTypeArguments.kt:W$Void</ID>
+    <ID>ForbiddenVoid:OwnTypeArguments.kt:java.lang.Void</ID>
+    <ID>ForbiddenVoid:OwnUnresolved.kt:Void</ID>
+    <ID>ForbiddenVoid:OwnVararg.kt:Void</ID>
+  </CurrentIssues>
+</SmellBaseline>

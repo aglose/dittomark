@@ -1,0 +1,86 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>NonBooleanPropertyPrefixedWithIs:Case06.kt:O$var isDefault: Int</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:Case07.kt:O$var isDefault: Inner</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:Case17.kt:O$var isDefault: Int = 0</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:Case18.kt:O$var isDefault = 0</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:Case19.kt:O$var isDefault = listOf(1, 2, 3)</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:Case20.kt:O$var isDefault: Inner = Inner()</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:Case23.kt:var isDefault: Int = 0</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:Case28.kt:Foo$val isBar: StateFlow&lt;Boolean&gt;</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:Case29.kt:Foo$val isBar: StateFlow&lt;Boolean&gt;</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:Case30.kt:Foo$val isBar: StateFlow&lt;String&gt;</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:Case31.kt:Foo$val isBar: StateFlow&lt;Boolean?&gt;</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:Case32.kt:Foo$val isBar: StateFlow&lt;Boolean&gt;?</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:Case33.kt:Foo$val isBar: DataProvider&lt;Boolean, Int&gt;</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:Case34.kt:Foo$val isBar: BooleanProvider</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:Case35.kt:Foo$// no explicit type annotation val isBar = MutableStateFlow(false)</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:Case35.kt:Foo$// with explicit type annotation val isBaz: MutableStateFlow&lt;Boolean&gt; = MutableStateFlow(true)</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:Case36.kt:Foo$val isBar: () -&gt; StateFlow&lt;Boolean&gt;</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:Case37.kt:Foo$val isBar: (String) -&gt; StateFlow&lt;Boolean&gt;</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:Case38.kt:Foo$val isBar: StateFlow&lt;AtomicBoolean&gt;</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:Case39.kt:Foo$val isBar: StateFlow&lt;Boolean&gt;</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:Case40.kt:Foo$val isBar: BoolStateFlow</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:Case41.kt:Foo$// resolves to MutableState&lt;Boolean&gt; var isDirectBar = mutableStateOf(false)</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:/** * Documented. */ @Deprecated("x") val isDocumented = 1</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Base$val isBase: Int</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Impl$override val isBase: Int</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Shadowing$val isOwn = Boolean()</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Shadowing$val isOwnTyped: Boolean = Boolean()</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:SuppressedMember$val isOther = 1</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val `isQuoted`: Int</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isAny: Any = 1</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isArray: Array&lt;Boolean&gt;</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isAtomicList: List&lt;AtomicBoolean&gt;</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isBooleanArray: BooleanArray</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isChar = 'a'</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isCopy = Generic(1)</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isCount: Count</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isDouble = 1.0</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isFlow: StateFlow&lt;Boolean&gt;</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isFlowAlias: StateFlow&lt;Flag&gt;</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isFlowFlow: StateFlow&lt;StateFlow&lt;Boolean&gt;&gt;</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isFlowFn: () -&gt; StateFlow&lt;Boolean&gt;</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isFlowNullable: StateFlow&lt;Boolean?&gt;</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isFlowOfInt: StateFlow&lt;Int&gt;</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isFunction = { 1 }</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isFunctionRef = ::String</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isGeneric: Generic&lt;Boolean&gt;</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isGenericInt: Generic&lt;Int&gt;</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isGetter get() = "a"</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isGetterTyped: Int get() = 1</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isInner: Outer.Inner</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isLazy by lazy { 1 }</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isLazyTyped: Int by lazy { 1 }</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isList = listOf(1)</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isLiteral = 1</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isLong = 1L</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isLower: Int</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isNames: Names</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isNested: Outer.Nested</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isNew = Outer()</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isNothing: Nothing? = null</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isNullLiteral = null</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isNullableFnInt: (() -&gt; Int)?</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isNullableInt: Int?</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isObject = object {}</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isOverridden: Int = 1</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isProviderInt: Provider&lt;Int&gt;</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isStar: Generic&lt;*&gt;</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isString = "a"</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isSuspendInt: suspend () -&gt; Int</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isTwo: Two&lt;Boolean, Boolean&gt;</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isUnit: () -&gt; Unit</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isWrapped: Wrapper&lt;Boolean&gt;</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isWrappedInt: Wrapper&lt;Int&gt;</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$val isÄnder: Int</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types$vararg val isVararg: Int</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types.Companion$const val isConst = 1</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:Types.Companion$val isInCompanion = 1</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:val String.isExtension: Int get() = 1</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:val isLocal = 1</ID>
+    <ID>NonBooleanPropertyPrefixedWithIs:OwnTypes.kt:val isTop = 1</ID>
+  </CurrentIssues>
+</SmellBaseline>

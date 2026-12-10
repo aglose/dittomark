@@ -1,0 +1,16 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MissingStackTraceRecoverable:Case01.kt:BadFieldException : Exception</ID>
+    <ID>MissingStackTraceRecoverable:Case02.kt:BadBodyFieldException : RuntimeException</ID>
+    <ID>MissingStackTraceRecoverable:Case03.kt:BadDelegatedException : Exception</ID>
+    <ID>MissingStackTraceRecoverable:Case04.kt:BadNoCtorException : Exception</ID>
+    <ID>MissingStackTraceRecoverable:Case05.kt:PrivateCtorException : Exception</ID>
+    <ID>MissingStackTraceRecoverable:Case06.kt:PrivateClassException : Exception</ID>
+    <ID>MissingStackTraceRecoverable:Case07.kt:Outer$InnerException : Exception</ID>
+    <ID>MissingStackTraceRecoverable:Case14.kt:GoodRecoverableException : ExceptionCopyableThrowable</ID>
+    <ID>MissingStackTraceRecoverable:Case16.kt:BaseWithField : Exception</ID>
+    <ID>MissingStackTraceRecoverable:Case16.kt:SubException : BaseWithField</ID>
+  </CurrentIssues>
+</SmellBaseline>

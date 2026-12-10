@@ -1,0 +1,14 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>NullableToStringCall:Cases.kt:$s</ID>
+    <ID>NullableToStringCall:Cases.kt:${s?.length}</ID>
+    <ID>NullableToStringCall:Cases.kt:${s?.toString()}</ID>
+    <ID>NullableToStringCall:Cases.kt:${s}</ID>
+    <ID>NullableToStringCall:Cases.kt:Outer$toString()</ID>
+    <ID>NullableToStringCall:Cases.kt:custom.toString()</ID>
+    <ID>NullableToStringCall:Cases.kt:s.toString()</ID>
+    <ID>NullableToStringCall:Cases.kt:toString()</ID>
+  </CurrentIssues>
+</SmellBaseline>

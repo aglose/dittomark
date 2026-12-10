@@ -1,0 +1,17 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ElseCaseInsteadOfExhaustiveWhen:Cases.kt:when (a) { Color.RED -&gt; 1; else -&gt; 2 }</ID>
+    <ID>ElseCaseInsteadOfExhaustiveWhen:Cases.kt:when (b) { true -&gt; 1; else -&gt; 2 }</ID>
+    <ID>ElseCaseInsteadOfExhaustiveWhen:Cases.kt:when (c) { Color.RED -&gt; 1; else -&gt; 2 }</ID>
+    <ID>ElseCaseInsteadOfExhaustiveWhen:Cases.kt:when (ca) { Color.RED -&gt; 1; else -&gt; 2 }</ID>
+    <ID>ElseCaseInsteadOfExhaustiveWhen:Cases.kt:when (ce) { CrossEnum.A -&gt; 1; else -&gt; 2 }</ID>
+    <ID>ElseCaseInsteadOfExhaustiveWhen:Cases.kt:when (cs) { is CrossSealed.One -&gt; 1; else -&gt; 2 }</ID>
+    <ID>ElseCaseInsteadOfExhaustiveWhen:Cases.kt:when (nb) { true -&gt; 1; else -&gt; 2 }</ID>
+    <ID>ElseCaseInsteadOfExhaustiveWhen:Cases.kt:when (nc) { Color.RED -&gt; 1; else -&gt; 2 }</ID>
+    <ID>ElseCaseInsteadOfExhaustiveWhen:Cases.kt:when (r) { is Res.Ok -&gt; 1; else -&gt; 2 }</ID>
+    <ID>ElseCaseInsteadOfExhaustiveWhen:Cases.kt:when (s) { is State.Idle -&gt; 1; else -&gt; 2 }</ID>
+    <ID>ElseCaseInsteadOfExhaustiveWhen:Cases.kt:when (val x = c) { Color.RED -&gt; 1; else -&gt; 2 }</ID>
+  </CurrentIssues>
+</SmellBaseline>

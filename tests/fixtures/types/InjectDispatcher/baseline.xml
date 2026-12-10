@@ -1,0 +1,29 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>InjectDispatcher:Case01.kt:IO</ID>
+    <ID>InjectDispatcher:Case07.kt:DispatcherUser$IO</ID>
+    <ID>InjectDispatcher:Case08.kt:IO</ID>
+    <ID>InjectDispatcher:Case09.kt:MyRepository$IO</ID>
+    <ID>InjectDispatcher:Case11.kt:DispatcherUser$IO</ID>
+    <ID>InjectDispatcher:Case12.kt:DispatcherUser$IO</ID>
+    <ID>InjectDispatcher:Case14.kt:Default</ID>
+    <ID>InjectDispatcher:Case14.kt:IO</ID>
+    <ID>InjectDispatcher:Case14.kt:Unconfined</ID>
+    <ID>InjectDispatcher:Case15.kt:Derived$IO</ID>
+    <ID>InjectDispatcher:Case15.kt:IO</ID>
+    <ID>InjectDispatcher:Case15.kt:Repo$IO</ID>
+    <ID>InjectDispatcher:Case16.kt:Default</ID>
+    <ID>InjectDispatcher:Case16.kt:IO</ID>
+    <ID>InjectDispatcher:Case16.kt:MyDispatchers$IO</ID>
+    <ID>InjectDispatcher:Case16.kt:Qualified$IO</ID>
+    <ID>InjectDispatcher:Case16.kt:Short$IO</ID>
+    <ID>InjectDispatcher:Case16.kt:Unconfined</ID>
+    <ID>InjectDispatcher:Case17.kt:Default</ID>
+    <ID>InjectDispatcher:Case17.kt:Holder$Default</ID>
+    <ID>InjectDispatcher:Case17.kt:Holder.Companion$IO</ID>
+    <ID>InjectDispatcher:Case17.kt:IO</ID>
+    <ID>InjectDispatcher:Case17.kt:Unconfined</ID>
+  </CurrentIssues>
+</SmellBaseline>

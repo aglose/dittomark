@@ -357,11 +357,23 @@ pub fn all_of_findings(run: &Run, root: &Path, wanted: &dyn Fn(usize, &Finding) 
                     }
                 }
             }
+            // `Entity.from(reported, element)`: the entity is another element than the one the
+            // finding is at. detekt 1.x had no such form for a rule that has it now
+            // (LongParameterList: `Entity.from(parameterList)`), and named the reported element.
+            let mut reported = None;
             if leaf.0 == crate::rules::SIG_NODE {
+                if leaf.1 != n {
+                    reported = Some(n);
+                }
                 (n, leaf) = (leaf.1, crate::rules::NO_SIG);
             }
             if (n as usize) < ws.tree.kind.len() {
-                out.insert(i, (entity_signature_at(&kf, n, leaf), legacy_entity_signature(&kf, n, leaf)));
+                let sig = entity_signature_at(&kf, n, leaf);
+                let legacy = match reported {
+                    Some(r) if (r as usize) < ws.tree.kind.len() => Some(entity_signature(&kf, r)).filter(|l| *l != sig),
+                    _ => legacy_entity_signature(&kf, n, leaf),
+                };
+                out.insert(i, (sig, legacy));
             }
         }
     }

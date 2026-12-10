@@ -1,0 +1,20 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>RedundantExplicitType:AliasCase.kt:val intAlias: IntAlias = 1</ID>
+    <ID>RedundantExplicitType:Cases.kt:val b: Boolean = true</ID>
+    <ID>RedundantExplicitType:Cases.kt:val barRef: Bar = Bar // typeRef.text ("Bar") == "Bar" -&gt; reported!</ID>
+    <ID>RedundantExplicitType:Cases.kt:val c: Char = 'a'</ID>
+    <ID>RedundantExplicitType:Cases.kt:val d: Double = 1.0</ID>
+    <ID>RedundantExplicitType:Cases.kt:val f2: Float = 1.0F</ID>
+    <ID>RedundantExplicitType:Cases.kt:val f: Float = 1.0f</ID>
+    <ID>RedundantExplicitType:Cases.kt:val fooCall: Foo = Foo()</ID>
+    <ID>RedundantExplicitType:Cases.kt:val i: Int = 1</ID>
+    <ID>RedundantExplicitType:Cases.kt:val ki: kotlin.Int = 42</ID>
+    <ID>RedundantExplicitType:Cases.kt:val l: Long = 1L</ID>
+    <ID>RedundantExplicitType:Cases.kt:val nullableInt: Int? = 1</ID>
+    <ID>RedundantExplicitType:Cases.kt:val s2: kotlin.String = "hello $i"</ID>
+    <ID>RedundantExplicitType:Cases.kt:val s: String = "hello"</ID>
+  </CurrentIssues>
+</SmellBaseline>

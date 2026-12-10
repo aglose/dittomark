@@ -1,0 +1,12 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CoroutineLaunchedInTestWithoutRunTest:Case01.kt:C$@Test fun testLaunch</ID>
+    <ID>CoroutineLaunchedInTestWithoutRunTest:Case02.kt:C$@Test fun testAsync</ID>
+    <ID>CoroutineLaunchedInTestWithoutRunTest:Case03.kt:C$@Test fun testLaunchIn</ID>
+    <ID>CoroutineLaunchedInTestWithoutRunTest:Case04.kt:C$@Test fun testHelper</ID>
+    <ID>CoroutineLaunchedInTestWithoutRunTest:Case06.kt:C$@Test fun testRunTestBlock</ID>
+    <ID>CoroutineLaunchedInTestWithoutRunTest:Case12.kt:C$@Test fun withComment</ID>
+  </CurrentIssues>
+</SmellBaseline>

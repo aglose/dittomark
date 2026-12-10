@@ -1,0 +1,49 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UnnecessaryBracesAroundTrailingLambda:Case02.kt:p</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:Case05.kt:p</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:Case07.kt:p</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:Case09.kt:A</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:Case16.kt:bar</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:Case17.kt:bar</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:Case19.kt:foo { "one" } ({ "two" })</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:Case21.kt:runSuspend</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:Case23.kt:foo</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:Comparator</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:Holder$Holder</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:Holder$member</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:Holder$prop</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:Holder$this({ })</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:Listener</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:Runnable</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:aliased</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:aliasedGeneric</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:apply</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:ext</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:fn</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:fn2</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:forEach</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:generic</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:genericBound</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:genericFn</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:genericList</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:lazy</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:let</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:local</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:map</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:member</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:nullable</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:plain</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:prop</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:receiver</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:refs</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:repeat</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:run</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:sortedBy</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:suspending</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:twoFns</ID>
+    <ID>UnnecessaryBracesAroundTrailingLambda:OwnLocal.kt:withDefaults</ID>
+  </CurrentIssues>
+</SmellBaseline>

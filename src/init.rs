@@ -480,27 +480,43 @@ pub fn detect(root: &Path) -> Found {
             let appliers: Vec<&str> = conventions.iter().map(|(_, t)| t.as_str()).chain(module_scripts().map(|(_, t)| t.as_str())).filter(|t| applies_detekt(t)).collect();
             let everywhere = !appliers.is_empty() && appliers.iter().all(|t| typed::disables_plain_detekt(t));
             found.detekt_excludes.add(everywhere, DETEKT_TEST_SETS.iter().map(|g| g.to_string()).collect(), &off_in);
-            // Collect convention plugin ids that apply `com.android.test`, plus direct uses.
+            // The ids that make a module a `com.android.test` one: the plugin's own, and those of the
+            // convention plugins that apply it (`company.android.test`). A convention plugin that
+            // only reacts to it (`withPlugin("com.android.test") { … }`) is none.
+            let agp_test_accessors = accessors(&["com.android.test"]);
             let mut android_test_ids: Vec<String> = vec!["com.android.test".to_string()];
             for (cf, ct) in &conventions {
-                if ct.contains("com.android.test") {
-                    if let Some(stem) = cf.rsplit('/').next().and_then(|n| n.strip_suffix(".gradle.kts").or_else(|| n.strip_suffix(".gradle"))) {
+                let by_accessor = agp_test_accessors.iter().any(|a| ct.lines().any(|l| l.contains("apply") && l.contains(&format!("{a}.get().pluginId"))));
+                if applies(ct, &["com.android.test"], &agp_test_accessors).is_none() && !by_accessor && !applies_class(ct, "TestPlugin") {
+                    continue;
+                }
+                // One plugin for every kind of module, which applies `com.android.test` to some:
+                // the modules it is applied to cannot be told apart by its id.
+                const OTHER_KINDS: &[&str] = &["com.android.application", "com.android.library", "com.android.dynamic-feature", "com.android.kotlin.multiplatform.library"];
+                if applies(ct, OTHER_KINDS, &accessors(OTHER_KINDS)).is_some() || applies_class(ct, "AppPlugin") || applies_class(ct, "LibraryPlugin") {
+                    continue;
+                }
+                let name = cf.rsplit('/').next().unwrap_or(cf);
+                // A precompiled script plugin is named by its file.
+                if let Some(stem) = name.strip_suffix(".gradle.kts").or_else(|| name.strip_suffix(".gradle")) {
+                    if !android_test_ids.iter().any(|i| i == stem) {
                         android_test_ids.push(stem.to_string());
                     }
-                    // Also check `gradlePlugin { plugins { register(...) { id = "..."; implementationClass = "..." } } }`.
-                    if let Some(cls) = cf.rsplit('/').next().and_then(|n| n.strip_suffix(".kt")) {
-                        for (sf, st) in &scripts {
-                            if plugin_dirs.iter().any(|d| in_dir(sf, d)) && st.contains(cls) {
-                                for line in st.lines() {
-                                    if line.contains("id") && line.contains('=') {
-                                        for q in quoted(line) {
-                                            if q.contains('.') && !android_test_ids.contains(&q.to_string()) {
-                                                android_test_ids.push(q.to_string());
-                                            }
-                                        }
-                                    }
-                                }
-                            }
+                    continue;
+                }
+                // A plugin class is named where its build registers it:
+                // `gradlePlugin { plugins { register("x") { id = "…"; implementationClass = "…" } } }`,
+                // in the plugin build's own script, which may be outside the root (an included build).
+                let Some(cls) = [".kt", ".java", ".groovy"].iter().find_map(|e| name.strip_suffix(e)) else { continue };
+                for (_, st) in build_texts.iter().filter(|(f, _)| plugin_self(f)) {
+                    for id in registered_plugin_ids(st, cls) {
+                        let id = match id {
+                            RegisteredId::Literal(id) => Some(id),
+                            // `id = libs.plugins.company.android.test.get().pluginId`
+                            RegisteredId::Accessor(a) => catalogs.iter().find_map(|c| c.plugins.iter().find(|p| format!("{}.plugins.{}", c.name, p.alias.replace(['-', '_'], ".")) == a).map(|p| p.id.clone())),
+                        };
+                        if let Some(id) = id.filter(|id| !android_test_ids.contains(id)) {
+                            android_test_ids.push(id);
                         }
                     }
                 }
@@ -979,6 +995,73 @@ fn applies(text: &str, ids: &[&str], accessors: &[String]) -> Option<bool> {
         look(a, true);
     }
     found
+}
+
+/// How a plugin build's script gives a registered plugin's id.
+#[derive(Debug, PartialEq)]
+enum RegisteredId {
+    /// `id = "company.android.test"`
+    Literal(String),
+    /// `id = libs.plugins.company.android.test.get().pluginId`: the catalog accessor.
+    Accessor(String),
+}
+
+/// The ids a plugin build's script registers the plugin class `class` under: of each
+/// `{ id = …; implementationClass = "…" }` block (`register("x") { … }`, `create("x") { … }`,
+/// Groovy's `x { … }`) whose implementation class is `class`, by its simple or qualified name.
+fn registered_plugin_ids(text: &str, class: &str) -> Vec<RegisteredId> {
+    let mut out = Vec::new();
+    let b = text.as_bytes();
+    for (at, _) in text.match_indices("implementationClass") {
+        let line_end = text[at..].find('\n').map_or(text.len(), |i| at + i);
+        let named = quoted(&text[at..line_end]).first().is_some_and(|q| *q == class || q.ends_with(&format!(".{class}")));
+        if !named {
+            continue;
+        }
+        // The block around it: back to its `{`, forward to its `}`.
+        let (mut depth, mut open) = (0i32, None);
+        for i in (0..at).rev() {
+            match b[i] {
+                b'}' => depth += 1,
+                b'{' if depth == 0 => {
+                    open = Some(i);
+                    break;
+                }
+                b'{' => depth -= 1,
+                _ => {}
+            }
+        }
+        let Some(open) = open else { continue };
+        let mut depth = 0i32;
+        let mut close = text.len();
+        for (i, c) in b.iter().enumerate().skip(open) {
+            match c {
+                b'{' => depth += 1,
+                b'}' => {
+                    depth -= 1;
+                    if depth == 0 {
+                        close = i;
+                        break;
+                    }
+                }
+                _ => {}
+            }
+        }
+        for line in text[open + 1..close].split(['\n', ';']) {
+            let t = line.trim();
+            let Some(rest) = t.strip_prefix("id") else { continue };
+            let rest = rest.trim_start();
+            // `id = …`, or Groovy's `id '…'`; not `idea`, not `implementationClass`.
+            let Some(value) = rest.strip_prefix('=').or_else(|| rest.starts_with(['"', '\'']).then_some(rest)) else { continue };
+            let value = value.trim();
+            if let Some(q) = quoted(value).first() {
+                out.push(RegisteredId::Literal(q.to_string()));
+            } else if let Some(a) = value.strip_suffix(".get().pluginId").or_else(|| value.strip_suffix(".get().getPluginId()")) {
+                out.push(RegisteredId::Accessor(a.to_string()));
+            }
+        }
+    }
+    out
 }
 
 /// Whether a script applies a plugin by its class (`apply<DetektPlugin>()`,

@@ -1,0 +1,35 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>RedundantHigherOrderMapUsage:Case01.kt:map</ID>
+    <ID>RedundantHigherOrderMapUsage:Case02.kt:map</ID>
+    <ID>RedundantHigherOrderMapUsage:Case03.kt:map</ID>
+    <ID>RedundantHigherOrderMapUsage:Case04.kt:map</ID>
+    <ID>RedundantHigherOrderMapUsage:Case05.kt:map</ID>
+    <ID>RedundantHigherOrderMapUsage:Case06.kt:map</ID>
+    <ID>RedundantHigherOrderMapUsage:Case07.kt:map</ID>
+    <ID>RedundantHigherOrderMapUsage:Case08.kt:map</ID>
+    <ID>RedundantHigherOrderMapUsage:Case09.kt:map</ID>
+    <ID>RedundantHigherOrderMapUsage:Case10.kt:map</ID>
+    <ID>RedundantHigherOrderMapUsage:Case11.kt:map</ID>
+    <ID>RedundantHigherOrderMapUsage:Case12.kt:map</ID>
+    <ID>RedundantHigherOrderMapUsage:Case17.kt:map</ID>
+    <ID>RedundantHigherOrderMapUsage:Case18.kt:map</ID>
+    <ID>RedundantHigherOrderMapUsage:Case19.kt:map</ID>
+    <ID>RedundantHigherOrderMapUsage:Case20.kt:map</ID>
+    <ID>RedundantHigherOrderMapUsage:Case21.kt:Box$map</ID>
+    <ID>RedundantHigherOrderMapUsage:Case21.kt:map</ID>
+    <ID>RedundantHigherOrderMapUsage:Case22.kt:map</ID>
+    <ID>RedundantHigherOrderMapUsage:Case23.kt:map</ID>
+    <ID>RedundantHigherOrderMapUsage:Case24.kt:map</ID>
+    <ID>RedundantHigherOrderMapUsage:Case25.kt:map</ID>
+    <ID>RedundantHigherOrderMapUsage:Case26.kt:map</ID>
+    <ID>RedundantHigherOrderMapUsage:Case27.kt:map</ID>
+    <ID>RedundantHigherOrderMapUsage:Case28.kt:map</ID>
+    <ID>RedundantHigherOrderMapUsage:Case29.kt:map</ID>
+    <ID>RedundantHigherOrderMapUsage:Case30.kt:map</ID>
+    <ID>RedundantHigherOrderMapUsage:Case31.kt:map</ID>
+    <ID>RedundantHigherOrderMapUsage:Case32.kt:map</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -1,0 +1,29 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>VarCouldBeVal:Case02.kt:private var a = 1</ID>
+    <ID>VarCouldBeVal:Case05.kt:private var a = 1</ID>
+    <ID>VarCouldBeVal:Case10.kt:A$private var a = 1</ID>
+    <ID>VarCouldBeVal:Case16.kt:var a = 1</ID>
+    <ID>VarCouldBeVal:Case17.kt:var a = 1</ID>
+    <ID>VarCouldBeVal:Case18.kt:var shadowed = 1</ID>
+    <ID>VarCouldBeVal:Case19.kt:&lt;no name provided&gt;$private var myVar: String? = null</ID>
+    <ID>VarCouldBeVal:Case19.kt:&lt;no name provided&gt;$var myVar = value</ID>
+    <ID>VarCouldBeVal:Case21.kt:&lt;no name provided&gt;$var myVar = value</ID>
+    <ID>VarCouldBeVal:Case22.kt:&lt;no name provided&gt;$var test: Boolean = true</ID>
+    <ID>VarCouldBeVal:Case34.kt:A$private lateinit var test: String</ID>
+    <ID>VarCouldBeVal:Case36.kt:/** Documented. */ @Suppress("SomethingElse") private var documented = 1</ID>
+    <ID>VarCouldBeVal:Case36.kt:Qualified$private var theirs = 1</ID>
+    <ID>VarCouldBeVal:Case36.kt:var `a` = 1</ID>
+    <ID>VarCouldBeVal:Case36.kt:var c = 1</ID>
+    <ID>VarCouldBeVal:Case36.kt:var outer = 1</ID>
+    <ID>VarCouldBeVal:Case36.kt:var p = 1</ID>
+    <ID>VarCouldBeVal:Case36.kt:var q = intArrayOf(1)</ID>
+    <ID>VarCouldBeVal:Case37.kt:&lt;no name provided&gt;$private var hidden = 1</ID>
+    <ID>VarCouldBeVal:Case37.kt:&lt;no name provided&gt;$var afterwards = 1</ID>
+    <ID>VarCouldBeVal:Case37.kt:&lt;no name provided&gt;$var first = 1</ID>
+    <ID>VarCouldBeVal:Case37.kt:&lt;no name provided&gt;$var stays = 1</ID>
+    <ID>VarCouldBeVal:Case37.kt:&lt;no name provided&gt;$var untouched = 1</ID>
+  </CurrentIssues>
+</SmellBaseline>

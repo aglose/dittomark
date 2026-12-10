@@ -1,0 +1,46 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ArgumentListWrapping:Wrapped.kt:Wrapped.Inner$)</ID>
+    <ID>ArgumentListWrapping:Wrapped.kt:Wrapped.Inner$1</ID>
+    <ID>BinaryExpressionWrapping:Wrapped.kt:Wrapped$ </ID>
+    <ID>BracesOnIfStatements:Wrapped.kt:Wrapped$else</ID>
+    <ID>BracesOnIfStatements:Wrapped.kt:Wrapped$if</ID>
+    <ID>ClassOrdering:Wrapped.kt:Wrapped$val text: String = if (first &gt; second) { "first" } else { "second" }</ID>
+    <ID>ExpressionBodySyntax:Wrapped.kt:Wrapped$return first == other.first &amp;&amp; second == other.second &amp;&amp; total == other.total &amp;&amp; first + second == other.first + other.second</ID>
+    <ID>FunKeywordSpacing:Wrapped.kt:Wrapped.Inner$ </ID>
+    <ID>FunctionExpressionBody:Wrapped.kt:Wrapped${</ID>
+    <ID>FunctionExpressionBody:Wrapped.kt:{</ID>
+    <ID>IfElseWrapping:Wrapped.kt:Wrapped${</ID>
+    <ID>Kdoc:Wrapped.kt:/**</ID>
+    <ID>Kdoc:Wrapped.kt:Wrapped$/**</ID>
+    <ID>MaxLineLength:Wrapped.kt:Wrapped$fun</ID>
+    <ID>MaximumLineLength:Wrapped.kt:Wrapped$ </ID>
+    <ID>MultilineExpressionWrapping:Wrapped.kt:Wrapped$first</ID>
+    <ID>MultilineExpressionWrapping:Wrapped.kt:Wrapped.Inner$listOf</ID>
+    <ID>NoConsecutiveComments:Wrapped.kt:Wrapped$/**</ID>
+    <ID>NoEmptyFirstLineInClassBody:Wrapped.kt:Wrapped$ </ID>
+    <ID>NoEmptyFirstLineInClassBody:Wrapped.kt:Wrapped.Inner$ </ID>
+    <ID>NoMultipleSpaces:Wrapped.kt:Wrapped.Inner$ </ID>
+    <ID>ParameterListWrapping:Wrapped.kt:Wrapped$)</ID>
+    <ID>ParameterListWrapping:Wrapped.kt:Wrapped$other</ID>
+    <ID>StatementWrapping:Wrapped.kt:Wrapped$"</ID>
+    <ID>StatementWrapping:Wrapped.kt:Wrapped$return</ID>
+    <ID>StatementWrapping:Wrapped.kt:Wrapped$}</ID>
+    <ID>StatementWrapping:Wrapped.kt:return</ID>
+    <ID>StatementWrapping:Wrapped.kt:}</ID>
+    <ID>TrailingCommaOnCallSite:Wrapped.kt:Wrapped.Inner$)</ID>
+    <ID>UndocumentedPublicClass:Wrapped.kt:Wrapped$Inner</ID>
+    <ID>UndocumentedPublicFunction:Wrapped.kt:Wrapped.Inner$fun twoSpaces</ID>
+    <ID>UndocumentedPublicFunction:Wrapped.kt:fun topLevel: Int</ID>
+    <ID>UndocumentedPublicProperty:Wrapped.kt:Wrapped$val first: Int</ID>
+    <ID>UndocumentedPublicProperty:Wrapped.kt:Wrapped$val second: Int</ID>
+    <ID>UndocumentedPublicProperty:Wrapped.kt:Wrapped$val text: String = if (first &gt; second) { "first" } else { "second" }</ID>
+    <ID>UndocumentedPublicProperty:Wrapped.kt:Wrapped$val total = first + second</ID>
+    <ID>Wrapping:Wrapped.kt: </ID>
+    <ID>Wrapping:Wrapped.kt:Wrapped$ </ID>
+    <ID>Wrapping:Wrapped.kt:Wrapped.Inner$1</ID>
+    <ID>Wrapping:Wrapped.kt:Wrapped.Inner$2</ID>
+  </CurrentIssues>
+</SmellBaseline>

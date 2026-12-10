@@ -1,0 +1,20 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UnnecessaryFullyQualifiedName:Case01.kt:case01.Outer()</ID>
+    <ID>UnnecessaryFullyQualifiedName:Case01.kt:case01.Outer.Inner</ID>
+    <ID>UnnecessaryFullyQualifiedName:Case01.kt:case01.WithComp</ID>
+    <ID>UnnecessaryFullyQualifiedName:Case01.kt:case01.topFun()</ID>
+    <ID>UnnecessaryFullyQualifiedName:Case01.kt:case01.topIgnored()</ID>
+    <ID>UnnecessaryFullyQualifiedName:Case01.kt:java.lang.Deprecated</ID>
+    <ID>UnnecessaryFullyQualifiedName:Case01.kt:java.lang.System</ID>
+    <ID>UnnecessaryFullyQualifiedName:Case01.kt:java.util.ArrayList&lt;String&gt;</ID>
+    <ID>UnnecessaryFullyQualifiedName:Case01.kt:java.util.Calendar</ID>
+    <ID>UnnecessaryFullyQualifiedName:Case01.kt:java.util.Date</ID>
+    <ID>UnnecessaryFullyQualifiedName:Case01.kt:java.util.List&lt;String&gt;</ID>
+    <ID>UnnecessaryFullyQualifiedName:Case01.kt:kotlin.math.max(1, 2)</ID>
+    <ID>UnnecessaryFullyQualifiedName:Case04.kt:case01.deep.sub.DeepClass</ID>
+    <ID>UnnecessaryFullyQualifiedName:Case04.kt:case01.ignored.IgnoredClass</ID>
+  </CurrentIssues>
+</SmellBaseline>

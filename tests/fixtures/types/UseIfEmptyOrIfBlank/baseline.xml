@@ -1,0 +1,12 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UseIfEmptyOrIfBlank:Case01.kt:isEmpty</ID>
+    <ID>UseIfEmptyOrIfBlank:Case02.kt:isBlank</ID>
+    <ID>UseIfEmptyOrIfBlank:Case03.kt:isNotEmpty</ID>
+    <ID>UseIfEmptyOrIfBlank:Case04.kt:isNotBlank</ID>
+    <ID>UseIfEmptyOrIfBlank:Case05.kt:isEmpty</ID>
+    <ID>UseIfEmptyOrIfBlank:Case09.kt:isEmpty</ID>
+  </CurrentIssues>
+</SmellBaseline>

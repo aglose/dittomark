@@ -1,0 +1,101 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UseCheckOrError:Case01.kt:throw IllegalStateException()</ID>
+    <ID>UseCheckOrError:Case02.kt:throw IllegalStateException()</ID>
+    <ID>UseCheckOrError:Case03.kt:throw IllegalStateException("More details")</ID>
+    <ID>UseCheckOrError:Case04.kt:throw IllegalStateException()</ID>
+    <ID>UseCheckOrError:Case05.kt:throw java.lang.IllegalStateException()</ID>
+    <ID>UseCheckOrError:Case06.kt:throw kotlin.IllegalStateException()</ID>
+    <ID>UseCheckOrError:Case10.kt:throw IllegalStateException("message")</ID>
+    <ID>UseCheckOrError:Case11.kt:throw IllegalStateException("message")</ID>
+    <ID>UseCheckOrError:Case14.kt:throw IllegalStateException(throwable.toString())</ID>
+    <ID>UseCheckOrError:Case15.kt:throw IllegalStateException("b")</ID>
+    <ID>UseCheckOrError:Own01Args.kt:Init$throw IllegalStateException("x")</ID>
+    <ID>UseCheckOrError:Own01Args.kt:Init$throw IllegalStateException()</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw (IllegalStateException())</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException("$s")</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException("a" + 1)</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException("a" + IllegalStateException("b"))</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException("a" + s)</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException("missing")</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException("wrapped")</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException("x")</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException()</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException().also { throw IllegalStateException() }</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException().apply { initCause(e) }</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException(1.toString())</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException(String.format("%s", s))</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException(StringBuilder().toString())</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException(e.message ?: "")</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException(e.message)</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException(e.message.orEmpty())</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException(e.toString())</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException(h.maybe)</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException(h.text)</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException(id("a"))</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException(id(s))</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException(if (s.isEmpty()) "a" else "b")</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException(if (s.isEmpty()) "a" else null)</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException(maybeStr())</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException(message = "x")</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException(message = s)</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException(ms ?: "x")</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException(ms!!)</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException(ms)</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException(rest.joinToString())</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException(s + 1)</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException(s)</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException(s.length.toString())</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException(s[0].toString())</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException(str())</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException(when { s.isEmpty() -&gt; "a"; else -&gt; "b" })</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw IllegalStateException({ "x" }())</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw a.IllegalStateException()</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw if (a &gt; 0) IllegalStateException() else Exception()</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw java.lang.IllegalStateException("x")</ID>
+    <ID>UseCheckOrError:Own01Args.kt:throw kotlin.IllegalStateException("x")</ID>
+    <ID>UseCheckOrError:Own02Shadow.kt:throw IllegalStateException("x") as Nothing</ID>
+    <ID>UseCheckOrError:Own02Shadow.kt:throw kotlin.IllegalStateException("x")</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException("${x}")</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException().also { println(); throw IllegalStateException("x") }</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(NAME)</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(StringBuilder().append("x").toString())</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(arr.joinToString())</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(arr[0])</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(buildString { append("x") })</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(delegated)</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(e.stackTraceToString())</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(inv[0])</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(l.first())</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(l[0])</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(lazyValue)</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(list.first())</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(list.get(0))</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(list[0])</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(list[0].trim())</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(map.getValue("k"))</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(map["k"])</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(ml.first())</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(more.first())</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(ms["k"])</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(rest.first())</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(rest.joinToString())</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(run { s })</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(s.let { it })</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(t.alias)</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(t.get())</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(t.value)</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(w)</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(with(s) { this })</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(x as? String)</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(x)</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(x.hashCode().toString())</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(x.toString())</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(x::class.qualifiedName)</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(x::class.simpleName)</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(y)</ID>
+    <ID>UseCheckOrError:Own03Types.kt:throw IllegalStateException(z)</ID>
+  </CurrentIssues>
+</SmellBaseline>

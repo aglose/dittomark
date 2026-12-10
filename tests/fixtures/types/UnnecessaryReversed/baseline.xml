@@ -1,0 +1,12 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UnnecessaryReversed:Case01.kt:reversed()</ID>
+    <ID>UnnecessaryReversed:Case02.kt:asReversed()</ID>
+    <ID>UnnecessaryReversed:Case03.kt:reversed()</ID>
+    <ID>UnnecessaryReversed:Case04.kt:asReversed()</ID>
+    <ID>UnnecessaryReversed:Case05.kt:sorted()</ID>
+    <ID>UnnecessaryReversed:Case06.kt:reversed()</ID>
+  </CurrentIssues>
+</SmellBaseline>

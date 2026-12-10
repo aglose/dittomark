@@ -3080,6 +3080,69 @@ fn model_detekt_build_scripts_skips_settings_and_defaults_budc_false() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// A project with no `detektBuildScripts` task (the root, which applies no convention plugin) has
+/// its `build.gradle.kts` checked by no detekt task: the main run must not check it under the main
+/// configuration, as it would any Kotlin file no set takes.
+#[test]
+fn model_scripts_no_build_script_task_takes_are_not_checked() {
+    use greenlight::model::DetektModel;
+
+    let dir = temp_dir("model-detekt-root-script");
+    let main_yml = write_file(&dir, "detekt.yml", "style:\n  MagicNumber:\n    active: false\n");
+    let kts_yml = write_file(&dir, "detekt-kts.yml", "style:\n  ForbiddenComment:\n    active: true\n");
+    // The root script and one in a directory that is no project: an EmptyFunctionBlock each, which
+    // the main configuration (build-upon-default-config = true) reports.
+    write_file(&dir, "build.gradle.kts", "// TODO: root build\nfun emptyRoot() {}\n");
+    write_file(&dir, "gradle/extra.gradle.kts", "fun emptyExtra() {}\n");
+    write_file(&dir, "app/build.gradle.kts", "// TODO: app build\nfun emptyApp() {}\n");
+    write_file(&dir, "app/src/main/kotlin/Empty.kt", "fun emptyMain() {}\n");
+
+    let model = Arc::new(Model {
+        key: key::staleness_key(&dir),
+        modules: vec![Module {
+            path: ":app".into(),
+            dir: "app".into(),
+            kind: Some("app".into()),
+            detekt: vec![
+                DetektModel {
+                    task: "detektDebug".into(),
+                    enabled: Some(true),
+                    config: vec![main_yml.to_string_lossy().into_owned()],
+                    build_upon_default_config: Some(true),
+                    ..DetektModel::default()
+                },
+                DetektModel {
+                    task: "detektBuildScripts".into(),
+                    enabled: Some(true),
+                    config: vec![kts_yml.to_string_lossy().into_owned()],
+                    includes: vec!["build.gradle.kts".into()],
+                    build_upon_default_config: None,
+                    ..DetektModel::default()
+                },
+            ],
+            ..Module::default()
+        }],
+        ..Model::default()
+    });
+
+    let mut cfg = Config::new(dir.clone());
+    cfg.lint_enabled = false;
+    cfg.ktlint_enabled = false;
+    cfg.detekt_defaults = true;
+    cfg.load_detekt_configs(&[main_yml]).unwrap();
+    cfg.model = Some(model);
+
+    let run = Engine::new(cfg).run();
+    let mut got: Vec<(String, &'static str)> = run.findings.iter().map(|f| (run.files[f.file as usize].rel.clone(), run.metas[f.rule as usize].id)).collect();
+    got.sort();
+    assert_eq!(
+        got,
+        vec![("app/build.gradle.kts".into(), "ForbiddenComment"), ("app/src/main/kotlin/Empty.kt".into(), "EmptyFunctionBlock")],
+        "the module's script is checked by its task alone, the sources by the main run, and the scripts no task takes by nothing: {got:?}"
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 #[test]
 fn vector_checks_stay_silent_when_gradle_min_sdk_is_unknown() {
     let dir = temp_dir("vector-unknown-min-sdk");

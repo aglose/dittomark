@@ -1,0 +1,48 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UnusedVariable:Case01.kt:val foo = 2 // not ignored</ID>
+    <ID>UnusedVariable:Case02.kt:val unused = 1</ID>
+    <ID>UnusedVariable:Case03.kt:val b = 32</ID>
+    <ID>UnusedVariable:Case04.kt:val a = 12</ID>
+    <ID>UnusedVariable:Case04.kt:val b = 12</ID>
+    <ID>UnusedVariable:Case06.kt:Test$val unused = used</ID>
+    <ID>UnusedVariable:Case07.kt:Test$val foo = "non-member" // not used</ID>
+    <ID>UnusedVariable:Case10.kt:i</ID>
+    <ID>UnusedVariable:Case11.kt:value</ID>
+    <ID>UnusedVariable:Case12.kt:index</ID>
+    <ID>UnusedVariable:Case12.kt:value</ID>
+    <ID>UnusedVariable:Case15.kt:val `in` = "foo"</ID>
+    <ID>UnusedVariable:Case19.kt:val detekt = 1</ID>
+    <ID>UnusedVariable:Case19.kt:val org = 1</ID>
+    <ID>UnusedVariable:Case20.kt:val detekt = 1</ID>
+    <ID>UnusedVariable:Case20.kt:val org = 1</ID>
+    <ID>UnusedVariable:Case21.kt:val unused = "unused"</ID>
+    <ID>UnusedVariable:Case22.kt:val unused = "unused"</ID>
+    <ID>UnusedVariable:Case23.kt:unused</ID>
+    <ID>UnusedVariable:Case25.kt:text</ID>
+    <ID>UnusedVariable:OwnCases.kt:&lt;no name provided&gt;$val localInLiteral = 1</ID>
+    <ID>UnusedVariable:OwnCases.kt:Holder$b</ID>
+    <ID>UnusedVariable:OwnCases.kt:Holder$d</ID>
+    <ID>UnusedVariable:OwnCases.kt:Holder$j</ID>
+    <ID>UnusedVariable:OwnCases.kt:Holder$second</ID>
+    <ID>UnusedVariable:OwnCases.kt:Holder$val inGetter = 2</ID>
+    <ID>UnusedVariable:OwnCases.kt:Holder$val inIf = 1</ID>
+    <ID>UnusedVariable:OwnCases.kt:Holder$val inInit = 1</ID>
+    <ID>UnusedVariable:OwnCases.kt:Holder$val innerUnused = it</ID>
+    <ID>UnusedVariable:OwnCases.kt:Holder$val lazyValue by lazy { 1 }</ID>
+    <ID>UnusedVariable:OwnCases.kt:Holder$val s = 1</ID>
+    <ID>UnusedVariable:OwnCases.kt:Holder$val sh = 1</ID>
+    <ID>UnusedVariable:OwnCases.kt:Holder$val subject = x.hashCode()</ID>
+    <ID>UnusedVariable:OwnCases.kt:Holder$val v = 1</ID>
+    <ID>UnusedVariable:OwnCases.kt:Holder$val v = 2</ID>
+    <ID>UnusedVariable:OwnScopes.kt:b</ID>
+    <ID>UnusedVariable:OwnScopes.kt:val `unused one` = 2</ID>
+    <ID>UnusedVariable:OwnScopes.kt:val counter = 0</ID>
+    <ID>UnusedVariable:OwnScopes.kt:val inTry = 1</ID>
+    <ID>UnusedVariable:OwnScopes.kt:val name = "x"</ID>
+    <ID>UnusedVariable:OwnSuppressAndDoc.kt:val kdocOnly = 2</ID>
+    <ID>UnusedVariable:OwnSuppressAndDoc.kt:val linked = 1</ID>
+  </CurrentIssues>
+</SmellBaseline>

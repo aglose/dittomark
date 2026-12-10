@@ -1,0 +1,15 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UnusedUnaryOperator:Case01.kt:+ 3</ID>
+    <ID>UnusedUnaryOperator:Case02.kt:- 3</ID>
+    <ID>UnusedUnaryOperator:Case03.kt:+ 3</ID>
+    <ID>UnusedUnaryOperator:Own01.kt:+ 0x10</ID>
+    <ID>UnusedUnaryOperator:Own01.kt:- (3)</ID>
+    <ID>UnusedUnaryOperator:Own01.kt:- 1</ID>
+    <ID>UnusedUnaryOperator:Own01.kt:- 2</ID>
+    <ID>UnusedUnaryOperator:Own01.kt:-1</ID>
+    <ID>UnusedUnaryOperator:Own01.kt:Init$- 2</ID>
+  </CurrentIssues>
+</SmellBaseline>

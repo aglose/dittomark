@@ -1,0 +1,55 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UnnecessaryFilter:Case01.kt:filter { it &gt; 1 }</ID>
+    <ID>UnnecessaryFilter:Case02.kt:filter { it &gt; 'a' }</ID>
+    <ID>UnnecessaryFilter:Case02.kt:filter { it &gt; 1 }</ID>
+    <ID>UnnecessaryFilter:Case02.kt:filter { it &gt; 2 }</ID>
+    <ID>UnnecessaryFilter:Case03.kt:filter { it &gt; 2 }</ID>
+    <ID>UnnecessaryFilter:Case04.kt:filter { it &gt; 2 }</ID>
+    <ID>UnnecessaryFilter:Case05.kt:filter { it &gt; 'a' }</ID>
+    <ID>UnnecessaryFilter:Case05.kt:filter { it &gt; 2 }</ID>
+    <ID>UnnecessaryFilter:Case06.kt:filter { it &gt; 'a' }</ID>
+    <ID>UnnecessaryFilter:Case06.kt:filter { it &gt; 2 }</ID>
+    <ID>UnnecessaryFilter:Case07.kt:filter { it &gt; 'a' }</ID>
+    <ID>UnnecessaryFilter:Case07.kt:filter { it &gt; 1 }</ID>
+    <ID>UnnecessaryFilter:Case07.kt:filter { it &gt; 2 }</ID>
+    <ID>UnnecessaryFilter:Case08.kt:filter { it &gt; 'a' }</ID>
+    <ID>UnnecessaryFilter:Case08.kt:filter { it &gt; 1 }</ID>
+    <ID>UnnecessaryFilter:Case08.kt:filter { it &gt; 2 }</ID>
+    <ID>UnnecessaryFilter:Case09.kt:filter { it &gt; 'a' }</ID>
+    <ID>UnnecessaryFilter:Case09.kt:filter { it &gt; 1 }</ID>
+    <ID>UnnecessaryFilter:Case09.kt:filter { it &gt; 2 }</ID>
+    <ID>UnnecessaryFilter:Case10.kt:filter { it &gt; 'a' }</ID>
+    <ID>UnnecessaryFilter:Case10.kt:filter { it &gt; 1 }</ID>
+    <ID>UnnecessaryFilter:Case10.kt:filter { it &gt; 2 }</ID>
+    <ID>UnnecessaryFilter:Case11.kt:filter { it &gt; 'a' }</ID>
+    <ID>UnnecessaryFilter:Case11.kt:filter { it &gt; 1 }</ID>
+    <ID>UnnecessaryFilter:Case11.kt:filter { it &gt; 2 }</ID>
+    <ID>UnnecessaryFilter:Case12.kt:filter { it &gt; 'a' }</ID>
+    <ID>UnnecessaryFilter:Case12.kt:filter { it &gt; 1 }</ID>
+    <ID>UnnecessaryFilter:Case12.kt:filter { it &gt; 2 }</ID>
+    <ID>UnnecessaryFilter:Case13.kt:filter { it &gt; 'a' }</ID>
+    <ID>UnnecessaryFilter:Case13.kt:filter { it &gt; 1 }</ID>
+    <ID>UnnecessaryFilter:Case13.kt:filter { it &gt; 2 }</ID>
+    <ID>UnnecessaryFilter:Case14.kt:filter { it &gt; 'a' }</ID>
+    <ID>UnnecessaryFilter:Case14.kt:filter { it &gt; 1 }</ID>
+    <ID>UnnecessaryFilter:Case14.kt:filter { it &gt; 2 }</ID>
+    <ID>UnnecessaryFilter:OwnChains.kt:Sup$filter { it &gt; 1 }</ID>
+    <ID>UnnecessaryFilter:OwnChains.kt:filter lbl@{ it &gt; 1 }</ID>
+    <ID>UnnecessaryFilter:OwnChains.kt:filter { it &gt; 'a' }</ID>
+    <ID>UnnecessaryFilter:OwnChains.kt:filter { it &gt; 1 }</ID>
+    <ID>UnnecessaryFilter:OwnChains.kt:filter { it &gt; 2 }</ID>
+    <ID>UnnecessaryFilter:OwnChains.kt:filter { it.key &gt; 1 }</ID>
+    <ID>UnnecessaryFilter:OwnChains.kt:filter { x -&gt; x &gt; 1 }</ID>
+    <ID>UnnecessaryFilter:OwnChains.kt:filter() { it &gt; 1 }</ID>
+    <ID>UnnecessaryFilter:OwnChains.kt:filter(predicate = { it &gt; 1 })</ID>
+    <ID>UnnecessaryFilter:OwnChains.kt:filter({ it &gt; 1 })</ID>
+    <ID>UnnecessaryFilter:OwnChains.kt:filter{ it &gt; 1 }</ID>
+    <ID>UnnecessaryFilter:OwnVars.kt:Box$filter { it &gt; 1 }</ID>
+    <ID>UnnecessaryFilter:OwnVars.kt:Cls$filter { it &gt; 1 }</ID>
+    <ID>UnnecessaryFilter:OwnVars.kt:filter { it &gt; 1 }</ID>
+    <ID>UnnecessaryFilter:OwnVars.kt:filter { it &gt; i }</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -160,6 +160,10 @@ impl KtRule for Rule {
                 ws_end += 1;
             }
             out.sig_span(at, ws_end as u32);
+        } else if is_script {
+            // The `KtScript` is the element: a baseline names the finding by the whole script
+            // after the import list.
+            out.sig_span(at, src.len() as u32);
         }
     }
 }

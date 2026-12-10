@@ -34,6 +34,8 @@ pub(super) enum WrapFix {
     Before(u32),
     BeforeOffset(u32),
     RawClose(u32, u32),
+    /// The end of the fixes of one node (or parenthesis): see `fix::site_break`.
+    Site,
 }
 
 enum Target<'a> {
@@ -53,6 +55,15 @@ impl WrapCtx<'_> {
             Target::Fixes(fixes) => fixes.push(fix),
         }
     }
+
+    /// The fixes of the next node start here.
+    fn site(&mut self) {
+        if let Target::Fixes(fixes) = &mut self.target {
+            if !matches!(fixes.last(), None | Some(WrapFix::Site)) {
+                fixes.push(WrapFix::Site);
+            }
+        }
+    }
 }
 
 pub(super) fn collect_fixes(f: &KtFile, max_line: i32) -> Vec<WrapFix> {
@@ -60,6 +71,7 @@ pub(super) fn collect_fixes(f: &KtFile, max_line: i32) -> Vec<WrapFix> {
     let mut cx = WrapCtx { max_line, target: Target::Fixes(&mut fixes) };
     let tree = f.tree;
     for n in 0..tree.len() {
+        cx.site();
         match tree.k(n) {
             K::Block => block(f, n, &mut cx),
             K::SuperTypeList => super_type_list(f, n, &mut cx),
@@ -76,6 +88,7 @@ pub(super) fn collect_fixes(f: &KtFile, max_line: i32) -> Vec<WrapFix> {
     }
     for t in 0..tok_count(f) {
         if matches!(f.tok(t).kind, T::LPar | T::LBracket) {
+            cx.site();
             rearrange_group(f, t, &mut cx);
         }
     }

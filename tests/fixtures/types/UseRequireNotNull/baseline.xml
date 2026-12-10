@@ -1,0 +1,25 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UseRequireNotNull:Case01.kt:require(i != null)</ID>
+    <ID>UseRequireNotNull:Case02.kt:require(null != i)</ID>
+    <ID>UseRequireNotNull:Case04.kt:require(null != null)</ID>
+    <ID>UseRequireNotNull:Case04.kt:require(null != x)</ID>
+    <ID>UseRequireNotNull:Case04.kt:require(value = x != null)</ID>
+    <ID>UseRequireNotNull:Case04.kt:require(x != null) { "msg" }</ID>
+    <ID>UseRequireNotNull:Case04.kt:require(x != null, { "m" })</ID>
+    <ID>UseRequireNotNull:Case05.kt:require(x != /* c */ null)</ID>
+    <ID>UseRequireNotNull:Case05.kt:require(x?.plus(1) != null)</ID>
+    <ID>UseRequireNotNull:Case06.kt:require(x != null)</ID>
+    <ID>UseRequireNotNull:Case06.kt:require(x != null) { "q" }</ID>
+    <ID>UseRequireNotNull:Case08.kt:Own$require(x != null)</ID>
+    <ID>UseRequireNotNull:Case10.kt:req(x != null)</ID>
+    <ID>UseRequireNotNull:Case10.kt:req(x != null) { "m" }</ID>
+    <ID>UseRequireNotNull:Case12.kt:require(items != null, { "none" })</ID>
+    <ID>UseRequireNotNull:Case12.kt:require(items?.size != null)</ID>
+    <ID>UseRequireNotNull:Case12.kt:require(x != null) { "x is $x" }</ID>
+    <ID>UseRequireNotNull:Case12.kt:require(x?.length != null)</ID>
+    <ID>UseRequireNotNull:Case13.kt:require(x != null)</ID>
+  </CurrentIssues>
+</SmellBaseline>

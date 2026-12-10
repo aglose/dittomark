@@ -1,0 +1,28 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MissingSuperCall:Case01.kt:MyClass$override fun someMethod</ID>
+    <ID>MissingSuperCall:Case02.kt:MyClass$override fun someMethod</ID>
+    <ID>MissingSuperCall:OwnOverrides.kt:&lt;no name provided&gt;$override fun plain</ID>
+    <ID>MissingSuperCall:OwnOverrides.kt:AbstractImpl$override fun abstractOne</ID>
+    <ID>MissingSuperCall:OwnOverrides.kt:Calls$override fun aliased</ID>
+    <ID>MissingSuperCall:OwnOverrides.kt:Calls$override fun javax</ID>
+    <ID>MissingSuperCall:OwnOverrides.kt:FaceBoth$override fun face</ID>
+    <ID>MissingSuperCall:OwnOverrides.kt:FaceImpl$override fun face</ID>
+    <ID>MissingSuperCall:OwnOverrides.kt:GenericImpl$override fun gen</ID>
+    <ID>MissingSuperCall:OwnOverrides.kt:Levels$override fun plain</ID>
+    <ID>MissingSuperCall:OwnOverrides.kt:Levels$override fun withArg</ID>
+    <ID>MissingSuperCall:OwnOverrides.kt:Local$override fun plain</ID>
+    <ID>MissingSuperCall:OwnOverrides.kt:Missing$override fun &lt;T&gt; typeParam</ID>
+    <ID>MissingSuperCall:OwnOverrides.kt:Missing$override fun aliased</ID>
+    <ID>MissingSuperCall:OwnOverrides.kt:Missing$override fun generic</ID>
+    <ID>MissingSuperCall:OwnOverrides.kt:Missing$override fun javax</ID>
+    <ID>MissingSuperCall:OwnOverrides.kt:Missing$override fun plain</ID>
+    <ID>MissingSuperCall:OwnOverrides.kt:Missing$override fun qualified</ID>
+    <ID>MissingSuperCall:OwnOverrides.kt:Missing$override fun withArg</ID>
+    <ID>MissingSuperCall:OwnOverrides.kt:Missing$override fun withDefault</ID>
+    <ID>MissingSuperCall:OwnOverrides.kt:Missing$override suspend fun suspending</ID>
+    <ID>MissingSuperCall:OwnOverrides.kt:Unrelated$override fun plain</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -1,0 +1,28 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>HasPlatformType:Case01.kt:Person$fun apiCall</ID>
+    <ID>HasPlatformType:Case04.kt:Person$val name = System.getProperty("name")</ID>
+    <ID>HasPlatformType:Own01.kt:Derived$override fun pub</ID>
+    <ID>HasPlatformType:Own01.kt:Derived$public override fun toString</ID>
+    <ID>HasPlatformType:Own01.kt:Derived.Companion$val inCompanion = System.getProperty("a")</ID>
+    <ID>HasPlatformType:Own01.kt:Derived.Inner$fun inner</ID>
+    <ID>HasPlatformType:Own01.kt:Derived.Nested$val nested = System.getProperty("a")</ID>
+    <ID>HasPlatformType:Own01.kt:E.A$override fun f</ID>
+    <ID>HasPlatformType:Own01.kt:I$fun inInterfaceFun</ID>
+    <ID>HasPlatformType:Own01.kt:I$val inInterface get() = System.getProperty("a")</ID>
+    <ID>HasPlatformType:Own01.kt:PrivateHolder$fun inPrivateClassFun</ID>
+    <ID>HasPlatformType:Own01.kt:PrivateHolder$val inPrivateClass = System.getProperty("a")</ID>
+    <ID>HasPlatformType:Own01.kt:Singleton$fun inObject</ID>
+    <ID>HasPlatformType:Own01.kt:fun String.ext</ID>
+    <ID>HasPlatformType:Own01.kt:fun branches</ID>
+    <ID>HasPlatformType:Own01.kt:fun javaList</ID>
+    <ID>HasPlatformType:Own01.kt:fun mixed</ID>
+    <ID>HasPlatformType:Own01.kt:fun notNullJava</ID>
+    <ID>HasPlatformType:Own01.kt:fun topLevel</ID>
+    <ID>HasPlatformType:Own01.kt:val delegated by lazy { System.getProperty("a") }</ID>
+    <ID>HasPlatformType:Own01.kt:val topLevelProp = System.getProperty("a")</ID>
+    <ID>HasPlatformType:Own01.kt:val withGetter get() = System.getProperty("a")</ID>
+  </CurrentIssues>
+</SmellBaseline>

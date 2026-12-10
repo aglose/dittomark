@@ -1,0 +1,45 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UnusedImport:Case05.kt:import org.gradle.kotlin.dsl.assign</ID>
+    <ID>UnusedImport:Case06.kt:import org.gradle.kotlin.dsl.assign</ID>
+    <ID>UnusedImport:Case09.kt:import t06.tasks.undefined</ID>
+    <ID>UnusedImport:Case11.kt:import t07.test.SomeClass</ID>
+    <ID>UnusedImport:Case20.kt:import t11.android.text.afterTextChanged</ID>
+    <ID>UnusedImport:Case23.kt:import t12.escaped.`foo` // positive</ID>
+    <ID>UnusedImport:Case23.kt:import t12.p.B as B12 // positive</ID>
+    <ID>UnusedImport:Case23.kt:import t12.p.B6 // positive</ID>
+    <ID>UnusedImport:Case33.kt:import t16.tasks.success</ID>
+    <ID>UnusedImport:Case35.kt:import t17.tasks.success</ID>
+    <ID>UnusedImport:Case48.kt:import t23.com.example.TestComponent</ID>
+    <ID>UnusedImport:Case48.kt:import t23.com.example.component1.Unused</ID>
+    <ID>UnusedImport:Case48.kt:import t23.com.example.component1AndSomethingElse</ID>
+    <ID>UnusedImport:Case48.kt:import t23.com.example.components</ID>
+    <ID>UnusedImport:Case51.kt:import t24.bar.test</ID>
+    <ID>UnusedImport:Case55.kt:import t26.x.y.z.Foo</ID>
+    <ID>UnusedImport:Case79.kt:import x.y.z.Bar</ID>
+    <ID>UnusedImport:Case79.kt:import x.y.z.foo</ID>
+    <ID>UnusedImport:Case85.kt:import kotlin.io.path.Path // this one is not</ID>
+    <ID>UnusedImport:OwnAliases.kt:import own.decl.shadowed as shadowed2</ID>
+    <ID>UnusedImport:OwnAliases.kt:import own.decl.topVal as unusedAlias</ID>
+    <ID>UnusedImport:OwnDuplicate.kt:import own.decl.Holder</ID>
+    <ID>UnusedImport:OwnExtensions.kt:import own.decl.memberLike</ID>
+    <ID>UnusedImport:OwnExtensions.kt:import own.decl.v2</ID>
+    <ID>UnusedImport:OwnJava.kt:import java.lang.Math.min</ID>
+    <ID>UnusedImport:OwnKDoc.kt:import own.decl.FreeDocTarget</ID>
+    <ID>UnusedImport:OwnKDoc.kt:import own.decl.SeeTarget</ID>
+    <ID>UnusedImport:OwnMemberCall.kt:import own.decl.topFun</ID>
+    <ID>UnusedImport:OwnMemberCall.kt:import own.decl.topVal</ID>
+    <ID>UnusedImport:OwnObjects.kt:import own.decl.Child.inherited</ID>
+    <ID>UnusedImport:OwnObjects.kt:import own.decl.Obj.foo</ID>
+    <ID>UnusedImport:OwnOpLoop.kt:import own.decl.hasNext</ID>
+    <ID>UnusedImport:OwnOpLoop.kt:import own.decl.next</ID>
+    <ID>UnusedImport:OwnRoot.kt:import RootThing</ID>
+    <ID>UnusedImport:OwnSamePackage.kt:import own.decl.Holder</ID>
+    <ID>UnusedImport:OwnShadowing.kt:import own.decl.topVal</ID>
+    <ID>UnusedImport:OwnStar.kt:import own.decl.Obj.foo</ID>
+    <ID>UnusedImport:OwnTypealias.kt:import own.decl.Obj.prop</ID>
+    <ID>UnusedImport:OwnTypes.kt:import own.decl2.Holder</ID>
+  </CurrentIssues>
+</SmellBaseline>

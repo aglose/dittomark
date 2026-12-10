@@ -492,6 +492,18 @@ impl Sink {
         self.at(decl, off, msg);
     }
 
+    /// Report at a declaration's name, as `name` does, where detekt's entity is the identifier
+    /// itself (`Entity.from(declaration.nameIdentifier)`, not `Entity.atName(declaration)`): a
+    /// baseline names the finding by the identifier after the classes around it, the declaration
+    /// itself among them when it is a class (`Outer.A$A`).
+    pub fn name_leaf(&mut self, f: &KtFile, decl: u32, msg: impl Into<String>) {
+        self.name(f, decl, msg);
+        if let Some(at) = f.name_node(decl) {
+            let (s, e) = f.span(at);
+            self.sig_span(s, e);
+        }
+    }
+
     /// Report at a token of a node.
     pub fn tok(&mut self, f: &KtFile, n: u32, tok: u32, msg: impl Into<String>) {
         self.at(n, f.tok(tok).start, msg);

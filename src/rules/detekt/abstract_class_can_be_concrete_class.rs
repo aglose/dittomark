@@ -192,7 +192,7 @@ impl KtRule for Rule {
         }
         if !has_member {
             if primary.is_some_and(|pc| value_params(f, pc).next().is_some()) {
-                out.name(f, n, MESSAGE);
+                out.name_leaf(f, n, MESSAGE);
             }
             return;
         }
@@ -214,6 +214,6 @@ impl KtRule for Rule {
                 return;
             }
         }
-        out.name(f, n, MESSAGE);
+        out.name_leaf(f, n, MESSAGE);
     }
 }

@@ -1,0 +1,74 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UseIsNullOrEmpty:Case01.kt:x == null || x.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:Case02.kt:x == null || x.count() == 0</ID>
+    <ID>UseIsNullOrEmpty:Case03.kt:x == null || x.size == 0</ID>
+    <ID>UseIsNullOrEmpty:Case04.kt:null == x || x.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:Case05.kt:x == null || 0 == x.count()</ID>
+    <ID>UseIsNullOrEmpty:Case06.kt:x == null || 0 == x.size</ID>
+    <ID>UseIsNullOrEmpty:Case07.kt:a.t == null || a.t.length == 0</ID>
+    <ID>UseIsNullOrEmpty:Case08.kt:java.io.File.separator == null || java.io.File.separator.length == 0</ID>
+    <ID>UseIsNullOrEmpty:Case09.kt:x == null || x.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:Case10.kt:x == null || x.count() == 0</ID>
+    <ID>UseIsNullOrEmpty:Case11.kt:x == null || x.size == 0</ID>
+    <ID>UseIsNullOrEmpty:Case12.kt:x == null || x.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:Case13.kt:x == null || x.count() == 0</ID>
+    <ID>UseIsNullOrEmpty:Case14.kt:x == null || x.size == 0</ID>
+    <ID>UseIsNullOrEmpty:Case15.kt:x == null || x.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:Case16.kt:x == null || x.count() == 0</ID>
+    <ID>UseIsNullOrEmpty:Case17.kt:x == null || x.size == 0</ID>
+    <ID>UseIsNullOrEmpty:Case18.kt:x == null || x.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:Case19.kt:x == null || x.count() == 0</ID>
+    <ID>UseIsNullOrEmpty:Case20.kt:x == null || x.size == 0</ID>
+    <ID>UseIsNullOrEmpty:Case21.kt:x == null || x.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:Case22.kt:x == null || x.count() == 0</ID>
+    <ID>UseIsNullOrEmpty:Case23.kt:x == null || x.length == 0</ID>
+    <ID>UseIsNullOrEmpty:Case24.kt:x == null || x == ""</ID>
+    <ID>UseIsNullOrEmpty:Case25.kt:x == null || x.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:Case26.kt:x == null || x.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:Case27.kt:x == null || x.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:Case28.kt:x == null || x.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:OwnShadow.kt:Local$x == null || x.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:OwnShadow.kt:x == null || x.count() == 0</ID>
+    <ID>UseIsNullOrEmpty:OwnShadow.kt:x == null || x.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:Member$p == null || p.length == 0</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:Member$this.w == null || this.w.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:Member$v == null || v.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:Member$w == null || w.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:Sup$x == null || x.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:f.name == null || f.name.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:f.parent == null || f.parent == ""</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:h.inner!!.items == null || h.inner!!.items.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:h.inner?.items == null || h.inner?.items.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:h.items == null || h.items.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:h.mutable == null || h.mutable.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:h.text == null || h.text.length == 0</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:h?.items == null || h?.items.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:it == null || it.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:it == null || it.size == 0</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:items == null || items.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:java.io.File.pathSeparator == null || java.io.File.pathSeparator.length == 0</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:java.io.File.separator == null || java.io.File.separator.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:null == x || x.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:this.items == null || this.items.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:topStr == null || topStr.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:topVal == null || topVal.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:topVar == null || topVar.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:v == null || v.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:x == null || "" == x</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:x == null || x.anything == 0</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:x == null || x.count { it &gt; 1 } == 0</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:x == null || x.count() == 0</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:x == null || x.count({ it &gt; 1 }) == 0</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:x == null || x.hashCode == 0</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:x == null || x.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:x == null || x.lastIndex == 0</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:x == null || x.length == 0</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:x == null || x.n == 0</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:x == null || x.size == 0</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:y == null || y.isEmpty()</ID>
+    <ID>UseIsNullOrEmpty:OwnShapes.kt:z == null || z.isEmpty()</ID>
+  </CurrentIssues>
+</SmellBaseline>
