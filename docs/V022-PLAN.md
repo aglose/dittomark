@@ -30,14 +30,14 @@ Highest-impact performance and correctness fixes for model-backed Detekt/Lint ru
 
 Eliminates the remaining hand edits after `greenlight init` and tightens config parsing.
 
-- [ ] **2.1 Refuse duplicate keys in `greenlight.toml` (`src/config.rs`)**
-  - Track seen keys per table (and per `[[detekt.sets]]` table) in `Config::load` and return an error with file and line numbers when a key is duplicated, per the TOML specification.
-- [ ] **2.2 Consistent unknown-`minSdk` handling across `minSdk`-gated lint checks (`src/rules/lint/vector_path.rs`, `src/rules/lint/vector_drawable_compat.rs`, audit others)**
-  - Make `InvalidVectorPath` and `VectorDrawableCompat` respect `min_sdk_known` / per-module `min_sdk` (matching `RtlCompat` and `ConvertToWebp`) so omitting global `min-sdk` when modules disagree does not fall back to `minSdk = 1` and over-report.
-- [ ] **2.3 Close the remaining 3 `greenlight init` hand fixes (`src/init.rs`, `src/init/typed.rs`)**
-  - Emit `build-upon-default-config = false` on `detektBuildScripts` `[[detekt.sets]]` when the registered task does not explicitly set `buildUponDefaultConfig = true`.
-  - Exclude `com.android.test` modules when plain `detekt` is disabled and no variant task runs for test-only Android modules.
-  - Ensure generated-code and test-source excludes are emitted active consistently across sibling composites sharing a convention plugin.
+- [x] **2.1 Refuse duplicate keys in `greenlight.toml` (`src/config.rs`)**
+  - Tracked seen keys per table and per `[[detekt.sets]]` table in `Config::load` and returned an error with file and line numbers when a key is duplicated, per the TOML specification.
+- [x] **2.2 Consistent unknown-`minSdk` handling across `minSdk`-gated lint checks (`src/rules/lint/vector_path.rs`, `src/rules/lint/vector_drawable_compat.rs`)**
+  - Made `InvalidVectorPath`, `VectorPath`, and `VectorDrawableCompat` respect `min_sdk_known` and per-module `min_sdk` (matching `RtlCompat` and `ConvertToWebp`) so omitting global `min-sdk` when modules disagree does not fall back to `minSdk = 1` and over-report.
+- [x] **2.3 Close the remaining 3 `greenlight init` hand fixes (`src/init.rs`, `src/init/typed.rs`)**
+  - Emitted `build-upon-default-config = false` on registered `detektBuildScripts` `[[detekt.sets]]` under Detekt 2.x as well as 1.x when the task does not explicitly set `buildUponDefaultConfig = true`.
+  - Excluded `com.android.test` modules (direct or via convention plugin) when plain `detekt` is disabled and no test detekt task runs, matching Detekt's AGP integration.
+  - Filtered `plugin_self` from `custom_source`/`elsewhere`, ignored non-code resource `srcDir` receivers (`res`, `assets`, `jniLibs`, `aidl`, `shaders`, `renderscript`, `resources`), and decoupled `DETEKT_TEST_SETS` from `custom_source` so excludes emit actively across sibling composites.
 
 ---
 

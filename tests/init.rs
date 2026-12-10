@@ -1072,26 +1072,31 @@ fun Project.kotlinParcelize() {
 "#,
     );
     write(&root, ".github/workflows/ci.yml", "jobs:\n  check:\n    steps:\n      - run: ./gradlew detektMain detektDebug\n");
-    write(&root, "app/build.gradle.kts", "plugins {\n    id(\"company.quality\")\n    id(\"com.android.application\")\n}\n");
+    write(&root, "app/build.gradle.kts", "plugins {\n    id(\"company.quality\")\n    id(\"com.android.application\")\n}\nandroid {\n    sourceSets {\n        getByName(\"main\") { assets.srcDir(\"custom-assets\") }\n    }\n}\n");
     write(&root, "benchmark/build.gradle.kts", "plugins {\n    id(\"company.quality\")\n    id(\"com.android.test\")\n}\n");
     let o = run(&["init", s(&root)]);
     assert_eq!(code(&o), 0, "{}", text(&o.stderr));
     let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
     // The modules' setting, not the plugin build's own.
     assert!(toml.contains("# build-logic/src/main/kotlin/Quality.kt sets buildUponDefaultConfig = true:\n") && toml.contains("\nbuild-upon-default-config = true\n"), "{toml}");
-    // A registered Detekt task of detekt 1.x does not build upon the default configuration.
+    // A standalone registered Detekt task does not build upon the default configuration.
     assert!(toml.contains("[[detekt.sets]]\ninclude = [\"*/**/build.gradle.kts\"]\nconfig = \"detekt-kts.yml\"\nbuild-upon-default-config = false\n"), "{toml}");
-    for glob in ["**/src/*/{kotlin,java}/**/generated/**", "**/src/*/{kotlin,java}/**/di/**", "**/src/test*/**", "**/src/androidTest*/**", "**/src/*Test/**"] {
+    for glob in ["**/src/*/{kotlin,java}/**/generated/**", "**/src/*/{kotlin,java}/**/di/**", "**/src/test*/**", "**/src/androidTest*/**", "**/src/*Test/**", "benchmark/**"] {
         let active = toml.lines().any(|l| l.starts_with("exclude = [") && l.contains(&format!("\"{glob}\"")));
         assert!(active, "{glob} not actively excluded in\n{toml}");
     }
-    // A com.android.test module's own sources are a variant's: still checked.
-    assert!(!toml.contains("benchmark/**"), "{toml}");
     assert!(toml.contains("\"ParcelCreator\""), "{toml}");
     let cfg = Config::load(root.clone(), &root.join("greenlight.toml")).unwrap();
     assert!(cfg.detekt_defaults);
 
-    // A CI that also runs the test sets' tasks: the test sets stay checked.
+    // Same for detekt 2.0.0-alpha.5: registered detektBuildScripts still gets build-upon-default-config = false.
+    write(&root, "gradle/libs.versions.toml", "[versions]\ndetekt = \"2.0.0-alpha.5\"\n[plugins]\ndetekt = { id = \"dev.detekt\", version.ref = \"detekt\" }\n");
+    let o = run(&["init", s(&root), "--force"]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml2 = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
+    assert!(toml2.contains("[[detekt.sets]]\ninclude = [\"*/**/build.gradle.kts\"]\nconfig = \"detekt-kts.yml\"\nbuild-upon-default-config = false\n"), "{toml2}");
+
+    // A CI that also runs the test sets' tasks: the test sets and com.android.test stay checked.
     write(&root, ".github/workflows/ci.yml", "jobs:\n  check:\n    steps:\n      - run: ./gradlew detektMain detektTest\n");
     let o = run(&["init", s(&root), "--force"]);
     assert_eq!(code(&o), 0, "{}", text(&o.stderr));

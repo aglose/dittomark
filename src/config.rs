@@ -206,6 +206,8 @@ impl Config {
         let mut cfg = Config::new(root);
         let mut section = String::new();
         let mut set_tables: Vec<SetTable> = Vec::new();
+        let mut seen_keys: std::collections::HashMap<(String, String), usize> = std::collections::HashMap::new();
+        let mut seen_set_keys: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
         // A list may run over several lines: gather them until its bracket closes.
         let mut pending = String::new();
         for (n, raw) in text.lines().enumerate() {
@@ -231,6 +233,7 @@ impl Config {
                     return Err(format!("{}:{}: unknown table `[[{name}]]` (only `[[detekt.sets]]` may repeat)", path.display(), n + 1));
                 }
                 set_tables.push(SetTable { line: n + 1, ..SetTable::default() });
+                seen_set_keys.clear();
                 section = "[[detekt.sets]]".to_string();
                 continue;
             }
@@ -244,6 +247,13 @@ impl Config {
             let key = line[..eq].trim();
             let value = line[eq + 1..].trim();
             if section == "[[detekt.sets]]" {
+                if let Some(prev) = seen_set_keys.insert(key.to_string(), n + 1) {
+                    return Err(format!(
+                        "{}:{}: duplicate key `{key}` in [[detekt.sets]] (first set on line {prev})",
+                        path.display(),
+                        n + 1
+                    ));
+                }
                 let t = set_tables.last_mut().expect("a set table is open");
                 match key {
                     "include" => t.include = toml_list(value),
@@ -253,6 +263,14 @@ impl Config {
                     _ => return Err(format!("{}:{}: unknown key `{key}` in [[detekt.sets]] (known: include, config, build-upon-default-config, inherit)", path.display(), n + 1)),
                 }
                 continue;
+            }
+            if let Some(prev) = seen_keys.insert((section.clone(), key.to_string()), n + 1) {
+                let where_ = if section.is_empty() { "top-level".to_string() } else { format!("[{section}]") };
+                return Err(format!(
+                    "{}:{}: duplicate key `{key}` in {where_} (first set on line {prev})",
+                    path.display(),
+                    n + 1
+                ));
             }
             match (section.as_str(), key) {
                 ("", "include") => cfg.include = toml_list(value),
@@ -1456,5 +1474,35 @@ mod tests {
         std::fs::write(&toml, "[detekt]\ntype-resolution = \"bogus\"\n").unwrap();
         assert!(Config::load(dir.clone(), &toml).err().unwrap().contains("unsupported detekt type-resolution `bogus`"));
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn duplicate_toml_keys_are_refused() {
+        let dir = std::env::temp_dir().join(format!("greenlight-dup-keys-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let toml = dir.join("greenlight.toml");
+
+        std::fs::write(&toml, "[detekt]\nexclude = [\"a/**\"]\nexclude = [\"b/**\"]\n").unwrap();
+        let err = Config::load(dir.clone(), &toml).err().unwrap();
+        assert!(err.contains("duplicate key `exclude` in [detekt]"), "got {err}");
+
+        std::fs::write(&toml, "exclude = [\"a/**\"]\nexclude = [\"b/**\"]\n").unwrap();
+        let err = Config::load(dir.clone(), &toml).err().unwrap();
+        assert!(err.contains("duplicate key `exclude` in top-level"), "got {err}");
+
+        std::fs::write(&toml, "[[detekt.sets]]\ninclude = [\"a/**\"]\ninclude = [\"b/**\"]\n").unwrap();
+        let err = Config::load(dir.clone(), &toml).err().unwrap();
+        assert!(err.contains("duplicate key `include` in [[detekt.sets]]"), "got {err}");
+
+        std::fs::write(dir.join("a.yml"), "style:\n  MagicNumber:\n    active: false\n").unwrap();
+        std::fs::write(
+            &toml,
+            "[[detekt.sets]]\ninclude = [\"a/**\"]\nconfig = \"a.yml\"\n[[detekt.sets]]\ninclude = [\"b/**\"]\nconfig = \"a.yml\"\n",
+        )
+        .unwrap();
+        assert_eq!(Config::load(dir.clone(), &toml).unwrap().detekt_sets.len(), 2);
+
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

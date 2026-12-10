@@ -67,14 +67,18 @@ const LONG_PATH: u16 = 1;
 /// A module's `build.gradle.kts`: `n` is 1 if it sets `vectorDrawables.useSupportLibrary = true`
 /// in `defaultConfig`.
 const BUILD_SCRIPT: u16 = 2;
+/// An `InvalidVectorPath` finding deferred until `finish` when `min_sdk` is not globally known:
+/// `a` is the message and `n` is the API threshold (`21` for scientific notation, `23` for leading dot).
+const INVALID_PATH: u16 = 3;
 
 pub struct Check {
     min_sdk: u32,
+    min_sdk_known: bool,
 }
 
 impl Default for Check {
     fn default() -> Check {
-        let mut c = Check { min_sdk: 1 };
+        let mut c = Check { min_sdk: 1, min_sdk_known: false };
         c.configure(&RuleConfig::empty());
         c
     }
@@ -87,6 +91,7 @@ impl LintCheck for Check {
 
     fn configure(&mut self, cfg: &RuleConfig) {
         self.min_sdk = cfg.min_sdk;
+        self.min_sdk_known = cfg.min_sdk_known;
     }
 
     // `ResourceXmlDetector.appliesTo` skips `res/raw*` (`ResourceFolderType.RAW`).
@@ -141,7 +146,7 @@ impl LintCheck for Check {
 
     fn gradle_node(&self, f: &KtFile, n: u32, out: &mut Sink) {
         // Only where a long path can depend on the module at all.
-        if self.min_sdk >= 21 || !is_build_script(f.path) {
+        if (self.min_sdk_known && self.min_sdk >= 21) || !is_build_script(f.path) {
             return;
         }
         out.fact(BUILD_SCRIPT, u32::MAX, 0, b"", b"", b"", uses_support_library_vectors(f, n) as u64);
@@ -156,6 +161,21 @@ impl LintCheck for Check {
     }
 
     fn finish(&self, p: &Project, out: &mut ProjectSink) {
+        let invalid = p.own(INVALID_PATH);
+        for fact in invalid {
+            let min_sdk = if p.modules.is_empty() {
+                Some(1)
+            } else {
+                p.module_info(fact.file)
+                    .and_then(|i| i.min_sdk)
+                    .or_else(|| p.min_sdk_known.then_some(p.min_sdk))
+            };
+            if let Some(m) = min_sdk {
+                if (m as u64) < fact.n && !out.suppressed_at(&INVALID_VECTOR_PATH, fact) {
+                    out.report(&INVALID_VECTOR_PATH, fact, String::from_utf8_lossy(p.s(fact.a)));
+                }
+            }
+        }
         let long = p.own(LONG_PATH);
         if long.is_empty() {
             return;
@@ -163,16 +183,17 @@ impl LintCheck for Check {
         let scripts = p.own(BUILD_SCRIPT);
         for fact in long {
             let module = p.module(fact.file);
+            let mod_min = p.module_info(fact.file).and_then(|i| i.min_sdk);
             // `isRasterizingVector` ends with `project.isGradleProject()`: outside Gradle nothing
             // generates PNGs, so the path is reported.
-            let report = module == u32::MAX || {
-                p.module_info.get(module as usize).and_then(|i| i.vector_support_lib).unwrap_or_else(|| {
+            let report = module == u32::MAX
+                || mod_min.is_some_and(|m| m >= 21)
+                || p.module_info.get(module as usize).and_then(|i| i.vector_support_lib).unwrap_or_else(|| {
                     let dir = p.modules[module as usize].as_str();
                     // A module built by a Groovy script: whether it uses the support library's
                     // vectors is not known, and nothing is said.
                     scripts.iter().find(|s| script_dir(p.path(s.file)) == dir).is_some_and(|s| s.n == 1)
-                })
-            };
+                });
             if report && !out.suppressed_at(&VECTOR_PATH, fact) {
                 let (length, line) = (fact.n & 0xffff_ffff, (fact.n >> 32) as u32);
                 out.report_at(&VECTOR_PATH, fact.file, line, fact.col, long_message(length));
@@ -184,7 +205,7 @@ impl LintCheck for Check {
 impl Check {
     /// `s` is the value in UTF-16 units, one byte each (see `Decoded` for what is not ASCII).
     fn check_value(&self, f: &XmlFile, e: u32, a: &Attr, s: &[u8], decoded: Option<&Decoded>, out: &mut Sink) {
-        if self.min_sdk < 23 {
+        if !self.min_sdk_known || self.min_sdk < 23 {
             self.validate_path(f, e, a, s, decoded, out);
         }
         let length = count_path_length(s);
@@ -195,7 +216,7 @@ impl Check {
         // `getValueLocation(attribute)`: the line of the attribute's name, the column of the
         // value's start on its own line.
         let (line, col) = f.value_line_col(a);
-        if self.min_sdk >= 21 || folder_version(f.folder()) >= 21 {
+        if (self.min_sdk_known && self.min_sdk >= 21) || folder_version(f.folder()) >= 21 {
             out.report_line_col(&VECTOR_PATH, e, line, col, long_message(length));
         } else {
             // The fact's own column is the value's; its line is noted with the length.
@@ -272,7 +293,7 @@ impl Check {
             }
 
             // Scientific notation: fixed in Lollipop.
-            if has_exponential && start_position < current && self.min_sdk < 21 {
+            if has_exponential && start_position < current && (!self.min_sdk_known || self.min_sdk < 21) {
                 let number = number_text(s, decoded, start_position, current);
                 let mut message = format!("Avoid scientific notation (`{number}`) in vector paths because it can lead to crashes on some devices.");
                 if let Some(converted) = plain_decimal(&number) {
@@ -280,7 +301,12 @@ impl Check {
                     message.push_str(&converted);
                     message.push_str("` instead.");
                 }
-                out.report(&INVALID_VECTOR_PATH, e, number_offset(f, a, decoded, start_position), message);
+                let off = number_offset(f, a, decoded, start_position);
+                if self.min_sdk_known {
+                    out.report(&INVALID_VECTOR_PATH, e, off, message);
+                } else {
+                    out.fact(INVALID_PATH, e, off, message.as_bytes(), b"", b"", 21);
+                }
             }
 
             // A leading dot: fixed in Marshmallow (and minSdk < 23 is why we are here at all).
@@ -291,12 +317,13 @@ impl Check {
                     // `"-0." + number.substring(2)`
                     None => format!("-0.{}", number.get(2..).unwrap_or("")),
                 };
-                out.report(
-                    &INVALID_VECTOR_PATH,
-                    e,
-                    number_offset(f, a, decoded, start_position),
-                    format!("Use {replace} instead of {number} to avoid crashes on some devices"),
-                );
+                let off = number_offset(f, a, decoded, start_position);
+                let message = format!("Use {replace} instead of {number} to avoid crashes on some devices");
+                if self.min_sdk_known {
+                    out.report(&INVALID_VECTOR_PATH, e, off, message);
+                } else {
+                    out.fact(INVALID_PATH, e, off, message.as_bytes(), b"", b"", 23);
+                }
             }
 
             // Keep the '-' or '.' with the next number.

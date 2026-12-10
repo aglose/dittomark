@@ -1130,7 +1130,12 @@ pub(super) fn custom_source(text: &str) -> bool {
     let code = mask_in_place(text);
     let script_blocks = detekt_build_script_tasks(text);
     let keys = ["setSource(", "source.setFrom(", "source.from(", "source = files(", "source(files(", "source = fileTree(", "source(fileTree(", "srcDir(", "srcDirs(", "setSrcDirs("];
+    const NON_CODE_RECV: &[&str] = &["res.", "assets.", "jniLibs.", "aidl.", "shaders.", "renderscript.", "resources."];
     calls_of(text, &code, &keys).iter().any(|(at, args)| {
+        let before = code[..*at].trim_end();
+        if NON_CODE_RECV.iter().any(|r| before.ends_with(r)) {
+            return false;
+        }
         !script_blocks.iter().any(|t| *at >= t.start && *at < t.end)
             && !args.contains("src/")
             && !["build", "generated", "Generated"].iter().any(|g| args.contains(g))

@@ -408,7 +408,7 @@ pub fn detect(root: &Path) -> Found {
     // sure they hold for every module the tool checks; commented out where not: a condition
     // around them, some conventions but not others, a module that applies the tool itself, a
     // source other than the source sets' directories.
-    let custom_source = build_texts.iter().any(|(_, t)| typed::custom_source(t));
+    let custom_source = build_texts.iter().filter(|(f, _)| !plugin_self(f)).any(|(_, t)| typed::custom_source(t));
     let ktlint_accessors_all = accessors(KTLINT_IDS);
     let applies_ktlint = |t: &str| applies(t, KTLINT_IDS, &ktlint_accessors_all).is_some();
     let detekt_needles: Vec<String> = DETEKT_IDS.iter().map(|s| s.to_string()).chain(accessors(DETEKT_IDS)).chain(["DetektPlugin".to_string()]).collect();
@@ -422,7 +422,7 @@ pub fn detect(root: &Path) -> Found {
         // other file applies it in a way not read here (`apply(plugin = libs.plugins.detekt.get().pluginId)`,
         // `apply from: "$rootDir/gradle/detekt.gradle"`).
         let once = applying.iter().all(|(_, t)| typed::applies_once(t, &needles));
-        let elsewhere = build_texts.iter().any(|(f, t)| {
+        let elsewhere = build_texts.iter().filter(|(f, _)| !plugin_self(f)).any(|(f, t)| {
             !applying.iter().any(|(a, _)| a == f)
                 && t.lines().any(|l| {
                     let is_plugin_apply = l.contains("apply(")
@@ -471,14 +471,58 @@ pub fn detect(root: &Path) -> Found {
     found.detekt_excludes = read_excludes(|(d, _)| d, &applies_detekt, &detekt_needles, &["detekt"]);
     found.ktlint_excludes = read_excludes(|(_, k)| k, &applies_ktlint, &ktlint_needles, &["ktlint", "kotlinter"]);
     // Plain `detekt` turned off, with only main or variant tasks left to run (`detektMain`,
-    // `detektDebug`): those check no test source set, so neither does this. Sure where every
-    // convention plugin and module script that applies detekt turns it off; commented out where
-    // some do (a module the others reach may still run plain `detekt`).
+    // `detektDebug`): those check no test source set and Detekt's Android integration does not
+    // register variant tasks for `com.android.test` modules (`TestExtension`), so neither does
+    // greenlight. Sure where every convention plugin and module script that applies detekt turns
+    // plain `detekt` off; commented out where only some do.
     if let Some(off_in) = build_texts.iter().find(|(f, t)| !plugin_self(f) && typed::disables_plain_detekt(t)).map(|(f, _)| f.clone()) {
         if !build_texts.iter().any(|(_, t)| typed::names_detekt_test_task(t)) && !typed::ci_names_detekt_test_task(root, &files) {
             let appliers: Vec<&str> = conventions.iter().map(|(_, t)| t.as_str()).chain(module_scripts().map(|(_, t)| t.as_str())).filter(|t| applies_detekt(t)).collect();
-            let everywhere = !appliers.is_empty() && appliers.iter().all(|t| typed::disables_plain_detekt(t)) && !custom_source;
+            let everywhere = !appliers.is_empty() && appliers.iter().all(|t| typed::disables_plain_detekt(t));
             found.detekt_excludes.add(everywhere, DETEKT_TEST_SETS.iter().map(|g| g.to_string()).collect(), &off_in);
+            // Collect convention plugin ids that apply `com.android.test`, plus direct uses.
+            let mut android_test_ids: Vec<String> = vec!["com.android.test".to_string()];
+            for (cf, ct) in &conventions {
+                if ct.contains("com.android.test") {
+                    if let Some(stem) = cf.rsplit('/').next().and_then(|n| n.strip_suffix(".gradle.kts").or_else(|| n.strip_suffix(".gradle"))) {
+                        android_test_ids.push(stem.to_string());
+                    }
+                    // Also check `gradlePlugin { plugins { register(...) { id = "..."; implementationClass = "..." } } }`.
+                    if let Some(cls) = cf.rsplit('/').next().and_then(|n| n.strip_suffix(".kt")) {
+                        for (sf, st) in &scripts {
+                            if plugin_dirs.iter().any(|d| in_dir(sf, d)) && st.contains(cls) {
+                                for line in st.lines() {
+                                    if line.contains("id") && line.contains('=') {
+                                        for q in quoted(line) {
+                                            if q.contains('.') && !android_test_ids.contains(&q.to_string()) {
+                                                android_test_ids.push(q.to_string());
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            let test_id_refs: Vec<&str> = android_test_ids.iter().map(String::as_str).collect();
+            let test_accessors = accessors(&test_id_refs);
+            let mut test_mod_globs: Vec<String> = Vec::new();
+            for (mf, mt) in module_scripts() {
+                let dir = script_dir(mf);
+                if dir.is_empty() {
+                    continue;
+                }
+                if applies(mt, &test_id_refs, &test_accessors).is_some() {
+                    let g = format!("{dir}/**");
+                    if !test_mod_globs.contains(&g) {
+                        test_mod_globs.push(g);
+                    }
+                }
+            }
+            if !test_mod_globs.is_empty() {
+                found.detekt_excludes.add(everywhere, test_mod_globs, &off_in);
+            }
         }
     }
     // `ignoredBuildTypes` / `ignoredFlavors` / `ignoredVariants` in detekt extensions.
@@ -560,9 +604,9 @@ pub fn detect(root: &Path) -> Found {
                     include: set_include,
                     config: configs,
                     // A Detekt task the build registers takes `buildUponDefaultConfig` from its
-                    // own block, else from what the build gives every Detekt task; detekt 1.x
-                    // gives it none of the extension's, so it is false there.
-                    build_upon_default: build_upon_default(&task.block).or(every_task_bud).or((detekt_major.is_some_and(|m| m < 2) && task.registered).then_some(false)),
+                    // own block, else from `withType<Detekt>`, else defaults to `false` (a
+                    // standalone registered `Detekt` task does not inherit the extension's `true`).
+                    build_upon_default: build_upon_default(&task.block).or(every_task_bud).or(task.registered.then_some(false)),
                     source: f.clone(),
                 });
             }
