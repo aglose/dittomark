@@ -1,0 +1,18 @@
+class #0 fx.FxProvider Class , RuleSetProvider
+  init field ruleSetId = (row _ ["fx"])
+class #1 fx.FxRule Class : Rule
+  ctor (config@0) super ($0^0, "fixture")
+class #2 fx.Style Enum
+  ctor (label@0) super ()
+  init field label = $0^0
+  entry BLOCK("block")
+  entry EXPR("expression")
+class #3 fx.Limits Object
+  init field MAX = Int(3)
+class #4 fx.Info Class
+  ctor (label@0, n@1) super ()
+  init field label = $0^0
+  init field n = $1^0
+fun #0 Member FxProvider.instance() = (row _ [this^0.ruleSetId, (row _ [::new:FxRule])])
+fun #1 Member FxRule.visitNamedFunction(function@0) = {(method:visitNamedFunction super:this^0 [$0^0]); (let $1 (if (method:hasBlockBody $0^0 []) Style#0 Style#1)); (let $2 (row _ [$1^0.label, object:Limits.MAX])); (if (&& (Gt $2^0.second $1^0.ordinal) (Eq (method:copy (new:Info _ [$1^0.label, Int(1)]) [n=Int(2)]).n Int(2))) (method:report this^0 [(row _ [(row static:Entity [$0^0]), (fun:describe#2 _ [$1^0])])]))}
+fun #2 TopLevel describe(s@0) = (when $0^0 [Style#0 -> (template "a " $0^0.label " body")] [Style#1 -> (template "an " $0^0.label " body")])

@@ -224,7 +224,9 @@ impl Rows for AssumeRows {
             Some(ClassRef::Host(HostClass::RuleSetProvider)) => (!call && name == "ruleSetId") || ANY_MEMBERS.contains(&name),
             Some(ClassRef::Host(HostClass::Visitor)) => ANY_MEMBERS.contains(&name),
             Some(ClassRef::Host(_)) => true,
-            _ => COMMON_MEMBERS.contains(&name),
+            Some(ClassRef::Builtin(_)) => COMMON_MEMBERS.contains(&name) || STDLIB_EXTENSIONS.contains(&name),
+            Some(_) => COMMON_MEMBERS.contains(&name) || ANY_EXTENSIONS.contains(&name),
+            None => COMMON_MEMBERS.contains(&name),
         }
     }
 
@@ -273,6 +275,15 @@ const RULE_PROPS: &[&str] = &["issue", "ruleId", "ruleName", "config", "ruleSetC
 
 /// Members (and extensions) of `Any` every receiver has.
 const ANY_MEMBERS: &[&str] = &["javaClass", "toString", "hashCode", "equals"];
+
+/// Stdlib extensions every value has (scope functions).
+const ANY_EXTENSIONS: &[&str] = &["let", "also", "apply", "run", "takeIf", "takeUnless", "to"];
+
+/// Stdlib extensions of collections, strings and characters a lambda's receiver of such a class
+/// has (`fun String.f() = all { … }`).
+const STDLIB_EXTENSIONS: &[&str] = &[
+    "let", "also", "apply", "run", "takeIf", "takeUnless", "to", "all", "any", "none", "count", "map", "mapNotNull", "mapIndexed", "filter", "filterNot", "filterNotNull", "filterIsInstance", "filterIndexed", "forEach", "forEachIndexed", "flatMap", "flatten", "find", "findLast", "first", "firstOrNull", "last", "lastOrNull", "single", "singleOrNull", "joinToString", "sorted", "sortedBy", "sortedByDescending", "sortedWith", "groupBy", "associate", "associateBy", "associateWith", "toList", "toSet", "toMutableList", "toMutableSet", "toMap", "reversed", "sum", "sumOf", "maxOf", "minOf", "maxByOrNull", "minByOrNull", "take", "takeWhile", "drop", "dropWhile", "zip", "withIndex", "indices", "lastIndex", "distinct", "distinctBy", "partition", "chunked", "windowed", "asSequence", "fold", "reduce", "plus", "minus", "ifEmpty", "orEmpty", "isNullOrEmpty", "isNullOrBlank", "trim", "trimStart", "trimEnd", "trimIndent", "trimMargin", "removePrefix", "removeSuffix", "removeSurrounding", "substringBefore", "substringAfter", "substringBeforeLast", "substringAfterLast", "split", "lines", "toRegex", "padStart", "padEnd", "repeat", "capitalize", "decapitalize", "replaceFirstChar", "lowercase", "uppercase", "isUpperCase", "isLowerCase", "isLetter", "isDigit", "isLetterOrDigit", "isWhitespace", "digitToInt", "toIntOrNull", "toLongOrNull", "toDoubleOrNull", "contains", "startsWith", "endsWith", "indexOf", "getOrNull", "getOrElse", "elementAt", "onEach", "append", "appendLine",
+];
 
 /// Top-level functions of the default imports and the detekt API, for `AssumeRows` (a name not
 /// here and not explicitly imported has no row).
@@ -499,6 +510,7 @@ pub fn admit_rule_with(p: &Program, rows: &dyn Rows, class: ClassId, gen: ApiGen
         return (Admission::Refused(Refusal::new(RefusalKind::SyntaxError, "", SrcLoc { file: String::new(), line: 0, col: 0 })), None);
     }
     let mut w = Walk::new(p, rows, gen);
+    w.root = Some(class);
     let mut visits: Vec<(visit::VisitMethod, FunId)> = Vec::new();
     let mut hooks: Vec<(FileHook, FunId)> = Vec::new();
     // Hooks first: an override outside the delegation table is refused whatever it does.
@@ -544,6 +556,7 @@ pub fn admit_provider_with(p: &Program, rows: &dyn Rows, class: ClassId, gen: Ap
     }
     let mut w = Walk::new(p, rows, gen);
     w.provider = true;
+    w.root = Some(class);
     for e in entry_points(p, class, gen) {
         if let Err(r) = w.entry(e) {
             return Admission::Refused(r);
@@ -576,6 +589,8 @@ struct Walk<'a> {
     subs: Vec<Vec<ClassId>>,
     /// Walking a provider: rule constructors are boundaries.
     provider: bool,
+    /// The rule or provider class admitted.
+    root: Option<ClassId>,
 }
 
 type R = Result<(), Refusal>;
@@ -592,7 +607,7 @@ impl<'a> Walk<'a> {
                 subs[s as usize].push(c);
             }
         }
-        Walk { p, rows, gen, done: HashSet::new(), path: Vec::new(), subs, provider: false }
+        Walk { p, rows, gen, done: HashSet::new(), path: Vec::new(), subs, provider: false, root: None }
     }
 
     fn label(&self, n: GNode) -> String {
@@ -703,7 +718,9 @@ impl<'a> Walk<'a> {
                     for &m in kc.methods.iter() {
                         let fm = &p.funs[m as usize];
                         let name = p.sym(fm.name);
-                        let visitor = fm.mods.override_ && name.starts_with("visit");
+                        // A visitor's overrides run when it is walked (the rule's own are entry
+                        // points already).
+                        let visitor = fm.mods.override_ && name.starts_with("visit") && Some(c) != self.root;
                         if (IMPLICIT.contains(&name) || visitor) && fm.receiver.is_none() {
                             self.node(GNode::Fun(m), name)?;
                         }
@@ -835,6 +852,10 @@ impl<'a> Walk<'a> {
                         out.push(GNode::Fun(g));
                     }
                 }
+            }
+            // What a data class has without declaring it (the evaluator's).
+            if cl.data && call && (name == "copy" || name.strip_prefix("component").is_some_and(|n| n.parse::<u32>().is_ok())) {
+                found = true;
             }
         }
         (out, found)

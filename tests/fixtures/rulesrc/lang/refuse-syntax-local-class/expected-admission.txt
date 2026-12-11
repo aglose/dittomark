@@ -1,0 +1,2 @@
+. fx provider FxProvider: admitted
+. fx > FxRule: refused `class Local(val n: Int)` (syntax:local class) at src/main/kotlin/fx/Fx.kt:20:9

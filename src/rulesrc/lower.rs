@@ -315,6 +315,10 @@ fn receiver_lambda_fn(name: &str, has_recv: bool) -> Option<STy> {
     }
 }
 
+/// Library functions that call their lambda argument with no argument (a lambda without a
+/// parameter list passed to one has no implicit `it`).
+const NO_IT: &[&str] = &["run", "apply", "with", "buildString", "buildList", "buildSet", "buildMap", "lazy", "require", "requireNotNull", "check", "checkNotNull", "getOrPut", "ifEmpty", "ifBlank", "synchronized", "assert", "runCatching", "sequence", "iterator", "repeatUntil", "measureTimeMillis", "lazyOf", "Lazy"];
+
 /// Methods that change a collection (a call on shared state with one of these is `shared-state`).
 const MUTATORS: &[&str] = &["add", "addAll", "remove", "removeAll", "removeIf", "retainAll", "clear", "put", "putAll", "set", "getOrPut", "removeAt", "removeFirst", "removeLast", "addFirst", "addLast", "plusAssign", "minusAssign", "sort", "sortBy", "sortWith", "reverse", "shuffle", "replaceAll", "compute", "computeIfAbsent", "merge", "append", "appendLine", "insert", "setLength"];
 
@@ -1813,7 +1817,7 @@ impl Lw<'_> {
                 let label = label_of(&f, n);
                 let Some(inner) = tree.children(n).find(|&c| tree.k(c) != K::LabelQualifier) else { return self.syntax(cx, n, "label") };
                 match tree.k(inner) {
-                    K::Lambda => self.lambda(cx, inner, label, None),
+                    K::Lambda => self.lambda(cx, inner, label, None, true),
                     K::For => self.for_loop(cx, inner, label),
                     K::While | K::DoWhile => self.while_loop(cx, inner, label),
                     _ => self.expr(cx, inner),
@@ -1878,7 +1882,7 @@ impl Lw<'_> {
                 let e = if tree.k(n) == K::Break { Expr::Break(lr) } else { Expr::Continue(lr) };
                 Ok(self.emit(cx, n, e))
             }
-            K::Lambda => self.lambda(cx, n, None, None),
+            K::Lambda => self.lambda(cx, n, None, None, true),
             K::CallableRef => self.callable_ref(cx, n),
             K::ClassLiteral => {
                 let Some(target) = tree.first_child(n) else { return self.syntax(cx, n, "class literal") };
@@ -1981,6 +1985,10 @@ impl Lw<'_> {
                         parts.push(TemplatePart::Str(s));
                     }
                     let Some(x) = tree.first_child(e) else { return self.syntax(cx, e, "template") };
+                    // A PSI element's `toString` is its debug name (`KtNamedFunction`), not text.
+                    if let STy::Class(ClassRef::Psi(_)) = self.static_ty(cx, x) {
+                        return self.refuse(cx, e, RefusalKind::PsiToString, short(f.text_str(e)));
+                    }
                     let v = self.expr(cx, x)?;
                     parts.push(TemplatePart::Expr(v));
                 }
@@ -2363,13 +2371,20 @@ impl Lw<'_> {
             Target::Ctor(_) | Target::Invoke(_) => None,
             Target::Method { .. } | Target::Builtin { .. } => receiver_lambda_fn(&name, has_recv),
         };
+        // Whether a lambda without a parameter list gets the implicit `it`.
+        let it_param = match &target {
+            Target::Fun { fun, .. } => self.fun_lambda_arity(*fun).map_or(true, |n| n == 1),
+            Target::Ext { funs, .. } => funs.first().and_then(|&f| self.fun_lambda_arity(f)).map_or(true, |n| n == 1),
+            Target::Ctor(_) | Target::Invoke(_) => true,
+            Target::Method { .. } | Target::Builtin { .. } => !NO_IT.contains(&name.as_str()),
+        };
         let mut args = Vec::new();
         for (i, (aname, e, _, _)) in ca.args.iter().enumerate() {
             let last = i + 1 == ca.args.len() && ca.lambdas.is_empty();
             let (inner, label) = unlabel(&f, *e);
             let value = if tree.k(inner) == K::Lambda {
                 let r = if last { lambda_recv } else { None };
-                self.lambda(cx, inner, label.or_else(|| Some(name.clone()).filter(|n| !n.is_empty())), r)?
+                self.lambda(cx, inner, label.or_else(|| Some(name.clone()).filter(|n| !n.is_empty())), r, it_param && r.is_none())?
             } else {
                 self.expr(cx, *e)?
             };
@@ -2382,7 +2397,7 @@ impl Lw<'_> {
                 return self.syntax(cx, *l, "trailing argument");
             }
             let r = if last { lambda_recv } else { None };
-            let value = self.lambda(cx, *l, label.clone().or_else(|| Some(name.clone()).filter(|n| !n.is_empty())), r)?;
+            let value = self.lambda(cx, *l, label.clone().or_else(|| Some(name.clone()).filter(|n| !n.is_empty())), r, it_param && r.is_none())?;
             args.push(Arg { name: None, value, spread: false });
         }
         let mut type_args = Vec::new();
@@ -2419,6 +2434,23 @@ impl Lw<'_> {
             Target::Builtin { row, recv } => (Callee::Builtin(row), recv),
         };
         Ok(self.emit(cx, n, Expr::Call { callee, recv, safe, args: args.into_boxed_slice(), type_args: type_args.into_boxed_slice() }))
+    }
+
+    /// The number of parameters of a project function's last parameter when it is a function type
+    /// (`block: (X) -> Unit`: 1).
+    fn fun_lambda_arity(&self, fun: FunId) -> Option<usize> {
+        let (file, node) = *self.fun_nodes.get(&fun)?;
+        let f = self.kt(file);
+        let tree = f.tree;
+        let list = tree.child(node, K::ValueParameterList)?;
+        let last = tree.children(list).filter(|&p| tree.k(p) == K::ValueParameter).last()?;
+        let tref = tree.child(last, K::TypeReference)?;
+        let ft = tree.descendants(tref).find(|&d| tree.k(d) == K::FunctionType)?;
+        if tree.child(ft, K::FunctionTypeReceiver).is_some() {
+            return Some(0);
+        }
+        let params = tree.child(ft, K::ValueParameterList)?;
+        Some(tree.children(params).filter(|&p| tree.k(p) == K::ValueParameter).count())
     }
 
     /// The receiver type of a project function's last parameter when it is a function type with a
@@ -2708,6 +2740,9 @@ impl Lw<'_> {
                         TyRes::Mutation(t) => return self.refuse(cx, r, RefusalKind::PsiMutation, t),
                         _ => {}
                     }
+                    if self.is_package_root(cx.file, &segs[0]) {
+                        return self.package_select(cx, n, &segs, sel);
+                    }
                     if segs.len() > 1 && self.lookup_local(cx, &segs[0]).is_none() {
                         // A package path to something unknown.
                         if let Some(k) = segs.iter().find_map(|s| admit::known_refusal(s)) {
@@ -2755,6 +2790,9 @@ impl Lw<'_> {
                 let callee_name = tree.first_child(sel).filter(|&c| tree.k(c) == K::NameRef).map(|c| f.text_str(c).trim_matches('`').to_string());
                 if let (Some(e), Some(cn)) = (recv_e, &callee_name) {
                     self.shared_mutation_check(cx, sel, e, cn)?;
+                }
+                if callee_name.as_deref() == Some("toString") && matches!(sty, STy::Class(ClassRef::Psi(_))) {
+                    return self.refuse(cx, n, RefusalKind::PsiToString, short(f.text_str(n)));
                 }
                 self.call(cx, sel, Some((recv, safe, sty)))
             }
@@ -2873,6 +2911,63 @@ impl Lw<'_> {
         }
     }
 
+    /// Whether a name that is no value starts a package path (`java.util.…`, the module's own
+    /// packages, an imported package).
+    fn is_package_root(&self, file: u32, name: &str) -> bool {
+        const ROOTS: &[&str] = &["java", "javax", "kotlin", "kotlinx", "org", "com", "io", "dev", "android", "androidx", "net"];
+        if ROOTS.contains(&name) {
+            return true;
+        }
+        let here = self.idx.file(file);
+        let starts = |p: &str| p == name || p.strip_prefix(name).is_some_and(|r| r.starts_with('.'));
+        starts(&here.package) || here.imports.iter().any(|i| starts(&i.path))
+    }
+
+    /// `a.b.C(…)` / `a.b.C` / `a.b.f(…)` written with its package.
+    fn package_select(&mut self, cx: &mut Cx, n: u32, segs: &[String], sel: u32) -> R<ExprId> {
+        let f = self.kt(cx.file);
+        let tree = f.tree;
+        let (name, is_call) = match tree.k(sel) {
+            K::NameRef => (f.text_str(sel).trim_matches('`').to_string(), false),
+            K::Call => match tree.first_child(sel).filter(|&x| tree.k(x) == K::NameRef) {
+                Some(x) => (f.text_str(x).trim_matches('`').to_string(), true),
+                None => return self.syntax(cx, sel, "selector"),
+            },
+            _ => return self.syntax(cx, sel, "selector"),
+        };
+        let mut full = segs.to_vec();
+        full.push(name.clone());
+        let written = full.join(".");
+        match self.fq_type(&written) {
+            Some(TyRes::Class(ClassRef::Project(c))) => {
+                if is_call {
+                    self.project_ctor(cx, sel, c)?;
+                    return self.call_with_target(cx, sel, Target::Ctor(c));
+                }
+                let holder = if matches!(self.p.classes[c as usize].kind, ClassKind::Object | ClassKind::Companion) { Some(c) } else { self.p.classes[c as usize].companion };
+                return match holder {
+                    Some(o) => Ok(self.emit(cx, n, Expr::Object(o))),
+                    None => self.syntax(cx, n, "class as a value"),
+                };
+            }
+            Some(TyRes::Class(c)) if is_call => {
+                let ca = call_args(&f, sel);
+                return match self.rows.constructor(c, ca.args.len() + ca.lambdas.len(), self.gen) {
+                    Some(row) => self.call_with_target(cx, sel, Target::Builtin { row, recv: Recv::None }),
+                    None => Err(self.unknown_ctor(cx, n, &name)),
+                };
+            }
+            Some(TyRes::Typed(t)) => return self.refuse(cx, n, RefusalKind::Typed, t),
+            Some(TyRes::Mutation(t)) => return self.refuse(cx, n, RefusalKind::PsiMutation, t),
+            _ => {}
+        }
+        if let Some(k) = full.iter().find_map(|s| admit::known_refusal(s)) {
+            return self.refuse(cx, n, k, written);
+        }
+        let kind = if name.starts_with(|c: char| c.is_ascii_uppercase()) { RefusalKind::UnknownClass(written.clone()) } else { RefusalKind::UnknownMember(written.clone()) };
+        self.refuse(cx, n, kind, written)
+    }
+
     /// A call whose target is already known (a static member, a nested constructor).
     fn call_with_target(&mut self, cx: &mut Cx, n: u32, target: Target) -> R<ExprId> {
         let f = self.kt(cx.file);
@@ -2885,12 +2980,13 @@ impl Lw<'_> {
                 return self.syntax(cx, *a, "spread argument");
             }
             let (inner, label) = unlabel(&f, *e);
-            let value = if tree.k(inner) == K::Lambda { self.lambda(cx, inner, label.or(Some(name.clone())), None)? } else { self.expr(cx, *e)? };
+            let it = !NO_IT.contains(&name.as_str());
+            let value = if tree.k(inner) == K::Lambda { self.lambda(cx, inner, label.or(Some(name.clone())), None, it)? } else { self.expr(cx, *e)? };
             let aname = aname.as_ref().map(|s| self.sym(s));
             args.push(Arg { name: aname, value, spread: false });
         }
         for (l, label) in &ca.lambdas {
-            let value = self.lambda(cx, *l, label.clone().or(Some(name.clone())), None)?;
+            let value = self.lambda(cx, *l, label.clone().or(Some(name.clone())), None, !NO_IT.contains(&name.as_str()))?;
             args.push(Arg { name: None, value, spread: false });
         }
         let mut type_args = Vec::new();
@@ -3345,7 +3441,9 @@ impl Lw<'_> {
 
     // --- Lambdas and references -----------------------------------------------------------------
 
-    fn lambda(&mut self, cx: &mut Cx, n: u32, label: Option<String>, recv: Option<STy>) -> R<ExprId> {
+    /// A lambda; `it`: whether one without a parameter list has the implicit `it` (not where it
+    /// is called with no argument: `run { }`, `lazy { }`, a lambda with receiver).
+    fn lambda(&mut self, cx: &mut Cx, n: u32, label: Option<String>, recv: Option<STy>, it: bool) -> R<ExprId> {
         let f = self.kt(cx.file);
         let tree = f.tree;
         let Some(lit) = tree.child(n, K::FunctionLiteral) else { return self.syntax(cx, n, "lambda") };
@@ -3363,7 +3461,7 @@ impl Lw<'_> {
             frame.recv.push(RecvV { slot: RecvSlot::Extension, ty: r, labels: label.iter().cloned().collect() });
         }
         cx.frames.push(frame);
-        let r = self.lambda_body(cx, lit, plist, arrow);
+        let r = self.lambda_body(cx, lit, plist, arrow || !it);
         let size = cx.top().next_slot;
         cx.frames.pop();
         let (params, body) = r?;

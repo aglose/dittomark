@@ -1,0 +1,14 @@
+class #0 fx.FxProvider Class , RuleSetProvider
+  init field ruleSetId = (row _ ["fx"])
+class #1 fx.FxRule Class : Rule
+  ctor (config@0) super ($0^0, "fixture")
+class #2 fx.Kind Class
+class #3 fx.Kind.Block Class : Kind
+class #4 fx.Kind.Expr Class : Kind
+  ctor (sign@0) super ()
+  init field sign = $0^0
+fun #0 Member FxProvider.instance() = (row _ [this^0.ruleSetId, (row _ [::new:FxRule])])
+fun #1 Member FxRule.visitNamedFunction(function@0) = {(method:visitNamedFunction super:this^0 [$0^0]); (let $1 (if (method:hasBlockBody $0^0 []) (new:Block _ []) (new:Expr _ ["="]))); (if (method:isNotEmpty (method:describe $1^0 []) []) (method:report this^0 [(row _ [(row static:Entity [$0^0]), (method:describe $1^0 [])])]))}
+fun #2 Member Kind.describe() = abstract
+fun #3 Member Block.describe() = "block"
+fun #4 Member Expr.describe() = (template "expression " this^0.sign)

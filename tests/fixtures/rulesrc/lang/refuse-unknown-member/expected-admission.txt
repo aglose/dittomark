@@ -1,0 +1,2 @@
+. fx provider FxProvider: admitted
+. fx > FxRule: refused `someUndeclaredHelper` (unknown-member:someUndeclaredHelper) at src/main/kotlin/fx/Fx.kt:20:30
