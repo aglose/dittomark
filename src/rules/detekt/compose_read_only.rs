@@ -119,28 +119,35 @@ fn entry_fq(cx: &mut Sem, entry: u32) -> Option<String> {
 /// `hasComposableAnnotationText` does in `isComposable()`.
 pub(crate) fn node_marks(cx: &mut Sem, node: u32, getter: bool, text: bool) -> Marks {
     let f = cx.f;
-    let owner = if getter && f.tree.k(node) != K::PropertyAccessor {
-        // A property (or a constructor's `val` parameter): `@get:` on it is not read.
-        if compose_common::annotation_entries(f, node).any(|e| entry_target(f, e) == Some("get")) {
-            return UNKNOWN;
-        }
-        match getter_of(f, node) {
-            Some(g) => g,
-            None => return PLAIN,
-        }
-    } else {
-        node
+    // A getter's symbol has its own annotations and its property's `@get:` ones.
+    let (accessor, prop) = match f.tree.k(node) {
+        K::PropertyAccessor => (Some(node), f.tree.parent_of(node).filter(|&p| f.tree.k(p) == K::Property && is_getter(f, node))),
+        _ if getter => (getter_of(f, node), Some(node)),
+        _ => (None, None),
     };
-    let entries: Vec<u32> = compose_common::annotation_entries(f, owner).collect();
+    let mut entries: Vec<u32> = Vec::new();
+    match accessor {
+        Some(a) => entries.extend(compose_common::annotation_entries(f, a)),
+        None if prop.is_none() => entries.extend(compose_common::annotation_entries(f, node)),
+        None => {}
+    }
+    let own = entries.len();
+    if let Some(p) = prop {
+        entries.extend(compose_common::annotation_entries(f, p).filter(|&e| entry_target(f, e) == Some("get")));
+    }
     let mut names = Vec::with_capacity(entries.len());
-    for e in entries {
-        if entry_target(f, e).is_some() && f.tree.k(owner) != K::PropertyAccessor {
+    for (i, e) in entries.into_iter().enumerate() {
+        // A use-site target on a function's own annotation: not read.
+        if i < own && accessor.is_none() && entry_target(f, e).is_some() {
             return UNKNOWN;
         }
         names.push(entry_fq(cx, e));
     }
     let mut m = marks_of(&names);
-    if text && compose_common::is_composable(f, owner) {
+    // `hasComposableAnnotationText`: the declaration's own entries (an accessor's, not its
+    // property's).
+    let text_owner = accessor.unwrap_or(node);
+    if text && (accessor.is_some() || prop.is_none()) && compose_common::is_composable(f, text_owner) {
         m.composable = Some(true);
     }
     m
@@ -227,10 +234,7 @@ fn decl_marks(cx: &mut Sem, cache: &Cache, id: DeclId, getter: bool, text: bool)
     let ctx = cx.decl_ctx(id, false);
     let mut names = Vec::new();
     if getter {
-        if own.iter().any(|(t, _)| t.as_deref() == Some("get")) {
-            return UNKNOWN;
-        }
-        for t in g {
+        for t in g.iter().chain(own.iter().filter(|(t, _)| t.as_deref() == Some("get")).map(|(_, t)| t)) {
             let r = cx.resolve_text(t, &ctx);
             names.push(ty::fq_of(&r).map(str::to_string));
         }
@@ -314,6 +318,11 @@ fn sig_marks(cx: &mut Sem, cache: &Cache, sig: &Sig, text: bool) -> Marks {
     if sig.flags & flag::FN_INVOKE != 0 {
         return UNKNOWN;
     }
+    // `block.invoke()` written out: `invoke` of the function type is not annotated, and its
+    // callee (`invoke`) has no composable type, whatever `block`'s type (measured).
+    if sig.member && ty::is_fn_class(&sig.owner) {
+        return PLAIN;
+    }
     match sig.decl {
         Some(id) => decl_marks(cx, cache, id, sig.kind == SigKind::Prop, text),
         None => lib_marks(cx, sig),
@@ -359,10 +368,23 @@ fn invoke_composable(cx: &mut Sem, call: u32) -> Tri {
     }
     let callee = f.tree.first_child(call).filter(|&c| f.tree.k(c) == K::NameRef)?;
     match cx.resolve_value(callee, f.text(callee)) {
-        Val::Local(Local::Var(node)) if matches!(f.tree.k(node), K::ValueParameter | K::Property) => {
-            let tref = f.tree.child(node, K::TypeReference)?;
-            type_ref_composable(cx, tref)
-        }
+        Val::Local(Local::Var(node)) if matches!(f.tree.k(node), K::ValueParameter | K::Property) => match f.tree.child(node, K::TypeReference) {
+            Some(tref) => type_ref_composable(cx, tref),
+            // A local variable whose type is its initializer's: a lambda's, or an anonymous
+            // function's without annotations.
+            None => {
+                if f.tree.k(node) != K::Property || f.tree.child(node, K::PropertyDelegate).is_some() {
+                    return None;
+                }
+                let init = initializer(f, node)?;
+                let d = deparenthesize(f, init);
+                match f.tree.k(d) {
+                    K::Lambda => lambda_is_composable(cx, d),
+                    K::Fun if d == init && f.tree.child(d, K::ModifierList).is_none() => Some(false),
+                    _ => None,
+                }
+            }
+        },
         _ => None,
     }
 }
@@ -548,29 +570,25 @@ fn type_in(cx: &mut Sem, t: &Ty, set: &[&str]) -> Tri {
     lin.complete.then_some(false)
 }
 
-/// `expressionType` of an expression is one of `set` or a subtype of one. The flow's type where
-/// it knows one (smart casts applied); else the declared type, which says "no" only for an
-/// expression that cannot be smart cast.
+/// `expressionType` of an expression is one of `set` or a subtype of one. What a smart cast
+/// does to it is not followed by the original (a value of type `Any` checked to be a `State` is
+/// not a state to it, measured), so the declared type decides, and only where the flow's type,
+/// smart casts applied, agrees, or no smart cast can apply.
 pub(crate) fn expr_type_in(cx: &mut Sem, e: u32, set: &[&str]) -> Tri {
+    let t = cx.type_of(e);
+    let declared = type_in(cx, &t, set)?;
     let ft = cx.flow_type(e).ty;
     if matches!(ft, Ty::Class { .. }) {
-        return type_in(cx, &ft, set);
+        return (type_in(cx, &ft, set)? == declared).then_some(declared);
     }
-    let t = cx.type_of(e);
-    match type_in(cx, &t, set) {
-        Some(true) => Some(true),
-        Some(false) => {
-            let f = cx.f;
-            let d = deparenthesize(f, e);
-            let plain = match f.tree.k(d) {
-                K::Call | K::StringTemplate | K::IntConst | K::FloatConst | K::BoolConst | K::CharConst | K::ObjectLiteral | K::Lambda => true,
-                K::DotQualified | K::SafeQualified => f.tree.last_child(d).is_some_and(|s| f.tree.k(s) == K::Call),
-                _ => false,
-            };
-            plain.then_some(false)
-        }
-        None => None,
-    }
+    let f = cx.f;
+    let d = deparenthesize(f, e);
+    let plain = match f.tree.k(d) {
+        K::Call | K::StringTemplate | K::IntConst | K::FloatConst | K::BoolConst | K::CharConst | K::ObjectLiteral | K::Lambda => true,
+        K::DotQualified | K::SafeQualified => f.tree.last_child(d).is_some_and(|s| f.tree.k(s) == K::Call),
+        _ => false,
+    };
+    plain.then_some(declared)
 }
 
 pub(crate) const STATE_TYPES: &[&str] = &[

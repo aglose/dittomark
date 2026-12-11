@@ -2,6 +2,9 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
+    <ID>InvalidReadOnlyComposable:Adversarial01.kt:Inner()</ID>
+    <ID>InvalidReadOnlyComposable:Adversarial01.kt:SharedEmitter()</ID>
+    <ID>InvalidReadOnlyComposable:Adversarial01.kt:sharedComposableProp</ID>
     <ID>InvalidReadOnlyComposable:Case01.kt:EmitsContent()</ID>
     <ID>InvalidReadOnlyComposable:Case02.kt:currentValue()</ID>
     <ID>InvalidReadOnlyComposable:Case03.kt:emitsContent</ID>

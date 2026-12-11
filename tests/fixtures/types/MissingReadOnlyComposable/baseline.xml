@@ -2,6 +2,29 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
+    <ID>MissingReadOnlyComposable:AdvShared.kt:@Composable get() = LocalShared.current</ID>
+    <ID>MissingReadOnlyComposable:Adversarial01.kt:@Composable fun Arithmetic: Int</ID>
+    <ID>MissingReadOnlyComposable:Adversarial01.kt:@Composable fun Branches: String</ID>
+    <ID>MissingReadOnlyComposable:Adversarial01.kt:@Composable fun Cast: String</ID>
+    <ID>MissingReadOnlyComposable:Adversarial01.kt:@Composable fun Comparison: Boolean</ID>
+    <ID>MissingReadOnlyComposable:Adversarial01.kt:@Composable fun CrossFileReadOnly: Int</ID>
+    <ID>MissingReadOnlyComposable:Adversarial01.kt:@Composable fun CrossFileReadOnlyProp: Int</ID>
+    <ID>MissingReadOnlyComposable:Adversarial01.kt:@Composable fun DataEquals: Boolean</ID>
+    <ID>MissingReadOnlyComposable:Adversarial01.kt:@Composable fun Documented: String</ID>
+    <ID>MissingReadOnlyComposable:Adversarial01.kt:@Composable fun Elvis: String</ID>
+    <ID>MissingReadOnlyComposable:Adversarial01.kt:@Composable fun InRange: Boolean</ID>
+    <ID>MissingReadOnlyComposable:Adversarial01.kt:@Composable fun IsCheck: Boolean</ID>
+    <ID>MissingReadOnlyComposable:Adversarial01.kt:@Composable fun LetIt: String</ID>
+    <ID>MissingReadOnlyComposable:Adversarial01.kt:@Composable fun ListOf: List&lt;String&gt;</ID>
+    <ID>MissingReadOnlyComposable:Adversarial01.kt:@Composable fun LocalToString: String</ID>
+    <ID>MissingReadOnlyComposable:Adversarial01.kt:@Composable fun LocalVal: String</ID>
+    <ID>MissingReadOnlyComposable:Adversarial01.kt:@Composable fun Negate: Int</ID>
+    <ID>MissingReadOnlyComposable:Adversarial01.kt:@Composable fun NotFlag: Boolean</ID>
+    <ID>MissingReadOnlyComposable:Adversarial01.kt:@Composable fun NotNull: Int</ID>
+    <ID>MissingReadOnlyComposable:Adversarial01.kt:@Composable fun Paren: String</ID>
+    <ID>MissingReadOnlyComposable:Adversarial01.kt:@Composable fun Template: String</ID>
+    <ID>MissingReadOnlyComposable:Adversarial01.kt:@Composable fun ToPair: Pair&lt;String, Int&gt;</ID>
+    <ID>MissingReadOnlyComposable:Adversarial01.kt:@Composable fun WhenBranches: String</ID>
     <ID>MissingReadOnlyComposable:Case01.kt:@Composable fun Example: Int</ID>
     <ID>MissingReadOnlyComposable:Case02.kt:@Composable get() = currentValue()</ID>
     <ID>MissingReadOnlyComposable:Case03.kt:@Composable fun Example: Int</ID>

@@ -1,5 +1,40 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <checkstyle version="4.3">
+<file name="Adversarial01.kt">
+	<error line="19" column="5" severity="error" message="Local var properties in composable scopes should be backed by observable State.
+
+See https://mrmans0n.github.io/compose-rules/rules/#back-composable-vars-with-state for more information." source="detekt.VarsWithoutStateBacking" />
+	<error line="55" column="9" severity="error" message="Local var properties in composable scopes should be backed by observable State.
+
+See https://mrmans0n.github.io/compose-rules/rules/#back-composable-vars-with-state for more information." source="detekt.VarsWithoutStateBacking" />
+	<error line="82" column="9" severity="error" message="Local var properties in composable scopes should be backed by observable State.
+
+See https://mrmans0n.github.io/compose-rules/rules/#back-composable-vars-with-state for more information." source="detekt.VarsWithoutStateBacking" />
+	<error line="91" column="9" severity="error" message="Local var properties in composable scopes should be backed by observable State.
+
+See https://mrmans0n.github.io/compose-rules/rules/#back-composable-vars-with-state for more information." source="detekt.VarsWithoutStateBacking" />
+	<error line="95" column="9" severity="error" message="Local var properties in composable scopes should be backed by observable State.
+
+See https://mrmans0n.github.io/compose-rules/rules/#back-composable-vars-with-state for more information." source="detekt.VarsWithoutStateBacking" />
+	<error line="99" column="9" severity="error" message="Local var properties in composable scopes should be backed by observable State.
+
+See https://mrmans0n.github.io/compose-rules/rules/#back-composable-vars-with-state for more information." source="detekt.VarsWithoutStateBacking" />
+	<error line="107" column="5" severity="error" message="Local var properties in composable scopes should be backed by observable State.
+
+See https://mrmans0n.github.io/compose-rules/rules/#back-composable-vars-with-state for more information." source="detekt.VarsWithoutStateBacking" />
+	<error line="110" column="5" severity="error" message="Local var properties in composable scopes should be backed by observable State.
+
+See https://mrmans0n.github.io/compose-rules/rules/#back-composable-vars-with-state for more information." source="detekt.VarsWithoutStateBacking" />
+	<error line="116" column="5" severity="error" message="Local var properties in composable scopes should be backed by observable State.
+
+See https://mrmans0n.github.io/compose-rules/rules/#back-composable-vars-with-state for more information." source="detekt.VarsWithoutStateBacking" />
+	<error line="126" column="9" severity="error" message="Local var properties in composable scopes should be backed by observable State.
+
+See https://mrmans0n.github.io/compose-rules/rules/#back-composable-vars-with-state for more information." source="detekt.VarsWithoutStateBacking" />
+	<error line="152" column="13" severity="error" message="Local var properties in composable scopes should be backed by observable State.
+
+See https://mrmans0n.github.io/compose-rules/rules/#back-composable-vars-with-state for more information." source="detekt.VarsWithoutStateBacking" />
+</file>
 <file name="Case01.kt">
 	<error line="7" column="5" severity="error" message="Local var properties in composable scopes should be backed by observable State.
 
