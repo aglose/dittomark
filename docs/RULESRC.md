@@ -375,6 +375,37 @@ Propose the change here (section and signature) in the same commit that makes it
 other package compiling (add, deprecate, then remove), and say so in the commit message. IR
 variants: P-lower adds them with the matching `eval.rs` arm stubbed to `Stop::unsupported`.
 
+### 11.1 P-psi's changes (additive)
+
+- `psi/visit.rs` (4.7): `overridable(gen, m)` (a rule can override `m`: `KtVisitorVoid` declares
+  it with one parameter; `gen::OVERRIDABLE_V1/V2`) and `reachable(gen, m)` (a two-argument call,
+  from `accept` or a default body, reaches the override: `KtVisitorVoid` declares the `(T, Void)`
+  bridge; `gen::REACHABLE_V1/V2`). `dispatch` calls `call_override` only when `reachable`: never
+  for `visitTypeElement`, `visitImportAlias`, 1.x `visitContextReceiverList`, 2.x
+  `visitStringInterpolationPrefix` (lowering should refuse an override of a method that is not
+  `overridable`). 2.x `KtContextReceiverList.accept` runs `visitContextParameterList` then
+  `visitContextReceiverList`; 2.x `visitBinaryExpression`'s default body flattens a string
+  concatenation (`flatten_string_concatenation`) instead of going on to `visitExpression`.
+- `psi/view.rs` (4.6): `PsiView::untyped(f, gen)` (E0's bare tree, for walker tests),
+  `is_typed()`. `has_errors` follows the generation's compiler (`build::rejects`: 2.x accepts
+  `companion { }`), and is also set where a 1.x tree is not modelled (a `$$` string with a `$`
+  in it; a doc comment with a backtick, a `~~~` fence or `](`).
+- `psi/members.rs` (4.6): `MemberValue::ImportPath { fq, all_under, alias }`; `PSI_UTIL` (psiUtil
+  extensions without arguments, registered `extension: true`, imported from
+  `org.jetbrains.kotlin.psi.psiUtil`); `to_value` makes `FqName` / `Name` / `ImportPath` /
+  `TextRange` host values (`psi/names.rs`). New modules: `psi/build.rs`, `psi/doc.rs`,
+  `psi/query.rs`, `psi/psiutil.rs`, `psi/names.rs`.
+- `psi/tokens.rs` (4.6): `PROVEN`, `proven`, `composite`, `kt`, `keyword`, `token_set_in`,
+  `ElementType::{exists_in, debug}`, `TokenSetValue`; generated `ELEMENT_TYPES` (all of `KtTokens`,
+  `KtNodeTypes`, `KtStubElementTypes`, `KDocTokens`, `KDocElementTypes`, `TokenType`),
+  `ELEMENT_TYPE_GENS`, `ELEMENT_TYPE_ALIASES`, `TOKEN_SETS`, `TOKEN_SETS_V1`.
+- `rules/ktlint/psi_ast.rs`: `build_traced(f) -> Traced { ast, k_of, tok_of }` (the K node and
+  token of each node); `build` unchanged.
+- `cli.rs`: `greenlight dump --psi-members [--api 1|2] FILE` (2 by default).
+- `tools/rulesrc/`: `PsiWalk.kt`, `gen-walk-visitor.py`, `psi-walk.sh` (the walk oracle:
+  `walk-v1`, every element with type, class and range, then every visitor call of a
+  `KtTreeVisitorVoid` overriding every method); `GenTables.kt` writes `element-types.txt`.
+
 ## 12. Changes to v0.2.4's interfaces in E0
 
 - `allow.rs`: four per-kind tables (`LangRow`, `PsiMemberRow`, `StdRow`, `ApiRow`) replaced by
