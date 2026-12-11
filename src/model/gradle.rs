@@ -38,7 +38,8 @@ may download what the build's dependencies need.
   --detekt-only             Alias for --no-manifests
   --print-key               Print ROOT's 32-hex staleness key (for CI cache keys) and exit 0 without running Gradle
   --if-stale                Exit 0 without running Gradle if ROOT/.greenlight/model is already fresh and complete
-  --lint-jars               List the external library AAR lint.jars recorded in ROOT/.greenlight/model and exit 0
+  --lint-jars               List the library lint.jars recorded in ROOT/.greenlight/model, with which of
+                            their issues greenlight ports, and the build's own lint checks; exit 0
   --no-configuration-cache  Pass --no-configuration-cache to Gradle (default: use the build's own setting, with automatic fallback)
   --gradlew PATH            Path to the Gradle wrapper (`gradlew` / `gradlew.bat`), else searched in ROOT and ancestors
   --java-home DIR           JAVA_HOME for Gradle, if the build wants another JDK than the environment's

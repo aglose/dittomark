@@ -21,6 +21,14 @@
 //! classpath     <configuration>  <artifacts>  of the module above: numbers and ranges (`0-4 7`),
 //!                                             in the order Gradle gave them
 //! manifest-set  <configuration>  <manifests>  of the module above: indices into lib-manifest
+//! lint-jar-set  <lint.jars>                   of the module above: indices into lint-jar (the
+//!                                             library lint.jars of its runtime classpaths; absent:
+//!                                             not known, as in models of greenlight 0.2.3 and before)
+//! declared-dep  <configuration>  <project|module>  <path or group:name:version>
+//!                                             of the module above: a dependency it declares on
+//!                                             detektPlugins, lintChecks or lintPublish
+//! lint-checks-jar  <group:name:version>  <path>  of the module above: an external lintChecks /
+//!                                             lintPublish jar
 //! placeholder   <scope>  <name>  <value>      of the module above: a `manifestPlaceholders` entry
 //! res-value     <scope>  <type>  <name>  <value>   of the module above: a `resValue(type, name, value)`
 //! build-config-field  <scope>  <type>  <name>  <value>   of the module above: a `buildConfigField`

@@ -26,6 +26,16 @@ tools, run off the pull request path) still catches.
   project, so a left-over module the settings leave out is still checked. A `src/` folder of a
   directory that is no project is left out either way.
 - **`<uses-sdk>` values with spaces.** `" 34"` is trimmed by greenlight and not by lint.
+- **Library lint checks without a per-module model.** lint runs a check a library ships only where
+  a `lint.jar` on the module's classpath has its issue (`NonObservableLocale` is in Compose UI's
+  from 1.11). greenlight drops such a finding only when the model says which `lint.jar`s the module
+  has (models from 0.2.4 on); with an older model, or none, every library check runs on every
+  module, so a project on an older library release can get findings of an issue its release does
+  not have. With `checkDependencies`, the covering app's `lint.jar`s judge a dependency's files in
+  lint; greenlight goes by the dependency module's own (a miss, not an over-report, where the two
+  resolve different releases). Whether a jar has an issue is whether its classes hold the id as a
+  string; the ids `model --lint-jars` lists are read from `Issue.create` calls in the bytecode and
+  can miss an issue created through a helper (listed then as nothing, not as a wrong id).
 - **app_links_valid.rs** could report a split that lint drops when lint's manifest merger
   crashes (not modelled).
 - **ExifInterface** (lint-kt-08): shadowed local/same-file `ExifInterface` declarations and
@@ -196,6 +206,21 @@ them); the fixture test allows misses there and nothing else.
   behave as in alpha.7. alpha.6 and other alphas are not supported; legacy 1.x signatures are
   accepted during `baseline --import`. `greenlight rules` lists alpha.7's rule sets and defaults
   whatever the version.
+- `[detekt] compose-rules-version` changes only what compose-rules changed in `ModifierReused` and
+  `ModifierNotUsedAtRoot` between 0.6.2 and 0.6.8 (#659 in 0.6.3, #711 in 0.6.8; fixtures
+  `ModifierReused-compose-*`, `ModifierNotUsedAtRoot-compose-*` from the real 0.6.2, 0.6.3, 0.6.7
+  and 0.6.10 plugins). `ModifierClickableOrder` shares the helpers those commits changed and
+  behaves as 0.6.8 whatever the version (unmeasured on older releases); a rule a release did not
+  have still runs when the configuration turns it on (the `Compose:` rules are off unless
+  configured). The model takes the version from a `detektPlugins` dependency only where every
+  module that declares one names the same release.
+- `[[lint.modules]]` `min-sdk` is read by the checks of the project pass (`NewApi`, `InlinedApi`,
+  `UnusedAttribute`, `RtlCompat`, `ObsoleteSdkInt`, ...), not by the second-pass checks that read
+  the minSdk from the model's merged manifest (`DeprecatedSinceApi`, `Iterator`): without a model
+  those stay silent in a Gradle build whose modules disagree. `init` writes the tables only for
+  convention plugins it can map to the modules that apply them (a precompiled script plugin by its
+  file name, a binary plugin by its `gradlePlugin { register }`), and leaves out a convention whose
+  minSdk it cannot read.
 - Imported reports (`[import]` / `--import-detekt` / `--import-lint` / `--import-ktlint`) preserve
   leading `/` on absolute paths outside the project root so imports skip outside-root paths
   cleanly.
