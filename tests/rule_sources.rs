@@ -266,3 +266,116 @@ fn init_writes_rule_sources_from_a_convention_plugin() {
     assert!(stdout(&o).contains("ExampleRules  NoRunCatching"), "{}", stdout(&o));
     let _ = std::fs::remove_dir_all(&root);
 }
+
+const HELPER_PROVIDER: &str = r#"package com.example.rules
+
+import dev.detekt.api.Config
+import dev.detekt.api.Entity
+import dev.detekt.api.Finding
+import dev.detekt.api.Rule
+import dev.detekt.api.RuleSet
+import dev.detekt.api.RuleSetId
+import dev.detekt.api.RuleSetProvider
+import com.example.shared.isGeneric
+import org.jetbrains.kotlin.psi.KtClass
+
+class HelperProvider : RuleSetProvider {
+    override val ruleSetId = RuleSetId("HelperSet")
+    override fun instance(): RuleSet = RuleSet(ruleSetId, listOf(::Generic))
+}
+
+class Generic(config: Config) : Rule(config, "Generic names") {
+    override fun visitClass(klass: KtClass) {
+        super.visitClass(klass)
+        if (isGeneric(klass.name ?: "")) report(Finding(Entity.atName(klass), "generic"))
+    }
+}
+"#;
+
+/// The text with each line's runs of spaces made one.
+fn squash(text: &str) -> String {
+    text.lines().map(|l| l.split_whitespace().collect::<Vec<_>>().join(" ")).collect::<Vec<_>>().join("\n")
+}
+
+/// A rule module that imports a helper from a sibling module, and a build script that says
+/// whether it depends on it.
+fn helper_project(tag: &str, rules_script: &str) -> PathBuf {
+    let root = std::env::temp_dir().join(format!("greenlight-rule-sources-helper-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    write(&root, "greenlight.toml", "exclude = [\"rules/**\", \"shared/**\", \"*.kts\"]\n\n[detekt]\nconfig = \"detekt.yml\"\nbuild-upon-default-config = false\nrule-sources = [\"rules\"]\n");
+    write(&root, "detekt.yml", "HelperSet:\n  Generic:\n    active: true\n");
+    write(&root, "settings.gradle.kts", "include(\":rules\", \":shared\")\n");
+    write(&root, "rules/build.gradle.kts", rules_script);
+    write(&root, "rules/src/main/kotlin/com/example/rules/Provider.kt", HELPER_PROVIDER);
+    write(&root, "rules/src/main/resources/META-INF/services/dev.detekt.api.RuleSetProvider", "com.example.rules.HelperProvider\n");
+    write(&root, "shared/build.gradle.kts", "plugins { kotlin(\"jvm\") }\n");
+    write(&root, "shared/src/main/kotlin/com/example/shared/Names.kt", "package com.example.shared\n\nfun isGeneric(name: String): Boolean = name == \"Manager\"\n");
+    write(&root, "app/src/main/kotlin/App.kt", "class Manager\nclass Fine\n");
+    root
+}
+
+#[test]
+fn a_rule_module_reads_the_helper_module_its_build_script_depends_on() {
+    let root = helper_project("dep", "dependencies {\n    implementation(project(\":shared\"))\n}\n");
+    let o = run(&["rules", "--sources", s(&root)]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    let out = squash(&stdout(&o));
+    assert!(out.contains("HelperSet Generic 2.x runs"), "{out}");
+    assert!(out.contains("note: rules: reads shared as helper code, which it depends on (implementation(project(\":shared\")) in rules/build.gradle.kts); no rule set of it is registered"), "{out}");
+    // greenlight runs the rule with the helper's function, as detekt would.
+    let o = run(&["check", "--format", "json", s(&root)]);
+    assert!(stdout(&o).contains("Generic"), "{} {}", stdout(&o), stderr(&o));
+    assert!(!stderr(&o).contains("does not run"), "{}", stderr(&o));
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn without_the_dependency_the_helpers_name_is_refused_and_the_rule_does_not_run() {
+    // `testImplementation` and an external coordinate are not followed.
+    let root = helper_project("nodep", "dependencies {\n    testImplementation(project(\":shared\"))\n    implementation(\"com.example:shared:1.0\")\n}\n");
+    let o = run(&["rules", "--sources", s(&root)]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    let out = squash(&stdout(&o));
+    assert!(out.contains("not run: `isGeneric"), "{out}");
+    assert!(!out.contains("reads shared"), "{out}");
+    let o = run(&["check", "--format", "json", s(&root)]);
+    assert!(!stdout(&o).contains("Generic"), "a refused rule reports nothing: {}", stdout(&o));
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn init_names_the_helper_modules_of_a_rule_module() {
+    let root = std::env::temp_dir().join(format!("greenlight-rule-sources-init-helper-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    write(&root, "settings.gradle.kts", "include(\":app\", \":tests:detekt-rules\", \":tests:shared\")\n");
+    write(&root, "app/build.gradle.kts", "dependencies {\n    detektPlugins(project(\":tests:detekt-rules\"))\n}\n");
+    write(&root, "tests/detekt-rules/build.gradle.kts", "dependencies {\n    implementation(projects.tests.shared)\n}\n");
+    write(&root, "tests/detekt-rules/src/main/kotlin/com/example/rules/Provider.kt", HELPER_PROVIDER);
+    write(&root, "tests/detekt-rules/src/main/resources/META-INF/services/dev.detekt.api.RuleSetProvider", "com.example.rules.HelperProvider\n");
+    write(&root, "tests/shared/build.gradle.kts", "plugins { kotlin(\"jvm\") }\n");
+    write(&root, "tests/shared/src/main/kotlin/com/example/shared/Names.kt", "package com.example.shared\n\nfun isGeneric(name: String): Boolean = name == \"Manager\"\n");
+    let o = run(&["init", s(&root)]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
+    assert!(toml.contains("\nrule-sources = [\"tests/detekt-rules\"]\n"), "{toml}");
+    assert!(toml.contains("# tests/detekt-rules depends on helper code in this checkout"), "{toml}");
+    assert!(toml.contains("#   tests/shared (implementation(projects.tests.shared) in tests/detekt-rules/build.gradle.kts)\n"), "{toml}");
+    // The helper is not listed: it is read from the module's build script.
+    let o = run(&["rules", "--sources", s(&root)]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    assert!(stdout(&o).contains("reads tests/shared as helper code"), "{}", stdout(&o));
+    assert!(squash(&stdout(&o)).contains("HelperSet Generic 2.x"), "{}", stdout(&o));
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn a_listed_module_without_a_provider_is_helper_code_of_the_others() {
+    let root = helper_project("listed", "plugins { kotlin(\"jvm\") }\n");
+    write(&root, "greenlight.toml", "exclude = [\"rules/**\", \"shared/**\", \"*.kts\"]\n\n[detekt]\nconfig = \"detekt.yml\"\nbuild-upon-default-config = false\nrule-sources = [\"rules\", \"shared\"]\n");
+    let o = run(&["rules", "--sources", s(&root)]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    let out = squash(&stdout(&o));
+    assert!(out.contains("HelperSet Generic 2.x runs"), "{out}");
+    assert!(out.contains("note: shared: provides no rule set; read as helper code of the other rule sources"), "{out}");
+    let _ = std::fs::remove_dir_all(&root);
+}

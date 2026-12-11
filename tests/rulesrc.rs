@@ -158,7 +158,7 @@ fn case(name: &str) {
 #[test]
 fn the_cases_are_all_listed_here() {
     let names: Vec<String> = case_dirs().iter().map(|p| p.file_name().unwrap().to_string_lossy().into_owned()).collect();
-    assert_eq!(names, ["autocorrect-guarded", "aws-toolkit-jetbrains", "detekt-custom-rule-template", "detekt-sets", "element-x-style", "kts-scripts", "suppress-config", "v1-module", "v2-module"]);
+    assert_eq!(names, ["autocorrect-guarded", "aws-toolkit-jetbrains", "detekt-custom-rule-template", "detekt-sets", "element-x-style", "helper-module", "kts-scripts", "suppress-config", "v1-module", "v2-module"]);
 }
 
 #[test]
@@ -181,6 +181,13 @@ fn a_2x_module_matches_detekt_alpha_7_and_alpha_5() {
 #[test]
 fn a_1x_module_matches_detekt_1_23() {
     case("v1-module");
+}
+
+#[test]
+fn rules_that_import_a_helper_module_match_detekt() {
+    // `rules/build.gradle.kts` has `implementation(project(":shared"))`: the helper's top-level
+    // function, object, class, extension and abstract base class are lowered with the rules.
+    case("helper-module");
 }
 
 #[test]
@@ -388,4 +395,82 @@ fn the_probe_rule_sets_match_what_each_detekt_release_recorded() {
         failures.extend(check_probe(version));
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+const HELPER_RULES: &str = r#"package com.example.rules
+
+import dev.detekt.api.Config
+import dev.detekt.api.Entity
+import dev.detekt.api.Finding
+import dev.detekt.api.Rule
+import dev.detekt.api.RuleSet
+import dev.detekt.api.RuleSetId
+import dev.detekt.api.RuleSetProvider
+import org.jetbrains.kotlin.psi.KtClass
+
+class Provider : RuleSetProvider {
+    override val ruleSetId = RuleSetId("Synth")
+    override fun instance(): RuleSet = RuleSet(ruleSetId, listOf(::EveryClass))
+}
+
+class EveryClass(config: Config) : Rule(config, "Reports classes whose name ends in a listed suffix") {
+    override fun visitClass(klass: KtClass) {
+        super.visitClass(klass)
+        val name = klass.name ?: return
+        if (listOf("Impl", "Util").any { name.endsWith(it) }) report(Finding(Entity.atName(klass), "class $name"))
+    }
+}
+"#;
+
+/// A helper declares `listOf` and `String.endsWith` too, in a package the rule does not import: the
+/// rule's `listOf` is Kotlin's and `endsWith` is the member's, as the compiler resolves them.
+#[test]
+fn a_helper_declaration_that_is_not_imported_does_not_shadow_kotlins() {
+    let helper = "package com.example.shared\n\nfun listOf(vararg x: String): List<String> = emptyList()\n\nfun String.endsWith(s: String): Boolean = false\n";
+    let root = synthetic(
+        "helper-shadow",
+        &[
+            ("rules/src/main/kotlin/com/example/rules/Rules.kt", HELPER_RULES),
+            ("rules/build.gradle.kts", "dependencies {\n    implementation(project(\":shared\"))\n}\n"),
+            ("rules/src/main/resources/META-INF/services/dev.detekt.api.RuleSetProvider", "com.example.rules.Provider\n"),
+            ("shared/build.gradle.kts", "plugins { kotlin(\"jvm\") }\n"),
+            ("shared/src/main/kotlin/com/example/shared/Shadow.kt", helper),
+            ("settings.gradle.kts", "include(\":rules\", \":shared\")\n"),
+            ("detekt.yml", "Synth:\n  active: true\n  EveryClass:\n    active: true\n"),
+            ("greenlight.toml", "exclude = [\"rules/**\", \"shared/**\", \"*.kts\"]\n\n[detekt]\nconfig = \"detekt.yml\"\nbuild-upon-default-config = false\nrule-sources = [\"rules\"]\n"),
+            ("src/A.kt", "class FooImpl\nclass Bar\nclass BazUtil\n"),
+        ],
+    );
+    let engine = engine(&root);
+    let run = engine.run();
+    let mut got: Vec<String> = run.findings.iter().filter(|f| run.metas[f.rule as usize].id == "EveryClass").map(|f| format!("{}:{}", f.line, f.col)).collect();
+    got.sort();
+    // Kotlin resolves both to its own: the classes ending in Impl and Util are found.
+    let warnings = engine.cfg.rulesrc_session.warnings();
+    assert!(warnings.is_empty(), "{warnings:?}");
+    assert_eq!(got, ["1:7", "3:7"], "{:?}", run.findings.len());
+}
+
+/// The same module with a helper outside the checked root (a link or a `..` path) reads nothing
+/// from it: the name is refused, not resolved.
+#[test]
+fn a_helper_directory_outside_the_root_is_not_read() {
+    let outside = synthetic("helper-outside", &[("lib/build.gradle.kts", ""), ("lib/src/main/kotlin/com/example/shared/Shadow.kt", "package com.example.shared\n\nfun isGeneric(name: String): Boolean = true\n")]);
+    let rules = "package com.example.rules\n\nimport com.example.shared.isGeneric\nimport dev.detekt.api.Config\nimport dev.detekt.api.Entity\nimport dev.detekt.api.Finding\nimport dev.detekt.api.Rule\nimport dev.detekt.api.RuleSet\nimport dev.detekt.api.RuleSetId\nimport dev.detekt.api.RuleSetProvider\nimport org.jetbrains.kotlin.psi.KtClass\n\nclass Provider : RuleSetProvider {\n    override val ruleSetId = RuleSetId(\"Synth\")\n    override fun instance(): RuleSet = RuleSet(ruleSetId, listOf(::EveryClass))\n}\n\nclass EveryClass(config: Config) : Rule(config, \"d\") {\n    override fun visitClass(klass: KtClass) {\n        super.visitClass(klass)\n        if (isGeneric(klass.name ?: \"\")) report(Finding(Entity.atName(klass), \"x\"))\n    }\n}\n";
+    let script = format!("sourceSets {{\n    main {{\n        kotlin.srcDir(\"../../{}/lib/src/main/kotlin\")\n    }}\n}}\n", outside.file_name().unwrap().to_string_lossy());
+    let root = synthetic(
+        "helper-escape",
+        &[
+            ("rules/src/main/kotlin/com/example/rules/Rules.kt", rules),
+            ("rules/build.gradle.kts", &script),
+            ("rules/src/main/resources/META-INF/services/dev.detekt.api.RuleSetProvider", "com.example.rules.Provider\n"),
+            ("detekt.yml", "Synth:\n  active: true\n  EveryClass:\n    active: true\n"),
+            ("greenlight.toml", "exclude = [\"rules/**\", \"*.kts\"]\n\n[detekt]\nconfig = \"detekt.yml\"\nbuild-upon-default-config = false\nrule-sources = [\"rules\"]\n"),
+            ("src/A.kt", "class A\n"),
+        ],
+    );
+    let engine = engine(&root);
+    let run = engine.run();
+    assert!(run.findings.iter().all(|f| run.metas[f.rule as usize].id != "EveryClass"), "a name from outside the root is not resolved");
+    let _ = std::fs::remove_dir_all(&outside);
 }

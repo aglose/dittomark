@@ -42,17 +42,69 @@ pub fn discover(root: &Path, dirs: &[String]) -> Inventory {
 /// `discover`, keeping each module's index (`None` for a directory that does not exist) for
 /// lowering (`load.rs`): the files are parsed once.
 pub fn discover_indexed(root: &Path, dirs: &[String]) -> (Inventory, Vec<Option<ModuleIndex>>) {
-    let (mut modules, indexes): (Vec<SourceModule>, Vec<Option<ModuleIndex>>) = dirs.iter().map(|d| discover_module_indexed(root, d)).unzip();
+    let (mut modules, mut indexes): (Vec<SourceModule>, Vec<Option<ModuleIndex>>) = dirs.iter().map(|d| discover_module_indexed(root, d)).unzip();
     // A module of Kotlin files without a provider, beside one with: helper code the rules use.
+    let mut helper_modules: Vec<usize> = Vec::new();
     if modules.iter().any(|m| !m.rule_sets.is_empty()) {
-        for m in modules.iter_mut().filter(|m| m.rule_sets.is_empty() && m.files > 0) {
+        for (j, m) in modules.iter_mut().enumerate().filter(|(_, m)| m.rule_sets.is_empty() && m.files > 0) {
             if let Some(i) = m.problems.iter().position(|p| p.ends_with(NO_PROVIDER)) {
                 m.problems.remove(i);
                 m.notes.push(format!("{}: provides no rule set; read as helper code of the other rule sources", m.dir));
+                helper_modules.push(j);
             }
         }
     }
+    add_helpers(root, &mut modules, &mut indexes, &helper_modules);
     (Inventory { modules }, indexes)
+}
+
+/// Read each rule module's helper code beside its own sources (`ModuleIndex::extend`): the
+/// modules of `dirs` that provide no rule set (`helper_modules`), and the project modules and
+/// source directories its build script depends on inside the root (`modules::helpers_of`). The
+/// inventory is then read again over everything, keeping only the providers of the module's own
+/// files: a rule may extend a helper's base class, or a provider register a rule the helper
+/// declares. Nothing else of the helpers is registered.
+fn add_helpers(root: &Path, modules: &mut [SourceModule], indexes: &mut [Option<ModuleIndex>], helper_modules: &[usize]) {
+    for k in 0..modules.len() {
+        if helper_modules.contains(&k) || indexes[k].is_none() || modules[k].files == 0 {
+            continue;
+        }
+        let own = modules[k].dir.clone();
+        let mut problems = Vec::new();
+        let mut read: Vec<String> = Vec::new();
+        let mut add_dir = |dir: &str, idx: &mut ModuleIndex, problems: &mut Vec<String>| {
+            if !read.iter().any(|d| d == dir) {
+                read.push(dir.to_string());
+                let sources = super::index::read_sources(root, dir, problems);
+                idx.extend(sources, problems);
+            }
+        };
+        let idx = indexes[k].as_mut().expect("checked");
+        let own_files = idx.files.len();
+        // Listed in `rule-sources` beside this one: their problems are reported for them already.
+        for &j in helper_modules {
+            let dir = modules[j].dir.clone();
+            add_dir(&dir, idx, &mut Vec::new());
+        }
+        let found = super::modules::helpers_of(root, &own);
+        for h in &found.found {
+            add_dir(&h.dir, idx, &mut problems);
+            modules[k].notes.push(format!("{own}: reads {} as helper code, which it depends on ({}); no rule set of it is registered", h.dir, h.via));
+        }
+        for u in found.unresolved {
+            modules[k].notes.push(format!("{own}: not read as helper code, {u}"));
+        }
+        modules[k].problems.extend(problems);
+        if idx.files.len() > own_files {
+            let again = inventory_of_own(&own, idx, &services_of(root, &own), own_files);
+            let m = &mut modules[k];
+            if m.rule_sets.is_empty() && !again.rule_sets.is_empty() {
+                m.problems.retain(|p| !p.ends_with(NO_PROVIDER));
+            }
+            m.rule_sets = again.rule_sets;
+            m.unregistered = again.unregistered;
+        }
+    }
 }
 
 /// The problem of a module where no class implements `RuleSetProvider`.
@@ -74,13 +126,7 @@ pub fn discover_module_indexed(root: &Path, dir: &str) -> (SourceModule, Option<
     }
     let idx = ModuleIndex::read(root, dir, &mut module.problems);
     let resources = resource_files(root, dir);
-    // (the services file's name, a provider class it lists)
-    let services: Vec<(String, String)> = resources
-        .iter()
-        .filter(|(rel, _)| rel.contains("META-INF/services/") && rel.ends_with(".RuleSetProvider"))
-        .filter_map(|(rel, path)| Some((rel.rsplit('/').next()?.to_string(), std::fs::read_to_string(path).ok()?)))
-        .flat_map(|(name, text)| text.lines().map(|l| l.split('#').next().unwrap_or("").trim().to_string()).filter(|l| !l.is_empty()).map(|l| (name.clone(), l)).collect::<Vec<_>>())
-        .collect();
+    let services = services_of(root, dir);
     let config_yml = resources.iter().find(|(rel, _)| rel.ends_with("resources/config/config.yml")).and_then(|(rel, path)| {
         let text = std::fs::read_to_string(path).ok()?;
         Some((rel.clone(), crate::yaml::parse(&text)))
@@ -94,6 +140,16 @@ pub fn discover_module_indexed(root: &Path, dir: &str) -> (SourceModule, Option<
         found.problems.push(format!("{dir}: {NO_PROVIDER}"));
     }
     (found, Some(idx))
+}
+
+/// The provider classes the module's `META-INF/services` files list: (the file's name, the class).
+fn services_of(root: &Path, dir: &str) -> Vec<(String, String)> {
+    resource_files(root, dir)
+        .iter()
+        .filter(|(rel, _)| rel.contains("META-INF/services/") && rel.ends_with(".RuleSetProvider"))
+        .filter_map(|(rel, path)| Some((rel.rsplit('/').next()?.to_string(), std::fs::read_to_string(path).ok()?)))
+        .flat_map(|(name, text)| text.lines().map(|l| l.split('#').next().unwrap_or("").trim().to_string()).filter(|l| !l.is_empty()).map(|l| (name.clone(), l)).collect::<Vec<_>>())
+        .collect()
 }
 
 /// The module's resource files: (path relative to the project root, absolute path). For a
@@ -123,12 +179,18 @@ fn resource_files(root: &Path, dir: &str) -> Vec<(String, std::path::PathBuf)> {
 /// `META-INF/services` files list, each with the file's name
 /// (`dev.detekt.api.RuleSetProvider`).
 pub fn inventory_of(dir: &str, idx: &ModuleIndex, services: &[(String, String)]) -> SourceModule {
-    let d = Discovery::new(idx);
-    let mut module = SourceModule { dir: dir.to_string(), files: idx.files.len(), ..SourceModule::default() };
+    inventory_of_own(dir, idx, services, idx.files.len())
+}
+
+/// [`inventory_of`] for an index whose first `own` files are the module's and the rest helper
+/// code beside them: only the module's own files' providers and rule classes are the module's.
+pub fn inventory_of_own(dir: &str, idx: &ModuleIndex, services: &[(String, String)], own: usize) -> SourceModule {
+    let d = Discovery::new(idx, own);
+    let mut module = SourceModule { dir: dir.to_string(), files: own, ..SourceModule::default() };
     let mut registered: Vec<u32> = Vec::new();
     for ci in 0..idx.classes.len() as u32 {
         let c = idx.class(ci);
-        if c.abstract_ || c.companion {
+        if c.abstract_ || c.companion || c.file as usize >= own {
             continue;
         }
         let Some(api) = d.provider_api(ci) else { continue };
@@ -157,7 +219,7 @@ pub fn inventory_of(dir: &str, idx: &ModuleIndex, services: &[(String, String)])
     }
     for ci in 0..idx.classes.len() as u32 {
         let c = idx.class(ci);
-        if !c.abstract_ && !c.companion && d.rule_api(ci).is_some() && !registered.contains(&ci) {
+        if !c.abstract_ && !c.companion && (c.file as usize) < own && d.rule_api(ci).is_some() && !registered.contains(&ci) {
             module.unregistered.push((c.name.clone(), idx.class_loc(ci)));
         }
     }
@@ -284,8 +346,10 @@ fn unescape(entry: &str) -> Option<String> {
 }
 
 impl<'a> Discovery<'a> {
-    fn new(idx: &'a ModuleIndex) -> Discovery<'a> {
-        let (v1, v2) = (idx.files.iter().any(|f| f.imports_from(API_V1)), idx.files.iter().any(|f| f.imports_from(API_V2)));
+    /// `own`: how many of the index's first files are the module's (the API it uses is theirs).
+    fn new(idx: &'a ModuleIndex, own: usize) -> Discovery<'a> {
+        let files = &idx.files[..own.min(idx.files.len())];
+        let (v1, v2) = (files.iter().any(|f| f.imports_from(API_V1)), files.iter().any(|f| f.imports_from(API_V2)));
         let module_api = match (v1, v2) {
             (true, false) => Some(ApiGen::V1),
             (false, true) => Some(ApiGen::V2),

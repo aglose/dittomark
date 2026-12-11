@@ -4,82 +4,19 @@
 //! X's convention plugin), or a type-safe accessor `detektPlugins(projects.tests.detektRules)`.
 //! A published rule jar (`detektPlugins("group:name:1.0")`) or `files(…)` is not a source.
 
+use crate::rulesrc::modules::{self, accessor_segment};
 use std::path::Path;
 
 /// What one build file adds to `detektPlugins`: a Gradle project path (`:tests:detekt-rules`) or
 /// a type-safe accessor (`projects.tests.detektRules`).
 fn added_projects(text: &str) -> Vec<String> {
-    let mut out = Vec::new();
-    let bytes = text.as_bytes();
-    let mut from = 0;
-    while let Some(i) = text[from..].find("detektPlugins").map(|i| i + from) {
-        from = i + "detektPlugins".len();
-        // A word of its own (not `myDetektPluginsHelper`).
-        if i > 0 && (bytes[i - 1].is_ascii_alphanumeric() || bytes[i - 1] == b'_') {
-            continue;
-        }
-        if bytes.get(from).is_some_and(|b| b.is_ascii_alphanumeric() || *b == b'_') {
-            continue;
-        }
-        // The statement: up to the parenthesis that closes the call `detektPlugins` is in (or its
-        // own argument list), or the end of the line outside parentheses (Groovy).
-        let mut depth = 0i32;
-        let mut end = from;
-        for (k, c) in text[from..].char_indices() {
-            match c {
-                '(' => depth += 1,
-                ')' => {
-                    depth -= 1;
-                    if depth < 0 {
-                        end = from + k;
-                        break;
-                    }
-                }
-                '\n' if depth <= 0 && k > 0 && !text[from..from + k].trim().is_empty() && !text[from..from + k].trim_end().ends_with(',') => {
-                    end = from + k;
-                    break;
-                }
-                _ => {}
+    let text = modules::strip_comments(text);
+    let mut out: Vec<String> = Vec::new();
+    for (_, stmt) in modules::config_statements(&text, &|w| w == "detektPlugins") {
+        for p in modules::statement_projects(&stmt) {
+            if !out.contains(&p) {
+                out.push(p);
             }
-            end = from + k + c.len_utf8();
-            if k > 600 {
-                break;
-            }
-        }
-        let stmt = &text[from..end];
-        if let Some(p) = stmt.find("projects.") {
-            let chain: String = stmt[p..].chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '.').collect();
-            let chain = chain.trim_end_matches('.').to_string();
-            if chain.len() > "projects.".len() && !out.contains(&chain) {
-                out.push(chain);
-            }
-            continue;
-        }
-        let Some(p) = stmt.find("project(") else { continue };
-        // The first string literal after `project(` that is a project path.
-        let rest = &stmt[p + "project(".len()..];
-        let mut quoted = rest.split(['"', '\'']).skip(1).step_by(2);
-        if let Some(path) = quoted.find(|s| s.starts_with(':')) {
-            if !out.iter().any(|o| o == path) {
-                out.push(path.to_string());
-            }
-        }
-    }
-    out
-}
-
-/// `detekt-rules` / `detekt_rules` as a type-safe project accessor's segment: `detektRules`.
-fn accessor_segment(name: &str) -> String {
-    let mut out = String::new();
-    let mut upper = false;
-    for c in name.chars() {
-        if c == '-' || c == '_' {
-            upper = true;
-        } else if upper {
-            out.extend(c.to_uppercase());
-            upper = false;
-        } else {
-            out.push(c);
         }
     }
     out
@@ -135,8 +72,20 @@ pub(super) fn detect(root: &Path, files: &[String], build_texts: &[(String, Stri
     (found, unresolved)
 }
 
+/// Per rule module, the helper modules and source directories its build script depends on inside
+/// the checkout (greenlight reads them beside the module's own sources).
+pub(super) fn helpers(root: &Path, found: &[(String, String)]) -> Vec<(String, Vec<(String, String)>)> {
+    found
+        .iter()
+        .filter_map(|(d, _)| {
+            let h: Vec<(String, String)> = modules::helpers_of(root, d).found.into_iter().map(|h| (h.dir, h.via)).collect();
+            (!h.is_empty()).then(|| (d.clone(), h))
+        })
+        .collect()
+}
+
 /// The `rule-sources` lines of `[detekt]`.
-pub(super) fn render(found: &[(String, String)], unresolved: &[(String, String)]) -> String {
+pub(super) fn render(found: &[(String, String)], unresolved: &[(String, String)], helpers: &[(String, Vec<(String, String)>)]) -> String {
     let mut s = String::new();
     if !found.is_empty() {
         s.push_str("# The build's own detekt rules, added to detektPlugins as projects:\n");
@@ -147,6 +96,12 @@ pub(super) fn render(found: &[(String, String)], unresolved: &[(String, String)]
             "# greenlight reads them from source and runs the rules it admits (`greenlight rules --sources`\n# lists each with its status). Keep the others in the detekt run and import its report\n# (`greenlight rules --sources --not-running --format detekt-yml` writes its configuration).\nrule-sources = [{}]\n",
             found.iter().map(|(d, _)| format!("\"{d}\"")).collect::<Vec<_>>().join(", ")
         ));
+        for (module, h) in helpers {
+            s.push_str(&format!("# {module} depends on helper code in this checkout, which greenlight reads beside its own sources\n# (nothing to list):\n"));
+            for (dir, via) in h {
+                s.push_str(&format!("#   {dir} ({via})\n"));
+            }
+        }
     }
     for (p, f) in unresolved {
         s.push_str(&format!("# {f} adds the project {p} to detektPlugins, whose directory init did not find; if it\n# holds detekt rules, name it: rule-sources = [\"path/to/it\"]\n"));

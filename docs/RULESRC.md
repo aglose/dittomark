@@ -579,3 +579,39 @@ variants: P-lower adds them with the matching `eval.rs` arm stubbed to `Stop::un
   `if (autoCorrect)`; oracle goldens on alpha.5 and alpha.7);
   `a_psi_change_is_admitted_and_stops_the_rule_where_it_runs`; admission tests for narrowing,
   smart casts, mutation stops and `super`.
+## 15. Cross-module helpers (v0.3.0)
+
+A rule module often keeps shared code in a sibling module (`implementation(project(":shared"))`).
+Each module is still lowered on its own, but its **index now holds helper files beside its own**
+(`ModuleIndex::extend`; the module's files come first, so every index already handed out stays
+valid), so a name imported from a helper resolves like one of the module's:
+
+- **Where the helpers come from** (`discover::add_helpers`, one pass after discovery):
+  1. a module listed in `rule-sources` that provides no rule set, beside one that does (v0.2.4's
+     helper-code rule, now followed through to lowering);
+  2. what the module's build script (`build.gradle.kts` / `build.gradle`, the nearest above a source
+     root) depends on inside the checked root (`modules::helpers_of`): `implementation` / `api` /
+     `compileOnly` / `compileOnlyApi` (and a multiplatform `commonMainImplementation`) on
+     `project(":a:b")`, `project(path = ":a")`, `project(mapOf("path" to ":a"))`, Groovy
+     `project(':a')`, `projects.a.b`; a source directory the build adds outside the module
+     (`kotlin.srcDir("../shared/src/main/kotlin")`, `"$rootDir/x"`); the helpers' own such
+     dependencies (depth 6, 24 directories). A project path is a directory under the nearest
+     `settings.gradle(.kts)` above the script (else the root), unless the settings file moves it
+     (`project(":a").projectDir = file("x")`), and must hold a build script or `src`.
+  Never followed: external coordinates and catalog aliases, `files(…)`, test / runtime-only
+  configurations, included-build substitutions, anything that resolves outside the root (also
+  through a symlink), the root itself, a directory that holds the module or sits inside it. What
+  could not be followed is a `note:` of the module.
+- **What is registered**: only the module's own files' providers and rules. The inventory is read
+  again over everything (`discover::inventory_of_own`) so that a rule whose base class lives in a
+  helper is a rule, and a provider may register a helper's rule class; a helper's provider, rule
+  set and rule are not the module's. `SourceModule.files` counts the module's own files.
+- **What is said**: each module's `notes` carry `reads <dir> as helper code, which it depends on
+  (<config>(project(":x")) in <script>)`; `greenlight init` writes the same under the
+  `rule-sources` line (nothing to list: the helper is read from the build script). A helper's
+  syntax errors are the module's `problems`.
+- **Foreign packages** (v0.3.0 `lower_in`'s `foreign`) are unchanged: another rule module's packages
+  not in the module's index stay `unknown-class` / `unknown-member`.
+- Tests: `tests/rulesrc.rs` case `helper-module` (oracle goldens, the helper compiled with the
+  rules for the oracle: `helpers = shared` in `case.txt`), the shadowing and outside-the-root
+  probes, `tests/rule_sources.rs` (`rules --sources`, `init`), `lang/ok-helper-module-beside-the-rules`.

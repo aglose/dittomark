@@ -145,39 +145,61 @@ pub fn module_files(dir: &Path) -> Vec<String> {
     out
 }
 
+/// The `.kt` files of the module at `root/dir`: (path relative to the project root, content).
+pub fn read_sources(root: &Path, dir: &str, problems: &mut Vec<String>) -> Vec<(String, Vec<u8>)> {
+    let base = root.join(dir);
+    let mut sources = Vec::new();
+    for f in module_files(&base) {
+        if !f.ends_with(".kt") {
+            continue;
+        }
+        let rel = if dir.is_empty() || dir == "." { f.clone() } else { format!("{}/{f}", dir.trim_end_matches('/')) };
+        match std::fs::read(base.join(&f)) {
+            Ok(src) => sources.push((rel, src)),
+            Err(e) => problems.push(format!("{rel}: {e}")),
+        }
+    }
+    sources
+}
+
+fn parse_sources(sources: Vec<(String, Vec<u8>)>, problems: &mut Vec<String>) -> Vec<SrcFile> {
+    let mut files = Vec::new();
+    for (rel, mut src) in sources {
+        crate::engine::normalize_line_ends(&mut src);
+        let mut ws = KtWorkspace::default();
+        ws.parse(&src);
+        if ws.syntax_errors > 0 {
+            problems.push(format!("{rel}: {} syntax error{} (read as far as it parses)", ws.syntax_errors, if ws.syntax_errors == 1 { "" } else { "s" }));
+        }
+        let mut file = SrcFile { rel, src, ws, package: String::new(), imports: Vec::new() };
+        read_header(&mut file);
+        files.push(file);
+    }
+    files
+}
+
 impl ModuleIndex {
     /// Read the Kotlin files (`.kt`) of the module at `root/dir`. A file with syntax errors is
     /// still indexed (what parsed is used) and noted in `problems`.
     pub fn read(root: &Path, dir: &str, problems: &mut Vec<String>) -> ModuleIndex {
-        let base = root.join(dir);
-        let mut sources = Vec::new();
-        for f in module_files(&base) {
-            if !f.ends_with(".kt") {
-                continue;
-            }
-            let rel = if dir.is_empty() || dir == "." { f.clone() } else { format!("{}/{f}", dir.trim_end_matches('/')) };
-            match std::fs::read(base.join(&f)) {
-                Ok(src) => sources.push((rel, src)),
-                Err(e) => problems.push(format!("{rel}: {e}")),
-            }
+        ModuleIndex::from_sources(read_sources(root, dir, problems), problems)
+    }
+
+    /// Add more files to the index (a helper module's, read beside the module's own). Their
+    /// classes and top-level names are indexed after the existing ones, so every index already
+    /// handed out stays valid. A file whose path is already in the index is skipped.
+    pub fn extend(&mut self, sources: Vec<(String, Vec<u8>)>, problems: &mut Vec<String>) {
+        let first = self.files.len();
+        let fresh: Vec<(String, Vec<u8>)> = sources.into_iter().filter(|(rel, _)| !self.files.iter().any(|f| &f.rel == rel)).collect();
+        self.files.extend(parse_sources(fresh, problems));
+        for fi in first..self.files.len() {
+            self.index_file(fi as u32);
         }
-        ModuleIndex::from_sources(sources, problems)
     }
 
     /// Index sources already in memory: (path relative to the project root, content).
     pub fn from_sources(sources: Vec<(String, Vec<u8>)>, problems: &mut Vec<String>) -> ModuleIndex {
-        let mut idx = ModuleIndex::default();
-        for (rel, mut src) in sources {
-            crate::engine::normalize_line_ends(&mut src);
-            let mut ws = KtWorkspace::default();
-            ws.parse(&src);
-            if ws.syntax_errors > 0 {
-                problems.push(format!("{rel}: {} syntax error{} (read as far as it parses)", ws.syntax_errors, if ws.syntax_errors == 1 { "" } else { "s" }));
-            }
-            let mut file = SrcFile { rel, src, ws, package: String::new(), imports: Vec::new() };
-            read_header(&mut file);
-            idx.files.push(file);
-        }
+        let mut idx = ModuleIndex { files: parse_sources(sources, problems), ..ModuleIndex::default() };
         for fi in 0..idx.files.len() {
             idx.index_file(fi as u32);
         }
