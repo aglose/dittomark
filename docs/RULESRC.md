@@ -180,14 +180,32 @@ is implemented by `eval::RuleVisitor`.
 `ReportAt::{Element, Name, LineCol, PackageOrFirstDecl}`, `Reported { id, at, signature,
 message }`, `ConfigNode { root: Arc<Yaml>, path }` (`node`, `sub`, `get`), `RuleBase` (the host
 part of an instance, `HostValue` of class `Rule`), `run_rule(interp, rule) -> Res<Vec<Reported>>`,
-`register(table)`.
+`register(table)`. Added by P-detekt (additive): `config_value(node) -> Value` (the `Config` an
+instance is made with), `run_rule_on(&mut dyn Host, rule)` (`run_rule` over any host).
+
+What the evaluator must do for the rows (also at the top of `detekt/rows.rs`):
+
+- a host superclass constructor row (`Rule(config, description)` as the superclass call) is
+  called with `Args::recv = Some(the Obj under construction)`; it stores the `RuleBase` in
+  `Obj::base` and also returns it as `Value::Host`;
+- a delegate's `getValue` row is called with `[thisRef, the property's name as Value::Str]`; the
+  delegate (`ConfigProperty`) is memoised per instance by the row;
+- rows read the instance through `Args::recv` (an `Obj` whose `base` is a `RuleBase`);
+- `run_rule` calls `visitCondition` (1.x only), `preVisit`, `visit`, `postVisit` through
+  `Host::call_member` by name, so a project override is found first; the defaults are rows of
+  `HostClass::Rule`; `super.visitX` defaults are `Host::default_visit` (the evaluator's).
 
 ### 4.9 Runner (`run.rs`)
 
 `EXECUTION: bool` (E0 `false`), `Session` (`loaded`, `begin_run`, `record_stop`, `is_stopped`,
 `any_stopped`, `warn`, `warnings`), `leak_meta` / `is_source_meta`, `register(cfg, registry,
 sources, loaded)`, `drop_stopped(cfg, metas, findings)`, `SourceRule: KtRule`, `to_raw(cx, rule,
-reported) -> Option<Raw>`.
+reported) -> Option<Raw>`. Added by P-detekt (additive): `to_raw_checked` (the reason a finding
+cannot be placed), `detekt_semantics(meta)` (a detekt or source meta: `@Suppress` argument
+reading), `origin_is(meta, origin)` (a detekt baseline entry covers source rules), `SourceRule`
+gained `gen` and `config`. A stop is recorded per file and the rule goes on with the other files
+(the warning names the smallest path); a file with syntax errors is skipped; a `CodeSmell` of
+another issue id is a stop.
 
 ### 4.10 Loading (`load.rs`, `lower.rs`, `admit.rs`)
 

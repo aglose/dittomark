@@ -12,8 +12,8 @@
 //! A case is a directory with a rule module (`rules/`, the key `rules` of `case.txt` says
 //! otherwise), the input (`src/`), `detekt.yml` and `case.txt` (`version = 1.23.8 |
 //! 2.0.0-alpha.7`, `also = 2.0.0-alpha.5`, `flags = --build-upon-default-config`, `config = ...`).
-//! A `greenlight.toml` in the case is the project's own (the cases of two detekt runs and of the
-//! template layout have one); otherwise one is written from `case.txt`.
+//! A `greenlight.toml` in the case is the project's own (the case of two detekt runs has one);
+//! otherwise one is written from `case.txt`.
 
 use greenlight::baseline_import;
 use greenlight::config::Config;
@@ -64,7 +64,10 @@ fn project(case: &Path, version: &str) -> PathBuf {
         let rules = key(case, "rules").unwrap_or_else(|| "rules".into());
         let config = key(case, "config").unwrap_or_else(|| "detekt.yml".into());
         let upon = key(case, "flags").is_some_and(|f| f.contains("--build-upon-default-config"));
-        let mut toml = format!("exclude = [\"{rules}/**\", \"*.xml\", \"*.txt\", \"*.yml\", \"*.md\"]\n\n[detekt]\nconfig = \"{config}\"\nbuild-upon-default-config = {upon}\nrule-sources = [\"{rules}\"]\n");
+        // The module is a directory of its own, or (the template's layout) the case itself: then
+        // its `src/main` is the rule sources, not an input.
+        let module = if rules == "." { "src/main".to_string() } else { rules.clone() };
+        let mut toml = format!("exclude = [\"{module}/**\", \"*.xml\", \"*.txt\", \"*.yml\", \"*.md\", \"LICENSE\"]\n\n[detekt]\nconfig = \"{config}\"\nbuild-upon-default-config = {upon}\nrule-sources = [\"{rules}\"]\n");
         if version.starts_with("2.0.0-alpha") {
             toml.push_str(&format!("config-version = \"{version}\"\n"));
         }

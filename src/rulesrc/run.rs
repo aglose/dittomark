@@ -23,7 +23,7 @@ use super::detekt::{self, ConfigNode, ReportAt, Reported};
 use super::eval::Interp;
 use super::load::Loaded;
 use super::psi::{self, FileCx, PsiView};
-use super::spec::{ApiGen, Stop};
+use super::spec::{ApiGen, Registration, Stop};
 use super::{Activation, RuleSources, Status};
 use crate::config::Config;
 use crate::engine::Finding;
@@ -187,6 +187,10 @@ pub fn register(cfg: &Config, registry: &mut Registry, sources: &RuleSources, lo
             continue;
         }
         let (set, rule) = (sources.set_of(row), sources.rule_of(row));
+        // A provider detekt does not load (or that greenlight cannot tell it loads) has no rules.
+        if matches!(set.registration, Registration::OtherApi | Registration::NotFound) {
+            continue;
+        }
         let (Some(set_id), Some(rule_id)) = (&set.id, &rule.id) else { continue };
         if !seen.insert((set_id.clone(), rule_id.clone())) {
             continue;
@@ -307,6 +311,17 @@ pub fn to_raw(cx: &FileCx<'_>, rule: u16, r: &Reported) -> Option<Raw> {
     to_raw_checked(cx, rule, r).ok()
 }
 
+/// The byte offset `offset` UTF-16 units after the byte `start` (`Entity.from(element, offset)`:
+/// detekt counts in the compiler's UTF-16 offsets, which leave a BOM out). A position inside a surrogate
+/// pair, or past the end of the file, is not a position.
+fn offset_of(view: &PsiView, len: usize, start: u32, offset: u32) -> Result<u32, String> {
+    if offset == 0 {
+        return Ok(start);
+    }
+    let units = view.utf16().to_utf16(start) + offset;
+    view.utf16().to_byte(units).filter(|&b| b as usize <= len).ok_or_else(|| "an entity offset inside a surrogate pair or past the file".to_string())
+}
+
 /// `to_raw`, with the reason it could not place the finding.
 pub fn to_raw_checked(cx: &FileCx<'_>, rule: u16, r: &Reported) -> Result<Raw, String> {
     let (f, view) = (cx.f, cx.view);
@@ -317,13 +332,7 @@ pub fn to_raw_checked(cx: &FileCx<'_>, rule: u16, r: &Reported) -> Result<Raw, S
     let (about, off, line_col, mut sig) = match &r.at {
         ReportAt::Element { element, offset } => {
             let e = known(*element, "the entity's element")?;
-            let start = view.byte_range(e).0;
-            let off = if *offset == 0 {
-                start
-            } else {
-                let units = view.utf16().to_utf16(start) + offset;
-                view.utf16().to_byte(units).filter(|&b| b as usize <= f.src.len()).ok_or("an entity offset inside a surrogate pair or past the file")?
-            };
+            let off = offset_of(view, f.src.len(), view.byte_range(e).0, *offset)?;
             let sig = if view.k_node(e).is_some() { NO_SIG } else { view.byte_range(e) };
             (e, off, None, sig)
         }
@@ -357,6 +366,10 @@ pub fn to_raw_checked(cx: &FileCx<'_>, rule: u16, r: &Reported) -> Result<Raw, S
     let (line, col) = line_col.unwrap_or((0, 0));
     Ok(Raw { rule, off, node, msg: r.message.clone(), line, col, severity: None, sig, alt: NO_SIG })
 }
+
+#[cfg(test)]
+#[path = "run_tests.rs"]
+mod run_tests;
 
 #[cfg(test)]
 mod tests {
