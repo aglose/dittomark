@@ -180,9 +180,32 @@ pub struct DefaultHit {
     class: Option<Box<str>>,
 }
 
+/// A file's tables (`Sem`'s), emptied, for the next file to fill without growing them again.
+#[derive(Default)]
+struct Spare {
+    types: FxMap<u32, Ty>,
+    type_refs: FxMap<u32, Ty>,
+    vals: FxMap<u32, (infer::Val, Option<(u32, bool)>)>,
+    quals: FxMap<u32, infer::Qual>,
+    getters: FxMap<(u32, u32), Result<Option<infer::Cand>, Why>>,
+    call_kinds: FxMap<u32, flow::CallKind>,
+    flow_types: FxMap<u32, flow::FlowTy>,
+    lams: FxMap<u32, Rc<infer::LamSig>>,
+    recvs: FxMap<u32, Recv>,
+    envs: FxMap<(u32, usize, bool), (Arc<Sig>, Rc<Env>)>,
+    lres: FxMap<u32, solve::Value>,
+    cands: FxMap<u32, Result<Rc<Vec<infer::Cand>>, Why>>,
+    fitting: FxMap<u32, Rc<Vec<infer::Cand>>>,
+    flows: Vec<flow::Tab>,
+    flow_idx: FxMap<u32, usize>,
+    name_idx: FxMap<u32, Rc<flow::NameIdx>>,
+}
+
 /// What the worker keeps from file to file.
 #[derive(Default)]
 pub struct Cache {
+    /// The last file's tables, emptied (`Sem`'s `Drop`).
+    spare: Spare,
     /// Library packages' top-level callables, by package then name.
     lib_tops: FxMap<Box<str>, FxMap<Box<str>, Rc<Vec<Arc<Sig>>>>>,
     /// Library classes' own members, by class then name.
@@ -307,6 +330,47 @@ pub struct Sem<'a> {
     pub(crate) parsed_clean: Option<bool>,
 }
 
+impl Sem<'_> {
+    /// Done with the file: its tables go back to the worker's `Cache`, emptied but with their
+    /// room, for the next file's `Sem::new`. (Not a `Drop`: that would make every borrow a `Sem`
+    /// holds outlive it.)
+    pub fn recycle(mut self) {
+        let mut types = std::mem::take(&mut self.types);
+        types.clear();
+        let mut type_refs = std::mem::take(&mut self.type_refs);
+        type_refs.clear();
+        let mut vals = std::mem::take(&mut self.vals);
+        vals.clear();
+        let mut quals = std::mem::take(&mut self.quals);
+        quals.clear();
+        let mut getters = std::mem::take(&mut self.getters);
+        getters.clear();
+        let mut call_kinds = std::mem::take(&mut self.call_kinds);
+        call_kinds.clear();
+        let mut flow_types = std::mem::take(&mut self.flow_types);
+        flow_types.clear();
+        let mut lams = std::mem::take(&mut self.lams);
+        lams.clear();
+        let mut recvs = std::mem::take(&mut self.recvs);
+        recvs.clear();
+        let mut envs = std::mem::take(&mut self.envs);
+        envs.clear();
+        let mut lres = std::mem::take(&mut self.lres);
+        lres.clear();
+        let mut cands = std::mem::take(&mut self.cands);
+        cands.clear();
+        let mut fitting = std::mem::take(&mut self.fitting);
+        fitting.clear();
+        let mut flows = std::mem::take(&mut self.flows);
+        flows.clear();
+        let mut flow_idx = std::mem::take(&mut self.flow_idx);
+        flow_idx.clear();
+        let mut name_idx = std::mem::take(&mut self.name_idx);
+        name_idx.clear();
+        self.c.spare = Spare { types, type_refs, vals, quals, getters, call_kinds, flow_types, lams, recvs, envs, lres, cands, fitting, flows, flow_idx, name_idx };
+    }
+}
+
 /// `GREENLIGHT_TRACE=<end of a file's path>:<line>` or `…:<from>-<to>`: what the resolver finds
 /// for the calls, lambdas and expressions that start on those lines (line 0: every line) is
 /// printed to standard error.
@@ -346,7 +410,8 @@ pub(crate) fn name_str(b: &[u8]) -> &str {
 
 impl<'a> Sem<'a> {
     pub fn new(f: &'a KtFile<'a>, w: &'a World, fs: &'a FileStub, c: &'a mut Cache) -> Sem<'a> {
-        Sem { f, w, fs, c, types: FxMap::default(), type_refs: FxMap::default(), vals: FxMap::default(), quals: FxMap::default(), getters: FxMap::default(), call_kinds: FxMap::default(), flow_types: FxMap::default(), lams: FxMap::default(), busy: Vec::new(), bodies: Vec::new(), cut: usize::MAX, scopes: FxMap::default(), recvs: FxMap::default(), node_decl: None, inner_exts: None, trace: trace_line(f.path), envs: FxMap::default(), lres: FxMap::default(), casts: None, locals: None, cands: FxMap::default(), fitting: FxMap::default(), flows: Vec::new(), flow_idx: FxMap::default(), flow_depth: 0, vague: 0, last_owner: None, name_idx: FxMap::default(), parsed_clean: None }
+        let Spare { types, type_refs, vals, quals, getters, call_kinds, flow_types, lams, recvs, envs, lres, cands, fitting, flows, flow_idx, name_idx } = std::mem::take(&mut c.spare);
+        Sem { f, w, fs, c, types, type_refs, vals, quals, getters, call_kinds, flow_types, lams, busy: Vec::new(), bodies: Vec::new(), cut: usize::MAX, scopes: FxMap::default(), recvs, node_decl: None, inner_exts: None, trace: trace_line(f.path), envs, lres, casts: None, locals: None, cands, fitting, flows, flow_idx, flow_depth: 0, vague: 0, last_owner: None, name_idx, parsed_clean: None }
     }
 
     pub fn why(&mut self, w: Why) -> Why {

@@ -157,6 +157,8 @@ pub struct Shared {
     /// In a Gradle build: merged manifest permissions per module directory (from the module's
     /// manifests, its project dependencies' manifests, and the model's AAR library manifests).
     gradle_manifests: Mutex<FxMap<Box<str>, Option<Arc<super::permission::GradleManifest>>>>,
+    /// Each main module's merged manifest, by its directory (`compute_gradle_manifest_cached`).
+    main_manifests: MainManifests,
 }
 
 /// The names of the project's declarations that may be within reach of some annotations.
@@ -227,6 +229,7 @@ impl Shared {
             project_names: Mutex::new(Vec::new()),
             cli_manifest: OnceLock::new(),
             gradle_manifests: Mutex::new(FxMap::default()),
+            main_manifests: Mutex::new(FxMap::default()),
         }
     }
 
@@ -621,7 +624,7 @@ impl<'s, 'a> Typed<'s, 'a> {
         if let Some(cached) = self.shared.gradle_manifests.lock().unwrap().get(&key) {
             return cached.clone();
         }
-        let computed = compute_gradle_manifest(&cfg.root, model, &module.dir).map(Arc::new);
+        let computed = compute_gradle_manifest_cached(&cfg.root, model, &module.dir, &self.shared.main_manifests);
         self.shared.gradle_manifests.lock().unwrap().insert(key, computed.clone());
         computed
     }
@@ -1683,50 +1686,83 @@ pub(super) fn module_manifest_paths(root: &std::path::Path, module_dir: &str) ->
 
 /// Compute merged manifest permissions and SDK levels for a Gradle module using `.greenlight/model`.
 pub(super) fn compute_gradle_manifest(root: &std::path::Path, model: &crate::model::Model, module_dir: &str) -> Option<super::permission::GradleManifest> {
-    use super::permission::{GradleManifest, Held, ManifestPerms};
-
     let mains = model.main_modules_for(module_dir)?;
     if mains.is_empty() {
         return None;
     }
-    let mut per_main: Vec<GradleManifest> = Vec::with_capacity(mains.len());
+    let mut per_main = Vec::with_capacity(mains.len());
     for main in mains {
-        let lib_manifests = model.module_manifests(&main.dir)?;
-        let main_paths = module_manifest_paths(root, &main.dir);
-        let mut main_perms: Vec<(ManifestPerms, bool)> = Vec::with_capacity(main_paths.len());
-        for (path, is_main) in &main_paths {
-            let src = std::fs::read(path).ok()?;
-            main_perms.push((Held::read_manifest(&src), *is_main));
-        }
-        let mut dep_perms: Vec<ManifestPerms> = Vec::new();
-        for dep in model.transitive_project_deps(main) {
-            for (path, _) in module_manifest_paths(root, &dep.dir) {
-                let src = std::fs::read(&path).ok()?;
-                dep_perms.push(Held::read_manifest(&src));
-            }
-        }
-        for path in lib_manifests {
-            let src = std::fs::read(path).ok()?;
-            dep_perms.push(Held::read_manifest(&src));
-        }
-        let all_main: Vec<&ManifestPerms> = main_perms.iter().map(|(p, _)| p).collect();
-        let main_removals: Vec<&ManifestPerms> = main_perms.iter().filter(|(_, is_main)| *is_main).map(|(p, _)| p).collect();
-        let main_owned: Vec<ManifestPerms> = main_perms.iter().map(|(p, _)| ManifestPerms {
-            permissions: p.permissions.clone(),
-            removed: p.removed.clone(),
-            remove_all: p.remove_all,
-            revocable: p.revocable.clone(),
-            min_sdk: p.min_sdk,
-            target_sdk: p.target_sdk,
-        }).collect();
-        let held = Held::merge(&main_owned, &main_removals, &dep_perms);
-        let min_sdk = main.min_sdk.or_else(|| all_main.iter().find_map(|p| p.min_sdk));
-        let target_sdk = main.target_sdk.or_else(|| all_main.iter().find_map(|p| p.target_sdk)).or(min_sdk);
-        per_main.push(GradleManifest { held, min_sdk, target_sdk });
+        per_main.push(main_manifest(root, model, main)?);
     }
     if per_main.len() == 1 {
         return per_main.into_iter().next();
     }
+    Some(combine_mains(&per_main.iter().collect::<Vec<_>>()))
+}
+
+/// Each main module's merged manifest, by its directory, made once.
+type MainManifests = Mutex<FxMap<Box<str>, Arc<OnceLock<Option<Arc<super::permission::GradleManifest>>>>>>;
+
+/// `compute_gradle_manifest`, with each main module's merged manifest made once and kept in
+/// `mains` (by its directory): the library modules of an app share it.
+fn compute_gradle_manifest_cached(root: &std::path::Path, model: &crate::model::Model, module_dir: &str, mains_cache: &MainManifests) -> Option<Arc<super::permission::GradleManifest>> {
+    let mains = model.main_modules_for(module_dir)?;
+    if mains.is_empty() {
+        return None;
+    }
+    let mut per_main: Vec<Arc<super::permission::GradleManifest>> = Vec::with_capacity(mains.len());
+    for main in mains {
+        // Made by the first thread to ask; the others wait for it rather than make it again.
+        let cell = mains_cache.lock().unwrap().entry(main.dir.as_str().into()).or_default().clone();
+        per_main.push(cell.get_or_init(|| main_manifest(root, model, main).map(Arc::new)).clone()?);
+    }
+    if per_main.len() == 1 {
+        return per_main.into_iter().next();
+    }
+    Some(Arc::new(combine_mains(&per_main.iter().map(|m| &**m).collect::<Vec<_>>())))
+}
+
+/// One main module's merged manifest: its own manifests, its project dependencies' and its
+/// libraries'. `None` when one cannot be read.
+fn main_manifest(root: &std::path::Path, model: &crate::model::Model, main: &crate::model::Module) -> Option<super::permission::GradleManifest> {
+    use super::permission::{GradleManifest, Held, ManifestPerms};
+    let lib_manifests = model.module_manifests(&main.dir)?;
+    let main_paths = module_manifest_paths(root, &main.dir);
+    let mut main_perms: Vec<(ManifestPerms, bool)> = Vec::with_capacity(main_paths.len());
+    for (path, is_main) in &main_paths {
+        let src = std::fs::read(path).ok()?;
+        main_perms.push((Held::read_manifest(&src), *is_main));
+    }
+    let mut dep_perms: Vec<ManifestPerms> = Vec::new();
+    for dep in model.transitive_project_deps(main) {
+        for (path, _) in module_manifest_paths(root, &dep.dir) {
+            let src = std::fs::read(&path).ok()?;
+            dep_perms.push(Held::read_manifest(&src));
+        }
+    }
+    for path in lib_manifests {
+        let src = std::fs::read(path).ok()?;
+        dep_perms.push(Held::read_manifest(&src));
+    }
+    let all_main: Vec<&ManifestPerms> = main_perms.iter().map(|(p, _)| p).collect();
+    let main_removals: Vec<&ManifestPerms> = main_perms.iter().filter(|(_, is_main)| *is_main).map(|(p, _)| p).collect();
+    let main_owned: Vec<ManifestPerms> = main_perms.iter().map(|(p, _)| ManifestPerms {
+        permissions: p.permissions.clone(),
+        removed: p.removed.clone(),
+        remove_all: p.remove_all,
+        revocable: p.revocable.clone(),
+        min_sdk: p.min_sdk,
+        target_sdk: p.target_sdk,
+    }).collect();
+    let held = Held::merge(&main_owned, &main_removals, &dep_perms);
+    let min_sdk = main.min_sdk.or_else(|| all_main.iter().find_map(|p| p.min_sdk));
+    let target_sdk = main.target_sdk.or_else(|| all_main.iter().find_map(|p| p.target_sdk)).or(min_sdk);
+    Some(GradleManifest { held, min_sdk, target_sdk })
+}
+
+/// What several main modules' manifests have in common, for a module each of them takes in.
+fn combine_mains(per_main: &[&super::permission::GradleManifest]) -> super::permission::GradleManifest {
+    use super::permission::{GradleManifest, Held};
     let helds: Vec<Held> = per_main.iter().map(|m| Held { permissions: m.held.permissions.clone(), revocable: m.held.revocable.clone() }).collect();
     let min_sdk = {
         let first = per_main[0].min_sdk;
@@ -1736,5 +1772,5 @@ pub(super) fn compute_gradle_manifest(root: &std::path::Path, model: &crate::mod
         let first = per_main[0].target_sdk;
         first.filter(|&v| per_main[1..].iter().all(|m| m.target_sdk == Some(v)))
     };
-    Some(GradleManifest { held: Held::union_conservative(&helds), min_sdk, target_sdk })
+    GradleManifest { held: Held::union_conservative(&helds), min_sdk, target_sdk }
 }

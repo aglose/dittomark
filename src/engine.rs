@@ -1262,6 +1262,18 @@ impl Engine {
         self.timing = on;
     }
 
+    /// A rule's name in `timings`: a lint check's time is its first issue's, so that issue is
+    /// named with the number of the others.
+    pub fn timed_rule_name(&self, rule: usize) -> String {
+        let id = self.metas[rule].id;
+        let others = self.issue_base.iter().zip(&self.registry.checks).find(|(&b, _)| b as usize == rule).map_or(0, |(_, c)| c.issues().len().saturating_sub(1));
+        if others == 0 {
+            id.to_string()
+        } else {
+            format!("{id} (with its check's {others} other issues)")
+        }
+    }
+
     /// Where the last `run`'s time went, when `time_rules` asked for it.
     pub fn timings(&self) -> Timings {
         self.timings.lock().unwrap().clone()
@@ -2372,6 +2384,7 @@ impl<'e> Worker<'e> {
                     }
                 }
             }
+            cx.recycle();
         }
         self.stats.sem_rules_us += t1.elapsed().as_micros() as u64;
         let has_facts = self.sink.facts.facts.len() > first_fact;
