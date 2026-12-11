@@ -39,6 +39,13 @@ macro_rules! run_options {
                          syntax-only run (greenlight.toml: [types] enabled = false)
   --require-model        Fail (exit 2) if .greenlight/model is missing, unreadable or out of date, instead
                          of running with library types unknown ([types] require-model = true)
+  --stale-model POLICY   What a .greenlight/model older than the build files does ([types] stale-model):
+                         partial (the default): when only some modules' own build files changed, keep
+                           it, and do not judge the rules that need types or the model in those
+                           modules and the ones that depend on them (a warning names them); when a
+                           file every module depends on changed, fail (exit 2)
+                         ignore: go on without the model, with a warning
+                         fail: fail (exit 2) on any change
   --no-cache             Read those libraries afresh, and keep nothing of them for the next run
   --stats                Print timings and counts to standard error
   --quiet                Print nothing but the report
@@ -419,6 +426,8 @@ struct Args {
     no_types: bool,
     /// `--require-model`: a missing or out-of-date `.greenlight/model` is an error.
     require_model: bool,
+    /// `--stale-model`: what an out-of-date `.greenlight/model` does.
+    stale_model: Option<crate::config::StaleModel>,
     /// `baseline --prune`: drop only stale entries whose findings are gone, without adding new ones.
     prune: bool,
     /// `baseline --update`: refresh entries only for targeted paths/files, keeping other files untouched.
@@ -482,6 +491,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         exit_zero: false,
         no_types: false,
         require_model: false,
+        stale_model: None,
         prune: false,
         update: false,
         json: false,
@@ -547,6 +557,10 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--exit-zero" => a.exit_zero = true,
             "--no-types" => a.no_types = true,
             "--require-model" => a.require_model = true,
+            "--stale-model" => {
+                let v = value()?;
+                a.stale_model = Some(crate::config::StaleModel::parse(&v).ok_or_else(|| format!("--stale-model takes partial, ignore or fail, not `{v}`"))?);
+            }
             "--prune" => a.prune = true,
             "--update" => a.update = true,
             "--json" => a.json = true,
@@ -657,6 +671,9 @@ fn build_config(a: &Args, root: &Path) -> Result<Config, String> {
     }
     if a.require_model {
         cfg.require_model = true;
+    }
+    if let Some(policy) = a.stale_model {
+        cfg.stale_model = policy;
     }
     if cfg.require_model && !cfg.types_enabled {
         return Err("require-model with types turned off ([types] enabled = false): without types the model is not read".into());
@@ -832,7 +849,9 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     // When `.greenlight/model` is on disk, read it before `Engine::new` so Gradle lint options,
     // custom source sets, vectorDrawable flags, and detekt configs apply (while keeping
     // classpath/warnings deferred until `engine.needs_types()`).
-    let model_read = cfg.root.join(crate::model::MODEL_FILE).is_file().then(|| crate::model::read_now(&cfg.root));
+    // A model older than the build files stops the run here, or is kept for the modules it is
+    // still good for (`[types] stale-model`).
+    let model_read = crate::model::read_for(&mut cfg);
     if let Some((_, Some(m), _)) = &model_read {
         if cfg.model.is_none() {
             cfg.model = Some(m.clone());
@@ -846,6 +865,8 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
         }
         return Ok(2);
     }
+    let judges = engine.judges_from_model();
+    crate::model::settle(&mut engine.cfg, judges)?;
     if engine.needs_types() {
         if let Some((cp, _, warnings)) = model_read {
             if !engine.cfg.classpath_given && engine.cfg.classpath.is_empty() {
@@ -911,6 +932,18 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     let typed_off = |file: &str, rule: &str| engine.types_off_for(file, rule);
     if write_baseline {
         let path = baseline_path.ok_or("no baseline file: pass --baseline FILE or set `baseline` in greenlight.toml")?;
+        // Likewise the rules withheld where the model is out of date: a baseline written from this
+        // run (other than by --prune, which keeps them) would drop their entries there.
+        if !a.prune && engine.any_stale_held() && path.exists() {
+            let targeted = |file: &str| targets.as_ref().is_none_or(|t| !a.update || t.contains(file));
+            if Baseline::load(&path)?.holds_any(&|f, r| targeted(f) && engine.stale_held_for(f, r)) {
+                return Err(format!(
+                    "{}: holds findings of rules that are not judged in the modules {} is out of date for; run `greenlight model`, then write the baseline",
+                    path.display(),
+                    crate::model::MODEL_FILE
+                ));
+            }
+        }
         if a.prune {
             if !path.exists() {
                 return Err(format!("{}: baseline file does not exist (cannot --prune)", path.display()));
@@ -1461,7 +1494,7 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
     let root = cfg.root.clone();
     // Match `cmd_check`: read `.greenlight/model` before `Engine::new` so Gradle lint options,
     // custom source sets, vectorDrawable flags, and detekt configs apply during parity runs.
-    let model_read = root.join(crate::model::MODEL_FILE).is_file().then(|| crate::model::read_now(&root));
+    let model_read = crate::model::read_for(&mut cfg);
     if let Some((_, Some(m), _)) = &model_read {
         if cfg.model.is_none() {
             cfg.model = Some(m.clone());
@@ -1471,6 +1504,8 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
     for e in &engine.config_errors {
         eprintln!("greenlight: invalid configuration: {e}");
     }
+    let judges = engine.judges_from_model();
+    crate::model::settle(&mut engine.cfg, judges)?;
     if engine.needs_types() {
         if let Some((cp, _, warnings)) = model_read {
             if !engine.cfg.classpath_given && engine.cfg.classpath.is_empty() {

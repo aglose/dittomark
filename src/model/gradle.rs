@@ -201,7 +201,8 @@ fn read_out_dir(dir: &Path) -> String {
 fn generate(a: &Args) -> Result<i32, String> {
     let root = crate::paths::plain(a.root.canonicalize().map_err(|e| format!("{}: {e}", a.root.display()))?);
     // Taken before Gradle runs: a build file edited meanwhile makes the model stale.
-    let key = key::staleness_key(&root);
+    let snapshot = key::Snapshot::of(&root);
+    let key = snapshot.key();
     if a.if_stale && is_fresh_complete_model(&root, &key) {
         if !a.quiet {
             eprintln!("greenlight: {} is up to date (key {key})", root.join(MODEL_FILE).display());
@@ -303,6 +304,7 @@ fn generate(a: &Args) -> Result<i32, String> {
         return Err(format!("no model written: {why}.\nTo run Gradle again by hand:\n  {}", rerun()));
     }
     model.key = key;
+    model.key_files = snapshot.hashes;
     model.jdk = java_home.as_deref().and_then(java_base);
     model.jdk_release = model.jdk.as_deref().and_then(super::portable::jdk_release);
     if model.jdk.is_none() {
@@ -401,6 +403,7 @@ struct RawModule {
     target_sdk: Option<u32>,
     boot: Vec<PathBuf>,
     project_deps: Vec<String>,
+    test_project_deps: Vec<String>,
     /// Configuration → its artifacts' numbers, in the order given.
     classpaths: BTreeMap<String, Vec<usize>>,
     /// Configuration → its library manifests' numbers, in the order given.
@@ -610,6 +613,9 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
             (Some("project-dep"), 3) => {
                 modules.entry(f[1]).or_default().project_deps.push(f[2].into());
             }
+            (Some("test-project-dep"), 3) => {
+                modules.entry(f[1]).or_default().test_project_deps.push(f[2].into());
+            }
             (Some("config"), 3) => {
                 modules.entry(f[1]).or_default().classpaths.entry(f[2].into()).or_default();
             }
@@ -665,6 +671,10 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
         .map(|(path, mut m)| {
             m.project_deps.sort();
             m.project_deps.dedup();
+            // Those the module's own classpaths have are not the tests' alone.
+            m.test_project_deps.sort();
+            m.test_project_deps.dedup();
+            m.test_project_deps.retain(|d| m.project_deps.binary_search(d).is_err());
             Module {
                 path: path.into(),
                 dir: m.dir,
@@ -676,6 +686,7 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
                 res_configs: m.res_configs,
                 boot: m.boot,
                 project_deps: m.project_deps,
+                test_project_deps: m.test_project_deps,
                 classpaths: m.classpaths.into_iter().map(|(n, ids)| (n, ids.into_iter().map(|i| number[i]).collect())).collect(),
                 manifests: m.manifests.into_iter().map(|(n, ids)| (n, ids.into_iter().map(|i| m_number[i]).collect())).collect(),
                 placeholders: m.placeholders,
@@ -730,6 +741,8 @@ mod tests {
                    boot\t:app\t/sdk/platforms/android-36/android.jar\n\
                    project-dep\t:app\t:lib\n\
                    project-dep\t:app\t:lib\n\
+                   test-project-dep\t:app\t:lib\n\
+                   test-project-dep\t:app\t:testing\n\
                    config\t:app\tdebugCompileClasspath\n\
                    artifact\t:app\tdebugCompileClasspath\ta:a:1\t/c/a.jar\n\
                    config\t:app\treleaseCompileClasspath\n\
@@ -746,6 +759,7 @@ mod tests {
         assert_eq!(m.modules[1].min_sdk, Some(24));
         assert_eq!(m.modules[1].target_sdk, Some(35));
         assert_eq!(m.modules[1].project_deps, vec![":lib"]);
+        assert_eq!(m.modules[1].test_project_deps, vec![":testing"]);
         assert_eq!(m.modules[1].boot.len(), 1);
         assert_eq!(m.modules[1].classpaths, [("debugCompileClasspath".to_string(), vec![0]), ("releaseCompileClasspath".to_string(), vec![])]);
         assert_eq!(m.modules[1].manifests, [("debugRuntimeClasspath".to_string(), vec![0])]);

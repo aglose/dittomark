@@ -294,6 +294,15 @@ pub struct Engine {
     /// Per `[[detekt.sets]]` run: the ids of its detekt rules `--no-types` turned off there. Only
     /// in that set's files are their baseline entries held.
     sets_types_off: Vec<Vec<&'static str>>,
+    /// Per rule: whether its findings are withheld in the modules whose part of the model is out
+    /// of date (`Config::stale_modules`): a rule on with a part in the second pass, or a check
+    /// that reads the model or the classpath. Its baseline entries there are held too. Empty when
+    /// no module is stale.
+    stale_held: Vec<bool>,
+    /// Per `[[detekt.sets]]` run: the ids of the detekt rules withheld likewise in that set's run.
+    sets_stale_held: Vec<Vec<&'static str>>,
+    /// Whether a rule on needs types or reads the model or the classpath (`judges_from_model`).
+    any_model_judged: bool,
     /// Whether a lint check is on (then the build scripts' places matter to every file).
     lint_on: bool,
     /// With `[detekt] type-resolution = "auto"`: the detekt rules on that detekt runs only with
@@ -699,6 +708,7 @@ impl Engine {
         let (mut set_errors, mut set_warnings, mut sets_need_types, mut sets_take_kotlin) = (Vec::new(), Vec::new(), false, false);
         // The detekt rules `--no-types` turned off in each set's run.
         let mut sets_types_off: Vec<Vec<&'static str>> = Vec::new();
+        let mut sets_stale_held: Vec<Vec<&'static str>> = Vec::new();
         let mut sets_taken: Vec<String> = Vec::new();
         if cfg.detekt_enabled && !cfg.detekt_sets.is_empty() {
             let mut keep = vec![true; cfg.detekt_sets.len()];
@@ -710,6 +720,7 @@ impl Engine {
                 if line == 0 && !any {
                     keep[i] = false;
                     sets_types_off.push(Vec::new());
+                    sets_stale_held.push(Vec::new());
                     continue;
                 }
                 if line > 0 {
@@ -727,6 +738,7 @@ impl Engine {
                 }
                 sets_need_types |= sub.needs_types();
                 sets_types_off.push(sub.metas.iter().zip(&sub.types_off).filter(|(m, &off)| off && m.origin == Origin::Detekt).map(|(m, _)| m.id).collect());
+                sets_stale_held.push(sub.metas.iter().zip(&sub.stale_held).filter(|(m, &held)| held && m.origin == Origin::Detekt).map(|(m, _)| m.id).collect());
                 if line > 0 && sub_files.iter().any(|f| f.kind == FileKind::Kotlin) {
                     sets_take_kotlin = true;
                 }
@@ -740,6 +752,12 @@ impl Engine {
                 });
                 let mut idx = 0;
                 sets_types_off.retain(|_| {
+                    let k = keep[idx];
+                    idx += 1;
+                    k
+                });
+                let mut idx = 0;
+                sets_stale_held.retain(|_| {
                     let k = keep[idx];
                     idx += 1;
                     k
@@ -821,6 +839,21 @@ impl Engine {
         // asked after configuration: `ForbiddenMethodCall` has one only with methods to forbid,
         // and alpha.5's syntactic `UnusedParameter` none. A check reading the libraries outside
         // the second pass is off likewise when there were libraries to read.
+        // A module whose part of the model is out of date: what is judged from the libraries or
+        // from the model is not judged there (`run_one` drops those findings).
+        // Computed before `--no-types` turns the typed rules off: `model_judged` then says
+        // nothing (`judges_from_model` asks for types on).
+        let mut model_judged: Vec<bool> = registry.typed().into_iter().enumerate().map(|(i, typed)| typed && states[i].active).collect();
+        for (ci, c) in registry.checks.iter().enumerate() {
+            if c.wants_model() || c.reads_classpath() {
+                let base = issue_base[ci] as usize;
+                for i in base..base + c.issues().len() {
+                    model_judged[i] |= states[i].active;
+                }
+            }
+        }
+        let any_model_judged = model_judged.iter().any(|&j| j);
+        let stale_held = if cfg.stale_modules.is_empty() { Vec::new() } else { model_judged };
         let mut types_off = vec![false; metas.len()];
         if !cfg.types_enabled {
             for (i, typed) in registry.typed().into_iter().enumerate() {
@@ -1078,6 +1111,9 @@ impl Engine {
             sets_need_types,
             types_off,
             sets_types_off,
+            stale_held,
+            sets_stale_held,
+            any_model_judged,
             narrow: false,
             lint_on,
             detekt_types_only,
@@ -1118,12 +1154,43 @@ impl Engine {
     /// (the main run's detekt rules skip the file), so the set's answer is the one that counts;
     /// elsewhere the main run's, though a set turned the rule off in its own files.
     pub fn types_off_for(&self, rel: &str, rule: &str) -> bool {
-        let set = self.cfg.detekt_sets.iter().position(|s| s.include.iter().any(|g| glob_match(g.as_bytes(), rel.as_bytes())));
-        let set = set.filter(|_| self.cfg.detekt_enabled).and_then(|i| self.sets_types_off.get(i));
+        let set = self.cfg.detekt_sets.iter().position(|s| s.include.iter().any(|g| glob_match(g.as_bytes(), rel.as_bytes()))).filter(|_| self.cfg.detekt_enabled);
+        // Likewise a rule withheld where the model is out of date for the file's module.
+        let stale = set.and_then(|i| self.sets_stale_held.get(i)).filter(|_| self.in_stale_module(rel));
+        if stale.is_some_and(|ids| ids.contains(&rule)) {
+            return true;
+        }
+        if self.in_stale_module(rel) && self.metas.iter().zip(&self.stale_held).any(|(m, &held)| held && m.id == rule && !(stale.is_some() && m.origin == Origin::Detekt)) {
+            return true;
+        }
+        let set = set.and_then(|i| self.sets_types_off.get(i));
         if set.is_some_and(|ids| ids.contains(&rule)) {
             return true;
         }
         self.metas.iter().zip(&self.types_off).any(|(m, &off)| off && m.id == rule && !(set.is_some() && m.origin == Origin::Detekt))
+    }
+
+    /// Whether the file at `rel` is in a module whose part of the model is out of date
+    /// (`Config::stale_modules`).
+    pub fn in_stale_module(&self, rel: &str) -> bool {
+        self.cfg.stale_modules.iter().any(|d| rel.strip_prefix(d.as_str()).is_some_and(|r| r.starts_with('/')))
+    }
+
+    /// Whether a rule that is on is withheld in the modules whose part of the model is out of
+    /// date, in this run or in a `[[detekt.sets]]` run.
+    pub fn any_stale_held(&self) -> bool {
+        self.stale_held.iter().any(|&h| h) || self.sets_stale_held.iter().any(|s| !s.is_empty())
+    }
+
+    /// Whether the rule `rule` is withheld in the file `rel`, whose module's part of the model is
+    /// out of date (the part of `types_off_for` that is not about `--no-types`).
+    pub fn stale_held_for(&self, rel: &str, rule: &str) -> bool {
+        if !self.in_stale_module(rel) {
+            return false;
+        }
+        let set = self.cfg.detekt_sets.iter().position(|s| s.include.iter().any(|g| glob_match(g.as_bytes(), rel.as_bytes()))).filter(|_| self.cfg.detekt_enabled);
+        let set = set.and_then(|i| self.sets_stale_held.get(i));
+        set.is_some_and(|ids| ids.contains(&rule)) || self.metas.iter().zip(&self.stale_held).any(|(m, &held)| held && m.id == rule && !(set.is_some() && m.origin == Origin::Detekt))
     }
 
     /// Whether this run checks only the targeted files (`files_independent`), rather than every
@@ -1163,6 +1230,13 @@ impl Engine {
                 });
         let run_lint = !self.lint_sem_active.is_empty() && (has_cp || self.any_lint_sem_no_cp);
         (run_detekt, run_lint)
+    }
+
+    /// Whether a rule on judges from `.greenlight/model` or the libraries it names, so that a
+    /// model out of date can change what this run finds: one that needs types, or a check that
+    /// reads the model or the classpath, with types on.
+    pub fn judges_from_model(&self) -> bool {
+        self.cfg.types_enabled && (self.any_model_judged || self.sets_need_types)
     }
 
     /// Whether any active check reads `.greenlight/model` (`Model::depends_on`, library manifests).
@@ -1292,14 +1366,25 @@ impl Engine {
     /// thread that reads a directory hands its sub-directories and its files to whichever
     /// threads are free, so no file waits for the listing to finish.
     pub fn run(&self) -> Run {
-        let mut run = self.run_one();
+        let mut run = self.withhold_stale(self.run_one());
         if self.cfg.detekt_enabled && !self.cfg.detekt_sets.is_empty() {
             // Each set is its own detekt run, as the real tool's separate runs are: its rules see
             // its files and nothing else, so what looks across files (the second pass) does too.
             for i in 0..self.cfg.detekt_sets.len() {
                 let sub = Engine::new(self.cfg.detekt_set_config(i));
-                merge_run(&mut run, sub.run_one());
+                merge_run(&mut run, sub.withhold_stale(sub.run_one()));
             }
+        }
+        run
+    }
+
+    /// `run` without what the rules that need types or the model found in the modules whose
+    /// part of the model is out of date: there the libraries, the module's options and what it
+    /// depends on may be other than the model says, so nothing is judged from them.
+    fn withhold_stale(&self, mut run: Run) -> Run {
+        if self.stale_held.iter().any(|&h| h) {
+            let files = &run.files;
+            run.findings.retain(|f| !(self.stale_held[f.rule as usize] && self.in_stale_module(&files[f.file as usize].rel)));
         }
         run
     }

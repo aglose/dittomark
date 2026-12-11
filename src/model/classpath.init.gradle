@@ -28,6 +28,7 @@
 //   config          <project path> <configuration>
 //   artifact        <project path> <configuration> <group:name:version> <file>
 //   project-dep     <project path> <dep project path>
+//   test-project-dep <project path> <dep project path>            (of a test classpath)
 //   manifest-config <project path> <configuration>
 //   manifest        <project path> <configuration> <group:name:version> <file>
 //   lint-jar        <project path> <configuration> <group:name:version> <file>
@@ -116,12 +117,12 @@ class GreenlightFallbackCombiner implements BiFunction<List<String>, List<String
 class GreenlightDepMapper implements Transformer<List<String>, ResolvedComponentResult> {
     final String projPath
     final String configName
-    final boolean recordProjectDeps
+    final String depRecord
 
-    GreenlightDepMapper(String projPath, String configName, boolean recordProjectDeps) {
+    GreenlightDepMapper(String projPath, String configName, String depRecord) {
         this.projPath = projPath
         this.configName = configName
-        this.recordProjectDeps = recordProjectDeps
+        this.depRecord = depRecord
     }
 
     @Override
@@ -141,7 +142,7 @@ class GreenlightDepMapper implements Transformer<List<String>, ResolvedComponent
                 } else if (d instanceof ResolvedDependencyResult) {
                     def sel = d.selected
                     if (visited.add(sel.id)) {
-                        if (recordProjectDeps && sel.id instanceof ProjectComponentIdentifier) {
+                        if (sel.id instanceof ProjectComponentIdentifier) {
                             def depPath = null
                             try {
                                 if (sel.id.hasProperty("buildTreePath")) {
@@ -152,7 +153,7 @@ class GreenlightDepMapper implements Transformer<List<String>, ResolvedComponent
                                 depPath = sel.id.projectPath
                             }
                             if (depPath != projPath) {
-                                out.add(GreenlightUtil.line("project-dep", projPath, depPath))
+                                out.add(GreenlightUtil.line(depRecord, projPath, depPath))
                             }
                         }
                         queue.add(sel)
@@ -621,9 +622,9 @@ gradle.projectsEvaluated { g ->
             def n = c.name
             try {
                 emit("config", projPath, n)
-                def recordDeps = !n.toLowerCase(Locale.ROOT).contains("test")
+                def depRecord = n.toLowerCase(Locale.ROOT).contains("test") ? "test-project-dep" : "project-dep"
                 task.resolvedLines.addAll(
-                    c.incoming.resolutionResult.rootComponent.map(new GreenlightDepMapper(projPath, n, recordDeps))
+                    c.incoming.resolutionResult.rootComponent.map(new GreenlightDepMapper(projPath, n, depRecord))
                 )
                 def makeView = { String type ->
                     c.incoming.artifactView { v ->
@@ -657,7 +658,7 @@ gradle.projectsEvaluated { g ->
                 try {
                     emit("manifest-config", projPath, n)
                     task.resolvedLines.addAll(
-                        c.incoming.resolutionResult.rootComponent.map(new GreenlightDepMapper(projPath, n, true))
+                        c.incoming.resolutionResult.rootComponent.map(new GreenlightDepMapper(projPath, n, "project-dep"))
                     )
                     task.resolvedLines.addAll(
                         c.incoming.artifactView { v ->

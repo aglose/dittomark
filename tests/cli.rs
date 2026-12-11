@@ -515,6 +515,94 @@ fn require_model_fails_without_a_fresh_model() {
 }
 
 #[test]
+fn a_stale_model_holds_its_modules_or_fails_the_run_by_policy() {
+    use greenlight::model::Module;
+    let dir = temp_dir("stale-model");
+    let write = |path: &str, text: &str| write_file(&dir.join(path), text);
+    write("settings.gradle.kts", "rootProject.name = \"p\"\ninclude(\":app\", \":lib\")\n");
+    write("build.gradle.kts", "");
+    write("gradle/libs.versions.toml", "[versions]\ncore = \"1.13.0\"\n");
+    write("app/build.gradle.kts", "plugins { kotlin(\"jvm\") }\n");
+    write("lib/build.gradle.kts", "plugins { kotlin(\"jvm\") }\n");
+    for m in ["app", "lib"] {
+        write(&format!("{m}/src/main/kotlin/A.kt"), "package p\n\nabstract class A { fun f() = 1 }\n");
+    }
+    let snapshot = key::Snapshot::of(&dir);
+    let module = |path: &str, dir: &str| Module { path: path.into(), dir: dir.into(), ..Module::default() };
+    let model = Model { key: snapshot.key(), key_files: snapshot.hashes, modules: vec![module(":app", "app"), module(":lib", "lib")], ..Model::default() };
+    write(MODEL_FILE, &model.write());
+    let baseline = dir.join("baseline.xml");
+    let go = |cmd: &str, extra: &[&str]| {
+        let mut v = vec![cmd, s(&dir), "--only", TYPED_RULE, "--format", "text"];
+        v.extend_from_slice(extra);
+        run(&v)
+    };
+    let check = |extra: &[&str]| go("check", &[&["--no-baseline"], extra].concat());
+    let files = |o: &Output| {
+        let mut f: Vec<String> = stdout(o).lines().filter(|l| l.contains(TYPED_RULE)).map(|l| l.split(':').next().unwrap().to_string()).collect();
+        f.sort();
+        f
+    };
+
+    let fresh = check(&[]);
+    assert_eq!(code(&fresh), 1, "{}", stderr(&fresh));
+    assert_eq!(files(&fresh), ["app/src/main/kotlin/A.kt", "lib/src/main/kotlin/A.kt"]);
+    assert!(!stderr(&fresh).contains("out of date"), "{}", stderr(&fresh));
+    assert_eq!(code(&go("baseline", &["--baseline", s(&baseline), "--quiet"])), 0);
+
+    // A comment says nothing new.
+    write("lib/build.gradle.kts", "// The library.\nplugins { kotlin(\"jvm\") }\n");
+    assert!(!stderr(&check(&[])).contains("out of date"));
+
+    // One module's own script: the model is kept, the rules that need it are not judged there.
+    write("lib/build.gradle.kts", "plugins { kotlin(\"jvm\") }\ndependencies { implementation(\"a:b:1\") }\n");
+    let partial = check(&[]);
+    assert_eq!(code(&partial), 1, "{}", stderr(&partial));
+    assert_eq!(files(&partial), ["app/src/main/kotlin/A.kt"]);
+    assert!(stderr(&partial).contains(".greenlight/model is out of date for 1 module (lib): lib/build.gradle.kts changed since it was made"), "{}", stderr(&partial));
+    // Its baseline entries there are held, not reported gone.
+    let strict = go("check", &["--baseline", s(&baseline), "--strict"]);
+    assert_eq!(code(&strict), 0, "{}", stderr(&strict));
+    // Writing the baseline from such a run would drop them: it refuses.
+    let rewrite = go("baseline", &["--baseline", s(&baseline), "--quiet"]);
+    assert_eq!(code(&rewrite), 2, "{}", stderr(&rewrite));
+    assert!(std::fs::read_to_string(&baseline).unwrap().contains("lib/src/main/kotlin/A.kt"));
+    // `fail` (on the command line or in greenlight.toml) stops the run.
+    let fail = check(&["--stale-model", "fail"]);
+    assert_eq!(code(&fail), 2, "{}", stderr(&fail));
+    assert!(stderr(&fail).contains("stale-model = \"fail\"") && stderr(&fail).contains("greenlight model "), "{}", stderr(&fail));
+    write("greenlight.toml", "[types]\nstale-model = \"fail\"\n");
+    assert_eq!(code(&check(&[])), 2);
+    assert_eq!(code(&check(&["--stale-model", "partial"])), 1);
+    write("greenlight.toml", "[types]\nstale-model = \"sometimes\"\n");
+    assert_eq!(code(&check(&[])), 2);
+    std::fs::remove_file(dir.join("greenlight.toml")).unwrap();
+    assert_eq!(code(&check(&["--stale-model", "sometimes"])), 2);
+    // `ignore`: today's warning, the model dropped whole.
+    let ignore = check(&["--stale-model", "ignore"]);
+    assert_eq!(code(&ignore), 1, "{}", stderr(&ignore));
+    assert!(stderr(&ignore).contains("out of date (lib/build.gradle.kts changed since it was made): library types are unknown"), "{}", stderr(&ignore));
+
+    // The version catalog: every module, so the run fails and says how to fix it.
+    write("lib/build.gradle.kts", "plugins { kotlin(\"jvm\") }\n");
+    assert!(!stderr(&check(&[])).contains("out of date"));
+    write("gradle/libs.versions.toml", "[versions]\ncore = \"1.15.0\"\n");
+    let global = check(&[]);
+    assert_eq!(code(&global), 2, "{}", stderr(&global));
+    let err = stderr(&global);
+    assert!(err.contains("gradle/libs.versions.toml changed since it was made") && err.contains("To bring it up to date: greenlight model ") && err.contains("--stale-model ignore"), "{err}");
+    assert_eq!(code(&check(&["--stale-model", "ignore"])), 1);
+    // Without types the model judges nothing: a warning.
+    let no_types = check(&["--no-types"]);
+    assert_eq!(code(&no_types), 0, "{}", stderr(&no_types));
+    assert!(stderr(&no_types).contains("checked without it"), "{}", stderr(&no_types));
+    // Nor when no rule on needs it.
+    let syntax = run(&["check", s(&dir), "--only", "EmptyFunctionBlock", "--no-baseline"]);
+    assert_eq!(code(&syntax), 0, "{}", stderr(&syntax));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
 fn fix_in_parallel_reports_in_path_order() {
     let dir = temp_dir("fix-parallel");
     let mut expected = Vec::new();
@@ -848,8 +936,11 @@ fn model_print_key_if_stale_and_lint_jars_work_without_gradle() {
     assert!(stdout(&jars).contains("androidx.compose.runtime:runtime:1.7.0"), "{}", stdout(&jars));
     assert!(stderr(&jars).contains("1 library lint.jars"), "{}", stderr(&jars));
 
-    // Mutating a build file invalidates the staleness key so --if-stale attempts to run Gradle.
+    // A comment says nothing new: the key stays.
     write_file(&dir.join("app/build.gradle.kts"), "plugins { id(\"com.android.application\") }\n// changed\n");
+    assert_eq!(stdout(&run(&["model", s(&dir), "--print-key"])).trim(), key_str);
+    // Changing what a build file says invalidates the staleness key so --if-stale attempts to run Gradle.
+    write_file(&dir.join("app/build.gradle.kts"), "plugins { id(\"com.android.application\") }\ndependencies { implementation(\"a:b:1\") }\n");
     let k2 = run(&["model", s(&dir), "--print-key"]);
     assert_ne!(stdout(&k2).trim(), key_str);
     let stale = run(&["model", s(&dir), "--if-stale"]);

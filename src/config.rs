@@ -21,6 +21,45 @@ pub enum DetektTypeResolution {
     Off,
 }
 
+/// What `check` does when `.greenlight/model` is older than the build files (`[types]
+/// stale-model`, `--stale-model`).
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub enum StaleModel {
+    /// A model out of date for some modules only (a module's own build script, properties or
+    /// lockfile changed) is kept: in those modules, the modules under them and the modules that
+    /// depend on them, the rules that need types or the model are not judged, and a warning names
+    /// them. A model out of date as a whole (settings, a version catalog, the root's script or
+    /// properties, a script plugin, the wrapper, build logic) fails the run.
+    #[default]
+    Partial,
+    /// The model is not read, with a warning: the rules that need library types find less. What
+    /// every release before 0.2.4 did.
+    Ignore,
+    /// Any out-of-date model fails the run.
+    Fail,
+}
+
+/// What `model::read_for` found out of date, for `model::settle` to act on once the run knows
+/// whether a rule on needs the model.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum StaleNote {
+    /// The run stops with `error` if a rule on needs the model, and goes on with `warning` if not.
+    Fail { error: String, warning: String },
+    /// The model is kept but for `Config::stale_modules`: a warning if a rule on needs it.
+    Held(String),
+}
+
+impl StaleModel {
+    pub fn parse(s: &str) -> Option<StaleModel> {
+        match s {
+            "partial" => Some(StaleModel::Partial),
+            "ignore" => Some(StaleModel::Ignore),
+            "fail" => Some(StaleModel::Fail),
+            _ => None,
+        }
+    }
+}
+
 /// One `[[detekt.sets]]` table: the files it takes and the detekt configuration they are checked
 /// with, as a separate detekt run would be (see the README, "A separate detekt configuration").
 pub struct DetektSet {
@@ -135,6 +174,14 @@ pub struct Config {
     /// `[types] require-model = true` or `--require-model`: a missing, unreadable or out-of-date
     /// `.greenlight/model` fails the run instead of leaving library types unknown.
     pub require_model: bool,
+    /// `[types] stale-model` or `--stale-model`: what an out-of-date `.greenlight/model` does.
+    pub stale_model: StaleModel,
+    /// The directories of the modules whose part of the model is out of date, when the rest of it
+    /// is kept (`StaleModel::Partial`): in their files the rules that need types or the model are
+    /// not judged. Set by `model::read_for`.
+    pub stale_modules: Vec<String>,
+    /// What `model::read_for` found out of date, until `model::settle` acts on it.
+    pub stale: Option<StaleNote>,
     /// The process ends after this run (the command line's case): the workers' tables are then
     /// left to the operating system instead of being freed entry by entry.
     pub last_run: bool,
@@ -194,6 +241,9 @@ impl Config {
             model: None,
             types_enabled: true,
             require_model: false,
+            stale_model: StaleModel::default(),
+            stale_modules: Vec::new(),
+            stale: None,
             last_run: false,
             only: Vec::new(),
             only_sets: Vec::new(),
@@ -286,6 +336,10 @@ impl Config {
                 }
                 ("types", "enabled") => cfg.types_enabled = toml_bool(value).ok_or_else(|| format!("{}:{}: [types] enabled must be true or false", path.display(), n + 1))?,
                 ("types", "require-model") => cfg.require_model = toml_bool(value).ok_or_else(|| format!("{}:{}: [types] require-model must be true or false", path.display(), n + 1))?,
+                ("types", "stale-model") => {
+                    let v = toml_str(value);
+                    cfg.stale_model = StaleModel::parse(&v).ok_or_else(|| format!("{}:{}: [types] stale-model must be \"partial\", \"ignore\" or \"fail\", not `{v}`", path.display(), n + 1))?;
+                }
                 ("types", "cache") => {
                     cfg.lib_cache = (value != "false").then(|| cfg.root.join(toml_str(value)));
                     cfg.lib_cache_set = true;
@@ -392,6 +446,8 @@ impl Config {
         c.model = self.model.clone();
         c.types_enabled = self.types_enabled;
         c.require_model = self.require_model;
+        c.stale_model = self.stale_model;
+        c.stale_modules = self.stale_modules.clone();
         c.lib_cache = self.lib_cache.clone();
         c.lib_cache_set = self.lib_cache_set;
         c.last_run = self.last_run;
