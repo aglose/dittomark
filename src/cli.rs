@@ -1704,7 +1704,13 @@ fn cmd_parse_check(a: &Args) -> Result<i32, String> {
         let t_read = Instant::now();
         crate::kotlin::lex(&src, &mut ws.lexed);
         let t_lex = Instant::now();
-        ws.syntax_errors = crate::kotlin::parser::parse(&ws.lexed.toks, &mut ws.pnodes);
+        // As every other command parses: a script (`.kts`) as a script, which a `.kt` parse
+        // rejects at its first top-level statement.
+        ws.syntax_errors = if p.extension().is_some_and(|e| e == "kts") {
+            crate::kotlin::parser::parse_script(&mut ws.lexed.toks, &mut ws.pnodes)
+        } else {
+            crate::kotlin::parser::parse_mut(&mut ws.lexed.toks, &mut ws.pnodes)
+        };
         let t_parse = Instant::now();
         ws.tree.build(&ws.pnodes);
         let t_build = Instant::now();

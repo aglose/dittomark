@@ -1127,3 +1127,20 @@ fn errors_lint_does_not_abort_on_are_reported_as_warnings() {
     assert!(stderr(&sarif).contains("(1 error)"), "{}", stderr(&sarif));
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn parse_check_parses_a_script_as_a_script() {
+    let dir = temp_dir("parse-check-kts");
+    let script = "plugins {\n    id(\"x\")\n}\n\nval v = 1\nprintln(v)\n";
+    std::fs::write(dir.join("build.gradle.kts"), script).unwrap();
+    std::fs::write(dir.join("A.kt"), "package p\n\nfun f() = 1\n").unwrap();
+    let o = run(&["parse-check", s(&dir)]);
+    assert_eq!(code(&o), 0, "{}", stdout(&o));
+    assert!(stdout(&o).contains("0 files with errors"), "{}", stdout(&o));
+    // The same statements in a `.kt` file are not Kotlin.
+    std::fs::write(dir.join("B.kt"), script).unwrap();
+    let o = run(&["parse-check", s(&dir)]);
+    assert_eq!(code(&o), 1, "{}", stdout(&o));
+    assert!(stdout(&o).contains("B.kt:1:1"), "{}", stdout(&o));
+    let _ = std::fs::remove_dir_all(&dir);
+}
