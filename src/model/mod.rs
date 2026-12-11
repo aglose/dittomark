@@ -2179,7 +2179,7 @@ classpath\tdebugCompileClasspath\t1
             let (r, cfg) = read(policy, false, true);
             let e = r.unwrap_err();
             assert!(e.starts_with(".greenlight/model is out of date: gradle/libs.versions.toml changed since it was made"), "{e}");
-            assert!(e.contains(&format!("greenlight model {}", dir.display())) && e.contains("--stale-model ignore") && e.contains("--no-types"), "{e}");
+            assert!(e.contains(&format!("greenlight model {}", gradle::quote(&dir.display().to_string()))) && e.contains("--stale-model ignore") && e.contains("--no-types"), "{e}");
             assert!(cfg.stale_modules.is_empty());
             // Nothing on needs the model: it is not read, and the run says so.
             let (r, cfg) = read(policy, false, false);
