@@ -19,10 +19,12 @@
 
 pub mod build;
 mod doc;
+pub mod query;
 pub mod classes;
 pub mod dump;
 pub mod gen;
 pub mod members;
+pub mod psiutil;
 pub mod tokens;
 pub mod view;
 pub mod visit;
