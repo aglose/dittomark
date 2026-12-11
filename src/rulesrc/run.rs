@@ -50,6 +50,12 @@ struct Log {
     loaded: Option<((PathBuf, Vec<String>), Arc<Loaded>)>,
     /// (rule set, rule id) -> the first stop and the file it happened in.
     stopped: BTreeMap<(String, String), (Stop, String)>,
+    /// (rule set, rule id) -> a file where the rule read a global, object or enum that something
+    /// could change (`shared.rs`), and which.
+    mutable_reads: BTreeMap<(String, String), (String, String)>,
+    /// A rule that is on and that detekt runs but greenlight does not (refused, kept out, or a
+    /// native port): it may change shared state no source rule here sees change.
+    unobserved: Option<String>,
     warnings: Vec<String>,
 }
 
@@ -78,7 +84,49 @@ impl Session {
     pub fn begin_run(&self) {
         let mut log = self.log();
         log.stopped.clear();
+        log.mutable_reads.clear();
         log.warnings.clear();
+    }
+
+    /// A rule read, on `file`, a global, an object or an enum (`what`) that something could
+    /// change: another rule may, in detekt, between files (`settle`).
+    pub fn record_mutable_read(&self, set: &str, rule: &str, file: &str, what: String) {
+        let mut log = self.log();
+        let key = (set.to_string(), rule.to_string());
+        match log.mutable_reads.get(&key) {
+            Some((f, _)) if f.as_str() <= file => {}
+            _ => {
+                log.mutable_reads.insert(key, (file.to_string(), what));
+            }
+        }
+    }
+
+    /// Note a rule that is on and that greenlight does not run from its source.
+    pub fn set_unobserved(&self, rule: String) {
+        let mut log = self.log();
+        if log.unobserved.is_none() {
+            log.unobserved = Some(rule);
+        }
+    }
+
+    /// After a run: a rule that read changeable shared state stops too when another rule could
+    /// have changed it unseen (one that stopped, so greenlight did not see the rest of what it
+    /// does, or one that detekt runs and greenlight does not).
+    fn settle(&self) {
+        let mut log = self.log();
+        let reads = std::mem::take(&mut log.mutable_reads);
+        let mut add = Vec::new();
+        for (key, (file, what)) in &reads {
+            if log.stopped.contains_key(key) {
+                continue;
+            }
+            let other = log.stopped.keys().find(|k| *k != key).map(|(s, i)| format!("{s} > {i}, which stopped")).or_else(|| log.unobserved.clone().map(|r| format!("{r}, which greenlight does not run")));
+            if let Some(other) = other {
+                add.push((key.clone(), (Stop::unsupported(format!("reads {what}, which another rule ({other}) may change in detekt from one file to the next")), file.clone())));
+            }
+        }
+        log.stopped.extend(add);
+        log.mutable_reads = reads;
     }
 
     /// Record that a rule stopped on a file. The kept stop is the one of the smallest file path
@@ -204,6 +252,9 @@ pub fn register(cfg: &Config, registry: &mut Registry, sources: &RuleSources, lo
     }
     let mut configs: HashMap<usize, Arc<Yaml>> = HashMap::new();
     let mut seen: HashSet<(String, String)> = HashSet::new();
+    if let Some(row) = sources.rows.iter().find(|r| matches!(r.status, Status::NotRun(_) | Status::KeptOut | Status::Native)) {
+        cfg.rulesrc_session.set_unobserved(sources.name_of(row));
+    }
     for row in &sources.rows {
         if !matches!(row.status, Status::Runs | Status::Off(_)) || matches!(row.activation, Activation::Unknown(_)) {
             continue;
@@ -256,6 +307,7 @@ pub fn origin_is(m: &RuleMeta, o: Origin) -> bool {
 /// and id, so `register` gives every source rule a meta in every run, active or not).
 pub fn drop_stopped(cfg: &Config, metas: &[&'static RuleMeta], findings: &mut Vec<Finding>) {
     let session = &cfg.rulesrc_session;
+    session.settle();
     if !session.any_stopped() {
         return;
     }
@@ -297,6 +349,15 @@ impl SourceRule {
         let mut interp = Interp::new(program, self.gen, Some(cx));
         let instance = interp.instantiate(entry, detekt::config_value(self.config_node())).map_err(Interp::into_stop)?;
         let reported = detekt::run_rule(&mut interp, &instance).map_err(Interp::into_stop)?;
+        // detekt keeps globals, objects and enums from file to file (one JVM); here they start
+        // fresh on every file, which is the same only if the rule left them as they were.
+        let shared = interp.shared_check();
+        if let Some(what) = shared.changed {
+            return Err(Stop::unsupported(format!("changes {what}, which detekt keeps from one file to the next")));
+        }
+        if let Some(what) = shared.reads_mutable {
+            self.session.record_mutable_read(self.meta.set, self.meta.id, f.path, what);
+        }
         let mut out = Vec::with_capacity(reported.len());
         for r in &reported {
             // 1.x: a `CodeSmell` of another issue is a finding of another rule id, which this

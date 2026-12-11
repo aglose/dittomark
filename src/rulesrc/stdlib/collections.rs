@@ -1275,6 +1275,15 @@ fn group_by(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
             }
         }
     }
+    // `Map<K, List<V>>`: read-only to Kotlin, the lists too, once built.
+    let mut mm = m.borrow_mut();
+    mm.read_only = true;
+    for v in &mm.values {
+        if let Value::List(l) = v {
+            l.borrow_mut().read_only = true;
+        }
+    }
+    std::mem::drop(mm);
     Ok(Value::Map(m))
 }
 
@@ -1288,7 +1297,8 @@ fn associate(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
         let p = h.invoke(&f, &[x])?;
         ps.push(pair_parts(h, &p, "associate")?);
     }
-    new_map(h, ps, false)
+    // `Map<K, V>`: read-only to Kotlin (nothing writes it without a cast, which stops).
+    new_map(h, ps, true)
 }
 
 fn associate_by(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
@@ -1309,7 +1319,8 @@ fn associate_by(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
         };
         ps.push((k, v));
     }
-    new_map(h, ps, false)
+    // `Map<K, V>`: read-only to Kotlin (nothing writes it without a cast, which stops).
+    new_map(h, ps, true)
 }
 
 fn associate_with(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
@@ -1322,7 +1333,8 @@ fn associate_with(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
         let v = h.invoke(&f, &[x.clone()])?;
         ps.push((x, v));
     }
-    new_map(h, ps, false)
+    // `Map<K, V>`: read-only to Kotlin (nothing writes it without a cast, which stops).
+    new_map(h, ps, true)
 }
 
 fn partition(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {

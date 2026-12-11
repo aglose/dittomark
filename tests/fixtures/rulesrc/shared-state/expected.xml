@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="src/A.kt">
+	<error line="3" column="7" severity="error" message="first Dup" source="detekt.Alias" />
+	<error line="3" column="7" severity="error" message="first Dup" source="detekt.CompObj" />
+	<error line="3" column="7" severity="error" message="hits 1" source="detekt.EnumVar" />
+	<error line="3" column="7" severity="error" message="Dup known 3 true listed DUP 2 frozen" source="detekt.Frozen" />
+	<error line="3" column="7" severity="error" message="first Dup" source="detekt.Helper" />
+	<error line="3" column="7" severity="error" message="seen 1" source="detekt.LazyList" />
+	<error line="3" column="7" severity="error" message="instance Dup 1" source="detekt.PerInstance" />
+	<error line="3" column="7" severity="error" message="q q1" source="detekt.Queue" />
+	<error line="3" column="7" severity="error" message="reader 1" source="detekt.Reader" />
+</file>
+<file name="src/B.kt">
+	<error line="3" column="7" severity="error" message="hits 2" source="detekt.EnumVar" />
+	<error line="3" column="7" severity="error" message="Dup known 3 true listed DUP 2 frozen" source="detekt.Frozen" />
+	<error line="3" column="7" severity="error" message="seen 2" source="detekt.LazyList" />
+	<error line="3" column="7" severity="error" message="instance Dup 1" source="detekt.PerInstance" />
+	<error line="3" column="7" severity="error" message="q q2" source="detekt.Queue" />
+	<error line="3" column="7" severity="error" message="reader 2" source="detekt.Reader" />
+	<error line="5" column="7" severity="error" message="first Other" source="detekt.Alias" />
+	<error line="5" column="7" severity="error" message="first Other" source="detekt.CompObj" />
+	<error line="5" column="7" severity="error" message="hits 3" source="detekt.EnumVar" />
+	<error line="5" column="7" severity="error" message="Other known 5 false unlisted OTHER 2 frozen" source="detekt.Frozen" />
+	<error line="5" column="7" severity="error" message="first Other" source="detekt.Helper" />
+	<error line="5" column="7" severity="error" message="seen 3" source="detekt.LazyList" />
+	<error line="5" column="7" severity="error" message="instance Other 2" source="detekt.PerInstance" />
+	<error line="5" column="7" severity="error" message="q q3" source="detekt.Queue" />
+	<error line="5" column="7" severity="error" message="reader 2" source="detekt.Reader" />
+</file>
+<file name="src/C.kt">
+	<error line="3" column="7" severity="error" message="first Third" source="detekt.Alias" />
+	<error line="3" column="7" severity="error" message="first Third" source="detekt.CompObj" />
+	<error line="3" column="7" severity="error" message="hits 4" source="detekt.EnumVar" />
+	<error line="3" column="7" severity="error" message="Third other 0 false listed THIRD 2 frozen" source="detekt.Frozen" />
+	<error line="3" column="7" severity="error" message="first Third" source="detekt.Helper" />
+	<error line="3" column="7" severity="error" message="seen 4" source="detekt.LazyList" />
+	<error line="3" column="7" severity="error" message="instance Third 1" source="detekt.PerInstance" />
+	<error line="3" column="7" severity="error" message="q q4" source="detekt.Queue" />
+	<error line="3" column="7" severity="error" message="reader 3" source="detekt.Reader" />
+</file>
+</checkstyle>

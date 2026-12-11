@@ -439,6 +439,9 @@ pub trait Host {
     /// The default body of `visitX` (what `super.visitX(node)` runs): its delegation chain, down
     /// to `visitElement`'s `acceptChildren`.
     fn default_visit(&mut self, method: VisitMethod, node: PsiId, visitor: &Value) -> Res<()>;
+    /// A `lazy { }` finished initialising with `value` (the evaluator remembers it for the
+    /// shared-state check, `shared.rs`).
+    fn lazy_done(&mut self, _lazy: &super::value::LazyVal, _value: &Value) {}
 }
 
 /// A construct of the language subset (not a call): what lowering accepts, for

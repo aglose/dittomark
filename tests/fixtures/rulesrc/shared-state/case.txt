@@ -1,0 +1,6 @@
+version = 2.0.0-alpha.7
+# detekt keeps top-level properties, objects, companions and enum entries from one file to the
+# next (one JVM); greenlight starts them fresh on every file. A rule that changes them, by any
+# path, stops; one that reads state another rule may change stops too. Rules that read state
+# nothing can change, and rules with per-instance state, run and report what detekt reports.
+stops = Alias Helper CompObj Queue EnumVar LazyList Reader

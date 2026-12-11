@@ -48,6 +48,7 @@ pub mod lower;
 pub mod modules;
 pub mod psi;
 pub mod run;
+pub mod shared;
 pub mod spec;
 pub mod stdlib;
 pub mod value;
@@ -226,7 +227,7 @@ impl RuleSources {
     }
 
     /// `set > id (file:line)` of a row, for messages.
-    fn name_of(&self, row: &Row) -> String {
+    pub(crate) fn name_of(&self, row: &Row) -> String {
         let (set, rule) = (self.set_of(row), self.rule_of(row));
         format!("{} > {} ({})", set.shown_id(), rule.shown_id(), rule.loc)
     }

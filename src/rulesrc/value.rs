@@ -374,6 +374,18 @@ pub trait HostValue: Any {
     fn to_kstring(&self) -> Option<KStr> {
         None
     }
+    /// Its state, for the check that state shared across files stays as it was initialised
+    /// (`shared.rs`): every value it holds (`StateSink::value`), what else of it can change
+    /// (`data`), and `mutable` if it can change at all. The default is a value that holds no
+    /// value and never changes (`FqName`, `Regex`, `Entity`, ...).
+    fn shared_state(&self, _s: &mut dyn StateSink) {}
+}
+
+/// What [`HostValue::shared_state`] tells (`shared::Walker`).
+pub trait StateSink {
+    fn value(&mut self, v: &Value);
+    fn data(&mut self, d: u64);
+    fn mutable(&mut self);
 }
 
 /// How evaluation leaves an expression other than with a value.
@@ -463,6 +475,11 @@ impl HostValue for EntryVal {
         ClassRef::Builtin(BuiltinClass::MapEntry)
     }
 
+    fn shared_state(&self, s: &mut dyn StateSink) {
+        s.value(&self.key);
+        s.value(&self.value);
+    }
+
     fn as_any(&self) -> &dyn Any {
         self
     }
@@ -488,6 +505,10 @@ pub struct IndexedVal {
 impl HostValue for IndexedVal {
     fn class(&self) -> ClassRef {
         ClassRef::Builtin(BuiltinClass::IndexedValue)
+    }
+
+    fn shared_state(&self, s: &mut dyn StateSink) {
+        s.value(&self.value);
     }
 
     fn as_any(&self) -> &dyn Any {
@@ -538,6 +559,7 @@ impl LazyVal {
         match host.invoke(&init, &[]) {
             Ok(v) => {
                 *self.state.borrow_mut() = LazyState::Done(v.clone());
+                host.lazy_done(self, &v);
                 Ok(v)
             }
             Err(u) => {

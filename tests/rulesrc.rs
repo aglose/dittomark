@@ -116,8 +116,9 @@ fn differences(run: &Run, expected: &[oracle::Expected], label: &str) -> Vec<Str
 
 /// The baseline detekt wrote for the case's findings, imported: every entry of it names a finding
 /// greenlight reports (by file name, rule and signature).
-fn baseline_failures(root: &Path, engine: &Engine, run: &Run, baseline: &Path, label: &str) -> Vec<String> {
-    let active = |o: Origin, id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| origin_is(m, o) && m.id == id && st.active);
+fn baseline_failures(root: &Path, engine: &Engine, run: &Run, baseline: &Path, label: &str, stops: &[String]) -> Vec<String> {
+    // A stopped rule's entries are not greenlight's to match.
+    let active = |o: Origin, id: &str| !stops.iter().any(|s| s == id) && engine.metas.iter().zip(&engine.states).any(|(m, st)| origin_is(m, o) && m.id == id && st.active);
     let out = root.join("imported-baseline.xml");
     let _ = std::fs::remove_file(&out);
     match baseline_import::import(run, root, &[baseline.to_string_lossy().into_owned()], &out, &active) {
@@ -132,17 +133,33 @@ fn check_case(case: &Path) -> Vec<String> {
     for (version, expected_xml, baseline) in variants(case) {
         let label = format!("{} ({version})", case.file_name().unwrap().to_string_lossy());
         let root = project(case, &version);
-        let expected = oracle::read_detekt(&root.join(expected_xml.file_name().unwrap()), &root).unwrap();
+        let mut expected = oracle::read_detekt(&root.join(expected_xml.file_name().unwrap()), &root).unwrap();
+        // `stops = A B`: rules whose findings depend on what detekt keeps from one file to the
+        // next; each must stop (and warn), and report nothing.
+        let stops: Vec<String> = key(case, "stops").map(|s| s.split_whitespace().map(String::from).collect()).unwrap_or_default();
+        for s in &stops {
+            if !expected.iter().any(|e| &e.rule == s) {
+                failures.push(format!("{label}: `stops` names {s}, which detekt did not report"));
+            }
+        }
+        expected.retain(|e| !stops.contains(&e.rule));
         let engine = engine(&root);
         let run = engine.run();
         failures.extend(differences(&run, &expected, &label));
         let warnings = engine.cfg.rulesrc_session.warnings();
-        if !warnings.is_empty() {
-            failures.push(format!("{label}: a source rule stopped: {warnings:?}"));
+        let stopped = |id: &str| warnings.iter().any(|w| w.starts_with("rule sources: ") && w.contains(&format!(" > {id} stopped on ")));
+        let unexpected: Vec<&String> = warnings.iter().filter(|w| !stops.iter().any(|s| w.contains(&format!(" > {s} stopped on ")))).collect();
+        if !unexpected.is_empty() {
+            failures.push(format!("{label}: a source rule stopped: {unexpected:?}"));
+        }
+        for s in &stops {
+            if !stopped(s) {
+                failures.push(format!("{label}: {s} did not stop: {warnings:?}"));
+            }
         }
         if let Some(b) = baseline {
             let copy = root.join(b.file_name().unwrap());
-            failures.extend(baseline_failures(&root, &engine, &run, &copy, &label));
+            failures.extend(baseline_failures(&root, &engine, &run, &copy, &label, &stops));
         }
     }
     failures
@@ -158,7 +175,7 @@ fn case(name: &str) {
 #[test]
 fn the_cases_are_all_listed_here() {
     let names: Vec<String> = case_dirs().iter().map(|p| p.file_name().unwrap().to_string_lossy().into_owned()).collect();
-    assert_eq!(names, ["autocorrect-guarded", "aws-toolkit-jetbrains", "bundled-config", "bundled-config-v1", "detekt-custom-rule-template", "detekt-sets", "diff2-bom", "diff2-ext-report", "diff2-null-let", "diff2-psi-names", "element-x-style", "helper-module", "is-public-local", "is-public-local-v1", "kts-scripts", "sets-same-id", "suppress-config", "v1-module", "v2-module"]);
+    assert_eq!(names, ["autocorrect-guarded", "aws-toolkit-jetbrains", "bundled-config", "bundled-config-v1", "detekt-custom-rule-template", "detekt-sets", "diff2-bom", "diff2-ext-report", "diff2-null-let", "diff2-psi-names", "element-x-style", "helper-module", "is-public-local", "is-public-local-v1", "kts-scripts", "sets-same-id", "shared-state", "shared-state-v1", "suppress-config", "v1-module", "v2-module"]);
 }
 
 #[test]
@@ -223,6 +240,12 @@ fn rules_that_import_a_helper_module_match_detekt() {
 #[test]
 fn kts_script_files_are_checked_as_detekt_checks_them() {
     case("kts-scripts");
+}
+
+#[test]
+fn state_detekt_keeps_across_files_stops_the_rules_that_change_or_share_it() {
+    case("shared-state");
+    case("shared-state-v1");
 }
 
 #[test]
@@ -350,6 +373,33 @@ fn a_psi_change_is_admitted_and_stops_the_rule_where_it_runs() {
     assert!(warnings[0].starts_with("rule sources: Synth > Mutates stopped on "), "{}", warnings[0]);
 }
 
+/// A rule that changes a top-level set and undoes it before the file ends: detekt's next file sees
+/// what greenlight's fresh one does, so it runs; a rule of the module stopping drops it too, since
+/// that rule may have changed the set in detekt.
+#[test]
+fn shared_state_changed_and_undone_within_a_file_runs_unless_another_rule_stopped() {
+    let restore = "\nprivate val inFlight = mutableSetOf<String>()\n\nclass Restore(config: Config) : Rule(config, \"Changes and restores\") {\n    override fun visitClass(klass: KtClass) {\n        super.visitClass(klass)\n        val s = inFlight\n        s.add(klass.name.orEmpty())\n        report(Finding(Entity.atName(klass), \"in flight ${s.size}\"))\n        s.remove(klass.name.orEmpty())\n    }\n}\n";
+    let sources = [("src/A.kt", "class Good\n"), ("src/B.kt", "class Bad\n")];
+    let run_with = |name: &str, others: &str| {
+        let rules = SYNTH_RULES.replace("listOf(::EveryClass, ::Explodes)", &format!("listOf({others}, ::Restore)")) + restore;
+        let config = format!("{SYNTH_CONFIG}  Restore:\n    active: true\n");
+        let mut files = vec![("rules/src/main/kotlin/com/example/rules/Rules.kt", rules.as_str()), ("detekt.yml", config.as_str())];
+        files.extend_from_slice(&sources);
+        let root = synthetic_project(name, &files);
+        let engine = engine(&root);
+        let run = engine.run();
+        let msgs: Vec<String> = run.findings.iter().filter(|f| run.metas[f.rule as usize].id == "Restore").map(|f| f.msg.clone()).collect();
+        (msgs, engine.cfg.rulesrc_session.warnings())
+    };
+    let (msgs, warnings) = run_with("restore", "::EveryClass");
+    assert_eq!(msgs, ["in flight 1", "in flight 1"]);
+    assert!(warnings.is_empty(), "{warnings:?}");
+    let (msgs, warnings) = run_with("restore-stop", "::EveryClass, ::Explodes");
+    assert!(msgs.is_empty(), "{msgs:?}");
+    assert_eq!(warnings.len(), 2, "{warnings:?}");
+    assert!(warnings[1].starts_with("rule sources: Synth > Restore stopped on src/A.kt: ") && warnings[1].contains("reads top-level property inFlight, which another rule (Synth > Explodes, which stopped)"), "{}", warnings[1]);
+}
+
 #[test]
 fn a_file_with_syntax_errors_is_not_run() {
     let root = synthetic_project("syntax", &[("src/A.kt", "class Good\n"), ("src/Broken.kt", "class Broken {\n    fun (\n")]);
@@ -429,7 +479,7 @@ fn check_probe(version: &str) -> Vec<String> {
             failures.push(format!("{name}: a source rule stopped: {warnings:?}"));
         }
         if let Some(b) = baseline {
-            failures.extend(baseline_failures(&root, &engine, &run, &b, &name));
+            failures.extend(baseline_failures(&root, &engine, &run, &b, &name, &[]));
         }
     }
     failures

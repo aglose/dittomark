@@ -1,0 +1,3 @@
+version = 1.23.8
+# `shared-state` on detekt 1.x's API: the same state, the same stops.
+stops = Alias Helper CompObj Queue EnumVar LazyList Reader

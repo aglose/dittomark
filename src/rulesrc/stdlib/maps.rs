@@ -357,6 +357,8 @@ fn each_count(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
             }
         }
     }
+    // `Map<K, Int>`: read-only to Kotlin.
+    m.borrow_mut().read_only = true;
     Ok(Value::Map(m))
 }
 

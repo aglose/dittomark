@@ -122,6 +122,12 @@ impl HostValue for RuleBase {
     fn as_any(&self) -> &dyn Any {
         self
     }
+
+    fn shared_state(&self, s: &mut dyn crate::rulesrc::value::StateSink) {
+        // `report` only appends: the count says whether it changed.
+        s.mutable();
+        s.data(self.findings.borrow().len() as u64);
+    }
 }
 
 /// The `Config` value a rule is instantiated with (`Interp::instantiate`'s argument): 2.x the

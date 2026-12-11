@@ -6,7 +6,7 @@ use super::{ConfigNode, ReportAt};
 use crate::rulesrc::allow::HostClass;
 use crate::rulesrc::ir::ClassRef;
 use crate::rulesrc::psi::PsiId;
-use crate::rulesrc::value::{HostValue, KStr, Value};
+use crate::rulesrc::value::{HostValue, KStr, StateSink, Value};
 use std::any::Any;
 use std::cell::RefCell;
 
@@ -19,6 +19,23 @@ macro_rules! host {
 
             fn as_any(&self) -> &dyn Any {
                 self
+            }
+        }
+    };
+    // With the values it holds and its other state (`HostValue::shared_state`).
+    ($t:ty, $class:expr, |$me:ident, $s:ident| $body:block) => {
+        impl HostValue for $t {
+            fn class(&self) -> ClassRef {
+                ClassRef::Host($class)
+            }
+
+            fn as_any(&self) -> &dyn Any {
+                self
+            }
+
+            fn shared_state(&self, $s: &mut dyn StateSink) {
+                let $me = self;
+                $body
             }
         }
     };
@@ -94,7 +111,10 @@ pub struct IssueVal {
     pub description: KStr,
     pub debt: Value,
 }
-host!(IssueVal, HostClass::Issue);
+host!(IssueVal, HostClass::Issue, |me, s| {
+    s.value(&me.severity);
+    s.value(&me.debt);
+});
 
 /// 1.x `Severity.X`.
 pub struct SeverityVal(pub &'static str);
@@ -155,7 +175,10 @@ pub struct RuleSetVal {
     pub id: Value,
     pub rules: Value,
 }
-host!(RuleSetVal, HostClass::RuleSet);
+host!(RuleSetVal, HostClass::RuleSet, |me, s| {
+    s.value(&me.id);
+    s.value(&me.rules);
+});
 
 /// What `config(default)` returns: the `ReadOnlyProperty` of an option, read once per instance.
 pub struct ConfigPropertyVal {
@@ -163,7 +186,20 @@ pub struct ConfigPropertyVal {
     pub transform: Option<Value>,
     pub cache: RefCell<Option<Value>>,
 }
-host!(ConfigPropertyVal, HostClass::ConfigProperty);
+host!(ConfigPropertyVal, HostClass::ConfigProperty, |me, s| {
+    s.mutable();
+    s.value(&me.default);
+    if let Some(t) = &me.transform {
+        s.value(t);
+    }
+    match &*me.cache.borrow() {
+        Some(v) => {
+            s.data(1);
+            s.value(v);
+        }
+        None => s.data(0),
+    }
+});
 
 impl SourceLocationVal {
     /// `SourceLocation` is `Comparable`: line, then column.

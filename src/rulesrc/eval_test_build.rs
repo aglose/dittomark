@@ -241,6 +241,11 @@ impl HostValue for TestBase {
     fn as_any(&self) -> &dyn Any {
         self
     }
+
+    fn shared_state(&self, s: &mut dyn crate::rulesrc::value::StateSink) {
+        s.mutable();
+        s.data(self.reports.borrow().len() as u64);
+    }
 }
 
 fn rule_ctor(h: &mut dyn Host, a: Args<'_>) -> R {

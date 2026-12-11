@@ -4,7 +4,7 @@ use super::util::*;
 use super::{ctor, mem, prop, top, TEXT};
 use crate::rulesrc::allow::{Args, BuiltinClass as B, Host, Table};
 use crate::rulesrc::ir::ClassRef;
-use crate::rulesrc::value::{HostValue, KStr, Res, Value};
+use crate::rulesrc::value::{HostValue, KStr, Res, StateSink, Value};
 use std::any::Any;
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -24,6 +24,13 @@ impl HostValue for SbVal {
 
     fn to_kstring(&self) -> Option<KStr> {
         Some(KStr::from_units(&self.u.borrow()))
+    }
+
+    fn shared_state(&self, s: &mut dyn StateSink) {
+        s.mutable();
+        let u = self.u.borrow();
+        s.data(u.len() as u64);
+        u.iter().for_each(|&c| s.data(c as u64));
     }
 }
 

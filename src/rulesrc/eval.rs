@@ -65,6 +65,7 @@ use super::ir::{
     Arg, AugMode, BinOp, Binding, Body, Callee, ClassId, ClassKind, ClassRef, Expr, ExprId, Factory, FunId, FunKind, GlobalId, InitStep, LValue, Lit, LoopRef, Param, Pos, Program, Recv, RecvSlot, RefTarget, ReturnTarget, RuleEntry, SuperRef, Sym, TemplatePart, ThisRef, Ty, UnOp, When, WhenCond,
 };
 use super::psi::{visit, FileCx, PsiId, VisitMethod, VisitorHost};
+use super::shared::{self, Root, Snapshot};
 use super::spec::{ApiGen, Budget, Budgets, Stop, StopKind, BUDGETS};
 use super::value::{check_size, host_as, java_double_to_string, java_string_hash, Closure, EntryVal, Env, Frame, FunVal, IndexedVal, IntRange, KStr, LazyVal, MapVal, Obj, Res, SeqIter, SetVal, ThrowableVal, Unwind, Value};
 use std::cell::RefCell;
@@ -141,6 +142,19 @@ pub struct Interp<'a> {
     free_slots: HashMap<FunId, Rc<[u16]>>,
     /// Nesting of `equals` / `hashCode` / `toString` / `compareTo` over nested values.
     nest: u32,
+    /// The globals, objects and enums initialised so far, each with what it was when its
+    /// initialisation finished (`shared.rs`).
+    roots: Vec<(Root, Snapshot)>,
+    /// What each `lazy { }` computed while a root existed, when it computed it, by address.
+    lazy_done: HashMap<usize, Snapshot>,
+}
+
+/// What a rule did to the state detekt shares across files (`Interp::shared_check`).
+pub struct SharedCheck {
+    /// The first root that is not as its initialisation left it.
+    pub changed: Option<String>,
+    /// The first root read that something could change (another rule, in detekt).
+    pub reads_mutable: Option<String>,
 }
 
 impl<'a> Interp<'a> {
@@ -169,6 +183,8 @@ impl<'a> Interp<'a> {
             captured: HashMap::new(),
             free_slots: HashMap::new(),
             nest: 0,
+            roots: Vec::new(),
+            lazy_done: HashMap::new(),
         }
     }
 
@@ -233,6 +249,7 @@ impl<'a> Interp<'a> {
         let v = Value::Obj(obj);
         self.objects[c] = Some(v.clone());
         self.object_init[c] = Init::Done;
+        self.root_done(Root::Object(class));
         Ok(v)
     }
 
@@ -275,6 +292,9 @@ impl<'a> Interp<'a> {
                 let v = r?;
                 self.globals[gi] = Some(v.clone());
                 self.global_init[gi] = Init::Done;
+                if !gl.const_ {
+                    self.root_done(Root::Global(g));
+                }
                 v
             }
         };
@@ -283,6 +303,40 @@ impl<'a> Interp<'a> {
             return self.delegate_get(&v, Value::Null, &name);
         }
         Ok(v)
+    }
+
+    /// What a root holds now (`None` before it is initialised).
+    fn root_values(&self, r: Root) -> Option<Vec<Value>> {
+        match r {
+            Root::Global(g) => self.globals.get(g as usize)?.clone().map(|v| vec![v]),
+            Root::Object(c) => self.objects.get(c as usize)?.clone().map(|v| vec![v]),
+            Root::Enum(c) => self.enums.get(c as usize)?.as_ref().map(|es| es.to_vec()),
+        }
+    }
+
+    /// A root finished initialising: remember what it holds.
+    fn root_done(&mut self, r: Root) {
+        if let Some(vs) = self.root_values(r) {
+            let s = Snapshot::of(self.program, &vs);
+            self.roots.push((r, s));
+        }
+    }
+
+    /// After the rule is done with the file: whether it left a global, an object or an enum's
+    /// entries other than their initialisation did (detekt keeps them for the next file: a stop,
+    /// `shared.rs`), and whether it read one that could change.
+    pub fn shared_check(&self) -> SharedCheck {
+        let mut out = SharedCheck { changed: None, reads_mutable: None };
+        for (r, then) in &self.roots {
+            let now = Snapshot::of(self.program, &self.root_values(*r).unwrap_or_default());
+            if out.changed.is_none() && !then.same(&now, &self.lazy_done) {
+                out.changed = Some(r.describe(self.program));
+            }
+            if out.reads_mutable.is_none() && (now.mutable || then.mutable) {
+                out.reads_mutable = Some(r.describe(self.program));
+            }
+        }
+        out
     }
 
     /// The stop an `Unwind` that escaped a whole entry point stands for (`return`, `break` and
@@ -802,6 +856,7 @@ impl<'a> Interp<'a> {
         let es: Rc<[Value]> = out.into();
         self.enums[ci] = Some(es.clone());
         self.enum_init[ci] = Init::Done;
+        self.root_done(Root::Enum(c));
         Ok(es)
     }
 
@@ -3226,6 +3281,13 @@ impl Host for Interp<'_> {
         let gen = self.gen;
         let mut host = RuleVisitor { interp: self, visitor: visitor.clone() };
         visit::accept(file.view, gen, node, &mut host)
+    }
+
+    fn lazy_done(&mut self, lazy: &LazyVal, value: &Value) {
+        if !self.roots.is_empty() {
+            let s = Snapshot::of_value(self.program, value);
+            self.lazy_done.insert(shared::lazy_addr(lazy), s);
+        }
     }
 
     fn default_visit(&mut self, method: VisitMethod, node: PsiId, visitor: &Value) -> Res<()> {
