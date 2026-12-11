@@ -1,0 +1,3 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="@dimen/abc_action_bar_stacked_max_height"
+    android:layout_height="@dimen/abc_action_bar_default_height_material" />

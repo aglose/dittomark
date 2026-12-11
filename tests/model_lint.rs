@@ -1657,6 +1657,54 @@ fn manifest_app_indexing_overrides_wearable_and_mock_location() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+fn copy_dir(from: &Path, to: &Path) {
+    std::fs::create_dir_all(to).unwrap();
+    for e in std::fs::read_dir(from).unwrap().flatten() {
+        let p = e.path();
+        if p.is_dir() {
+            copy_dir(&p, &to.join(e.file_name()));
+        } else {
+            std::fs::copy(&p, to.join(e.file_name())).unwrap();
+        }
+    }
+}
+
+/// `tests/fixtures/lint-model/private_resource`: an app that checks its dependencies (`:feature`,
+/// `:ds`), run through AGP 9.3.2's `:app:lintDebug` (`expected.xml`, its report with the paths made
+/// relative). What a dependency module defines is public in the modules that depend on it, and a
+/// Kotlin reference to what the app's dependency closure defines is dropped (`filterIncident`).
+/// The library is appcompat 1.6.1 as Gradle unpacks it: its `public.txt`, and the lines of its
+/// `R.txt` for the resources the project names.
+#[test]
+fn private_resource_matches_agp_lint_on_an_app_that_checks_its_dependencies() {
+    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/lint-model/private_resource");
+    let dir = temp_dir("private-resource-agp");
+    copy_dir(&fixture.join("project"), &dir);
+    let dir = greenlight::paths::canonical(&dir).unwrap();
+    let manifests = vec![("debugRuntimeClasspath".to_string(), vec![0])];
+    let model = Arc::new(Model {
+        key: key::staleness_key(&dir),
+        lib_manifests: vec![Artifact { coordinates: "androidx.appcompat:appcompat:1.6.1".into(), path: fixture.join("libs/appcompat-1.6.1/AndroidManifest.xml") }],
+        modules: vec![
+            Module { path: ":app".into(), dir: "app".into(), kind: Some("app".into()), project_deps: vec![":feature".into(), ":ds".into()], manifests: manifests.clone(), ..Module::default() },
+            Module { path: ":feature".into(), dir: "feature".into(), kind: Some("lib".into()), project_deps: vec![":ds".into()], manifests, ..Module::default() },
+            Module { path: ":ds".into(), dir: "ds".into(), kind: Some("lib".into()), ..Module::default() },
+        ],
+        ..Model::default()
+    });
+    let mut cfg = Config::new(dir.clone());
+    cfg.detekt_enabled = false;
+    cfg.only = vec!["PrivateResource".into()];
+    cfg.model = Some(model);
+    let r = Engine::new(cfg).run();
+    let mut got: Vec<(String, u32, u32, String)> = r.findings.iter().map(|f| (r.files[f.file as usize].rel.clone(), f.line, f.col, f.msg.clone())).collect();
+    got.sort();
+    let mut want: Vec<(String, u32, u32, String)> = greenlight::oracle::read_lint(&fixture.join("expected.xml"), &dir, Some("")).unwrap().into_iter().map(|e| (e.file, e.line, e.col, e.msg)).collect();
+    want.sort();
+    assert_eq!(got, want);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 #[test]
 fn private_resource_reads_aar_zip_and_unpacked_dirs() {
     let dir = temp_dir("private-resource-aar");
@@ -1765,15 +1813,11 @@ fun use(): Int {
             (
                 "app/src/main/java/test/pkg/UseRes.kt".into(),
                 3,
-                20,
+                13,
                 "The resource `@attr/priv_attr` is marked as private in com.lib:priv:1.0.0".into(),
             ),
-            (
-                "app/src/main/java/test/pkg/UseRes.kt".into(),
-                5,
-                35,
-                "The resource `@string/priv_str` is marked as private in com.lib:priv:1.0.0".into(),
-            ),
+            // `com.lib.priv.R.string.priv_str` (line 5) is not: the app defines `priv_str` itself
+            // (`filterIncident`; as `Res.kt:8` of the AGP fixture above).
             (
                 "app/src/main/res/drawable/priv_bg.xml".into(),
                 0,

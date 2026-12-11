@@ -185,6 +185,8 @@ pub struct Run {
     pub metas: Vec<&'static RuleMeta>,
     /// Each rule's severity, after configuration.
     pub severities: Vec<Severity>,
+    /// The entries of lint's own baselines (`lint { baseline }`) that held a finding of this run.
+    pub lint_held: Vec<crate::lintopts::Held>,
 }
 
 impl Run {
@@ -1735,9 +1737,9 @@ impl Engine {
         });
         // lint's own options (`lint { }` in the build scripts, `[lint]`): which findings stay and
         // with which severity.
-        let findings = crate::lintopts::apply(&self.cfg, &files, &metas, findings);
+        let (findings, lint_held) = crate::lintopts::apply(&self.cfg, &files, &metas, findings);
         let severities = self.metas.iter().zip(&self.states).map(|(m, s)| s.severity.unwrap_or(m.severity)).collect();
-        Run { files, findings, stats, metas, severities }
+        Run { files, findings, stats, metas, severities, lint_held }
     }
 
     /// Run the project checks over the joined facts.

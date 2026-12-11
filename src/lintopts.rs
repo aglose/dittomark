@@ -795,6 +795,8 @@ pub fn scan(cfg: &mut Config) {
     };
     let mut groovy_dirs: Vec<String> = Vec::new();
     let mut parsed: HashSet<String> = HashSet::new();
+    // The dependencies of a parsed script that sets nothing of lint's.
+    let mut parsed_deps: HashMap<String, Vec<String>> = HashMap::new();
     // Each module's script read and, where it may set lint's options, parsed: on several threads,
     // since a large build has hundreds. The results are taken in module order below.
     for (dir, read) in walked {
@@ -835,10 +837,13 @@ pub fn scan(cfg: &mut Config) {
             }
             up = parent_dir(d);
         }
-        let deps = script.deps.iter().filter_map(|p| module_of_path(&modules, p)).collect();
+        let deps: Vec<String> = script.deps.iter().filter_map(|p| module_of_path(&modules, p)).collect();
         let scope = LintScope { dir: dir.clone(), opts: script.opts, xml, deps };
         if !scope.opts.is_empty() || !scope.xml.is_empty() || !scope.deps.is_empty() && scope.opts.check_dependencies == Some(true) {
             found.scopes.push(scope);
+        } else if !scope.deps.is_empty() {
+            // Its dependencies still count, for a module that checks its own (below).
+            parsed_deps.insert(dir.clone(), scope.deps);
         }
     }
     // Layer resolved `android.lint {}` options and `project_deps` from `.greenlight/model`, covering
@@ -907,13 +912,17 @@ pub fn scan(cfg: &mut Config) {
     // dependencies (no `lint` in them): read those too, for the project(...) lines.
     if !cfg.lint_app_modules.is_empty() || found.scopes.iter().any(|s| s.opts.check_dependencies == Some(true)) {
         for dir in &modules {
-            if parsed.contains(dir) {
-                continue;
-            }
-            let Ok(src) = std::fs::read(root.join(dir).join("build.gradle.kts")) else { continue };
-            let file = if dir.is_empty() { "build.gradle.kts".to_string() } else { format!("{dir}/build.gradle.kts") };
-            let script = read_script(&src, dir, &file);
-            let deps: Vec<String> = script.deps.iter().filter_map(|p| module_of_path(&modules, p)).collect();
+            let deps: Vec<String> = if parsed.contains(dir) {
+                match parsed_deps.remove(dir) {
+                    Some(d) => d,
+                    None => continue,
+                }
+            } else {
+                let Ok(src) = std::fs::read(root.join(dir).join("build.gradle.kts")) else { continue };
+                let file = if dir.is_empty() { "build.gradle.kts".to_string() } else { format!("{dir}/build.gradle.kts") };
+                let script = read_script(&src, dir, &file);
+                script.deps.iter().filter_map(|p| module_of_path(&modules, p)).collect()
+            };
             if deps.is_empty() {
                 continue;
             }
@@ -1369,7 +1378,9 @@ pub struct ModuleGraph {
 impl ModuleGraph {
     /// Of a configuration whose build scripts were read (`scan`).
     pub fn of(cfg: &Config) -> ModuleGraph {
-        ModuleGraph { modules: cfg.lint_found.modules.clone(), deps: dependency_edges(cfg) }
+        let mut modules = cfg.lint_found.modules.clone();
+        modules.sort();
+        ModuleGraph { modules, deps: dependency_edges(cfg) }
     }
 
     /// Of the build at `root`, read here: every module's `project(…)` lines and, if the project
@@ -1382,6 +1393,11 @@ impl ModuleGraph {
         cfg.lint_app_modules = vec!["*".into()];
         scan(&mut cfg);
         ModuleGraph::of(&cfg)
+    }
+
+    /// The module directories, relative to the root, sorted.
+    pub fn modules(&self) -> &[String] {
+        &self.modules
     }
 
     /// The module directory a file (a path relative to the root) is in: the nearest one above it.
@@ -1523,15 +1539,28 @@ pub fn app_reachable_dirs(cfg: &Config) -> Option<HashSet<String>> {
     Some(reached)
 }
 
+/// A lint baseline entry that held a finding of the run (`apply`): the baseline file
+/// (root-relative), the issue, the file the entry names (root-relative, as `oracle::read_lint`
+/// reads it) and the entry's message. `baseline --import` reports these entries as held by the
+/// module's own baseline, which every run reads.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct Held {
+    pub baseline: String,
+    pub id: String,
+    pub file: String,
+    pub msg: String,
+}
+
 /// Apply the options to a run's findings (sorted by file, line and column): drop what the options
-/// turn off, give each lint finding its severity, and drop what a baseline names. Findings of
-/// other tools pass through.
-pub fn apply(cfg: &Config, files: &[SourceFile], metas: &[&'static RuleMeta], findings: Vec<Finding>) -> Vec<Finding> {
+/// turn off, give each lint finding its severity, and drop what a baseline names (the entries
+/// that did so are the second answer). Findings of other tools pass through.
+pub fn apply(cfg: &Config, files: &[SourceFile], metas: &[&'static RuleMeta], findings: Vec<Finding>) -> (Vec<Finding>, Vec<Held>) {
     let play = in_play(cfg);
     let app_filter = app_reachable_dirs(cfg);
     if !play && app_filter.is_none() {
-        return findings;
+        return (findings, Vec::new());
     }
+    let mut held: Vec<Held> = Vec::new();
     let mut r = Resolver::new(cfg);
     // Baseline entries still unused, per baseline file and issue/file: their messages.
     let mut left: HashMap<(String, String, String), Vec<String>> = HashMap::new();
@@ -1606,9 +1635,10 @@ pub fn apply(cfg: &Config, files: &[SourceFile], metas: &[&'static RuleMeta], fi
                     left.entry((b.clone(), e.rule.clone(), e.file.clone())).or_default().push(e.msg.clone());
                 }
             }
-            if let Some(entries) = left.get_mut(&(b, meta.id.to_string(), rel.to_string())) {
+            if let Some(entries) = left.get_mut(&(b.clone(), meta.id.to_string(), rel.to_string())) {
                 if let Some(idx) = entry_for(entries, meta.id, &f.msg) {
-                    entries.swap_remove(idx);
+                    let msg = entries.swap_remove(idx);
+                    held.push(Held { baseline: b, id: meta.id.to_string(), file: rel.to_string(), msg });
                     taken = true;
                     break;
                 }
@@ -1642,7 +1672,8 @@ pub fn apply(cfg: &Config, files: &[SourceFile], metas: &[&'static RuleMeta], fi
             }
             let Some(entries) = left.get_mut(&(baseline.clone(), id.to_string(), file.clone())) else { continue };
             if let Some(idx) = entry_for(entries, id, &f.msg) {
-                entries.swap_remove(idx);
+                let msg = entries.swap_remove(idx);
+                held.push(Held { baseline: baseline.clone(), id: id.to_string(), file: file.clone(), msg });
                 dropped.insert(at);
                 break;
             }
@@ -1655,7 +1686,7 @@ pub fn apply(cfg: &Config, files: &[SourceFile], metas: &[&'static RuleMeta], fi
             !dropped.contains(&(at - 1))
         });
     }
-    out
+    (out, held)
 }
 
 /// The baseline entry (one of `entries`, the messages of those still unused for the finding's
