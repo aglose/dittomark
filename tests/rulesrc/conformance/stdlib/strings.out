@@ -1,0 +1,279 @@
+length.ascii: 3
+length.empty: 0
+length.surrogate: 4
+length.accent: 1
+lastIndex.1: 2
+lastIndex.empty: -1
+indices.1: [0, 1, 2]
+indices.empty: []
+get.1: 'b'
+get.oob: !StringIndexOutOfBoundsException
+get.neg: !StringIndexOutOfBoundsException
+get.lone.surrogate: '\uD83D'
+get.after.pair: '\uDE00'
+isEmpty.1: true
+isEmpty.2: false
+isNotEmpty.1: true
+isNotEmpty.2: false
+isBlank.1: true
+isBlank.nbsp: true
+isBlank.figure.space: true
+isBlank.zero.width: false
+isBlank.empty: true
+isBlank.letter: false
+isNotBlank.1: true
+isNotBlank.2: false
+isNullOrEmpty.null: true
+isNullOrEmpty.empty: true
+isNullOrEmpty.text: false
+isNullOrEmpty.list: true
+isNullOrEmpty.nullist: true
+isNullOrEmpty.map: false
+isNullOrBlank.null: true
+isNullOrBlank.blank: true
+isNullOrBlank.text: false
+orEmpty.string: "x"
+orEmpty.list: [1]
+ifEmpty.empty: "d"
+ifEmpty.text: "x"
+ifEmpty.list: [9]
+ifEmpty.list.full: [1]
+ifBlank.blank: "d"
+ifBlank.text: "x"
+startsWith.1: true
+startsWith.2: false
+startsWith.empty: true
+startsWith.longer: false
+startsWith.ic: true
+startsWith.ic.positional: true
+startsWith.ic.off: false
+startsWith.char: true
+startsWith.char.no: false
+startsWith.char.ic: true
+startsWith.char.empty: false
+startsWith.index: true
+startsWith.index.oob: false
+startsWith.index.neg: false
+startsWith.index.ic: true
+startsWith.sharp.s: false
+endsWith.1: true
+endsWith.2: false
+endsWith.empty: true
+endsWith.longer: false
+endsWith.ic: true
+endsWith.char: true
+endsWith.char.empty: false
+endsWith.char.ic: true
+contains.1: true
+contains.2: false
+contains.empty: true
+contains.ic: true
+contains.char: true
+contains.char.ic: true
+contains.regex: true
+contains.regex.no: false
+contains.operator.in: true
+contains.operator.in.string: true
+contains.turkish: true
+indexOf.1: 1
+indexOf.from: 4
+indexOf.none: -1
+indexOf.empty: 0
+indexOf.empty.from.end: 3
+indexOf.empty.from.past: 3
+indexOf.neg.from: 0
+indexOf.char: 2
+indexOf.char.from: 5
+indexOf.char.ic: 2
+indexOf.ic: 2
+indexOf.ic.empty.past: -1
+indexOf.surrogate: 3
+indexOf.surrogate.char: 3
+lastIndexOf.1: 4
+lastIndexOf.from: 1
+lastIndexOf.none: -1
+lastIndexOf.empty: 2
+lastIndexOf.char: 3
+lastIndexOf.char.from: 0
+lastIndexOf.ic: 4
+lastIndexOf.char.ic: 3
+lastIndexOf.neg.from: -1
+substring.from: "cdef"
+substring.range: "bcd"
+substring.empty: ""
+substring.end: ""
+substring.oob: !StringIndexOutOfBoundsException
+substring.reversed: !StringIndexOutOfBoundsException
+substring.neg: !StringIndexOutOfBoundsException
+substring.end.oob: !StringIndexOutOfBoundsException
+substring.surrogate: "\uD83D\uDE00"
+substring.half.pair: "\uD83D"
+substringBefore.1: "a"
+substringBefore.char: "a"
+substringBefore.missing: "abc"
+substringBefore.missing.value: "none"
+substringBefore.named: "none"
+substringBefore.start: ""
+substringAfter.1: "b.c"
+substringAfter.char: "b.c"
+substringAfter.missing: "abc"
+substringAfter.missing.value: "none"
+substringAfter.end: ""
+substringBeforeLast.1: "a.b"
+substringBeforeLast.char: "a.b"
+substringBeforeLast.missing: "abc"
+substringBeforeLast.missing.value: "none"
+substringAfterLast.1: "c"
+substringAfterLast.char: "c"
+substringAfterLast.missing: "abc"
+substringAfterLast.missing.value: "none"
+substringAfterLast.multi: "c"
+removePrefix.1: "name"
+removePrefix.no: "name"
+removePrefix.whole: ""
+removeSuffix.1: "name"
+removeSuffix.no: "name"
+removeSuffix.whole: ""
+removeSuffix.longer: "c"
+removeSurrounding.same: "abc"
+removeSurrounding.pair: "abc"
+removeSurrounding.no: "abc"
+removeSurrounding.short: "\""
+removeSurrounding.double: ""
+trim.1: "ab c"
+trim.empty: ""
+trim.nbsp: "ab"
+trim.chars: "ab"
+trim.chars.two: "ab"
+trim.predicate: "ab"
+trim.none: "ab"
+trimStart.1: "ab "
+trimStart.char: "abxx"
+trimStart.predicate: "ab"
+trimEnd.1: "  ab"
+trimEnd.char: "xxab"
+trimEnd.predicate: "ab"
+lowercase.1: "abc"
+lowercase.dotted.i: "i\u0307"
+lowercase.final.sigma: "\u03B1\u03C2"
+lowercase.sigma.mid: "\u03C3\u03B1"
+lowercase.sharp.s: "\u00DF"
+lowercase.accent: "\u00E9"
+lowercase.title: "\u01C6"
+lowercase.empty: ""
+uppercase.1: "ABC"
+uppercase.sharp.s: "SS"
+uppercase.dotless.i: "I"
+uppercase.accent: "\u00C9"
+uppercase.ligature: "FI"
+uppercase.title: "\u01C4"
+reversed.1: "cba"
+reversed.empty: ""
+reversed.pair: "b\uD83D\uDE00a"
+reversed.lone: "\uDE00a"
+padStart.1: "007"
+padStart.default: "  7"
+padStart.long: "abcd"
+padStart.neg: !IllegalArgumentException
+padEnd.1: "7.."
+padEnd.default: "7  "
+padEnd.long: "abcd"
+repeat.1: "ababab"
+repeat.zero: ""
+repeat.neg: !IllegalArgumentException
+replace.string: "a-b-c"
+replace.string.none: "abc"
+replace.char: "a-b-c"
+replace.ic: "xxbB"
+replace.char.ic: "xxbB"
+replace.empty.old: "-a-b-c-"
+replace.overlap: "bb"
+replace.remove: "ac"
+replace.regex: "a#b#c"
+replace.regex.empty: "-a-b-c-"
+replace.regex.lambda: "a1!b22!c"
+replaceFirst.string: "a-b.c"
+replaceFirst.char: "a-b.c"
+replaceFirst.ic: "xAbB"
+replaceFirst.none: "abc"
+replaceFirst.regex: "a#b22c"
+replaceFirstChar.upper: "Name"
+replaceFirstChar.char: "Name"
+replaceFirstChar.empty: ""
+replaceFirstChar.sharp.s: "SSx"
+split.string: ["a", "b", "c"]
+split.char: ["a", "b", "c"]
+split.trailing: ["a", "b", ""]
+split.leading: ["", "a"]
+split.only: ["", ""]
+split.none: ["abc"]
+split.empty.input: [""]
+split.multichar: ["a", "b", "c"]
+split.limit: ["a", "b,c,d"]
+split.limit.one: ["a,b,c"]
+split.limit.zero: ["a", "b", ""]
+split.ic: ["a", "b", "c"]
+split.limit.neg: !IllegalArgumentException
+split.regex: ["a", "b", "c"]
+split.regex.limit: ["a", "b", "c3d"]
+split.regex.empty.match: ["", "a", "b", "c", ""]
+split.regex.none: ["abc"]
+split.regex.leading: ["", "a"]
+split.regex.trailing: ["a", ""]
+lines.1: ["a", "b", "c"]
+lines.crlf: ["a", "b", "c", ""]
+lines.empty: [""]
+lines.only.newline: ["", ""]
+lines.double: ["a", "", "b"]
+lineSequence.1: ["a", "b"]
+trimIndent.1: "a\n  b"
+trimIndent.mixed: " a\nb\n  c"
+trimIndent.blank.lines: "a\n\nb"
+trimIndent.none: "a\nb"
+trimIndent.empty: ""
+trimMargin.1: "a\nb"
+trimMargin.custom: "a\nb"
+trimMargin.no.margin: "a\nb"
+trimMargin.blank: "a\n  \nb"
+plus.string: "ab"
+plus.int: "a1"
+plus.null: "anull"
+plus.char: "ab"
+plus.list: "a[1]"
+toString.int: "5"
+toString.null: "null"
+toString.list: "[1, 2]"
+toString.string: "a"
+toString.char: "c"
+toString.map: "{a=1}"
+toString.pair: "(1, a)"
+toString.bool: "true"
+toString.long: "5"
+equals.string: true
+equals.string.no: false
+equals.ic: true
+equals.ic.positional: true
+equals.ic.off: false
+equals.ic.length: false
+equals.int: true
+equals.list: true
+equals.char.ic: true
+equals.null: false
+contentEquals.1: true
+contentEquals.ic: true
+contentEquals.no: false
+hashCode.1: 99162322
+hashCode.empty: 0
+hashCode.long: -609428141
+hashCode.surrogate: 1866116
+matches.regex: true
+matches.regex.partial: false
+matches.infix: true
+toRegex.1: regex("a+")
+toRegex.matches: true
+toRegex.option: true
+compareTo.string: -2
+compareTo.string.length: 1
+compareTo.string.equal: 0
+compareTo.string.case: -31
+compareTo.string.surrogate: 10017

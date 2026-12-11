@@ -501,12 +501,14 @@ mod tests {
     }
 
     #[test]
-    fn the_global_table_builds_and_is_empty_in_e0() {
+    fn the_global_table_builds_and_only_stdlib_rows_are_verified() {
+        // P-stdlib's rows are Verified (conformance); the other packages' are not yet.
         let t = Table::global();
-        assert!(t.rows().iter().all(|r| r.status != RowStatus::Verified), "E0 admits nothing");
+        assert!(t.rows().iter().all(|r| r.source == Source::Stdlib || r.status != RowStatus::Verified), "only stdlib rows are verified in this build");
         let s = tables();
         assert_eq!(s.iter().map(|s| s.name).collect::<Vec<_>>(), ["language", "psi", "stdlib", "detekt-api"]);
-        assert!(s.iter().all(|s| s.rows == 0));
+        assert!(s[0].rows == 0 && s[1].rows == 0 && s[3].rows == 0);
         assert_eq!(s[1].pending, t.count(Source::Psi));
+        assert!(s[2].rows > 0);
     }
 }
