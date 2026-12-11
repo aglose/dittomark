@@ -173,9 +173,10 @@ Do not start until all of these hold on greenlight's `main`:
 - [ ] For lint, let it run only what greenlight does not: `greenlight rules --lint-handoff --output
       greenlight-lint.init.gradle`, then `./gradlew lintDebug -I greenlight-lint.init.gradle`. Record
       the `lintDebug` time with and without the init script, and which ids stayed with lint (the
-      notes in the generated file).
+      notes in the generated file). Make it with the model and classpath the fast job has, and
+      add `lint<Flavor>Debug` / `lint` for flavored and `com.android.lint` modules.
 - [ ] Gate the deep job on the reports alone: `greenlight check . --imported-only --require-imports
-      --import-lint '**/build/reports/lint-results-debug.xml'` (`--import-detekt` and
+      --import-lint '**/build/reports/lint-results*.xml'` (`--import-detekt` and
       `--import-ktlint` likewise). Both jobs use the one `greenlight-baseline.txt`: write it once
       with the reports (`greenlight baseline . --import-lint ...`), and check that the fast job's
       `check --strict` and `baseline` leave the imported entries (marked `@lint`, `@detekt`,

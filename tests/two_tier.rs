@@ -490,15 +490,17 @@ fn handoff_ids(dir: &Path, extra: &[&str]) -> Vec<String> {
 fn lint_handoff_lists_the_lint_issues_greenlight_runs() {
     let rules = lint_rules();
     let library = greenlight::lintjars::library_issue_ids();
+    let model = greenlight::lint_handoff::model_issue_ids();
     // An issue off by default that the configuration turns on, and one on that it turns off.
-    let enabled = rules.iter().find(|r| !r.default_active && !r.typed && !library.contains(r.id.as_str())).expect("an issue off by default").id.clone();
+    let enabled = rules.iter().find(|r| !r.default_active && !r.typed && !library.contains(r.id.as_str()) && !model.contains(r.id.as_str())).expect("an issue off by default").id.clone();
     let dir = handoff_project("handoff-list", &format!("disable = [\"DefaultLocale\"]\nenable = [\"{enabled}\"]\n"));
-    // Library checks stay with lint: no model says which modules have their lint.jars.
+    // Library checks stay with lint: no model says which modules have their lint.jars. So do the
+    // checks that read the model.
     let expected = |typed: bool, keep: &[&str]| -> Vec<String> {
         let mut v: Vec<String> = rules
             .iter()
             .filter(|r| (r.default_active || r.id == enabled) && r.id != "DefaultLocale")
-            .filter(|r| !library.contains(r.id.as_str()) && (typed || !r.typed) && !keep.contains(&r.id.as_str()))
+            .filter(|r| !library.contains(r.id.as_str()) && !model.contains(r.id.as_str()) && (typed || !r.typed) && !keep.contains(&r.id.as_str()))
             .map(|r| r.id.clone())
             .collect();
         v.sort();
@@ -582,4 +584,143 @@ fn lint_handoff_refuses_lint_xml_and_stray_flags() {
     assert_eq!(code(&o), 2);
     let o = run(&["rules", "--help"]);
     assert!(stdout(&o).contains("--lint-handoff") && stdout(&o).contains("--keep-typed"), "{}", stdout(&o));
+}
+
+// ---- Review fixes -------------------------------------------------------------------------------
+
+#[test]
+fn the_fast_job_carries_an_imported_entry_beside_its_own_of_the_same_fingerprint() {
+    // greenlight reports `DefaultLocale` on line 7 at `String.format`, lint at `"%d".format`: one
+    // native and one imported finding of one rule on one line, so the same fingerprint.
+    let dir = project("same-print");
+    let foo = dir.join("src/main/java/a/Foo.kt");
+    let text = std::fs::read_to_string(&foo).unwrap().replace("x.toString()", "String.format(\"%d\", x) + \"%d\".format(x)");
+    std::fs::write(&foo, text).unwrap();
+    let lint = dir.join("lint.xml");
+    std::fs::write(&lint, lint_report(&[GUARDED_BY, &DEFAULT_LOCALE.replace("column=\"31\"", "column=\"54\"")])).unwrap();
+    let o = run(&["baseline", s(&dir), "--import-lint", s(&lint)]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    let written = baseline_of(&dir);
+    let line = written.lines().find(|l| l.starts_with("  DefaultLocale ")).expect(&written).to_string();
+    let print = line.split(' ').nth(3).unwrap();
+    assert_eq!(line, format!("  DefaultLocale {print} @lint {print}"), "{written}");
+    // The fast job, by every rewrite, keeps the imported entry.
+    for args in [&["baseline", s(&dir)][..], &["baseline", "--update", s(&foo), "--root", s(&dir)][..], &["baseline", s(&dir), "--prune"][..]] {
+        let o = run(args);
+        assert_eq!(code(&o), 0, "{}", stderr(&o));
+        assert_eq!(baseline_of(&dir), written, "{args:?}");
+    }
+    let o = run(&["check", s(&dir), "--strict"]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    // And the deep job still holds both.
+    let o = run(&["check", s(&dir), "--imported-only", "--strict", "--import-lint", s(&lint)]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    assert!(stderr(&o).contains("0 new findings (0 errors), 2 in the baseline\n"), "{}", stderr(&o));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn baseline_imported_only_marks_the_entries_of_an_unmarked_baseline() {
+    let dir = project("unmarked-deep");
+    let lint = dir.join("lint.xml");
+    std::fs::write(dir.join("greenlight-baseline.txt"), UNMARKED).unwrap();
+    let o = run(&["baseline", s(&dir), "--imported-only", "--import-lint", s(&lint)]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    assert!(stderr(&o).contains("wrote 2 imported findings to") && stderr(&o).contains("(3 entries in all)"), "{}", stderr(&o));
+    assert_eq!(baseline_of(&dir), MARKED);
+    let o = run(&["check", s(&dir), "--imported-only", "--strict", "--import-lint", s(&lint)]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    let o = run(&["check", s(&dir), "--strict", "--import-lint", s(&lint)]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    let o = run(&["check", s(&dir), "--strict"]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    // An unmarked entry greenlight's own finding matches stays greenlight's.
+    std::fs::write(dir.join("greenlight-baseline.txt"), UNMARKED.replace("  EmptyFunctionBlock 0a22f9d0\n", "  EmptyFunctionBlock 0a22f9d0 0a22f9d0\n")).unwrap();
+    let o = run(&["baseline", s(&dir), "--imported-only", "--import-lint", s(&lint)]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    assert_eq!(baseline_of(&dir), MARKED.replace("  EmptyFunctionBlock 0a22f9d0\n", "  EmptyFunctionBlock 0a22f9d0 0a22f9d0\n"));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn the_no_longer_found_hint_names_the_report_flags() {
+    let dir = project("hint");
+    std::fs::write(dir.join("greenlight-baseline.txt"), MARKED).unwrap();
+    let report = dir.join("lint-now.xml");
+    std::fs::write(&report, lint_report(&[DEFAULT_LOCALE])).unwrap();
+    let o = run(&["check", s(&dir), "--imported-only", "--import-lint", s(&report)]);
+    assert!(stderr(&o).contains("1 baseline entries no longer found (run `greenlight baseline --imported-only` with the same --import-* flags to drop them)"), "{}", stderr(&o));
+    let o = run(&["check", s(&dir), "--import-lint", s(&report)]);
+    assert!(stderr(&o).contains("1 baseline entries no longer found (run `greenlight baseline` with the same --import-* flags to drop them)"), "{}", stderr(&o));
+    // Following it drops the entry.
+    let o = run(&["baseline", s(&dir), "--imported-only", "--import-lint", s(&report)]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    let o = run(&["check", s(&dir), "--imported-only", "--strict", "--import-lint", s(&report)]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn imported_only_takes_a_glob_that_matches_nothing_as_a_missing_report() {
+    let dir = project("glob-none");
+    for cmd in ["check", "baseline"] {
+        let o = run_in(&dir, &[cmd, ".", "--imported-only", "--import-lint", "nope/*.xml"]);
+        assert_eq!(code(&o), 0, "{cmd}: {}", stderr(&o));
+        let o = run_in(&dir, &[cmd, ".", "--imported-only", "--import-lint", "nope.xml"]);
+        assert_eq!(code(&o), 0, "{cmd}: {}", stderr(&o));
+    }
+    let o = run_in(&dir, &["check", ".", "--imported-only", "--import-lint", "nope/*.xml", "--require-imports"]);
+    assert_eq!(code(&o), 2, "{}", stderr(&o));
+    assert!(stderr(&o).contains("matches no report"), "{}", stderr(&o));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+fn bare_handoff(dir: &Path, extra: &[&str]) -> (Vec<String>, String) {
+    let o = run(&[&["rules", "--lint-handoff", s(dir), "--format", "ids"][..], extra].concat());
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    (stdout(&o).lines().map(str::to_string).collect(), stderr(&o))
+}
+
+#[test]
+fn lint_handoff_keeps_the_checks_that_read_the_model_when_there_is_none() {
+    let dir = handoff_project("handoff-model", "");
+    let cp = dir.join("classpath.txt");
+    let model = greenlight::lint_handoff::model_issue_ids();
+    assert!(model.contains("MockLocation") && model.contains("WearableBindListener"), "{model:?}");
+    for extra in [&[][..], &["--classpath", s(&cp)][..]] {
+        let (ids, err) = bare_handoff(&dir, extra);
+        assert!(!ids.is_empty() && !ids.iter().any(|id| model.contains(id.as_str())), "{ids:?}");
+        assert!(err.contains("No .greenlight/model: the ") && err.contains("find less or nothing without it"), "{err}");
+    }
+    // Typed checks handed off with --classpath: the fast job needs it too.
+    let (ids, err) = bare_handoff(&dir, &["--classpath", s(&cp)]);
+    assert!(ids.iter().any(|i| i == "CommitPrefEdits"), "{ids:?}");
+    assert!(err.contains("Made with --classpath: the ") && err.contains("The job that runs `greenlight check` needs it too"), "{err}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn lint_handoff_keeps_what_lint_checks_in_files_greenlight_does_not_read() {
+    let dir = handoff_project("handoff-java", "");
+    let (ids, err) = bare_handoff(&dir, &[]);
+    assert!(ids.iter().any(|i| i == "DefaultLocale") && ids.iter().any(|i| i == "WrongGradleMethod") && ids.iter().any(|i| i == "HardcodedText"), "{ids:?}");
+    assert!(!err.contains(".java") && !err.contains("Groovy"), "{err}");
+    // A Java source: the checks of Kotlin sources stay; resource checks do not.
+    std::fs::create_dir_all(dir.join("app/src/main/java/a")).unwrap();
+    std::fs::write(dir.join("app/src/main/java/a/J.java"), "package a;\nclass J { String f(String s) { return s.toLowerCase(); } }\n").unwrap();
+    let (ids, err) = bare_handoff(&dir, &[]);
+    assert!(!ids.iter().any(|i| i == "DefaultLocale") && ids.iter().any(|i| i == "WrongGradleMethod") && ids.iter().any(|i| i == "HardcodedText"), "{ids:?}");
+    assert!(err.contains("The project has .java sources, which greenlight does not read"), "{err}");
+    // A Groovy build script: the checks of build scripts stay too.
+    std::fs::write(dir.join("app/build.gradle"), "apply plugin: 'com.android.library'\n").unwrap();
+    let (ids, err) = bare_handoff(&dir, &[]);
+    assert!(!ids.iter().any(|i| i == "WrongGradleMethod") && ids.iter().any(|i| i == "HardcodedText"), "{ids:?}");
+    assert!(err.contains("Groovy build scripts (build.gradle)"), "{err}");
+    // Not under build/.
+    std::fs::remove_dir_all(dir.join("app")).unwrap();
+    std::fs::create_dir_all(dir.join("build/gen")).unwrap();
+    std::fs::write(dir.join("build/gen/J.java"), "class J {}\n").unwrap();
+    let (ids, _) = bare_handoff(&dir, &[]);
+    assert!(ids.iter().any(|i| i == "DefaultLocale"), "{ids:?}");
+    let _ = std::fs::remove_dir_all(&dir);
 }

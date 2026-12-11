@@ -471,7 +471,17 @@ Plan and measurements: `docs/TWO-TIER-CI-PLAN.md`.
 - **A lint baseline in the build** stays in effect under the hand-off (`lint.baseline = null` throws
   in AGP 9.6.0-alpha02); take it over with `baseline --import` and remove it.
 - **Baselines from 0.3.0 and earlier** have no `@lint` / `@detekt` / `@ktlint` markers, so their
-  imported entries are judged like any other until a run with the reports rewrites them.
+  imported entries are judged like any other until a run with the reports rewrites them
+  (`baseline --import-lint ...`, or `baseline --imported-only` with the same flags).
+- **What the hand-off gives up.** A check greenlight runs is skipped in lint everywhere, so lint's
+  findings that greenlight misses for it (the misses this file lists, such as `Wakelock`'s flow,
+  `WrongThread`, `ThreadConstraint`, the Compose runtime checks) are reported by neither job unless
+  the id is kept with `--keep` or `--keep-typed`. The generator keeps the checks of Kotlin sources
+  whole when the project has `.java` files and those of build scripts when a module has a Groovy
+  `build.gradle`, as greenlight reads neither; it cannot keep only the Java files' share.
+- **Flavored and JVM modules.** `lintDebug` does not run in a module with product flavors
+  (`lint<Flavor>Debug`) or in a `com.android.lint` JVM module (`lint`); the deep job must name
+  those tasks, and `--require-imports` does not notice a module that wrote no report.
 - **`greenlight init`** does not print the hand-off command when it finds lint set up.
 
 ## Code to consolidate

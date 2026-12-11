@@ -512,7 +512,9 @@ The init script disables, in every Android module, the issues `greenlight check`
 project's configuration, and sets `abortOnError = false`. Lint keeps its own defaults and the
 project's `lint.xml` for the rest: your jars' checks, and the checks greenlight has not ported. The
 module writes `build/reports/lint-results-debug.xml`; leave `xmlReport` and `absolutePaths` on, as
-they are by default. "One baseline, one gate" below reads the reports back. The whole recipe, with
+they are by default. `lintDebug` does not run in a module with product flavors (it has
+`lint<Flavor>Debug`, which writes `lint-results-<flavor>Debug.xml`) or in a `com.android.lint` JVM
+module (it has `lint`, which writes `lint-results.xml`): name those tasks too. "One baseline, one gate" below reads the reports back. The whole recipe, with
 what the generator leaves with lint and why, is under "Two jobs, one baseline".
 
 To run only your own checks instead (a nightly job that should do nothing else), list their ids (as
@@ -554,7 +556,7 @@ lint = ["app/build/reports/lint-results-debug.xml"]
 ```
 
 Name every report (one per module, say). The flags take globs (`--import-lint
-'**/build/reports/lint-results-debug.xml'`, expanded from the current directory); the table does not,
+'**/build/reports/lint-results*.xml'`, expanded from the current directory); the table does not,
 so that a local run does not pick up an old report under `build/`. A report that does not exist is
 skipped without a word, unless `--require-imports` (or `required = true` under `[import]`) is set:
 then a missing file, or a flag's glob that matches nothing, is an error (exit 2). The same finding in
@@ -584,7 +586,9 @@ table, so does a local run that finds an old report under `build/`.
   a run that read no report of that tool neither matches them nor counts them as "no longer found"
   (`--strict` passes). `greenlight baseline`, `--prune` and `--update` keep them as they are. A
   baseline written before greenlight marked them (0.3.0 and earlier) has no marks: write it once
-  with the reports to add them.
+  with the reports to add them (`greenlight baseline --import-lint ...`, or `--imported-only` with
+  the same flags, which marks an unmarked entry an imported finding matches and none of
+  greenlight's own does).
 
 When you later port one of these rules, keep its id (its baseline entries still match where the port
 reports the same lines) and take it out of the JVM run.
@@ -616,13 +620,27 @@ jobs:
       - uses: aglose/greenlight@v0
         with:
           args: ""                          # only install it
-      - run: greenlight model .             # lets the generator hand the typed checks off too
+      # No `greenlight model` here: the fast job has none (see below).
       - run: greenlight rules --lint-handoff . --output greenlight-lint.init.gradle
       - run: ./gradlew assembleDebug lintDebug -I greenlight-lint.init.gradle
       - run: |
           greenlight check . --imported-only --require-imports --strict \
-            --import-lint '**/build/reports/lint-results-debug.xml'
+            --import-lint '**/build/reports/lint-results*.xml'
 ```
+
+Make the hand-off with what the fast job has. Without `.greenlight/model` or `--classpath` the
+generator keeps with lint the checks that need the libraries' types or read the model, because
+greenlight finds less or nothing with them there; with them it hands those checks off. A deep job
+that runs `greenlight model` before the hand-off while the fast job runs without one skips checks
+(`CommitPrefEdits`, `MockLocation`) that neither job then reports. Give both jobs the model (it is
+not committed: build it in each, or cache it), or neither. When the output was made with the model
+or `--classpath`, a note in it says so.
+
+`lintDebug` runs only in Android modules without product flavors. Add `lint<Flavor>Debug` for a
+module with flavors and `lint` for a `com.android.lint` JVM module (`./gradlew lintDebug
+:lib:lintFreeDebug :checks:lint`), or lint does not run there. The glob above reads their reports
+too (`lint-results-freeDebug.xml`, `lint-results.xml`); `--require-imports` cannot tell that a
+module wrote none.
 
 What each part does, as implemented:
 
@@ -637,10 +655,15 @@ What each part does, as implemented:
 - **Lint keeps its own defaults and `lint.xml`** for everything else, your own lint jars included
   (the list is a skip list, not a `checkOnly` list, so an issue that is off by default stays off).
   The list also keeps with lint what greenlight would not report everywhere lint would, each with a
-  note in the output: the checks that need types or the libraries when there is no model (with
-  `--no-types` or `[types] enabled = false` too), `--keep-typed` and `--keep ID,...` by choice,
-  checks held in a module whose model is out of date, and the minSdk checks (`NewApi`, `InlinedApi`,
-  `UnusedAttribute`, `RtlCompat`) while minSdk is not known for every module. Libraries' `lint.jar`
+  note in the output: the checks that need types or the libraries when there is no model and no
+  `--classpath` (with `--no-types` or `[types] enabled = false` too), the checks that read the
+  model when there is none, `--keep-typed` and `--keep ID,...` by choice, checks held in a module
+  whose model is out of date, the minSdk checks (`NewApi`, `InlinedApi`, `UnusedAttribute`,
+  `RtlCompat`) while minSdk is not known for every module, every check of Kotlin sources when the
+  project has a `.java` file (lint checks Java with the same detectors; greenlight reads no Java),
+  and every check of build scripts when a module has a Groovy `build.gradle`. A check greenlight
+  runs but misses some of lint's findings for (`docs/KNOWN-GAPS.md`) is handed off all the same:
+  keep it with `--keep` if those findings matter. Libraries' `lint.jar`
   checks are skipped only in the modules the model says have them: lint reports `UnknownIssueId` for
   an id a module does not know, so with no model they stay with lint everywhere. Run it on the
   configuration the fast job uses: a different `--no-types` hands off a different list.
@@ -666,13 +689,15 @@ Updating the baseline:
 
 ```bash
 # in the deep job's checkout, or on a developer machine with the CI artifact's reports
-greenlight baseline . --imported-only --import-lint '**/build/reports/lint-results-debug.xml'
+greenlight baseline . --imported-only --import-lint '**/build/reports/lint-results*.xml'
 ```
 
 rewrites only the entries of the tools whose reports were read, from those reports, and leaves
 greenlight's own entries as they are: it accepts new deep findings and drops fixed ones without a
 full rewrite. It cannot be combined with `--prune`, `--update` or `--import`. A plain `greenlight
-baseline` in the fast job rewrites greenlight's own entries and carries the imported ones.
+baseline` in the fast job rewrites greenlight's own entries and carries the imported ones, so it does
+not drop an imported entry `check` reports as no longer found: the hint names the report flags
+then.
 
 What stays open:
 

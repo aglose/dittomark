@@ -334,8 +334,10 @@ init script (the default; `./gradlew lintDebug -I FILE`) disables them in every 
 and sets abortOnError = false; its comments say where the reports go and how `check
 --import-lint` reads them back. The checks of libraries' lint.jars are skipped only in the modules
 the model says have those lint.jars. An issue greenlight would not report everywhere lint would
-stays with lint: one that is off, one held where the model is out of date, the minSdk checks
-while minSdk is not known.
+stays with lint: one that is off, one that needs the libraries or the model when there are none,
+one held where the model is out of date, the minSdk checks while minSdk is not known, the checks
+of Kotlin sources when the project has .java files, and those of build scripts when it has a
+Groovy build.gradle. Make the list with the model and classpath the job running `check` has.
 
 Options:
   --unported             Only the rules that are not run natively, with the reason
@@ -1049,7 +1051,9 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     }
     let mut cfg = build_config(a, &scope.root)?;
     let t_cfg = Instant::now();
-    if a.imported_only && cfg.import_detekt.is_empty() && cfg.import_lint.is_empty() && cfg.import_ktlint.is_empty() {
+    // The reports as named: a flag's glob that matches nothing is skipped below, as a missing file is.
+    let named = !a.import_lint.is_empty() || !a.import_detekt.is_empty() || !a.import_ktlint.is_empty();
+    if a.imported_only && !named && cfg.import_detekt.is_empty() && cfg.import_lint.is_empty() && cfg.import_ktlint.is_empty() {
         return Err("--imported-only needs a report to take findings from: pass --import-lint, --import-detekt or --import-ktlint, or name them in [import]".into());
     }
     cfg.targets = targets.clone().map(std::sync::Arc::new);
@@ -1311,6 +1315,14 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     let errors = crate::lintopts::failing(&run, &engine.cfg, &fresh);
     if !a.quiet {
         let held = total - fresh.len();
+        // A rewrite without the reports carries their entries: the hint names the flags.
+        let drop = if a.imported_only {
+            "`greenlight baseline --imported-only` with the same --import-* flags"
+        } else if !a.import_lint.is_empty() || !a.import_detekt.is_empty() || !a.import_ktlint.is_empty() {
+            "`greenlight baseline` with the same --import-* flags"
+        } else {
+            "`greenlight baseline`"
+        };
         eprintln!(
             "greenlight: {} new finding{} ({} error{}), {} in the baseline{}",
             fresh.len(),
@@ -1318,7 +1330,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
             errors,
             if errors == 1 { "" } else { "s" },
             held,
-            if stale > 0 { format!(", {stale} baseline entries no longer found (run `greenlight baseline` to drop them)") } else { String::new() },
+            if stale > 0 { format!(", {stale} baseline entries no longer found (run {drop} to drop them)") } else { String::new() },
         );
     }
     if errors > 0 || (a.strict && stale > 0) {

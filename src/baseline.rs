@@ -149,7 +149,9 @@ impl Baseline {
     }
 
     /// The imported entries of files `pick` picks that a run reading the reports of `read` holds,
-    /// less those a finding of `run` matches (the run writes it, marked by what it is now).
+    /// less those a finding of `run` matches (the run writes it, marked by what it is now). The
+    /// entries the run judges take their findings first, as `diff` matches them: a held entry
+    /// beside one of greenlight's own with the same fingerprint is carried.
     fn held_left(&self, run: &Run, prints: &[u32], read: &[Origin], pick: &dyn Fn(&str) -> bool) -> Vec<((String, String), Print)> {
         let mut found: HashMap<(&str, &str), Vec<u32>> = HashMap::new();
         for (i, f) in run.findings.iter().enumerate() {
@@ -161,6 +163,13 @@ impl Baseline {
                 continue;
             }
             let mut list = found.get_mut(&(file.as_str(), rule.as_str()));
+            if let Some(l) = list.as_mut() {
+                for p in v.iter().filter(|p| !p.held(read)) {
+                    if let Some(at) = l.iter().position(|&fp| fp == p.fp) {
+                        l.swap_remove(at);
+                    }
+                }
+            }
             for p in v.iter().filter(|p| p.held(read)) {
                 match list.as_mut().and_then(|l| l.iter().position(|&fp| fp == p.fp).map(|at| (l, at))) {
                     Some((l, at)) => {
@@ -421,23 +430,40 @@ impl Baseline {
     /// `baseline --imported-only`: replace the imported entries of the tools whose reports `run`
     /// read (`read`) with the run's imported findings. greenlight's own entries stay as they are,
     /// and so do imported entries of other tools, and those a finding of greenlight's own matches
-    /// that no own entry does (a rule ported since; a full rewrite unmarks them). Returns the
-    /// number of imported findings written.
+    /// that no own entry does (a rule ported since; a full rewrite unmarks them). An unmarked entry
+    /// that none of greenlight's own findings matches and an imported one does (a baseline written
+    /// before markers) is that finding's: it is written again, marked. Returns the number of
+    /// imported findings written.
     pub fn rewrite_imported(&mut self, run: &Run, read: &[Origin]) -> usize {
         let prints = fingerprints(run);
         let mut own: HashMap<(String, String), Vec<u32>> = HashMap::new();
+        let mut imported: HashMap<(String, String), Vec<u32>> = HashMap::new();
         for (i, f) in run.findings.iter().enumerate() {
-            if imported_from(run, f).is_none() {
-                own.entry(key_of(run, f)).or_default().push(prints[i]);
-            }
+            let into = if imported_from(run, f).is_none() { &mut own } else { &mut imported };
+            into.entry(key_of(run, f)).or_default().push(prints[i]);
         }
         let take = |list: &mut Vec<u32>, fp: u32| list.iter().position(|&p| p == fp).map(|at| list.swap_remove(at)).is_some();
         for (key, v) in self.entries.iter_mut() {
             let mut left = own.remove(key).unwrap_or_default();
-            for p in v.iter().filter(|p| p.from.is_none()) {
-                take(&mut left, p.fp);
+            let mut theirs = imported.remove(key).unwrap_or_default();
+            // greenlight's own findings take the unmarked entries first, then the marked ones. A
+            // marked entry of a report read is that report's to write again, below.
+            let mut keep: Vec<bool> = v.iter().map(|p| p.from.is_none() && take(&mut left, p.fp)).collect();
+            for (k, p) in keep.iter_mut().zip(v.iter()).filter(|(_, p)| p.from.is_some()) {
+                *k = p.held(read) || take(&mut left, p.fp);
+                if !*k {
+                    take(&mut theirs, p.fp);
+                }
             }
-            v.retain(|p| p.from.is_none() || p.held(read) || take(&mut left, p.fp));
+            // An unmarked entry no finding of greenlight's own takes, and an imported one does (a
+            // baseline written before markers), is written again marked.
+            for (k, p) in keep.iter_mut().zip(v.iter()).filter(|(_, p)| p.from.is_none()) {
+                if !*k {
+                    *k = !take(&mut theirs, p.fp);
+                }
+            }
+            let mut kept = keep.into_iter();
+            v.retain(|_| kept.next().unwrap_or(true));
         }
         let mut written = 0usize;
         for (i, f) in run.findings.iter().enumerate() {

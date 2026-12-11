@@ -17,8 +17,10 @@
 //!
 //! An id stays with lint whenever greenlight would not report it everywhere lint would: a check
 //! that is off, one that needs types when they are off or there are no libraries to read (no
-//! model, no `--classpath`), one held in modules whose model is out of date, and the minSdk checks
-//! while minSdk is not known.
+//! model, no `--classpath`), one that reads the model when there is none, one held in modules
+//! whose model is out of date, the minSdk checks while minSdk is not known, the checks of Kotlin
+//! sources when the project has `.java` files, and those of build scripts when it has a Groovy
+//! `build.gradle`.
 
 use crate::engine::{Engine, MIN_SDK_CHECKS};
 use crate::rules::{Origin, RuleMeta};
@@ -69,33 +71,49 @@ pub struct Handoff {
     pub notes: Vec<String>,
 }
 
+/// The ids of the lint checks that read `.greenlight/model`: with no model, they stay with lint.
+pub fn model_issue_ids() -> std::collections::HashSet<&'static str> {
+    crate::rules::Registry::builtin().checks.iter().filter(|c| c.wants_model()).flat_map(|c| c.issues().iter().map(|m| m.id)).collect()
+}
+
 /// The lint issues `check` runs under the engine's configuration, as a skip list.
 pub fn plan(engine: &Engine, opts: &Options) -> Handoff {
     let cfg = &engine.cfg;
     // Whether a rule needs types: a part in the second pass, or the libraries read outside it
-    // (as `baseline --import` counts them).
+    // (as `baseline --import` counts them). Whether it reads the model, Kotlin sources, or Gradle
+    // scripts.
     let mut typed = engine.registry.typed();
+    let mut needs_model = vec![false; typed.len()];
+    let mut reads_kotlin = vec![false; typed.len()];
+    let mut reads_scripts = vec![false; typed.len()];
     let mut at = engine.registry.kt.len();
     for c in &engine.registry.checks {
         let n = c.issues().len();
         if c.reads_classpath() {
             typed[at..at + n].iter_mut().for_each(|t| *t = true);
         }
+        needs_model[at..at + n].iter_mut().for_each(|t| *t = c.wants_model());
+        reads_kotlin[at..at + n].iter_mut().for_each(|t| *t = !c.kinds().is_empty() || c.wants_kt_file() || !c.sem_kinds().is_empty() || c.wants_sem_file());
+        reads_scripts[at..at + n].iter_mut().for_each(|t| *t = !c.gradle_kinds().is_empty() || c.wants_scripts());
         at += n;
     }
+    let (java, groovy) = unread_files(&cfg.root);
     let library = crate::lintjars::library_issue_ids();
     let min_sdk_unknown = !cfg.min_sdk_known && cfg.model.as_deref().is_none_or(|m| m.modules.iter().any(|md| md.kind.is_some() && md.min_sdk.is_none()));
     let mut core: BTreeMap<&'static str, ()> = BTreeMap::new();
     let mut lib: BTreeMap<&'static str, &'static RuleMeta> = BTreeMap::new();
-    let (mut kept, mut kept_typed, mut stale, mut min_sdk) = (Vec::new(), 0usize, 0usize, Vec::new());
+    let (mut kept, mut kept_typed, mut kept_model, mut stale, mut min_sdk) = (Vec::new(), 0usize, 0usize, 0usize, Vec::new());
+    let (mut kept_java, mut kept_groovy, mut handed_typed) = (0usize, 0usize, 0usize);
     // Without the libraries the checks that need types find less (`CommitPrefEdits` misses
-    // `getSharedPreferences(..).edit()`): they stay with lint, as with --keep-typed.
+    // `getSharedPreferences(..).edit()`): they stay with lint, as with --keep-typed. Without the
+    // model, the checks that read it say nothing (`MockLocation`).
     let no_libraries = cfg.classpath.is_empty() && cfg.model.is_none();
     for (i, &m) in engine.metas.iter().enumerate() {
         if m.origin != Origin::Lint || !engine.states[i].active {
             continue;
         }
         let t = typed.get(i).copied().unwrap_or(false);
+        let model = needs_model.get(i).copied().unwrap_or(false);
         if t && !cfg.types_enabled {
             // A check reading the libraries outside the second pass stays on without types when
             // there is no classpath to drop; it is no less typed.
@@ -103,13 +121,22 @@ pub fn plan(engine: &Engine, opts: &Options) -> Handoff {
             kept.push(m.id);
         } else if t && (opts.keep_typed || no_libraries) {
             kept_typed += 1;
+        } else if model && cfg.model.is_none() {
+            kept_model += 1;
+        } else if java && reads_kotlin.get(i).copied().unwrap_or(false) {
+            // Lint's detectors read Java as they read Kotlin; greenlight reads no Java.
+            kept_java += 1;
+        } else if groovy && reads_scripts.get(i).copied().unwrap_or(false) {
+            kept_groovy += 1;
         } else if engine.stale_held_rule(i) {
             stale += 1;
         } else if min_sdk_unknown && MIN_SDK_CHECKS.contains(&m.id) {
             min_sdk.push(m.id);
         } else if library.contains(m.id) {
+            handed_typed += usize::from(t || model);
             lib.insert(m.id, m);
         } else {
+            handed_typed += usize::from(t || model);
             core.insert(m.id, ());
         }
     }
@@ -120,6 +147,19 @@ pub fn plan(engine: &Engine, opts: &Options) -> Handoff {
         notes.push(format!("--keep-typed: the {kept_typed} active checks that need types stay with lint too."));
     } else if kept_typed > 0 {
         notes.push(format!("No .greenlight/model and no --classpath: the {kept_typed} active checks that need the libraries' types find less without them, so they stay with lint. Run `greenlight model` to hand them off too."));
+    }
+    if kept_model > 0 {
+        notes.push(format!("No .greenlight/model: the {kept_model} active checks that read it find less or nothing without it, so they stay with lint. Run `greenlight model` to hand them off too."));
+    }
+    if handed_typed > 0 {
+        let with = if cfg.model.is_some() { ".greenlight/model" } else { "--classpath" };
+        notes.push(format!("Made with {with}: the {handed_typed} handed-off checks that need the libraries' types or the model run fully only with it. The job that runs `greenlight check` needs it too; if it has none, make this list without it."));
+    }
+    if kept_java > 0 {
+        notes.push(format!("The project has .java sources, which greenlight does not read: the {kept_java} checks of Kotlin sources stay with lint, which checks Java with them."));
+    }
+    if kept_groovy > 0 {
+        notes.push(format!("The project has Groovy build scripts (build.gradle), which greenlight does not read: the {kept_groovy} checks of build scripts stay with lint."));
     }
     let unknown: Vec<&str> = opts.keep.iter().map(String::as_str).filter(|k| !kept.contains(k)).collect();
     if !kept.is_empty() {
@@ -173,6 +213,34 @@ pub fn plan(engine: &Engine, opts: &Options) -> Handoff {
     Handoff { ids: core.into_keys().collect(), by_module, notes }
 }
 
+/// Whether the project under `root` has `.java` files and Groovy module scripts (`build.gradle`),
+/// which greenlight does not read and lint does. Build outputs and hidden directories aside.
+fn unread_files(root: &std::path::Path) -> (bool, bool) {
+    let (mut java, mut groovy) = (false, false);
+    let mut todo = vec![root.to_path_buf()];
+    while let Some(dir) = todo.pop() {
+        let Ok(rd) = std::fs::read_dir(&dir) else { continue };
+        for e in rd.flatten() {
+            let name = e.file_name();
+            let Some(name) = name.to_str() else { continue };
+            let Ok(ft) = e.file_type() else { continue };
+            if ft.is_dir() {
+                if !(name.starts_with('.') || ["build", "node_modules", "Pods", "DerivedData"].contains(&name)) {
+                    todo.push(e.path());
+                }
+            } else if name.ends_with(".java") {
+                java = true;
+            } else if name == "build.gradle" {
+                groovy = true;
+            }
+        }
+        if java && groovy {
+            break;
+        }
+    }
+    (java, groovy)
+}
+
 /// Where lint writes a module's XML report for `lintDebug`.
 const REPORT: &str = "build/reports/lint-results-debug.xml";
 
@@ -194,8 +262,8 @@ fn preamble(h: &Handoff, format: Format) -> Vec<String> {
             "Disables the lint issues greenlight checks itself under this configuration ({what}), so lint runs only the others, as the project's lint.xml and lint {{ }} decide. Sets abortOnError = false: greenlight gates the report. A lint baseline the build sets stays in effect (AGP cannot unset it): take it over with `greenlight baseline --import lint-baseline.xml` and remove it from the build."
         ),
         format!("  {run}"),
-        format!("Each Android module writes {REPORT} (a com.android.lint module build/reports/lint-results.xml), with absolute paths. Read them back in the same job:"),
-        format!("  greenlight check . --imported-only --require-imports --import-lint '**/{REPORT}'"),
+        format!("lintDebug runs in each Android module without product flavors, and writes {REPORT} there, with absolute paths. A module with flavors has only lint<Flavor>Debug (build/reports/lint-results-<flavor>Debug.xml), and a com.android.lint module only lint (build/reports/lint-results.xml): name those tasks too, or lint does not run there, and --require-imports does not notice. Read the reports back in the same job:"),
+        "  greenlight check . --imported-only --require-imports --import-lint '**/build/reports/lint-results*.xml'".into(),
         "or name each one in greenlight.toml:".into(),
         format!("  [import]\n  lint = [\"app/{REPORT}\"]\n  required = true"),
         "The ids are lint 9.6's. A lint that does not know one reports UnknownIssueId (a warning) at the module's build file.".into(),
@@ -387,12 +455,12 @@ mod tests {
         let h = plan(&engine(&root, &["DefaultLocale", lib_id], true), &Options::default());
         assert_eq!(h.ids, ["DefaultLocale"]);
         assert_eq!(h.by_module, [(":app".to_string(), vec![lib_id])]);
-        assert!(h.notes.is_empty(), "{:?}", h.notes);
+        assert!(h.notes.iter().all(|n| n.starts_with("Made with .greenlight/model")), "{:?}", h.notes);
         // No module's lint.jars known: the library check stays with lint everywhere.
         let h = plan(&engine(&root, &["DefaultLocale", lib_id], false), &Options::default());
         assert_eq!(h.ids, ["DefaultLocale"]);
         assert!(h.by_module.is_empty());
-        assert!(h.notes[0].starts_with("1 checks of libraries' lint.jars stay with lint"), "{:?}", h.notes);
+        assert!(h.notes.iter().any(|n| n.starts_with("1 checks of libraries' lint.jars stay with lint")), "{:?}", h.notes);
         // --keep wins over the model.
         let h = plan(&engine(&root, &["DefaultLocale", lib_id], true), &Options { keep: vec![lib_id.to_string()], ..Default::default() });
         assert!(h.by_module.is_empty());

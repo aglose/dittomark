@@ -151,8 +151,11 @@ Done: `greenlight rules --lint-handoff [ROOT] [--format init-script|gradle-kts|i
     the libraries outside the second pass (as `baseline --import` counts them);
   - with no model and no `--classpath`: the checks that need types too (measured: greenlight
     misses `getSharedPreferences(..).edit()` for `CommitPrefEdits` without the libraries);
+  - with no model: the checks that read it (`wants_model`; `MockLocation` says nothing without it);
   - `--keep-typed`, `--keep ID,...`;
   - the checks held in modules whose model is out of date;
+  - with a `.java` file in the project: every check of Kotlin sources; with a Groovy
+    `build.gradle`: every check of build scripts (greenlight reads neither, lint reads both);
   - `NewApi`, `InlinedApi`, `UnusedAttribute`, `RtlCompat` while minSdk is not known for every
     Android module (no `[lint] min-sdk`, no model);
   - the checks of libraries' lint.jars: skipped per module (`greenlightSkipIn` in the init

@@ -8,10 +8,13 @@
 //
 //   ./gradlew lintDebug -I greenlight-lint.init.gradle
 //
-// Each Android module writes build/reports/lint-results-debug.xml (a com.android.lint module
-// build/reports/lint-results.xml), with absolute paths. Read them back in the same job:
+// lintDebug runs in each Android module without product flavors, and writes
+// build/reports/lint-results-debug.xml there, with absolute paths. A module with flavors has only
+// lint<Flavor>Debug (build/reports/lint-results-<flavor>Debug.xml), and a com.android.lint module
+// only lint (build/reports/lint-results.xml): name those tasks too, or lint does not run there,
+// and --require-imports does not notice. Read the reports back in the same job:
 //
-//   greenlight check . --imported-only --require-imports --import-lint '**/build/reports/lint-results-debug.xml'
+//   greenlight check . --imported-only --require-imports --import-lint '**/build/reports/lint-results*.xml'
 //
 // or name each one in greenlight.toml:
 //
@@ -21,6 +24,10 @@
 //
 // The ids are lint 9.6's. A lint that does not know one reports UnknownIssueId (a warning) at the
 // module's build file.
+//
+// Note: Made with --classpath: the 1 handed-off checks that need the libraries' types or the model
+// run fully only with it. The job that runs `greenlight check` needs it too; if it has none, make
+// this list without it.
 //
 // Note: --keep: DefaultLocale stay with lint.
 
