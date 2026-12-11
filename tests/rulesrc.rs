@@ -158,7 +158,7 @@ fn case(name: &str) {
 #[test]
 fn the_cases_are_all_listed_here() {
     let names: Vec<String> = case_dirs().iter().map(|p| p.file_name().unwrap().to_string_lossy().into_owned()).collect();
-    assert_eq!(names, ["autocorrect-guarded", "aws-toolkit-jetbrains", "detekt-custom-rule-template", "detekt-sets", "diff2-bom", "diff2-ext-report", "diff2-null-let", "diff2-psi-names", "element-x-style", "helper-module", "kts-scripts", "suppress-config", "v1-module", "v2-module"]);
+    assert_eq!(names, ["autocorrect-guarded", "aws-toolkit-jetbrains", "detekt-custom-rule-template", "detekt-sets", "diff2-bom", "diff2-ext-report", "diff2-null-let", "diff2-psi-names", "element-x-style", "helper-module", "kts-scripts", "sets-same-id", "suppress-config", "v1-module", "v2-module"]);
 }
 
 #[test]
@@ -228,6 +228,11 @@ fn kts_script_files_are_checked_as_detekt_checks_them() {
 #[test]
 fn detekt_sets_give_source_rules_each_sets_configuration() {
     case("detekt-sets");
+}
+
+#[test]
+fn two_rule_sets_rules_of_one_id_stay_two_rules_across_detekt_sets() {
+    case("sets-same-id");
 }
 
 #[test]

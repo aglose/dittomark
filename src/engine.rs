@@ -2041,8 +2041,14 @@ impl Engine {
     }
 }
 
+/// Whether a set run's rule is a main run's: by origin and id, and by rule set too for a source
+/// rule (two modules may each have a rule `Foo`, in sets `Rv` and `Other`: two rules).
+fn same_rule(main: &RuleMeta, sub: &RuleMeta) -> bool {
+    main.origin == sub.origin && main.id == sub.id && (main.set == sub.set || !(crate::rulesrc::run::is_source_meta(main) || crate::rulesrc::run::is_source_meta(sub)))
+}
+
 /// Put the findings of a detekt set's run into the main run: its files join the list (in path
-/// order), and its rules are found again among the main run's by origin and id.
+/// order), and its rules are found again among the main run's by origin and id (`same_rule`).
 fn merge_run(main: &mut Run, sub: Run) {
     let mut files: Vec<(String, FileKind)> = main.files.iter().chain(&sub.files).map(|f| (f.rel.clone(), f.kind)).collect();
     files.sort_by(|a, b| a.0.cmp(&b.0));
@@ -2050,7 +2056,7 @@ fn merge_run(main: &mut Run, sub: Run) {
     let place = |rel: &str| files.binary_search_by(|f| f.0.as_str().cmp(rel)).expect("every file is in the list") as u32;
     let main_at: Vec<u32> = main.files.iter().map(|f| place(&f.rel)).collect();
     let sub_at: Vec<u32> = sub.files.iter().map(|f| place(&f.rel)).collect();
-    let rule_at: Vec<Option<u16>> = sub.metas.iter().map(|m| main.metas.iter().position(|o| o.origin == m.origin && o.id == m.id).map(|i| i as u16)).collect();
+    let rule_at: Vec<Option<u16>> = sub.metas.iter().map(|m| main.metas.iter().position(|o| same_rule(o, m)).map(|i| i as u16)).collect();
     for f in &mut main.findings {
         f.file = main_at[f.file as usize];
     }
@@ -3624,6 +3630,26 @@ pub(crate) fn fact_suppressed(ignore: &[u8], meta: &RuleMeta) -> bool {
 mod tests {
     use super::*;
     use crate::rules::Severity;
+
+    /// A `[[detekt.sets]]` run's finding of a source rule lands on the main run's rule of the same
+    /// rule set, not on another set's rule of the same id, and a stop of that rule drops it.
+    #[test]
+    fn a_set_runs_source_finding_keeps_its_rule_set() {
+        let meta = |set: &'static str, severity| crate::rulesrc::run::leak_meta(RuleMeta { id: "SameIdInTwoSets", origin: Origin::Custom, set, default_active: true, severity, default_excludes: &[], aliases: &[] });
+        let (rv, other) = (meta("MergeRv", Severity::Warning), meta("MergeOther", Severity::Info));
+        let finding = |rule: u16, file: u32| Finding { rule, file, line: 3, col: 7, msg: format!("rule {rule}"), anchor: 0, severity: None, node: u32::MAX, sig: crate::rules::NO_SIG, alt: crate::rules::NO_SIG };
+        let file = |rel: &str| SourceFile { rel: rel.into(), kind: FileKind::Kotlin };
+        let mut main = Run { files: vec![file("src/main/Main.kt")], findings: vec![finding(0, 0)], stats: Stats::default(), metas: vec![rv, other], severities: vec![Severity::Warning, Severity::Info], lint_held: Vec::new() };
+        // The set run registers the same rules (in another order here) and only `MergeOther`'s reports.
+        let sub = Run { files: vec![file("src/test/MainTest.kt")], findings: vec![finding(0, 0)], stats: Stats::default(), metas: vec![other, rv], severities: vec![Severity::Info, Severity::Warning], lint_held: Vec::new() };
+        merge_run(&mut main, sub);
+        let rules: Vec<(&str, Severity)> = main.findings.iter().map(|f| (main.metas[f.rule as usize].set, main.severity(f))).collect();
+        assert_eq!(rules, [("MergeRv", Severity::Warning), ("MergeOther", Severity::Info)]);
+        let cfg = Config::new(std::env::temp_dir());
+        cfg.rulesrc_session.record_stop("MergeOther", "SameIdInTwoSets", "src/test/MainTest.kt", crate::rulesrc::Stop::unsupported("x"));
+        crate::rulesrc::run::drop_stopped(&cfg, &main.metas, &mut main.findings);
+        assert_eq!(main.findings.iter().map(|f| main.metas[f.rule as usize].set).collect::<Vec<_>>(), ["MergeRv"]);
+    }
 
     /// Which files lint's model of a Gradle build has (`Engine::lint_sees`).
     #[test]

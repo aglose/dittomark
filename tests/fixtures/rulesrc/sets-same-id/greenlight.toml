@@ -1,0 +1,13 @@
+# Two rule sets each have a rule `Foo`; the tests are checked under tests.yml, where only
+# Other's is on. `rules/` is the rule module, not an input.
+exclude = ["rules/**", "*.xml", "*.yml", "*.txt"]
+
+[detekt]
+config = "main.yml"
+build-upon-default-config = false
+rule-sources = ["rules"]
+config-version = "2.0.0-alpha.7"
+
+[[detekt.sets]]
+include = ["src/test/**"]
+config = "tests.yml"
