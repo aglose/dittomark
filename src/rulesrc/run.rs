@@ -32,7 +32,7 @@ use crate::rules::{KtRule, Origin, Raw, Registry, RuleMeta, Severity, Sink, NO_S
 use crate::yaml::Yaml;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, RwLock};
 
 /// Whether admission decides statuses and admitted rules run (v0.3.0: on). Off, every rule is
 /// reported `NotRun("source execution arrives in v0.3.0")` as in v0.2.4 (the inventory alone).
@@ -118,20 +118,44 @@ impl Session {
     }
 }
 
-/// The metas of the source rules registered in this process, by address (a meta is leaked once
-/// per rule per run; `drop_stopped` and baseline import tell them from packs' by this).
-static SOURCE_METAS: Mutex<Vec<usize>> = Mutex::new(Vec::new());
+/// What a source rule's meta is made of: the same values give the same meta.
+type MetaKey = (&'static str, &'static str, bool, Severity, Vec<&'static str>);
 
-/// Leak a meta for a source rule and remember it as one.
+/// The metas of the source rules of this process: each leaked once per distinct value (every
+/// engine, and every `[[detekt.sets]]` run, registers its rules again), and their addresses,
+/// which tell them from packs' (`drop_stopped`, baseline import, `@Suppress`).
+#[derive(Default)]
+struct SourceMetas {
+    by_value: HashMap<MetaKey, &'static RuleMeta>,
+    addrs: HashSet<usize>,
+}
+
+static SOURCE_METAS: RwLock<Option<SourceMetas>> = RwLock::new(None);
+
+/// The meta for a source rule: leaked the first time these values are seen, and remembered as a
+/// source rule's.
 pub fn leak_meta(meta: RuleMeta) -> &'static RuleMeta {
+    let key: MetaKey = (meta.id, meta.set, meta.default_active, meta.severity, meta.aliases.to_vec());
+    if let Some(m) = SOURCE_METAS.read().unwrap_or_else(|e| e.into_inner()).as_ref().and_then(|s| s.by_value.get(&key).copied()) {
+        if m.origin == meta.origin && m.default_excludes == meta.default_excludes {
+            return m;
+        }
+    }
+    let mut w = SOURCE_METAS.write().unwrap_or_else(|e| e.into_inner());
+    let s = w.get_or_insert_with(SourceMetas::default);
+    if let Some(&m) = s.by_value.get(&key).filter(|m| m.origin == meta.origin && m.default_excludes == meta.default_excludes) {
+        return m;
+    }
     let m: &'static RuleMeta = Box::leak(Box::new(meta));
-    SOURCE_METAS.lock().unwrap_or_else(|e| e.into_inner()).push(m as *const RuleMeta as usize);
+    s.addrs.insert(m as *const RuleMeta as usize);
+    s.by_value.insert(key, m);
     m
 }
 
-/// Whether a meta is a source rule's.
+/// Whether a meta is a source rule's (every source meta is `Origin::Custom`: other origins never
+/// take the lock).
 pub fn is_source_meta(m: &RuleMeta) -> bool {
-    SOURCE_METAS.lock().unwrap_or_else(|e| e.into_inner()).contains(&(m as *const RuleMeta as usize))
+    m.origin == Origin::Custom && SOURCE_METAS.read().unwrap_or_else(|e| e.into_inner()).as_ref().is_some_and(|s| s.addrs.contains(&(m as *const RuleMeta as usize)))
 }
 
 /// A string that lives as long as the process, once per distinct value (a meta holds `&'static
