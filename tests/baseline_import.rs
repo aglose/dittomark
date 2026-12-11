@@ -633,6 +633,50 @@ fn long_parameter_list_is_named_by_its_function_and_by_its_list_in_detekt_1() {
     let _ = std::fs::remove_dir_all(&root);
 }
 
+/// `tests/fixtures/baseline-wrapper-alpha5`: files, and the baseline detekt 2.0.0-alpha.5 wrote for
+/// them with its ktlint wrapper plugin (`--all-rules --build-upon-default-config --config detekt.yml
+/// --plugins detekt-rules-ktlint-wrapper-2.0.0-alpha.5.jar --create-baseline`). That release (and
+/// alpha.6) names a wrapper finding by the node the ktlint rule was visiting when it emitted
+/// (`Entity.from(node.psi)`): a value argument list, the last leaf of a line too long, the first
+/// operator of a chain, the file, a KDoc, a class body, a keyword, a lambda's body with the
+/// comments at its edges. Every entry must meet a finding, and every finding of detekt's an entry.
+#[test]
+fn ktlint_wrapper_findings_are_named_by_the_visited_node_in_detekt_alpha5() {
+    let from = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/baseline-wrapper-alpha5");
+    let root = std::env::temp_dir().join(format!("greenlight-import-wrapper-a5-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    copy_dir(&from, &root);
+    let root = greenlight::paths::canonical(&root).unwrap();
+    let mut cfg = Config::new(root.clone());
+    cfg.detekt_all_rules = true;
+    cfg.detekt_version = greenlight::rules::detekt_versions::DetektVersion::Alpha5;
+    cfg.detekt = greenlight::yaml::parse(&std::fs::read_to_string(root.join("detekt.yml")).unwrap());
+    cfg.lint_enabled = false;
+    cfg.types_enabled = false;
+    let engine = Engine::new(cfg);
+    let run = engine.run();
+    let out = root.join("db.txt");
+    let report = import(&root, &engine, &run, &["detekt-baseline.xml"], &out);
+    assert_eq!((report.read, report.matched, report.pending, report.unmatched), (130, 130, 0, 0), "{}", report.text);
+    let written = std::fs::read_to_string(root.join("detekt-baseline.xml")).unwrap();
+    for id in [
+        "ArgumentListWrapping:chains.kt:Chains$(1111111111, 2222222222, 3333333333, 4444444444, 5555555555, 6666666666, 77777777)",
+        "MaximumLineLength:chains.kt:Chains$// trailing comment",
+        "ChainMethodContinuation:chains.kt:Chains$?.",
+        "Filename:chains.kt:demo.more.chains.kt",
+        "NoUnusedImports:chains.kt:import kotlin.math.max",
+        "FinalNewline:NoNewline.kt:demo.more.NoNewline.kt",
+        "Kdoc:chains.kt:Chains$/** Not allowed here. */",
+        "StatementWrapping:Visits.kt:Visits$/* c */ foo(x)",
+    ] {
+        assert!(written.contains(&format!("<ID>{id}</ID>")), "{id}");
+    }
+    // What is left is what detekt runs only with type resolution, which its baseline was made without.
+    let left: Vec<String> = fresh(&engine, &run, &out).into_iter().filter(|f| !f.starts_with("LongParameterList ")).collect();
+    assert!(left.is_empty(), "not held by detekt's baseline: {left:?}");
+    let _ = std::fs::remove_dir_all(&root);
+}
+
 /// `tests/fixtures/baseline-wrapper`: one file, and the baseline detekt 2.0.0-alpha.7 wrote for it
 /// with its ktlint wrapper plugin (`--all-rules --plugins detekt-rules-ktlint-wrapper --create-baseline`).
 /// A wrapper finding is named by the leaf at ktlint's offset (`root.findElementAt(offset)`): the
