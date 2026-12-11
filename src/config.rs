@@ -240,6 +240,10 @@ pub struct Config {
     /// Not a setting: the rule sets the rule sources provide, once read (`rulesrc::attach`). The
     /// notes on them are per rule, so `check_unknown_detekt_config` passes them over.
     pub rule_source_sets: Vec<String>,
+    /// Not a setting: what one check run learns about its source rules (the modules read once,
+    /// the rules that stopped, the warnings), shared by the main run and its `[[detekt.sets]]`
+    /// runs (`detekt_set_config` clones the handle).
+    pub rulesrc_session: crate::rulesrc::run::Session,
 }
 
 impl Config {
@@ -304,6 +308,7 @@ impl Config {
             require_rule_sources: false,
             rule_sources_off: Vec::new(),
             rule_source_sets: Vec::new(),
+            rulesrc_session: Default::default(),
         }
     }
 
@@ -557,6 +562,12 @@ impl Config {
         c.min_sdk_known = self.min_sdk_known;
         c.target_sdk = self.target_sdk;
         c.targets = self.targets.clone();
+        // Source rules run in every detekt run, sets included (detekt loads its plugins for
+        // each); one session collects their stops.
+        c.rule_sources = self.rule_sources.clone();
+        c.rule_sources_off = self.rule_sources_off.clone();
+        c.require_rule_sources = self.require_rule_sources;
+        c.rulesrc_session = self.rulesrc_session.clone();
         c
     }
 

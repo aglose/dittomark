@@ -1,0 +1,390 @@
+# Running a project's detekt rules from their Kotlin source (`src/rulesrc/`)
+
+Design of v0.3.0's source-rule execution (`docs/V030-PLAN.md` section 6, WP05-11, 13, 14), built
+on v0.2.4's inventory. E0 (`v030/e0-interfaces`) froze the interfaces below in code; five work
+packages fill them concurrently. This document is the contract: when the code and this document
+disagree, fix one of them in the same change.
+
+## 1. What it does
+
+```toml
+[detekt]
+rule-sources = ["shared/detekt-rules"]   # Gradle module dir or a source root inside one
+require-rule-sources = false             # true: exit 2 if an active source rule does not run
+rule-sources-off = []                    # rule ids greenlight leaves to detekt
+```
+
+greenlight reads each module's `.kt` sources (v0.2.4: `discover`, `index`), finds its providers and
+rules for both API generations (2.x `dev.detekt.api`, 1.x `io.gitlab.arturbosch.detekt.api`),
+lowers them to an IR, admits or refuses each rule whole, and runs every admitted, configured-on
+rule in-process over a view of greenlight's tree that is exact with the Kotlin compiler's PSI.
+Each finding carries detekt's line, column, message and baseline signature.
+
+Scope (binding for v0.3.0; it widens plan 6.3):
+
+- **In:** `.kt` and `.kts` files checked; the main run and every `[[detekt.sets]]` run; both API
+  generations (2.x verified on alpha.5 and alpha.7, 1.x on 1.23.8 behind its own gate).
+- **Refused** (never run, always named): type-resolved rules, whitespace / comment / KDoc
+  navigation, autocorrect and any PSI mutation, published rule jars without sources.
+
+Never over-report:
+
+1. A refused rule never runs.
+2. A source rule skips a file with syntax errors (`PsiView::has_errors`: an error node in
+   greenlight's tree, or a token the compiler rejects).
+3. A runtime stop (an exception the JVM would throw, a budget, an unsupported value met at run
+   time) drops **all** findings of that rule for the whole run, every file and every
+   `[[detekt.sets]]` run, and warns once.
+
+Admission is decided over the call graph reachable from the rule's entry points, by name and
+arity. Values carry their run-time PSI class (no static type inference); a call is refused where
+Kotlin's static dispatch could pick differently (`static-dispatch`). Strings and offsets are
+UTF-16, as on the JVM.
+
+## 2. Module layout and owners
+
+| File | Owner | What |
+|---|---|---|
+| `mod.rs` | shared (P-detekt for status text) | `RuleSources`, `Status`, `attach`, renderers, `RuleSources::admit` |
+| `spec.rs` | shared, additive only | v0.2.4 specs; E0 added `RefusalKind`, `Refusal`, `Admission`, `Stop`, `StopKind`, `Budget(s)`, `BUDGETS`, `ApiGen::{ALL, api_package, intellij_psi_package}` |
+| `index.rs`, `discover.rs`, `handoff.rs` | v0.2.4 (P-lower may add) | source index, discovery (`discover_indexed` added in E0), hand-off |
+| `ir.rs` | P-lower | arena IR, complete for the language subset; changes by section 11 only |
+| `lower.rs`, `admit.rs`, `load.rs` | P-lower | lowering, admission (`LANGUAGE` rows), per-run loading |
+| `allow.rs` | P-eval | the one builtin `Table`, `Row`, `Args`, `BuiltinFn`, `Host`, `BuiltinClass`, `HostClass`, `LangRow`, `tables()` |
+| `value.rs`, `eval.rs` | P-eval | values (`KStr`, collections, closures, `Unwind`), `Interp`, `RuleVisitor` |
+| `stdlib/**` | P-stdlib | Kotlin stdlib / JDK rows (`stdlib::register`) |
+| `psi/**` | P-psi | `PsiView`, `Utf16Map`, classes, tokens, members, walker, `dump --psi-members`; `gen.rs` generated |
+| `detekt/**`, `run.rs` | P-detekt | detekt API shim (both generations), engine integration |
+| `tools/rulesrc/` | maintainers | oracle toolchain (pinned jars, member dump, probes, `oracle.sh`, `gen-rust.py`) |
+
+Every rulesrc submodule may carry `#![allow(dead_code)]` while its package is in flight.
+
+## 3. Data flow
+
+```
+[detekt] rule-sources
+  attach(cfg, registry)                       every detekt run (main and [[detekt.sets]])
+    cfg.rulesrc_session.loaded(cfg)           once per run (Session shared with the sets' configs)
+      load::load(root, dirs)
+        discover::discover_indexed            Inventory + ModuleIndex per module (one parse)
+        lower::lower(gen, &index)             Lowered { program: Program (Send + Sync), class_ids }
+        admit::admit_provider / admit_rule    Admission + Option<RuleEntry> per rule
+    RuleSources::of(inventory, cfg, metas)    activation (v0.2.4)
+    RuleSources::admit(&loaded)               if run::EXECUTION: Runs | NotRun(refusal message)
+    run::register(cfg, registry, ..)          a leaked Origin::Custom meta per rule, a SourceRule per running rule
+  engine worker, per file                     SourceRule::file(f, sink)  (.kt and .kts)
+    psi::view_for(f, gen)                     PsiView, cached per thread; skip if has_errors()
+    eval::Interp::new(program, gen, Some(FileCx))
+    Interp::instantiate(entry, config)        fresh instance per file (detekt's semantics)
+    detekt::run_rule(interp, rule)            preVisit / visit (psi::visit::accept) / postVisit
+    run::to_raw(cx, rule, reported)           Raw { off (bytes), node (k_anchor), msg, sig } -> Sink
+    on Unwind::Stop                           nothing reported; Session::record_stop(set, id, file, stop)
+  Engine::run                                 Session::begin_run(); main run; sets merged;
+                                              run::drop_stopped(cfg, metas, findings)
+  cli check                                   prints cfg.warnings, then Session::warnings()
+```
+
+Findings then go through everything detekt findings go through: `@Suppress`, `includes` /
+`excludes`, `ignoreAnnotated`, severity, the baseline, `[import]`, every report format.
+
+## 4. Frozen interfaces
+
+"Frozen": other packages compile against the signature today. A package may add items to files
+it owns and rows to the table; it changes a frozen signature only by section 11.
+
+### 4.1 Hooks in shared files (E0, done)
+
+- `config.rs`: `Config::rulesrc_session: rulesrc::run::Session`; `detekt_set_config` copies
+  `rule_sources`, `rule_sources_off`, `require_rule_sources` and the session handle.
+- `engine.rs`: `Engine::new` calls `rulesrc::attach` (v0.2.4); `Engine::run` calls
+  `Session::begin_run` first and `run::drop_stopped` after the sets are merged.
+- `cli.rs`: `check` prints `Session::warnings()` after `cfg.warnings`; `dump --psi-members FILE`
+  prints `psi::dump::psi_members(&f, ApiGen::V2)` (E0: exit 2, "not in this release").
+
+### 4.2 Specs (`spec.rs`)
+
+`RefusalKind` (ids in section 5) with `id()` and `reason()`; `Refusal { kind, construct, loc, via }`
+with `message()` (what `rules --sources` prints) and `blocker()` (the inventory column);
+`Admission::{Admitted, Refused(Refusal)}`; `Stop { kind, detail, at }`,
+`StopKind::{Exception(&'static str), Budget(Budget), Unsupported}`, `Budgets`, `BUDGETS`.
+`RefusalKind::NotImplemented` is E0's stub refusal; its reason is `NOT_IN_THIS_RELEASE`.
+
+### 4.3 IR (`ir.rs`)
+
+An arena (`Program { gen, files, syms, exprs, funs, classes, globals, refusals }`) of `u32` ids,
+immutable and `Send + Sync` once lowered. Expressions: literals, templates, locals (slots with
+depth for closures), `Let` / destructuring / local functions, assignment and compound assignment,
+`Get` / `Field` / `Global` / `Object` / `EnumEntry` / `Constant(RowId)`, `Call { callee, recv,
+safe, args, type_args }` with `Callee::{Fun, Ext, Method(Sym), Builtin(RowId), Ctor, Invoke}`,
+lambdas, callable references, `If`, `When` (subject, guards), `For`, `While` / `do-while`,
+`Break` / `Continue` / `Return` with targets (non-local included), `Throw`, binary / logic / unary,
+elvis, `!!`, `is`, `as` / `as?`, index. `Body::Refused(RefusalId)` marks what lowering refused.
+`RuleEntry { class, factory, visits: [(VisitMethod, FunId)], hooks: [(FileHook, FunId)] }` is what
+admission hands to P-detekt. `try` / `catch` has no node: it is refused (`try-catch`).
+
+### 4.4 Values (`value.rs`)
+
+`Value::{Unit, Null, Bool, Int(i32), Long, Double, Char(u16), Str(KStr), Psi(PsiId),
+ElementType, Class(ClassRef), Obj, List, Set, Map, Pair, Triple, Range, Seq, Fun, Host}`. `KStr`
+has UTF-16 semantics (ASCII fast path). Collections keep insertion order. `HostValue` is the trait
+of P-psi's and P-detekt's host objects. `Unwind::{Stop, Return, Break, Continue}`; `Res<T>`.
+Values are `Rc`-based and never cross threads; one `Interp` per rule per file.
+
+### 4.5 The builtin table (`allow.rs`)
+
+ONE table type drives admission, evaluation and `--source-subset`:
+
+```rust
+pub type BuiltinFn = fn(&mut dyn Host, Args<'_>) -> Result<Value, Unwind>;
+pub struct Row { source, owner: Owner, name, kind: MemberKind, arity: Arity, params, extension,
+                 import, gens: Gens, status: RowStatus, evidence: Evidence, inline, f: BuiltinFn,
+                 data: u32, doc }
+```
+
+`Owner::{Class(ClassRef), TopLevel(pkg)}`; `RowStatus::{Verified, Unverified, Refused(RefusalKind)}`;
+`Source::{Stdlib, Psi, Detekt}`. `Table::global()` registers, in order, `stdlib::register`,
+`psi::members::register`, `psi::tokens::register`, `detekt::register`. Lookups: `named`,
+`member(class, name, args, gen, is_sub)` (most specific owner), `top_level`. `Host` is what rows
+call back (`invoke`, `invoke_with_receiver`, `call_member`, `get_member`, `equals`, `hash`,
+`to_kstring`, `compare`, `class_of`, `is_instance`, `is_subclass`, `class_name`, `tick`, `stop`,
+`accept`, `default_visit`, `gen`, `file`, `budgets`). Language constructs are `LangRow`s in
+`admit::LANGUAGE`. `--source-subset` prints, per table, admitted rows (and pending / refused).
+
+### 4.6 PSI view (`psi/`)
+
+`PsiId = u32` (document order, `KtFile` = 0, leaves included). `PsiView::build(f, gen)`:
+structure from `rules::ktlint::psi_ast` (E0 real), `has_errors`, `class(n) -> PsiClass`,
+`element_type(n) -> ElementType`, `parent / first_child / last_child / next_sibling /
+prev_sibling / all_children / children`, `byte_range`, `text_range` (UTF-16, no BOM), `text`,
+`k_node / of_k_node / k_anchor` (the K-tree node for `Raw::node`). `Utf16Map` converts offsets.
+`view_for(f, gen)` caches per thread by `FileKey`. `FileCx { f, view }` is what rows see.
+`classes.rs`: `PsiClass(u16)` into `gen::CLASSES` (194 classes, both generations, per-generation
+ancestors and `accept`), `by_name`, `by_fq` (shaded 1.x IntelliJ prefix accepted),
+`is_subclass(gen, a, b)`, `accept_of(gen, c)`. `tokens.rs`: `ElementType(u16)` into
+`ELEMENT_TYPES` (index 0 `UNKNOWN`; E0 seed), `Holder`, `by_field`, `token_set`, constant rows.
+`members.rs`: `MemberValue`, `PsiMember { owner, name, kind, gens, verified, dump, get }`,
+`MEMBERS`, `to_value`, `register`.
+
+### 4.7 Visitor walk (`psi/visit.rs`)
+
+`VisitMethod(u16)` per generation (`VISITORS_V1`: 117, `VISITORS_V2`: 122; index 0 is
+`visitElement`), `VisitorInfo { name, param, param_class, default: Default, hand }`,
+`Default::{AcceptChildren, Nothing, Delegate(u16)}`. `accept(view, gen, node, host)`,
+`dispatch`, `default_visit`: Java's virtual dispatch exactly (override, else default body;
+`visitElement` = `acceptChildren`; an override that does not call `super` prunes). E0 implements
+it over the view; P-psi proves it once classes are typed. `VisitorHost { call_override, tick }`
+is implemented by `eval::RuleVisitor`.
+
+### 4.8 detekt shim (`detekt/`)
+
+`ReportAt::{Element, Name, LineCol, PackageOrFirstDecl}`, `Reported { id, at, signature,
+message }`, `ConfigNode { root: Arc<Yaml>, path }` (`node`, `sub`, `get`), `RuleBase` (the host
+part of an instance, `HostValue` of class `Rule`), `run_rule(interp, rule) -> Res<Vec<Reported>>`,
+`register(table)`.
+
+### 4.9 Runner (`run.rs`)
+
+`EXECUTION: bool` (E0 `false`), `Session` (`loaded`, `begin_run`, `record_stop`, `is_stopped`,
+`any_stopped`, `warn`, `warnings`), `leak_meta` / `is_source_meta`, `register(cfg, registry,
+sources, loaded)`, `drop_stopped(cfg, metas, findings)`, `SourceRule: KtRule`, `to_raw(cx, rule,
+reported) -> Option<Raw>`.
+
+### 4.10 Loading (`load.rs`, `lower.rs`, `admit.rs`)
+
+`load(root, dirs) -> Loaded { inventory, modules: [LoadedModule { lowered, sets: [SetLoad {
+provider, rules: [RuleLoad { admission, entry }] }] }] }`, indexed like the inventory
+(`Loaded::rule(m, s, r)`). `lower(gen, &ModuleIndex) -> Lowered { program, class_ids }`.
+`admit_rule(p, table, class, gen) -> (Admission, Option<RuleEntry>)`, `admit_provider`,
+`entry_points`, `LANGUAGE`.
+
+## 5. Admission and refusals
+
+Admission walks the call graph from the entry points (constructor and initialisers, overridden
+visitor methods, `visit`, `preVisit`, `postVisit`, `visitCondition`, identity members; a
+provider's `ruleSetId` and `instance`) through project functions, lambdas, accessors and rows,
+by name and arity. The first construct not allowed refuses the rule; the message names it with
+the path from the entry point (`via`).
+
+| id (`RefusalKind::id`) | Refuses |
+|---|---|
+| `typed` | `bindingContext`, `@RequiresFullAnalysis` / `RequiresTypeResolution`, Analysis API, `compilerResources` |
+| `comment-navigation` | white space, comment and KDoc members and visitor methods |
+| `psi-mutation` | `autoCorrect`, PSI factories, any mutation |
+| `nested-visitor` | a second visitor object walking a subtree |
+| `regex-captures` | capture groups of `Regex` results |
+| `try-catch` | `try` / `catch` / `finally` |
+| `io-env` | files, environment, system properties, time, randomness |
+| `concurrency`, `coroutines` | threads, locks, atomics; `suspend`, builders |
+| `reflection` | `::class` beyond names, `KClass` APIs |
+| `hash-order` | iteration order of `HashMap` / `HashSet` that would show |
+| `psi-toString` | `toString()` of a PSI element |
+| `static-dispatch` | where Kotlin's static choice could differ from run-time dispatch |
+| `unknown-member:X`, `unknown-hook:X`, `unknown-class:X` | not in the tables (or not `Verified`) |
+| `syntax:X` | Kotlin syntax lowering does not cover |
+| `shared-state` | state mutated across files (top-level, objects, companions) |
+| `provider`, `reaches`, `identity`, `syntax-error` | provider refused; helper refused; id not read; a file of the module with syntax errors |
+| `not-implemented` | E0 stub: every rule until P-lower admits |
+
+## 6. Runtime stops
+
+`StopKind::Exception(name)` (what the JVM would throw: detekt fails the run there),
+`Budget(Steps | Depth | Size)` (`BUDGETS`: 50M steps, depth 512, size 10M per rule per file),
+`Unsupported`. On a stop the file's findings of that rule are discarded, the stop is recorded,
+and `drop_stopped` removes every finding of the rule from the whole run. The CLI warns once per
+rule (the stop of the smallest file path). With `require-rule-sources = true` a stop exits 2
+(P-detekt).
+
+## 7. Configuration
+
+A source rule is `Origin::Custom` (as a pack's rule): v0.2.4's Custom branch of
+`Config::rule_state` already reads `active`, `excludes` / `includes`, `aliases`,
+`ignoreAnnotated` and `severity`. Activation follows `PROBE-FINDINGS.md` (off unless `active:
+true`; the module's `config/config.yml` only with build-upon-default or no config). Options are
+read by the rule through the shim's `Config` over `ConfigNode`. Baseline import matches only
+`Origin::Detekt` today (`baseline_import.rs` lines 670, 674, 1193): P-detekt widens those checks to
+source metas (`run::is_source_meta`).
+
+## 8. Threading and caching
+
+`Loaded` is read once per run (the `Session`) and shared by every worker (`Arc`, no `Rc`).
+`SourceRule::file` builds a fresh `Interp` and instance per file. `view_for` caches the view per
+thread. Nothing evaluated crosses a file.
+
+## 9. Outputs and exactness
+
+Line and column are detekt's (`TextLocation`, UTF-16, 1-based); `to_raw` converts with
+`Utf16Map::to_byte` and anchors `Raw::node` with `PsiView::k_anchor` (suppression, signature).
+Messages are the rule's strings. Signatures: 1.x `Rule:File.kt$sig`, 2.x `Rule:File.kt:sig`
+(computed post hoc from `Finding.node` / `sig`, `src/signature.rs`). Proof: section 10's goldens;
+CI runs no JVM.
+
+## 10. WORK-PACKAGE CONTRACT
+
+Rules for every package:
+
+- Edit only the files you own (below). Shared files (`spec.rs`, `ir.rs`, `config.rs`,
+  `engine.rs`, `cli.rs`, `mod.rs`) only where your entry says, additively.
+- Keep green: `RUSTFLAGS="-D warnings" cargo build`, `RUST_MIN_STACK=8388608 cargo test --lib
+  rulesrc`, `cargo test --test cli --test fixtures --test rule_sources`.
+- A row is `Verified` only with its evidence committed. A failing row is removed or set back to
+  `Unverified`, never patched around.
+- Goldens come from the oracle commands (maintainers, offline; jars pinned in
+  `tools/rulesrc/jars.sha256`, fetched by `tools/rulesrc/fetch.sh --all`). Never hand-edit one.
+
+### P-psi (WP05-07): the PSI view
+
+- **Owns:** `src/rulesrc/psi/**`, `tools/rulesrc/gen-rust.py`, `tools/rulesrc/GenTables.kt`
+  (element-type and token-set dump), `tests/rulesrc_psi.rs` (new), `tests/fixtures/rulesrc/walk/**`
+  (new). May add, additively, a K-id map to `src/rules/ktlint/psi_ast.rs` (no change to existing
+  behaviour; ktlint tests stay green).
+- **Implements:** `PsiView` classes / types / `children` / `k_of` / `of_k` / synthetic elements;
+  `ELEMENT_TYPES` / `TOKEN_SETS` generated; `MEMBERS` and rows with arguments (psiUtil,
+  `PsiTreeUtil`, `KtPsiUtil`, `hasModifier`, `getStrictParentOfType<T>`...); hand `accept` for
+  `PsiCommentImpl` (`visitComment`), `LeafPsiElement`, `PsiWhiteSpaceImpl`; `psi_members` dump.
+- **Consumes:** `allow::{Row, Table, Host, Args}`, `value::Value`, `spec::ApiGen`.
+- **Acceptance:** `tests/rulesrc_psi.rs` runs `dump --psi-members` on each `tests/parser/*.kt`
+  that has a `tests/rulesrc/members/*.members` golden: every structure line (`#id Class
+  start..end parent children hash text`) equal for all 19 files (gate G1), every member line
+  greenlight prints equal to the golden's, coverage (members printed / in golden) reported;
+  1.x: `--api 1` against goldens made with `members-dump.sh --version 1.23.8`; walk order:
+  `tests/fixtures/rulesrc/walk/<case>/` replayed from the probe rules' visit logs.
+- **Oracle:** `tools/rulesrc/members-dump.sh --corpus` (and `--version 1.23.8 FILE`,
+  `--diff-versions FILE`), `tools/rulesrc/gen-tables.sh`, then `python3 -I tools/rulesrc/gen-rust.py`
+  (`--check` in CI-like runs).
+- **Checklist:** (1) K-id map and `k_anchor`; (2) element types per leaf and composite, generated
+  tables; (3) classes per element (KtClass vs interface, named vs anonymous functions, wrappers);
+  (4) `children` and synthetic elements; (5) dump structure lines = G1; (6) members, most used
+  first (`text`, `parent`, `name`, `nameIdentifier`, `calleeExpression`, `valueArguments`...);
+  (7) psiUtil / tokens rows with probes; (8) walker proof and hand `accept`s.
+- **May not touch:** `allow.rs` types, `eval.rs`, `value.rs`, `ir.rs`, `detekt/`, `run.rs`.
+
+### P-lower (WP08): lowering and admission
+
+- **Owns:** `lower.rs`, `admit.rs`, `load.rs`, `ir.rs` (variants only by section 11),
+  `tests/fixtures/rulesrc/admit/**` (new: per vendored module an `expected-admission.txt`),
+  `tests/fixtures/rulesrc/lang/**` (new). May add functions to `index.rs` / `discover.rs`.
+- **Implements:** `lower` (symbol table, Kotlin name resolution, IR for the language subset,
+  precise refusals), `admit_rule` / `admit_provider` / `entry_points`, `LANGUAGE` rows,
+  `load` (class lookup, `syntax-error` for a class with no program class).
+- **Consumes:** `allow::Table` (rows by name / arity / status), `psi::{classes, visit::by_name}`,
+  `spec::{Refusal, RefusalKind, Admission}`, `index::ModuleIndex`.
+- **Acceptance:** the admitted / refused split of `tests/fixtures/rulesrc/aws-toolkit-jetbrains`,
+  `detekt-custom-rule-template` and every vendored module is a committed golden
+  (`expected-admission.txt`: `set > id: admitted` or the refusal message), stable across runs;
+  every refusal id of section 5 has a fixture; the corpus partition (gate G2) recorded in
+  `tools/rulesrc/CORPUS-INVENTORY.md`; no rule outside the subset is admitted.
+- **Checklist:** (1) declarations and symbol table; (2) expressions of the subset; (3) name
+  resolution order and `static-dispatch`; (4) entry points and graph walk; (5) row checks;
+  (6) goldens.
+- **May not touch:** `allow.rs` types, `eval.rs`, `value.rs`, `psi/`, `detekt/`, `run.rs`,
+  `stdlib/`.
+
+### P-eval (WP09): the evaluator
+
+- **Owns:** `eval.rs`, `value.rs`, `allow.rs` (types and `Table`), `tests/rulesrc/conformance/lang/**`
+  (new).
+- **Implements:** `Interp` (`instantiate`, `construct`, `call_fun`, `object`, `global`, every
+  `Host` method), `RuleVisitor::call_override` (from `RuleEntry::visits` and the instance's
+  class), dispatch on run-time class, closures, non-local control flow, wrapping `Int`, budgets.
+- **Consumes:** `ir::Program`, `allow::Table`, `psi::{visit, FileCx}`.
+- **Acceptance:** unit tests over hand-built `Program`s for every `Expr` variant; conformance
+  cases `tests/rulesrc/conformance/lang/*.kt` with outputs written once by the real Kotlin runtime
+  (`kotlinc` script, committed beside them); budget and stop tests.
+- **Checklist:** (1) expressions and frames; (2) calls, classes, objects, globals; (3) lambdas
+  and non-local control flow; (4) host bridging (`Obj::base`, host overrides); (5) visitor.
+- **May not touch:** `lower.rs`, `admit.rs`, `psi/`, `stdlib/`, `detekt/`, `run.rs`.
+
+### P-stdlib (WP10): Kotlin stdlib rows
+
+- **Owns:** `src/rulesrc/stdlib/**`, `tests/rulesrc/conformance/stdlib/**` (new). May add
+  `BuiltinClass` variants (announce here; nobody matches it exhaustively).
+- **Implements:** strings, chars, numbers, ranges, collections, sequences, scope functions,
+  `buildString` / `StringBuilder`, `Regex` (no captures), exceptions as stops.
+- **Consumes:** `allow::{Row, Table, Host, Args}`, `value::*`.
+- **Acceptance:** each row `Verified` only with conformance outputs from the real Kotlin runtime
+  (`tests/rulesrc/conformance/stdlib/<group>.kt` + `.out`); `rules --source-subset` lists them.
+- **Checklist:** in corpus frequency order (`CORPUS-INVENTORY.md`).
+- **May not touch:** everything outside `stdlib/` and its fixtures.
+
+### P-detekt (WP11, WP14): detekt API and engine integration
+
+- **Owns:** `src/rulesrc/detekt/**`, `run.rs`, status / warning text in `mod.rs`
+  (`RuleSources::admit`, renderers), `tests.rs`, `tests/rule_sources.rs` expectations,
+  `tests/rulesrc.rs` (new e2e harness), `tests/fixtures/rulesrc/**` e2e cases (`<case>/rules`,
+  `src`, `detekt.yml`, `expected.xml`, `baseline.xml` per version), the `Origin::Detekt` checks of
+  `baseline_import.rs` (widen to source metas), session warnings in `cli.rs` `parity`.
+- **Implements:** detekt API rows for both generations (`Rule`, `Config`, `Entity`, `Finding` /
+  `CodeSmell`, `Issue`, `RuleSet`, `RuleSetId`, `RuleName`, `Location`, `Severity`, `Debt`,
+  `config(...)` delegates), `run_rule`, `register` (a meta per rule in every run, `SourceRule`
+  per running rule), `SourceRule::file`, `to_raw`, strict mode on stops, then `EXECUTION = true`.
+- **Consumes:** everything above.
+- **Acceptance:** `tests/rulesrc.rs` runs `greenlight check` on each e2e fixture and compares
+  with `expected.xml` made by real detekt (`tools/rulesrc/oracle.sh --version V <fixture>`), zero
+  extra and zero missing for admitted rules, refused rules absent; the probes
+  (`tests/fixtures/rulesrc/_probe/<version>/expected*.xml`, `tools/rulesrc/run-probes.sh`);
+  `[[detekt.sets]]` and `.kts` cases; a stop case drops every finding and warns once; baselines
+  of both signature forms; G3 zero extra on Element X and HomeSafe.
+- **Checklist:** (1) `register` and metas; (2) 2.x shim and `to_raw` on the template module;
+  (3) e2e harness; (4) sets and scripts; (5) 1.x shim behind its own gate; (6) flip `EXECUTION`
+  and update `tests.rs` / `tests/rule_sources.rs`.
+- **May not touch:** `psi/`, `eval.rs`, `value.rs`, `lower.rs`, `admit.rs`, `stdlib/`.
+
+## 11. Changing a frozen interface
+
+Propose the change here (section and signature) in the same commit that makes it, keep every
+other package compiling (add, deprecate, then remove), and say so in the commit message. IR
+variants: P-lower adds them with the matching `eval.rs` arm stubbed to `Stop::unsupported`.
+
+## 12. Changes to v0.2.4's interfaces in E0
+
+- `allow.rs`: four per-kind tables (`LangRow`, `PsiMemberRow`, `StdRow`, `ApiRow`) replaced by
+  one `Row` / `Table` with function pointers; `LangRow` kept for `admit::LANGUAGE`.
+- `eval.rs`: the `Host` / `Evaluator` traits replaced by `allow::Host` and the concrete `Interp`.
+- `psi.rs` (traits `PsiView` / `PsiClasses`) replaced by the concrete `psi/` module over
+  `psi_ast`.
+- `ir.rs`: the tree draft replaced by the arena IR; `value.rs` rewritten (`KStr`, `Rc` values).
+- `spec.rs`: additive only. `discover.rs`: `discover_indexed` / `discover_module_indexed` added.
+- `attach` runs for `[[detekt.sets]]` too (no warnings there); `Config::detekt_set_config` copies
+  the rule-source settings and session.
+- `rules --source-subset` prints admitted rows plus `(N pending, M refused)`; the "not in this
+  release" line stays until `EXECUTION`.

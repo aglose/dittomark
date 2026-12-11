@@ -1480,6 +1480,8 @@ impl Engine {
     /// thread that reads a directory hands its sub-directories and its files to whichever
     /// threads are free, so no file waits for the listing to finish.
     pub fn run(&self) -> Run {
+        // Source rules' stops are per run, across the main run and its sets.
+        self.cfg.rulesrc_session.begin_run();
         let mut run = self.withhold_stale(self.run_one());
         if self.cfg.detekt_enabled && !self.cfg.detekt_sets.is_empty() {
             // Each set is its own detekt run, as the real tool's separate runs are: its rules see
@@ -1502,6 +1504,8 @@ impl Engine {
                 }
             }
         }
+        // A source rule that stopped anywhere in the run reports nothing anywhere.
+        crate::rulesrc::run::drop_stopped(&self.cfg, &run.metas, &mut run.findings);
         run
     }
 

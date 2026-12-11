@@ -36,7 +36,13 @@ const MAX_DEPTH: u32 = 24;
 
 /// Read every module of `dirs` (relative to `root`).
 pub fn discover(root: &Path, dirs: &[String]) -> Inventory {
-    let mut modules: Vec<SourceModule> = dirs.iter().map(|d| discover_module(root, d)).collect();
+    discover_indexed(root, dirs).0
+}
+
+/// `discover`, keeping each module's index (`None` for a directory that does not exist) for
+/// lowering (`load.rs`): the files are parsed once.
+pub fn discover_indexed(root: &Path, dirs: &[String]) -> (Inventory, Vec<Option<ModuleIndex>>) {
+    let (mut modules, indexes): (Vec<SourceModule>, Vec<Option<ModuleIndex>>) = dirs.iter().map(|d| discover_module_indexed(root, d)).unzip();
     // A module of Kotlin files without a provider, beside one with: helper code the rules use.
     if modules.iter().any(|m| !m.rule_sets.is_empty()) {
         for m in modules.iter_mut().filter(|m| m.rule_sets.is_empty() && m.files > 0) {
@@ -46,7 +52,7 @@ pub fn discover(root: &Path, dirs: &[String]) -> Inventory {
             }
         }
     }
-    Inventory { modules }
+    (Inventory { modules }, indexes)
 }
 
 /// The problem of a module where no class implements `RuleSetProvider`.
@@ -54,12 +60,17 @@ const NO_PROVIDER: &str = "no class implements RuleSetProvider";
 
 /// Read one rule module: a Gradle module directory or a source root.
 pub fn discover_module(root: &Path, dir: &str) -> SourceModule {
+    discover_module_indexed(root, dir).0
+}
+
+/// `discover_module`, keeping the module's index.
+pub fn discover_module_indexed(root: &Path, dir: &str) -> (SourceModule, Option<ModuleIndex>) {
     let dir = dir.trim_end_matches('/');
     let base = root.join(dir);
     let mut module = SourceModule { dir: dir.to_string(), ..SourceModule::default() };
     if !base.is_dir() {
         module.problems.push(format!("{dir}: no such directory"));
-        return module;
+        return (module, None);
     }
     let idx = ModuleIndex::read(root, dir, &mut module.problems);
     let resources = resource_files(root, dir);
@@ -82,7 +93,7 @@ pub fn discover_module(root: &Path, dir: &str) -> SourceModule {
     } else if found.rule_sets.is_empty() {
         found.problems.push(format!("{dir}: {NO_PROVIDER}"));
     }
-    found
+    (found, Some(idx))
 }
 
 /// The module's resource files: (path relative to the project root, absolute path). For a

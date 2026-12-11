@@ -1032,6 +1032,10 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     for w in &engine.cfg.warnings {
         eprintln!("greenlight: warning: {w}");
     }
+    // Source rules that stopped during the run (their findings are already dropped).
+    for w in engine.cfg.rulesrc_session.warnings() {
+        eprintln!("greenlight: warning: {w}");
+    }
     if !a.quiet {
         for n in engine.notes.lock().unwrap().iter() {
             eprintln!("greenlight: note: {n}");
@@ -1915,8 +1919,9 @@ fn cmd_dump(a: &Args) -> Result<i32, String> {
     f.script = ws.script;
     let mut out = String::new();
     if a.psi_members {
-        // The hook for the PSI view's member dump (`tests/rulesrc/members/*.members`).
-        return Err(format!("dump --psi-members: the PSI view is not in this release ({})", crate::rulesrc::NOT_IN_THIS_RELEASE));
+        // The PSI view's member dump (`tests/rulesrc/members/*.members`, detekt 2.x's compiler).
+        print!("{}", crate::rulesrc::psi::dump::psi_members(&f, crate::rulesrc::ApiGen::V2)?);
+        return Ok(0);
     }
     if a.psi {
         out = crate::rules::ktlint::psi_ast::dump(&f);

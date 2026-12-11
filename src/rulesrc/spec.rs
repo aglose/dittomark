@@ -256,3 +256,266 @@ impl Inventory {
         self.rule_sets().map(|s| s.rules.len()).sum()
     }
 }
+
+// ---------------------------------------------------------------------------------------------
+// v0.3.0 (E0): what execution adds to the spec. Additive; nothing above changed meaning.
+// ---------------------------------------------------------------------------------------------
+
+impl ApiGen {
+    pub const ALL: [ApiGen; 2] = [ApiGen::V1, ApiGen::V2];
+
+    /// The detekt API package: `io.gitlab.arturbosch.detekt.api` / `dev.detekt.api`.
+    pub fn api_package(self) -> &'static str {
+        match self {
+            ApiGen::V1 => "io.gitlab.arturbosch.detekt.api",
+            ApiGen::V2 => "dev.detekt.api",
+        }
+    }
+
+    /// The IntelliJ PSI package as rule sources import it: detekt 1.x's CLI embeds a shaded
+    /// copy (`org.jetbrains.kotlin.com.intellij.psi`), 2.x the original.
+    pub fn intellij_psi_package(self) -> &'static str {
+        match self {
+            ApiGen::V1 => "org.jetbrains.kotlin.com.intellij.psi",
+            ApiGen::V2 => "com.intellij.psi",
+        }
+    }
+}
+
+/// Why a rule is refused: stable ids (`rules --sources --json` writes [`RefusalKind::id`]); the
+/// first blocking construct wins. `docs/RULESRC.md`, "Refusals", has the evidence for each.
+#[derive(Clone, PartialEq, Eq, Debug, Hash)]
+pub enum RefusalKind {
+    /// `@RequiresTypeResolution`, `RequiresAnalysisApi`, `bindingContext`, `analyze { }`, …
+    Typed,
+    /// Whitespace, comment and KDoc navigation (`visitComment`, `docComment`, `nextSibling` onto
+    /// leaves, `PsiComment`, `KDoc*`, `nextLeaf`, …).
+    CommentNavigation,
+    /// Autocorrect and PSI mutation (`KtPsiFactory`, `replace`, `modifiedText`).
+    PsiMutation,
+    /// A second visitor object walking a subtree (`object : KtTreeVisitorVoid() {…}`).
+    NestedVisitor,
+    /// Capture groups of a regex result (`groupValues`, `destructured`, `$1` replacements).
+    RegexCaptures,
+    /// `try` / `catch` / `finally`, `runCatching`.
+    TryCatch,
+    /// Files, environment, system properties, time, randomness, printing.
+    IoEnv,
+    /// Threads, locks, atomics, concurrent or identity maps.
+    Concurrency,
+    /// `suspend`, `sequence { }`, coroutine builders.
+    Coroutines,
+    /// `::class` beyond `simpleName` / `java`, `KClass` APIs.
+    Reflection,
+    /// Iterating a `HashMap` / `HashSet` whose order would show.
+    HashOrder,
+    /// `toString()` of a PSI element (its debug name) until an oracle row proves it.
+    PsiToString,
+    /// Kotlin's static choice (overload by declared type, extension vs member) could differ from
+    /// dispatch on the run-time class.
+    StaticDispatch,
+    /// A member not in the builtin table, or a row not yet verified: `Owner.member`.
+    UnknownMember(String),
+    /// A visitor method or detekt hook not in the generation's delegation table.
+    UnknownHook(String),
+    /// A class neither in the module nor in the PSI / builtin tables.
+    UnknownClass(String),
+    /// Kotlin syntax the lowering does not cover: the construct's name.
+    Syntax(String),
+    /// Mutation of top-level or object state that two files would share.
+    SharedState,
+    /// The provider's rule list could not be read, or the provider is refused.
+    Provider,
+    /// The rule reaches a refused helper; `Refusal::via` names the path.
+    Reaches,
+    /// The rule set id or rule id cannot be worked out.
+    Identity,
+    /// The rule reaches a file of the module greenlight parses with errors.
+    SyntaxError,
+    /// The build does not execute source rules yet (the E0 stubs): the inventory keeps v0.2.4's
+    /// wording.
+    NotImplemented,
+}
+
+impl RefusalKind {
+    /// The stable id.
+    pub fn id(&self) -> String {
+        match self {
+            RefusalKind::Typed => "typed".into(),
+            RefusalKind::CommentNavigation => "comment-navigation".into(),
+            RefusalKind::PsiMutation => "psi-mutation".into(),
+            RefusalKind::NestedVisitor => "nested-visitor".into(),
+            RefusalKind::RegexCaptures => "regex-captures".into(),
+            RefusalKind::TryCatch => "try-catch".into(),
+            RefusalKind::IoEnv => "io-env".into(),
+            RefusalKind::Concurrency => "concurrency".into(),
+            RefusalKind::Coroutines => "coroutines".into(),
+            RefusalKind::Reflection => "reflection".into(),
+            RefusalKind::HashOrder => "hash-order".into(),
+            RefusalKind::PsiToString => "psi-toString".into(),
+            RefusalKind::StaticDispatch => "static-dispatch".into(),
+            RefusalKind::UnknownMember(m) => format!("unknown-member:{m}"),
+            RefusalKind::UnknownHook(h) => format!("unknown-hook:{h}"),
+            RefusalKind::UnknownClass(c) => format!("unknown-class:{c}"),
+            RefusalKind::Syntax(s) => format!("syntax:{s}"),
+            RefusalKind::SharedState => "shared-state".into(),
+            RefusalKind::Provider => "provider".into(),
+            RefusalKind::Reaches => "reaches".into(),
+            RefusalKind::Identity => "identity".into(),
+            RefusalKind::SyntaxError => "syntax-error".into(),
+            RefusalKind::NotImplemented => "not-implemented".into(),
+        }
+    }
+
+    /// The reason as `rules --sources` words it (`Blocker::reason`).
+    pub fn reason(&self) -> &'static str {
+        match self {
+            RefusalKind::Typed => "needs type resolution",
+            RefusalKind::CommentNavigation => "comment, whitespace or KDoc navigation",
+            RefusalKind::PsiMutation => "autocorrect or PSI mutation",
+            RefusalKind::NestedVisitor => "a nested visitor",
+            RefusalKind::RegexCaptures => "regex capture groups",
+            RefusalKind::TryCatch => "try / catch",
+            RefusalKind::IoEnv => "files, environment or output",
+            RefusalKind::Concurrency => "concurrency",
+            RefusalKind::Coroutines => "coroutines",
+            RefusalKind::Reflection => "reflection",
+            RefusalKind::HashOrder => "hash-ordered iteration",
+            RefusalKind::PsiToString => "toString() of a PSI element",
+            RefusalKind::StaticDispatch => "static dispatch could differ",
+            RefusalKind::UnknownMember(_) => "not in the allow-list",
+            RefusalKind::UnknownHook(_) => "visitor method not in the delegation table",
+            RefusalKind::UnknownClass(_) => "unknown class",
+            RefusalKind::Syntax(_) => "Kotlin syntax outside the subset",
+            RefusalKind::SharedState => "state shared across files",
+            RefusalKind::Provider => "provider not readable",
+            RefusalKind::Reaches => "reaches a refused helper",
+            RefusalKind::Identity => "id not read",
+            RefusalKind::SyntaxError => "syntax error in the rule module",
+            RefusalKind::NotImplemented => "source execution arrives in v0.3.0",
+        }
+    }
+}
+
+/// A refusal: the kind, the construct as written (shortened: `try { … }`, `.nextSibling`), its
+/// place, and the call path from the rule's entry point when it is in a helper
+/// (`visitCallExpression > isBanned`).
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct Refusal {
+    pub kind: RefusalKind,
+    pub construct: String,
+    pub loc: SrcLoc,
+    pub via: Vec<String>,
+}
+
+impl Refusal {
+    pub fn new(kind: RefusalKind, construct: impl Into<String>, loc: SrcLoc) -> Refusal {
+        Refusal { kind, construct: construct.into(), loc, via: Vec::new() }
+    }
+
+    /// The stub refusal of a build that does not execute source rules (`NotImplemented`).
+    pub fn not_implemented(loc: SrcLoc) -> Refusal {
+        Refusal::new(RefusalKind::NotImplemented, "", loc)
+    }
+
+    /// `` `construct` (id) at file:line:col via a > b ``: what `rules --sources` prints as the
+    /// reason a rule does not run.
+    pub fn message(&self) -> String {
+        if self.kind == RefusalKind::NotImplemented {
+            return self.kind.reason().to_string();
+        }
+        let mut s = format!("`{}` ({}) at {}:{}:{}", self.construct, self.kind.id(), self.loc.file, self.loc.line, self.loc.col);
+        if !self.via.is_empty() {
+            s.push_str(" via ");
+            s.push_str(&self.via.join(" > "));
+        }
+        s
+    }
+
+    /// The inventory's blocker for this refusal.
+    pub fn blocker(&self) -> Blocker {
+        Blocker { construct: self.construct.clone(), reason: self.kind.reason(), loc: self.loc.clone() }
+    }
+}
+
+/// What the loader decided for one rule.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub enum Admission {
+    Admitted,
+    Refused(Refusal),
+}
+
+/// Why evaluation of a rule stopped at run time (`docs/RULESRC.md`, "Runtime stops"). A stop
+/// drops every finding of the rule for the whole run (every file, every `[[detekt.sets]]` run)
+/// and is warned about once.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct Stop {
+    pub kind: StopKind,
+    /// What happened, for the warning (`null receiver of .text`).
+    pub detail: String,
+    /// Where in the rule module, when known.
+    pub at: Option<SrcLoc>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum StopKind {
+    /// The JVM would have thrown this (`NullPointerException`, `ClassCastException`,
+    /// `IndexOutOfBoundsException`, `NoSuchElementException`, `IllegalStateException`, …): detekt
+    /// would have failed the run.
+    Exception(&'static str),
+    Budget(Budget),
+    /// A row or construct met a value it has no exact answer for.
+    Unsupported,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Budget {
+    /// Evaluation steps per rule per file.
+    Steps,
+    /// Call depth (recursion).
+    Depth,
+    /// Size of one collection or string.
+    Size,
+}
+
+/// The limits of one rule on one file.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct Budgets {
+    pub steps: u64,
+    pub depth: u32,
+    pub size: u32,
+}
+
+/// The default limits: generous for any real rule (the corpus' rules take thousands of steps per
+/// file), small enough that a loop that does not end costs seconds, not hours.
+pub const BUDGETS: Budgets = Budgets { steps: 50_000_000, depth: 512, size: 10_000_000 };
+
+impl Stop {
+    pub fn new(kind: StopKind, detail: impl Into<String>) -> Stop {
+        Stop { kind, detail: detail.into(), at: None }
+    }
+
+    pub fn exception(name: &'static str, detail: impl Into<String>) -> Stop {
+        Stop::new(StopKind::Exception(name), detail)
+    }
+
+    pub fn unsupported(detail: impl Into<String>) -> Stop {
+        Stop::new(StopKind::Unsupported, detail)
+    }
+
+    /// `NullPointerException (x!! on null) at R.kt:12:9`.
+    pub fn message(&self) -> String {
+        let what = match self.kind {
+            StopKind::Exception(e) => e.to_string(),
+            StopKind::Budget(Budget::Steps) => "step budget exhausted".to_string(),
+            StopKind::Budget(Budget::Depth) => "call depth exceeded".to_string(),
+            StopKind::Budget(Budget::Size) => "size limit exceeded".to_string(),
+            StopKind::Unsupported => "unsupported at run time".to_string(),
+        };
+        let mut s = if self.detail.is_empty() { what } else { format!("{what} ({})", self.detail) };
+        if let Some(at) = &self.at {
+            s.push_str(&format!(" at {}:{}:{}", at.file, at.line, at.col));
+        }
+        s
+    }
+}
