@@ -310,7 +310,7 @@ impl KtRule for WrapperRule {
                     let before = out.raw.len();
                     self.inner.node(f, n, out);
                     // detekt 2.0.0-alpha.5/alpha.6 name the finding by the node being visited.
-                    for r in &mut out.raw[before..] {
+                    for r in out.raw[before..].iter_mut().filter(|r| r.alt == NO_SIG) {
                         r.alt = (SIG_NODE, n);
                     }
                 }
@@ -327,7 +327,7 @@ impl KtRule for WrapperRule {
                 if !ts.is_empty() && ts.contains(&tok.kind) {
                     let before = out.raw.len();
                     self.inner.token(f, ti as u32, out);
-                    for r in &mut out.raw[before..] {
+                    for r in out.raw[before..].iter_mut().filter(|r| r.alt == NO_SIG) {
                         r.alt = (tok.start, tok.end);
                     }
                 }

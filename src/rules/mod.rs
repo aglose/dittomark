@@ -470,6 +470,21 @@ impl Sink {
         }
     }
 
+    /// The finding just reported was emitted while a ktlint rule was visiting the leaf at these
+    /// bytes (`Raw::alt`): what detekt 2.0.0-alpha.5/alpha.6's ktlint wrapper names it by.
+    pub fn visiting_leaf(&mut self, start: u32, end: u32) {
+        if let Some(r) = self.raw.last_mut() {
+            r.alt = (start, end);
+        }
+    }
+
+    /// The finding just reported was emitted while a ktlint rule was visiting node `n` (`Raw::alt`).
+    pub fn sig_visiting(&mut self, n: u32) {
+        if let Some(r) = self.raw.last_mut() {
+            r.alt = (SIG_NODE, n);
+        }
+    }
+
     // --- detekt rules: one rule, one id -----------------------------------------------------
 
     /// Report at a byte offset, about a node (which decides what `@Suppress` applies).

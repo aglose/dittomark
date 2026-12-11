@@ -314,7 +314,8 @@ pub fn of_findings(run: &Run, root: &Path, wanted: &dyn Fn(usize, &Finding) -> b
     out
 }
 
-/// Primary and optional legacy (pre-#8886 / detekt 1.x) signatures for `wanted` findings.
+/// Primary and optional legacy (pre-#8886 / detekt 1.x; for a ktlint wrapper finding, detekt
+/// 2.0.0-alpha.5/alpha.6's) signatures for `wanted` findings.
 pub fn all_of_findings(run: &Run, root: &Path, wanted: &dyn Fn(usize, &Finding) -> bool) -> HashMap<usize, (String, Option<String>)> {
     let mut by_file: HashMap<u32, Vec<usize>> = HashMap::new();
     for (i, f) in run.findings.iter().enumerate() {

@@ -451,7 +451,10 @@ pub fn apply(entries: &[Foreign], run: &Run, root: &Path, active: &dyn Fn(Origin
                     }
                 }
             }
-            if !matched {
+            // A ktlint wrapper finding is named by another entity in detekt 2.0.0-alpha.5/alpha.6
+            // (`Finding::alt`): both names are tried, since either release may have written the
+            // baseline and the newer name may be another finding's older one.
+            if !matched || run.findings[*i].alt != crate::rules::NO_SIG {
                 if let Some(lsig) = legacy.as_deref() {
                     if let Some(ks) = by_key.get(&(rule, name, lsig)) {
                         for &k in ks {

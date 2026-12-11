@@ -70,10 +70,34 @@ impl KtRule for Rule {
     }
 
     fn file(&self, f: &KtFile, out: &mut Sink) {
+        let repeated = repeated_imports(f);
         for node in unused_import_nodes(f) {
             out.ktlint(f.span(node).0, "Unused import");
+            // ktlint emits a repeated import while visiting it, the others after visiting the file.
+            out.sig_visiting(if repeated.contains(&node) { node } else { 0 });
         }
     }
+}
+
+/// The imports whose path an earlier import has already.
+fn repeated_imports(f: &KtFile) -> Vec<u32> {
+    let mut repeated = Vec::new();
+    let tree = f.tree;
+    let Some(list) = tree.child(0, K::ImportList) else { return repeated };
+    let mut keys: Vec<(Vec<String>, bool, Option<String>)> = Vec::new();
+    for n in tree.descendants(list) {
+        if tree.k(n) != K::ImportDirective {
+            continue;
+        }
+        let Some(ip) = import_path(f, n) else { continue };
+        let key = (ip.segments, ip.all_under, ip.alias);
+        if keys.contains(&key) {
+            repeated.push(n);
+        } else {
+            keys.push(key);
+        }
+    }
+    repeated
 }
 
 /// All `K::ImportDirective` nodes reported by `standard:no-unused-imports`.
