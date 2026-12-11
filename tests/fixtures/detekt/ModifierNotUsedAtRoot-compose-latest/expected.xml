@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Versions.kt">
+	<error line="14" column="13" severity="error" message="The main Modifier of a @Composable should be applied once as a first modifier in the chain to the root-most layout in the component implementation.
+You should move the modifier usage to the appropriate parent Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-be-used-at-the-top-most-layout-of-the-component for more information." source="detekt.ModifierNotUsedAtRoot" />
+	<error line="22" column="13" severity="error" message="The main Modifier of a @Composable should be applied once as a first modifier in the chain to the root-most layout in the component implementation.
+You should move the modifier usage to the appropriate parent Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-be-used-at-the-top-most-layout-of-the-component for more information." source="detekt.ModifierNotUsedAtRoot" />
+	<error line="30" column="13" severity="error" message="The main Modifier of a @Composable should be applied once as a first modifier in the chain to the root-most layout in the component implementation.
+You should move the modifier usage to the appropriate parent Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-be-used-at-the-top-most-layout-of-the-component for more information." source="detekt.ModifierNotUsedAtRoot" />
+	<error line="38" column="13" severity="error" message="The main Modifier of a @Composable should be applied once as a first modifier in the chain to the root-most layout in the component implementation.
+You should move the modifier usage to the appropriate parent Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-be-used-at-the-top-most-layout-of-the-component for more information." source="detekt.ModifierNotUsedAtRoot" />
+	<error line="49" column="38" severity="error" message="The main Modifier of a @Composable should be applied once as a first modifier in the chain to the root-most layout in the component implementation.
+You should move the modifier usage to the appropriate parent Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-be-used-at-the-top-most-layout-of-the-component for more information." source="detekt.ModifierNotUsedAtRoot" />
+	<error line="83" column="38" severity="error" message="The main Modifier of a @Composable should be applied once as a first modifier in the chain to the root-most layout in the component implementation.
+You should move the modifier usage to the appropriate parent Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-be-used-at-the-top-most-layout-of-the-component for more information." source="detekt.ModifierNotUsedAtRoot" />
+	<error line="96" column="13" severity="error" message="The main Modifier of a @Composable should be applied once as a first modifier in the chain to the root-most layout in the component implementation.
+You should move the modifier usage to the appropriate parent Composable.
+See https://mrmans0n.github.io/compose-rules/rules/#modifiers-should-be-used-at-the-top-most-layout-of-the-component for more information." source="detekt.ModifierNotUsedAtRoot" />
+</file>
+</checkstyle>

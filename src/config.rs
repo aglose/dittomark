@@ -60,6 +60,37 @@ impl StaleModel {
     }
 }
 
+/// A compose-rules (`io.nlopez.compose.rules`) release, `0.6.2`: `[detekt] compose-rules-version`,
+/// the plugin release whose behaviour the `Compose` rules follow where releases differ.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
+pub struct ComposeRulesVersion(pub u32, pub u32, pub u32);
+
+impl ComposeRulesVersion {
+    /// The newest release greenlight follows; what an unstated version means.
+    pub const LATEST: ComposeRulesVersion = ComposeRulesVersion(0, 6, 10);
+    /// The oldest release whose differences greenlight knows.
+    pub const OLDEST: ComposeRulesVersion = ComposeRulesVersion(0, 6, 0);
+
+    /// `0.6.2` (a `v` before it, and a suffix after a `-`, are allowed).
+    pub fn parse(s: &str) -> Option<ComposeRulesVersion> {
+        let s = s.trim().trim_start_matches('v');
+        let s = s.split('-').next()?;
+        let mut parts = s.split('.').map(|p| p.parse::<u32>().ok());
+        let v = ComposeRulesVersion(parts.next()??, parts.next()??, parts.next().unwrap_or(Some(0))?);
+        parts.next().is_none().then_some(v)
+    }
+
+    pub fn name(&self) -> String {
+        format!("{}.{}.{}", self.0, self.1, self.2)
+    }
+}
+
+impl Default for ComposeRulesVersion {
+    fn default() -> Self {
+        ComposeRulesVersion::LATEST
+    }
+}
+
 /// One `[[detekt.sets]]` table: the files it takes and the detekt configuration they are checked
 /// with, as a separate detekt run would be (see the README, "A separate detekt configuration").
 pub struct DetektSet {
@@ -100,6 +131,9 @@ pub struct Config {
     /// `[detekt] config-version`: the detekt release the configuration is written for. It picks
     /// that release's rule sets (where a rule's settings are read from) and default-active rules.
     pub detekt_version: DetektVersion,
+    /// `[detekt] compose-rules-version`, else what the project model or `init` found the build
+    /// applying; `None`: not stated (the newest release greenlight follows).
+    pub compose_rules_version: Option<ComposeRulesVersion>,
     /// `[detekt] type-resolution`: whether detekt rules that need type resolution run (`full`,
     /// `auto`, or `off`).
     pub detekt_type_resolution: DetektTypeResolution,
@@ -133,6 +167,9 @@ pub struct Config {
     /// `[lint] app-modules` / `--app-modules`: scope lint findings to these app modules and their
     /// transitive project dependencies (`"*"` = every app module). Empty checks all modules.
     pub lint_app_modules: Vec<String>,
+    /// `[[lint.modules]]`, in the order written: per-module SDK levels and options, under what a
+    /// module's own build script (and the model) says.
+    pub lint_modules: Vec<LintModule>,
     /// Reports of the real tools to take findings from (the deep tier): detekt checkstyle XML
     /// and lint XML. A report that does not exist is skipped, so a pull request without the
     /// deep job's artifact is still checked by the native rules.
@@ -217,6 +254,7 @@ impl Config {
             detekt_all_rules: false,
             detekt_enabled: true,
             detekt_version: DetektVersion::default(),
+            compose_rules_version: None,
             detekt_type_resolution: DetektTypeResolution::default(),
             lint_enabled: true,
             ktlint_enabled: false,
@@ -234,6 +272,7 @@ impl Config {
             lint_found: Default::default(),
             lint_gradle: true,
             lint_app_modules: Vec::new(),
+            lint_modules: Vec::new(),
             import_detekt: Vec::new(),
             rule_packs: Vec::new(),
             plugins: Vec::new(),
@@ -294,8 +333,14 @@ impl Config {
             };
             if line.starts_with("[[") && line.ends_with("]]") {
                 let name = line[2..line.len() - 2].trim();
+                if name == "lint.modules" {
+                    cfg.lint_modules.push(LintModule { line: n + 1, ..LintModule::default() });
+                    seen_set_keys.clear();
+                    section = "[[lint.modules]]".to_string();
+                    continue;
+                }
                 if name != "detekt.sets" {
-                    return Err(format!("{}:{}: unknown table `[[{name}]]` (only `[[detekt.sets]]` may repeat)", path.display(), n + 1));
+                    return Err(format!("{}:{}: unknown table `[[{name}]]` (only `[[detekt.sets]]` and `[[lint.modules]]` may repeat)", path.display(), n + 1));
                 }
                 set_tables.push(SetTable { line: n + 1, ..SetTable::default() });
                 seen_set_keys.clear();
@@ -311,6 +356,25 @@ impl Config {
             };
             let key = line[..eq].trim();
             let value = line[eq + 1..].trim();
+            if section == "[[lint.modules]]" {
+                if let Some(prev) = seen_set_keys.insert(key.to_string(), n + 1) {
+                    return Err(format!("{}:{}: duplicate key `{key}` in [[lint.modules]] (first set on line {prev})", path.display(), n + 1));
+                }
+                let m = cfg.lint_modules.last_mut().expect("a lint.modules table is open");
+                let level = |v: &str| v.parse::<u32>().map_err(|_| format!("{}:{}: [[lint.modules]] {key} must be a number", path.display(), n + 1));
+                match key {
+                    "path" => m.paths = if value.starts_with('[') { toml_list(value) } else { vec![toml_str(value)] },
+                    "min-sdk" => m.min_sdk = Some(level(value)?),
+                    "target-sdk" => m.target_sdk = Some(level(value)?),
+                    "disable" => m.opts.add("disable", &toml_list(value)),
+                    "enable" => m.opts.add("enable", &toml_list(value)),
+                    "check-test-sources" => m.opts.check_test_sources = Some(value == "true"),
+                    "config" => m.opts.lint_config.push(toml_str(value)),
+                    k if set_lint_option_on(&mut m.opts, k, value) => {}
+                    _ => return Err(format!("{}:{}: unknown key `{key}` in [[lint.modules]] (known: path, min-sdk, target-sdk, config, and the options of [lint])", path.display(), n + 1)),
+                }
+                continue;
+            }
             if section == "[[detekt.sets]]" {
                 if let Some(prev) = seen_set_keys.insert(key.to_string(), n + 1) {
                     return Err(format!(
@@ -373,6 +437,18 @@ impl Config {
                         format!("{}:{}: unsupported detekt config-version `{v}` (supported: {})", path.display(), n + 1, names.join(", "))
                     })?;
                 }
+                ("detekt", "compose-rules-version") => {
+                    let v = toml_str(value);
+                    let parsed = ComposeRulesVersion::parse(&v).ok_or_else(|| format!("{}:{}: compose-rules-version `{v}` is not a version (such as \"0.6.2\")", path.display(), n + 1))?;
+                    if parsed < ComposeRulesVersion::OLDEST || parsed > ComposeRulesVersion::LATEST {
+                        cfg.warnings.push(format!(
+                            "compose-rules-version {v}: greenlight follows compose-rules {} to {}; the Compose rules behave as the nearest of those",
+                            ComposeRulesVersion::OLDEST.name(),
+                            ComposeRulesVersion::LATEST.name()
+                        ));
+                    }
+                    cfg.compose_rules_version = Some(parsed);
+                }
                 ("detekt", "type-resolution") => {
                     let v = toml_str(value);
                     cfg.detekt_type_resolution = match v.as_str() {
@@ -416,6 +492,9 @@ impl Config {
                 _ => return Err(format!("{}:{}: unknown key `{key}` in [{section}]", path.display(), n + 1)),
             }
         }
+        if let Some(m) = cfg.lint_modules.iter().find(|m| m.paths.is_empty()) {
+            return Err(format!("{}:{}: [[lint.modules]] has no `path`: it would name no module", path.display(), m.line));
+        }
         for (i, t) in set_tables.into_iter().enumerate() {
             let which = format!("{}:{}: [[detekt.sets]] number {}", path.display(), t.line, i + 1);
             if t.include.is_empty() {
@@ -452,6 +531,7 @@ impl Config {
         c.detekt_enabled = self.detekt_enabled;
         c.detekt_exclude = self.detekt_exclude.clone();
         c.detekt_version = self.detekt_version;
+        c.compose_rules_version = self.compose_rules_version;
         c.detekt_type_resolution = self.detekt_type_resolution;
         c.lint_enabled = false;
         c.lint_gradle = false;
@@ -536,8 +616,51 @@ impl Config {
 
     /// One of the `[lint]` keys that are lint's Gradle options; false for any other key.
     fn set_lint_option(&mut self, key: &str, value: &str) -> bool {
-        let b = value == "true";
-        let o = &mut self.lint_opts;
+        set_lint_option_on(&mut self.lint_opts, key, value)
+    }
+
+    /// The first `[[lint.modules]]` table that names the module directory `dir` (relative to the
+    /// root, `""` for the root project).
+    pub fn lint_module(&self, dir: &str) -> Option<&LintModule> {
+        self.lint_modules.iter().find(|m| m.names(dir))
+    }
+}
+
+/// One `[[lint.modules]]` table: lint's settings for some modules of a build without a model (or
+/// whose build sets them where greenlight cannot read them, as a convention plugin does).
+#[derive(Clone, Debug, Default)]
+pub struct LintModule {
+    /// Where its table starts in `greenlight.toml`, for messages.
+    pub line: usize,
+    /// The modules it is about: directories relative to the root (`app`, `feature/*`, `.` for
+    /// the root project) or Gradle paths (`:app`).
+    pub paths: Vec<String>,
+    pub min_sdk: Option<u32>,
+    pub target_sdk: Option<u32>,
+    /// `disable`, `enable`, `warnings-as-errors` and the other options `[lint]` takes; `config`
+    /// is a `lintConfig`, `baseline` the module's baseline (both relative to the root).
+    pub opts: crate::lintopts::LintOptions,
+}
+
+impl LintModule {
+    /// Whether the table names the module directory `dir`.
+    pub fn names(&self, dir: &str) -> bool {
+        self.paths.iter().any(|p| {
+            let p = if let Some(g) = p.strip_prefix(':') { g.replace(':', "/") } else { p.trim_matches('/').to_string() };
+            let p = if p == "." { String::new() } else { p };
+            if p.contains('*') || p.contains('?') {
+                crate::glob::glob_match(p.as_bytes(), dir.as_bytes())
+            } else {
+                p == dir
+            }
+        })
+    }
+}
+
+/// A `[lint]` (or `[[lint.modules]]`) option that is one of lint's own, onto `o`.
+fn set_lint_option_on(o: &mut crate::lintopts::LintOptions, key: &str, value: &str) -> bool {
+    let b = value == "true";
+    {
         match key {
             "warnings-as-errors" => o.warnings_as_errors = Some(b),
             "ignore-warnings" => o.ignore_warnings = Some(b),
@@ -555,9 +678,11 @@ impl Config {
             "baseline" => o.baseline = Some(toml_str(value)),
             _ => return false,
         }
-        true
     }
+    true
+}
 
+impl Config {
     /// Fill in the SDK levels the configuration does not state from the project's own
     /// `AndroidManifest.xml` at the root (lint's command-line layout), as lint reads `<uses-sdk>`.
     pub fn read_manifest_sdk(&mut self) {
@@ -898,6 +1023,7 @@ impl Config {
             set_node,
             defaults,
             detekt_version: self.detekt_version,
+            compose_rules_version: self.compose_rules_version.or_else(|| self.model.as_deref()?.compose_rules_version()).unwrap_or_default(),
             min_sdk: self.min_sdk,
             min_sdk_known: self.min_sdk_known,
             target_sdk: self.target_sdk,
@@ -1137,6 +1263,8 @@ pub struct RuleConfig<'a> {
     defaults: Option<&'a Yaml>,
     /// The configured detekt release (`[detekt] config-version`).
     pub detekt_version: DetektVersion,
+    /// The compose-rules release the `Compose` rules follow (`[detekt] compose-rules-version`).
+    pub compose_rules_version: ComposeRulesVersion,
     /// lint's minSdkVersion (1 when not stated: see `min_sdk_known`).
     pub min_sdk: u32,
     /// Whether the minSdkVersion was stated (configuration, `--min-sdk`, the manifest).
@@ -1170,6 +1298,7 @@ impl<'a> RuleConfig<'a> {
             set_node: None,
             defaults: None,
             detekt_version: DetektVersion::Alpha7,
+            compose_rules_version: ComposeRulesVersion::LATEST,
             min_sdk: 1,
             min_sdk_known: false,
             target_sdk: None,
@@ -1544,6 +1673,33 @@ mod tests {
                 "detekt configuration: the settings of EqualsWithHashCodeUseSameFields under `potential-bugs` are not read: detekt 2.0.0-alpha.5 has no such rule (detekt 2.0.0-alpha.7 has it there: `[detekt] config-version = \"2.0.0-alpha.7\"` in greenlight.toml)",
             ]
         );
+    }
+
+    #[test]
+    fn compose_rules_version_key() {
+        assert_eq!(ComposeRulesVersion::parse("0.6.2"), Some(ComposeRulesVersion(0, 6, 2)));
+        assert_eq!(ComposeRulesVersion::parse("v0.6.10"), Some(ComposeRulesVersion(0, 6, 10)));
+        assert_eq!(ComposeRulesVersion::parse("0.6"), Some(ComposeRulesVersion(0, 6, 0)));
+        assert_eq!(ComposeRulesVersion::parse("0.6.3-SNAPSHOT"), Some(ComposeRulesVersion(0, 6, 3)));
+        assert_eq!(ComposeRulesVersion::parse("latest"), None);
+        assert_eq!(ComposeRulesVersion::parse("0.6.2.1"), None);
+        let dir = std::env::temp_dir().join(format!("greenlight-compose-version-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let toml = dir.join("greenlight.toml");
+        std::fs::write(&toml, "[detekt]\ncompose-rules-version = \"0.6.2\"\n").unwrap();
+        let c = Config::load(dir.clone(), &toml).unwrap();
+        assert_eq!(c.compose_rules_version, Some(ComposeRulesVersion(0, 6, 2)));
+        assert!(c.warnings.is_empty());
+        let meta = crate::rules::detekt::known().into_iter().map(|(m, _)| m).find(|m| m.id == "ModifierReused").unwrap();
+        assert_eq!(c.rule_config(meta).compose_rules_version, ComposeRulesVersion(0, 6, 2));
+        assert_eq!(Config::new(dir.clone()).rule_config(meta).compose_rules_version, ComposeRulesVersion::LATEST);
+        std::fs::write(&toml, "[detekt]\ncompose-rules-version = \"0.7.1\"\n").unwrap();
+        let c = Config::load(dir.clone(), &toml).unwrap();
+        assert_eq!(c.warnings.len(), 1, "{:?}", c.warnings);
+        std::fs::write(&toml, "[detekt]\ncompose-rules-version = \"new\"\n").unwrap();
+        let err = Config::load(dir.clone(), &toml).err().unwrap();
+        assert!(err.ends_with(":2: compose-rules-version `new` is not a version (such as \"0.6.2\")"), "{err}");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

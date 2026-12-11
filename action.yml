@@ -40,8 +40,11 @@ inputs:
   cache:
     description: >
       Keep what greenlight reads from the project's libraries (its type index, GREENLIGHT_CACHE_DIR)
-      between runs with actions/cache, keyed on the Gradle files and `.greenlight/model`. The
-      binary itself is always cached.
+      between runs with actions/cache, keyed on `.greenlight/model`. Only when the working
+      directory has a model (an earlier step ran `greenlight model`, or restored one): without one
+      greenlight reads no library, and a cache would only cost its round trip. The binary is not
+      cached: it is downloaded from the release and checked against its checksums.txt, which is
+      faster than a cache restore.
     default: 'true'
   cache-key-prefix:
     description: The start of every cache key the action saves (change it to start the caches afresh).
@@ -156,7 +159,11 @@ runs:
 
         mkdir -p "$bin_dir"
         native "$bin_dir" >> "$GITHUB_PATH"
-        if [ "$GREENLIGHT_CACHE" = true ]; then
+        # The library cache is worth its round trip only when greenlight reads libraries: with a
+        # project model.
+        libs=false
+        if [ "$GREENLIGHT_CACHE" = true ] && [ -f "$wd/.greenlight/model" ]; then
+          libs=true
           mkdir -p "$lib_dir"
           echo "GREENLIGHT_CACHE_DIR=$(native "$lib_dir")" >> "$GITHUB_ENV"
         fi
@@ -169,17 +176,10 @@ runs:
           echo "lib-dir=$lib_dir"
           echo "binary-path=$(native "$bin_dir/$exe")"
           echo "repo-prefix=$rel"
+          echo "libs=$libs"
         } >> "$GITHUB_OUTPUT"
 
-    - name: Restore the greenlight binary
-      id: bin-cache
-      uses: actions/cache@v6
-      with:
-        path: ${{ steps.setup.outputs.bin-dir }}
-        key: ${{ inputs.cache-key-prefix }}-bin-${{ steps.setup.outputs.target }}-${{ steps.setup.outputs.version }}
-
     - name: Download greenlight
-      if: steps.bin-cache.outputs.cache-hit != 'true'
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.token }}
@@ -191,12 +191,24 @@ runs:
       run: |
         set -euo pipefail
         die() { echo "::error title=greenlight::$*" >&2; exit 1; }
+        # Installed by an earlier step of this job (the action used twice): nothing to do.
+        if [ -x "$GREENLIGHT_BIN_DIR/$GREENLIGHT_EXE" ]; then
+          exit 0
+        fi
         dl="${GREENLIGHT_BIN_DIR}.download"
         rm -rf "$dl"
         mkdir -p "$dl" "$GREENLIGHT_BIN_DIR"
-        gh release download "$GREENLIGHT_VERSION" --repo "$GREENLIGHT_REPO" --dir "$dl" \
-          --pattern "$GREENLIGHT_ASSET" --pattern checksums.txt \
-          || die "could not download $GREENLIGHT_ASSET of $GREENLIGHT_REPO $GREENLIGHT_VERSION (does the release exist, and can the token read it?)"
+        # The release's own URLs first, both files at once: no API call, no token. A private
+        # repository's releases need the token: then the GitHub CLI.
+        base="${GITHUB_SERVER_URL:-https://github.com}/${GREENLIGHT_REPO}/releases/download/${GREENLIGHT_VERSION}"
+        if ! curl --fail --silent --show-error --location --retry 3 --parallel \
+            --output "$dl/$GREENLIGHT_ASSET" "$base/$GREENLIGHT_ASSET" \
+            --output "$dl/checksums.txt" "$base/checksums.txt"; then
+          rm -f "$dl/$GREENLIGHT_ASSET" "$dl/checksums.txt"
+          gh release download "$GREENLIGHT_VERSION" --repo "$GREENLIGHT_REPO" --dir "$dl" \
+            --pattern "$GREENLIGHT_ASSET" --pattern checksums.txt \
+            || die "could not download $GREENLIGHT_ASSET of $GREENLIGHT_REPO $GREENLIGHT_VERSION (does the release exist, and can the token read it?)"
+        fi
 
         # checksums.txt is sha256sum's format: `<hash>  <name>` (or `<hash> *<name>`).
         expected="$(awk -v n="$GREENLIGHT_ASSET" '$2 == n || $2 == "*" n { print tolower($1); exit }' "$dl/checksums.txt" | tr -d '\r')"
@@ -226,14 +238,13 @@ runs:
         rm -rf "$dl"
 
     - name: Restore greenlight's library cache
-      if: inputs.cache == 'true'
+      if: steps.setup.outputs.libs == 'true'
       uses: actions/cache@v6
       with:
         path: ${{ steps.setup.outputs.lib-dir }}
+        # The model names every library file the checks read (and is remade when the build changes).
         key: >-
           ${{ inputs.cache-key-prefix }}-libs-${{ steps.setup.outputs.target }}-${{ steps.setup.outputs.version }}-${{ hashFiles(
-            format('{0}**/*.gradle*', steps.setup.outputs.repo-prefix),
-            format('{0}**/libs.versions.toml', steps.setup.outputs.repo-prefix),
             format('{0}.greenlight/model', steps.setup.outputs.repo-prefix)) }}
         # Keyed on the target, not just the OS, and restored from the same release only: a cache
         # file is used by the build of greenlight that wrote it alone.

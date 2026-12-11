@@ -57,6 +57,32 @@ use std::sync::{Arc, OnceLock, RwLock};
 use std::time::Instant;
 use zip::{Store, Zip};
 
+/// The lint issues a lint check jar (a library's `lint.jar`, a project's `lintChecks` jar)
+/// holds, read from its classes: the ids `Issue.create` is called with, sorted, and every string
+/// constant of the shape of an issue id (whether the jar mentions an id at all). `None` when the
+/// archive cannot be read.
+pub fn lint_jar_ids(path: &Path) -> Option<(Vec<String>, HashSet<String>)> {
+    let file = std::fs::File::open(path).ok()?;
+    let len = file.metadata().ok()?.len();
+    let zip = Zip::open(Store::File(file, len)).ok()?;
+    let mut inflated = 0u64;
+    let (mut issues, mut names) = (Vec::new(), HashSet::new());
+    let classes: Vec<u32> = zip.entries().filter(|(_, n)| n.ends_with(b".class")).map(|(at, _)| at).collect();
+    for at in classes {
+        let Ok(bytes) = zip.read(at, &mut inflated) else { continue };
+        let Ok(cf) = ClassFile::parse(&bytes) else { continue };
+        let ids = cf.lint_issue_ids();
+        for id in ids.issues {
+            if !issues.contains(&id) {
+                issues.push(id);
+            }
+        }
+        names.extend(ids.names);
+    }
+    issues.sort();
+    Some((issues, names))
+}
+
 /// What goes wrong reading an archive or a declaration says what, and no more.
 pub(crate) type Res<T> = Result<T, &'static str>;
 

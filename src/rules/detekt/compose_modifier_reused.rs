@@ -23,11 +23,13 @@ pub static META: RuleMeta = RuleMeta {
 pub struct Rule {
     types: Vec<String>,
     emitters: cx::Emitters,
+    /// The compose-rules release followed (`[detekt] compose-rules-version`): see `ModifierEra`.
+    era: cx::ModifierEra,
 }
 
 impl Default for Rule {
     fn default() -> Rule {
-        let mut r = Rule { types: Vec::new(), emitters: cx::Emitters::default() };
+        let mut r = Rule { types: Vec::new(), emitters: cx::Emitters::default(), era: cx::ModifierEra::Latest };
         r.configure(&RuleConfig::empty());
         r
     }
@@ -43,6 +45,7 @@ impl KtRule for Rule {
     fn configure(&mut self, cfg: &RuleConfig) {
         self.types = cx::modifier_type_names(cfg);
         self.emitters = cx::Emitters::from_config(cfg);
+        self.era = cx::ModifierEra::of(cfg);
     }
 
     fn kinds(&self) -> &'static [K] {
@@ -65,9 +68,13 @@ impl KtRule for Rule {
         if initial.is_empty() || !self.emitters.function_emits_content(f, n) {
             return;
         }
+        let era = self.era;
         for name in initial {
-            let names = cx::obtain_all_modifier_names(f, code, name);
-            let uses = |c: u32| cx::is_using_modifiers(f, c, &names, &self.types) && !cx::is_fully_shadowed(f, c, &names, n, &self.types);
+            let names = cx::obtain_all_modifier_names_in(f, code, name, era);
+            let uses = |c: u32| cx::is_using_modifiers(f, c, &names, &self.types, era) && !cx::is_fully_shadowed(f, c, &names, n, &self.types, era);
+            // Up to 0.6.2 the backwards walk counts every call using a modifier, shadowed or not
+            // (`modifierUsagesSet` filtered on `isUsingModifiers` alone).
+            let counts = |c: u32| if era == cx::ModifierEra::V062 { cx::is_using_modifiers(f, c, &names, &self.types, era) } else { uses(c) };
             // Reported once per modifier parameter (`distinct()` is per name).
             let mut reported: Vec<u32> = Vec::new();
             for c in f.tree.descendants(code) {
@@ -86,7 +93,7 @@ impl KtRule for Rule {
                         if s > x {
                             break;
                         }
-                        if f.tree.k(s) == K::Call && !hits.contains(&s) && uses(s) {
+                        if f.tree.k(s) == K::Call && !hits.contains(&s) && counts(s) {
                             hits.push(s);
                         }
                     }

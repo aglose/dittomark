@@ -120,6 +120,13 @@ the order below.
    documented in [CUSTOM-RULES.md](CUSTOM-RULES.md)); what is left is setting it up on the project.
    Later: rule packs, or a port with #26's API (merged in #113; worked examples in
    [CUSTOM-RULES.md](CUSTOM-RULES.md) §5, verified with `greenlight parity --custom`).
+   **v0.2.4:** `greenlight model --lint-jars` reads the issue ids of each library `lint.jar` from its
+   classes and says which greenlight ports, ports with types, or does not port; it lists the
+   build's own `lintChecks` / `lintPublish` (ids from an external jar's classes or the lint
+   project's sources), and `check` notes once that they do not run. The model records each
+   module's `lint.jar`s, and a library check reports only where one of them has its issue
+   (`NonObservableLocale` before Compose UI 1.11). `[[lint.modules]]` carries per-module minSdk and
+   lint options without a model, and `init` writes it from the convention plugins.
 7. **Parity on that project for the androidx and Compose checks ported natively** (#47, #48).
    22 of 24 in #48 (`#82`, `#86`, `#88`, `#90`, and Wave 3 `#106`–`#108` across Fragment, Work,
    Lifecycle, AppCompat, and Annotation Experimental) and 17 of 29 in #47 (`#91`, Navigation `#108`,

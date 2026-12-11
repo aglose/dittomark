@@ -97,6 +97,8 @@ pub struct Project<'a> {
     /// lint's options for each module (`lint.xml` and the build's `lint { }`): see `lint_option`.
     #[allow(clippy::type_complexity)]
     lint_options: Option<Box<dyn Fn(&str, &str, &str) -> Option<String> + Send + Sync + 'a>>,
+    /// `[[lint.modules]]`: SDK levels for modules neither the model nor their script states.
+    pub lint_modules: Vec<crate::config::LintModule>,
     facts: Vec<Fact>,
     declared: HashSet<u64, IdHash>,
     /// Per file: its rank in lint's visiting order (`lint_rank`).
@@ -159,6 +161,7 @@ impl<'a> Project<'a> {
             model: None,
             classpath: Vec::new(),
             lint_options: None,
+            lint_modules: Vec::new(),
             facts,
             declared,
             rank,
@@ -301,6 +304,17 @@ impl<'a> Project<'a> {
                         }
                     }
                 }
+            }
+        }
+        // `[[lint.modules]]`: the levels greenlight.toml gives a module, where nothing else does.
+        for (idx, m_dir) in self.modules.iter().enumerate() {
+            let Some(lm) = self.lint_modules.iter().find(|lm| lm.names(m_dir)) else { continue };
+            let mi = &mut info[idx];
+            if mi.min_sdk.is_none() {
+                mi.min_sdk = lm.min_sdk;
+            }
+            if mi.target_sdk.is_none() {
+                mi.target_sdk = lm.target_sdk;
             }
         }
         self.module_info = info;

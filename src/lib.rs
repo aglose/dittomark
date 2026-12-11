@@ -73,6 +73,8 @@ pub mod import;
 #[doc(hidden)] // internal, not semver-stable
 pub mod init;
 #[doc(hidden)] // internal, not semver-stable
+pub mod lintjars;
+#[doc(hidden)] // internal, not semver-stable
 pub mod lintopts;
 #[doc(hidden)] // internal, not semver-stable
 pub mod model;

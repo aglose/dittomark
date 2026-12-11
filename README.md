@@ -177,10 +177,17 @@ rule-sources = ["tests/detekt-rules"] # the project's own detekt rule modules, r
                                       # runs yet (docs/CUSTOM-RULES.md, "[detekt] rule-sources")
 # require-rule-sources = true         # exit 2 when an active source rule does not run
 # rule-sources-off = ["SomeRuleId"]   # source rules to keep out of greenlight
+compose-rules-version = "0.6.2"       # the compose-rules release the build adds to detekt (default: the
+                                      # model's detektPlugins, else 0.6.10, the newest greenlight follows)
 
 [lint]
 config = "lint.xml"                   # the project's existing lint.xml
 min-sdk = 24
+
+[[lint.modules]]                      # some modules' settings, where their build scripts do not state them
+path = ["app", ":feature:home"]       # (a convention plugin does): directories (globs too) or Gradle paths
+min-sdk = 26                          # under what the module's own script and the model say
+disable = ["GradleDependency"]        # and the other [lint] options, and `config` (a lintConfig)
 
 [ktlint]
 enabled = true                        # ktlint's rules, each file as its .editorconfig says
@@ -399,11 +406,28 @@ first, then the module's `lintConfig`. A module with `checkDependencies = true` 
 it depends on (`project(":x")`, `projects.x`) in its own run: its flags, `lint.xml` and baseline apply
 to their files. The matrix behind this was measured with AGP 9.6.0-alpha02 (`tests/fixtures/lint/gradle_options`).
 
-What is out of reach: an option set in a convention plugin, `buildSrc`, a `subprojects { }` block, a
-Groovy script, or from a variable (`checkDependencies = isApp`) is not seen; greenlight warns about the
-last and you state the rest under `[lint]`. The module model (`greenlight model`) does not carry lint's
-options yet. `check-only` and `check-dependencies` are read from the build scripts per module; under
-`[lint]` the latter has no effect.
+What is out of reach without a model: an option set in a convention plugin, `buildSrc`, a
+`subprojects { }` block, a Groovy script, or from a variable (`checkDependencies = isApp`) is not seen;
+greenlight warns about the last. The model (`greenlight model`) carries every module's options as
+Gradle evaluated them. Without one, state them in greenlight.toml: under `[lint]` for every module,
+or per module in `[[lint.modules]]` tables, as a convention plugin applied to some modules sets them:
+
+```toml
+[[lint.modules]]
+path = ["app", "feature/*", ":core:ui"]   # module directories (globs too, `.` the root) or Gradle paths
+min-sdk = 26                              # the module's minSdk (and target-sdk), for NewApi, InlinedApi,
+                                          # UnusedAttribute, RtlCompat and the other checks that compare with it
+disable = ["GradleDependency"]            # any [lint] option; `config` is a lintConfig, `baseline` the module's
+```
+
+The first table that names a module is its. Its values sit under what the module's own build script
+says and under the model, and over `[lint]` (with `[lint] gradle = false`, which reads no module's
+options, only a table's SDK levels are used). `greenlight init` writes these tables from the convention
+plugins each module applies, when they set different levels or options for different modules. When
+some Android modules' minSdk is known from nowhere, the checks that compare with it report nothing
+there, and `check` says so once (`note: minSdk is not known for 3 Android modules ...`).
+`check-only` and `check-dependencies` are read from the build scripts per module; under `[lint]` the
+latter has no effect.
 
 ### Library types
 
@@ -481,9 +505,22 @@ that), and to resolve the classpaths.
 The format is described in [src/model/mod.rs](src/model/mod.rs). `--classpath FILE` or
 `[types] classpath` name the libraries by hand instead.
 
+Library lint checks. Libraries ship lint checks in their AARs (`lint.jar`: Compose, AndroidX,
+Timber, ...); greenlight has ported most of them, and the model records which `lint.jar`s each module
+has. `greenlight model --lint-jars` lists them, and for each the issue ids read from its classes,
+grouped as ported, ported but needing types (the model), and not ported; then the lint checks the
+build adds itself (`lintChecks` / `lintPublish`: a project of its own, whose ids are read from its
+sources, or a published jar), which greenlight does not run (`[import] lint` takes their findings,
+and `check` says so once). As lint does, a library's check reports only in a module one of whose
+`lint.jar`s has its issue: `NonObservableLocale`, for one, is in Compose UI's from 1.11 on, and a
+module on Compose UI 1.10 gets none. (A model written before greenlight 0.2.4 does not say which
+module has which `lint.jar`: every library check then runs everywhere, as before.)
+
+The model also records the detekt plugins the build adds: compose-rules' release sets `[detekt]
+compose-rules-version` unless greenlight.toml says it.
+
 Not in the model yet: the classpaths of included builds and `buildSrc`, each module's classpath on
-its own (the rules see their union), merged manifests, `resValue`, lint options and compiler
-plugins.
+its own (the rules see their union), merged manifests and compiler plugins.
 
 ### Taking over existing baselines
 
@@ -555,7 +592,7 @@ path in `args`: annotation paths are corrected for the first only).
 | `working-directory` | `.` | The project root, relative to the workspace. |
 | `token` | `github.token` | The token releases are read with. The default reads this public repository; pass another for a fork's private releases or a separate rate limit. |
 | `repository` | `aglose/greenlight` | Where releases are downloaded from. |
-| `cache` | `true` | Keep the library type index (`GREENLIGHT_CACHE_DIR`) between runs with `actions/cache`. |
+| `cache` | `true` | Keep the library type index (`GREENLIGHT_CACHE_DIR`) between runs with `actions/cache`, when the working directory has a `.greenlight/model`. |
 | `cache-key-prefix` | `greenlight` | The start of every cache key the action saves. |
 | `sarif-file` | | Write the findings as SARIF to this file (relative to the workspace) instead of annotations: adds `--format sarif --output FILE`. |
 
@@ -566,13 +603,16 @@ path in `args`: annotation paths are corrected for the first only).
 | `findings-count` | How many new findings (not in the baseline) the run reported: counted in the SARIF report when the action wrote one, else read from greenlight's summary on standard error, else counted in the report on standard output. Empty when it cannot be told (`args` empty or not a check, `--output` with `--quiet`, exit 2). |
 | `sarif-file` | The SARIF report's absolute path, when `sarif-file` is set. |
 
-Two caches, both with `actions/cache@v6`: the binary, keyed `greenlight-bin-TARGET-VERSION` (a
-cache hit skips the download, and with a pinned version, every API call); and with `cache: true`,
-`GREENLIGHT_CACHE_DIR`, the libraries' type index (see `[types]`), keyed
-`greenlight-libs-TARGET-VERSION-HASH`, where HASH is of `**/*.gradle*`, `**/libs.versions.toml` and
-`.greenlight/model` under `working-directory`; a key with another HASH of the same release is
-restored when there is no exact one. `GREENLIGHT_CACHE_DIR` stays set for the rest of the job, and
-takes precedence over `[types] cache` in `greenlight.toml`.
+The binary is not cached: it is fetched from the release's own download URLs (no API call, and with
+a pinned version none at all; a private repository's releases go through the API with `token`),
+which is quicker than a cache restore, and is fetched once per job when the action runs twice. With
+`cache: true` and a `.greenlight/model` in `working-directory` (an earlier step ran `greenlight model`
+or restored one), `GREENLIGHT_CACHE_DIR`, the libraries' type index (see `[types]`), is kept with
+`actions/cache@v6`, keyed `greenlight-libs-TARGET-VERSION-HASH`, where HASH is of the model; a key
+with another HASH of the same release is restored when there is no exact one. Without a model
+greenlight reads no library, so there is nothing to keep and no cache step runs.
+`GREENLIGHT_CACHE_DIR` stays set for the rest of the job, and takes precedence over `[types] cache`
+in `greenlight.toml`.
 
 Code Scanning, with the findings kept in the repository's Security tab instead of annotations:
 

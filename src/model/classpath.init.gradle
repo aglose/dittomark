@@ -34,6 +34,8 @@
 //   manifest-config <project path> <configuration>
 //   manifest        <project path> <configuration> <group:name:version> <file>
 //   lint-jar        <project path> <configuration> <group:name:version> <file>
+//   declared-dep    <project path> <detektPlugins|lintChecks|lintPublish> <project|module> <path or g:n:v>
+//   lint-checks-jar <project path> <lintChecks|lintPublish> <group:name:version> <file>
 //   error           <project path> <what> <message>
 //   timing          resolve <start epoch ms> <end epoch ms>          (the task's own run)
 //
@@ -649,6 +651,38 @@ gradle.projectsEvaluated { g ->
         try { emitDetekt("extension", detektExt, null) } catch (Throwable ignored) {}
         detektTasks.each { t ->
             try { emitDetekt(t.name, t, Boolean.valueOf(t.enabled)) } catch (Throwable ignored) {}
+        }
+
+        // What the build adds that greenlight does not run from its jars: detekt plugins (the
+        // compose-rules release picks `compose-rules-version`) and lint checks of the project's own
+        // (`lintChecks`, `lintPublish`). Declared dependencies only: nothing is resolved for them,
+        // except the external lint-check jars below, whose issue ids `model --lint-jars` lists.
+        ["detektPlugins", "lintChecks", "lintPublish"].each { cn ->
+            try {
+                def dc = p.configurations.findByName(cn)
+                if (dc == null) { return }
+                dc.dependencies.each { d ->
+                    if (d instanceof org.gradle.api.artifacts.ProjectDependency) {
+                        def dp = null
+                        try { dp = d.path } catch (Throwable ignored) {
+                            try { dp = d.dependencyProject.path } catch (Throwable ignored2) {}
+                        }
+                        if (dp != null) { emit("declared-dep", projPath, cn, "project", dp) }
+                    } else if (d.group != null && d.version != null) {
+                        emit("declared-dep", projPath, cn, "module", "${d.group}:${d.name}:${d.version}")
+                    }
+                }
+                if (!noManifests && cn != "detektPlugins" && dc.canBeResolved) {
+                    task.resolvedLines.addAll(
+                        dc.incoming.artifactView { v ->
+                            v.lenient(true)
+                            v.componentFilter(externalOnly)
+                        }.artifacts.resolvedArtifacts.map(new GreenlightArtifactMapper("lint-checks-jar", projPath, cn))
+                    )
+                }
+            } catch (Throwable t) {
+                emit("error", projPath, cn, t.message)
+            }
         }
 
         wanted.each { c ->

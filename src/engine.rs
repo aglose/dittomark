@@ -332,6 +332,9 @@ pub struct Engine {
     /// With `[detekt] type-resolution = "auto"`: the detekt rules on that detekt runs only with
     /// type resolution though they need no second pass here; off in a run with no libraries.
     detekt_types_only: Vec<u16>,
+    /// What a run found worth saying once (checks that are silent for want of a setting, lint
+    /// checks the build adds that do not run): `check` prints them after the run.
+    pub notes: std::sync::Mutex<Vec<String>>,
 }
 
 /// What lint's Gradle model knows of the build at the root.
@@ -342,6 +345,41 @@ struct GradleView {
 }
 
 const SKIP_DIRS: &[&str] = &["build", "node_modules", "Pods", "DerivedData"];
+
+/// lint checks that report nothing in a module of a Gradle build whose minSdk greenlight does not
+/// know (neither the model, the module's script, `[[lint.modules]]` nor `[lint] min-sdk` says).
+const MIN_SDK_CHECKS: &[&str] = &["NewApi", "InlinedApi", "UnusedAttribute", "RtlCompat"];
+
+/// The note, once per run, that the minSdk-dependent checks on are silent in some Android modules.
+fn min_sdk_note(project: &Project, android: &[bool], metas: &[&'static RuleMeta], states: &[RuleState]) -> Option<String> {
+    if project.min_sdk_known || project.modules.is_empty() {
+        return None;
+    }
+    let on: Vec<&str> = MIN_SDK_CHECKS.iter().copied().filter(|id| metas.iter().zip(states).any(|(m, s)| m.origin == Origin::Lint && m.id == *id && s.active)).collect();
+    if on.is_empty() {
+        return None;
+    }
+    let unknown: Vec<&str> = project
+        .modules
+        .iter()
+        .zip(&project.module_info)
+        .zip(android)
+        .filter(|((_, mi), &a)| a && mi.min_sdk.is_none())
+        .map(|((m, _), _)| if m.is_empty() { "." } else { m.as_str() })
+        .collect();
+    if unknown.is_empty() {
+        return None;
+    }
+    let shown: Vec<&str> = unknown.iter().copied().take(5).collect();
+    let more = if unknown.len() > shown.len() { format!(", and {} more", unknown.len() - shown.len()) } else { String::new() };
+    Some(format!(
+        "minSdk is not known for {} Android module{} ({}{more}): {} report nothing there; run `greenlight model`, or set `min-sdk` in a [[lint.modules]] table of greenlight.toml",
+        unknown.len(),
+        if unknown.len() == 1 { "" } else { "s" },
+        shown.join(", "),
+        on.join(", ")
+    ))
+}
 
 impl Engine {
     pub fn new(mut cfg: Config) -> Engine {
@@ -1150,6 +1188,7 @@ impl Engine {
             narrow: false,
             lint_on,
             detekt_types_only,
+            notes: std::sync::Mutex::new(Vec::new()),
         };
         engine.narrow = engine.cfg.targets.as_ref().is_some_and(|t| !t.everything()) && engine.files_independent();
         engine
@@ -1866,6 +1905,7 @@ impl Engine {
             project.target_sdk = self.cfg.target_sdk;
             project.model = self.cfg.model.clone();
             project.classpath = self.cfg.classpath.clone();
+            project.lint_modules = self.cfg.lint_modules.clone();
             project.read_gradle_model(&self.cfg.root);
             project.set_lint_covers(&crate::lintopts::covers(&self.cfg));
             project.set_lint_options(&self.cfg);
@@ -1876,6 +1916,9 @@ impl Engine {
                 }
             }
             let android: Vec<bool> = project.module_info.iter().map(|mi| mi.plugins.iter().any(|p| p.starts_with("com.android."))).collect();
+            if let Some(note) = min_sdk_note(&project, &android, &self.metas, &self.states) {
+                self.notes.lock().unwrap().push(note);
+            }
             let any_android = filter_modules && android.iter().any(|&a| a);
             let keep: Vec<bool> = (0..view.len() as u32)
                 .map(|file| match project.module(file) {
@@ -1905,6 +1948,16 @@ impl Engine {
         findings.sort_by(|a, b| {
             (a.file, a.line, a.col, metas[a.rule as usize].id, &a.msg).cmp(&(b.file, b.line, b.col, metas[b.rule as usize].id, &b.msg))
         });
+        // A library's lint check runs only in the modules one of whose lint.jars has it.
+        let findings = crate::lintjars::gate(&self.cfg, &files, &metas, findings);
+        if self.lint_on {
+            if let Some(note) = self.cfg.model.as_deref().and_then(|m| {
+                let mut jars = crate::lintjars::Jars::default();
+                crate::lintjars::own_checks_note(&crate::lintjars::own_checks(m, &self.cfg.root, &mut jars))
+            }) {
+                self.notes.lock().unwrap().push(note);
+            }
+        }
         // lint's own options (`lint { }` in the build scripts, `[lint]`): which findings stay and
         // with which severity.
         let (findings, lint_held) = crate::lintopts::apply(&self.cfg, &files, &metas, findings);

@@ -128,6 +128,9 @@ pub struct Found {
     pub detekt_sets: Vec<DetectedDetektSet>,
     /// The detekt release the build uses, and where that is said.
     pub detekt_version: Option<(String, String)>,
+    /// The compose-rules detekt plugin release the build adds (`io.nlopez.compose.rules:detekt`),
+    /// and where that is said.
+    pub compose_rules_version: Option<(String, String)>,
     /// The first module script (or else convention plugin) that applies detekt's Gradle plugin.
     pub detekt_plugin: Option<String>,
     /// What the build excludes from every Detekt task (`withType<Detekt> { exclude("…") }`).
@@ -157,6 +160,9 @@ pub struct Found {
     /// computes it names), the files, and whether every such line agrees and is read (one level,
     /// or one build option's choice among the same levels: `if (enterprise) 33 else 24`).
     pub logic_min_sdks: Option<(Vec<u32>, String, bool)>,
+    /// Per module, what the convention plugins it applies set for lint, where that differs from
+    /// module to module (`[[lint.modules]]`).
+    pub lint_modules: Vec<LintModuleFound>,
     /// Existing baselines: the tool (`detekt`, `lint`, `ktlint`) and the file.
     pub baselines: Vec<(&'static str, String)>,
     /// greenlight's own baseline, found by its header (or named by the `greenlight.toml` replaced).
@@ -356,6 +362,7 @@ pub fn detect(root: &Path) -> Found {
         }
     }
     found.detekt_version = detekt_version(&catalogs, &build_texts);
+    found.compose_rules_version = compose_rules_version(&catalogs, &build_texts);
     let detekt_major = found.detekt_version.as_ref().and_then(|(v, _)| v.split('.').next()?.parse::<u32>().ok());
     // A convention plugin's `extensions.configure<DetektExtension> { buildUponDefaultConfig = true }`
     // counts as much as a script's; ignore `buildUponDefaultConfig` inside `detektBuildScripts`
@@ -905,7 +912,96 @@ pub fn detect(root: &Path) -> Found {
         }
     }
     found.min_sdks = sdks;
+
+    // Per module: what the convention plugins it applies set (a minSdk, lint options), for
+    // `[[lint.modules]]` where they differ from module to module.
+    let mut by_convention: Vec<(Vec<String>, Option<u32>, crate::lintopts::LintOptions, &str)> = Vec::new();
+    for (cf, ct) in &conventions {
+        let groups = typed::logic_min_sdks(ct, &constants, min_sdk_fun);
+        // One level, read on every line that sets it; a convention init is unsure of is left out.
+        let min = match groups.first() {
+            Some(Some(g)) if g.len() == 1 && groups.iter().all(|x| x.as_ref() == Some(g)) => Some(g[0]),
+            Some(_) => continue,
+            None => None,
+        };
+        let lint = if ct.as_bytes().windows(4).any(|w| w.eq_ignore_ascii_case(b"lint")) {
+            crate::lintopts::read_convention_lint_options(ct.as_bytes(), cf, &conv_list_consts)
+        } else {
+            crate::lintopts::LintOptions::default()
+        };
+        if min.is_none() && lint.is_empty() {
+            continue;
+        }
+        let mut ids: Vec<String> = Vec::new();
+        let name = cf.rsplit('/').next().unwrap_or(cf);
+        if let Some(stem) = name.strip_suffix(".gradle.kts").or_else(|| name.strip_suffix(".gradle")) {
+            // A precompiled script plugin is named by its file, after its package if it has one.
+            ids.push(stem.to_string());
+            if let Some(pkg) = ct.lines().find_map(|l| l.trim().strip_prefix("package ")).map(str::trim) {
+                ids.push(format!("{pkg}.{stem}"));
+            }
+        } else if let Some(cls) = [".kt", ".java", ".groovy"].iter().find_map(|e| name.strip_suffix(e)) {
+            for (_, st) in build_texts.iter().filter(|(f, _)| plugin_self(f)) {
+                for id in registered_plugin_ids(st, cls) {
+                    let id = match id {
+                        RegisteredId::Literal(id) => Some(id),
+                        RegisteredId::Accessor(a) => catalogs.iter().find_map(|c| c.plugins.iter().find(|p| format!("{}.plugins.{}", c.name, p.alias.replace(['-', '_'], ".")) == a).map(|p| p.id.clone())),
+                    };
+                    if let Some(id) = id.filter(|id| !ids.contains(id)) {
+                        ids.push(id);
+                    }
+                }
+            }
+        }
+        if !ids.is_empty() {
+            by_convention.push((ids, min, lint, cf.as_str()));
+        }
+    }
+    if !by_convention.is_empty() {
+        for (mf, mt) in module_scripts() {
+            let applied: Vec<&(Vec<String>, Option<u32>, crate::lintopts::LintOptions, &str)> = by_convention
+                .iter()
+                .filter(|(ids, ..)| {
+                    let refs: Vec<&str> = ids.iter().map(String::as_str).collect();
+                    applies(mt, &refs, &accessors(&refs)).is_some()
+                })
+                .collect();
+            if applied.is_empty() {
+                continue;
+            }
+            let mut levels: Vec<u32> = applied.iter().filter_map(|(_, m, _, _)| *m).collect();
+            levels.sort_unstable();
+            levels.dedup();
+            let opts = applied.iter().fold(crate::lintopts::LintOptions::default(), |acc, (_, _, o, _)| acc.over(o));
+            let from: Vec<String> = applied.iter().map(|(_, _, _, f)| f.to_string()).collect();
+            // Two conventions that set different levels: which one wins is the order they are applied in.
+            let min_sdk = (levels.len() == 1).then(|| levels[0]);
+            if min_sdk.is_none() && opts.is_empty() {
+                continue;
+            }
+            found.lint_modules.push(LintModuleFound { dir: script_dir(mf).to_string(), script: mf.to_string(), min_sdk, opts, from });
+        }
+        // One setting for every module is what `[lint]` says already.
+        let first = found.lint_modules.first().map(|m| (m.min_sdk, m.opts.clone()));
+        let module_count = module_scripts().filter(|(f, _)| !script_dir(f).is_empty()).count();
+        if found.lint_modules.len() == module_count && found.lint_modules.iter().all(|m| Some((m.min_sdk, m.opts.clone())) == first) {
+            found.lint_modules.clear();
+        }
+    }
     found
+}
+
+/// What the convention plugins a module applies set for lint (`init` writes a `[[lint.modules]]`).
+#[derive(Debug, Default, PartialEq)]
+pub struct LintModuleFound {
+    /// The module's directory (`` for the root).
+    pub dir: String,
+    /// Its build script.
+    pub script: String,
+    pub min_sdk: Option<u32>,
+    pub opts: crate::lintopts::LintOptions,
+    /// The convention plugins it applies that say so.
+    pub from: Vec<String>,
 }
 
 /// The directory of a script, relative to the root (`` for the root's).
@@ -1664,6 +1760,29 @@ fn detekt_version(catalogs: &[crate::catalog::Catalog], build_texts: &[(String, 
     None
 }
 
+/// The compose-rules detekt plugin release the build adds: the version catalog's
+/// `io.nlopez.compose.rules:detekt` library, else that Maven coordinate in a build script
+/// (`detektPlugins("io.nlopez.compose.rules:detekt:0.6.2")`).
+fn compose_rules_version(catalogs: &[crate::catalog::Catalog], build_texts: &[(String, String)]) -> Option<(String, String)> {
+    const GROUP: &str = "io.nlopez.compose.rules";
+    for c in catalogs {
+        if let Some(v) = c.libraries.iter().find(|l| l.group == GROUP && l.name == "detekt").and_then(|l| c.resolve(l.version.as_ref()?)?.named()) {
+            return Some((v.to_string(), c.path.clone()));
+        }
+    }
+    for (f, text) in build_texts {
+        for quote in ['"', '\''] {
+            let coord = format!("{quote}{GROUP}:detekt:");
+            if let Some(at) = text.find(&coord) {
+                if let Some(v) = text[at + coord.len()..].split(quote).next().filter(|v| !v.is_empty() && !v.contains('$')) {
+                    return Some((v.to_string(), f.to_string()));
+                }
+            }
+        }
+    }
+    None
+}
+
 /// Whose baseline a file is, by its root element: detekt's `<SmellBaseline>`, lint's `<issues>`,
 /// ktlint's `<baseline>`.
 fn baseline_kind(path: &Path) -> Option<&'static str> {
@@ -1794,6 +1913,14 @@ pub fn render(found: &Found) -> String {
         )),
         None => {}
     }
+    if let Some((v, f)) = &found.compose_rules_version {
+        match crate::config::ComposeRulesVersion::parse(v) {
+            Some(_) => s.push_str(&format!("# The build adds compose-rules {v} to detekt ({f}): the Compose rules behave as that\n# release's.\ncompose-rules-version = \"{v}\"\n")),
+            None => s.push_str(&format!(
+                "# The build adds compose-rules {v} to detekt ({f}), a version init does not read; if it is\n# not the newest, say which:\n# compose-rules-version = \"0.6.2\"\n"
+            )),
+        }
+    }
     if let Some(f) = &found.detekt_plugin {
         s.push_str(&format!(
             "# {f} applies detekt's Gradle plugin, which checks the modules' source sets (src/), not their\n# build scripts:\ninclude = [\"**/src/**\"]\n"
@@ -1892,11 +2019,35 @@ pub fn render(found: &Found) -> String {
         },
     }
 
-    if let Some((opts, files)) = &found.convention_lint {
+    // Per module, the options are in `[[lint.modules]]` below: written here for every module they
+    // would be wrong for some.
+    let per_module = found.lint_modules.iter().any(|m| !m.opts.is_empty());
+    if let (Some((opts, files)), true) = (&found.convention_lint, per_module) {
+        let mut flat = String::new();
+        lint_option_lines(opts, &mut flat);
+        s.push_str(&format!("# {} set lint options for the modules that apply them: see [[lint.modules]] below.\n", files.join(", ")));
+        for l in flat.lines() {
+            s.push_str(&format!("# {l}\n"));
+        }
+    } else if let Some((opts, files)) = &found.convention_lint {
         s.push_str(&format!(
             "# {} sets these lint options (without .greenlight/model, convention plugins are not executed):\n",
             files.join(", ")
         ));
+        lint_option_lines(opts, &mut s);
+    }
+    if !found.lint_modules.is_empty() {
+        s.push_str("\n# What the convention plugins each module applies set (without .greenlight/model, convention\n# plugins are not executed); a module's own build script, and the model, win over these.\n");
+        for m in &found.lint_modules {
+            s.push_str(&format!("\n[[lint.modules]]\n# {} applies {}\npath = \"{}\"\n", m.script, m.from.join(", "), if m.dir.is_empty() { "." } else { m.dir.as_str() }));
+            if let Some(v) = m.min_sdk {
+                s.push_str(&format!("min-sdk = {v}\n"));
+            }
+            lint_option_lines(&m.opts, &mut s);
+        }
+    }
+    /// lint's options as `[lint]` and `[[lint.modules]]` keys, one per line.
+    fn lint_option_lines(opts: &crate::lintopts::LintOptions, s: &mut String) {
         for (key, val) in [
             ("warnings-as-errors", opts.warnings_as_errors),
             ("ignore-warnings", opts.ignore_warnings),
