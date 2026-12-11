@@ -7,8 +7,8 @@ run by real detekt and by greenlight over the same Kotlin, and the findings are 
 is the project's: greenlight must never report what detekt does not (an EXTRA finding is a release
 blocker); a finding it misses is a fidelity gap (`docs/KNOWN-GAPS.md` style), not a blocker.
 
-Scope: this run was made on the table that admitted 93 of 325 corpus rules. The release admits 167
-(`CORPUS-PARTITION.md`); the 74 added after this run are covered by the end-to-end cases and the
+Scope: this run was made on the table that admitted 93 of 325 corpus rules. The release admits 170
+(`CORPUS-PARTITION.md`); the 77 added after this run are covered by the end-to-end cases and the
 probes, and the corpus-scale comparison below has not been repeated for them.
 
 Result of the recorded run (greenlight at the commit that adds this file): **0 EXTRA findings over

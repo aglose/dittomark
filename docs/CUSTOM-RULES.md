@@ -430,7 +430,7 @@ Keep the checkstyle (XML) report on, and use no detekt baseline for this run (th
 The fourth form. When the rules are a module of the repository
 (`detektPlugins(project(":tests:detekt-rules"))`), greenlight reads them from their Kotlin source and
 runs the ones it can match exactly, with no build and no JVM. Editing a rule takes effect on the
-next run. Of the 325 rules of a corpus of 46 repositories, 167 run (measured,
+next run. Of the 325 rules of a corpus of 46 repositories, 170 run (measured,
 `tools/rulesrc/CORPUS-PARTITION.md`); the rest are named with their first blocker and left to
 detekt. How it works is `docs/RULESRC.md`.
 

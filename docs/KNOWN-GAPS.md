@@ -327,20 +327,20 @@ Measured on three corpora (Element X, 4,769 files; 761 files of detekt rule repo
 ## Rule sources (`[detekt] rule-sources`)
 
 - **What runs** (v0.3.0): a rule admitted whole over its call graph, every row it reaches
-  verified. Of the 325 rules of the 46-repository corpus, 167 are admitted (51.4%,
-  `tools/rulesrc/CORPUS-PARTITION.md`); the others are listed with their first blocker by
+  verified. Of the 325 rules of the 46-repository corpus, 170 are admitted (52.3%,
+  `tools/rulesrc/CORPUS-PARTITION.md`); the others (155) are listed with their first blocker by
   `rules --sources` and handed to detekt (`--not-running --format detekt-yml`). The refusals, each
-  rule counted once by its first blocker: type resolution (87 rules), PSI members not yet proven
-  against the compiler (39: `alias`, `path`, `chars`, `getOrNull`, `isOverride`, `renderName`, ...),
+  rule counted once by its first blocker: type resolution (69 rules), members not yet proven
+  against the compiler or not known (53: `alias`, `path`, `chars`, `isOverride`, `renderName`, ...),
   comment navigation (8), a provider that does something a source rule cannot reproduce
-  (concurrency, I/O: 5), I/O or the environment in a rule (3), PSI mutation / autocorrect (3),
-  syntax outside the subset (spread argument, inner class: 3), nested visitors (2), reflection
-  (2), `try`/`catch` (2), a visitor hook outside the delegation table (2), hash order
-  (1), regex captures (1). The `Regex(...)` refusals of the first v0.3.0 partition (26 rules) are
+  (concurrency, I/O: 5), I/O or the environment in a rule (3), nested visitors (3), PSI mutation /
+  autocorrect (3), syntax outside the subset (spread argument, inner class: 3), reflection (2),
+  `try`/`catch` (2), a visitor hook outside the delegation table (2), hash order (1), regex
+  captures (1). The `Regex(...)` refusals of the first v0.3.0 partition (26 rules) are
   gone: `Regex` runs on greenlight's port of `java.util.regex`, without capture groups (`groupValues`,
   `groups`, `destructured` refuse). Helpers in a module not listed in `rule-sources` are named as unknown, not assumed.
 - Differential gate (`tools/rulesrc/DIFFERENTIAL.md`, `DIFFERENTIAL-1X.md`), measured on the table
-  of the first partition (93 admitted rules; the 74 admitted after it are covered by the end-to-end
+  of the first partition (93 admitted rules; the 77 admitted after it are covered by the end-to-end
   cases and the probes, but the large differential runs were not repeated for them): over 124788
   real findings of the 28 admitted 2.x rules, greenlight reports 114959, none the real detekt does
   not (detekt 2.0.0-alpha.7, and alpha.5 for Faire's rules); over 16 1.x modules (64 admitted
@@ -365,6 +365,20 @@ Measured on three corpora (Element X, 4,769 files; 761 files of detekt rule repo
   effects visible to the rule, which no corpus rule has
   (`tests/rulesrc/conformance/lang/classes_subset.kt`).
 - No published rule jar is run, only rule modules with their sources in the repository.
+- State detekt keeps from one file to the next (`docs/RULESRC.md` section 6.1): a rule that
+  changes a top-level property, object, companion or enum entry stops (all its findings dropped,
+  one warning), even where detekt's result would not depend on the order of files. A rule that
+  only reads such state while it could change (a mutable collection, a `var`) stops as well when
+  any other rule stopped or a rule greenlight does not run is on. That rule may live in another
+  module and never touch the state, so this is conservative: it drops findings, it never adds
+  any. On the corpus (every module's rules on, over Element X and over `tests/fixtures`), no
+  admitted rule stops for either reason.
+- Importing a 1.x baseline, a primary constructor's finding is first tried with its 2.x-style
+  signature, which is its class's. When the same rule has an entry for the class, the
+  constructor's finding matches that entry, and its own 1.x entry (signed with the constructor's
+  text) is not tried and stays unmatched. So a constructor finding detekt 1.x never baselined is
+  suppressed by the class's entry: a miss, never an extra finding. The `is-public-local-v1` case
+  leaves primary constructors out for this reason. Secondary constructors match.
 - Discovery reads constants only. A rule set id, rule id or alias set that is computed
   (`System.getenv`, a function call) is shown as not read and counts as possibly on (handed off,
   fails strict mode). Option defaults that are expressions are shown as written.

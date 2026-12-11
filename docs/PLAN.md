@@ -168,7 +168,7 @@ the 46-repository corpus it finds every rule the providers register, with no id 
 
 v0.3.0 runs them: the PSI view, loader, evaluator, stdlib and detekt shim (WP05-11, 13, 14,
 `docs/RULESRC.md`) admit a rule whole when every row it reaches is proven, and run it in-process.
-167 of the corpus's 325 rules are admitted (`tools/rulesrc/CORPUS-PARTITION.md`); every end-to-end
+170 of the corpus's 325 rules are admitted (`tools/rulesrc/CORPUS-PARTITION.md`); every end-to-end
 case (`tests/rulesrc.rs`: 2.x on alpha.5 and alpha.7, 1.x on 1.23.8, `.kts` scripts,
 `[[detekt.sets]]`, suppression and configuration, the probe goldens) matches detekt's report and
 baseline exactly; Element X's two rules run from `tests/detekt-rules`; the differential gate

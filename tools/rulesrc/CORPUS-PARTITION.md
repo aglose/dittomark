@@ -34,7 +34,7 @@ GL_CORPUS=~/scratch/detekt-custom-corpus GL_PARTITION_OUT=tools/rulesrc/CORPUS-P
   cargo test --test rulesrc_admit corpus_partition -- --ignored
 ```
 
-then restore this header. Run on 2026-12-11 (v0.3.0, after E4: run-time safety gate, `analyze` and extension-overload refusals narrowed, the getOrNull, TextRange.contains and while-condition rows).
+then restore this header. Run on 2026-12-11 (v0.3.0, after E4: run-time safety gate, `analyze` and extension-overload refusals narrowed, the getOrNull, TextRange.contains and while-condition rows; re-run after the review fixes (shared-state check, bundled config in `rule_state`, `isPublic` of locals), which change no admission).
 
 ## With the table as it stands on this branch
 

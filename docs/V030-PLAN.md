@@ -15,8 +15,8 @@ what shipped. **measured** / **read** / **inferred** are as defined below.
   reports detekt's file, line, column, message, severity and baseline signature. Both API
   generations (2.x on alpha.5 and alpha.7, 1.x on 1.23.8) run, and so do `.kts` files and
   `[[detekt.sets]]` runs, which section 6.3 had left out. Of the 325 rules of the 46-repository
-  corpus, **167 are admitted (51.4%)**, 158 refused (`tools/rulesrc/CORPUS-PARTITION.md`: type
-  resolution 87, PSI members not proven 39, comment navigation 8, the rest 24). The first partition
+  corpus, **170 are admitted (52.3%)**, 155 refused (`tools/rulesrc/CORPUS-PARTITION.md`: type
+  resolution 69, members not proven or not known 53, comment navigation 8, the rest 25). The first partition
   of the release, before the later PSI and stdlib rows, admitted 93.
 - **Proof.** Every end-to-end case in `tests/rulesrc.rs` and every probe matches real detekt's
   report and baseline exactly. The differential gate ran real detekt (compiled rule modules, real
@@ -53,8 +53,8 @@ Not done:
   rules admitted after it are covered by the end-to-end cases, the probes and the conformance
   programs, not by a repeat of the corpus-scale run (read from `DIFFERENTIAL*.md`, which still
   say 93).
-- The 158 refused rules: type resolution (typed source rules over the resolver, 87), PSI members
-  not yet proven (39), comment, whitespace and KDoc navigation, PSI mutation and autocorrect,
+- The 155 refused rules: type resolution (typed source rules over the resolver, 69), members
+  not yet proven or not known (53), comment, whitespace and KDoc navigation, PSI mutation and autocorrect,
   `try`/`catch` and the rest of section 6.8. No published rule jar is run (`-sources.jar` input).
 - Admission does not type receivers (`docs/KNOWN-GAPS.md`); helpers in a module not listed in
   `rule-sources` are refused.

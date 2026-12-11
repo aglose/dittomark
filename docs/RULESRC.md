@@ -76,16 +76,20 @@ Every rulesrc submodule may carry `#![allow(dead_code)]` while its package is in
         admit::admit_provider / admit_rule    Admission + Option<RuleEntry> per rule
     RuleSources::of(inventory, cfg, metas)    activation (v0.2.4)
     RuleSources::admit(&loaded)               if run::EXECUTION: Runs | NotRun(refusal message)
-    run::register(cfg, registry, ..)          a leaked Origin::Custom meta per rule, a SourceRule per running rule
+    run::register(cfg, registry, ..)          an Origin::Custom meta per rule (interned: leaked once per
+                                              distinct value), a SourceRule per running rule; returns each
+                                              rule's merged config -> cfg.rule_source_configs
   engine worker, per file                     SourceRule::file(f, sink)  (.kt and .kts)
     psi::view_for(f, gen)                     PsiView, cached per thread; skip if has_errors()
     eval::Interp::new(program, gen, Some(FileCx))
     Interp::instantiate(entry, config)        fresh instance per file (detekt's semantics)
     detekt::run_rule(interp, rule)            preVisit / visit (psi::visit::accept) / postVisit
+    Interp::shared_check()                    a global/object/enum changed: stop; read one that could
+                                              change: Session::record_mutable_read (section 6.1)
     run::to_raw(cx, rule, reported)           Raw { off (bytes), node (k_anchor), msg, sig } -> Sink
     on Unwind::Stop                           nothing reported; Session::record_stop(set, id, file, stop)
   Engine::run                                 Session::begin_run(); main run; sets merged;
-                                              run::drop_stopped(cfg, metas, findings)
+                                              run::drop_stopped(cfg, metas, findings) (Session::settle first)
   cli check                                   prints cfg.warnings, then Session::warnings()
 ```
 
@@ -284,11 +288,44 @@ and `drop_stopped` removes every finding of the rule from the whole run. The CLI
 rule (the stop of the smallest file path). With `require-rule-sources = true` a stop exits 2
 (P-detekt).
 
+### 6.1 State detekt keeps from one file to the next (`shared.rs`)
+
+detekt runs every file in one JVM: top-level properties, objects (companions included) and enum
+entries are initialised once and keep whatever a rule does to them. greenlight gives every rule a
+fresh `Interp` on every file, so they start over. The two agree exactly when no file leaves them
+different from how they started, and greenlight checks that at run time:
+
+- When a root (`Root::Global`, `Object`, `Enum`) finishes initialising, `Interp` snapshots the graph
+  reachable from it (`Snapshot`): references by identity (`Value::same`, the `Rc`s kept alive),
+  primitives and strings by value, collections with their read-only flag, length and items, object
+  fields, closure frames, sequences, and host values through `HostValue::shared_state` (a
+  `StringBuilder`'s content, a `Rule`'s findings, ...). A `lazy` is compared with the value it held
+  when it completed (`Host::lazy_done`), so its first use in a file is not a change.
+- At the end of each file (`Interp::shared_check`), every root is snapshotted again. If anything
+  differs, the rule stops with `changes <what>, which detekt keeps from one file to the next`. A
+  change undone before the file ends (add, then remove) is not one.
+- A root that *could* change (a mutable collection, a `var` or `lateinit` field, a closure frame
+  with slots, a `StringBuilder`, a lazy holding any of these) is recorded as read
+  (`Session::record_mutable_read`). After the run, `Session::settle` stops such a rule too if
+  another rule stopped (greenlight did not see all of what that rule did) or if an active rule
+  exists that detekt runs and greenlight does not (refused, `rule-sources-off`, or a native port):
+  either may change the state in detekt unseen. The message names the root and the other rule.
+
+Read-only state (`setOf`, `mapOf`, `listOf`, `associate*`, `groupBy`, `eachCount`, a `by lazy`
+`Regex`, `const`s, objects of `val`s) is neither a change nor a mutable read, so rules that keep
+their tables at the top level keep running. A rule's own fields are per instance (one instance per
+file in both tools while the rule does not leak itself into a root), so they are not roots.
+Measured on the corpus (old and new binaries, every module's rules on, over Element X and over
+`tests/fixtures`): no admitted rule changes or newly stops.
+
 ## 7. Configuration
 
 A source rule is `Origin::Custom` (as a pack's rule): v0.2.4's Custom branch of
 `Config::rule_state` already reads `active`, `excludes` / `includes`, `aliases`,
-`ignoreAnnotated` and `severity`. Activation follows `PROBE-FINDINGS.md` (off unless `active:
+`ignoreAnnotated` and `severity`. For a source rule it reads them from the same YAML the rule's
+`Config` reads (`Config::rule_source_configs`, from `run::register`): the project's configuration
+over the module's own `config/config.yml` when detekt merges that in, so excludes, includes,
+aliases and severity the module bundles apply as in detekt. Activation follows `PROBE-FINDINGS.md` (off unless `active:
 true`; the module's `config/config.yml` only with build-upon-default or no config). Options are
 read by the rule through the shim's `Config` over `ConfigNode`. Baseline import matches only
 `Origin::Detekt` today (`baseline_import.rs` lines 670, 674, 1193): P-detekt widens those checks to
@@ -676,3 +713,34 @@ valid), so a name imported from a helper resolves like one of the module's:
   including `ConditionCouldBeLiftedAnalyzer.analyze`, whose `object : KtTreeVisitorVoid()` is
   `nested-visitor` (the language-only partition: 21 rules). Narrowing that walk to the
   receiver's proven class, and the nested visitor itself, are left for a later round.
+
+## 17. Review fixes (v0.3.0, F)
+
+- **State kept across files** (`shared.rs`, section 6.1): a rule that changes a global, object or
+  enum stops. A rule that reads one that could change stops when another rule stopped or a rule
+  greenlight does not run is on. E2e: `shared-state` (2.x) and `shared-state-v1` (1.x), with the
+  `stops = ...` key of `case.txt`.
+- **A module's bundled config** in `rule_state` (section 7). E2e: `bundled-config`,
+  `bundled-config-v1`.
+- **`isPublic` of locals.** psiUtil's `isPublic` is false for a declaration `KtPsiUtil.isLocal`
+  calls local, whatever its modifier. `members.rs` now transcribes
+  `KtPsiUtil.getEnclosingElementForLocalDeclaration` in full, and `g_is_public` applies it.
+  `isPrivate`, `isProtected` and `visibilityModifierType` read only the modifier and were already
+  right. `MembersDump.kt` used to print a visibility check under `isPublic`; it now prints
+  psiUtil's `isPublic`, and the psiutil dump row prints `KtPsiUtil.isLocal` for every
+  declaration. In the regenerated goldens (`tests/rulesrc/members`, `walk/*.members*`), only
+  `isPublic` lines changed (334, all true to false), each on a declaration whose golden `isLocal`
+  is true: `KtProperty` 94, `KtFunctionLiteral` 86, `KtParameter` 76,
+  `KtDestructuringDeclarationEntry` 28, `KtPropertyAccessor` 22, `KtDestructuringDeclaration` 14,
+  `KtNamedFunction` 6, `KtObjectDeclaration` 4, `KtClass` 2, `KtPrimaryConstructor` 2. New walk
+  case `walk/locals_visibility`. E2e: `is-public-local`, `is-public-local-v1`. A 1.x baseline signs
+  a constructor with its text (`signature.rs`, `legacy_entity_signature`).
+- **`[[detekt.sets]]` merge by rule set.** `engine::merge_run` matches a source rule by origin,
+  id and rule set (`same_rule`), so `Rv > Foo` and `Other > Foo` stay two rules: severity is
+  right, and `drop_stopped` drops only the stopped one. A unit test in `engine.rs`, and the e2e
+  case `sets-same-id`.
+- **Source metas** are interned by value (`leak_meta`): each distinct meta leaks once per process,
+  not once per rule per engine and per set run. `is_source_meta` returns false for any origin but
+  `Custom` without taking a lock; for `Custom` it looks the address up in a `HashSet` behind an
+  `RwLock`.
+- Partition after these fixes: 170 of 325 admitted, as before. They change no admission.
