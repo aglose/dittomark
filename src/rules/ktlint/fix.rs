@@ -1585,7 +1585,12 @@ fn fix_trailing_comma_decl(f: &KtFile, props: &Props, supp: &Suppressions, edits
         if f.tok(close).kind == T::Semi {
             // `B;` → `B,⏎;`: the comma goes right before the `;`, which moves to a line indented
             // as the white space before the last code leaf's parent (else as that leaf's line).
-            let parent = owner(f, prev);
+            // (An entry's name is the entry's own leaf in the compiler's tree: the white space is
+            // then the one before the entry, the comments bound to it included.)
+            let mut parent = owner(f, prev);
+            if f.tree.k(parent) == K::Name {
+                parent = f.tree.parent_of(parent).unwrap_or(parent);
+            }
             let pstart = crate::rules::psi::psi_start(f, parent);
             let indent = match super::line_util::leaf_at(f, pstart).and_then(|l| super::util::prev_leaf(f, l)) {
                 Some(l @ Leaf::Ws(..)) => String::from_utf8_lossy(l.text(f)).into_owned(),

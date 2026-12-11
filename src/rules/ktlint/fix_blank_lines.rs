@@ -260,11 +260,11 @@ pub(super) fn fix_spacing_between_declarations_with_annotations(
         let mut blank = false;
         let mut first_ws = None;
         each_gap_leaf(f, from, f.tok(first).start, |l| {
-            if l.is_ws() {
+            if let Leaf::Ws(s, e) = l {
                 if first_ws.is_none() {
-                    first_ws = Some(l.start(f));
+                    first_ws = Some((s, e));
                 }
-                if l.start(f) < start && l.text(f).iter().filter(|&&c| c == b'\n').count() > 1 {
+                if s < start && l.text(f).iter().filter(|&&c| c == b'\n').count() > 1 {
                     blank = true;
                 }
             }
@@ -272,12 +272,15 @@ pub(super) fn fix_spacing_between_declarations_with_annotations(
         if blank {
             continue;
         }
-        let Some(at) = first_ws else { continue };
+        let Some((at, at_end)) = first_ws else { continue };
         if supp.suppressed(at + 1, "standard:spacing-between-declarations-with-annotations") {
             continue;
         }
+        // The first white space after the code before the declaration becomes the blank line:
+        // the one before a comment that is not the declaration's own, and the one that follows
+        // the code on its line where a comment trails it.
         let replacement = format!("\n{}", indent20(f, start));
-        upsert_ws_before(f, start, replacement, edits);
+        edits.push(Edit { start: at as usize, end: at_end as usize, replacement });
     }
 }
 
