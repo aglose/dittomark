@@ -1,0 +1,3 @@
+version = 2.0.0-alpha.7
+run = main.yml src/main
+run = tests.yml src/test

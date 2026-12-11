@@ -1,4 +1,5 @@
 import com.intellij.openapi.util.Disposer
+import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFileFactory
 import com.intellij.psi.impl.PsiFileFactoryImpl
@@ -14,6 +15,12 @@ import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.*
 import org.jetbrains.kotlin.psi.psiUtil.anyDescendantOfType
 import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
+import org.jetbrains.kotlin.psi.psiUtil.containingClass
+import org.jetbrains.kotlin.psi.psiUtil.getSuperNames
+import org.jetbrains.kotlin.psi.psiUtil.isAncestor
+import org.jetbrains.kotlin.psi.psiUtil.isInImportDirective
+import org.jetbrains.kotlin.psi.psiUtil.referenceExpression
+import org.jetbrains.kotlin.resolve.calls.util.getCalleeExpressionIfAny
 import org.jetbrains.kotlin.psi.psiUtil.containingClassOrObject
 import org.jetbrains.kotlin.psi.psiUtil.findDescendantOfType
 import org.jetbrains.kotlin.psi.psiUtil.getCallNameExpression
@@ -23,6 +30,7 @@ import org.jetbrains.kotlin.psi.psiUtil.getStrictParentOfType
 import org.jetbrains.kotlin.psi.psiUtil.isAbstract
 import org.jetbrains.kotlin.psi.psiUtil.isPrivate
 import org.jetbrains.kotlin.psi.psiUtil.isProtected
+import org.jetbrains.kotlin.psi.psiUtil.isPublic
 import org.jetbrains.kotlin.psi.psiUtil.parents
 import org.jetbrains.kotlin.psi.psiUtil.parentsWithSelf
 import org.jetbrains.kotlin.psi.psiUtil.visibilityModifierType
@@ -126,12 +134,15 @@ object MembersDump {
 
     private fun dumpFile(ktFile: KtFile, fileName: String, utf16Len: Int, hasErrors: Boolean): String {
         val nodes = mutableListOf<KtElement>()
+        val others = mutableListOf<PsiElement>()
         val ids = IdentityHashMap<PsiElement, Int>()
 
         fun collect(el: PsiElement) {
             if (el is KtElement) {
                 ids[el] = nodes.size
                 nodes.add(el)
+            } else {
+                others.add(el)
             }
             var child = el.firstChild
             while (child != null) {
@@ -225,6 +236,7 @@ object MembersDump {
                 m["packageDirective"] = ref(el.packageDirective)
                 m["importList"] = ref(el.importList)
                 m["importDirectives"] = refList(el.importDirectives)
+                m["isScript"] = el.isScript().toString()
             }
 
             // KtPackageDirective
@@ -267,7 +279,8 @@ object MembersDump {
                 m["isPrivate"] = el.isPrivate().toString()
                 m["isInternal"] = el.hasModifier(KtTokens.INTERNAL_KEYWORD).toString()
                 m["isProtected"] = el.isProtected().toString()
-                m["isPublic"] = (el.visibilityModifierTypeOrDefault() == KtTokens.PUBLIC_KEYWORD).toString()
+                // psiUtil's `isPublic` (what rules call): false for a local declaration.
+                m["isPublic"] = el.isPublic.toString()
                 m["isAbstract"] = el.hasModifier(KtTokens.ABSTRACT_KEYWORD).toString()
                 m["visibilityModifierType"] = el.visibilityModifierType()?.toString() ?: "null"
             }
@@ -339,6 +352,7 @@ object MembersDump {
             // KtProperty
             if (el is KtProperty) {
                 m["isVar"] = el.isVar.toString()
+                m["isMember"] = el.isMember.toString()
                 m["isLocal"] = el.isLocal.toString()
                 m["isTopLevel"] = el.isTopLevel.toString()
                 m["hasInitializer"] = el.hasInitializer().toString()
@@ -429,6 +443,7 @@ object MembersDump {
                 m["argumentName"] = nullableQuote(el.getArgumentName()?.asName?.asString())
                 m["isNamed"] = el.isNamed().toString()
                 m["isSpread"] = el.isSpread.toString()
+                m["asElement"] = ref(el.asElement())
             }
 
             // KtLambdaArgument
@@ -495,6 +510,11 @@ object MembersDump {
                 m["else"] = ref(el.`else`)
             }
 
+            // KtWhileExpressionBase (while, do-while)
+            if (el is KtWhileExpressionBase) {
+                m["condition"] = ref(el.condition)
+            }
+
             // KtWhenExpression
             if (el is KtWhenExpression) {
                 m["subjectExpression"] = ref(el.subjectExpression)
@@ -554,11 +574,128 @@ object MembersDump {
                 }
             }
 
+
+            // ---- E3 rows (additive): members the corpus rules reach.
+            e3Members(el, ktFile, nodes, others, m, ::ref, ::refList, ::leafInfo)
+
             for ((k, v) in m) {
                 sb.append("  ").append(k).append('=').append(v).append('\n')
             }
         }
         return sb.toString()
+    }
+
+
+    /** `#a..#b` runs of consecutive ids, `[#1,#4..#9]`. */
+    private fun idRuns(idx: List<Int>): String {
+        val out = mutableListOf<String>()
+        var i = 0
+        while (i < idx.size) {
+            var j = i
+            while (j + 1 < idx.size && idx[j + 1] == idx[j] + 1) j++
+            out.add(if (j > i) "#${idx[i]}..#${idx[j]}" else "#${idx[i]}")
+            i = j + 1
+        }
+        return out.joinToString(",", "[", "]")
+    }
+
+    private fun e3Members(
+        el: KtElement,
+        ktFile: KtFile,
+        nodes: List<KtElement>,
+        others: List<PsiElement>,
+        m: TreeMap<String, String>,
+        ref: (PsiElement?) -> String,
+        refList: (List<PsiElement?>) -> String,
+        leafInfo: (PsiElement?) -> String,
+    ) {
+        el.containingClass()?.let { m["containingClass"] = ref(it) }
+        m["isAncestor"] = idRuns(nodes.indices.filter { el.isAncestor(nodes[it]) })
+        m["isAncestor.strict"] = idRuns(nodes.indices.filter { el.isAncestor(nodes[it], true) })
+        m["isAncestor.others"] = others.count { el.isAncestor(it) }.toString() + "/" + others.count { el.isAncestor(it, true) }
+        m["textOffset"] = el.textOffset.toString()
+        val text = el.text
+        m["textMatches"] = listOf(el.textMatches(text), el.textMatches(text.dropLast(1)), el.textMatches(text + "x")).joinToString(",")
+        m["textContains"] = listOf(el.textContains('\n'), el.textContains('a')).joinToString(",")
+        // TextRange.contains(Int) and contains(TextRange) (e3 run-time stops), on the element's range.
+        val r = el.textRange
+        m["textRange.contains"] = listOf(r.startOffset - 1, r.startOffset, r.endOffset - 1, r.endOffset).joinToString(",") { r.contains(it).toString() }
+        val pr = if (el is KtFile) r else el.parent.textRange
+        val ranges = listOf(r, pr, TextRange(r.startOffset, r.startOffset), TextRange(r.endOffset, r.endOffset + 1), TextRange(minOf(r.startOffset + 1, r.endOffset), r.endOffset))
+        m["textRange.containsRange"] = ranges.joinToString(",") { r.contains(it).toString() } + ";" + pr.contains(r)
+        el.getCalleeExpressionIfAny()?.let { m["getCalleeExpressionIfAny"] = ref(it) }
+        if (el is KtExpression) {
+            el.referenceExpression()?.let { m["referenceExpression()"] = ref(it) }
+            if (el.isInImportDirective()) m["isInImportDirective"] = "true"
+            val dep = KtPsiUtil.deparenthesize(el)
+            if (dep !== el) m["KtPsiUtil.deparenthesize"] = ref(dep)
+        }
+        if (el is KtDeclaration) {
+            m["KtPsiUtil.isLocal"] = KtPsiUtil.isLocal(el).toString()
+        }
+        if (el is KtNamedDeclaration) {
+            el.nameIdentifier?.let { m["nameIdentifier.textOffset"] = it.textOffset.toString() }
+        }
+        m["PsiTreeUtil.findChildrenOfType.KtCallExpression"] = refList(PsiTreeUtil.findChildrenOfType(el, KtCallExpression::class.java).toList())
+        m["PsiTreeUtil.findChildrenOfType.KtNamedFunction"] = refList(PsiTreeUtil.findChildrenOfType(el, KtNamedFunction::class.java).toList())
+
+        if (el is KtConstructor<*>) m["KtConstructor.getContainingClassOrObject"] = ref(el.getContainingClassOrObject())
+        if (el is KtClassOrObject) {
+            m["primaryConstructorParameters"] = refList(el.primaryConstructorParameters)
+            m["companionObjects"] = refList(el.companionObjects)
+            m["allConstructors"] = refList(el.allConstructors)
+            m["primaryConstructorParameterList"] = ref(el.getPrimaryConstructorParameterList())
+            m["superNames"] = el.getSuperNames().joinToString(",", "[", "]") { quote(it, 200) }
+        }
+        if (el is KtClassBody) {
+            m["properties"] = refList(el.properties)
+        }
+        if (el is KtParameter) {
+            m["ownerFunction"] = ref(el.ownerFunction)
+            // Only the 2.x compiler has it.
+            el.javaClass.methods.firstOrNull { it.name == "getOwnerDeclaration" && it.parameterCount == 0 }?.let {
+                m["ownerDeclaration"] = ref(it.invoke(el) as PsiElement?)
+            }
+            m["destructuringDeclaration"] = ref(el.destructuringDeclaration)
+            m["isLoopParameter"] = el.isLoopParameter.toString()
+        }
+        if (el is KtParameterList) {
+            m["parameters"] = refList(el.parameters)
+        }
+        if (el is KtImportList) {
+            m["imports"] = refList(el.imports)
+        }
+        if (el is KtFile) {
+            m["fileAnnotationList"] = ref(el.fileAnnotationList)
+            val len = el.textLength
+            val runs = mutableListOf<String>()
+            var last = ""
+            for (i in 0..len) {
+                val leaf = el.findElementAt(i)
+                val s = if (leaf == null) "null" else "${leaf.textRange.startOffset}..${leaf.textRange.endOffset}"
+                if (s != last) runs.add(s)
+                last = s
+            }
+            m["findElementAt"] = runs.joinToString(",", "[", "]")
+        }
+        if (el is KtCallableReferenceExpression) {
+            m["callableReference"] = ref(el.callableReference)
+        }
+        if (el is KtUserType) {
+            m["typeArgumentsAsTypes"] = refList(el.typeArgumentsAsTypes)
+        }
+        if (el is KtWhenEntry) {
+            m["arrow"] = leafInfo(el.arrow)
+            m["elseKeyword"] = leafInfo(el.elseKeyword)
+        }
+        if (el is KtValueArgument) {
+            m["argumentNameElement"] = ref(el.getArgumentName() as PsiElement?)
+            m["argumentName.identifier"] = nullableQuote(el.getArgumentName()?.asName?.identifier)
+        }
+        if (el is KtValueArgumentName) {
+            m["asName"] = quote(el.asName.asString(), 200)
+            m["referenceExpression"] = ref(el.referenceExpression)
+        }
     }
 
     private fun fnv1a64(bytes: ByteArray): String {

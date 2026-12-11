@@ -1,0 +1,6 @@
+class #0 fx.FxProvider Class , RuleSetProvider
+  init field ruleSetId = (row _ ["fx"])
+class #1 fx.FxRule Class : Rule
+  ctor (config@0) super ($0^0, "fixture")
+fun #0 Member FxProvider.instance() = (row _ [this^0.ruleSetId, (row _ [::new:FxRule])])
+fun #1 Member FxRule.visitNamedFunction(function@0) = {(method:visitNamedFunction super:this^0 [$0^0]); (let $1 $0^0.nextSibling); (if (Ne $1^0 Null) (method:report this^0 [(row _ [(row static:Entity [$0^0]), "next"])]))}

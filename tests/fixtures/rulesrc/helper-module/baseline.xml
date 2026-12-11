@@ -1,0 +1,16 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ForbiddenSuffix:Cases.kt:CacheUtil</ID>
+    <ID>ForbiddenSuffix:Cases.kt:ServiceHelper</ID>
+    <ID>ForbiddenSuffix:Cases.kt:UserRepositoryImpl</ID>
+    <ID>PrefixedFunctions:Cases.kt:Fine$fun getter</ID>
+    <ID>PrefixedFunctions:Cases.kt:UserRepositoryImpl$fun getUser: String</ID>
+    <ID>PrefixedFunctions:Cases.kt:UserRepositoryImpl$fun setName</ID>
+    <ID>ShortNames:Cases.kt:UserRepositoryImpl$ab: Int</ID>
+    <ID>ShortNames:Cases.kt:UserRepositoryImpl$fun go</ID>
+    <ID>ShortNames:Cases.kt:UserRepositoryImpl$id: Int</ID>
+    <ID>ShortNames:Cases.kt:UserRepositoryImpl$n: String</ID>
+  </CurrentIssues>
+</SmellBaseline>

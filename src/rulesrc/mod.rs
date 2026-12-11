@@ -1,42 +1,56 @@
-//! Rule sources: a project's own detekt rules, read from their Kotlin source.
+//! Rule sources: a project's own detekt rules, read from their Kotlin source and (from v0.3.0)
+//! run by greenlight itself.
 //!
 //! `[detekt] rule-sources` names the project's detekt rule modules. greenlight reads them with
 //! its own Kotlin parser and knows, without a build or a JVM, which rule sets and rules they
-//! register, under which ids, with which options.
+//! register, under which ids, with which options; v0.3.0 lowers each rule to an IR, admits it
+//! whole or refuses it whole against one allow-list, and evaluates the admitted ones over a PSI
+//! view exact with the Kotlin compiler's.
 //!
-//! # What this release does, and what it does not
+//! # State (v0.3.0: execution on)
 //!
-//! v0.2.4 ships the **inventory**: discovery ([`discover`]), activation as detekt would decide
+//! v0.2.4 shipped the **inventory**: discovery ([`discover`]), activation as detekt would decide
 //! it ([`RuleSources`]), precise warnings, `greenlight rules --sources`, the hand-off
 //! configuration for the JVM run ([`handoff`]) and `require-rule-sources`.
 //!
-//! **No source rule is executed in this release.** Every active rule's status is "not run:
-//! source execution arrives in v0.3.0" ([`NOT_IN_THIS_RELEASE`]), nothing here produces a
-//! finding, and the registry hook ([`attach`]) registers no rule. The interpreter (the PSI view,
-//! the loader with its allow-list, the evaluator) follows in v0.3.0 on the interfaces frozen
-//! here:
+//! v0.3.0 runs them ([`run::EXECUTION`]): every rule is loaded ([`load`]), admitted or refused
+//! whole, and an active admitted rule's status is "runs"; a refused one is "not run" with its
+//! refusal (the construct, its place, why), warned about and handed off to the detekt run as
+//! before (`docs/RULESRC.md`).
 //!
-//! | Interface | File | Filled by |
+//! | Interface | File | Package |
 //! |---|---|---|
-//! | Rule spec: what a module registers | [`spec`] | discovery (this release) |
-//! | Source index: files, classes, name resolution | [`index`] | this release; the loader reads it |
-//! | Allow-list rows: language, stdlib, PSI members, detekt API | [`allow`] | WP06, WP08, WP10, WP11 |
-//! | PSI view: greenlight's tree as Kotlin PSI | [`psi`] | WP05-07 |
-//! | IR: an admitted rule, lowered | [`ir`] | WP08 |
-//! | Values | [`value`] | WP09 |
-//! | Evaluator and its report sink | [`eval`] | WP09-11 |
+//! | Rule spec, refusals, stops | [`spec`] | shared (additive only) |
+//! | Source index, discovery | [`index`], [`discover`] | v0.2.4 (P-lower may add) |
+//! | PSI view, classes, tokens, members, walker, member dump | [`psi`] | P-psi |
+//! | IR | [`ir`] | P-lower (agreed variants only) |
+//! | Lowering, admission, loading | [`lower`], [`admit`], [`load`] | P-lower |
+//! | Builtin table and host interface | [`allow`] | P-eval (types); rows by each package |
+//! | Values, evaluator | [`value`], [`eval`] | P-eval |
+//! | Kotlin stdlib rows | [`stdlib`] | P-stdlib |
+//! | detekt API shim, engine integration | [`detekt`], [`run`] | P-detekt |
 //!
 //! The oracle tooling that proves each of them against real detekt is `tools/rulesrc/`
 //! (maintainers only; CI runs no JVM).
 
+pub mod admit;
 pub mod allow;
+pub mod detekt;
 pub mod discover;
 pub mod eval;
 pub mod handoff;
 pub mod index;
 pub mod ir;
+#[cfg(test)]
+mod lang_conformance;
+pub mod load;
+pub mod lower;
+pub mod modules;
 pub mod psi;
+pub mod run;
+pub mod shared;
 pub mod spec;
+pub mod stdlib;
 pub mod value;
 
 use crate::config::Config;
@@ -44,7 +58,8 @@ use crate::rules::{Origin, RuleMeta};
 use crate::yaml::Yaml;
 pub use spec::*;
 
-/// Why no source rule runs in this release. Printed for every active rule.
+/// Why no source rule runs, with execution off ([`run::EXECUTION`]): the status of every active
+/// rule then, as in v0.2.4.
 pub const NOT_IN_THIS_RELEASE: &str = "source execution arrives in v0.3.0";
 
 /// Whether the detekt configuration turns a rule on.
@@ -61,7 +76,7 @@ pub enum Activation {
 /// What happens to a rule in this run.
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum Status {
-    /// greenlight runs it from its source. No rule in v0.2.4.
+    /// greenlight runs it from its source (admitted, v0.3.0).
     Runs,
     /// A loaded rule pack, plugin or rule crate has a rule of this set and id: that one runs.
     Native,
@@ -111,7 +126,13 @@ impl RuleSources {
     /// are the run's native rules (a pack's or plugin's rule of the same set and id runs in the
     /// source rule's place).
     pub fn load(cfg: &Config, metas: &[&RuleMeta]) -> RuleSources {
-        RuleSources::of(discover::discover(&cfg.root, &cfg.rule_sources), cfg, metas)
+        if !run::EXECUTION {
+            return RuleSources::of(discover::discover(&cfg.root, &cfg.rule_sources), cfg, metas);
+        }
+        let loaded = cfg.rulesrc_session.loaded(cfg);
+        let mut sources = RuleSources::of(loaded.inventory.clone(), cfg, metas);
+        sources.admit(&loaded);
+        sources
     }
 
     /// The statuses of an inventory already read.
@@ -140,6 +161,55 @@ impl RuleSources {
         RuleSources { inventory, rows }
     }
 
+    /// The statuses under the loader's admission (`run::EXECUTION` only): an admitted rule that
+    /// would be `NotRun` becomes `Runs`; a refused one is `NotRun(refusal)` and gets the
+    /// refusal as its first blocker. `loaded` must be of the same inventory.
+    pub fn admit(&mut self, loaded: &load::Loaded) {
+        for row in &mut self.rows {
+            let Some(l) = loaded.rule(row.module, row.set, row.rule) else {
+                // Not the inventory's own text ("arrives in v0.3.0"): execution is on.
+                if matches!(row.status, Status::NotRun(_)) {
+                    row.status = Status::NotRun("greenlight did not load it from the module's sources".to_string());
+                }
+                continue;
+            };
+            let set = &mut self.inventory.modules[row.module].rule_sets[row.set];
+            let registration = set.registration;
+            let rule = &mut set.rules[row.rule];
+            // The refusal is the rule's first blocker whatever its status.
+            if let Some(r) = l.refusal() {
+                if r.kind != RefusalKind::NotImplemented {
+                    rule.blockers.insert(0, r.blocker());
+                }
+            }
+            // A provider detekt does not load runs nothing there (`PROBE-FINDINGS.md`, 10): a
+            // provider listed only for the other API generation is off, one found nowhere in the
+            // source tree is not run (its services file may be generated by the build).
+            if matches!(row.status, Status::NotRun(_)) {
+                match registration {
+                    Registration::OtherApi => {
+                        row.status = Status::Off("its provider is listed only in the other detekt API generation's services file, which detekt does not load");
+                        continue;
+                    }
+                    Registration::NotFound => {
+                        row.status = Status::NotRun("its provider is registered nowhere in the source tree (no services file, no @AutoService), so greenlight cannot tell that detekt loads it".to_string());
+                        continue;
+                    }
+                    Registration::Services | Registration::AutoService => {}
+                }
+            }
+            match l.refusal() {
+                Some(r) => {
+                    if matches!(row.status, Status::NotRun(_)) {
+                        row.status = Status::NotRun(r.message());
+                    }
+                }
+                None if l.admitted() && matches!(row.status, Status::NotRun(_)) => row.status = Status::Runs,
+                None => {}
+            }
+        }
+    }
+
     pub fn set_of(&self, row: &Row) -> &RuleSetSpec {
         &self.inventory.modules[row.module].rule_sets[row.set]
     }
@@ -157,7 +227,7 @@ impl RuleSources {
     }
 
     /// `set > id (file:line)` of a row, for messages.
-    fn name_of(&self, row: &Row) -> String {
+    pub(crate) fn name_of(&self, row: &Row) -> String {
         let (set, rule) = (self.set_of(row), self.rule_of(row));
         format!("{} > {} ({})", set.shown_id(), rule.shown_id(), rule.loc)
     }
@@ -290,20 +360,31 @@ fn activation(cfg: &Config, module: &SourceModule, set: &RuleSetSpec, rule: &Rul
     }
 }
 
-/// The engine's hook: read the rule sources of the main run, note what the user must know, and
-/// (from v0.3.0) register the admitted rules with the registry. In this release it registers
-/// nothing.
+/// The engine's hook, for every detekt run: read the rule sources (once per session:
+/// `run::Session::loaded`), register the admitted rules with the registry (`run::register`),
+/// and, in the main run, note what the user must know and return the statuses.
 ///
-/// A `[[detekt.sets]]` run (`files_within`) has no rule sources, as it has no packs or plugins.
+/// A `[[detekt.sets]]` run (`files_within`) runs the same source rules over its files (detekt
+/// loads its plugins for each run) and warns nothing of its own: the main run's warnings cover
+/// it, and its stops go to the shared session.
 pub fn attach(cfg: &mut Config, registry: &mut crate::rules::Registry) -> Option<RuleSources> {
-    if cfg.rule_sources.is_empty() || !cfg.files_within.is_empty() {
+    if cfg.rule_sources.is_empty() {
         return None;
     }
+    let main = cfg.files_within.is_empty();
     let metas = registry.metas();
-    let sources = RuleSources::load(cfg, &metas);
+    let loaded = cfg.rulesrc_session.loaded(cfg);
+    let mut sources = RuleSources::of(loaded.inventory.clone(), cfg, &metas);
+    if run::EXECUTION {
+        sources.admit(&loaded);
+    }
+    cfg.rule_source_configs = run::register(cfg, registry, &sources, &loaded);
     // The rule sets the sources provide are known: `check_unknown_detekt_config` then leaves
     // them to the per-rule notes here.
     cfg.rule_source_sets = sources.set_ids();
+    if !main {
+        return None;
+    }
     if cfg.detekt_enabled {
         let warnings = sources.warnings(cfg);
         cfg.warnings.extend(warnings);
@@ -390,9 +471,17 @@ pub fn render_text(s: &RuleSources, not_running: bool) -> String {
         s.inventory.modules.len(),
         if s.inventory.modules.len() == 1 { "" } else { "s" },
     ));
-    out.push_str(&format!(
-        "No source rule runs in this release: {NOT_IN_THIS_RELEASE}. Keep these rules in the detekt run and import its report;\n`greenlight rules --sources --not-running --format detekt-yml` writes the configuration for that run.\n"
-    ));
+    if !run::EXECUTION {
+        out.push_str(&format!(
+            "No source rule runs in this release: {NOT_IN_THIS_RELEASE}. Keep these rules in the detekt run and import its report;\n`greenlight rules --sources --not-running --format detekt-yml` writes the configuration for that run.\n"
+        ));
+    } else if not_run > 0 {
+        out.push_str(&format!(
+            "{not_run} active rule{} not run here: keep {} in the detekt run and import its report;\n`greenlight rules --sources --not-running --format detekt-yml` writes the configuration for that run.\n",
+            if not_run == 1 { " is" } else { "s are" },
+            if not_run == 1 { "it" } else { "them" },
+        ));
+    }
     out
 }
 
@@ -458,14 +547,21 @@ pub fn render_json(s: &RuleSources, not_running: bool) -> String {
 }
 
 /// `greenlight rules --source-subset`: the allow-list the loader admits rules against, printed
-/// from the tables the loader uses. In this release the tables are empty.
+/// from the table the loader uses (`allow::Table::global`, `admit::LANGUAGE`). `rows` counts
+/// what admission accepts; pending rows are written and not yet proven.
 pub fn render_subset() -> String {
     let mut out = String::new();
     let tables = allow::tables();
     for t in &tables {
-        out.push_str(&format!("{}: {} row{}\n", t.name, t.rows, if t.rows == 1 { "" } else { "s" }));
+        out.push_str(&format!("{}: {} row{}", t.name, t.rows, if t.rows == 1 { "" } else { "s" }));
+        if t.pending > 0 || t.refused > 0 {
+            out.push_str(&format!(" ({} pending, {} refused)", t.pending, t.refused));
+        }
+        out.push('\n');
     }
-    out.push_str(&format!("No construct is admitted in this release: {NOT_IN_THIS_RELEASE}.\n"));
+    if !run::EXECUTION || tables.iter().all(|t| t.rows == 0) {
+        out.push_str(&format!("No construct is admitted in this release: {NOT_IN_THIS_RELEASE}.\n"));
+    }
     out
 }
 

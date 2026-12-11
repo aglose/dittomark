@@ -33,8 +33,8 @@ macro_rules! run_options {
   --rules PACK           A custom rule pack (YAML) to run as well (may repeat)
   --plugin LIB           A rule plugin (shared library) to run as well (may repeat)
   --rule-sources DIR     A detekt rule module read from its Kotlin source ([detekt] rule-sources;
-                         may repeat). Its active rules are listed in warnings: no source rule runs
-                         in this release (`greenlight rules --sources`)
+                         may repeat). Its active rules that greenlight admits run; each other one
+                         is named in a warning with why (`greenlight rules --sources`)
   --threads N            Worker threads (default: one per core)
   --classpath FILE       A file listing the libraries the code compiles against, for the rules that need types
                          (default: from the model `greenlight model` wrote)
@@ -42,13 +42,15 @@ macro_rules! run_options {
                          syntax-only run (greenlight.toml: [types] enabled = false)
   --require-model        Fail (exit 2) if .greenlight/model is missing, unreadable or out of date, instead
                          of running with library types unknown ([types] require-model = true)
-  --stale-model POLICY   What a .greenlight/model older than the build files does ([types] stale-model):
-                         partial (the default): when only some modules' own build files changed, keep
+  --stale-model POLICY   What a .greenlight/model older than the build files does ([model] stale):
+                         hold (the default): when only some modules' own build files changed, keep
                            it, and do not judge the rules that need types or the model in those
-                           modules and the ones that depend on them (a warning names them); when a
-                           file every module depends on changed, fail (exit 2)
-                         ignore: go on without the model, with a warning
+                           modules and the ones that depend on them (a warning names them, and
+                           `greenlight model --only-stale` re-resolves them); when a file every
+                           module depends on changed, fail (exit 2)
+                         drop: go on without the model, with a warning
                          fail: fail (exit 2) on any change
+                         (partial and ignore are the older names of hold and drop)
   --no-cache             Read those libraries afresh, and keep nothing of them for the next run
   --stats                Print timings and counts to standard error
   --quiet                Print nothing but the report
@@ -300,8 +302,9 @@ it is implemented and whether it is on by default.
 
 With --sources, list the project's own detekt rules read from source ([detekt] rule-sources): rule
 set, id, detekt API generation (1.x / 2.x), status under the project's detekt configuration, and
-the first construct known to keep the rule from running. No source rule runs in this release:
-every active one is \"not run: source execution arrives in v0.3.0\".
+the first construct known to keep the rule from running. An active rule greenlight admits
+\"runs\"; one it refuses is \"not run\" with the construct, its place and why (keep those in the
+detekt run: --not-running --format detekt-yml).
 
 Options:
   --unported             Only the rules that are not run natively, with the reason
@@ -310,11 +313,13 @@ Options:
                          aliases, default_excludes (with --unported: id, origin, set, reason)
   --rules PACK           Include the rules of a custom rule pack (may repeat)
   --plugin LIB           Include the rules of a rule plugin (may repeat)
-  --sources              The rules of [detekt] rule-sources (and --rule-sources DIR), with their status
+  --sources              The rules of [detekt] rule-sources (and --rule-sources DIR), with their status:
+                         `runs` (`check` runs it from its source), `off`, or `not run` with why
   --not-running          With --sources: only the rules the detekt run is still needed for
   --format detekt-yml    With --sources --not-running: the detekt configuration that runs exactly
                          those rules, and the [import] lines that bring its report back
-  --source-subset        The allow-list source rules are admitted against (empty in this release)
+  --source-subset        The allow-list source rules are admitted against: rows per table, with
+                         those not yet proven (pending) and those refused on purpose
 ",
         "explain" => "\
 Usage: greenlight explain RULE [--json] [--rules PACK] [--plugin LIB]
@@ -345,13 +350,15 @@ Parity options:
             run_options!(),
         ),
         "dump" => "\
-Usage: greenlight dump FILE [--leaves|--psi]
+Usage: greenlight dump FILE [--leaves|--psi|--psi-members [--api 1|2]]
 
 Print a Kotlin file's syntax tree.
 
 Options:
   --leaves               Print ktlint's leaves (white space and comments included) instead
   --psi                  Print the compiler's tree as ktlint walks it (every element and leaf)
+  --psi-members          Print the PSI view source rules see (elements and members), as
+                         tools/rulesrc/members-dump.sh prints the compiler's; --api 1: detekt 1.x's
 ",
         "parse-check" => "\
 Usage: greenlight parse-check PATH...
@@ -468,8 +475,10 @@ struct Args {
     detekt_yml: bool,
     /// `rules --source-subset`: the allow-list source rules are admitted against.
     source_subset: bool,
-    /// `dump --psi-members`: reserved for the PSI view's member dump (v0.3.0).
+    /// `dump --psi-members`: the PSI view's member dump (`tests/rulesrc/members`).
     psi_members: bool,
+    /// `dump --psi-members --api 1`: detekt 1.x's compiler (default 2).
+    psi_api: Option<String>,
     rest: Vec<String>,
 }
 
@@ -533,6 +542,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         detekt_yml: false,
         source_subset: false,
         psi_members: false,
+        psi_api: None,
         rest: Vec::new(),
     };
     let mut i = 0;
@@ -580,6 +590,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--not-running" => a.not_running = true,
             "--source-subset" => a.source_subset = true,
             "--psi-members" => a.psi_members = true,
+            "--api" => a.psi_api = Some(value()?),
             "--output" => a.output = Some(PathBuf::from(value()?)),
             "--threads" => a.threads = value()?.parse().map_err(|_| "--threads needs a number".to_string())?,
             "--classpath" => a.classpath.push(PathBuf::from(value()?)),
@@ -603,7 +614,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             "--require-model" => a.require_model = true,
             "--stale-model" => {
                 let v = value()?;
-                a.stale_model = Some(crate::config::StaleModel::parse(&v).ok_or_else(|| format!("--stale-model takes partial, ignore or fail, not `{v}`"))?);
+                a.stale_model = Some(crate::config::StaleModel::parse(&v).ok_or_else(|| format!("--stale-model takes hold, drop or fail, not `{v}`"))?);
             }
             "--prune" => a.prune = true,
             "--update" => a.update = true,
@@ -642,6 +653,19 @@ fn default_cache_dir() -> Option<PathBuf> {
         var("XDG_CACHE_HOME").or_else(|| var("HOME").map(|h| h.join(".cache")))?
     };
     Some(base.join("greenlight"))
+}
+
+/// `--stats`: the time `build_config` spent loading plugins and rule packs.
+static PACKS_US: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// `--stats`: the parts of the time before the run, in microseconds.
+#[derive(Default, Clone, Copy)]
+struct SetupParts {
+    config: u64,
+    packs: u64,
+    model_read: u64,
+    engine_new: u64,
+    model_apply: u64,
 }
 
 fn build_config(a: &Args, root: &Path) -> Result<Config, String> {
@@ -729,12 +753,14 @@ fn build_config(a: &Args, root: &Path) -> Result<Config, String> {
     cfg.rule_sources.extend(a.rule_sources.iter().cloned());
     cfg.rule_packs.extend(a.rule_packs.iter().cloned());
     cfg.plugins.extend(a.plugins.iter().cloned());
+    let t_packs = Instant::now();
     for p in &cfg.plugins {
         crate::plugin::load(p)?;
     }
     for p in &cfg.rule_packs {
         crate::custom::load(p)?;
     }
+    PACKS_US.store(t_packs.elapsed().as_micros() as u64, std::sync::atomic::Ordering::Relaxed);
     cfg.import_lint.extend(a.import_lint.iter().cloned());
     cfg.import_detekt.extend(a.import_detekt.iter().cloned());
     cfg.import_ktlint.extend(a.import_ktlint.iter().cloned());
@@ -778,7 +804,7 @@ fn split_globs(s: &str) -> Vec<String> {
     out
 }
 
-fn print_stats(run: &Run, engine: &Engine, setup: std::time::Duration, total: std::time::Duration) {
+fn print_stats(run: &Run, engine: &Engine, setup: std::time::Duration, total: std::time::Duration, parts: SetupParts) {
     let s = run.stats;
     eprintln!(
         "greenlight: {} Kotlin + {} XML + {} Gradle files, {} lines, {:.1} MB in {:.1} ms (setup {:.1} ms); {} rules on; {} findings",
@@ -792,6 +818,17 @@ fn print_stats(run: &Run, engine: &Engine, setup: std::time::Duration, total: st
         engine.states.iter().filter(|st| st.active).count(),
         run.findings.len(),
     );
+    {
+        let ms = |us: u64| us as f64 / 1e3;
+        eprintln!(
+            "greenlight: setup: config and YAML {:.1} ms, plugins and rule packs {:.1} ms, model read {:.1} ms, Engine::new {:.1} ms, model and classpath {:.1} ms",
+            ms(parts.config),
+            ms(parts.packs),
+            ms(parts.model_read),
+            ms(parts.engine_new),
+            ms(parts.model_apply),
+        );
+    }
     if !engine.cfg.types_enabled {
         eprintln!("greenlight: type rules: off (--no-types or [types] enabled = false): no second pass, no libraries read");
     }
@@ -851,17 +888,29 @@ fn print_timings(t: &crate::engine::Timings, engine: &Engine, second_us: u64) {
     if second_us > 0 {
         parts.push(format!("second pass {:.1} ms", ms(second_us)));
     }
+    if t.conclude_us > 0 {
+        parts.push(format!("conclude {:.1} ms (second pass included)", ms(t.conclude_us)));
+    }
     if t.project_us > 0 {
         parts.push(format!("project checks {:.1} ms", ms(t.project_us)));
+    }
+    if t.classpath_open_us > 0 {
+        parts.push(format!("classpath and library cache open {:.1} ms", ms(t.classpath_open_us)));
     }
     for (include, us) in &t.sets {
         parts.push(format!("[[detekt.sets]] {include}: {:.1} ms", ms(*us)));
     }
     eprintln!("greenlight: time: {}", parts.join(", "));
+    let mut checks: Vec<(usize, u64)> = t.check_us.iter().copied().filter(|&(_, us)| us >= 1000).collect();
+    checks.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+    if !checks.is_empty() {
+        let top: Vec<String> = checks.iter().take(10).map(|&(r, us)| format!("{} {:.1} ms", engine.timed_rule_name(r), ms(us))).collect();
+        eprintln!("greenlight: slowest project checks: {}", top.join(", "));
+    }
     let mut rules: Vec<(usize, u64)> = t.rule_us.iter().copied().enumerate().filter(|&(_, us)| us >= 1000).collect();
     rules.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
     if !rules.is_empty() {
-        let top: Vec<String> = rules.iter().take(10).map(|&(r, us)| format!("{} {:.1} ms", engine.timed_rule_name(r), ms(us))).collect();
+        let top: Vec<String> = rules.iter().take(15).map(|&(r, us)| format!("{} {:.1} ms", engine.timed_rule_name(r), ms(us))).collect();
         eprintln!("greenlight: slowest rules (their second-pass and project parts, summed over the threads): {}", top.join(", "));
     }
 }
@@ -915,6 +964,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
         return nothing_to_check(a);
     }
     let mut cfg = build_config(a, &scope.root)?;
+    let t_cfg = Instant::now();
     cfg.targets = targets.clone().map(std::sync::Arc::new);
     cfg.last_run = std::env::var_os("GREENLIGHT_SEM_REPEAT").is_none();
     if write_baseline && crate::baseline_import::has_ktlint_baseline(&a.import, &cfg.root) {
@@ -925,14 +975,16 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     // custom source sets, vectorDrawable flags, and detekt configs apply (while keeping
     // classpath/warnings deferred until `engine.needs_types()`).
     // A model older than the build files stops the run here, or is kept for the modules it is
-    // still good for (`[types] stale-model`).
+    // still good for (`[model] stale`).
     let model_read = crate::model::read_for(&mut cfg);
     if let Some((_, Some(m), _)) = &model_read {
         if cfg.model.is_none() {
             cfg.model = Some(m.clone());
         }
     }
+    let t_model = Instant::now();
     let mut engine = Engine::new(cfg);
+    let t_engine = Instant::now();
     if !engine.config_errors.is_empty() {
         // detekt fails the run on an invalid configuration, before analysing anything.
         for e in &engine.config_errors {
@@ -967,7 +1019,16 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     let mut run = engine.run();
     let t2 = Instant::now();
     if a.stats {
-        print_stats(&run, &engine, t1 - t0, t2 - t0);
+        let packs = PACKS_US.load(std::sync::atomic::Ordering::Relaxed);
+        let us = |d: std::time::Duration| d.as_micros() as u64;
+        let parts = SetupParts {
+            config: us(t_cfg - t0).saturating_sub(packs),
+            packs,
+            model_read: us(t_model - t_cfg),
+            engine_new: us(t_engine - t_model),
+            model_apply: us(t1 - t_engine),
+        };
+        print_stats(&run, &engine, t1 - t0, t2 - t0, parts);
         if let Some(t) = &targets {
             let n = run.files.iter().filter(|f| t.contains(&f.rel)).count();
             if engine.narrows() {
@@ -979,6 +1040,14 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     }
     for w in &engine.cfg.warnings {
         eprintln!("greenlight: warning: {w}");
+    }
+    // Source rules that stopped during the run (their findings are already dropped).
+    for w in engine.cfg.rulesrc_session.warnings() {
+        eprintln!("greenlight: warning: {w}");
+    }
+    // `require-rule-sources = true`: a rule that stopped on a file is a rule that did not run.
+    if engine.cfg.require_rule_sources && engine.cfg.rulesrc_session.any_stopped() {
+        return Err("require-rule-sources: a source rule stopped during the run (see the warnings above)".to_string());
     }
     if !a.quiet {
         for n in engine.notes.lock().unwrap().iter() {
@@ -1010,7 +1079,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
         let files = &run.files;
         run.findings.retain(|f| t.contains(&files[f.file as usize].rel));
     }
-    let active = |o: Origin, id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.origin == o && m.id == id && st.active);
+    let active = |o: Origin, id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| crate::rulesrc::run::origin_is(m, o) && m.id == id && st.active);
     // The rules `--no-types` turned off (the engine's answer, after configuration, per file: a
     // `[[detekt.sets]]` run answers for its own files): their baseline entries there are neither
     // matched nor gone.
@@ -1076,7 +1145,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
             let no_libraries = engine.cfg.classpath.is_empty() && engine.cfg.model.is_none();
             let status = |o: Origin, id: &str| {
                 use crate::baseline_import::RuleStatus;
-                let Some(i) = engine.metas.iter().position(|m| m.origin == o && m.id == id) else { return RuleStatus::NotPorted };
+                let Some(i) = engine.metas.iter().position(|m| crate::rulesrc::run::origin_is(m, o) && m.id == id) else { return RuleStatus::NotPorted };
                 let typed = typed.get(i).copied().unwrap_or(false);
                 if engine.states[i].active {
                     if typed && no_libraries {
@@ -1702,6 +1771,9 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
     } else {
         engine.run()
     };
+    for w in engine.cfg.rulesrc_session.warnings() {
+        eprintln!("greenlight: warning: {w}");
+    }
     let mut expected = Vec::new();
     for p in &detekt_files {
         expected.extend(oracle::read_detekt(p, &root)?);
@@ -1722,7 +1794,7 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
     if a.baseline.is_some() && !a.no_baseline {
         if let Some(bl_path) = &engine.cfg.baseline {
             let b = Baseline::load(bl_path)?;
-            let active_origin = |o: Origin, id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.origin == o && m.id == id && st.active);
+            let active_origin = |o: Origin, id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| crate::rulesrc::run::origin_is(m, o) && m.id == id && st.active);
             let typed_off = |file: &str, rule: &str| engine.types_off_for(file, rule);
             let targeted = |file: &str| targets.as_ref().is_none_or(|t| t.contains(file));
             let (fresh, stale) = b.diff_judging(&run, &|file, rule| !typed_off(file, rule) && targeted(file));
@@ -1863,8 +1935,14 @@ fn cmd_dump(a: &Args) -> Result<i32, String> {
     f.script = ws.script;
     let mut out = String::new();
     if a.psi_members {
-        // The hook for the PSI view's member dump (`tests/rulesrc/members/*.members`).
-        return Err(format!("dump --psi-members: the PSI view is not in this release ({})", crate::rulesrc::NOT_IN_THIS_RELEASE));
+        // The PSI view's member dump (`tests/rulesrc/members/*.members`; `--api 1`: detekt 1.x's compiler).
+        let gen = match a.psi_api.as_deref() {
+            None | Some("2") => crate::rulesrc::ApiGen::V2,
+            Some("1") => crate::rulesrc::ApiGen::V1,
+            Some(v) => return Err(format!("--api takes 1 or 2, not `{v}`")),
+        };
+        print!("{}", crate::rulesrc::psi::dump::psi_members(&f, gen)?);
+        return Ok(0);
     }
     if a.psi {
         out = crate::rules::ktlint::psi_ast::dump(&f);

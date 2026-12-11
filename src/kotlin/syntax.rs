@@ -303,12 +303,19 @@ pub struct KtFile<'a> {
     pub root: &'a str,
     /// A Kotlin script (`.kts`): its statements are the file's top level.
     pub script: bool,
+    /// The file's import directives, read the first time something asks (`import_table`).
+    pub imports: std::sync::OnceLock<Vec<crate::rules::android::ImportSpan>>,
 }
 
 impl<'a> KtFile<'a> {
     /// A file of a project whose root is not known, not a script.
     pub fn new(path: &'a str, src: &'a [u8], lexed: &'a Lexed, tree: &'a Tree) -> KtFile<'a> {
-        KtFile { path, src, lexed, tree, root: "", script: false }
+        KtFile { path, src, lexed, tree, root: "", script: false, imports: Default::default() }
+    }
+
+    /// The file's imports (`android::imports`), read once: checks ask for them at every node.
+    pub fn import_table(&self) -> &[crate::rules::android::ImportSpan] {
+        self.imports.get_or_init(|| crate::rules::android::read_imports(self))
     }
 
     /// The file's absolute path, if the root is known.

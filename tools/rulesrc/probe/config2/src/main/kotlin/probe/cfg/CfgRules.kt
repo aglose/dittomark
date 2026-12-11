@@ -12,7 +12,8 @@ import org.jetbrains.kotlin.psi.KtClass
 /**
  * Configuration keys detekt reads for a plugin's rule (WP04): `severity` under the rule and
  * under its rule set, `aliases`, `ignoreAnnotated`, `excludes`, `@Suppress` by set, a rule set
- * with no `active` key, `--all-rules`. Every rule reports every class as `<ruleName>:<class>`.
+ * with no `active` key, `--all-rules`, `autoCorrect` of a rule that is not `AutoCorrectable`.
+ * Every rule reports every class as `<ruleName>:<class>`.
  */
 class CfgRuleSetProvider : RuleSetProvider {
     override val ruleSetId = RuleSetId("CfgSet")
@@ -28,6 +29,8 @@ class CfgRuleSetProvider : RuleSetProvider {
             ::CfgClassReporter,
             ::CfgDefaultAlias,
             ::CfgNotConfigured,
+            ::CfgAutoCorrect,
+            ::CfgAutoCorrectFromSet,
         ),
     )
 }
@@ -56,3 +59,17 @@ class CfgNoSetActive(config: Config) : ClassReporter(config)
 
 /** 2.x has no `defaultRuleIdAliases`: the same rule as 1.x's, without it. */
 class CfgDefaultAlias(config: Config) : ClassReporter(config)
+
+/**
+ * `autoCorrect` as a rule reads it: `autoCorrect: true` under the rule and under its set, detekt
+ * run without its autocorrect flag (as greenlight's oracle runs it), the rule not `AutoCorrectable`.
+ */
+open class CfgAutoCorrect(config: Config) : Rule(config, "Reports autoCorrect") {
+    override fun visitClass(klass: KtClass) {
+        report(Finding(Entity.atName(klass), "${ruleName.value}:${klass.name}:autoCorrect=$autoCorrect"))
+        super.visitClass(klass)
+    }
+}
+
+/** As `CfgAutoCorrect`, with `autoCorrect: true` under its set only. */
+class CfgAutoCorrectFromSet(config: Config) : CfgAutoCorrect(config)

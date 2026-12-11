@@ -1,0 +1,119 @@
+add.list: [true, [1, 2, 3]]
+add.list.index: [1, 2, 3]
+add.list.index.end: [1, 2]
+add.list.index.oob: !IndexOutOfBoundsException
+add.list.index.neg: !IndexOutOfBoundsException
+add.list.dup: [1, 1]
+add.list.null: [null]
+add.set: [true, false, set[1, 2, 3]]
+add.set.insertion.order: [3, 1, 2]
+addAll.list: [true, [1, 2, 3]]
+addAll.list.empty: false
+addAll.list.index: [1, 2, 3, 4]
+addAll.list.from.set: [1, 2]
+addAll.set: [true, set[1, 2]]
+addAll.set.nochange: false
+addAll.self: [1, 2, 1, 2]
+remove.list.value: [true, [2, 1]]
+remove.list.missing: false
+remove.list.strings: ["b"]
+remove.set: [true, set[2], false]
+removeAt.1: [2, [1, 3]]
+removeAt.oob: !IndexOutOfBoundsException
+removeAt.neg: !IndexOutOfBoundsException
+removeAll.collection: [true, [1, 3]]
+removeAll.collection.none: false
+removeAll.pred: [true, [1, 3]]
+removeAll.pred.none: false
+removeAll.set: set[2]
+removeAll.set.pred: set[1]
+retainAll.list: [true, [2, 3, 2]]
+retainAll.list.none: false
+retainAll.set: set[2]
+removeIf.list: [true, [1, 2]]
+removeIf.list.none: false
+removeIf.set: set[1, 3]
+clear.list: []
+clear.set: set[]
+clear.map: map{}
+set.1: [2, [1, 9, 3]]
+set.oob: !IndexOutOfBoundsException
+set.neg: !IndexOutOfBoundsException
+removeFirst.1: [1, [2, 3]]
+removeFirst.empty: !NoSuchElementException
+removeLast.1: [3, [1, 2]]
+removeLast.empty: !NoSuchElementException
+removeFirstOrNull.1: [1, [2]]
+removeFirstOrNull.empty: null
+removeLastOrNull.1: [2, [1]]
+removeLastOrNull.empty: null
+sort.1: [1, 2, 3]
+sort.strings: ["C", "a", "b"]
+sort.empty: []
+sortBy.1: ["a", "d", "bb", "cc"]
+sortByDescending.1: ["bb", "cc", "a", "d"]
+reverse.1: [3, 2, 1]
+reverse.empty: []
+plusAssign.element: [1, 2]
+plusAssign.collection: [1, 2, 3]
+plusAssign.set: set[1, 2]
+minusAssign.element: [2, 1]
+minusAssign.collection: [2]
+minusAssign.set: set[1, 3]
+cme.add.during.forEach: !ConcurrentModificationException
+cme.remove.during.map: !ConcurrentModificationException
+cme.set.during.forEach.is.fine: [7, 2, 3]
+cme.set.add.during.forEach: !ConcurrentModificationException
+cme.remove.second.last: [1, 3]
+listOf.1: [1, 2, 3]
+listOf.empty: []
+listOf.one: [7]
+listOf.nulls: [null, 1]
+listOf.mixed: [1, "a", 'c', 2.5, 3L, true]
+listOf.nested: [[1], []]
+emptyList.1: []
+listOfNotNull.1: [1, 2]
+listOfNotNull.single: []
+listOfNotNull.single.value: [5]
+setOfNotNull.1: set[3, 1]
+setOfNotNull.single: set[]
+setOfNotNull.single.value: set[5]
+mutableListOf.1: [1, 2]
+mutableListOf.empty: []
+mutableListOf.independent: [1]
+arrayListOf.1: [1, 2]
+arrayListOf.empty: []
+setOf.1: set[3, 1, 2]
+setOf.empty: set[]
+setOf.strings: set["b", "a"]
+setOf.numbers: set[1, 1L, 1.0]
+setOf.null: set[null, 1]
+emptySet.1: set[]
+mutableSetOf.1: set[3, 1]
+mutableSetOf.empty: set[]
+linkedSetOf.1: set[3, 1]
+arrayList.ctor: []
+arrayList.ctor.capacity: []
+arrayList.ctor.copy: [1, 2]
+arrayList.ctor.copy.independent: [1]
+arrayList.ctor.neg.capacity: !IllegalArgumentException
+linkedHashSet.ctor: set[]
+linkedHashSet.ctor.copy: set[3, 1]
+List.ctor: [0, 2, 4]
+List.ctor.zero: []
+List.ctor.neg: !IllegalArgumentException
+List.ctor.strings: ["x0", "x1"]
+arrayOf.1: [1, 2, 3]
+arrayOf.size: 3
+arrayOf.get: "b"
+arrayOf.set: [5, 2]
+arrayOf.oob: !ArrayIndexOutOfBoundsException
+arrayOf.empty: []
+arrayOf.map: [2, 4]
+buildList.1: [1, 2]
+buildList.empty: []
+buildList.capacity: ["a"]
+buildList.addAll: [1, 2, 3]
+buildList.size: [1, 1]
+buildSet.1: set[2, 1]
+buildSet.empty: set[]

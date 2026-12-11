@@ -330,7 +330,7 @@ fn every_active_rule_is_said_not_to_run() {
     let squashed: Vec<String> = text.lines().map(|l| l.split_whitespace().collect::<Vec<_>>().join(" ")).collect();
     assert!(squashed.contains(&"ElementXRules RunCatchingNotAllowed 2.x not run: source execution arrives in v0.3.0 -".to_string()), "{text}");
     assert!(squashed.contains(&"ElementXRules ByPreferencesDataStoreRule 2.x off: not turned on in the detekt configuration -".to_string()), "{text}");
-    assert!(text.contains("No source rule runs in this release"), "{text}");
+    assert!(text.contains("1 active rule is not run here: keep it in the detekt run"), "{text}");
     let only = render_text(&s, true);
     assert!(only.contains("RunCatchingNotAllowed") && !only.contains("ByPreferencesDataStoreRule  2.x"), "{only}");
     let json = render_json(&s, false);
@@ -361,10 +361,16 @@ fn the_hand_off_turns_on_exactly_the_rules_that_do_not_run_with_their_settings()
 }
 
 #[test]
-fn the_source_subset_is_empty_in_this_release() {
+fn the_source_subset_lists_each_table_with_what_is_pending() {
     let text = render_subset();
-    assert!(text.contains("language: 0 rows") && text.contains("psi: 0 rows"), "{text}");
-    assert!(text.contains(NOT_IN_THIS_RELEASE));
+    // Every table has proven rows (the language's by the conformance programs run through the
+    // real lowering), and execution is on: no "not in this release" line.
+    for t in ["language: ", "stdlib: ", "psi: ", "detekt-api: "] {
+        let line = text.lines().find(|l| l.starts_with(t)).unwrap_or_else(|| panic!("{t}: {text}"));
+        let n: usize = line[t.len()..].split_whitespace().next().unwrap().parse().unwrap();
+        assert!(n > 0, "{line}");
+    }
+    assert!(!text.contains(NOT_IN_THIS_RELEASE), "{text}");
 }
 
 #[test]

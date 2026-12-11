@@ -1,0 +1,2 @@
+version = 1.23.8
+# `is-public-local` on detekt 1.x.

@@ -278,6 +278,38 @@ impl<'a> Import<'a> {
 }
 
 pub fn imports<'a, 'f>(f: &'f KtFile<'a>) -> impl Iterator<Item = Import<'a>> + 'f {
+    let src: &'a [u8] = f.src;
+    f.import_table().iter().map(move |s| Import {
+        node: s.node,
+        path: &src[s.path.0 as usize..s.path.1 as usize],
+        alias: s.alias.map(|(a, b)| &src[a as usize..b as usize]),
+        star: s.star,
+    })
+}
+
+/// An `Import` as byte offsets into the file's source, so that `KtFile` can keep the table
+/// without a lifetime to be invariant in.
+#[derive(Clone, Copy, Debug)]
+pub struct ImportSpan {
+    node: u32,
+    path: (u32, u32),
+    alias: Option<(u32, u32)>,
+    star: bool,
+}
+
+/// The file's import directives, read from its tree (`KtFile::import_table` keeps them).
+pub fn read_imports(f: &KtFile) -> Vec<ImportSpan> {
+    let base = f.src.as_ptr() as usize;
+    let at = |s: &[u8]| {
+        let start = s.as_ptr() as usize - base;
+        (start as u32, (start + s.len()) as u32)
+    };
+    imports_uncached(f)
+        .map(|i| ImportSpan { node: i.node, path: at(i.path), alias: i.alias.map(at), star: i.star })
+        .collect()
+}
+
+fn imports_uncached<'a, 'f>(f: &'f KtFile<'a>) -> impl Iterator<Item = Import<'a>> + 'f {
     let list = f.tree.child(0, K::ImportList);
     let range = match list {
         Some(l) => f.tree.descendants(l),

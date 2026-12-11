@@ -96,6 +96,8 @@ pub struct GlobSet {
     /// The literal directory (up to and including its last `/`, before any `*`, `?` or `{`) →
     /// the globs that start with it. The empty directory holds those that name none.
     by_dir: std::collections::HashMap<Vec<u8>, Vec<u32>>,
+    /// The longest directory in `by_dir`: a path's longer prefixes are not looked up.
+    max_dir: usize,
 }
 
 impl GlobSet {
@@ -109,11 +111,19 @@ impl GlobSet {
             let dir = &literal[..literal.iter().rposition(|&c| c == b'/').map_or(0, |p| p + 1)];
             by_dir.entry(dir.to_vec()).or_default().push(i as u32);
         }
-        GlobSet { globs: globs.to_vec(), by_dir }
+        let max_dir = by_dir.keys().map(|d| d.len()).max().unwrap_or(0);
+        GlobSet { globs: globs.to_vec(), by_dir, max_dir }
     }
 
     pub fn is_empty(&self) -> bool {
         self.globs.is_empty()
+    }
+
+    /// The directory a glob is filed under (see `GlobSet`).
+    #[cfg(test)]
+    fn dir_of(glob: &str) -> Vec<u8> {
+        let set = GlobSet::new(&[glob.to_string()]);
+        set.by_dir.into_keys().next().unwrap()
     }
 
     pub fn any(&self, path: &[u8]) -> bool {
@@ -124,7 +134,8 @@ impl GlobSet {
         if try_dir(b"") {
             return true;
         }
-        path.iter().enumerate().any(|(i, &c)| c == b'/' && try_dir(&path[..=i]))
+        // A directory of `d` bytes ends at index `d - 1`.
+        path.iter().take(self.max_dir).enumerate().any(|(i, &c)| c == b'/' && try_dir(&path[..=i]))
     }
 }
 
@@ -178,6 +189,106 @@ mod tests {
         }
         assert!(set.any(b"app/build/x/y.kt") && !set.any(b"app/src/main/B.kt"));
         assert!(!super::GlobSet::new(&[]).any(b"a"));
+    }
+
+    #[test]
+    fn a_glob_is_filed_under_its_literal_directory() {
+        let dir = |g: &str| String::from_utf8(super::GlobSet::dir_of(g)).unwrap();
+        // Absolute and relative, a plain file, a trailing slash.
+        assert_eq!(dir("app/src/main/**"), "app/src/main/");
+        assert_eq!(dir("/abs/dir/**"), "/abs/dir/");
+        assert_eq!(dir("/a.kt"), "/");
+        assert_eq!(dir("settings.gradle.kts"), "");
+        assert_eq!(dir("app/build/"), "app/build/");
+        assert_eq!(dir("app/Foo.kt"), "app/");
+        // Starting with a wildcard: no literal directory.
+        assert_eq!(dir("**/build/**"), "");
+        assert_eq!(dir("*/src/**"), "");
+        assert_eq!(dir("*.kts"), "");
+        assert_eq!(dir("?/a/b"), "");
+        // A wildcard ends the literal part, and the directory is what precedes its segment.
+        assert_eq!(dir("a/b*/c"), "a/");
+        assert_eq!(dir("a/b/c?d/e"), "a/b/");
+        assert_eq!(dir("a/b/*.kt"), "a/b/");
+        assert_eq!(dir("a/b/**/c"), "a/b/");
+        // Braces end the literal part. `[` does not: `matches` has no character classes.
+        assert_eq!(dir("a/{b,c}/d"), "a/");
+        assert_eq!(dir("{a,b}/c"), "");
+        assert_eq!(dir("a/b/{x,y}.kt"), "a/b/");
+        assert_eq!(dir("a/b[c]/d"), "a/b[c]/");
+        assert_eq!(dir("a/[xy]/z"), "a/[xy]/");
+        // A brace inside a literal segment still ends the literal part there.
+        assert_eq!(dir("a/b{c,d}/e"), "a/");
+    }
+
+    #[test]
+    fn a_character_class_is_literal_to_the_matcher_so_the_set_agrees() {
+        // `[` is no wildcard here: the matcher compares it byte for byte, as the index does.
+        let globs = vec!["a/b[c]/d".to_string(), "a/[xy]/z".to_string()];
+        let set = super::GlobSet::new(&globs);
+        for p in ["a/b[c]/d", "a/bc/d", "a/[xy]/z", "a/x/z", "a/y/z"] {
+            let want = globs.iter().any(|gl| g(gl.as_bytes(), p.as_bytes()));
+            assert_eq!(set.any(p.as_bytes()), want, "{p}");
+        }
+    }
+
+    #[test]
+    fn a_glob_set_agrees_with_trying_every_glob_over_a_tree() {
+        let dirs = ["", "a/", "a/b/", "a/b/c/", "a/bc/", "ab/", "x/y/", "x/y/gen/", "/", "/a/"];
+        let files = ["F.kt", "build/", "build/G.kt", "gen/H.kt", "Foo.kts", "b/c.kt", "c1/d.kt", "{x}/y"];
+        let globs: Vec<String> = [
+            "a/b/**",
+            "a/b/",
+            "a/**/c/**",
+            "a/b?/F.kt",
+            "a/{b,bc}/**",
+            "{a,x}/y/**",
+            "**/gen/**",
+            "**/build/**",
+            "*/b/c.kt",
+            "*.kts",
+            "x/y/gen/*",
+            "x/**",
+            "/a/**",
+            "/",
+            "ab/F.kt",
+            "a/b/c/",
+            "a/b[c]/d",
+            "a/b/c?/d.kt",
+            "",
+        ]
+        .iter()
+        .map(|s| s.to_string())
+        .collect();
+        let set = super::GlobSet::new(&globs);
+        for d in dirs {
+            for f in files {
+                let p = format!("{d}{f}");
+                let want = globs.iter().any(|gl| g(gl.as_bytes(), p.as_bytes()));
+                assert_eq!(set.any(p.as_bytes()), want, "{p}");
+            }
+        }
+        // Every glob alone, too: the index must not lose or invent a match for any of them.
+        for gl in &globs {
+            let one = super::GlobSet::new(std::slice::from_ref(gl));
+            for d in dirs {
+                for f in files {
+                    let p = format!("{d}{f}");
+                    assert_eq!(one.any(p.as_bytes()), g(gl.as_bytes(), p.as_bytes()), "{gl} vs {p}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_path_longer_or_shorter_than_the_directories_is_tried_right() {
+        let set = super::GlobSet::new(&["a/b/c/**".to_string(), "x/*.kt".to_string()]);
+        assert!(set.any(b"a/b/c/d/e/f.kt") && set.any(b"x/f.kt") && set.any(b"a/b/c/"));
+        assert!(!set.any(b"a/b/c") && !set.any(b"a/b") && !set.any(b"") && !set.any(b"x/y/f.kt"));
+        // Many globs under one directory, and one under a directory the path only partly shares.
+        let many: Vec<String> = (0..50).map(|i| format!("m/{i}/**")).chain(["m/".to_string() + "a.kt"]).collect();
+        let set = super::GlobSet::new(&many);
+        assert!(set.any(b"m/49/x/y.kt") && set.any(b"m/a.kt") && !set.any(b"m/50/x.kt") && !set.any(b"n/49/x.kt"));
     }
 
     #[test]

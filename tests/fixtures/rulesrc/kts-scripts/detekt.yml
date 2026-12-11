@@ -1,0 +1,11 @@
+config:
+  validation: false
+
+Scripts:
+  active: true
+  NoPrintln:
+    active: true
+  NoHardcodedVersion:
+    active: true
+  ScriptKind:
+    active: true

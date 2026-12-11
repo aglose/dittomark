@@ -1,0 +1,2 @@
+. fx provider FxProvider: admitted
+. fx > FxRule: refused `KtSomethingUnheardOf` (unknown-class:KtSomethingUnheardOf) at src/main/kotlin/fx/Fx.kt:20:25

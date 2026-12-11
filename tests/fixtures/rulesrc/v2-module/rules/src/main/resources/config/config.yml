@@ -1,0 +1,14 @@
+V2Rules:
+  active: true
+  TooManyFunctions:
+    active: false
+    limit: 3
+  PrunedWalk:
+    active: false
+  OffsetReport:
+    active: false
+  OptionReader:
+    active: false
+    label: 'from-bundled'
+  SignatureVariety:
+    active: false

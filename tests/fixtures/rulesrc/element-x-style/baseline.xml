@@ -1,0 +1,16 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>NoBlockingSleep:Cases.kt:Repository$Thread.sleep(10)</ID>
+    <ID>NoForbiddenImport:Cases.kt:import android.util.Log</ID>
+    <ID>NoForbiddenImport:Cases.kt:import android.util.Printer</ID>
+    <ID>NoForbiddenImport:RepositoryTest.kt:import android.util.Log</ID>
+    <ID>NoPreferencesDataStoreDelegate:Cases.kt:preferencesDataStore(name = "settings")</ID>
+    <ID>NoTestPrefixFunction:Cases.kt:Repository$fun testAnotherOne: Int</ID>
+    <ID>NoTestPrefixFunction:Cases.kt:Repository$fun testSomething</ID>
+    <ID>RunCatchingMisuse:Cases.kt:Repository$runCatching { 1 }</ID>
+    <ID>RunCatchingMisuse:Cases.kt:Repository$runCatching { 42 }</ID>
+    <ID>RunCatchingMisuse:RepositoryTest.kt:RepositoryTest$runCatching { Repository().load() }</ID>
+  </CurrentIssues>
+</SmellBaseline>

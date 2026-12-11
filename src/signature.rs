@@ -221,14 +221,21 @@ fn function_signature(f: &KtFile, n: u32) -> String {
     function_signature_with_params(f, n, false)
 }
 
-/// The pre-#8886 / detekt 1.x entity signature of `n` when it differs from `entity_signature`
-/// (currently: a `K::Fun` whose parameter list was kept in the signature).
+/// The pre-#8886 / detekt 1.x entity signature of `n` when it differs from `entity_signature`:
+/// a `K::Fun` whose parameter list was kept in the signature, and a constructor, which 1.x signs
+/// by its text (2.x: `constructor`, and nothing for a primary one).
 pub fn legacy_entity_signature(f: &KtFile, n: u32, leaf: (u32, u32)) -> Option<String> {
-    if leaf.0 != u32::MAX || f.tree.k(n) != K::Fun {
+    if leaf.0 != u32::MAX {
         return None;
     }
-    let _params = f.tree.child(n, K::ValueParameterList)?;
-    let own = normalise(&function_signature_with_params(f, n, true));
+    let own = match f.tree.k(n) {
+        K::Fun => {
+            let _params = f.tree.child(n, K::ValueParameterList)?;
+            normalise(&function_signature_with_params(f, n, true))
+        }
+        K::SecondaryConstructor | K::PrimaryConstructor => normalise(&lossy(psi_text(f, n))),
+        _ => return None,
+    };
     let mut names: Vec<String> = Vec::new();
     let mut p = f.tree.parent_of(n);
     while let Some(x) = p {
@@ -369,7 +376,7 @@ pub fn all_of_findings(run: &Run, root: &Path, wanted: &dyn Fn(usize, &Finding) 
         } else {
             ws.parse_script(&buf);
         }
-        let kf = KtFile { path: &sf.rel, src: &buf, lexed: &ws.lexed, tree: &ws.tree, root: "", script: !is_kt };
+        let kf = KtFile { path: &sf.rel, src: &buf, lexed: &ws.lexed, tree: &ws.tree, root: "", script: !is_kt, imports: Default::default() };
         for i in idx {
             let (mut n, mut leaf) = (run.findings[i].node, run.findings[i].sig);
             if n == u32::MAX {
@@ -516,6 +523,22 @@ mod tests {
         let f = KtFile::new("pkg/Some.kt", src.as_bytes(), &ws.lexed, &ws.tree);
         let fun = (0..ws.tree.len()).find(|&n| f.tree.k(n) == K::Fun).unwrap();
         assert_eq!(legacy_entity_signature(&f, fun, crate::rules::NO_SIG).as_deref(), Some("A$fun f(a: Int, b: Int): Int"));
+    }
+
+    /// detekt 1.23.8 signs a constructor by its text (`is-public-local-v1`'s baseline); 2.x by
+    /// `constructor`, a primary one by its class alone.
+    #[test]
+    fn a_constructor_is_its_text_in_1x() {
+        let src = "class P(val a: Int,\n  b: Int) {\n    constructor(x: String) : this(1, 2) {\n        val y = x\n    }\n}\n";
+        let mut ws = KtWorkspace::default();
+        ws.parse(src.as_bytes());
+        let f = KtFile::new("pkg/Some.kt", src.as_bytes(), &ws.lexed, &ws.tree);
+        let of = |k: K| (0..ws.tree.len()).find(|&n| f.tree.k(n) == k).unwrap();
+        let (primary, secondary) = (of(K::PrimaryConstructor), of(K::SecondaryConstructor));
+        assert_eq!(entity_signature(&f, primary), "P");
+        assert_eq!(entity_signature(&f, secondary), "P$constructor");
+        assert_eq!(legacy_entity_signature(&f, primary, crate::rules::NO_SIG).as_deref(), Some("P$(val a: Int, b: Int)"));
+        assert_eq!(legacy_entity_signature(&f, secondary, crate::rules::NO_SIG).as_deref(), Some("P$constructor(x: String) : this(1, 2) { val y = x }"));
     }
 
     #[test]

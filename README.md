@@ -13,10 +13,6 @@ detekt's rules, Android lint's checks and compose-rules as one fast check, with 
 curl -fsSL https://github.com/aglose/greenlight/releases/latest/download/install.sh | sh   # macOS, Linux
 ```
 
-```powershell
-irm https://github.com/aglose/greenlight/releases/latest/download/install.ps1 | iex       # Windows
-```
-
 **Set it up** in an existing Kotlin/Android repository, at its root:
 
 ```bash
@@ -83,7 +79,7 @@ Every [release](https://github.com/aglose/greenlight/releases) carries the insta
 prebuilt binaries, `checksums.txt` and a build provenance attestation
 (`gh attestation verify FILE --repo aglose/greenlight`). The installers pick the binary for the
 machine, check its SHA-256 before installing anything, and need nothing but `curl` (or `wget`) on
-macOS and Linux, or PowerShell on Windows:
+macOS and Linux (Windows builds are paused from v0.3.0; v0.2.4 is the last release with one):
 
 ```bash
 # macOS or Linux, x86_64 or arm64: installs to ~/.local/bin
@@ -91,12 +87,6 @@ curl -fsSL https://github.com/aglose/greenlight/releases/latest/download/install
 # one release, for reproducible CI: that release's own copy of the installer
 curl -fsSL https://github.com/aglose/greenlight/releases/download/v0.2.1/install.sh | sh
 # another directory: ... | GREENLIGHT_INSTALL_DIR=/usr/local/bin sh
-```
-
-```powershell
-# Windows (x64; Arm64 through emulation): installs to %LOCALAPPDATA%\Programs\greenlight\bin and
-# adds it to your PATH (GREENLIGHT_NO_MODIFY_PATH=1 to leave PATH alone)
-irm https://github.com/aglose/greenlight/releases/latest/download/install.ps1 | iex
 ```
 
 Other ways:
@@ -121,6 +111,8 @@ cargo build --release
 ./target/release/greenlight baseline PROJECT_DIR --baseline greenlight-baseline.txt
 ./target/release/greenlight rules                             # every rule, and whether it is implemented
 ./target/release/greenlight rules --json                      # the same as JSON (origin, set, default, needs types)
+./target/release/greenlight rules --sources                   # your own detekt rules, from source: which run, which do not, and why
+./target/release/greenlight rules --sources --not-running --format detekt-yml   # the detekt run for the rest
 ./target/release/greenlight explain NewApi                    # one rule: origin, rule set, default, needs types
 ./target/release/greenlight check PROJECT_DIR --no-types      # syntax only: no type rules, no libraries read
 ./target/release/greenlight fix PROJECT_DIR --dry-run         # files ktlint's fixers would change; exit 1 if any
@@ -173,9 +165,10 @@ build-upon-default-config = true
 config-version = "2.0.0-alpha.7"      # or "2.0.0-alpha.5": the detekt release the config is for
 type-resolution = "off"               # as `./gradlew detekt`: no rule detekt runs only with type resolution
                                       # (default "full": as detektMain; "auto": only with a model or classpath)
-rule-sources = ["tests/detekt-rules"] # the project's own detekt rule modules, read from source; none
-                                      # runs yet (docs/CUSTOM-RULES.md, "[detekt] rule-sources")
-# require-rule-sources = true         # exit 2 when an active source rule does not run
+rule-sources = ["tests/detekt-rules"] # the project's own detekt rule modules, read from source and run
+                                      # when greenlight can match them exactly (docs/CUSTOM-RULES.md,
+                                      # "[detekt] rule-sources")
+# require-rule-sources = true         # exit 2 when an active source rule does not run (it is left to detekt)
 # rule-sources-off = ["SomeRuleId"]   # source rules to keep out of greenlight
 compose-rules-version = "0.6.2"       # the compose-rules release the build adds to detekt (default: the
                                       # model's detektPlugins, else 0.6.10, the newest greenlight follows)
@@ -202,14 +195,18 @@ lint = ["build/reports/lint-results-debug.xml"]
 # cache = false                       # or a directory; see below
 # enabled = false                     # turn the rules that need types off (as --no-types does)
 # require-model = true                # fail when .greenlight/model is missing or out of date (--require-model)
-# stale-model = "partial"             # what an out-of-date model does: "partial", "ignore" or "fail" (--stale-model)
+
+[model]
+# stale = "hold"                      # what an out-of-date model does: "hold", "drop" or "fail" (--stale-model)
 ```
 
 With a classpath (the model's, or one named by hand; see Library types below), what a run reads
 from the libraries is kept in one file per classpath in the user's cache directory (`~/Library/Caches/greenlight`, `$XDG_CACHE_HOME/greenlight` or
 `~/.cache/greenlight`, `%LOCALAPPDATA%\greenlight`), so that the next run opens none of them. The
-file is used only for the same archives, unchanged, and the same build of greenlight, and the
-findings are the same with it and without. `GREENLIGHT_CACHE_DIR` or `[types] cache` name another
+file is used only for the same archives, unchanged, and the same greenlight code: it is keyed on the
+version, the commit, a hash of the sources the binary was built from and the store's format, not on
+the executable's modification time, so a reinstalled binary of the same code keeps its warm cache
+(Element X: 2.9 s warm, 9.2 s cold). The findings are the same with it and without. `GREENLIGHT_CACHE_DIR` or `[types] cache` name another
 directory (on CI, one that is cached between jobs); `--no-cache` or `cache = false` keep nothing.
 Nothing of the sources is kept.
 
@@ -249,9 +246,10 @@ greenlight fix --staged                                  # format the staged Kot
   declarations, the rules that need types, and lint's project checks' facts). When no such rule is
   on at all (detekt's and ktlint's per-file rules, lint's per-file checks; `--no-types` and no
   project check), only the targeted files are read: a few milliseconds instead of the whole
-  project. `--stats` says which it did, and where the time went: the first pass, the second (the
-  rules that need types), the project checks, each `[[detekt.sets]]` run, and the rules that took
-  most of it.
+  project. `--stats` says which it did, and where the time went: the setup (configuration, plugins and rule
+  packs, the model read, the engine, the classpath), the first pass, the second (the rules that
+  need types), the conclusion, the project checks, each `[[detekt.sets]]` run, and the 15 rules
+  that took most of it.
 - **The baseline.** Entries for files the run does not report on are neither matched nor counted
   as gone, so `--strict` never fails because of them. `greenlight baseline` always takes the whole
   project.
@@ -441,20 +439,28 @@ A few rules need to know what the project's libraries declare. Gradle says which
 ./target/release/greenlight model PROJECT_DIR                 # runs ./gradlew; writes .greenlight/model
 ```
 
-`check` then reads that file, without Gradle or a JVM. Run `model` again when the build files change.
-What `check` does with a model older than the build files is `--stale-model` (`[types] stale-model`):
+`check` then reads that file, without Gradle or a JVM. Run `model` again when the build files change,
+or `model --only-stale`, which resolves again only the modules a change to their own build files
+concerns (that module, the modules under it and those that depend on it) and merges them into the
+model on disk. When a file every module depends on changed, the model is older than per-file hashes,
+or a changed directory has no module in the model, it resolves every module and says why; on a model
+that is not out of date it exits 0 and does nothing.
+What `check` does with a model older than the build files is `--stale-model` (`[model] stale`;
+`[types] stale-model` and the names `partial` and `ignore` are still read; `hold`, `drop`, `fail` and
+the `[model]` table are the 0.3.0 spelling):
 
-- `partial` (the default). When only some modules' own files changed (their `build.gradle(.kts)`,
+- `hold` (the default). When only some modules' own files changed (their `build.gradle(.kts)`,
   `gradle.properties` or lockfile), the model is kept: in those modules, the modules under them
   and every module that depends on one of them (through its tests too), the rules that need types
   or read the model (and the lint checks that read the libraries) are not judged, their baseline
-  entries are held, and a warning names the modules. When a file every module may depend on
+  entries are held, and a warning names the modules and suggests `greenlight model --only-stale`,
+  which resolves only those modules again and keeps the rest of the model. When a file every module may depend on
   changed (the settings, a version catalog, the root's script or `gradle.properties`, a script
   plugin, the wrapper, build logic in `buildSrc` or an included build, or a module script that
   configures other projects: `allprojects`, `project(":x") { }`), the run fails with exit 2 and
   prints the `greenlight model` command that brings it up to date. A run in which no rule needs
   the model goes on with a warning either way.
-- `ignore`: what releases before 0.2.4 did: the model is not read, with a warning, and the rules
+- `drop`: what releases before 0.2.4 did: the model is not read, with a warning, and the rules
   that need library types find less. A gate can pass where it would fail with the model.
 - `fail`: any change fails the run (exit 2).
 
@@ -658,7 +664,7 @@ them and prints why. Tests that need an Android SDK or a Gradle cache skip the s
 
 ## Docs
 
-- [docs/CUSTOM-RULES.md](docs/CUSTOM-RULES.md): your own rules (YAML rule packs, Rust rule crates, plugins), and keeping detekt and lint jars
+- [docs/CUSTOM-RULES.md](docs/CUSTOM-RULES.md): your own rules (YAML rule packs, Rust rule crates, plugins, your detekt rules read from their Kotlin source: 170 of the 325 rules of a 46-repository corpus run), and keeping detekt and lint jars
 - [docs/PORTING.md](docs/PORTING.md): the Kotlin tree, and porting a detekt rule
 - [docs/PORTING-LINT.md](docs/PORTING-LINT.md): porting an Android lint detector
 - [docs/TRYING-IT-OUT.md](docs/TRYING-IT-OUT.md): checklist for trying greenlight on another repository

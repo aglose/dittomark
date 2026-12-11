@@ -1,0 +1,2 @@
+. fx provider FxProvider: admitted
+. fx > ?FxRule: refused `the id of `Issue(…)` is not a constant: `ruleName()`` (identity) at src/main/kotlin/fx/Fx.kt:22:7

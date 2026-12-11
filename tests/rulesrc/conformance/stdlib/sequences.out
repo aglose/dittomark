@@ -1,0 +1,164 @@
+sequenceOf.1: [1, 2, 3]
+sequenceOf.empty: []
+sequenceOf.show: SEQUENCE!
+emptySequence.1: []
+generateSequence.take: [1, 2, 3]
+generateSequence.ends: [1, 2, 3]
+generateSequence.null.seed: []
+generateSequence.lazy: [1, 2]
+generateSequence.first: 128
+generateSequence.filter.take: [3, 6, 9]
+lazy.map: 0
+lazy.map.consumed: 3
+lazy.take.short.circuits: [1, 2]
+lazy.first.short.circuits: [1, 2]
+lazy.interleaved: ["m1", "f1", "m2", "f2"]
+lazy.reiterate: [1, 2, 1, 2]
+lazy.any.short.circuits: [1]
+lazy.takeWhile: [1, 2, 3]
+lazy.contains.short.circuits: [1, 2]
+show.map: SEQUENCE!
+show.filter: SEQUENCE!
+show.sorted: SEQUENCE!
+show.sortedBy: SEQUENCE!
+show.sortedDescending: SEQUENCE!
+show.sortedByDescending: SEQUENCE!
+show.zip: SEQUENCE!
+show.zipWithNext: SEQUENCE!
+show.flatten: SEQUENCE!
+show.mapIndexed: SEQUENCE!
+show.mapIndexedNotNull: SEQUENCE!
+show.filterIndexed: SEQUENCE!
+show.distinctBy: SEQUENCE!
+show.chunked: SEQUENCE!
+show.asSequence: SEQUENCE!
+show.list.asSequence: SEQUENCE!
+show.take: SEQUENCE!
+show.drop: SEQUENCE!
+show.takeWhile: SEQUENCE!
+show.dropWhile: SEQUENCE!
+show.distinct: SEQUENCE!
+show.withIndex: SEQUENCE!
+show.filterNot: SEQUENCE!
+show.filterNotNull: SEQUENCE!
+show.filterIsInstance: SEQUENCE!
+show.mapNotNull: SEQUENCE!
+show.flatMap: SEQUENCE!
+any.pred: true
+any.noarg: false
+all.pred: true
+none.pred: true
+none.noarg: false
+count.noarg: 3
+count.pred: 2
+first.1: 4
+first.pred: 5
+first.empty: !NoSuchElementException
+firstOrNull.1: null
+firstOrNull.pred: 5
+find.1: 5
+last.1: 6
+last.pred: 5
+last.empty: !NoSuchElementException
+lastOrNull.1: 5
+lastOrNull.empty: null
+findLast.1: 5
+single.1: 4
+single.many: !IllegalArgumentException
+single.empty: !NoSuchElementException
+singleOrNull.1: 4
+singleOrNull.many: null
+contains.1: true
+contains.no: false
+contains.in: true
+indexOf.1: 0
+indexOf.none: -1
+lastIndexOf.1: 2
+indexOfFirst.1: 2
+indexOfLast.1: 1
+firstNotNullOfOrNull.1: 2
+elementAt.1: 3
+elementAt.oob: !IndexOutOfBoundsException
+elementAtOrNull.1: 3
+elementAtOrNull.oob: null
+forEach.1: [2, 4, 6]
+forEachIndexed.1: ["0a", "1b"]
+map.1: [2, 4, 6]
+mapNotNull.1: [2, 4]
+mapIndexed.1: ["a0", "b1"]
+mapIndexedNotNull.1: ["a", "c"]
+flatMap.1: [1, 10, 2, 20]
+flatMap.sequences: [1, 1, 2, 2]
+flatMap.lazy: [1]
+flatten.1: [1, 2, 3]
+flatten.sequences: [1, 2]
+filter.1: [2, 4]
+filterNot.1: [1, 3]
+filterIndexed.1: ["a", "c"]
+filterIsInstance.1: ["a"]
+filterNotNull.1: [1, 2]
+withIndex.1: [iv(0, "a"), iv(1, "b")]
+withIndex.map: [0, 1]
+take.1: [1, 2]
+take.over: [1, 2, 3]
+take.zero: []
+take.neg: !IllegalArgumentException
+drop.1: [2, 3]
+drop.over: []
+drop.neg: !IllegalArgumentException
+takeWhile.1: [1, 2]
+dropWhile.1: [3, 1]
+toList.1: [3, 1]
+toMutableList.1: [1, 2]
+toSet.1: set[3, 1]
+toMutableSet.1: set[1, 2]
+toMap.1: map{1="a", 2="b"}
+distinct.1: [3, 1, 2]
+distinctBy.1: ["a", "bb"]
+sorted.1: [1, 2, 3]
+sortedDescending.1: [3, 2, 1]
+sortedBy.1: ["a", "bb", "cc"]
+sortedByDescending.1: ["bb", "cc", "a"]
+joinToString.0: "1, 2, 3"
+joinToString.sep: "1-2-3"
+joinToString.limit: "1, 2, ..."
+joinToString.transform: "x1, x2"
+fold.1: 6
+reduce.1: 24
+reduce.empty: !UnsupportedOperationException
+reduceOrNull.1: null
+sum.1: 6
+sum.double: 4.0
+sumOf.1: 12
+maxOrNull.1: 9
+minOrNull.1: 2
+max.1: 9
+max.empty: !NoSuchElementException
+min.1: 2
+maxByOrNull.1: "ccc"
+minByOrNull.1: "c"
+maxBy.1: "ccc"
+minBy.1: "c"
+maxOfOrNull.1: 3
+maxOfOrNull.empty: null
+minOfOrNull.1: 1
+minOfOrNull.empty: null
+maxOf.1: 3
+minOf.1: 1
+groupBy.1: map{1=[1, 3, 5], 0=[2, 4]}
+groupBy.value: map{1=["A", "C"], 2=["BB"]}
+associate.1: map{"a"=1, "bb"=2}
+associateBy.1: map{1="a", 2="cc"}
+associateWith.1: map{"a"=1, "bb"=2}
+partition.1: ([2, 4], [1, 3])
+chunked.1: [[1, 2], [3, 4], [5]]
+chunked.transform: [3, 7, 5]
+zip.1: [(1, "a"), (2, "b")]
+zip.transform: [11, 22]
+zipWithNext.1: [(1, 2), (2, 4)]
+zipWithNext.transform: [1, 2]
+asSequence.1: [1, 2]
+chain.1: [4, 16]
+chain.strings: 6
+chain.sorted.first: 1
+iterate.twice: [2, 4, 2, 4]

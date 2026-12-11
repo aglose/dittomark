@@ -1,0 +1,39 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>Alias:A.kt:Dup</ID>
+    <ID>Alias:B.kt:Other</ID>
+    <ID>Alias:C.kt:Third</ID>
+    <ID>CompObj:A.kt:Dup</ID>
+    <ID>CompObj:B.kt:Other</ID>
+    <ID>CompObj:C.kt:Third</ID>
+    <ID>EnumVar:A.kt:Dup</ID>
+    <ID>EnumVar:B.kt:Dup</ID>
+    <ID>EnumVar:B.kt:Other</ID>
+    <ID>EnumVar:C.kt:Third</ID>
+    <ID>Frozen:A.kt:Dup</ID>
+    <ID>Frozen:B.kt:Dup</ID>
+    <ID>Frozen:B.kt:Other</ID>
+    <ID>Frozen:C.kt:Third</ID>
+    <ID>Helper:A.kt:Dup</ID>
+    <ID>Helper:B.kt:Other</ID>
+    <ID>Helper:C.kt:Third</ID>
+    <ID>LazyList:A.kt:Dup</ID>
+    <ID>LazyList:B.kt:Dup</ID>
+    <ID>LazyList:B.kt:Other</ID>
+    <ID>LazyList:C.kt:Third</ID>
+    <ID>PerInstance:A.kt:Dup</ID>
+    <ID>PerInstance:B.kt:Dup</ID>
+    <ID>PerInstance:B.kt:Other</ID>
+    <ID>PerInstance:C.kt:Third</ID>
+    <ID>Queue:A.kt:Dup</ID>
+    <ID>Queue:B.kt:Dup</ID>
+    <ID>Queue:B.kt:Other</ID>
+    <ID>Queue:C.kt:Third</ID>
+    <ID>Reader:A.kt:Dup</ID>
+    <ID>Reader:B.kt:Dup</ID>
+    <ID>Reader:B.kt:Other</ID>
+    <ID>Reader:C.kt:Third</ID>
+  </CurrentIssues>
+</SmellBaseline>

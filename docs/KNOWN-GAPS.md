@@ -215,7 +215,7 @@ them); the fixture test allows misses there and nothing else.
   script, from what it says now: a script that configures other projects (`allprojects`,
   `evaluationDependsOn`, `configure(…)`, `project(":x") { }`, a `gradle.` hook) makes the change
   global. A script that *stopped* doing so is not seen as such (the model keeps only hashes).
-- With `stale-model = "partial"`, the parts of the model that are not types (a changed module's
+- With `[model] stale = "hold"`, the parts of the model that are not types (a changed module's
   lint options, detekt task settings, source sets, SDK levels) are still used for the modules it
   is out of date for; only the rules that need types or read the model are withheld there.
 - A model made with `--no-tests` has no `test-project-deps`: a module that depends on a changed
@@ -230,8 +230,12 @@ them); the fixture test allows misses there and nothing else.
   isolated projects (the init script would have to configure each project from
   `gradle.lifecycle` hooks, and whether AGP's variant configurations exist by then was not
   established; `model` still turns them off); the library cache keyed per archive (its answers,
-  "no such class" among them, are over the whole classpath; a per-archive store is a redesign);
-  `model --only-stale`.
+  "no such class" among them, are over the whole classpath; a per-archive store is a redesign).
+- `model --only-stale` still configures every project (Gradle has no other way); it saves the
+  resolution of the modules that are not out of date. It takes the options it is given, not those
+  the model was made with: run it with the same `--no-tests` / `--variant` / `--no-manifests`. A
+  changed module the model has no record of (one that resolved nothing) makes it resolve every
+  module.
 - Under the build's configuration cache (Element X), Gradle resolves the classpaths while it
   stores the cache, during configuration: `model`'s timing line then shows a long configuration
   and almost no resolution.
@@ -322,9 +326,59 @@ Measured on three corpora (Element X, 4,769 files; 761 files of detekt rule repo
 
 ## Rule sources (`[detekt] rule-sources`)
 
-- **No source rule runs** (v0.2.4). Every active rule is a miss until v0.3.0; `check` warns about
-  each, `require-rule-sources = true` fails on them, and `rules --sources --not-running --format
-  detekt-yml` hands them to a detekt run. Nothing is over-reported, since nothing is reported.
+- **What runs** (v0.3.0): a rule admitted whole over its call graph, every row it reaches
+  verified. Of the 325 rules of the 46-repository corpus, 170 are admitted (52.3%,
+  `tools/rulesrc/CORPUS-PARTITION.md`); the others (155) are listed with their first blocker by
+  `rules --sources` and handed to detekt (`--not-running --format detekt-yml`). The refusals, each
+  rule counted once by its first blocker: type resolution (69 rules), members not yet proven
+  against the compiler or not known (53: `alias`, `path`, `chars`, `isOverride`, `renderName`, ...),
+  comment navigation (8), a provider that does something a source rule cannot reproduce
+  (concurrency, I/O: 5), I/O or the environment in a rule (3), nested visitors (3), PSI mutation /
+  autocorrect (3), syntax outside the subset (spread argument, inner class: 3), reflection (2),
+  `try`/`catch` (2), a visitor hook outside the delegation table (2), hash order (1), regex
+  captures (1). The `Regex(...)` refusals of the first v0.3.0 partition (26 rules) are
+  gone: `Regex` runs on greenlight's port of `java.util.regex`, without capture groups (`groupValues`,
+  `groups`, `destructured` refuse). Helpers in a module not listed in `rule-sources` are named as unknown, not assumed.
+- Differential gate (`tools/rulesrc/DIFFERENTIAL.md`, `DIFFERENTIAL-1X.md`), measured on the table
+  of the first partition (93 admitted rules; the 77 admitted after it are covered by the end-to-end
+  cases and the probes, but the large differential runs were not repeated for them): over 124788
+  real findings of the 28 admitted 2.x rules, greenlight reports 114959, none the real detekt does
+  not (detekt 2.0.0-alpha.7, and alpha.5 for Faire's rules); over 16 1.x modules (64 admitted
+  rules, about 39,000 Kotlin files, detekt 1.23.8), 0 extra findings. The 9829 it misses on the
+  2.x runs are files it skips (syntax errors, a view not modelled) and the stop of
+  `ViewModelContract` (`x?.declarations.orEmpty()`: `orEmpty()` on a null of unknown static type).
+  1.x files with a byte order mark, with `context(name: Type)` or with an inline link `](` in a
+  doc comment are not modelled and skipped (205 of 39,376 files in the 1.x run).
+- Admission does not type receivers: a member call on a value lowering cannot type (a property
+  read, a call result) needs every row of that name and arity to be verified, so one unproven
+  row of a common name refuses every rule calling it (`contains`, `toString` and `isEmpty` were
+  such names until their PSI rows were proven).
+- `KtFile.name` (1.x) and `virtualFilePath` are the project root greenlight was given joined
+  with the file's path; detekt's is the input path made absolute without resolving symbolic
+  links, so a rule printing them differs when greenlight was given a resolved path and detekt a
+  link (`/tmp` vs `/private/tmp`).
+- Language subset: `try`/`catch`, anonymous functions (`fun(x) = …`), inner classes, spread
+  arguments, lone surrogate escapes in strings (`"\uDE00"`), mutable state in an `object` or
+  companion, and exception constructors other than `error(…)` / `require` / `check` are
+  refused at their place. A companion `const val` read initialises the companion first (Kotlin
+  inlines the constant and does not): a difference only for a companion whose `init` has side
+  effects visible to the rule, which no corpus rule has
+  (`tests/rulesrc/conformance/lang/classes_subset.kt`).
+- No published rule jar is run, only rule modules with their sources in the repository.
+- State detekt keeps from one file to the next (`docs/RULESRC.md` section 6.1): a rule that
+  changes a top-level property, object, companion or enum entry stops (all its findings dropped,
+  one warning), even where detekt's result would not depend on the order of files. A rule that
+  only reads such state while it could change (a mutable collection, a `var`) stops as well when
+  any other rule stopped or a rule greenlight does not run is on. That rule may live in another
+  module and never touch the state, so this is conservative: it drops findings, it never adds
+  any. On the corpus (every module's rules on, over Element X and over `tests/fixtures`), no
+  admitted rule stops for either reason.
+- Importing a 1.x baseline, a primary constructor's finding is first tried with its 2.x-style
+  signature, which is its class's. When the same rule has an entry for the class, the
+  constructor's finding matches that entry, and its own 1.x entry (signed with the constructor's
+  text) is not tried and stays unmatched. So a constructor finding detekt 1.x never baselined is
+  suppressed by the class's entry: a miss, never an extra finding. The `is-public-local-v1` case
+  leaves primary constructors out for this reason. Secondary constructors match.
 - Discovery reads constants only. A rule set id, rule id or alias set that is computed
   (`System.getenv`, a function call) is shown as not read and counts as possibly on (handed off,
   fails strict mode). Option defaults that are expressions are shown as written.
@@ -335,8 +389,8 @@ Measured on three corpora (Element X, 4,769 files; 761 files of detekt rule repo
   unknown.
 - detekt 1.23.8 fails the whole run on an `aliases:` list under a plugin's rule
   (`PROBE-FINDINGS.md` section 8); greenlight reads the list for any custom-origin rule.
-- A custom-origin rule's default severity is its own (a pack's `severity:`, `warning`), not the
-  detekt generation's (1.x `warning`, 2.x `error`) until source rules run.
+- A pack's custom-origin rule's default severity is its own (a pack's `severity:`, `warning`),
+  not the detekt generation's; a source rule's is the generation's (1.x `warning`, 2.x `error`).
 - `init` maps a project path to its directory as Gradle's default layout does; a
   `project(":x").projectDir = file(…)` in `settings.gradle(.kts)` is not followed (the project is
   named in a comment instead).

@@ -73,7 +73,11 @@ pub fn detekt_yml(s: &RuleSources, cfg: &Config) -> String {
     }
     let mut out = String::new();
     out.push_str(&format!("# detekt configuration for the rules of `[detekt] rule-sources` that greenlight {} does not run.\n", env!("CARGO_PKG_VERSION")));
-    out.push_str(&format!("# No source rule runs in this release ({NOT_IN_THIS_RELEASE}), so these are all the active ones: {written}.\n"));
+    if super::run::EXECUTION {
+        out.push_str(&format!("# The active ones greenlight does not run (`greenlight rules --sources` says why for each): {written}.\n"));
+    } else {
+        out.push_str(&format!("# No source rule runs in this release ({NOT_IN_THIS_RELEASE}), so these are all the active ones: {written}.\n"));
+    }
     out.push_str("#\n# Run detekt with only this configuration and the rule module, and give greenlight the report:\n#\n");
     out.push_str("#   java -jar detekt-cli-VERSION-all.jar --input . --base-path \"$PWD\" \\\n");
     out.push_str("#     --disable-default-rulesets --plugins RULE-MODULE.jar --config THIS-FILE \\\n");

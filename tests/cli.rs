@@ -572,6 +572,19 @@ fn a_stale_model_holds_its_modules_or_fails_the_run_by_policy() {
     assert_eq!(code(&partial), 1, "{}", stderr(&partial));
     assert_eq!(files(&partial), ["app/src/main/kotlin/A.kt"]);
     assert!(stderr(&partial).contains(".greenlight/model is out of date for 1 module (lib): lib/build.gradle.kts changed since it was made"), "{}", stderr(&partial));
+    assert!(stderr(&partial).contains("greenlight model --only-stale "), "{}", stderr(&partial));
+    // Held, never more: what the held module loses, the others keep, under every spelling of `hold`.
+    for (flag, toml) in [(Some("hold"), None), (Some("partial"), None), (None, Some("[model]\nstale = \"hold\"\n")), (None, Some("[types]\nstale-model = \"partial\"\n"))] {
+        if let Some(toml) = toml {
+            write("greenlight.toml", toml);
+        }
+        let held = match flag {
+            Some(f) => check(&["--stale-model", f]),
+            None => check(&[]),
+        };
+        assert_eq!((code(&held), files(&held)), (1, vec!["app/src/main/kotlin/A.kt".to_string()]), "{flag:?} {toml:?}: {}", stderr(&held));
+        let _ = std::fs::remove_file(dir.join("greenlight.toml"));
+    }
     // Its baseline entries there are held, not reported gone.
     let strict = go("check", &["--baseline", s(&baseline), "--strict"]);
     assert_eq!(code(&strict), 0, "{}", stderr(&strict));
@@ -583,17 +596,26 @@ fn a_stale_model_holds_its_modules_or_fails_the_run_by_policy() {
     let fail = check(&["--stale-model", "fail"]);
     assert_eq!(code(&fail), 2, "{}", stderr(&fail));
     assert!(stderr(&fail).contains("stale-model = \"fail\"") && stderr(&fail).contains("greenlight model "), "{}", stderr(&fail));
-    write("greenlight.toml", "[types]\nstale-model = \"fail\"\n");
-    assert_eq!(code(&check(&[])), 2);
-    assert_eq!(code(&check(&["--stale-model", "partial"])), 1);
+    assert!(stderr(&fail).contains("greenlight model --only-stale "), "{}", stderr(&fail));
+    for toml in ["[types]\nstale-model = \"fail\"\n", "[model]\nstale = \"fail\"\n"] {
+        write("greenlight.toml", toml);
+        assert_eq!(code(&check(&[])), 2, "{toml}");
+        assert_eq!(code(&check(&["--stale-model", "hold"])), 1, "{toml}");
+    }
     write("greenlight.toml", "[types]\nstale-model = \"sometimes\"\n");
     assert_eq!(code(&check(&[])), 2);
+    write("greenlight.toml", "[model]\nstale = \"sometimes\"\n");
+    let bad = check(&[]);
+    assert_eq!(code(&bad), 2);
+    assert!(stderr(&bad).contains("[model] stale must be \"hold\", \"drop\" or \"fail\""), "{}", stderr(&bad));
     std::fs::remove_file(dir.join("greenlight.toml")).unwrap();
     assert_eq!(code(&check(&["--stale-model", "sometimes"])), 2);
-    // `ignore`: today's warning, the model dropped whole.
-    let ignore = check(&["--stale-model", "ignore"]);
-    assert_eq!(code(&ignore), 1, "{}", stderr(&ignore));
-    assert!(stderr(&ignore).contains("out of date (lib/build.gradle.kts changed since it was made): library types are unknown"), "{}", stderr(&ignore));
+    // `drop` (or `ignore`): the old warning, the model dropped whole.
+    for policy in ["drop", "ignore"] {
+        let ignore = check(&["--stale-model", policy]);
+        assert_eq!(code(&ignore), 1, "{}", stderr(&ignore));
+        assert!(stderr(&ignore).contains("out of date (lib/build.gradle.kts changed since it was made): library types are unknown"), "{}", stderr(&ignore));
+    }
 
     // The version catalog: every module, so the run fails and says how to fix it.
     write("lib/build.gradle.kts", "plugins { kotlin(\"jvm\") }\n");
@@ -602,8 +624,15 @@ fn a_stale_model_holds_its_modules_or_fails_the_run_by_policy() {
     let global = check(&[]);
     assert_eq!(code(&global), 2, "{}", stderr(&global));
     let err = stderr(&global);
-    assert!(err.contains("gradle/libs.versions.toml changed since it was made") && err.contains("To bring it up to date: greenlight model ") && err.contains("--stale-model ignore"), "{err}");
-    assert_eq!(code(&check(&["--stale-model", "ignore"])), 1);
+    assert!(err.contains("gradle/libs.versions.toml changed since it was made") && err.contains("To bring it up to date: greenlight model ") && err.contains("--stale-model drop"), "{err}");
+    assert!(!err.contains("--only-stale"), "{err}");
+    assert_eq!(code(&check(&["--stale-model", "drop"])), 1);
+    assert_eq!(code(&check(&["--stale-model", "fail"])), 2);
+    // `model --only-stale` on a model out of date as a whole resolves every module (here: no
+    // wrapper, so it stops there).
+    let only = run(&["model", s(&dir), "--only-stale"]);
+    assert_eq!(code(&only), 2, "{}", stderr(&only));
+    assert!(stderr(&only).contains("--only-stale: gradle/libs.versions.toml changed, which every module can depend on: resolving every module"), "{}", stderr(&only));
     // Without types the model judges nothing: a warning.
     let no_types = check(&["--no-types"]);
     assert_eq!(code(&no_types), 0, "{}", stderr(&no_types));
@@ -953,7 +982,7 @@ fn model_print_key_if_stale_and_lint_jars_work_without_gradle() {
     // --help documents all Batch 2 options.
     let help = run(&["model", "--help"]);
     assert_eq!(code(&help), 0);
-    for flag in ["--build-type", "--variant", "--no-manifests", "--detekt-only", "--print-key", "--if-stale", "--lint-jars"] {
+    for flag in ["--build-type", "--variant", "--no-manifests", "--detekt-only", "--print-key", "--if-stale", "--only-stale", "--lint-jars"] {
         assert!(stdout(&help).contains(flag), "model --help missing {flag}:\n{}", stdout(&help));
     }
 
@@ -983,6 +1012,10 @@ fn model_print_key_if_stale_and_lint_jars_work_without_gradle() {
     let fresh = run(&["model", s(&dir), "--if-stale"]);
     assert_eq!(code(&fresh), 0, "stderr:\n{}", stderr(&fresh));
     assert!(stderr(&fresh).contains("is up to date"), "{}", stderr(&fresh));
+    // So does --only-stale: no module is out of date.
+    let fresh = run(&["model", s(&dir), "--only-stale"]);
+    assert_eq!(code(&fresh), 0, "stderr:\n{}", stderr(&fresh));
+    assert!(stderr(&fresh).contains("no module to resolve again"), "{}", stderr(&fresh));
 
     // --lint-jars lists the recorded library lint.jars without invoking Gradle.
     let jars = run(&["model", s(&dir), "--lint-jars"]);

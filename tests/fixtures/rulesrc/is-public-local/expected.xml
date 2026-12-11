@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="src/Vis.kt">
+	<error line="3" column="15" severity="error" message="cls P pub=false local=false top=true fq=v.P" source="detekt.Vis" />
+	<error line="3" column="17" severity="error" message="param a pub=true priv=false vv=true" source="detekt.Vis" />
+	<error line="3" column="29" severity="error" message="param b pub=true priv=false vv=false" source="detekt.Vis" />
+	<error line="3" column="37" severity="error" message="param c pub=false priv=true vv=true" source="detekt.Vis" />
+	<error line="4" column="9" severity="error" message="fun inPrivate pub=true priv=false prot=false local=false top=false cc=P cco=P fq=v.P.inPrivate abs=false body=true" source="detekt.Vis" />
+	<error line="5" column="19" severity="error" message="fun prot pub=false priv=false prot=true local=false top=false cc=P cco=P fq=v.P.prot abs=false body=true" source="detekt.Vis" />
+	<error line="6" column="18" severity="error" message="prop iv pub=false local=false top=false member=true cc=P fq=v.P.iv" source="detekt.Vis" />
+	<error line="7" column="17" severity="error" message="prop pv pub=false local=false top=false member=true cc=P fq=v.P.pv" source="detekt.Vis" />
+	<error line="8" column="9" severity="error" message="accessor get=true pub=false" source="detekt.Vis" />
+	<error line="9" column="9" severity="error" message="accessor get=false pub=false" source="detekt.Vis" />
+	<error line="9" column="13" severity="error" message="param value pub=false priv=false vv=false" source="detekt.Vis" />
+	<error line="11" column="13" severity="error" message="prop inInit pub=false local=true top=false member=false cc=P fq=null" source="detekt.Vis" />
+	<error line="12" column="13" severity="error" message="fun funInInit pub=false priv=false prot=false local=true top=false cc=P cco=null fq=null abs=false body=true" source="detekt.Vis" />
+	<error line="14" column="5" severity="error" message="ctor pub=true" source="detekt.Vis" />
+	<error line="14" column="17" severity="error" message="param x pub=false priv=false vv=false" source="detekt.Vis" />
+	<error line="15" column="5" severity="error" message="ctor pub=true" source="detekt.Vis" />
+	<error line="15" column="17" severity="error" message="param x pub=false priv=false vv=false" source="detekt.Vis" />
+	<error line="15" column="28" severity="error" message="param y pub=false priv=false vv=false" source="detekt.Vis" />
+	<error line="16" column="13" severity="error" message="prop inCtor pub=false local=true top=false member=false cc=P fq=null" source="detekt.Vis" />
+	<error line="20" column="11" severity="error" message="cls I pub=true local=false top=true fq=v.I" source="detekt.Vis" />
+	<error line="21" column="9" severity="error" message="fun inIface pub=true priv=false prot=false local=false top=false cc=I cco=I fq=v.I.inIface abs=false body=false" source="detekt.Vis" />
+	<error line="22" column="9" severity="error" message="prop ip pub=true local=false top=false member=true cc=I fq=v.I.ip" source="detekt.Vis" />
+	<error line="25" column="16" severity="error" message="cls Abs pub=true local=false top=true fq=v.Abs" source="detekt.Vis" />
+	<error line="26" column="18" severity="error" message="fun a pub=true priv=false prot=false local=false top=false cc=Abs cco=Abs fq=v.Abs.a abs=true body=false" source="detekt.Vis" />
+	<error line="26" column="20" severity="error" message="param p pub=true priv=false vv=false" source="detekt.Vis" />
+	<error line="27" column="22" severity="error" message="cls Named pub=true local=false top=false fq=v.Abs.Named" source="detekt.Vis" />
+	<error line="28" column="20" severity="error" message="fun inCompanion pub=true priv=false prot=false local=false top=false cc=Abs cco=Named fq=v.Abs.Named.inCompanion abs=false body=true" source="detekt.Vis" />
+	<error line="32" column="9" severity="error" message="fun outer pub=true priv=false prot=false local=false top=true cc=null cco=null fq=v.outer abs=false body=true" source="detekt.Vis" />
+	<error line="32" column="15" severity="error" message="param param pub=true priv=false vv=false" source="detekt.Vis" />
+	<error line="32" column="27" severity="error" message="param f pub=true priv=false vv=false" source="detekt.Vis" />
+	<error line="32" column="31" severity="error" message="param null pub=false priv=false vv=false" source="detekt.Vis" />
+	<error line="33" column="9" severity="error" message="prop local pub=false local=true top=false member=false cc=null fq=null" source="detekt.Vis" />
+	<error line="35" column="9" severity="error" message="fun localFun pub=false priv=false prot=false local=true top=false cc=null cco=null fq=null abs=false body=true" source="detekt.Vis" />
+	<error line="35" column="18" severity="error" message="param lp pub=false priv=false vv=false" source="detekt.Vis" />
+	<error line="36" column="11" severity="error" message="cls Local pub=false local=true top=false fq=null" source="detekt.Vis" />
+	<error line="36" column="17" severity="error" message="param lc pub=false priv=false vv=true" source="detekt.Vis" />
+	<error line="37" column="20" severity="error" message="fun inLocal pub=false priv=false prot=false local=false top=false cc=Local cco=Local fq=null abs=false body=true" source="detekt.Vis" />
+	<error line="38" column="13" severity="error" message="prop lp pub=false local=false top=false member=true cc=Local fq=null" source="detekt.Vis" />
+	<error line="39" column="21" severity="error" message="fun privLocal pub=false priv=true prot=false local=false top=false cc=Local cco=Local fq=null abs=false body=true" source="detekt.Vis" />
+	<error line="41" column="9" severity="error" message="prop o pub=false local=true top=false member=false cc=null fq=null" source="detekt.Vis" />
+	<error line="41" column="13" severity="error" message="cls null pub=false local=true top=false fq=null" source="detekt.Vis" />
+	<error line="42" column="22" severity="error" message="fun run pub=false priv=false prot=false local=false top=false cc=null cco=null fq=null abs=false body=true" source="detekt.Vis" />
+	<error line="43" column="13" severity="error" message="prop objProp pub=false local=false top=false member=true cc=null fq=null" source="detekt.Vis" />
+	<error line="44" column="20" severity="error" message="prop pubObjProp pub=false local=false top=false member=true cc=null fq=null" source="detekt.Vis" />
+	<error line="45" column="21" severity="error" message="cls InObj pub=false local=true top=false fq=null" source="detekt.Vis" />
+	<error line="47" column="5" severity="error" message="cls null pub=false local=true top=false fq=null" source="detekt.Vis" />
+	<error line="48" column="9" severity="error" message="prop lam pub=false local=true top=false member=false cc=null fq=null" source="detekt.Vis" />
+	<error line="48" column="17" severity="error" message="param x pub=false priv=false vv=false" source="detekt.Vis" />
+	<error line="49" column="10" severity="error" message="param i pub=false priv=false vv=false" source="detekt.Vis" />
+	<error line="50" column="13" severity="error" message="prop inLoop pub=false local=true top=false member=false cc=null fq=null" source="detekt.Vis" />
+	<error line="55" column="5" severity="error" message="prop top pub=true local=false top=true member=false cc=null fq=v.top" source="detekt.Vis" />
+	<error line="56" column="11" severity="error" message="cls InRun pub=false local=true top=false fq=null" source="detekt.Vis" />
+	<error line="57" column="13" severity="error" message="fun inRunMember pub=false priv=false prot=false local=false top=false cc=InRun cco=InRun fq=null abs=false body=true" source="detekt.Vis" />
+	<error line="61" column="5" severity="error" message="prop withLambda pub=true local=false top=true member=false cc=null fq=v.withLambda" source="detekt.Vis" />
+	<error line="61" column="18" severity="error" message="param null pub=false priv=false vv=false" source="detekt.Vis" />
+	<error line="61" column="34" severity="error" message="param y pub=false priv=false vv=false" source="detekt.Vis" />
+	<error line="63" column="8" severity="error" message="cls Obj pub=true local=false top=true fq=v.Obj" source="detekt.Vis" />
+	<error line="64" column="9" severity="error" message="fun inObj pub=true priv=false prot=false local=false top=false cc=null cco=Obj fq=v.Obj.inObj abs=false body=true" source="detekt.Vis" />
+	<error line="65" column="9" severity="error" message="prop objVal pub=true local=false top=false member=true cc=null fq=v.Obj.objVal" source="detekt.Vis" />
+	<error line="68" column="12" severity="error" message="cls E pub=true local=false top=true fq=v.E" source="detekt.Vis" />
+	<error line="68" column="14" severity="error" message="param v pub=true priv=false vv=true" source="detekt.Vis" />
+	<error line="69" column="5" severity="error" message="cls A pub=true local=false top=false fq=v.E.A" source="detekt.Vis" />
+	<error line="70" column="22" severity="error" message="fun toString pub=true priv=false prot=false local=false top=false cc=A cco=A fq=v.E.A.toString abs=false body=true" source="detekt.Vis" />
+	<error line="72" column="5" severity="error" message="cls B pub=true local=false top=false fq=v.E.B" source="detekt.Vis" />
+	<error line="73" column="9" severity="error" message="fun eFun pub=true priv=false prot=false local=false top=false cc=E cco=E fq=v.E.eFun abs=false body=true" source="detekt.Vis" />
+	<error line="76" column="7" severity="error" message="cls Sup pub=true local=false top=true fq=v.Sup" source="detekt.Vis" />
+	<error line="76" column="11" severity="error" message="param f pub=true priv=false vv=true" source="detekt.Vis" />
+	<error line="77" column="7" severity="error" message="cls Sub pub=true local=false top=true fq=v.Sub" source="detekt.Vis" />
+	<error line="78" column="11" severity="error" message="cls InSuperArg pub=false local=true top=false fq=null" source="detekt.Vis" />
+	<error line="79" column="13" severity="error" message="fun m pub=false priv=false prot=false local=false top=false cc=InSuperArg cco=InSuperArg fq=null abs=false body=true" source="detekt.Vis" />
+	<error line="83" column="5" severity="error" message="fun defaults pub=true priv=false prot=false local=false top=true cc=null cco=null fq=v.defaults abs=false body=true" source="detekt.Vis" />
+	<error line="83" column="14" severity="error" message="param p pub=true priv=false vv=false" source="detekt.Vis" />
+	<error line="83" column="35" severity="error" message="cls InDefault pub=false local=true top=false fq=null" source="detekt.Vis" />
+	<error line="83" column="51" severity="error" message="fun d pub=false priv=false prot=false local=false top=false cc=InDefault cco=InDefault fq=null abs=false body=true" source="detekt.Vis" />
+</file>
+<file name="src/script.kts">
+	<error line="1" column="5" severity="error" message="prop scriptVal pub=true local=false top=false member=true cc=null fq=Script.scriptVal" source="detekt.Vis" />
+	<error line="2" column="5" severity="error" message="fun scriptFun pub=true priv=false prot=false local=false top=false cc=null cco=null fq=Script.scriptFun abs=false body=true" source="detekt.Vis" />
+	<error line="3" column="7" severity="error" message="cls InScript pub=true local=false top=false fq=Script.InScript" source="detekt.Vis" />
+	<error line="4" column="9" severity="error" message="fun inScriptClass pub=true priv=false prot=false local=false top=false cc=InScript cco=InScript fq=Script.InScript.inScriptClass abs=false body=true" source="detekt.Vis" />
+</file>
+</checkstyle>

@@ -157,16 +157,30 @@ the order below.
 Everything else comes after: the rest of the port checklists (#41 to #50), layer 7, wave 2's
 speed work and fix mode (#26 is done: #113).
 
-**Custom detekt rules from source (`[detekt] rule-sources`, v0.2.4 part).** The inventory has
-landed: `src/rulesrc/` reads a project's detekt rule modules (both API generations) from their
-Kotlin source, works out each rule's status under the detekt configuration as detekt does for a
-plugin's rule (measured by the probe rule sets in `tools/rulesrc/`), warns about every active
-rule, and hands the rules that do not run to a detekt run (`rules --sources --not-running
---format detekt-yml`); `require-rule-sources`, `rule-sources-off` and `init`'s detection go with
-it. Over the 46-repository corpus of 309 rule classes it finds every rule the providers register,
-with no id left unread (325: the survey's 309, plus appKODE's 17 1.x rules the survey left out,
-less one class no provider registers; `tools/rulesrc/CORPUS-INVENTORY.md`). No source rule runs yet: the PSI view, loader and evaluator (WP05-11, 13,
-14) are v0.3.0's, on the interfaces frozen in `src/rulesrc/{spec,ir,value,psi,allow,eval}.rs`.
+**Custom detekt rules from source (`[detekt] rule-sources`).** v0.2.4 shipped the inventory:
+`src/rulesrc/` reads a project's detekt rule modules (both API generations) from their Kotlin
+source, works out each rule's status under the detekt configuration as detekt does for a plugin's
+rule (measured by the probe rule sets in `tools/rulesrc/`), warns about every active rule, and
+hands the rules that do not run to a detekt run (`rules --sources --not-running --format
+detekt-yml`); `require-rule-sources`, `rule-sources-off` and `init`'s detection go with it. Over
+the 46-repository corpus it finds every rule the providers register, with no id left unread (325;
+`tools/rulesrc/CORPUS-INVENTORY.md`).
+
+v0.3.0 runs them: the PSI view, loader, evaluator, stdlib and detekt shim (WP05-11, 13, 14,
+`docs/RULESRC.md`) admit a rule whole when every row it reaches is proven, and run it in-process.
+170 of the corpus's 325 rules are admitted (`tools/rulesrc/CORPUS-PARTITION.md`); every end-to-end
+case (`tests/rulesrc.rs`: 2.x on alpha.5 and alpha.7, 1.x on 1.23.8, `.kts` scripts,
+`[[detekt.sets]]`, suppression and configuration, the probe goldens) matches detekt's report and
+baseline exactly; Element X's two rules run from `tests/detekt-rules`; the differential gate
+(`tools/rulesrc/DIFFERENTIAL.md`, `DIFFERENTIAL-1X.md`) found 0 extra findings against real detekt.
+Outcome and what is not done: `docs/V030-PLAN.md`.
+
+**Speed and memory (v0.3.0).** Hot-path fixes with unchanged findings, a tool's include/exclude
+globs kept once per tool and indexed by directory, a per-file scope memo in the project checks, and
+library and API caches keyed on version, commit, source hash and store format instead of the
+executable's modification time. `check --stats` gains the setup breakdown, the conclusion, the
+project checks and the 15 slowest rules. `greenlight model --only-stale` and `[model] stale`
+(`hold`, `drop`, `fail`) belong to the same release. Numbers: `docs/V030-PLAN.md`.
 
 ## Rounds
 

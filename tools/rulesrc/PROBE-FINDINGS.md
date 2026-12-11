@@ -94,7 +94,12 @@ inferred from the element, since the baseline is deduplicated.)
 - A fresh rule instance per file in all three versions: a field counting `visitKtFile` calls is 1
   on `FileA.kt` and 1 on `FileB.kt`, and the list of files seen holds only the current one.
 - `KtFile.name`: the **absolute path** in 1.23.8, the **base name** (`FileB.kt`) in alpha.5 and
-  alpha.7. `KtFile.virtualFilePath`: the absolute path in all three.
+  alpha.7. `KtFile.virtualFilePath`: the absolute path in all three, in 1.23.8 with one more
+  leading `/` (the light virtual file's path, `"/" + name`): a one-rule module reporting
+  `name=[${file.name}] vf=[${file.virtualFilePath}]` over `/private/tmp/…/src/A.kt` printed
+  `name=[/private/tmp/…/src/A.kt] vf=[//private/tmp/…/src/A.kt]` on 1.23.8 and
+  `name=[A.kt] vf=[/private/tmp/…/src/A.kt]` on alpha.5 and alpha.7. The path is the input made
+  absolute and normalized (`toAbsolutePath().normalize()`), symbolic links not resolved.
 
 ## 6. Activation, the module's `config/config.yml`, options and severity
 

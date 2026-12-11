@@ -1,0 +1,2 @@
+. fx provider FxProvider: admitted
+. fx > FxRule: refused `describe(…)` (static-dispatch) at src/main/kotlin/fx/Fx.kt:21:21

@@ -21,21 +21,23 @@ pub enum DetektTypeResolution {
     Off,
 }
 
-/// What `check` does when `.greenlight/model` is older than the build files (`[types]
-/// stale-model`, `--stale-model`).
+/// What `check` does when `.greenlight/model` is older than the build files (`[model] stale`,
+/// `--stale-model`; `[types] stale-model` is the older spelling).
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum StaleModel {
-    /// A model out of date for some modules only (a module's own build script, properties or
-    /// lockfile changed) is kept: in those modules, the modules under them and the modules that
-    /// depend on them, the rules that need types or the model are not judged, and a warning names
-    /// them. A model out of date as a whole (settings, a version catalog, the root's script or
-    /// properties, a script plugin, the wrapper, build logic) fails the run.
+    /// `hold` (also `partial`): a model out of date for some modules only (a module's own build
+    /// script, properties or lockfile changed) is kept: in those modules, the modules under them
+    /// and the modules that depend on them, the rules that need types or the model are not
+    /// judged (they lose findings there, never gain any), and a warning names them and suggests
+    /// `greenlight model --only-stale`. A model out of date as a whole (settings, a version
+    /// catalog, the root's script or properties, a script plugin, the wrapper, build logic) fails
+    /// the run when a rule on needs it.
     #[default]
-    Partial,
-    /// The model is not read, with a warning: the rules that need library types find less. What
-    /// every release before 0.2.4 did.
-    Ignore,
-    /// Any out-of-date model fails the run.
+    Hold,
+    /// `drop` (also `ignore`): the model is not read, with a warning: the rules that need library
+    /// types find less. What every release before 0.2.4 did.
+    Drop,
+    /// `fail`: any out-of-date model fails the run.
     Fail,
 }
 
@@ -52,8 +54,8 @@ pub enum StaleNote {
 impl StaleModel {
     pub fn parse(s: &str) -> Option<StaleModel> {
         match s {
-            "partial" => Some(StaleModel::Partial),
-            "ignore" => Some(StaleModel::Ignore),
+            "hold" | "partial" => Some(StaleModel::Hold),
+            "drop" | "ignore" => Some(StaleModel::Drop),
             "fail" => Some(StaleModel::Fail),
             _ => None,
         }
@@ -211,10 +213,11 @@ pub struct Config {
     /// `[types] require-model = true` or `--require-model`: a missing, unreadable or out-of-date
     /// `.greenlight/model` fails the run instead of leaving library types unknown.
     pub require_model: bool,
-    /// `[types] stale-model` or `--stale-model`: what an out-of-date `.greenlight/model` does.
+    /// `[model] stale` (or `[types] stale-model`) or `--stale-model`: what an out-of-date
+    /// `.greenlight/model` does.
     pub stale_model: StaleModel,
     /// The directories of the modules whose part of the model is out of date, when the rest of it
-    /// is kept (`StaleModel::Partial`): in their files the rules that need types or the model are
+    /// is kept (`StaleModel::Hold`): in their files the rules that need types or the model are
     /// not judged. Set by `model::read_for`.
     pub stale_modules: Vec<String>,
     /// What `model::read_for` found out of date, until `model::settle` acts on it.
@@ -237,6 +240,14 @@ pub struct Config {
     /// Not a setting: the rule sets the rule sources provide, once read (`rulesrc::attach`). The
     /// notes on them are per rule, so `check_unknown_detekt_config` passes them over.
     pub rule_source_sets: Vec<String>,
+    /// Not a setting: the detekt configuration each source rule reads, by (rule set, rule id):
+    /// the project's over its module's own `config/config.yml` where detekt merges that
+    /// (`rulesrc::run::register`). `rule_state` reads a source rule's settings from it.
+    pub rule_source_configs: std::collections::HashMap<(&'static str, &'static str), std::sync::Arc<Yaml>>,
+    /// Not a setting: what one check run learns about its source rules (the modules read once,
+    /// the rules that stopped, the warnings), shared by the main run and its `[[detekt.sets]]`
+    /// runs (`detekt_set_config` clones the handle).
+    pub rulesrc_session: crate::rulesrc::run::Session,
 }
 
 impl Config {
@@ -301,6 +312,8 @@ impl Config {
             require_rule_sources: false,
             rule_sources_off: Vec::new(),
             rule_source_sets: Vec::new(),
+            rule_source_configs: Default::default(),
+            rulesrc_session: Default::default(),
         }
     }
 
@@ -415,9 +428,10 @@ impl Config {
                 }
                 ("types", "enabled") => cfg.types_enabled = toml_bool(value).ok_or_else(|| format!("{}:{}: [types] enabled must be true or false", path.display(), n + 1))?,
                 ("types", "require-model") => cfg.require_model = toml_bool(value).ok_or_else(|| format!("{}:{}: [types] require-model must be true or false", path.display(), n + 1))?,
-                ("types", "stale-model") => {
+                ("types", "stale-model") | ("model", "stale") => {
                     let v = toml_str(value);
-                    cfg.stale_model = StaleModel::parse(&v).ok_or_else(|| format!("{}:{}: [types] stale-model must be \"partial\", \"ignore\" or \"fail\", not `{v}`", path.display(), n + 1))?;
+                    let name = if section == "model" { "[model] stale" } else { "[types] stale-model" };
+                    cfg.stale_model = StaleModel::parse(&v).ok_or_else(|| format!("{}:{}: {name} must be \"hold\", \"drop\" or \"fail\", not `{v}`", path.display(), n + 1))?;
                 }
                 ("types", "cache") => {
                     cfg.lib_cache = (value != "false").then(|| cfg.root.join(toml_str(value)));
@@ -553,6 +567,12 @@ impl Config {
         c.min_sdk_known = self.min_sdk_known;
         c.target_sdk = self.target_sdk;
         c.targets = self.targets.clone();
+        // Source rules run in every detekt run, sets included (detekt loads its plugins for
+        // each); one session collects their stops.
+        c.rule_sources = self.rule_sources.clone();
+        c.rule_sources_off = self.rule_sources_off.clone();
+        c.require_rule_sources = self.require_rule_sources;
+        c.rulesrc_session = self.rulesrc_session.clone();
         c
     }
 
@@ -896,8 +916,13 @@ impl Config {
                 // Packs say whether a rule is on (`active:`); `--only` and the detekt-style
                 // `@Suppress` work as for any rule. A rule of a Rust rule crate or a plugin is
                 // configured as a detekt plugin's rule is, under its set and id in the
-                // detekt-style configuration: `active`, `excludes`, `includes`.
-                let set = self.detekt.get(meta.set);
+                // detekt-style configuration: `active`, `excludes`, `includes`. A source rule
+                // reads the configuration its `Config` reads: the project's over its module's
+                // own `config/config.yml` when detekt merges that in.
+                let detekt = self.rule_source_configs.get(&(meta.set, meta.id)).filter(|_| crate::rulesrc::run::is_source_meta(meta)).map_or(&self.detekt, |y| &**y);
+                let set = detekt.get(meta.set);
+                // A 1.x rule's `defaultRuleIdAliases`, which the configuration's `aliases` replace.
+                st.aliases = meta.aliases.iter().map(|a| a.to_string()).collect();
                 if let Some(r) = set.and_then(|s| s.get(meta.id)) {
                     if self.only.is_empty() {
                         if let Some(a) = r.get("active").and_then(|a| a.as_bool()) {
@@ -1253,9 +1278,6 @@ pub struct RuleState {
     pub severity: Option<Severity>,
     pub excludes: Vec<String>,
     pub includes: Vec<String>,
-    /// The tool's own `include` (`[detekt] include`): when not empty, a file must match one of
-    /// these as well as the rule's `includes`.
-    pub within: Vec<String>,
     /// detekt's `ignoreAnnotated`: findings inside a declaration carrying one of these are dropped.
     pub ignore_annotated: Vec<String>,
     /// detekt's `ignoreFunction`: findings inside a function with one of these names are dropped.

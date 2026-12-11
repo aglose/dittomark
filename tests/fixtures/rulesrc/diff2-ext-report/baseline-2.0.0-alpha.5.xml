@@ -1,0 +1,9 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ExtReport:Sample.kt:Holder$worse</ID>
+    <ID>ExtReport:Sample.kt:fun bad</ID>
+    <ID>ExtReport:Sample.kt:worse</ID>
+  </CurrentIssues>
+</SmellBaseline>

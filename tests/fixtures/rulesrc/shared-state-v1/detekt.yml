@@ -1,0 +1,23 @@
+config:
+  validation: false
+
+SharedV1:
+  active: true
+  Alias:
+    active: true
+  Helper:
+    active: true
+  CompObj:
+    active: true
+  Queue:
+    active: true
+  EnumVar:
+    active: true
+  LazyList:
+    active: true
+  Reader:
+    active: true
+  Frozen:
+    active: true
+  PerInstance:
+    active: true

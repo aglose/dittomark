@@ -15,6 +15,9 @@ import java.util.jar.JarFile
  *   - `<out>/<ver>/kt-hierarchy.json` & `.txt` (KtElement class/interface hierarchy + accept dispatch)
  *   - `<out>/<ver>/visitor-chain.json` & `.txt` (KtVisitor / KtVisitorVoid / KtTreeVisitorVoid / DetektVisitor / Rule chains)
  *   - `<out>/<ver>/psi-utils.txt` (public methods on KtPsiUtil and org.jetbrains.kotlin.psi.psiUtil.*)
+ *   - `<out>/<ver>/element-types.txt` (every `IElementType` constant of KtTokens, KtNodeTypes,
+ *     KtStubElementTypes, KDocTokens, KDocElementTypes and TokenType, and every `TokenSet`
+ *     constant, read by loading the holders from the jar: their static initialisers run)
  *
  * Usage:
  *   GenTables <detekt-cli-all.jar> <version-label> <output-dir>
@@ -88,6 +91,7 @@ object GenTables {
         emitHierarchy(allClasses, version, outDir)
         emitVisitorChains(allClasses, version, outDir)
         emitPsiUtils(allClasses, version, outDir)
+        emitElementTypes(jarPath, outDir)
         System.err.println("GenTables: wrote tables for $version into $outDir")
     }
 
@@ -334,6 +338,71 @@ object GenTables {
 
         Files.write(outDir.resolve("visitor-chain.json"), json.toString().toByteArray(StandardCharsets.UTF_8))
         Files.write(outDir.resolve("visitor-chain.txt"), txt.toString().toByteArray(StandardCharsets.UTF_8))
+    }
+
+    /**
+     * `element-types.txt`, one line per constant, tab-separated:
+     *   `T <holder> <field> <id> <debug> <class> <flags>` for an `IElementType` (`id` numbers the
+     *   distinct objects in first-seen order: two fields holding one object share it; `class` is
+     *   the constant's own class; `flags`: `t` `KtToken`, `m` `KtModifierKeywordToken`, `k`
+     *   `KtKeywordToken`, `s` soft keyword, `-` none);
+     *   `S <holder> <field> <id,id,...>` for a `TokenSet` (types in `getTypes()` order; an id `?debug`
+     *   for a type that no holder field names).
+     */
+    private fun emitElementTypes(jarPath: Path, outDir: Path) {
+        val loader = java.net.URLClassLoader(arrayOf(jarPath.toUri().toURL()), ClassLoader.getPlatformClassLoader())
+        fun load(vararg names: String): Class<*>? = names.firstNotNullOfOrNull { n ->
+            runCatching { Class.forName(n, true, loader) }.getOrNull()
+        }
+        fun intellij(rest: String): Class<*>? = load("com.intellij.$rest", "org.jetbrains.kotlin.com.intellij.$rest")
+        val iElementType = intellij("psi.tree.IElementType") ?: error("IElementType not found")
+        val tokenSet = intellij("psi.tree.TokenSet") ?: error("TokenSet not found")
+        val ktToken = load("org.jetbrains.kotlin.lexer.KtToken")
+        val modToken = load("org.jetbrains.kotlin.lexer.KtModifierKeywordToken")
+        val kwToken = load("org.jetbrains.kotlin.lexer.KtKeywordToken")
+        val tokenType = intellij("psi.TokenType")
+        val holders = listOf(
+            "KtTokens" to load("org.jetbrains.kotlin.lexer.KtTokens"),
+            "KtNodeTypes" to load("org.jetbrains.kotlin.KtNodeTypes"),
+            "KtStubElementTypes" to load("org.jetbrains.kotlin.psi.stubs.elements.KtStubElementTypes"),
+            "KDocTokens" to load("org.jetbrains.kotlin.kdoc.lexer.KDocTokens"),
+            "KDocElementTypes" to load("org.jetbrains.kotlin.kdoc.parser.KDocElementTypes"),
+            "TokenType" to tokenType,
+        )
+        val ids = java.util.IdentityHashMap<Any, Int>()
+        val types = StringBuilder()
+        val sets = StringBuilder()
+        val pendingSets = mutableListOf<Triple<String, String, Any>>()
+        for ((holder, cls) in holders) {
+            if (cls == null) continue
+            val fields = cls.fields.filter { java.lang.reflect.Modifier.isStatic(it.modifiers) }.sortedBy { it.name }
+            for (f in fields) {
+                val v = runCatching { f.get(null) }.getOrNull() ?: continue
+                if (iElementType.isInstance(v)) {
+                    val id = ids.getOrPut(v) { ids.size }
+                    var flags = ""
+                    if (ktToken?.isInstance(v) == true) flags += "t"
+                    if (modToken?.isInstance(v) == true) flags += "m"
+                    if (kwToken?.isInstance(v) == true) {
+                        flags += "k"
+                        val soft = runCatching { kwToken.getMethod("isSoft").invoke(v) as Boolean }.getOrDefault(false)
+                        if (soft) flags += "s"
+                    }
+                    types.append("T\t").append(holder).append('\t').append(f.name).append('\t').append(id)
+                        .append('\t').append(v.toString()).append('\t').append(v.javaClass.simpleName)
+                        .append('\t').append(flags.ifEmpty { "-" }).append('\n')
+                } else if (tokenSet.isInstance(v)) {
+                    pendingSets.add(Triple(holder, f.name, v))
+                }
+            }
+        }
+        for ((holder, name, v) in pendingSets) {
+            @Suppress("UNCHECKED_CAST")
+            val members = tokenSet.getMethod("getTypes").invoke(v) as Array<Any>
+            sets.append("S\t").append(holder).append('\t').append(name).append('\t')
+                .append(members.joinToString(",") { m -> ids[m]?.toString() ?: "?$m" }).append('\n')
+        }
+        Files.write(outDir.resolve("element-types.txt"), (types.toString() + sets.toString()).toByteArray(StandardCharsets.UTF_8))
     }
 
     private fun emitPsiUtils(classes: Map<String, ClassInfo>, version: String, outDir: Path) {

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="src/main/kotlin/Sample.kt">
+	<error line="3" column="24" severity="error" message="literal &quot;hello&quot;" source="detekt.OwnReport" />
+	<error line="5" column="23" severity="error" message="literal &quot;HEY&quot;" source="detekt.OwnReport" />
+	<error line="5" column="31" severity="error" message="literal &quot;you&quot;" source="detekt.OwnReport" />
+	<error line="8" column="17" severity="error" message="literal &quot;label&quot;" source="detekt.OwnReport" />
+	<error line="9" column="18" severity="error" message="literal &quot;held&quot;" source="detekt.OwnReport" />
+	<error line="3" column="1" severity="error" message="property greeting" source="detekt.OverloadedHelpers" />
+	<error line="5" column="1" severity="error" message="function shout" source="detekt.OverloadedHelpers" />
+	<error line="8" column="5" severity="error" message="property label" source="detekt.OverloadedHelpers" />
+	<error line="9" column="5" severity="error" message="function hold" source="detekt.OverloadedHelpers" />
+</file>
+</checkstyle>

@@ -1,0 +1,49 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>OffsetReport:Few.kt:"secret"</ID>
+    <ID>OffsetReport:Main.kt:"secret and secret"</ID>
+    <ID>OffsetReport:Main.kt:"the secret is here"</ID>
+    <ID>OffsetReport:Main.kt:"é😀 secret after wide characters"</ID>
+    <ID>OptionReader:Few.kt:.Few.kt</ID>
+    <ID>OptionReader:Main.kt:com.example.Main.kt</ID>
+    <ID>OptionReader:Many.kt:com.example.Many.kt</ID>
+    <ID>PrunedWalk:Main.kt:Outer</ID>
+    <ID>PrunedWalk:Main.kt:Outer$SigNested</ID>
+    <ID>PrunedWalk:Main.kt:Outer.Named$fun make</ID>
+    <ID>PrunedWalk:Main.kt:Sigma</ID>
+    <ID>PrunedWalk:Main.kt:Sigma$fun combine: Int</ID>
+    <ID>PrunedWalk:Main.kt:Sigma$fun single</ID>
+    <ID>PrunedWalk:Many.kt:Many</ID>
+    <ID>PrunedWalk:Many.kt:Many$Inner</ID>
+    <ID>PrunedWalk:Many.kt:Many$fun four</ID>
+    <ID>PrunedWalk:Many.kt:Many$fun one</ID>
+    <ID>PrunedWalk:Many.kt:Many$fun two</ID>
+    <ID>PrunedWalk:Many.kt:Many.Inner$fun three</ID>
+    <ID>PrunedWalk:Many.kt:Visible</ID>
+    <ID>PrunedWalk:Many.kt:Visible$Deeper</ID>
+    <ID>PrunedWalk:Many.kt:Visible$fun inVisible</ID>
+    <ID>PrunedWalk:Many.kt:Visible.Deeper$fun inDeeper</ID>
+    <ID>SignatureVariety:Main.kt:Outer$Named</ID>
+    <ID>SignatureVariety:Main.kt:Outer$SigNested</ID>
+    <ID>SignatureVariety:Main.kt:Outer.Named$fun make</ID>
+    <ID>SignatureVariety:Main.kt:Outer.SigNested$SigNested</ID>
+    <ID>SignatureVariety:Main.kt:Outer.SigNested$val sigInner = 1</ID>
+    <ID>SignatureVariety:Main.kt:SigObject$fun pair: String</ID>
+    <ID>SignatureVariety:Main.kt:SigObject$val sigObj = "obj"</ID>
+    <ID>SignatureVariety:Main.kt:Sigma</ID>
+    <ID>SignatureVariety:Main.kt:Sigma$// A leading comment on the property. val sigValue: String = "x"</ID>
+    <ID>SignatureVariety:Main.kt:Sigma$Companion</ID>
+    <ID>SignatureVariety:Main.kt:Sigma$Sigma</ID>
+    <ID>SignatureVariety:Main.kt:Sigma$fun combine: Int</ID>
+    <ID>SignatureVariety:Main.kt:Sigma$private val sigPrivate = 1</ID>
+    <ID>SignatureVariety:Main.kt:Sigma.Companion$const val sigConst = 3</ID>
+    <ID>SignatureVariety:Main.kt:fun topLevel</ID>
+    <ID>SignatureVariety:Many.kt:HiddenOne$SigInHidden</ID>
+    <ID>SignatureVariety:Many.kt:HiddenOne.SigInHidden$SigInHidden</ID>
+    <ID>TooManyFunctions:Few.kt:.Few.kt</ID>
+    <ID>TooManyFunctions:Main.kt:com.example.Main.kt</ID>
+    <ID>TooManyFunctions:Many.kt:com.example.Many.kt</ID>
+  </CurrentIssues>
+</SmellBaseline>

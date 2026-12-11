@@ -1,0 +1,604 @@
+//! Custom detekt rules run from their Kotlin source, end to end: each case under
+//! `tests/fixtures/rulesrc/<case>/` is a rule module, the code it checks, a detekt configuration
+//! and the reports of the real detekt (`expected.xml`, and the baseline it wrote:
+//! `baseline.xml`), made with `tools/rulesrc/oracle.sh` (`tests/fixtures/rulesrc/regen.sh`).
+//! One greenlight run over the case must report exactly what detekt reported: same file, line,
+//! column, message and severity, and nothing more.
+//!
+//! A rule a case's real detekt run reported is admitted and runs here; a source rule that stops
+//! fails the case (its findings would be dropped), and so does any baseline entry detekt wrote
+//! that no greenlight finding matches.
+//!
+//! A case is a directory with a rule module (`rules/`, the key `rules` of `case.txt` says
+//! otherwise), the input (`src/`), `detekt.yml` and `case.txt` (`version = 1.23.8 |
+//! 2.0.0-alpha.7`, `also = 2.0.0-alpha.5`, `flags = --build-upon-default-config`, `config = ...`).
+//! A `greenlight.toml` in the case is the project's own (the case of two detekt runs has one);
+//! otherwise one is written from `case.txt`.
+
+use greenlight::baseline_import;
+use greenlight::config::Config;
+use greenlight::engine::{Engine, Run};
+use greenlight::oracle;
+use greenlight::rulesrc::run::origin_is;
+use greenlight::rules::Origin;
+use std::path::{Path, PathBuf};
+
+fn base() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/rulesrc")
+}
+
+fn case_dirs() -> Vec<PathBuf> {
+    let mut v: Vec<PathBuf> = std::fs::read_dir(base()).unwrap().flatten().map(|e| e.path()).filter(|p| p.join("expected.xml").is_file()).collect();
+    v.sort();
+    v
+}
+
+fn copy_dir(from: &Path, to: &Path) {
+    std::fs::create_dir_all(to).unwrap();
+    for e in std::fs::read_dir(from).unwrap().flatten() {
+        let p = e.path();
+        if p.is_dir() {
+            copy_dir(&p, &to.join(e.file_name()));
+        } else {
+            std::fs::copy(&p, to.join(e.file_name())).unwrap();
+        }
+    }
+}
+
+/// A `key = value` of `case.txt`, the last one.
+fn key(dir: &Path, key: &str) -> Option<String> {
+    let text = std::fs::read_to_string(dir.join("case.txt")).ok()?;
+    text.lines().filter_map(|l| l.strip_prefix(key)?.trim_start().strip_prefix('=').map(|v| v.trim().to_string())).last()
+}
+
+/// The case in a project of its own: a copy, with its `greenlight.toml`.
+fn project(case: &Path, version: &str) -> PathBuf {
+    let name = case.file_name().unwrap().to_string_lossy().into_owned();
+    let root = std::env::temp_dir().join(format!("greenlight-rulesrc-{}-{name}-{version}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    copy_dir(case, &root);
+    let root = greenlight::paths::canonical(&root).unwrap();
+    if !root.join("greenlight.toml").is_file() {
+        let rules = key(case, "rules").unwrap_or_else(|| "rules".into());
+        let config = key(case, "config").unwrap_or_else(|| "detekt.yml".into());
+        let upon = key(case, "flags").is_some_and(|f| f.contains("--build-upon-default-config"));
+        // The module is a directory of its own, or (the template's layout) the case itself: then
+        // its `src/main` is the rule sources, not an input.
+        let module = if rules == "." { "src/main".to_string() } else { rules.clone() };
+        let mut toml = format!("exclude = [\"{module}/**\", \"*.xml\", \"*.txt\", \"*.yml\", \"*.md\", \"LICENSE\"]\n\n[detekt]\nconfig = \"{config}\"\nbuild-upon-default-config = {upon}\nrule-sources = [\"{rules}\"]\n");
+        if version.starts_with("2.0.0-alpha") {
+            toml.push_str(&format!("config-version = \"{version}\"\n"));
+        }
+        std::fs::write(root.join("greenlight.toml"), toml).unwrap();
+    }
+    root
+}
+
+fn engine(root: &Path) -> Engine {
+    let mut cfg = Config::load(root.to_path_buf(), &root.join("greenlight.toml")).unwrap();
+    cfg.lint_enabled = false;
+    cfg.ktlint_enabled = false;
+    let engine = Engine::new(cfg);
+    assert!(engine.config_errors.is_empty(), "{:?}", engine.config_errors);
+    engine
+}
+
+/// Every `expected*.xml` of a case with the detekt release that wrote it and its baseline.
+fn variants(case: &Path) -> Vec<(String, PathBuf, Option<PathBuf>)> {
+    let version = key(case, "version").unwrap_or_else(|| "2.0.0-alpha.7".into());
+    let mut out = vec![(version, case.join("expected.xml"), Some(case.join("baseline.xml")).filter(|p| p.is_file()))];
+    let mut also: Vec<String> = std::fs::read_to_string(case.join("case.txt")).unwrap_or_default().lines().filter_map(|l| l.strip_prefix("also")?.trim_start().strip_prefix('=').map(|v| v.trim().to_string())).collect();
+    also.sort();
+    for v in also {
+        out.push((v.clone(), case.join(format!("expected-{v}.xml")), Some(case.join(format!("baseline-{v}.xml"))).filter(|p| p.is_file())));
+    }
+    out
+}
+
+/// greenlight's findings against the real detekt's: a failure message per difference.
+fn differences(run: &Run, expected: &[oracle::Expected], label: &str) -> Vec<String> {
+    let table = oracle::compare(run, expected, &|_| true, true);
+    let mut out = Vec::new();
+    let (mut both, mut missed, mut extra) = (0, 0, 0);
+    for (rule, p) in &table {
+        both += p.both;
+        missed += p.missed;
+        extra += p.extra;
+        if !p.exact() {
+            out.push(format!("{label}: {rule}: both {} missed {} extra {} col ok {} msg ok {} severity ok {}\n  missed {:?}\n  extra {:?}", p.both, p.missed, p.extra, p.same_col, p.same_msg, p.same_sev, p.missed_examples, p.extra_examples));
+        }
+    }
+    if both as usize != expected.len() || missed != 0 || extra != 0 {
+        out.push(format!("{label}: {} expected, {both} matched, {missed} missed, {extra} extra", expected.len()));
+    }
+    out
+}
+
+/// The baseline detekt wrote for the case's findings, imported: every entry of it names a finding
+/// greenlight reports (by file name, rule and signature).
+fn baseline_failures(root: &Path, engine: &Engine, run: &Run, baseline: &Path, label: &str, stops: &[String]) -> Vec<String> {
+    // A stopped rule's entries are not greenlight's to match.
+    let active = |o: Origin, id: &str| !stops.iter().any(|s| s == id) && engine.metas.iter().zip(&engine.states).any(|(m, st)| origin_is(m, o) && m.id == id && st.active);
+    let out = root.join("imported-baseline.xml");
+    let _ = std::fs::remove_file(&out);
+    match baseline_import::import(run, root, &[baseline.to_string_lossy().into_owned()], &out, &active) {
+        Ok(r) if r.unmatched == 0 && r.matched > 0 => Vec::new(),
+        Ok(r) => vec![format!("{label}: baseline: {} read, {} matched, {} unmatched\n{}", r.read, r.matched, r.unmatched, r.text)],
+        Err(e) => vec![format!("{label}: baseline: {e}")],
+    }
+}
+
+fn check_case(case: &Path) -> Vec<String> {
+    let mut failures = Vec::new();
+    for (version, expected_xml, baseline) in variants(case) {
+        let label = format!("{} ({version})", case.file_name().unwrap().to_string_lossy());
+        let root = project(case, &version);
+        let mut expected = oracle::read_detekt(&root.join(expected_xml.file_name().unwrap()), &root).unwrap();
+        // `stops = A B`: rules whose findings depend on what detekt keeps from one file to the
+        // next; each must stop (and warn), and report nothing.
+        let stops: Vec<String> = key(case, "stops").map(|s| s.split_whitespace().map(String::from).collect()).unwrap_or_default();
+        for s in &stops {
+            if !expected.iter().any(|e| &e.rule == s) {
+                failures.push(format!("{label}: `stops` names {s}, which detekt did not report"));
+            }
+        }
+        expected.retain(|e| !stops.contains(&e.rule));
+        let engine = engine(&root);
+        let run = engine.run();
+        failures.extend(differences(&run, &expected, &label));
+        let warnings = engine.cfg.rulesrc_session.warnings();
+        let stopped = |id: &str| warnings.iter().any(|w| w.starts_with("rule sources: ") && w.contains(&format!(" > {id} stopped on ")));
+        let unexpected: Vec<&String> = warnings.iter().filter(|w| !stops.iter().any(|s| w.contains(&format!(" > {s} stopped on ")))).collect();
+        if !unexpected.is_empty() {
+            failures.push(format!("{label}: a source rule stopped: {unexpected:?}"));
+        }
+        for s in &stops {
+            if !stopped(s) {
+                failures.push(format!("{label}: {s} did not stop: {warnings:?}"));
+            }
+        }
+        if let Some(b) = baseline {
+            let copy = root.join(b.file_name().unwrap());
+            failures.extend(baseline_failures(&root, &engine, &run, &copy, &label, &stops));
+        }
+    }
+    failures
+}
+
+fn case(name: &str) {
+    let dir = base().join(name);
+    assert!(dir.join("expected.xml").is_file(), "no case {name}");
+    let failures = check_case(&dir);
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[test]
+fn the_cases_are_all_listed_here() {
+    let names: Vec<String> = case_dirs().iter().map(|p| p.file_name().unwrap().to_string_lossy().into_owned()).collect();
+    assert_eq!(names, ["autocorrect-guarded", "aws-toolkit-jetbrains", "bundled-config", "bundled-config-v1", "detekt-custom-rule-template", "detekt-sets", "diff2-bom", "diff2-ext-report", "diff2-null-let", "diff2-psi-names", "element-x-style", "gdiff-overload", "helper-module", "is-public-local", "is-public-local-v1", "kts-scripts", "sets-same-id", "shared-state", "shared-state-v1", "suppress-config", "v1-module", "v2-module"]);
+}
+
+#[test]
+fn a_fix_behind_auto_correct_never_runs_and_the_rule_reports_exactly() {
+    // `autoCorrect` is false (detekt runs without `--auto-correct`, whatever detekt.yml says), so
+    // the PSI change and the `modifiedText` write behind it are never reached.
+    case("autocorrect-guarded");
+}
+
+#[test]
+fn element_x_style_rules_report_what_detekt_reports() {
+    case("element-x-style");
+}
+
+#[test]
+fn a_2x_module_matches_detekt_alpha_7_and_alpha_5() {
+    case("v2-module");
+}
+
+#[test]
+fn a_project_extension_named_report_is_called_with_an_element_and_a_message() {
+    // 2.x `Rule.report` takes one Finding: `report(element, message)` is the project's extension
+    // (differential gate: MartinStyk/apk-analyzer's `Psi.kt`).
+    case("diff2-ext-report");
+}
+
+#[test]
+fn scope_functions_run_on_a_null_receiver() {
+    // `null.let { it == null }` is valid Kotlin: the scope functions are extensions of `T`
+    // (differential gate: MartinStyk/apk-analyzer's `typeReference?.baseTypeName().let { ... }`);
+    // `declaration.name.orEmpty()` of a PSI element with no name is the empty String.
+    case("diff2-null-let");
+}
+
+#[test]
+fn the_names_the_compiler_gives_companions_and_scripts_are_its_own() {
+    // An unnamed companion object is `Companion` in a class body and has no name at the top
+    // level; a script's name is made from its file's (`1st.kts` is `_1st`): the differential gate's
+    // extras (MartinStyk/apk-analyzer over detekt's own fixtures).
+    case("diff2-psi-names");
+}
+
+#[test]
+fn a_file_with_a_byte_order_mark_is_seen_as_2x_sees_it() {
+    // 2.x strips the mark before the compiler (the package is `with.bom`, the class starts at 18);
+    // 1.x does not, and its view is not modelled (`psi_view_of_a_1x_file_with_a_bom_is_skipped`).
+    case("diff2-bom");
+}
+
+#[test]
+fn overloads_of_one_name_and_arity_are_told_apart_by_the_argument_type() {
+    // A rule's private `report(KtExpression)` beside the inherited `report(Finding)`, and two
+    // project functions `describe(KtNamedFunction)` / `describe(KtProperty)`: the call with a
+    // `Finding(...)` goes to the inherited one (differential gate: getknit/knit's
+    // `HardcodedUiText`, whose every finding was lost to the wrong overload).
+    case("gdiff-overload");
+}
+
+#[test]
+fn a_1x_module_matches_detekt_1_23() {
+    case("v1-module");
+}
+
+#[test]
+fn rules_that_import_a_helper_module_match_detekt() {
+    // `rules/build.gradle.kts` has `implementation(project(":shared"))`: the helper's top-level
+    // function, object, class, extension and abstract base class are lowered with the rules.
+    case("helper-module");
+}
+
+#[test]
+fn kts_script_files_are_checked_as_detekt_checks_them() {
+    case("kts-scripts");
+}
+
+#[test]
+fn state_detekt_keeps_across_files_stops_the_rules_that_change_or_share_it() {
+    case("shared-state");
+    case("shared-state-v1");
+}
+
+#[test]
+fn a_modules_bundled_config_gives_excludes_includes_aliases_and_severity() {
+    case("bundled-config");
+    case("bundled-config-v1");
+}
+
+#[test]
+fn is_public_is_false_for_local_declarations() {
+    case("is-public-local");
+    case("is-public-local-v1");
+}
+
+#[test]
+fn detekt_sets_give_source_rules_each_sets_configuration() {
+    case("detekt-sets");
+}
+
+#[test]
+fn two_rule_sets_rules_of_one_id_stay_two_rules_across_detekt_sets() {
+    case("sets-same-id");
+}
+
+#[test]
+fn suppress_aliases_excludes_includes_and_severity_follow_detekt() {
+    case("suppress-config");
+}
+
+#[test]
+fn the_custom_rule_template_runs_unmodified() {
+    case("detekt-custom-rule-template");
+}
+
+#[test]
+fn a_provider_only_the_other_generation_lists_is_not_loaded() {
+    // Real detekt 2.x reports nothing for the 1.x-only registration (`expected.xml` has no finding):
+    // nor does greenlight, and it does not hand the rules to the JVM run either.
+    case("aws-toolkit-jetbrains");
+}
+
+/// A project of a rule module and its input, for the cases with no oracle.
+fn synthetic(name: &str, files: &[(&str, &str)]) -> PathBuf {
+    let root = std::env::temp_dir().join(format!("greenlight-rulesrc-synthetic-{}-{name}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    for (path, text) in files {
+        let p = root.join(path);
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(p, text).unwrap();
+    }
+    greenlight::paths::canonical(&root).unwrap()
+}
+
+const SYNTH_RULES: &str = r#"package com.example.rules
+
+import dev.detekt.api.Config
+import dev.detekt.api.Entity
+import dev.detekt.api.Finding
+import dev.detekt.api.Rule
+import dev.detekt.api.RuleSet
+import dev.detekt.api.RuleSetId
+import dev.detekt.api.RuleSetProvider
+import org.jetbrains.kotlin.psi.KtClass
+
+class Provider : RuleSetProvider {
+    override val ruleSetId = RuleSetId("Synth")
+    override fun instance(): RuleSet = RuleSet(ruleSetId, listOf(::EveryClass, ::Explodes))
+}
+
+class EveryClass(config: Config) : Rule(config, "Reports every class") {
+    override fun visitClass(klass: KtClass) {
+        super.visitClass(klass)
+        report(Finding(Entity.atName(klass), "class ${klass.name}"))
+    }
+}
+
+class Explodes(config: Config) : Rule(config, "Throws on one class") {
+    override fun visitClass(klass: KtClass) {
+        super.visitClass(klass)
+        if (klass.name == "Bad") error("boom")
+        report(Finding(Entity.atName(klass), "fine ${klass.name}"))
+    }
+}
+"#;
+
+const SYNTH_CONFIG: &str = "Synth:\n  active: true\n  EveryClass:\n    active: true\n  Explodes:\n    active: true\n";
+
+fn synthetic_project(name: &str, sources: &[(&str, &str)]) -> PathBuf {
+    let mut files: Vec<(&str, &str)> = vec![
+        ("rules/src/main/kotlin/com/example/rules/Rules.kt", SYNTH_RULES),
+        ("rules/src/main/resources/META-INF/services/dev.detekt.api.RuleSetProvider", "com.example.rules.Provider\n"),
+        ("detekt.yml", SYNTH_CONFIG),
+        ("greenlight.toml", "exclude = [\"rules/**\"]\n\n[detekt]\nconfig = \"detekt.yml\"\nbuild-upon-default-config = false\nrule-sources = [\"rules\"]\n"),
+    ];
+    files.extend_from_slice(sources);
+    synthetic(name, &files)
+}
+
+#[test]
+fn a_rule_that_stops_on_one_file_loses_all_its_findings_and_warns_once() {
+    let root = synthetic_project("stop", &[("src/A.kt", "class Good\n"), ("src/B.kt", "class Bad\n"), ("src/C.kt", "class AlsoGood\n")]);
+    let engine = engine(&root);
+    let run = engine.run();
+    let by_rule = |id: &str| run.findings.iter().filter(|f| run.metas[f.rule as usize].id == id).count();
+    assert_eq!(by_rule("Explodes"), 0, "a stopped rule reports nothing, anywhere");
+    assert_eq!(by_rule("EveryClass"), 3, "the other rules of the module run on");
+    let warnings = engine.cfg.rulesrc_session.warnings();
+    assert_eq!(warnings.len(), 1, "{warnings:?}");
+    assert!(warnings[0].starts_with("rule sources: Synth > Explodes stopped on "), "{}", warnings[0]);
+}
+
+#[test]
+fn a_psi_change_is_admitted_and_stops_the_rule_where_it_runs() {
+    let rules = SYNTH_RULES.replace("listOf(::EveryClass, ::Explodes)", "listOf(::EveryClass, ::Mutates)")
+        + "\nclass Mutates(config: Config) : Rule(config, \"Deletes one class\") {\n    override fun visitClass(klass: KtClass) {\n        super.visitClass(klass)\n        if (klass.name == \"Bad\") klass.delete()\n        report(Finding(Entity.atName(klass), \"kept ${klass.name}\"))\n    }\n}\n";
+    let config = "Synth:\n  active: true\n  EveryClass:\n    active: true\n  Mutates:\n    active: true\n";
+    let root = synthetic_project("mutation", &[("rules/src/main/kotlin/com/example/rules/Rules.kt", &rules), ("detekt.yml", config), ("src/A.kt", "class Good\n"), ("src/B.kt", "class Bad\n")]);
+    let engine = engine(&root);
+    let run = engine.run();
+    let by_rule = |id: &str| run.findings.iter().filter(|f| run.metas[f.rule as usize].id == id).count();
+    assert_eq!(by_rule("Mutates"), 0, "the rule changed the PSI: none of its findings stand");
+    assert_eq!(by_rule("EveryClass"), 2);
+    let warnings = engine.cfg.rulesrc_session.warnings();
+    assert_eq!(warnings.len(), 1, "{warnings:?}");
+    assert!(warnings[0].starts_with("rule sources: Synth > Mutates stopped on "), "{}", warnings[0]);
+}
+
+/// A rule that changes a top-level set and undoes it before the file ends: detekt's next file sees
+/// what greenlight's fresh one does, so it runs; a rule of the module stopping drops it too, since
+/// that rule may have changed the set in detekt, and so does an active rule greenlight does not
+/// run (refused). A refused rule that is off is no such rule.
+#[test]
+fn shared_state_changed_and_undone_within_a_file_runs_unless_another_rule_may_change_it() {
+    let restore = "\nprivate val inFlight = mutableSetOf<String>()\n\nclass Restore(config: Config) : Rule(config, \"Changes and restores\") {\n    override fun visitClass(klass: KtClass) {\n        super.visitClass(klass)\n        val s = inFlight\n        s.add(klass.name.orEmpty())\n        report(Finding(Entity.atName(klass), \"in flight ${s.size}\"))\n        s.remove(klass.name.orEmpty())\n    }\n}\n";
+    let sources = [("src/A.kt", "class Good\n"), ("src/B.kt", "class Bad\n")];
+    let refused = "\nclass Refused(config: Config) : Rule(config, \"Not run here\") {\n    override fun visitClass(klass: KtClass) {\n        try {\n            report(Finding(Entity.atName(klass), \"refused\"))\n        } catch (e: IllegalStateException) {\n        }\n    }\n}\n";
+    let run_with = |name: &str, others: &str| {
+        let rules = SYNTH_RULES.replace("listOf(::EveryClass, ::Explodes)", &format!("listOf({others}, ::Restore)")) + restore + refused;
+        let refused_on = if others.contains("::Refused") { "true" } else { "false" };
+        let config = format!("{SYNTH_CONFIG}  Restore:\n    active: true\n  Refused:\n    active: {}\n", if name.ends_with("-off") { "false" } else { refused_on });
+        let mut files = vec![("rules/src/main/kotlin/com/example/rules/Rules.kt", rules.as_str()), ("detekt.yml", config.as_str())];
+        files.extend_from_slice(&sources);
+        let root = synthetic_project(name, &files);
+        let engine = engine(&root);
+        let run = engine.run();
+        let msgs: Vec<String> = run.findings.iter().filter(|f| run.metas[f.rule as usize].id == "Restore").map(|f| f.msg.clone()).collect();
+        (msgs, engine.cfg.rulesrc_session.warnings())
+    };
+    let (msgs, warnings) = run_with("restore", "::EveryClass");
+    assert_eq!(msgs, ["in flight 1", "in flight 1"]);
+    assert!(warnings.is_empty(), "{warnings:?}");
+    let (msgs, warnings) = run_with("restore-stop", "::EveryClass, ::Explodes");
+    assert!(msgs.is_empty(), "{msgs:?}");
+    assert_eq!(warnings.len(), 2, "{warnings:?}");
+    assert!(warnings[1].starts_with("rule sources: Synth > Restore stopped on src/A.kt: ") && warnings[1].contains("reads top-level property inFlight, which another rule (Synth > Explodes, which stopped)"), "{}", warnings[1]);
+    let (msgs, warnings) = run_with("restore-refused", "::EveryClass, ::Refused");
+    assert!(msgs.is_empty(), "{msgs:?}");
+    assert_eq!(warnings.len(), 1, "{warnings:?}");
+    assert!(warnings[0].starts_with("rule sources: Synth > Restore stopped on src/A.kt: ") && warnings[0].contains("which another rule (Synth > Refused (") && warnings[0].contains("which greenlight does not run)"), "{}", warnings[0]);
+    let (msgs, warnings) = run_with("restore-refused-off", "::EveryClass, ::Refused");
+    assert_eq!(msgs, ["in flight 1", "in flight 1"]);
+    assert!(warnings.is_empty(), "{warnings:?}");
+}
+
+#[test]
+fn a_file_with_syntax_errors_is_not_run() {
+    let root = synthetic_project("syntax", &[("src/A.kt", "class Good\n"), ("src/Broken.kt", "class Broken {\n    fun (\n")]);
+    let engine = engine(&root);
+    let run = engine.run();
+    let files: Vec<&str> = run.findings.iter().filter(|f| run.metas[f.rule as usize].id == "EveryClass").map(|f| run.files[f.file as usize].rel.as_str()).collect();
+    assert_eq!(files, ["src/A.kt"]);
+    assert!(engine.cfg.rulesrc_session.warnings().is_empty());
+}
+
+#[test]
+fn a_stop_in_a_detekt_set_run_drops_the_rule_everywhere_and_warns_once() {
+    let toml = "exclude = [\"rules/**\"]\n\n[detekt]\nconfig = \"detekt.yml\"\nbuild-upon-default-config = false\nrule-sources = [\"rules\"]\n\n[[detekt.sets]]\ninclude = [\"src/other/**\"]\nconfig = \"detekt.yml\"\n";
+    let root = synthetic_project("sets-stop", &[("src/A.kt", "class Good\n"), ("src/other/B.kt", "class Bad\n")]);
+    std::fs::write(root.join("greenlight.toml"), toml).unwrap();
+    let engine = engine(&root);
+    let run = engine.run();
+    assert_eq!(run.findings.iter().filter(|f| run.metas[f.rule as usize].id == "Explodes").count(), 0);
+    assert_eq!(engine.cfg.rulesrc_session.warnings().len(), 1);
+}
+
+/// The probe rule sets of `tools/rulesrc/probe` (visit order, pruning, entities, one rule
+/// instance per run, options, default activation, and the configuration probe: severity,
+/// aliases, `ignoreAnnotated`, excludes, `@Suppress` by set, `--all-rules`), against what
+/// `tools/rulesrc/run-probes.sh` recorded from each detekt release in
+/// `tests/fixtures/rulesrc/_probe/<version>/`.
+fn probe_project(version: &str, label: &str, rules: &str, src: &str, config: Option<&str>, upon: bool, all_rules: bool) -> PathBuf {
+    let probe = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/rulesrc/probe");
+    let root = std::env::temp_dir().join(format!("greenlight-rulesrc-probe-{}-{version}-{label}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    copy_dir(&probe.join(rules), &root.join("rules"));
+    copy_dir(&probe.join(src), &root.join(src));
+    let root = greenlight::paths::canonical(&root).unwrap();
+    let mut toml = String::from("exclude = [\"rules/**\", \"*.xml\", \"*.yml\"]\n\n[detekt]\n");
+    if let Some(c) = config {
+        std::fs::copy(probe.join(c), root.join("detekt.yml")).unwrap();
+        toml.push_str("config = \"detekt.yml\"\n");
+    }
+    toml.push_str(&format!("build-upon-default-config = {upon}\nall-rules = {all_rules}\nrule-sources = [\"rules\"]\n"));
+    if version.starts_with("2.0.0-alpha") {
+        toml.push_str(&format!("config-version = \"{version}\"\n"));
+    }
+    std::fs::write(root.join("greenlight.toml"), toml).unwrap();
+    root
+}
+
+fn check_probe(version: &str) -> Vec<String> {
+    let one = version.starts_with("1.");
+    let (main, main_cfg, cfg_rules, cfg_cfg) = if one { ("detekt1", "detekt1.yml", "config1", "config1.yml") } else { ("detekt2", "detekt2.yml", "config2", "config2.yml") };
+    let golden = base().join("_probe").join(version);
+    // (label, rules, input, configuration, build upon default, all rules, expected, baseline)
+    let runs: [(&str, &str, &str, Option<&str>, bool, bool, PathBuf, Option<PathBuf>); 7] = [
+        ("main", main, "src", Some(main_cfg), false, false, golden.join("expected.xml"), Some(golden.join("baseline.xml"))),
+        ("upon", main, "src", Some(main_cfg), true, false, golden.join("expected-build-upon-default.xml"), None),
+        ("empty", main, "src", Some("empty.yml"), false, false, golden.join("expected-empty.xml"), None),
+        ("empty-upon", main, "src", Some("empty.yml"), true, false, golden.join("expected-empty-build-upon-default.xml"), None),
+        ("no-config", main, "src", None, false, false, golden.join("expected-no-config.xml"), None),
+        ("config", cfg_rules, "config-src", Some(cfg_cfg), false, false, golden.join("config/expected.xml"), Some(golden.join("config/baseline.xml"))),
+        ("config-all", cfg_rules, "config-src", Some(cfg_cfg), false, true, golden.join("config/expected-all-rules.xml"), None),
+    ];
+    let mut failures = Vec::new();
+    for (label, rules, src, config, upon, all, expected_xml, baseline) in runs {
+        let name = format!("_probe {label} ({version})");
+        let root = probe_project(version, label, rules, src, config, upon, all);
+        let mut expected = oracle::read_detekt(&expected_xml, &root).unwrap();
+        // `ProbeStateful` prints the shape of `virtualFilePath` (`abs:` when it starts with `/`),
+        // recorded on a Unix host; on Windows the path starts with a drive letter, so only the
+        // rest of the message is compared there.
+        let host_neutral = |m: &mut String| {
+            if cfg!(windows) {
+                if let Some(i) = m.find(" vfPath=") {
+                    m.truncate(i);
+                }
+            }
+        };
+        expected.iter_mut().for_each(|e| host_neutral(&mut e.msg));
+        // The probe ran with `--disable-default-rulesets`: only the module's rules.
+        let mut engine = engine(&root);
+        for (m, st) in engine.metas.iter().zip(engine.states.iter_mut()) {
+            if !greenlight::rulesrc::run::is_source_meta(m) {
+                st.active = false;
+            }
+        }
+        let mut run = engine.run();
+        run.findings.iter_mut().for_each(|f| host_neutral(&mut f.msg));
+        failures.extend(differences(&run, &expected, &name));
+        let warnings = engine.cfg.rulesrc_session.warnings();
+        if !warnings.is_empty() {
+            failures.push(format!("{name}: a source rule stopped: {warnings:?}"));
+        }
+        if let Some(b) = baseline {
+            failures.extend(baseline_failures(&root, &engine, &run, &b, &name, &[]));
+        }
+    }
+    failures
+}
+
+#[test]
+fn the_probe_rule_sets_match_what_each_detekt_release_recorded() {
+    let mut failures = Vec::new();
+    for version in ["2.0.0-alpha.7", "2.0.0-alpha.5", "1.23.8"] {
+        failures.extend(check_probe(version));
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+const HELPER_RULES: &str = r#"package com.example.rules
+
+import dev.detekt.api.Config
+import dev.detekt.api.Entity
+import dev.detekt.api.Finding
+import dev.detekt.api.Rule
+import dev.detekt.api.RuleSet
+import dev.detekt.api.RuleSetId
+import dev.detekt.api.RuleSetProvider
+import org.jetbrains.kotlin.psi.KtClass
+
+class Provider : RuleSetProvider {
+    override val ruleSetId = RuleSetId("Synth")
+    override fun instance(): RuleSet = RuleSet(ruleSetId, listOf(::EveryClass))
+}
+
+class EveryClass(config: Config) : Rule(config, "Reports classes whose name ends in a listed suffix") {
+    override fun visitClass(klass: KtClass) {
+        super.visitClass(klass)
+        val name = klass.name ?: return
+        if (listOf("Impl", "Util").any { name.endsWith(it) }) report(Finding(Entity.atName(klass), "class $name"))
+    }
+}
+"#;
+
+/// A helper declares `listOf` and `String.endsWith` too, in a package the rule does not import: the
+/// rule's `listOf` is Kotlin's and `endsWith` is the member's, as the compiler resolves them.
+#[test]
+fn a_helper_declaration_that_is_not_imported_does_not_shadow_kotlins() {
+    let helper = "package com.example.shared\n\nfun listOf(vararg x: String): List<String> = emptyList()\n\nfun String.endsWith(s: String): Boolean = false\n";
+    let root = synthetic(
+        "helper-shadow",
+        &[
+            ("rules/src/main/kotlin/com/example/rules/Rules.kt", HELPER_RULES),
+            ("rules/build.gradle.kts", "dependencies {\n    implementation(project(\":shared\"))\n}\n"),
+            ("rules/src/main/resources/META-INF/services/dev.detekt.api.RuleSetProvider", "com.example.rules.Provider\n"),
+            ("shared/build.gradle.kts", "plugins { kotlin(\"jvm\") }\n"),
+            ("shared/src/main/kotlin/com/example/shared/Shadow.kt", helper),
+            ("settings.gradle.kts", "include(\":rules\", \":shared\")\n"),
+            ("detekt.yml", "Synth:\n  active: true\n  EveryClass:\n    active: true\n"),
+            ("greenlight.toml", "exclude = [\"rules/**\", \"shared/**\", \"*.kts\"]\n\n[detekt]\nconfig = \"detekt.yml\"\nbuild-upon-default-config = false\nrule-sources = [\"rules\"]\n"),
+            ("src/A.kt", "class FooImpl\nclass Bar\nclass BazUtil\n"),
+        ],
+    );
+    let engine = engine(&root);
+    let run = engine.run();
+    let mut got: Vec<String> = run.findings.iter().filter(|f| run.metas[f.rule as usize].id == "EveryClass").map(|f| format!("{}:{}", f.line, f.col)).collect();
+    got.sort();
+    // Kotlin resolves both to its own: the classes ending in Impl and Util are found.
+    let warnings = engine.cfg.rulesrc_session.warnings();
+    assert!(warnings.is_empty(), "{warnings:?}");
+    assert_eq!(got, ["1:7", "3:7"], "{:?}", run.findings.len());
+}
+
+/// The same module with a helper outside the checked root (a link or a `..` path) reads nothing
+/// from it: the name is refused, not resolved.
+#[test]
+fn a_helper_directory_outside_the_root_is_not_read() {
+    let outside = synthetic("helper-outside", &[("lib/build.gradle.kts", ""), ("lib/src/main/kotlin/com/example/shared/Shadow.kt", "package com.example.shared\n\nfun isGeneric(name: String): Boolean = true\n")]);
+    let rules = "package com.example.rules\n\nimport com.example.shared.isGeneric\nimport dev.detekt.api.Config\nimport dev.detekt.api.Entity\nimport dev.detekt.api.Finding\nimport dev.detekt.api.Rule\nimport dev.detekt.api.RuleSet\nimport dev.detekt.api.RuleSetId\nimport dev.detekt.api.RuleSetProvider\nimport org.jetbrains.kotlin.psi.KtClass\n\nclass Provider : RuleSetProvider {\n    override val ruleSetId = RuleSetId(\"Synth\")\n    override fun instance(): RuleSet = RuleSet(ruleSetId, listOf(::EveryClass))\n}\n\nclass EveryClass(config: Config) : Rule(config, \"d\") {\n    override fun visitClass(klass: KtClass) {\n        super.visitClass(klass)\n        if (isGeneric(klass.name ?: \"\")) report(Finding(Entity.atName(klass), \"x\"))\n    }\n}\n";
+    let script = format!("sourceSets {{\n    main {{\n        kotlin.srcDir(\"../../{}/lib/src/main/kotlin\")\n    }}\n}}\n", outside.file_name().unwrap().to_string_lossy());
+    let root = synthetic(
+        "helper-escape",
+        &[
+            ("rules/src/main/kotlin/com/example/rules/Rules.kt", rules),
+            ("rules/build.gradle.kts", &script),
+            ("rules/src/main/resources/META-INF/services/dev.detekt.api.RuleSetProvider", "com.example.rules.Provider\n"),
+            ("detekt.yml", "Synth:\n  active: true\n  EveryClass:\n    active: true\n"),
+            ("greenlight.toml", "exclude = [\"rules/**\", \"*.kts\"]\n\n[detekt]\nconfig = \"detekt.yml\"\nbuild-upon-default-config = false\nrule-sources = [\"rules\"]\n"),
+            ("src/A.kt", "class A\n"),
+        ],
+    );
+    let engine = engine(&root);
+    let run = engine.run();
+    assert!(run.findings.iter().all(|f| run.metas[f.rule as usize].id != "EveryClass"), "a name from outside the root is not resolved");
+    let _ = std::fs::remove_dir_all(&outside);
+}

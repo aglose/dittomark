@@ -424,12 +424,37 @@ fn opt(n: u32) -> Option<u32> {
 
 /// Build the compiler's tree of a file.
 pub fn build(f: &KtFile) -> Ast {
+    build_inner(f, false).0
+}
+
+/// The tree with, per node, where it comes from (`rulesrc::psi`'s view): the node of
+/// greenlight's tree it is, and the token a leaf is.
+pub struct Traced {
+    pub ast: Ast,
+    /// Per node: the node of greenlight's tree it is ([`NONE`] for an added element, a white
+    /// space or a comment). A `Name` maps to its `IDENTIFIER` leaf.
+    pub k_of: Vec<u32>,
+    /// Per node: the token a leaf is ([`NONE`] for elements, white space, comments and doc
+    /// comment leaves). The two leaves of a `$$"` (prefix and quote) are both the quote token.
+    pub tok_of: Vec<u32>,
+}
+
+/// [`build`], recording where each node comes from. The tree is the same.
+pub fn build_traced(f: &KtFile) -> Traced {
+    let (ast, t) = build_inner(f, true);
+    let (k_of, tok_of) = t.unwrap_or_default();
+    Traced { ast, k_of, tok_of }
+}
+
+#[allow(clippy::type_complexity)]
+fn build_inner(f: &KtFile, trace: bool) -> (Ast, Option<(Vec<u32>, Vec<u32>)>) {
     let cap = f.lexed.toks.len() * 2 + f.tree.len() as usize + f.lexed.comments.len() * 2 + 16;
     let a = Ast { n: Vec::with_capacity(cap) };
     let bom = if f.src.starts_with(&[0xEF, 0xBB, 0xBF]) { 3 } else { 0 };
-    let mut b = Builder { f, a, pos: bom, ci: 0 };
+    let tr = trace.then(|| (Vec::with_capacity(cap), Vec::with_capacity(cap)));
+    let mut b = Builder { f, a, pos: bom, ci: 0, tr };
     b.file();
-    b.a
+    (b.a, b.tr)
 }
 
 struct Builder<'a, 'f> {
@@ -439,13 +464,35 @@ struct Builder<'a, 'f> {
     pos: u32,
     /// The next comment not yet in the tree.
     ci: usize,
+    /// When tracing: per node, its node of greenlight's tree and its token.
+    tr: Option<(Vec<u32>, Vec<u32>)>,
 }
 
 impl Builder<'_, '_> {
+    /// When tracing: node `id` is node `k` of greenlight's tree.
+    #[inline]
+    fn trace_k(&mut self, id: u32, k: u32) {
+        if let Some((ks, _)) = &mut self.tr {
+            ks[id as usize] = k;
+        }
+    }
+
+    /// When tracing: leaf `id` is token `t`.
+    #[inline]
+    fn trace_tok(&mut self, id: u32, t: u32) {
+        if let Some((_, ts)) = &mut self.tr {
+            ts[id as usize] = t;
+        }
+    }
+
     /// Start an element at the current offset, as the last child of `parent`.
     fn open(&mut self, ty: Et, parent: u32) -> u32 {
         let id = self.a.n.len() as u32;
         let prev = if parent == NONE { NONE } else { self.a.n[parent as usize].last };
+        if let Some((ks, ts)) = &mut self.tr {
+            ks.push(NONE);
+            ts.push(NONE);
+        }
         self.a.n.push(Node { parent, first: NONE, last: NONE, next: NONE, prev, start: self.pos, end: self.pos, ty });
         if parent != NONE {
             if prev == NONE {
@@ -622,7 +669,9 @@ impl Builder<'_, '_> {
     fn tok(&mut self, parent: u32, t: u32, ty: Et) -> u32 {
         let tok = self.f.tok(t);
         self.gap(parent, tok.start);
-        self.leaf(ty, parent, tok.end)
+        let id = self.leaf(ty, parent, tok.end);
+        self.trace_tok(id, t);
+        id
     }
 
     /// Where the comments end that a node's `TrailingCommentsBinder` gives it.
@@ -662,6 +711,9 @@ impl Builder<'_, '_> {
         let tree = f.tree;
         self.pos = 0;
         let root = self.open(et::FILE, NONE);
+        if tree.len() > 0 {
+            self.trace_k(root, 0);
+        }
         let bom = if f.src.starts_with(&[0xEF, 0xBB, 0xBF]) { 3 } else { 0 };
         self.pos = bom;
         self.a.n[root as usize].start = bom;
@@ -723,8 +775,10 @@ impl Builder<'_, '_> {
             let s = self.open(K::Script as Et, root);
             let b = self.open(et::BLOCK, s);
             if let Some(sc) = script {
+                self.trace_k(s, sc);
                 match tree.child(sc, K::Block) {
                     Some(blk) => {
+                        self.trace_k(b, blk);
                         let first = tree.first_child(blk);
                         self.rest(blk, b, first, tree.tok_start[blk as usize]);
                     }
@@ -754,7 +808,8 @@ impl Builder<'_, '_> {
             // A name is the identifier leaf itself.
             K::Name => {
                 for t in ts..te {
-                    self.tok(parent, t, et::IDENTIFIER);
+                    let id = self.tok(parent, t, et::IDENTIFIER);
+                    self.trace_k(id, n);
                 }
                 return;
             }
@@ -763,6 +818,7 @@ impl Builder<'_, '_> {
                     self.gap(parent, f.tok(ts).start);
                 }
                 let id = self.open(k as Et, parent);
+                self.trace_k(id, n);
                 let label = self.open(et::LABEL, id);
                 for t in ts..te {
                     let ty = self.tok_ty(k, t);
@@ -776,6 +832,7 @@ impl Builder<'_, '_> {
                 let lo = self.lo(n);
                 self.gap(parent, lo);
                 let id = self.open(k as Et, parent);
+                self.trace_k(id, n);
                 // Its modifier list, if any (an error the compiler reports later), then the name.
                 let mut t = ts;
                 for c in tree.children(n) {
@@ -807,6 +864,7 @@ impl Builder<'_, '_> {
                 let lo = self.lo(n);
                 self.gap(parent, lo);
                 let id = self.open(k as Et, parent);
+                self.trace_k(id, n);
                 let mut t = ts;
                 if t < te && f.tok(t).kind == T::Ident && f.tok(t).soft() == Soft::Import {
                     self.tok(id, t, et::TOKEN);
@@ -888,6 +946,7 @@ impl Builder<'_, '_> {
         };
         self.gap(parent, lo);
         let id = self.open(k as Et, parent);
+        self.trace_k(id, n);
         let first = tree.first_child(n);
         self.rest(n, id, first, ts);
         let hi = if lambda_body { hi_body } else { self.trailing(n) };
@@ -993,9 +1052,11 @@ impl Builder<'_, '_> {
                     q += 1;
                 }
                 let r = self.open(et::STRING_INTERPOLATION_PREFIX, id);
-                self.leaf(et::TOKEN, r, q);
+                let p = self.leaf(et::TOKEN, r, q);
+                self.trace_tok(p, t);
                 self.close(r);
-                self.leaf(et::OPEN_QUOTE, id, tok.end);
+                let o = self.leaf(et::OPEN_QUOTE, id, tok.end);
+                self.trace_tok(o, t);
             }
             // A use-site target: `@file:`, `@get:`, …
             (K::AnnotationEntry | K::Annotation, T::Ident)

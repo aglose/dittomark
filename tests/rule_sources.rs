@@ -1,5 +1,6 @@
-//! `[detekt] rule-sources` as the binary runs it: `greenlight rules --sources` (the inventory, its
-//! JSON, the hand-off configuration), the warnings and `require-rule-sources` of `check`, and the
+//! `[detekt] rule-sources` as the binary runs it: `greenlight rules --sources` (the inventory with
+//! each rule's status, its JSON, the hand-off configuration), the warnings and
+//! `require-rule-sources` of `check`, and the
 //! detekt configuration keys a custom-origin rule reads (`severity`, `aliases`, `ignoreAnnotated`,
 //! `excludes`, as `tools/rulesrc/PROBE-FINDINGS.md` section 8 measured them for a plugin's rule).
 
@@ -42,7 +43,7 @@ import dev.detekt.api.RuleSetProvider
 
 class ExampleRuleSetProvider : RuleSetProvider {
     override val ruleSetId = RuleSetId("ExampleRules")
-    override fun instance(): RuleSet = RuleSet(ruleSetId, listOf(::NoRunCatching, ::Quiet))
+    override fun instance(): RuleSet = RuleSet(ruleSetId, listOf(::NoRunCatching, ::Quiet, ::Careful))
 }
 "#;
 
@@ -50,10 +51,20 @@ const RULES: &str = r#"package com.example.rules
 
 import dev.detekt.api.Config
 import dev.detekt.api.Rule
+import org.jetbrains.kotlin.psi.KtClass
 
 class NoRunCatching(config: Config) : Rule(config, "Avoid runCatching")
 
 class Quiet(config: Config) : Rule(config, "Off unless turned on")
+
+class Careful(config: Config) : Rule(config, "Catches what it calls") {
+    override fun visitClass(klass: KtClass) {
+        try {
+            super.visitClass(klass)
+        } catch (e: Exception) {
+        }
+    }
+}
 "#;
 
 /// A project with a 2.x rule module (`rules/`) and a clean source file; `toml_extra` goes under
@@ -62,39 +73,44 @@ fn project(tag: &str, toml_extra: &str) -> PathBuf {
     let root = std::env::temp_dir().join(format!("greenlight-rule-sources-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     write(&root, "greenlight.toml", &format!("[detekt]\nconfig = \"detekt.yml\"\nbuild-upon-default-config = false\nrule-sources = [\"rules\"]\n{toml_extra}"));
-    write(&root, "detekt.yml", "ExampleRules:\n  NoRunCatching:\n    active: true\n    excludes: ['**/generated/**']\n");
+    write(&root, "detekt.yml", "ExampleRules:\n  NoRunCatching:\n    active: true\n    excludes: ['**/generated/**']\n  Careful:\n    active: true\n");
     write(&root, "rules/build.gradle.kts", "plugins { kotlin(\"jvm\") }\n");
     write(&root, "rules/src/main/kotlin/com/example/rules/Provider.kt", PROVIDER);
     write(&root, "rules/src/main/kotlin/com/example/rules/Rules.kt", RULES);
-    write(&root, "app/src/main/kotlin/App.kt", "fun main() = Unit\n");
+    write(&root, "rules/src/main/resources/META-INF/services/dev.detekt.api.RuleSetProvider", "com.example.rules.ExampleRuleSetProvider\n");
+    write(&root, "app/src/main/kotlin/App.kt", "fun main() = Unit\nclass App\n");
     root
 }
 
 #[test]
-fn rules_sources_lists_each_rule_with_its_status_and_says_none_runs() {
+fn rules_sources_lists_each_rule_with_its_status_and_why_one_does_not_run() {
     let root = project("list", "");
     let o = run(&["rules", "--sources", s(&root)]);
     assert_eq!(code(&o), 0, "{}", stderr(&o));
     let out = stdout(&o);
     let lines: Vec<String> = out.lines().map(|l| l.split_whitespace().collect::<Vec<_>>().join(" ")).collect();
-    assert!(lines.contains(&"ExampleRules NoRunCatching 2.x not run: source execution arrives in v0.3.0 -".to_string()), "{out}");
+    assert!(lines.contains(&"ExampleRules NoRunCatching 2.x runs -".to_string()), "{out}");
     assert!(lines.contains(&"ExampleRules Quiet 2.x off: not turned on in the detekt configuration -".to_string()), "{out}");
-    assert!(out.contains("2 rules in 1 rule set from 1 rule source: 0 run, 1 on and not run, 1 off"), "{out}");
-    assert!(out.contains("No source rule runs in this release"), "{out}");
+    let careful = "ExampleRules Careful 2.x not run: `try { … }` (try-catch) at rules/src/main/kotlin/com/example/rules/Rules.kt:13:9 try { … } (try / catch) rules/src/main/kotlin/com/example/rules/Rules.kt:13";
+    assert!(lines.contains(&careful.to_string()), "{out}");
+    assert!(out.contains("3 rules in 1 rule set from 1 rule source: 1 run, 1 on and not run, 1 off"), "{out}");
+    assert!(out.contains("1 active rule is not run here: keep it in the detekt run"), "{out}");
 
     let o = run(&["rules", "--sources", "--json", s(&root)]);
     assert_eq!(code(&o), 0, "{}", stderr(&o));
     let json = stdout(&o);
     assert!(json.contains("\"set\":\"ExampleRules\",\"id\":\"NoRunCatching\",\"id_from\":\"class-name\",\"class\":\"NoRunCatching\",\"api\":\"2.x\""), "{json}");
-    assert!(json.contains("\"status\":\"not-run\",\"reason\":\"not run: source execution arrives in v0.3.0\",\"runs\":false"), "{json}");
+    assert!(json.contains("\"id\":\"NoRunCatching\"") && json.contains("\"status\":\"runs\",\"reason\":\"runs\",\"runs\":true"), "{json}");
+    assert!(json.contains("\"status\":\"not-run\",\"reason\":\"not run: `try { … }` (try-catch) at rules/src/main/kotlin/com/example/rules/Rules.kt:13:9\",\"runs\":false"), "{json}");
+    assert!(json.contains("\"blocker\":{\"construct\":\"try { … }\",\"reason\":\"try / catch\",\"file\":\"rules/src/main/kotlin/com/example/rules/Rules.kt\",\"line\":13}"), "{json}");
 
     // Only the rules the detekt run is still needed for, and the configuration for that run.
     let o = run(&["rules", "--sources", "--not-running", s(&root)]);
-    assert!(stdout(&o).contains("NoRunCatching") && !stdout(&o).contains("Quiet "), "{}", stdout(&o));
+    assert!(stdout(&o).contains("Careful") && !stdout(&o).contains("NoRunCatching") && !stdout(&o).contains("Quiet "), "{}", stdout(&o));
     let o = run(&["rules", "--sources", "--not-running", "--format", "detekt-yml", s(&root)]);
     assert_eq!(code(&o), 0, "{}", stderr(&o));
     let yml = stdout(&o);
-    assert!(yml.ends_with("ExampleRules:\n  active: true\n  NoRunCatching:\n    active: true\n    excludes: ['**/generated/**']\n"), "{yml}");
+    assert!(yml.ends_with("ExampleRules:\n  active: true\n  Careful:\n    active: true\n"), "{yml}");
     assert!(yml.contains("#   [import]\n#   detekt = [\"build/reports/detekt/rule-sources.xml\"]"), "{yml}");
     let _ = std::fs::remove_dir_all(&root);
 }
@@ -119,23 +135,26 @@ fn rules_sources_usage_errors() {
     let o = run(&["rules", "--sources", "--rule-sources", "../rules", s(&empty)]);
     assert_eq!(code(&o), 0, "{}", stderr(&o));
     assert!(stdout(&o).contains("NoRunCatching"), "{}", stdout(&o));
-    // The allow-list is empty in this release, and the PSI member dump is not there yet.
+    // The allow-list, by table; the PSI members (P-psi) and their dump.
     let o = run(&["rules", "--source-subset"]);
     assert_eq!(code(&o), 0);
-    assert!(stdout(&o).contains("psi: 0 rows") && stdout(&o).contains("source execution arrives in v0.3.0"), "{}", stdout(&o));
+    assert!(stdout(&o).starts_with("language: ") && stdout(&o).contains("\npsi: ") && !stdout(&o).contains("source execution arrives in v0.3.0"), "{}", stdout(&o));
     let o = run(&["dump", "--psi-members", s(&root.join("app/src/main/kotlin/App.kt"))]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    assert!(stdout(&o).starts_with("# members-v1 file=App.kt "), "{}", stdout(&o));
+    let o = run(&["dump", "--psi-members", "--api", "3", s(&root.join("app/src/main/kotlin/App.kt"))]);
     assert_eq!(code(&o), 2);
-    assert!(stderr(&o).contains("not in this release"), "{}", stderr(&o));
     let _ = std::fs::remove_dir_all(&root);
 }
 
 #[test]
-fn check_warns_about_each_active_source_rule_and_strict_mode_fails() {
+fn check_warns_about_each_active_source_rule_it_does_not_run_and_strict_mode_fails() {
     let root = project("check", "");
     let o = run(&["check", s(&root)]);
     assert_eq!(code(&o), 0, "{}", stderr(&o));
     let err = stderr(&o);
-    assert!(err.contains("rule sources: ExampleRules > NoRunCatching (rules/src/main/kotlin/com/example/rules/Rules.kt:6) is on but does not run: source execution arrives in v0.3.0"), "{err}");
+    assert!(err.contains("rule sources: ExampleRules > Careful (rules/src/main/kotlin/com/example/rules/Rules.kt:11) is on but does not run: `try { … }` (try-catch) at rules/src/main/kotlin/com/example/rules/Rules.kt:13:9"), "{err}");
+    assert!(!err.contains("NoRunCatching"), "a rule that runs needs no word: {err}");
     assert!(!err.contains("Quiet"), "an inactive rule needs no word: {err}");
     // The source rule set is known: no "not detekt's" warning for it.
     assert!(!err.contains("rule set `ExampleRules`"), "{err}");
@@ -144,17 +163,17 @@ fn check_warns_about_each_active_source_rule_and_strict_mode_fails() {
     let o = run(&["check", s(&strict)]);
     assert_eq!(code(&o), 2, "{}", stderr(&o));
     assert!(stderr(&o).contains("require-rule-sources: 1 active source rule is not run"), "{}", stderr(&o));
-    assert!(stderr(&o).contains("ExampleRules > NoRunCatching"), "{}", stderr(&o));
+    assert!(stderr(&o).contains("ExampleRules > Careful") && !stderr(&o).contains("ExampleRules > NoRunCatching"), "{}", stderr(&o));
 
     // A rule kept out of greenlight on purpose does not fail strict mode.
-    let off = project("off", "require-rule-sources = true\nrule-sources-off = [\"NoRunCatching\"]\n");
+    let off = project("off", "require-rule-sources = true\nrule-sources-off = [\"Careful\"]\n");
     let o = run(&["check", s(&off)]);
     assert_eq!(code(&o), 0, "{}", stderr(&o));
     let o = run(&["rules", "--sources", s(&off)]);
     assert!(stdout(&o).contains("off: kept out by rule-sources-off (on in detekt)"), "{}", stdout(&o));
     // It is still on in detekt: the hand-off keeps it.
     let o = run(&["rules", "--sources", "--not-running", "--format", "detekt-yml", s(&off)]);
-    assert!(stdout(&o).contains("  NoRunCatching:\n    active: true\n"), "{}", stdout(&o));
+    assert!(stdout(&o).contains("  Careful:\n    active: true\n"), "{}", stdout(&o));
     for r in [root, strict, off] {
         let _ = std::fs::remove_dir_all(&r);
     }
@@ -245,5 +264,118 @@ fn init_writes_rule_sources_from_a_convention_plugin() {
     let o = run(&["rules", "--sources", s(&root)]);
     assert_eq!(code(&o), 0, "{}", stderr(&o));
     assert!(stdout(&o).contains("ExampleRules  NoRunCatching"), "{}", stdout(&o));
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+const HELPER_PROVIDER: &str = r#"package com.example.rules
+
+import dev.detekt.api.Config
+import dev.detekt.api.Entity
+import dev.detekt.api.Finding
+import dev.detekt.api.Rule
+import dev.detekt.api.RuleSet
+import dev.detekt.api.RuleSetId
+import dev.detekt.api.RuleSetProvider
+import com.example.shared.isGeneric
+import org.jetbrains.kotlin.psi.KtClass
+
+class HelperProvider : RuleSetProvider {
+    override val ruleSetId = RuleSetId("HelperSet")
+    override fun instance(): RuleSet = RuleSet(ruleSetId, listOf(::Generic))
+}
+
+class Generic(config: Config) : Rule(config, "Generic names") {
+    override fun visitClass(klass: KtClass) {
+        super.visitClass(klass)
+        if (isGeneric(klass.name ?: "")) report(Finding(Entity.atName(klass), "generic"))
+    }
+}
+"#;
+
+/// The text with each line's runs of spaces made one.
+fn squash(text: &str) -> String {
+    text.lines().map(|l| l.split_whitespace().collect::<Vec<_>>().join(" ")).collect::<Vec<_>>().join("\n")
+}
+
+/// A rule module that imports a helper from a sibling module, and a build script that says
+/// whether it depends on it.
+fn helper_project(tag: &str, rules_script: &str) -> PathBuf {
+    let root = std::env::temp_dir().join(format!("greenlight-rule-sources-helper-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    write(&root, "greenlight.toml", "exclude = [\"rules/**\", \"shared/**\", \"*.kts\"]\n\n[detekt]\nconfig = \"detekt.yml\"\nbuild-upon-default-config = false\nrule-sources = [\"rules\"]\n");
+    write(&root, "detekt.yml", "HelperSet:\n  Generic:\n    active: true\n");
+    write(&root, "settings.gradle.kts", "include(\":rules\", \":shared\")\n");
+    write(&root, "rules/build.gradle.kts", rules_script);
+    write(&root, "rules/src/main/kotlin/com/example/rules/Provider.kt", HELPER_PROVIDER);
+    write(&root, "rules/src/main/resources/META-INF/services/dev.detekt.api.RuleSetProvider", "com.example.rules.HelperProvider\n");
+    write(&root, "shared/build.gradle.kts", "plugins { kotlin(\"jvm\") }\n");
+    write(&root, "shared/src/main/kotlin/com/example/shared/Names.kt", "package com.example.shared\n\nfun isGeneric(name: String): Boolean = name == \"Manager\"\n");
+    write(&root, "app/src/main/kotlin/App.kt", "class Manager\nclass Fine\n");
+    root
+}
+
+#[test]
+fn a_rule_module_reads_the_helper_module_its_build_script_depends_on() {
+    let root = helper_project("dep", "dependencies {\n    implementation(project(\":shared\"))\n}\n");
+    let o = run(&["rules", "--sources", s(&root)]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    let out = squash(&stdout(&o));
+    assert!(out.contains("HelperSet Generic 2.x runs"), "{out}");
+    assert!(out.contains("note: rules: reads shared as helper code, which it depends on (implementation(project(\":shared\")) in rules/build.gradle.kts); no rule set of it is registered"), "{out}");
+    // greenlight runs the rule with the helper's function, as detekt would.
+    let o = run(&["check", "--format", "json", s(&root)]);
+    assert!(stdout(&o).contains("Generic"), "{} {}", stdout(&o), stderr(&o));
+    assert!(!stderr(&o).contains("does not run"), "{}", stderr(&o));
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn without_the_dependency_the_helpers_name_is_refused_and_the_rule_does_not_run() {
+    // `testImplementation` and an external coordinate are not followed.
+    let root = helper_project("nodep", "dependencies {\n    testImplementation(project(\":shared\"))\n    implementation(\"com.example:shared:1.0\")\n}\n");
+    let o = run(&["rules", "--sources", s(&root)]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    let out = squash(&stdout(&o));
+    assert!(out.contains("not run: `isGeneric"), "{out}");
+    assert!(!out.contains("reads shared"), "{out}");
+    let o = run(&["check", "--format", "json", s(&root)]);
+    assert!(!stdout(&o).contains("Generic"), "a refused rule reports nothing: {}", stdout(&o));
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn init_names_the_helper_modules_of_a_rule_module() {
+    let root = std::env::temp_dir().join(format!("greenlight-rule-sources-init-helper-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    write(&root, "settings.gradle.kts", "include(\":app\", \":tests:detekt-rules\", \":tests:shared\")\n");
+    write(&root, "app/build.gradle.kts", "dependencies {\n    detektPlugins(project(\":tests:detekt-rules\"))\n}\n");
+    write(&root, "tests/detekt-rules/build.gradle.kts", "dependencies {\n    implementation(projects.tests.shared)\n}\n");
+    write(&root, "tests/detekt-rules/src/main/kotlin/com/example/rules/Provider.kt", HELPER_PROVIDER);
+    write(&root, "tests/detekt-rules/src/main/resources/META-INF/services/dev.detekt.api.RuleSetProvider", "com.example.rules.HelperProvider\n");
+    write(&root, "tests/shared/build.gradle.kts", "plugins { kotlin(\"jvm\") }\n");
+    write(&root, "tests/shared/src/main/kotlin/com/example/shared/Names.kt", "package com.example.shared\n\nfun isGeneric(name: String): Boolean = name == \"Manager\"\n");
+    let o = run(&["init", s(&root)]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
+    assert!(toml.contains("\nrule-sources = [\"tests/detekt-rules\"]\n"), "{toml}");
+    assert!(toml.contains("# tests/detekt-rules depends on helper code in this checkout"), "{toml}");
+    assert!(toml.contains("#   tests/shared (implementation(projects.tests.shared) in tests/detekt-rules/build.gradle.kts)\n"), "{toml}");
+    // The helper is not listed: it is read from the module's build script.
+    let o = run(&["rules", "--sources", s(&root)]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    assert!(stdout(&o).contains("reads tests/shared as helper code"), "{}", stdout(&o));
+    assert!(squash(&stdout(&o)).contains("HelperSet Generic 2.x"), "{}", stdout(&o));
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn a_listed_module_without_a_provider_is_helper_code_of_the_others() {
+    let root = helper_project("listed", "plugins { kotlin(\"jvm\") }\n");
+    write(&root, "greenlight.toml", "exclude = [\"rules/**\", \"shared/**\", \"*.kts\"]\n\n[detekt]\nconfig = \"detekt.yml\"\nbuild-upon-default-config = false\nrule-sources = [\"rules\", \"shared\"]\n");
+    let o = run(&["rules", "--sources", s(&root)]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    let out = squash(&stdout(&o));
+    assert!(out.contains("HelperSet Generic 2.x runs"), "{out}");
+    assert!(out.contains("note: shared: provides no rule set; read as helper code of the other rule sources"), "{out}");
     let _ = std::fs::remove_dir_all(&root);
 }

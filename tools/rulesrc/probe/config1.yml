@@ -2,6 +2,7 @@
 # fails 1.23.8's run (`Rule.getAliases`: ArrayList cannot be cast to Set).
 CfgSet:
   active: true
+  autoCorrect: true
   severity: info
   CfgSeverityFromSet:
     active: true
@@ -19,6 +20,11 @@ CfgSet:
   CfgClassReporter:
     active: true
   CfgDefaultAlias:
+    active: true
+  CfgAutoCorrect:
+    active: true
+    autoCorrect: true
+  CfgAutoCorrectFromSet:
     active: true
 CfgSet2:
   CfgNoSetActive:

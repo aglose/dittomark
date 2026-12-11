@@ -1,0 +1,12 @@
+config:
+  validation: false
+
+Rv:
+  active: true
+  Foo:
+    active: false
+Other:
+  active: true
+  Foo:
+    active: true
+    severity: info

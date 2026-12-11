@@ -1,5 +1,7 @@
 # members-v1 file=shebang.kt utf16_len=132 nodes=6 errors=false
 #0 KtFile 0..132 parent=-1 children=[#1,#2,#3] hash=d1bd86cb2688451f text="#!/usr/bin/env kotlin\n// A shebang line is a comment (SHEBANG_COMMENT), a child ..."
+  PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
+  PsiTreeUtil.findChildrenOfType.KtNamedFunction=[#3]
   annotationEntries=[]
   declarations=[#3]
   desc.KtCallExpression.any=false
@@ -11,18 +13,34 @@
   desc.KtReferenceExpression.count=0
   desc.KtReturnExpression.count=0
   file.name="shebang.kt"
+  fileAnnotationList=null
+  findElementAt=[0..21,21..22,22..117,117..118,118..121,121..122,122..126,126..127,127..128,128..129,129..130,130..131,131..132,null]
   importDirectives=[]
   importList=#2
+  isAncestor=[#0..#5]
+  isAncestor.others=13/13
+  isAncestor.strict=[#1..#5]
+  isScript=false
   packageDirective=#1
   packageFqName=""
   parents=[]
   parentsWithSelf=[#0]
   psiTreeUtil.collectElementsOfType.KtCallExpression.count=0
   psiTreeUtil.collectElementsOfType.KtNamedFunction.count=1
+  textContains=true,true
+  textMatches=true,false,false
+  textOffset=0
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,true,true,false,true;true
 #1 KtPackageDirective 22..22 parent=#0 children=[] hash=cbf29ce484222325 text=""
+  PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
+  PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
   annotationEntries=[]
   fqName=""
   isAbstract=false
+  isAncestor=[#1]
+  isAncestor.others=0/0
+  isAncestor.strict=[]
   isInternal=false
   isPrivate=false
   isProtected=false
@@ -32,11 +50,30 @@
   parents=[#0]
   parentsWithSelf=[#1,#0]
   qualifiedName=""
+  textContains=false,false
+  textMatches=true,true,false
+  textOffset=22
+  textRange.contains=false,false,false,false
+  textRange.containsRange=true,false,true,false,true;true
   visibilityModifierType=null
 #2 KtImportList 22..22 parent=#0 children=[] hash=cbf29ce484222325 text=""
+  PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
+  PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
+  imports=[]
+  isAncestor=[#2]
+  isAncestor.others=0/0
+  isAncestor.strict=[]
   parents=[#0]
   parentsWithSelf=[#2,#0]
+  textContains=false,false
+  textMatches=true,true,false
+  textOffset=22
+  textRange.contains=false,false,false,false
+  textRange.containsRange=true,false,true,false,true;true
 #3 KtNamedFunction 22..131 parent=#0 children=[#4,#5] hash=b42851b7dadb4179 text="// A shebang line is a comment (SHEBANG_COMMENT), a child of the file, bound to ..."
+  KtPsiUtil.isLocal=false
+  PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
+  PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
   annotationEntries=[]
   bodyBlockExpression=#5
   bodyExpression=#5
@@ -53,6 +90,9 @@
   hasBlockBody=true
   hasBody=true
   isAbstract=false
+  isAncestor=[#3..#5]
+  isAncestor.others=10/10
+  isAncestor.strict=[#4..#5]
   isExtension=false
   isInternal=false
   isLocal=false
@@ -64,22 +104,41 @@
   modifiers=[]
   name="main"
   nameIdentifier=leaf(122..126,"main")
+  nameIdentifier.textOffset=122
   nonStrictParent.KtNamedFunction=#3
   parents=[#0]
   parentsWithSelf=[#3,#0]
   psiTreeUtil.collectElementsOfType.KtCallExpression.count=0
   psiTreeUtil.collectElementsOfType.KtNamedFunction.count=1
   receiverTypeReference=null
+  textContains=true,true
+  textMatches=true,false,false
+  textOffset=122
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
   typeReference=null
   valueParameterList=#4
   valueParameters=[]
   visibilityModifierType=null
 #4 KtParameterList 126..128 parent=#3 children=[] hash=07e11f07b4a6665a text="()"
+  PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
+  PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
+  isAncestor=[#4]
+  isAncestor.others=2/2
+  isAncestor.strict=[]
   nonStrictParent.KtNamedFunction=#3
+  parameters=[]
   parents=[#3,#0]
   parentsWithSelf=[#4,#3,#0]
   strictParent.KtNamedFunction=#3
+  textContains=false,false
+  textMatches=true,false,false
+  textOffset=126
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true
 #5 KtBlockExpression 129..131 parent=#3 children=[] hash=08f44b07b5901a25 text="{}"
+  PsiTreeUtil.findChildrenOfType.KtCallExpression=[]
+  PsiTreeUtil.findChildrenOfType.KtNamedFunction=[]
   desc.KtCallExpression.any=false
   desc.KtCallExpression.count=0
   desc.KtCallExpression.first=null
@@ -88,6 +147,9 @@
   desc.KtProperty.count=0
   desc.KtReferenceExpression.count=0
   desc.KtReturnExpression.count=0
+  isAncestor=[#5]
+  isAncestor.others=2/2
+  isAncestor.strict=[]
   nonStrictParent.KtNamedFunction=#3
   parents=[#3,#0]
   parentsWithSelf=[#5,#3,#0]
@@ -95,3 +157,8 @@
   psiTreeUtil.collectElementsOfType.KtNamedFunction.count=0
   statements=[]
   strictParent.KtNamedFunction=#3
+  textContains=false,false
+  textMatches=true,false,false
+  textOffset=129
+  textRange.contains=false,true,true,false
+  textRange.containsRange=true,false,true,false,true;true

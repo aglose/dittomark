@@ -1,0 +1,11 @@
+class #0 fx.FxProvider Class , RuleSetProvider
+  init field ruleSetId = (row _ ["fx"])
+class #1 fx.FxRule Class : Rule
+  ctor (config@0) super ($0^0, "fixture")
+class #2 fx.util.Names Object
+class #3 fx.util.Holder Class
+class #4 fx.util.Holder.Companion Companion
+fun #0 Member FxProvider.instance() = (row _ [this^0.ruleSetId, (row _ [::new:FxRule])])
+fun #1 Member FxRule.visitNamedFunction(function@0) = {(method:visitNamedFunction super:this^0 [$0^0]); (let $1 (?: $0^0.name (return@fun#1))); (if (|| (ext:[Names.isShouty#2] $1^0 []) (ext:[Companion.isQuiet#3] $1^0 [])) (method:report this^0 [(row _ [(row static:Entity [$0^0]), "odd name"])]))}
+fun #2 Member String.Names.isShouty() = (method:all ext^0 [all@{#4 (it@0) -> {(method:isUpperCase $0^0 [])}}])
+fun #3 Member String.Companion.isQuiet() = (method:all ext^0 [all@{#5 (it@0) -> {(method:isLowerCase $0^0 [])}}])

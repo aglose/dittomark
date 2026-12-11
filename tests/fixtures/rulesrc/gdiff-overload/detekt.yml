@@ -1,0 +1,5 @@
+Gdiff:
+  OwnReport:
+    active: true
+  OverloadedHelpers:
+    active: true

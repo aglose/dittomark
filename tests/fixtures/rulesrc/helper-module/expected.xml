@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="src/main/kotlin/com/example/app/Cases.kt">
+	<error line="3" column="7" severity="error" message="UserRepositoryImpl ends in the generic suffix Impl (3 are forbidden)." source="detekt.ForbiddenSuffix" />
+	<error line="4" column="9" severity="error" message="Function getUser starts with a property accessor prefix." source="detekt.PrefixedFunctions" />
+	<error line="4" column="17" severity="error" message="Parameter id is too short." source="detekt.ShortNames" />
+	<error line="6" column="9" severity="error" message="Function setName starts with a property accessor prefix." source="detekt.PrefixedFunctions" />
+	<error line="6" column="17" severity="error" message="Parameter n is too short." source="detekt.ShortNames" />
+	<error line="8" column="22" severity="error" message="Parameter ab is too short." source="detekt.ShortNames" />
+	<error line="10" column="9" severity="error" message="Function go/0 is too short (minimum 3)." source="detekt.ShortNames" />
+	<error line="13" column="8" severity="error" message="CacheUtil ends in the generic suffix Util (3 are forbidden)." source="detekt.ForbiddenSuffix" />
+	<error line="20" column="9" severity="error" message="Function getter starts with a property accessor prefix." source="detekt.PrefixedFunctions" />
+	<error line="27" column="11" severity="error" message="ServiceHelper ends in the generic suffix Helper (3 are forbidden)." source="detekt.ForbiddenSuffix" />
+</file>
+</checkstyle>

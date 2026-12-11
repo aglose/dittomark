@@ -1,0 +1,81 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>Vis:Vis.kt:&lt;no name provided&gt; : Any</ID>
+    <ID>Vis:Vis.kt:&lt;no name provided&gt; : Runnable</ID>
+    <ID>Vis:Vis.kt:&lt;no name provided&gt;$InObj</ID>
+    <ID>Vis:Vis.kt:&lt;no name provided&gt;$override fun run</ID>
+    <ID>Vis:Vis.kt:&lt;no name provided&gt;$public val pubObjProp = 8</ID>
+    <ID>Vis:Vis.kt:&lt;no name provided&gt;$val objProp = 7</ID>
+    <ID>Vis:Vis.kt:Abs$Named</ID>
+    <ID>Vis:Vis.kt:Abs$abstract fun a</ID>
+    <ID>Vis:Vis.kt:Abs$p: T</ID>
+    <ID>Vis:Vis.kt:Abs.Named$public fun inCompanion</ID>
+    <ID>Vis:Vis.kt:Abs&lt;T&gt;</ID>
+    <ID>Vis:Vis.kt:E</ID>
+    <ID>Vis:Vis.kt:E$A : E</ID>
+    <ID>Vis:Vis.kt:E$B : E</ID>
+    <ID>Vis:Vis.kt:E$fun eFun</ID>
+    <ID>Vis:Vis.kt:E$val v: Int</ID>
+    <ID>Vis:Vis.kt:E.A$override fun toString</ID>
+    <ID>Vis:Vis.kt:I</ID>
+    <ID>Vis:Vis.kt:I$fun inIface</ID>
+    <ID>Vis:Vis.kt:I$val ip: Int</ID>
+    <ID>Vis:Vis.kt:InDefault</ID>
+    <ID>Vis:Vis.kt:InDefault$fun d</ID>
+    <ID>Vis:Vis.kt:InRun</ID>
+    <ID>Vis:Vis.kt:InRun$fun inRunMember</ID>
+    <ID>Vis:Vis.kt:Int</ID>
+    <ID>Vis:Vis.kt:Local</ID>
+    <ID>Vis:Vis.kt:Local$private fun privLocal</ID>
+    <ID>Vis:Vis.kt:Local$public fun inLocal</ID>
+    <ID>Vis:Vis.kt:Local$val lc: Int</ID>
+    <ID>Vis:Vis.kt:Local$val lp = 6</ID>
+    <ID>Vis:Vis.kt:Obj</ID>
+    <ID>Vis:Vis.kt:Obj$fun inObj</ID>
+    <ID>Vis:Vis.kt:Obj$val objVal by lazy { 10 }</ID>
+    <ID>Vis:Vis.kt:P</ID>
+    <ID>Vis:Vis.kt:P$b: Int</ID>
+    <ID>Vis:Vis.kt:P$constructor</ID>
+    <ID>Vis:Vis.kt:P$fun funInInit</ID>
+    <ID>Vis:Vis.kt:P$fun inPrivate</ID>
+    <ID>Vis:Vis.kt:P$get() = field</ID>
+    <ID>Vis:Vis.kt:P$internal val iv = 3</ID>
+    <ID>Vis:Vis.kt:P$private val c: Int</ID>
+    <ID>Vis:Vis.kt:P$private var pv = 4 get() = field set(value) { field = value }</ID>
+    <ID>Vis:Vis.kt:P$protected fun prot</ID>
+    <ID>Vis:Vis.kt:P$set(value) { field = value }</ID>
+    <ID>Vis:Vis.kt:P$val a: Int</ID>
+    <ID>Vis:Vis.kt:P$val inCtor = x + y</ID>
+    <ID>Vis:Vis.kt:P$val inInit = 5</ID>
+    <ID>Vis:Vis.kt:P$value</ID>
+    <ID>Vis:Vis.kt:P$x: String</ID>
+    <ID>Vis:Vis.kt:P$y: Int</ID>
+    <ID>Vis:Vis.kt:Sub : Sup</ID>
+    <ID>Vis:Vis.kt:Sub$InSuperArg</ID>
+    <ID>Vis:Vis.kt:Sub.InSuperArg$fun m</ID>
+    <ID>Vis:Vis.kt:Sup</ID>
+    <ID>Vis:Vis.kt:Sup$val f: () -&gt; Unit</ID>
+    <ID>Vis:Vis.kt:f: (Int) -&gt; R</ID>
+    <ID>Vis:Vis.kt:fun &lt;R&gt; outer: R</ID>
+    <ID>Vis:Vis.kt:fun defaults</ID>
+    <ID>Vis:Vis.kt:fun localFun</ID>
+    <ID>Vis:Vis.kt:i</ID>
+    <ID>Vis:Vis.kt:lp: Int</ID>
+    <ID>Vis:Vis.kt:p: Int = run { class InDefault { fun d() = 1 }; 1 }</ID>
+    <ID>Vis:Vis.kt:param: Int</ID>
+    <ID>Vis:Vis.kt:val inLoop = i</ID>
+    <ID>Vis:Vis.kt:val lam = { x: Int -&gt; x + local }</ID>
+    <ID>Vis:Vis.kt:val local = 1</ID>
+    <ID>Vis:Vis.kt:val o = object : Runnable { override fun run() {} val objProp = 7 public val pubObjProp = 8 inner class InObj }</ID>
+    <ID>Vis:Vis.kt:val top = run { class InRun { fun inRunMember() = 1 } 8 }</ID>
+    <ID>Vis:Vis.kt:val withLambda: (Int) -&gt; Int = { y -&gt; y }</ID>
+    <ID>Vis:Vis.kt:x: Int</ID>
+    <ID>Vis:Vis.kt:y</ID>
+    <ID>Vis:script.kts:InScript</ID>
+    <ID>Vis:script.kts:InScript$fun inScriptClass</ID>
+    <ID>Vis:script.kts:fun scriptFun</ID>
+    <ID>Vis:script.kts:val scriptVal = 1</ID>
+  </CurrentIssues>
+</SmellBaseline>

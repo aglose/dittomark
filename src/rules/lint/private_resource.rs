@@ -505,13 +505,32 @@ fn is_r_class_type(t: &[u8]) -> bool {
 
 // --- AAR ResourceVisibilityLookup (public.txt + R.txt) ----------------------------------------
 
+/// `(type, name)` pairs as a two-level map so lookups borrow `&str` instead of allocating a
+/// `(String, String)` key per probe.
+type ResSet = HashMap<String, HashSet<String>>;
+
+fn res_has(set: &ResSet, ty: &str, name: &str) -> bool {
+    set.get(ty).is_some_and(|names| names.contains(name))
+}
+
+fn res_insert(set: &mut ResSet, ty: &str, name: String) {
+    match set.get_mut(ty) {
+        Some(names) => {
+            names.insert(name);
+        }
+        None => {
+            set.insert(ty.to_string(), HashSet::from([name]));
+        }
+    }
+}
+
 #[derive(Clone)]
 struct LibVisibility {
     coordinates: String,
     /// `None` if `public.txt` does not exist (all library resources are public).
-    public: Option<HashSet<(String, String)>>,
+    public: Option<ResSet>,
     /// `None` if `R.txt` does not exist.
-    all: Option<HashSet<(String, String)>>,
+    all: Option<ResSet>,
 }
 
 impl LibVisibility {
@@ -520,7 +539,7 @@ impl LibVisibility {
     }
 
     fn is_known(&self, ty: &str, name: &str) -> bool {
-        self.all.as_ref().is_some_and(|a| a.contains(&(ty.to_string(), name.to_string())))
+        self.all.as_ref().is_some_and(|a| res_has(a, ty, name))
     }
 
     fn is_public(&self, ty: &str, name: &str) -> bool {
@@ -528,7 +547,7 @@ impl LibVisibility {
             && self
                 .public
                 .as_ref()
-                .is_none_or(|p| p.contains(&(ty.to_string(), name.to_string())))
+                .is_none_or(|p| res_has(p, ty, name))
     }
 
     fn is_private(&self, ty: &str, name: &str) -> bool {
@@ -540,10 +559,10 @@ impl LibVisibility {
         let Some(all) = &self.all else {
             return false;
         };
-        if !all.contains(&(ty.to_string(), name.to_string())) {
+        if !res_has(all, ty, name) {
             return false;
         }
-        !public.contains(&(ty.to_string(), name.to_string()))
+        !res_has(public, ty, name)
     }
 }
 
@@ -683,8 +702,8 @@ fn load_dir_visibility(coords: &str, dir: &Path) -> Option<LibVisibility> {
 
 /// Parse `public.txt` (`ResourceVisibilityLookup$LibraryResourceVisibility.computeVisibilityMap`):
 /// each line is `<type> <name>` (with `.` replaced by `_`).
-fn parse_public_txt(bytes: &[u8]) -> HashSet<(String, String)> {
-    let mut set = HashSet::new();
+fn parse_public_txt(bytes: &[u8]) -> ResSet {
+    let mut set = ResSet::new();
     let text = String::from_utf8_lossy(bytes);
     for line in text.lines() {
         let Some((ty, rest)) = line.split_once(' ') else { continue };
@@ -693,7 +712,7 @@ fn parse_public_txt(bytes: &[u8]) -> HashSet<(String, String)> {
         }
         let name = rest.trim_end_matches('\r').replace('.', "_");
         if !name.is_empty() {
-            set.insert((ty.to_string(), name));
+            res_insert(&mut set, ty, name);
         }
     }
     set
@@ -701,8 +720,8 @@ fn parse_public_txt(bytes: &[u8]) -> HashSet<(String, String)> {
 
 /// Parse `R.txt` (`ResourceVisibilityLookup.readSymbolFile`):
 /// lines starting with `int <type> <name> ...` (skipping `int[] styleable ...`).
-fn parse_r_txt(bytes: &[u8]) -> HashSet<(String, String)> {
-    let mut set = HashSet::new();
+fn parse_r_txt(bytes: &[u8]) -> ResSet {
+    let mut set = ResSet::new();
     let text = String::from_utf8_lossy(bytes);
     for line in text.lines() {
         let Some(rest) = line.strip_prefix("int ") else { continue };
@@ -712,7 +731,7 @@ fn parse_r_txt(bytes: &[u8]) -> HashSet<(String, String)> {
         }
         let name = rest.split(' ').next().unwrap_or("").trim_end_matches('\r');
         if !name.is_empty() {
-            set.insert((ty.to_string(), name.to_string()));
+            res_insert(&mut set, ty, name.to_string());
         }
     }
     set

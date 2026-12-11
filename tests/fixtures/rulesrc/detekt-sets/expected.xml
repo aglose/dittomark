@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="src/main/Main.kt">
+	<error line="3" column="5" severity="error" message="run has 6 lines (limit 4)." source="detekt.LongFunction" />
+	<error line="4" column="5" severity="error" message="Do not print." source="detekt.NoPrintln" />
+	<error line="7" column="5" severity="error" message="Do not print." source="detekt.NoPrintln" />
+	<error line="10" column="15" severity="error" message="Do not print." source="detekt.NoPrintln" />
+</file>
+<file name="src/test/MainTest.kt">
+	<error line="12" column="5" severity="error" message="testLong has 8 lines (limit 6)." source="detekt.LongFunction" />
+</file>
+</checkstyle>

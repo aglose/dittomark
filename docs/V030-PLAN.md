@@ -1,7 +1,75 @@
 # v0.2.4 / v0.3.0 Plan: Adoption Gaps After v0.2.3 and Running Custom detekt Rules From Source
 
-Status: **Batches 1-4 and Batch 5's inventory part (WP01-04, WP12) shipped in v0.2.4.** Source-rule
-execution (WP05-11, 13, 14) is v0.3.0. Written 2026-12-10 against `main` at v0.2.3 (`3255ed6b`).
+Status: **Batches 1-4 and Batch 5's inventory part (WP01-04, WP12) shipped in v0.2.4; source-rule
+execution (WP05-11, 13, 14) and the speed and model items of Batch 2 that followed shipped in
+v0.3.0.** Written 2026-12-10 against `main` at v0.2.3 (`3255ed6b`).
+
+## Outcome in v0.3.0
+
+Measured on the release branch unless noted; sections 2-5 and 6.3 below are the plan as written, not
+what shipped. **measured** / **read** / **inferred** are as defined below.
+
+- **Source rules run (Batch 5, WP05-11, 13, 14).** `[detekt] rule-sources` now runs the project's
+  detekt rules from their Kotlin source, in-process, with no build and no JVM: a rule is admitted
+  whole over its call graph when every PSI, stdlib and detekt row it reaches is proven, and it
+  reports detekt's file, line, column, message, severity and baseline signature. Both API
+  generations (2.x on alpha.5 and alpha.7, 1.x on 1.23.8) run, and so do `.kts` files and
+  `[[detekt.sets]]` runs, which section 6.3 had left out. Of the 325 rules of the 46-repository
+  corpus, **170 are admitted (52.3%)**, 155 refused (`tools/rulesrc/CORPUS-PARTITION.md`: type
+  resolution 69, members not proven or not known 53, comment navigation 8, the rest 25). The first partition
+  of the release, before the later PSI and stdlib rows, admitted 93.
+- **Proof.** Every end-to-end case in `tests/rulesrc.rs` and every probe matches real detekt's
+  report and baseline exactly. The differential gate ran real detekt (compiled rule modules, real
+  compiler and baseline writer) and greenlight over the same files: **0 extra findings, 0 severity
+  differences, 0 unexplained baseline entries**, over 124788 real findings of 28 admitted 2.x rules
+  in 8 modules (greenlight reports 114959, `tools/rulesrc/DIFFERENTIAL.md`), and over 16 1.x modules
+  with 64 admitted rules and about 39,000 files (`tools/rulesrc/DIFFERENTIAL-1X.md`). Every miss is a
+  file greenlight does not run source rules on or a rule it stops, by design.
+- **UX (WP12, v0.2.4 part, now with execution).** `greenlight rules --sources` (status of each
+  rule: runs, off, or not run with the construct and place), `--not-running`, `--format
+  detekt-yml` (the detekt run for the rest, with the `[import]` lines), one warning per active rule
+  that does not run, `require-rule-sources`, `rule-sources-off`.
+- **Speed (untyped).** `check --no-types` on Element X: **1.13 s to 0.59 s (-48%)** (figures supplied with the
+  release task, not re-run for this document; same findings). Typed check: about -9%. Causes (read from the diffs): six
+  hot-path fixes (`PrivateResource` lookups by `&str`, `manifest_info` memoised per file,
+  `NullCheckOnMutableProperty`'s scan, `callees_of`, the import table read once per file,
+  `AnnotatedNames::may_have`) and the tool-level include/exclude globs, which a build with a glob per
+  module (about 800 on Element X) had copied into every rule's state: they are kept once per tool,
+  indexed by directory, with a per-file scope memo in the project checks. Findings are byte-identical
+  on Element X, typed and `--no-types`.
+- **Library and API caches.** Keyed on the version, the commit, a hash of the sources
+  (`build.rs`) and a store-format constant, not on the executable's modification time: a reinstalled
+  binary of the same code keeps its warm cache (figures supplied with the release task: Element X **2.9 s warm, 9.2 s cold**).
+- **Model.** `greenlight model --only-stale` resolves again only the modules a model is out of date
+  for and merges them into the model on disk (on a scratch three-module build the merged model is
+  byte-identical to a full run's); `[model] stale = "hold" | "drop" | "fail"` and
+  `--stale-model hold|drop|fail` (`[types] stale-model`, `partial` and `ignore` still read).
+- **Source-rule speed.** A PSI member is computed once per element and file, and `startsWith` /
+  `endsWith` of valid UTF-8 strings compare bytes: rules that check a file's imports on every call
+  (structured-coroutines, 38 rules) went from over 6 minutes to 78 s on a 1,273-file tree, same
+  findings. Source rules are interpreted, so a rule doing that much work per node is still several
+  times slower than the JVM's compiled code.
+- **`check --stats`:** the setup breakdown, the conclusion, the project checks, the set stats kept,
+  and the 15 slowest rules.
+
+Not done:
+
+- The differential gate was re-run on the final table (170 rules) but stopped before it finished:
+  2.x over 11 modules (184,263 real findings, 0 extra) and 1.x over 23 modules (288,747 real
+  findings). The 1.x run found 184 extra findings: 182 from one bug, a trailing lambda after a named
+  argument bound to the first parameter (`joinToString(separator = "") { ... }` printed `", "`
+  between words), fixed and proven by the `named_args` conformance program, after which that module
+  has 0 extra; 2 were the comparison script turning `&#x85;` into `…` (HTML unescape), not
+  greenlight. The modules it did not reach are covered by the end-to-end cases, the probes and the
+  conformance programs only.
+- The 155 refused rules: type resolution (typed source rules over the resolver, 69), members
+  not yet proven or not known (53), comment, whitespace and KDoc navigation, PSI mutation and autocorrect,
+  `try`/`catch` and the rest of section 6.8. No published rule jar is run (`-sources.jar` input).
+- Admission does not type receivers (`docs/KNOWN-GAPS.md`); helpers in a module not listed in
+  `rule-sources` are refused.
+- Library cache keyed per archive, runtime classpaths only where needed, lazy second artifact view,
+  isolated projects, and a per-file cache of stubs and pass-one facts so `--changed-since` skips the
+  read (all as in the v0.2.4 outcome).
 
 ## Outcome in v0.2.4
 
@@ -20,7 +88,8 @@ Measured on the release branch unless noted. What was not done stays open below 
   typed check 3.1-3.5 s to 1.8 s on Element X, module-keyed excludes, `--changed-since` pathspec,
   `--no-untracked`. Not done: runtime classpaths only where needed (would drop library modules'
   lint-jar and manifest records), lazy second artifact view, isolated projects, per-archive library
-  cache, `model --only-stale`.
+  cache. `model --only-stale` and the `[model] stale = "hold" | "drop" | "fail"` spelling
+  (`partial` / `ignore` still read) followed in v0.3.0.
 - **`fix` (Batch 3):** files differing from `ktlint -F`: Element X 6 to 1, rule repositories 9 to 1,
   HomeSafe 46 to 25. The rest is the wrapping-rule interplay.
 - **Batch 4:** done, including the 9 missing compose-rules (each with real-plugin fixtures) and
@@ -52,7 +121,7 @@ code; **inferred** means neither.
 | Lint baseline entries barely match | Open. An app baseline made with `checkDependencies` names dependency-module files relative to that module; greenlight matches none of them (HomeSafe: 162 of 170 entries) | Batch 1 |
 | Root `build.gradle.kts` checked under the main config | Fixed only when `greenlight.toml` has no `[[detekt.sets]]`; still reported with one (measured) | Batch 1 |
 | `fix` vs `ktlint -F`, all rules on | Near parity. Element X: 6 of 4,769 files differ, 52 findings left vs 48. The v0.2.2 headline rules leave nothing. Two unseen corpora: 9 of 761 and 46 of 1,289 files differ | Batch 3 |
-| `--changed-since` saves no time | Open. Any typed rule or lint project check forces a full read; there is no per-file cache | Batch 2 (small part), follow-up (cache) |
+| `--changed-since` saves no time | Open. Any typed rule or lint project check forces a full read (`Engine::files_independent`): untargeted files already skip pass-one rules (`quiet`), but their stubs and trees feed cross-file resolution and the project checks, so skipping the read is exact only with a per-file cache of stubs and pass-one facts; there is no such cache | Batch 2 (small part), follow-up (cache) |
 | Warm typed check 10-21 s | Open. Only library answers are cached; everything else is recomputed | Batch 2 |
 | `init` misses convention-plugin `lint.disable`; `RtlCompat` without `min-sdk` | Fixed on v0.2.3 (read, and measured on a synthetic composite). Per-module scoping without a model is still missing | Batch 4 |
 | GitHub Action 55 s cold | Open, small | Batch 4 |
@@ -161,8 +230,9 @@ reports 11 new findings, 6 of them over-reports.
   dominate (`NullCheckOnMutableProperty`, `UnrememberedState`); reuse `Sem` allocations.
 - [ ] **Per-module detekt excludes are matched linearly** (`src/engine.rs:520-634`): key them by
   module.
-- [ ] **Library cache keyed per archive**, not on the whole set plus the executable's mtime.
-- [ ] **`--changed-since`**: pass the root as the git pathspec; `--no-untracked` in CI.
+- [x] **Library cache key**: version, commit, a hash of the sources (`build.rs`) and a store-format
+  constant, not the executable's mtime. Still open: keyed per archive.
+- [x] **`--changed-since`**: pass the root as the git pathspec; `--no-untracked` in CI.
 
 Follow-up, not in this milestone (XL): a per-file cache of stubs and pass-one facts so targeted runs
 skip unchanged files.

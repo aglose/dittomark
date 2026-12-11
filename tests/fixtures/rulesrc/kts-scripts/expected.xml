@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="src/build.gradle.kts">
+	<error line="1" column="1" severity="error" message="build.gradle.kts is a script" source="detekt.ScriptKind" />
+	<error line="6" column="20" severity="error" message="Hardcoded version in &quot;com.example:lib:1.2.3&quot;." source="detekt.NoHardcodedVersion" />
+	<error line="12" column="9" severity="error" message="println in a script." source="detekt.NoPrintln" />
+</file>
+<file name="src/lib/Lib.kt">
+	<error line="1" column="1" severity="error" message="Lib.kt is a source file" source="detekt.ScriptKind" />
+	<error line="4" column="5" severity="error" message="println in a file." source="detekt.NoPrintln" />
+</file>
+<file name="src/scripts/tool.kts">
+	<error line="1" column="1" severity="error" message="tool.kts is a script" source="detekt.ScriptKind" />
+	<error line="5" column="1" severity="error" message="println in a script." source="detekt.NoPrintln" />
+</file>
+</checkstyle>

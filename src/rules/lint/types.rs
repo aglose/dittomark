@@ -318,6 +318,9 @@ pub struct Typed<'s, 'a> {
     cfg: &'a Config,
     cache: &'s mut Cache,
     test_source: Option<bool>,
+    /// What `manifest_info` found for this file, so that the shared map's lock is taken once
+    /// per file and not once per node.
+    manifest: std::cell::OnceCell<Option<Arc<super::permission::GradleManifest>>>,
     /// The file's imports, read once (`imports`).
     imports: Option<Vec<crate::rules::android::Import<'a>>>,
 }
@@ -519,11 +522,16 @@ fn is_strict_subclass(sem: &mut Sem, sub: &str, sup: &str) -> bool {
 /// overloads the resolver does not choose between. `Typed::callees`, for code that has the
 /// resolver but not a `Typed` (`crate::api`).
 pub fn callees_of(sem: &mut Sem, call: u32) -> Result<Vec<Callee>, Why> {
-    let cands = sem.call_cands(call)?;
+    let cands = sem.call_cands_rc(call)?;
     if cands.is_empty() {
         return Err(Why::Unresolved);
     }
-    let keys: Vec<Vec<Option<Box<str>>>> = cands.iter().map(|c| param_key(&c.sig, &c.env)).collect();
+    // One candidate has nothing to be told apart from.
+    if let [c] = cands.as_slice() {
+        return Ok(vec![Callee { sig: c.sig.clone(), env: c.env.clone() }]);
+    }
+    // Made when two candidates are compared: most pairs are not of one class and its subclass.
+    let mut keys: Vec<Option<Vec<Option<Box<str>>>>> = vec![None; cands.len()];
     let mut out = Vec::new();
     'cands: for (i, c) in cands.iter().enumerate() {
         for (j, d) in cands.iter().enumerate() {
@@ -535,7 +543,12 @@ pub fn callees_of(sem: &mut Sem, call: u32) -> Result<Vec<Callee>, Why> {
             if !is_strict_subclass(sem, &d.sig.owner, &c.sig.owner) {
                 continue;
             }
-            match same_params(&keys[i], &keys[j]) {
+            for k in [i, j] {
+                if keys[k].is_none() {
+                    keys[k] = Some(param_key(&cands[k].sig, &cands[k].env));
+                }
+            }
+            match same_params(keys[i].as_deref().unwrap_or(&[]), keys[j].as_deref().unwrap_or(&[])) {
                 Same::Yes => continue 'cands,
                 Same::Maybe => return Err(Why::Overload),
                 Same::No => {}
@@ -549,7 +562,7 @@ pub fn callees_of(sem: &mut Sem, call: u32) -> Result<Vec<Callee>, Why> {
 impl<'s, 'a> Typed<'s, 'a> {
     pub fn new(sem: &'s mut Sem<'a>, shared: &'a Shared, cfg: &'a Config, cache: &'s mut Cache) -> Typed<'s, 'a> {
         let f = sem.f;
-        Typed { sem, f, shared, cfg, cache, test_source: None, imports: None }
+        Typed { sem, f, shared, cfg, cache, test_source: None, manifest: std::cell::OnceCell::new(), imports: None }
     }
 
     /// The file's imports (`android::imports`), read the first time a check asks.
@@ -602,6 +615,10 @@ impl<'s, 'a> Typed<'s, 'a> {
     ///   `.greenlight/model`. Returns `None` when the model or its library manifests are absent,
     ///   incomplete, or missing on disk.
     pub fn manifest_info(&self) -> Option<Arc<super::permission::GradleManifest>> {
+        self.manifest.get_or_init(|| self.manifest_info_uncached()).clone()
+    }
+
+    fn manifest_info_uncached(&self) -> Option<Arc<super::permission::GradleManifest>> {
         let cfg = self.cfg;
         if !self.shared.gradle {
             return self

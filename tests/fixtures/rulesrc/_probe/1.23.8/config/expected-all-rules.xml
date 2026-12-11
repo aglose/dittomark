@@ -46,6 +46,18 @@
 	<error line="11" column="7" severity="info" message="CfgNotConfigured:Annotated" source="detekt.CfgNotConfigured" />
 	<error line="14" column="7" severity="info" message="CfgNotConfigured:SuppressedBySetAndId" source="detekt.CfgNotConfigured" />
 	<error line="20" column="7" severity="info" message="CfgNotConfigured:SuppressedByDefaultAlias" source="detekt.CfgNotConfigured" />
+	<error line="3" column="18" severity="info" message="CfgAutoCorrect:CfgSkip:autoCorrect=false" source="detekt.CfgAutoCorrect" />
+	<error line="5" column="7" severity="info" message="CfgAutoCorrect:Plain:autoCorrect=false" source="detekt.CfgAutoCorrect" />
+	<error line="8" column="7" severity="info" message="CfgAutoCorrect:SuppressedByAlias:autoCorrect=false" source="detekt.CfgAutoCorrect" />
+	<error line="11" column="7" severity="info" message="CfgAutoCorrect:Annotated:autoCorrect=false" source="detekt.CfgAutoCorrect" />
+	<error line="14" column="7" severity="info" message="CfgAutoCorrect:SuppressedBySetAndId:autoCorrect=false" source="detekt.CfgAutoCorrect" />
+	<error line="20" column="7" severity="info" message="CfgAutoCorrect:SuppressedByDefaultAlias:autoCorrect=false" source="detekt.CfgAutoCorrect" />
+	<error line="3" column="18" severity="info" message="CfgAutoCorrectFromSet:CfgSkip:autoCorrect=false" source="detekt.CfgAutoCorrectFromSet" />
+	<error line="5" column="7" severity="info" message="CfgAutoCorrectFromSet:Plain:autoCorrect=false" source="detekt.CfgAutoCorrectFromSet" />
+	<error line="8" column="7" severity="info" message="CfgAutoCorrectFromSet:SuppressedByAlias:autoCorrect=false" source="detekt.CfgAutoCorrectFromSet" />
+	<error line="11" column="7" severity="info" message="CfgAutoCorrectFromSet:Annotated:autoCorrect=false" source="detekt.CfgAutoCorrectFromSet" />
+	<error line="14" column="7" severity="info" message="CfgAutoCorrectFromSet:SuppressedBySetAndId:autoCorrect=false" source="detekt.CfgAutoCorrectFromSet" />
+	<error line="20" column="7" severity="info" message="CfgAutoCorrectFromSet:SuppressedByDefaultAlias:autoCorrect=false" source="detekt.CfgAutoCorrectFromSet" />
 	<error line="3" column="18" severity="warning" message="CfgNoSetActive:CfgSkip" source="detekt.CfgNoSetActive" />
 	<error line="5" column="7" severity="warning" message="CfgNoSetActive:Plain" source="detekt.CfgNoSetActive" />
 	<error line="8" column="7" severity="warning" message="CfgNoSetActive:SuppressedByAlias" source="detekt.CfgNoSetActive" />
@@ -62,6 +74,8 @@
 	<error line="3" column="7" severity="info" message="CfgClassReporter:InExcludedFile" source="detekt.CfgClassReporter" />
 	<error line="3" column="7" severity="info" message="CfgDefaultAlias:InExcludedFile" source="detekt.CfgDefaultAlias" />
 	<error line="3" column="7" severity="info" message="CfgNotConfigured:InExcludedFile" source="detekt.CfgNotConfigured" />
+	<error line="3" column="7" severity="info" message="CfgAutoCorrect:InExcludedFile:autoCorrect=false" source="detekt.CfgAutoCorrect" />
+	<error line="3" column="7" severity="info" message="CfgAutoCorrectFromSet:InExcludedFile:autoCorrect=false" source="detekt.CfgAutoCorrectFromSet" />
 	<error line="3" column="7" severity="warning" message="CfgNoSetActive:InExcludedFile" source="detekt.CfgNoSetActive" />
 </file>
 </checkstyle>

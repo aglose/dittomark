@@ -1,0 +1,11 @@
+NullPointerException
+ClassCastException
+NullPointerException
+IndexOutOfBoundsException
+ArithmeticException
+ArithmeticException
+StringIndexOutOfBoundsException
+IllegalStateException
+UninitializedPropertyAccessException
+IllegalArgumentException
+NullPointerException
