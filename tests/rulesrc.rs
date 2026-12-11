@@ -375,14 +375,17 @@ fn a_psi_change_is_admitted_and_stops_the_rule_where_it_runs() {
 
 /// A rule that changes a top-level set and undoes it before the file ends: detekt's next file sees
 /// what greenlight's fresh one does, so it runs; a rule of the module stopping drops it too, since
-/// that rule may have changed the set in detekt.
+/// that rule may have changed the set in detekt, and so does an active rule greenlight does not
+/// run (refused). A refused rule that is off is no such rule.
 #[test]
-fn shared_state_changed_and_undone_within_a_file_runs_unless_another_rule_stopped() {
+fn shared_state_changed_and_undone_within_a_file_runs_unless_another_rule_may_change_it() {
     let restore = "\nprivate val inFlight = mutableSetOf<String>()\n\nclass Restore(config: Config) : Rule(config, \"Changes and restores\") {\n    override fun visitClass(klass: KtClass) {\n        super.visitClass(klass)\n        val s = inFlight\n        s.add(klass.name.orEmpty())\n        report(Finding(Entity.atName(klass), \"in flight ${s.size}\"))\n        s.remove(klass.name.orEmpty())\n    }\n}\n";
     let sources = [("src/A.kt", "class Good\n"), ("src/B.kt", "class Bad\n")];
+    let refused = "\nclass Refused(config: Config) : Rule(config, \"Not run here\") {\n    override fun visitClass(klass: KtClass) {\n        try {\n            report(Finding(Entity.atName(klass), \"refused\"))\n        } catch (e: IllegalStateException) {\n        }\n    }\n}\n";
     let run_with = |name: &str, others: &str| {
-        let rules = SYNTH_RULES.replace("listOf(::EveryClass, ::Explodes)", &format!("listOf({others}, ::Restore)")) + restore;
-        let config = format!("{SYNTH_CONFIG}  Restore:\n    active: true\n");
+        let rules = SYNTH_RULES.replace("listOf(::EveryClass, ::Explodes)", &format!("listOf({others}, ::Restore)")) + restore + refused;
+        let refused_on = if others.contains("::Refused") { "true" } else { "false" };
+        let config = format!("{SYNTH_CONFIG}  Restore:\n    active: true\n  Refused:\n    active: {}\n", if name.ends_with("-off") { "false" } else { refused_on });
         let mut files = vec![("rules/src/main/kotlin/com/example/rules/Rules.kt", rules.as_str()), ("detekt.yml", config.as_str())];
         files.extend_from_slice(&sources);
         let root = synthetic_project(name, &files);
@@ -398,6 +401,13 @@ fn shared_state_changed_and_undone_within_a_file_runs_unless_another_rule_stoppe
     assert!(msgs.is_empty(), "{msgs:?}");
     assert_eq!(warnings.len(), 2, "{warnings:?}");
     assert!(warnings[1].starts_with("rule sources: Synth > Restore stopped on src/A.kt: ") && warnings[1].contains("reads top-level property inFlight, which another rule (Synth > Explodes, which stopped)"), "{}", warnings[1]);
+    let (msgs, warnings) = run_with("restore-refused", "::EveryClass, ::Refused");
+    assert!(msgs.is_empty(), "{msgs:?}");
+    assert_eq!(warnings.len(), 1, "{warnings:?}");
+    assert!(warnings[0].starts_with("rule sources: Synth > Restore stopped on src/A.kt: ") && warnings[0].contains("which another rule (Synth > Refused (") && warnings[0].contains("which greenlight does not run)"), "{}", warnings[0]);
+    let (msgs, warnings) = run_with("restore-refused-off", "::EveryClass, ::Refused");
+    assert_eq!(msgs, ["in flight 1", "in flight 1"]);
+    assert!(warnings.is_empty(), "{warnings:?}");
 }
 
 #[test]

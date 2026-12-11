@@ -252,7 +252,8 @@ pub fn register(cfg: &Config, registry: &mut Registry, sources: &RuleSources, lo
     }
     let mut configs: HashMap<usize, Arc<Yaml>> = HashMap::new();
     let mut seen: HashSet<(String, String)> = HashSet::new();
-    if let Some(row) = sources.rows.iter().find(|r| matches!(r.status, Status::NotRun(_) | Status::KeptOut | Status::Native)) {
+    // Only one detekt runs: active (a native port's row is `Native` whether its rule is on or off).
+    if let Some(row) = sources.rows.iter().find(|r| matches!(r.status, Status::NotRun(_) | Status::KeptOut | Status::Native) && !matches!(r.activation, Activation::Off(_))) {
         cfg.rulesrc_session.set_unobserved(sources.name_of(row));
     }
     for row in &sources.rows {
