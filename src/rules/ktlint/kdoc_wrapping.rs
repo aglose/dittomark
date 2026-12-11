@@ -28,6 +28,8 @@ impl KtRule for Rule {
                 continue;
             }
             let me = Leaf::Comment(c);
+            // ktlint emits while visiting the KDoc.
+            let emitted = out.raw.len();
             // (The byte-order mark is not part of ktlint's text: nothing precedes the first leaf.)
             let bom = if f.src.starts_with(&[0xEF, 0xBB, 0xBF]) { 3 } else { 0 };
             if cm.start > bom && prev_leaf(f, me).is_some_and(|l| !l.is_ws_with_newline(f)) {
@@ -35,6 +37,9 @@ impl KtRule for Rule {
             }
             if let Some(n) = next_leaf(f, me).filter(|l| !l.is_ws_with_newline(f)) {
                 out.ktlint(n.start(f), "A KDoc comment may not be followed by any other element on that same line");
+            }
+            for r in &mut out.raw[emitted..] {
+                r.alt = (cm.start, cm.end);
             }
         }
     }

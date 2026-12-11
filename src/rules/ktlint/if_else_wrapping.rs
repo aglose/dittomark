@@ -167,6 +167,8 @@ fn comments(f: &KtFile, n: u32, out: &mut Sink) {
         let is_node = |e: Elem, k: K| matches!(e, Elem::Node(x) if tree.k(x) == k);
         if (is_tok(pe, T::RPar) && is_node(ne, K::Then)) || (is_node(pe, K::Then) && is_tok(ne, T::Else)) || (is_tok(pe, T::Else) && is_node(ne, K::Else)) {
             out.ktlint(cm.start, "No comment expected at this location");
+            // ktlint emits it while visiting the comment.
+            out.visiting_leaf(cm.start, cm.end);
         }
     }
 }

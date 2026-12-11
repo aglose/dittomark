@@ -112,6 +112,29 @@ fn psi_text<'a>(f: &KtFile<'a>, n: u32) -> &'a [u8] {
     &f.src[start as usize..end.max(start) as usize]
 }
 
+/// A lambda's body (`PRECEDING_ALL_BINDER`, `TRAILING_ALL_BINDER`): it holds every comment
+/// between the `{` or `->` and the `}`, and none of the white space at its edges.
+fn lambda_body_range(f: &KtFile, n: u32) -> Option<(u32, u32)> {
+    let tree = f.tree;
+    if tree.k(n) != K::Block || tree.parent_of(n).map(|p| tree.k(p)) != Some(K::FunctionLiteral) {
+        return None;
+    }
+    let (t0, t1) = (tree.tok_start[n as usize], tree.tok_end[n as usize]);
+    if t0 == t1 || t0 == 0 {
+        return None;
+    }
+    let (mut start, mut end) = f.span(n);
+    let (before, after) = (f.tok(t0 - 1).end, f.toks().get(t1 as usize).map_or(f.src.len() as u32, |t| t.start));
+    let comments = &f.lexed.comments;
+    if let Some(c) = comments.iter().find(|c| c.start >= before && c.end <= start) {
+        start = c.start;
+    }
+    if let Some(c) = comments.iter().rev().find(|c| c.start >= end && c.end <= after) {
+        end = c.end;
+    }
+    Some((start, end))
+}
+
 fn psi_end(f: &KtFile, n: u32) -> u32 {
     let tree = f.tree;
     let e = f.span(n).1;
@@ -397,12 +420,19 @@ fn visited_signature(kf: &KtFile, alt: (u32, u32)) -> Option<String> {
             let parents = entity_signature(kf, n);
             return Some(if parents.is_empty() { "<anonymous>".to_string() } else { format!("{parents}$<anonymous>") });
         }
+        if let Some(range) = lambda_body_range(kf, n) {
+            return Some(entity_signature_at(kf, n, range));
+        }
         return Some(entity_signature(kf, n));
     }
     if alt.0 > alt.1 || (alt.1 as usize) > kf.src.len() {
         return None;
     }
-    let n = node_at_offset(kf, alt.0);
+    // A comment bound to a declaration is inside it.
+    let comments = &kf.lexed.comments;
+    let ci = comments.partition_point(|c| c.start < alt.0);
+    let owner = comments.get(ci).filter(|c| (c.start, c.end) == alt).and_then(|_| crate::rules::psi::kdoc_owner(kf, ci));
+    let n = owner.unwrap_or_else(|| node_at_offset(kf, alt.0));
     ((n as usize) < kf.tree.kind.len()).then(|| entity_signature_at(kf, n, alt))
 }
 
