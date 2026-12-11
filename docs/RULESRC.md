@@ -375,6 +375,30 @@ Propose the change here (section and signature) in the same commit that makes it
 other package compiling (add, deprecate, then remove), and say so in the commit message. IR
 variants: P-lower adds them with the matching `eval.rs` arm stubbed to `Stop::unsupported`.
 
+### 11.1 Additive changes made by P-lower (WP08)
+
+- `lower.rs`: `Lowered` gains `providers: Vec<ProviderLow { class, factories: [(ClassId,
+  Result<Factory, Refusal>)] }>` (how each provider makes each rule: `::R`, `{ c -> R(c) }`,
+  1.x `R(config)` are `Factory::Ctor`; `{ c -> R(c, x) }` and 1.x `R(config, x)` a
+  `Factory::Fun`; a factory reading the provider's state is refused `provider`) and
+  `class_in_bad_file: Vec<bool>`; `Lowered::factory(provider, rule)`. New functions
+  `lower_with(gen, idx, rows: &dyn admit::Rows)`, `render(&Program)` / `expr_text` (the IR as
+  text, for goldens), `NO_FUN` (the loop owner of frames with no function). The evaluator
+  conventions lowering follows are in `lower.rs`'s module docs.
+- `admit.rs`: the `Rows` trait (the table as lowering and admission see it) with `TableRows`
+  (the real `allow::Table`) and `AssumeRows` (the language-only partition: every row present and
+  `Verified`); `admit_rule_with(p, rows, class, gen, factory)`, `admit_provider_with`,
+  `known_refusal(name)` (names refused on purpose when no row covers them), `is_sub` (library
+  hierarchies), `is_rule_class`, `expr_children`. `admit_rule` / `admit_provider` keep their
+  signatures (`Factory::Ctor`, the real table).
+- `load.rs`: `load_with(root, dirs, rows)`. A rule's own refusal comes first, then `identity`,
+  then `provider` (the provider's refusal, `via` its class).
+- Refusal kinds: a helper's refusal keeps its own kind with the path in `via`
+  (`try-catch … via visitClass > failureMessage`), so `reaches` is not produced; nor is
+  `not-implemented` (E0's stub).
+- `LANGUAGE` lists the subset's constructs, all `Unverified` until P-eval's conformance proves
+  them; admission does not gate on them (lowering refuses what is outside the subset).
+
 ## 12. Changes to v0.2.4's interfaces in E0
 
 - `allow.rs`: four per-kind tables (`LangRow`, `PsiMemberRow`, `StdRow`, `ApiRow`) replaced by

@@ -34,9 +34,13 @@
 //!
 //! # Conventions the evaluator relies on (P-eval)
 //!
-//! - A lambda without a parameter list has one parameter, the implicit `it` (slot 0); callers of
-//!   a lambda that takes none (`run { }`, `apply { }`, `lazy { }`) pass no argument and the slot
-//!   stays unset.
+//! - A lambda without a parameter list has one parameter, the implicit `it` (slot 0), except
+//!   where it is passed to a function that calls it with no argument: a lambda with receiver
+//!   (`apply`, `run`, `with`, `buildString`, a project `X.() -> T` parameter), `run { }`,
+//!   `lazy { }`, `require(…) { }` (`NO_IT`), a project `() -> T` parameter. A caller that passes
+//!   more arguments than a lambda has parameters passes the extra ones to no slot.
+//! - Parameters are placed by `Param::slot`; a destructured lambda parameter `(a, b)` has its own
+//!   slot (the pair) and its entries' slots in `Param::destructure`.
 //! - A local function lives in its slot (`Expr::LocalFun`); it is called with `Callee::Invoke` on
 //!   `Expr::Local` of that slot.
 //! - A member extension (`Fun::owner` and `Fun::receiver` both set) called with `Callee::Fun` /
@@ -47,6 +51,12 @@
 //!   entry's arguments) number their loops under `LoopRef::owner == NO_FUN`.
 //! - `Callee::Builtin` of a constructor row with `Recv::None`; of a static member with
 //!   `Recv::Static(host)` for host classes and `Recv::None` for builtin classes.
+//! - A project property holding a function, called (`onMatch(x)`), is `Callee::Invoke` on the
+//!   `Expr::Get` of the property. `Recv::Implicit` is never emitted (a bare name that could be a
+//!   member of a receiver of unknown class and also resolves outward is `static-dispatch`).
+//! - A member is called statically (`Callee::Fun`) when it is private, final, or has a body no
+//!   project subclass overrides; otherwise `Callee::Method`.
+//! - A member read or call is positioned at the member's name (`x.text`: at `text`).
 
 #![allow(dead_code)]
 
@@ -1245,6 +1255,8 @@ impl Cx {
 /// What a call resolves to.
 enum Target {
     Invoke(ExprId),
+    /// A property holding a function value, called (`onFound(x)`): read, then invoked.
+    PropInvoke { recv: Recv, name: String },
     Fun { fun: FunId, recv: Recv },
     Method { recv: Recv, name: String },
     Ext { funs: Vec<FunId>, recv: Recv },
@@ -1463,7 +1475,6 @@ impl Lw<'_> {
         let (file, node) = (self.cm[c as usize].file, self.cm[c as usize].node);
         let f = self.kt(file);
         let tree = f.tree;
-        let kind = self.p.classes[c as usize].kind;
         if self.p.classes[c as usize].inner {
             return Err(self.refusal(RefusalKind::Syntax("inner class".into()), format!("inner class {}", self.p.sym(self.p.classes[c as usize].name)), file, node));
         }
@@ -1579,7 +1590,6 @@ impl Lw<'_> {
                 }
             }
         }
-        let _ = kind;
         let cls = &mut self.p.classes[c as usize];
         cls.ctor_params = params.into_boxed_slice();
         cls.ctor_frame = cx.frames[0].next_slot;
@@ -2395,6 +2405,13 @@ impl Lw<'_> {
                 None => self.bare_call_target(cx, callee, &name, argc, &named)?,
                 Some((r, _, sty)) => self.member_call_target(cx, callee, r.clone(), *sty, &name, argc)?,
             };
+            let t = match t {
+                Target::PropInvoke { recv, name: prop } => {
+                    let s = self.sym(&prop);
+                    Target::Invoke(self.emit(cx, callee, Expr::Get { recv, name: s, safe: false }))
+                }
+                t => t,
+            };
             (t, name)
         } else {
             if recv.is_some() {
@@ -2411,14 +2428,14 @@ impl Lw<'_> {
         let lambda_recv: Option<STy> = match &target {
             Target::Fun { fun, .. } => self.fun_lambda_receiver(*fun),
             Target::Ext { funs, .. } => funs.first().and_then(|&f| self.fun_lambda_receiver(f)),
-            Target::Ctor(_) | Target::Invoke(_) => None,
+            Target::Ctor(_) | Target::Invoke(_) | Target::PropInvoke { .. } => None,
             Target::Method { .. } | Target::Builtin { .. } => receiver_lambda_fn(&name, has_recv),
         };
         // Whether a lambda without a parameter list gets the implicit `it`.
         let it_param = match &target {
             Target::Fun { fun, .. } => self.fun_lambda_arity(*fun).map_or(true, |n| n == 1),
             Target::Ext { funs, .. } => funs.first().and_then(|&f| self.fun_lambda_arity(f)).map_or(true, |n| n == 1),
-            Target::Ctor(_) | Target::Invoke(_) => true,
+            Target::Ctor(_) | Target::Invoke(_) | Target::PropInvoke { .. } => true,
             Target::Method { .. } | Target::Builtin { .. } => !NO_IT.contains(&name.as_str()),
         };
         let mut args = Vec::new();
@@ -2467,6 +2484,11 @@ impl Lw<'_> {
         let safe = recv.as_ref().is_some_and(|r| r.1);
         let (callee, recv) = match target {
             Target::Invoke(e) => (Callee::Invoke, Recv::Expr(e)),
+            Target::PropInvoke { recv, name } => {
+                let s = self.sym(&name);
+                let e = self.emit(cx, n, Expr::Get { recv, name: s, safe: false });
+                (Callee::Invoke, Recv::Expr(e))
+            }
             Target::Fun { fun, recv } => (Callee::Fun(fun), recv),
             Target::Method { recv, name } => {
                 let s = self.sym(&name);
@@ -2565,7 +2587,7 @@ impl Lw<'_> {
             return Some(self.member_target(first, Recv::This(t), name));
         }
         if self.class_prop(c, name).is_some() {
-            return Some(Target::Method { recv: Recv::This(t), name: name.to_string() });
+            return Some(Target::PropInvoke { recv: Recv::This(t), name: name.to_string() });
         }
         let host = self.cm[c as usize].host_bases.clone();
         if self.host_has(c, name, true, Some(argc)) {
@@ -2582,12 +2604,16 @@ impl Lw<'_> {
     fn member_target(&self, fun: FunId, recv: Recv, name: &str) -> Target {
         let fm = &self.p.funs[fun as usize];
         let owner = fm.owner;
-        let overridable = fm.mods.open || fm.mods.abstract_ || fm.mods.override_ || owner.is_some_and(|o| self.p.classes[o as usize].kind == ClassKind::Interface);
+        let interface = owner.is_some_and(|o| self.p.classes[o as usize].kind == ClassKind::Interface);
+        let overridable = fm.mods.open || fm.mods.abstract_ || fm.mods.override_ || interface;
+        // Some project subclass of the owner declares a member of that name.
         let overridden = owner.is_some_and(|o| (0..self.cm.len() as ClassId).any(|k| k != o && self.all_supers(k).contains(&o) && self.cm[k as usize].funs.iter().any(|(n, _)| n == name)));
-        if fm.mods.private || !overridable || !overridden && !matches!(fm.body, Body::Abstract) && !fm.mods.abstract_ {
-            if fm.mods.private || !overridable || !overridden {
-                return Target::Fun { fun, recv };
-            }
+        let has_body = self.fun_nodes.get(&fun).is_some_and(|&(file, node)| {
+            let f = self.kt(file);
+            f.tree.children(node).any(|c| is_expr_kind(f.tree.k(c)))
+        });
+        if fm.mods.private || !overridable || (!overridden && has_body) {
+            return Target::Fun { fun, recv };
         }
         Target::Method { recv, name: name.to_string() }
     }
@@ -2722,6 +2748,9 @@ impl Lw<'_> {
             if let Some(&fun) = funs.first() {
                 return Ok(self.member_target(fun, recv, name));
             }
+            if self.class_prop(c, name).is_some() {
+                return Ok(Target::PropInvoke { recv, name: name.to_string() });
+            }
         }
         let exts = self.exts_in_scope(cx, name, argc, false);
         if !exts.is_empty() {
@@ -2814,19 +2843,18 @@ impl Lw<'_> {
                 if let Some(k) = self.typed_name(&name) {
                     return self.refuse(cx, sel, k, format!(".{name}"));
                 }
-                if self.p.funs.is_empty() || true {
-                    let exts = self.exts_in_scope(cx, &name, 0, true);
-                    if !exts.is_empty() {
-                        let member = self.rows.has_member(match sty {
-                            STy::Class(c) => Some(c),
-                            STy::Unknown => None,
-                        }, &name, false, None, self.gen) || self.cm.iter().any(|m| m.props.iter().any(|(p, _, _)| *p == name));
-                        if member {
-                            return self.refuse(cx, sel, RefusalKind::StaticDispatch, format!(".{name}"));
-                        }
-                        let exts = self.order_exts(cx, sel, &name, exts)?;
-                        return Ok(self.emit(cx, n, Expr::Call { callee: Callee::Ext(exts.into_boxed_slice()), recv, safe, args: Box::new([]), type_args: Box::new([]) }));
+                // A project extension property, unless a member of the same name could win.
+                let exts = self.exts_in_scope(cx, &name, 0, true);
+                if !exts.is_empty() {
+                    let member = match sty {
+                        STy::Class(c) => self.rows.has_member(Some(c), &name, false, None, self.gen),
+                        STy::Unknown => self.rows.has_member(None, &name, false, None, self.gen),
+                    } || self.cm.iter().any(|m| m.props.iter().any(|(p, _, _)| *p == name));
+                    if member {
+                        return self.refuse(cx, sel, RefusalKind::StaticDispatch, format!(".{name}"));
                     }
+                    let exts = self.order_exts(cx, sel, &name, exts)?;
+                    return Ok(self.emit(cx, sel, Expr::Call { callee: Callee::Ext(exts.into_boxed_slice()), recv, safe, args: Box::new([]), type_args: Box::new([]) }));
                 }
                 let s = self.sym(&name);
                 Ok(self.emit(cx, sel, Expr::Get { recv, name: s, safe }))
@@ -2908,22 +2936,16 @@ impl Lw<'_> {
                 // A nested class's constructor.
                 if is_call {
                     if let Some(&(_, nested)) = self.cm[pc as usize].nested.iter().find(|(nn, _)| *nn == name) {
-                        let t = self.project_ctor(cx, sel, nested)?;
-                        let _ = t;
+                        self.project_ctor(cx, sel, nested)?;
                         return self.call_with_target(cx, sel, Target::Ctor(nested));
                     }
                 }
                 let holder = if matches!(kind, ClassKind::Object | ClassKind::Companion) { Some(pc) } else { self.p.classes[pc as usize].companion };
                 let Some(o) = holder else { return Err(self.unknown(cx, sel, &name, Some(written))) };
-                let obj = self.emit(cx, n, Expr::Object(o));
-                let _ = obj;
                 if is_call {
                     self.call(cx, sel, Some((Recv::Object(o), false, STy::Class(ClassRef::Project(o)))))
                 } else {
                     if self.class_prop(o, &name).is_none() && self.class_funs(o, &name, false).is_empty() {
-                        if let Some(&(_, nested)) = self.cm[o as usize].nested.iter().find(|(nn, _)| *nn == name) {
-                            let _ = nested;
-                        }
                         return Err(self.unknown(cx, sel, &name, Some(written)));
                     }
                     let s = self.sym(&name);
@@ -3053,6 +3075,11 @@ impl Lw<'_> {
             }
             Target::Ext { funs, recv } => (Callee::Ext(funs.into_boxed_slice()), recv),
             Target::Invoke(e) => (Callee::Invoke, Recv::Expr(e)),
+            Target::PropInvoke { recv, name } => {
+                let s = self.sym(&name);
+                let e = self.emit(cx, n, Expr::Get { recv, name: s, safe: false });
+                (Callee::Invoke, Recv::Expr(e))
+            }
         };
         Ok(self.emit(cx, n, Expr::Call { callee, recv, safe: false, args: args.into_boxed_slice(), type_args: type_args.into_boxed_slice() }))
     }
@@ -3718,10 +3745,7 @@ impl Lw<'_> {
                     }
                 }
                 Expr::Call { callee: Callee::Ctor(c), args, .. } if self.is_rule_class(c) => {
-                    // Inside a lambda the lambda is the factory (handled above).
-                    if self.inside_lambda(fun, e) {
-                        continue;
-                    }
+                    // (A call inside a lambda is the lambda's: lambdas are not descended.)
                     let config_param = (fun == inst).then(|| self.p.funs[inst as usize].params.first().map(|p| p.slot)).flatten();
                     let plain = args.len() == 1 && args[0].name.is_none() && config_param.is_some_and(|s| matches!(self.p.expr(args[0].value), Expr::Local(VarRef { depth: 0, slot }) if *slot == s));
                     if plain {
@@ -3736,12 +3760,9 @@ impl Lw<'_> {
                 }
                 Expr::Call { callee: Callee::Fun(f2), .. } => self.collect_factories(inst, f2, out, seen, depth + 1),
                 Expr::Global(g) => {
-                    if let Body::Expr(_) = self.p.globals[g as usize].init {
-                        // Globals have no FunId: scan their expressions directly.
-                        let init = self.p.globals[g as usize].init;
-                        if let Body::Expr(ge) = init {
-                            self.collect_in_expr(ge, out);
-                        }
+                    // Globals have no `FunId`: their initialiser is scanned directly.
+                    if let Body::Expr(ge) = self.p.globals[g as usize].init {
+                        self.collect_in_expr(ge, out);
                     }
                 }
                 _ => {}
@@ -3764,13 +3785,6 @@ impl Lw<'_> {
             }
             admit::expr_children(&self.p, e, &mut stack);
         }
-    }
-
-    fn inside_lambda(&self, fun: FunId, e: ExprId) -> bool {
-        // An expression of `fun`'s own body is not in a lambda; lambdas' bodies are separate
-        // functions reached through `Expr::Lambda`, which `collect_factories` does not descend.
-        let _ = (fun, e);
-        false
     }
 
     /// `{ config -> RuleX(config) }` / `{ RuleX(it) }`: the rule class and its factory.
