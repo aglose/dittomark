@@ -1,0 +1,81 @@
+let.1: 6
+let.string: 3
+let.safe: null
+let.safe.value: 3
+let.returns.lambda.result: "x"
+let.nested: 3
+let.unit: Unit
+also.1: [5, [5]]
+also.returns.receiver: "abc"
+apply.1: [1, 2]
+apply.this: [1, 2]
+apply.string.builder: "ab"
+apply.returns.receiver: "abc"
+run.ext: 6
+run.ext.string: 3
+run.top: 7
+run.top.block: 6
+run.ext.safe: null
+with.1: 3
+with.list: [1, 2]
+with.value: 6
+takeIf.yes: 5
+takeIf.no: null
+takeIf.safe: 3
+takeUnless.yes: 5
+takeUnless.no: null
+repeat.1: [0, 1, 2]
+repeat.zero: []
+repeat.neg: []
+require.ok: Unit
+require.fail: !IllegalArgumentException
+require.fail.message: !IllegalArgumentException
+require.lazy.message: []
+check.ok: Unit
+check.fail: !IllegalStateException
+check.fail.message: !IllegalStateException
+requireNotNull.1: "a"
+requireNotNull.null: !IllegalArgumentException
+requireNotNull.null.message: !IllegalArgumentException
+checkNotNull.1: "a"
+checkNotNull.null: !IllegalStateException
+checkNotNull.null.message: !IllegalStateException
+error.1: !IllegalStateException
+TODO.0: !NotImplementedError
+TODO.message: !NotImplementedError
+lazy.value: 5
+lazy.string: "ab"
+lazy.deferred: [0, 1]
+lazy.null.result: null
+pair.ctor: (1, "a")
+pair.to: (1, "a")
+pair.first: 1
+pair.second: "a"
+pair.component1: 1
+pair.component2: "a"
+pair.toList: [1, 2]
+pair.equals: true
+pair.not.equals: false
+pair.nested: (1, (2, 3))
+pair.null: (null, 1)
+pair.to.chain: ((1, 2), 3)
+pair.to.list: [(1, "a"), (2, "b")]
+triple.ctor: (1, "a", 2.5)
+triple.first: 1
+triple.second: "a"
+triple.third: 2.5
+triple.component1: 1
+triple.component2: "a"
+triple.component3: 2.5
+triple.toList: [1, 2, 3]
+triple.equals: true
+entry.key: 1
+entry.value: "a"
+entry.component1: 1
+entry.component2: "a"
+entry.show: entry(1, "a")
+indexed.index: 0
+indexed.value: "a"
+indexed.component1: 0
+indexed.component2: "a"
+indexed.show: iv(0, "a")

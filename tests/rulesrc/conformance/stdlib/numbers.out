@@ -1,0 +1,119 @@
+toInt.long: 5
+toInt.long.wrap: -1294967296
+toInt.long.neg.wrap: 1294967296
+toInt.double: 3
+toInt.double.neg: -3
+toInt.double.saturate: 2147483647
+toInt.double.neg.saturate: -2147483648
+toInt.int: 7
+toLong.int: 5L
+toLong.int.neg: -5L
+toLong.double: 5L
+toDouble.int: 5.0
+toDouble.long: 5.0
+toDouble.double: 2.5
+toChar.1: 'a'
+toChar.wrap: 'A'
+coerceAtLeast.below: 5
+coerceAtLeast.above: 7
+coerceAtLeast.long: 5L
+coerceAtLeast.double: 2.5
+coerceAtMost.below: 3
+coerceAtMost.above: 5
+coerceAtMost.long: 5L
+coerceIn.inside: 2
+coerceIn.above: 3
+coerceIn.below: 1
+coerceIn.empty: !IllegalArgumentException
+coerceIn.long: 3L
+compareTo.int: -1
+compareTo.int.equal: 0
+compareTo.int.greater: 1
+compareTo.long: 1
+compareTo.char: -1
+compareTo.char.greater: 1
+compareTo.bool: 1
+compareTo.bool.less: -1
+compareTo.double: -1
+compareTo.double.equal: 0
+until.1: [1, 2, 3]
+until.empty: []
+until.reversed.bounds: []
+rangeTo.1: [1, 2, 3]
+rangeTo.method: [1, 2, 3]
+rangeTo.empty: []
+downTo.1: [5, 4, 3, 2, 1]
+downTo.empty: []
+step.1: [1, 4, 7, 10]
+step.infix: [1, 4, 7, 10]
+step.exact: [1, 5, 9]
+step.down: [10, 6, 2]
+step.zero: !IllegalArgumentException
+step.neg: !IllegalArgumentException
+reversed.range: [4, 3, 2, 1]
+reversed.until: [3, 2, 1]
+range.first: 3
+range.last: 8
+range.last.step: 10
+range.step.prop: -3
+range.step.prop.default: 1
+range.contains: true
+range.contains.no: false
+range.in: true
+range.not.in: false
+range.contains.step: true
+range.contains.step.no: false
+range.contains.down: true
+range.isEmpty: true
+range.isEmpty.no: false
+range.count: 10
+range.count.step: 3
+range.toList: [1, 2, 3, 4]
+range.map: [2, 4, 6]
+range.filter: [2, 4, 6]
+range.sum: 10
+range.any: true
+range.forEach: [1, 2, 3]
+range.empty.first: !NoSuchElementException
+range.indices.list: [0, 1]
+toIntOrNull.1: 12
+toIntOrNull.neg: -12
+toIntOrNull.plus: 5
+toIntOrNull.empty: null
+toIntOrNull.minus.only: null
+toIntOrNull.plus.only: null
+toIntOrNull.double: null
+toIntOrNull.big: null
+toIntOrNull.max: 2147483647
+toIntOrNull.over.max: null
+toIntOrNull.min: -2147483648
+toIntOrNull.under.min: null
+toIntOrNull.space: null
+toIntOrNull.zeros: 12
+toIntOrNull.letters: null
+toIntOrNull.double.sign: null
+toLongOrNull.1: 123456789012L
+toLongOrNull.bad: null
+toLongOrNull.max: 9223372036854775807L
+toLongOrNull.over: null
+toLongOrNull.min: -9223372036854775808L
+toInt.string: 42
+toInt.string.plus: 42
+toInt.string.bad: !NumberFormatException
+toInt.string.empty: !NumberFormatException
+toInt.string.big: !NumberFormatException
+toLong.string: 3000000000L
+toLong.string.bad: !NumberFormatException
+minOf.int: 3
+minOf.int.three: 1
+minOf.long: 1L
+minOf.string: "a"
+maxOf.int: 5
+maxOf.three: 5
+maxOf.char: 'z'
+abs.int: 5
+abs.long: 5L
+abs.min: -2147483648
+coerceAtMost.double: 5.5
+coerceIn.double: 5.5
+coerceIn.double.below: 1.5

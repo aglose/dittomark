@@ -1,0 +1,131 @@
+size.1: 2
+size.empty: 0
+size.dup.keys: 1
+isEmpty.1: true
+isEmpty.no: false
+isNotEmpty.1: true
+isNotEmpty.empty: false
+containsKey.1: true
+containsKey.no: false
+containsKey.null.value: true
+containsKey.long.is.not.int: false
+contains.in: true
+contains.not.in: true
+contains.method: true
+containsValue.1: true
+containsValue.no: false
+containsValue.null: true
+get.1: "a"
+get.missing: null
+get.index: "a"
+get.index.missing: null
+get.long.is.not.int: null
+get.string.key: 2
+get.char.key: 1
+get.null.key: 1
+get.list.key: "x"
+get.pair.key: "x"
+get.double.key: "x"
+getOrDefault.1: "a"
+getOrDefault.missing: "z"
+getOrDefault.null.value: null
+getValue.1: "a"
+getValue.missing: !NoSuchElementException
+getOrElse.1: "a"
+getOrElse.missing: "z"
+getOrPut.missing: ["b", map{1="a", 2="b"}]
+getOrPut.present: ["a", map{1="a"}]
+getOrPut.null.value: ["b", map{1="b"}]
+getOrPut.list: map{"k"=[1, 2]}
+computeIfAbsent.missing: ["b", map{1="a", 2="b"}]
+computeIfAbsent.present: ["a", map{1="a"}]
+keys.1: set[3, 1]
+keys.empty: set[]
+keys.toList: [3, 1]
+keys.size: 2
+keys.contains: true
+keys.snapshot: [1]
+values.1: ["a", "b"]
+values.toList: ["a", "b"]
+values.dup: ["a", "a"]
+values.sum: 30
+entries.toList: [entry(1, "a"), entry(2, "b")]
+entries.map: ["1a", "2b"]
+entries.destructure: ["a1", "b2"]
+entries.size: 1
+entries.first: 1
+entries.sortedBy: [1, 2]
+entries.maxByOrNull: "b"
+put.new: [null, map{1="a", 2="b"}]
+put.replace: ["a", map{1="z"}]
+put.replace.keeps.position: map{1="z", 2="b"}
+put.null.value: map{1=null}
+put.number.keys: 3
+set.1: map{1="a", 2="b"}
+set.replace: map{1="z"}
+putAll.1: map{1="z", 2="b"}
+putAll.empty: map{1="a"}
+remove.1: ["a", map{2="b"}]
+remove.missing: [null, map{1="a"}]
+plus.pair: map{1="a", 2="b"}
+plus.pair.replace: map{1="z", 2="b"}
+plus.map: map{1="z", 2="b"}
+plus.method: map{1="a", 2="b"}
+plus.original.unchanged: map{1="a"}
+minus.key: map{2="b"}
+minus.key.operator: map{1="a"}
+minus.missing: map{1="a"}
+plusAssign.pair: map{1="a", 2="b"}
+plusAssign.map: map{1="a", 2="b"}
+minusAssign.key: map{2="b"}
+filter.1: map{1="a", 3="c"}
+filter.destructure: map{3="c"}
+filter.none: map{}
+filterKeys.1: map{1="a", 3="c"}
+filterValues.1: map{1="a", 3="a"}
+mapValues.1: map{1=1, 2=2}
+mapValues.key: map{1=10, 2=20}
+mapValues.destructure: map{1="a1"}
+mapKeys.1: map{10="a", 20="b"}
+mapKeys.collision: map{0="b"}
+mapKeys.value: map{"a"="a", "b"="b"}
+toMap.1: map{1="a"}
+toMap.is.copy: map{1="a"}
+toMutableMap.1: [map{1="a"}, map{1="a", 2="b"}]
+toList.1: [(1, "a"), (2, "b")]
+toList.empty: []
+forEach.entry: ["1a", "2b"]
+forEach.destructure: ["a1", "b2"]
+mapOf.1: map{1="a", 2="b"}
+mapOf.empty: map{}
+mapOf.dup.keys: map{1="c", 2="b"}
+mapOf.single: map{1="a"}
+mapOf.null.value: map{1=null}
+mapOf.nested: map{1=map{2=3}}
+mapOf.keys.order: ["b", "a", "c"]
+emptyMap.1: map{}
+mutableMapOf.1: map{1="a"}
+mutableMapOf.empty: map{}
+mutableMapOf.grow: [5, 2, 9]
+linkedMapOf.1: map{2="b", 1="a"}
+linkedHashMap.ctor: map{}
+linkedHashMap.ctor.capacity: map{}
+linkedHashMap.ctor.copy: map{2="b", 1="a"}
+buildMap.1: map{1="a", 2="b"}
+buildMap.empty: map{}
+buildMap.capacity: map{1="a"}
+buildMap.size: map{1=1, 2=1}
+map.any: true
+map.any.no: false
+map.any.noarg: true
+map.any.noarg.empty: false
+map.all: true
+map.all.no: false
+map.none: true
+map.none.noarg: true
+map.count: 2
+map.count.pred: 1
+map.map: [3, 7]
+map.map.destructure: [2, 12]
+map.mapNotNull: [4]
+map.flatMap: [1, 2, 3, 4]

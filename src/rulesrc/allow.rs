@@ -74,6 +74,8 @@ pub enum BuiltinClass {
     Enum,
     KClass,
     Throwable,
+    /// `groupingBy { }` (P-stdlib; only `eachCount()` is modelled).
+    Grouping,
 }
 
 /// detekt API and compiler helper classes: the host side of the shim (P-detekt) and of the PSI
@@ -501,14 +503,11 @@ mod tests {
     }
 
     #[test]
-    fn the_global_table_builds_and_is_empty_in_e0() {
+    fn the_global_table_builds_with_its_four_sources() {
         let t = Table::global();
-        // P-psi's rows are proven by the member dump (`tests/rulesrc_psi.rs`); the other
-        // packages' tables are still empty.
-        assert!(t.rows().iter().all(|r| r.status != RowStatus::Verified || r.source == Source::Psi), "E0 admits nothing");
         let s = tables();
         assert_eq!(s.iter().map(|s| s.name).collect::<Vec<_>>(), ["language", "psi", "stdlib", "detekt-api"]);
-        assert!(s.iter().filter(|s| s.name != "psi").all(|s| s.rows == 0));
         assert_eq!(s[1].rows + s[1].pending + s[1].refused, t.count(Source::Psi));
+        assert!(s[1].rows > 0 && s[2].rows > 0);
     }
 }
