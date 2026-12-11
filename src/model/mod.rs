@@ -1759,4 +1759,30 @@ classpath\tdebugCompileClasspath\t1
         assert_eq!(legacy_parsed.modules[0].target_sdk, Some(34));
         assert_eq!(legacy_parsed.modules[0].compile_sdk, None);
     }
+    #[test]
+    fn the_desugar_record_round_trips() {
+        let module = |path: &str, on: bool, libs: &[&str]| Module {
+            path: path.into(),
+            dir: path.trim_start_matches(':').into(),
+            desugaring: Some(on),
+            desugaring_libs: libs.iter().map(|l| l.to_string()).collect(),
+            ..Module::default()
+        };
+        let m = Model {
+            key: "00112233445566778899aabbccddeeff".into(),
+            modules: vec![module(":app", true, &["com.android.tools:desugar_jdk_libs:2.1.5"]), module(":lib", false, &[]), Module { path: ":plain".into(), dir: "plain".into(), ..Module::default() }],
+            ..Model::default()
+        };
+        let homes = portable::Homes::none();
+        let text = m.write_with(&homes);
+        assert!(text.contains("desugar\ttrue\tcom.android.tools:desugar_jdk_libs:2.1.5\n"), "{text}");
+        assert!(text.contains("desugar\tfalse\n"), "{text}");
+        let parsed = Model::parse_with(&text, &homes).unwrap();
+        assert_eq!(parsed.modules[0].desugaring, Some(true));
+        assert_eq!(parsed.modules[0].desugaring_libs, vec!["com.android.tools:desugar_jdk_libs:2.1.5"]);
+        assert_eq!((parsed.modules[1].desugaring, parsed.modules[1].desugaring_libs.len()), (Some(false), 0));
+        // A model written before the record (or a module that is not Android's) says nothing.
+        assert_eq!(parsed.modules[2].desugaring, None);
+    }
+
 }

@@ -826,6 +826,18 @@ mod tests {
     }
 
     #[test]
+    fn read_raw_parses_the_desugar_record() {
+        // As the init script writes it: the libraries joined by spaces, an empty field for none.
+        let raw = "module\t:app\t/p/app\nmodule\t:lib\t/p/lib\ndesugar\t:app\ttrue\tcom.android.tools:desugar_jdk_libs_nio:2.1.5\ndesugar\t:lib\tfalse\t\n";
+        let (m, _) = read_raw(raw, Path::new("/p"));
+        let by = |p: &str| m.modules.iter().find(|x| x.path == p).unwrap();
+        assert_eq!(by(":app").desugaring, Some(true));
+        assert_eq!(by(":app").desugaring_libs, vec!["com.android.tools:desugar_jdk_libs_nio:2.1.5"]);
+        assert_eq!(by(":lib").desugaring, Some(false));
+        assert!(by(":lib").desugaring_libs.is_empty());
+    }
+
+    #[test]
     fn read_raw_parses_lint_vector_source_dirs_and_detekt_records() {
         let raw = "\
 module\t:app\t/p/app

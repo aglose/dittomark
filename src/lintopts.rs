@@ -1997,4 +1997,12 @@ android {
         assert_eq!((e.option_bool("X", "b"), e.option_bool("X", "f"), e.option_bool("X", "bad"), e.option_bool("X", "none")), (Some(true), Some(false), None, None));
         assert_eq!((e.option_int("X", "i"), e.option_int("X", "neg"), e.option_int("X", "nan"), e.option_int("X", "none")), (Some(42), Some(-3), None, None));
     }
+    #[test]
+    fn a_baseline_entry_takes_its_own_message_first_then_one_lint_reads_alike() {
+        let entries = vec!["Call requires API level 29 (current min is 21): `a.B#c`".to_string(), "Call requires API level 29 (current min is 26): `a.B#c`".to_string()];
+        assert_eq!(entry_for(&entries, "NewApi", "Call requires API level 29 (current min is 26): `a.B#c`"), Some(1));
+        assert_eq!(entry_for(&entries[..1], "NewApi", "Call requires API level 29 (current min is 26): `a.B#c`"), Some(0));
+        assert_eq!(entry_for(&entries[..1], "NewApi", "Call requires API level 29 (current min is 26): `a.B#d`"), None);
+    }
+
 }

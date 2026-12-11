@@ -1291,6 +1291,106 @@ mod tests {
         assert_eq!(covered, vec![false, false, true, true]);
     }
 
+    /// A build on disk: `settings.gradle.kts` including the modules, each `deps` line a module's
+    /// `project(...)` dependencies, and the files listed (empty).
+    fn build_on_disk(tag: &str, modules: &[&str], deps: &[(&str, &[&str])], files: &[(&str, &str)]) -> PathBuf {
+        let root = std::env::temp_dir().join(format!("greenlight-import-{tag}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(&root).unwrap();
+        let include: Vec<String> = modules.iter().map(|m| format!("\":{m}\"")).collect();
+        std::fs::write(root.join("settings.gradle.kts"), format!("include({})\n", include.join(", "))).unwrap();
+        for m in modules {
+            let ds: Vec<String> = deps.iter().filter(|(from, _)| from == m).flat_map(|(_, to)| to.iter().map(|t| format!("    implementation(project(\":{t}\"))\n"))).collect();
+            std::fs::create_dir_all(root.join(m)).unwrap();
+            std::fs::write(root.join(m).join("build.gradle.kts"), format!("plugins {{ id(\"com.android.library\") }}\ndependencies {{\n{}}}\n", ds.concat())).unwrap();
+        }
+        for (f, text) in files {
+            let p = root.join(f);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(p, text).unwrap();
+        }
+        crate::paths::canonical(&root).unwrap()
+    }
+
+    #[test]
+    fn a_dependencies_baseline_holds_a_file_of_a_module_its_own_depends_on_by_its_path_there() {
+        // `:app` checks its dependencies; `:feature` is one (through `:mid`), `:other` is not.
+        let files = ["app/src/main/java/App.kt", "feature/src/main/java/Lib.kt", "other/src/main/java/Lib.kt"];
+        let root = build_on_disk("deps", &["app", "mid", "feature", "other"], &[("app", &["mid"]), ("mid", &["feature"])], &[]);
+        let run = run_of(vec![meta("Rule", Origin::Lint)], &files, &[(0, 2, 3, 1, "m", ""), (0, 1, 3, 1, "m", "")]);
+        let active = |_: Origin, _: &str| true;
+        let deps = |path: &str| Foreign::Lint { scope: "app".into(), id: "Rule".into(), path: path.into(), message: "m".into(), text: String::new(), deps: true };
+        // Two entries: the dependency's file is held, the other module's is not.
+        let (o, covered) = apply(&[deps("src/main/java/Lib.kt"), deps("src/main/java/Lib.kt")], &run, &root, &active, &[true, true]);
+        assert_eq!((o.iter().map(|o| o.hits).collect::<Vec<_>>(), covered), (vec![1, 0], vec![false, true]));
+        // Without `dependencies="true"` the entry is the app's own path, as before.
+        let (_, covered) = apply(&[lint("app", "src/main/java/Lib.kt", "m", "")], &run, &root, &active, &[true, true]);
+        assert_eq!(covered, vec![false, false]);
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn lint_reads_two_messages_alike_where_only_what_changes_between_versions_differs() {
+        // The API checks: the symbol and the kind decide, not the levels.
+        assert!(same_message("NewApi", "Call requires API level 29 (current min is 26): `android.view.View#setTransitionAlpha`", "Call requires API level 29 (current min is 21): `android.view.View#setTransitionAlpha`"));
+        assert!(same_message("InlinedApi", "Field requires API level 31 (current min is 26): `android.view.View#X`", "Field requires API level 30 (current min is 21): `android.view.View#X`"));
+        assert!(!same_message("NewApi", "Call requires API level 29 (current min is 26): `android.view.View#a`", "Call requires API level 29 (current min is 26): `android.view.View#b`"));
+        assert!(!same_message("NewApi", "Field requires API level 26 (current min is 21): `a.B#C`", "Class requires API level 26 (current min is 21): `a.B#C`"));
+        // Without symbols, the tokens after "min is" and "API level" may differ.
+        assert!(same_message("UnusedAttribute", "Attribute is only used in API level 26 and higher (current min is 21)", "Attribute is only used in API level 24 and higher (current min is 16)"));
+        // Backticks, white space and what follows where one message ends.
+        assert!(same_message("SomeIssue", "Use `foo` instead.", "Use foo instead"));
+        assert!(!same_message("SomeIssue", "Use foo instead", "Use bar instead"));
+        // A URL's tail.
+        assert!(same_message("SomeIssue", "See https://a.example/x for why", "See https://a.example/y for why"));
+        // Issue by issue.
+        assert!(same_message("IconDensities", "anything", "else"));
+        assert!(same_message("HardcodedText", "Hardcoded string \"x\", should use `@string` resource", "[I18N] Hardcoded string \"x\", should use `@string` resource"));
+        assert!(same_message("RestrictedApi", "Foo.bar can only be called from within the same library (group:a)", "Foo.bar can only be called from within the same library (group:b)"));
+        assert!(!same_message("RestrictedApi", "Foo.baz can only be called from within the same library (g)", "Foo.bar can only be called from within the same library (g)"));
+        assert!(same_message("ObsoleteSdkInt", "Unnecessary; `Build.VERSION.SDK_INT >= 21` is never true here", "Unnecessary; SDK_INT is never < 21"));
+        assert!(same_message("RtlCompat", "Inconsistent alignment specification between `textAlignment` and `gravity` attributes: was `end`, expected `start` (Incompatible direction here); the project specifies 17", "Inconsistent alignment specification between `textAlignment` and `gravity` attributes: was `end`, expected `start` (Incompatible direction here); the project specifies 21"));
+    }
+
+    #[test]
+    fn the_import_report_says_why_an_entry_is_kept_or_matched_nothing() {
+        let root = build_on_disk("why", &["app"], &[], &[("app/src/A.kt", "val x = 1\nfoo()\n"), ("app/src/Out.kt", "foo()\n")]);
+        std::fs::write(
+            root.join("app/lint-baseline.xml"),
+            r#"<issues format="6" by="lint 9.3.2" type="baseline">
+    <issue id="Rule" message="m" errorLine1="foo()"><location file="src/A.kt" line="2"/></issue>
+    <issue id="Rule" message="another" errorLine1="foo()"><location file="src/A.kt" line="2"/></issue>
+    <issue id="Rule" message="m2" errorLine1="bar()"><location file="src/A.kt" line="9"/></issue>
+    <issue id="Rule" message="m" errorLine1="foo()"><location file="src/Gone.kt" line="2"/></issue>
+    <issue id="Rule" message="m" errorLine1="foo()"><location file="src/Out.kt" line="1"/></issue>
+    <issue id="Rule" message="m" errorLine1="foo();"><location file="src/B.java" line="1"/></issue>
+    <issue id="Unported" message="u"><location file="src/A.kt" line="1"/></issue>
+    <issue id="Off" message="o"><location file="src/A.kt" line="1"/></issue>
+    <issue id="Rule" message="held"><location file="src/A.kt" line="1"/></issue>
+</issues>
+"#,
+        )
+        .unwrap();
+        let mut run = run_of(vec![meta("Rule", Origin::Lint)], &["app/src/A.kt"], &[(0, 0, 2, 1, "m", "foo()")]);
+        run.lint_held.push(crate::lintopts::Held { baseline: "app/lint-baseline.xml".into(), id: "Rule".into(), file: "app/src/A.kt".into(), msg: "held".into() });
+        let active = |_: Origin, id: &str| id == "Rule";
+        let status = |_: Origin, id: &str| match id {
+            "Rule" => RuleStatus::Runs,
+            "Off" => RuleStatus::Off,
+            _ => RuleStatus::NotPorted,
+        };
+        let out = root.join("greenlight-baseline.txt");
+        let r = import_with(&run, &root, &["app/lint-baseline.xml".to_string()], &out, &active, &status).unwrap();
+        assert_eq!((r.read, r.matched, r.unmatched, r.own), (9, 1, 4, 1), "{}", r.text);
+        let count = |v: &[(&'static str, usize)], k: Kept| v.iter().find(|(l, _)| *l == k.label()).map_or(0, |(_, n)| *n);
+        assert_eq!([Kept::OwnLintBaseline, Kept::Java, Kept::Off, Kept::NotPorted].map(|k| count(&r.kept_why, k)), [1, 1, 1, 1], "{}", r.text);
+        let missed = |m: Missed| r.missed_why.iter().find(|(l, _)| *l == m.label()).map_or(0, |(_, n)| *n);
+        assert_eq!([Missed::OtherSignature, Missed::CodeChanged, Missed::FileGone, Missed::OutOfScope].map(missed), [1, 1, 1, 1], "{}", r.text);
+        // What lint's own baseline holds is not copied; the Java, off and unported entries are kept.
+        assert_eq!(r.pending, 3, "{}", r.text);
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
     #[test]
     fn a_ktlint_entry_holds_every_finding_at_its_place_and_a_rule_without_a_set_is_standard() {
         let run = run_of(vec![meta("standard:no-semi", Origin::Ktlint)], &["a.kt"], &[(0, 0, 2, 5, "x", ""), (0, 0, 2, 5, "y", ""), (0, 0, 2, 6, "x", "")]);
