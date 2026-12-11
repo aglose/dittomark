@@ -144,6 +144,13 @@ impl Printed {
             MemberValue::Nodes(ns) => Printed::Refs(ns),
             MemberValue::ElementType(t) => Printed::Raw(t.debug().to_string()),
             MemberValue::Range(s, e) => Printed::Raw(format!("({s},{e})")),
+            MemberValue::ImportPath { fq, all_under, alias } => {
+                let p = if all_under { format!("{fq}.*") } else { fq };
+                Printed::Quote(match alias {
+                    Some(a) => format!("{p} as {a}"),
+                    None => p,
+                })
+            }
         }
     }
 }

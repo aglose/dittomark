@@ -363,7 +363,8 @@ fn the_hand_off_turns_on_exactly_the_rules_that_do_not_run_with_their_settings()
 #[test]
 fn the_source_subset_is_empty_in_this_release() {
     let text = render_subset();
-    assert!(text.contains("language: 0 rows") && text.contains("psi: 0 rows"), "{text}");
+    // P-psi's member rows are proven; the language table is still empty.
+    assert!(text.contains("language: 0 rows") && text.contains("psi: "), "{text}");
     assert!(text.contains(NOT_IN_THIS_RELEASE));
 }
 

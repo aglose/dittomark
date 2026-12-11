@@ -44,6 +44,8 @@ pub enum MemberValue {
     Name(String),
     /// A `TextRange`, UTF-16.
     Range(u32, u32),
+    /// An `ImportPath` (P-psi; additive): prints as its `toString()`.
+    ImportPath { fq: String, all_under: bool, alias: Option<String> },
 }
 
 /// A zero-argument member of a PSI class.
@@ -161,7 +163,11 @@ fn g_qualified_name(cx: &FileCx<'_>, n: PsiId) -> V {
 
 // KtImportDirective
 fn g_import_path(cx: &FileCx<'_>, n: PsiId) -> V {
-    opt_str(q(cx).import_path(n))
+    let q = q(cx);
+    match q.imported_fq(n) {
+        Some(fq) => V::ImportPath { fq, all_under: q.is_all_under(n), alias: q.alias_name(n) },
+        None => V::Null,
+    }
 }
 fn g_imported_fq_name(cx: &FileCx<'_>, n: PsiId) -> V {
     opt_fq(q(cx).imported_fq(n))
@@ -1068,8 +1074,8 @@ pub fn dump_lines(cx: &FileCx<'_>, n: PsiId, fmt: &dyn Fn(&super::dump::Printed)
     }
 }
 
-/// A member's value as a run-time value. `FqName`/`Name` become host values in P-psi; until then
-/// they are strings (no row returns them while `MEMBERS` is empty).
+/// A member's value as a run-time value: `FqName`, `Name`, `ImportPath` and `TextRange` are
+/// host values (`names.rs`).
 pub fn to_value(cx: &FileCx<'_>, v: MemberValue) -> Value {
     match v {
         MemberValue::Null => Value::Null,
@@ -1080,11 +1086,14 @@ pub fn to_value(cx: &FileCx<'_>, v: MemberValue) -> Value {
             let (s, e) = ((s as usize).min(src.len()), (e as usize).min(src.len()));
             Value::Str(KStr::new(&String::from_utf8_lossy(&src[s..e])))
         }
-        MemberValue::Str(s) | MemberValue::FqName(s) | MemberValue::Name(s) => Value::Str(KStr::new(&s)),
+        MemberValue::Str(s) => Value::Str(KStr::new(&s)),
+        MemberValue::FqName(s) => super::names::fq(s),
+        MemberValue::Name(s) => super::names::name(s),
+        MemberValue::ImportPath { fq, all_under, alias } => Value::Host(std::rc::Rc::new(super::names::ImportPathValue { fq, all_under, alias })),
         MemberValue::Node(n) => Value::Psi(n),
         MemberValue::Nodes(ns) => Value::list(ns.into_iter().map(Value::Psi).collect()),
         MemberValue::ElementType(t) => Value::ElementType(t),
-        MemberValue::Range(s, e) => Value::list(vec![Value::Int(s as i32), Value::Int(e as i32)]),
+        MemberValue::Range(s, e) => Value::Host(std::rc::Rc::new(super::names::TextRangeValue { start: s, end: e })),
     }
 }
 
@@ -1135,6 +1144,7 @@ pub fn register(t: &mut Table) {
         }
     }
     super::psiutil::register(t);
+    super::names::register(t);
 }
 
 #[cfg(test)]

@@ -119,13 +119,16 @@ fn rules_sources_usage_errors() {
     let o = run(&["rules", "--sources", "--rule-sources", "../rules", s(&empty)]);
     assert_eq!(code(&o), 0, "{}", stderr(&o));
     assert!(stdout(&o).contains("NoRunCatching"), "{}", stdout(&o));
-    // The allow-list is empty in this release, and the PSI member dump is not there yet.
+    // The language allow-list is empty in this release; the PSI members (P-psi) and their
+    // dump are there.
     let o = run(&["rules", "--source-subset"]);
     assert_eq!(code(&o), 0);
-    assert!(stdout(&o).contains("psi: 0 rows") && stdout(&o).contains("source execution arrives in v0.3.0"), "{}", stdout(&o));
+    assert!(stdout(&o).contains("language: 0 rows") && stdout(&o).contains("source execution arrives in v0.3.0"), "{}", stdout(&o));
     let o = run(&["dump", "--psi-members", s(&root.join("app/src/main/kotlin/App.kt"))]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    assert!(stdout(&o).starts_with("# members-v1 file=App.kt "), "{}", stdout(&o));
+    let o = run(&["dump", "--psi-members", "--api", "3", s(&root.join("app/src/main/kotlin/App.kt"))]);
     assert_eq!(code(&o), 2);
-    assert!(stderr(&o).contains("not in this release"), "{}", stderr(&o));
     let _ = std::fs::remove_dir_all(&root);
 }
 

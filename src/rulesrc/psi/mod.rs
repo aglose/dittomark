@@ -24,6 +24,7 @@ pub mod classes;
 pub mod dump;
 pub mod gen;
 pub mod members;
+pub mod names;
 pub mod psiutil;
 pub mod tokens;
 pub mod view;

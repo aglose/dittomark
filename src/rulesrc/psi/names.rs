@@ -1,0 +1,237 @@
+//! `FqName`, `Name` and `ImportPath` as run-time values, and their members. Owner: P-psi.
+//!
+//! Values by value (`equals` and `hashCode` on the string, as the compiler's classes define
+//! them); `toString()` is `asString()` (`FqName`, `Name`) and `ImportPath.toString()` is
+//! `pathStr` with ` as alias` (the member dump's `importPath` key proves it).
+
+use crate::rulesrc::allow::{Args, Arity, BuiltinFn, Evidence, Gens, Host, HostClass, MemberKind, Owner, Row, RowStatus, Source, Table};
+use crate::rulesrc::ir::ClassRef;
+use crate::rulesrc::spec::Stop;
+use crate::rulesrc::value::{HostValue, KStr, Unwind, Value};
+use std::any::Any;
+use std::rc::Rc;
+
+/// An `FqName` or a `Name`.
+pub struct NameValue {
+    pub fq: bool,
+    pub s: String,
+}
+
+impl HostValue for NameValue {
+    fn class(&self) -> ClassRef {
+        ClassRef::Host(if self.fq { HostClass::FqName } else { HostClass::Name })
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+
+    fn host_eq(&self, other: &dyn HostValue) -> Option<bool> {
+        Some(other.as_any().downcast_ref::<NameValue>().is_some_and(|o| o.fq == self.fq && o.s == self.s))
+    }
+
+    fn host_hash(&self) -> Option<u64> {
+        let mut h: u64 = 0xcbf2_9ce4_8422_2325 ^ self.fq as u64;
+        for b in self.s.bytes() {
+            h = (h ^ b as u64).wrapping_mul(0x0100_0000_01b3);
+        }
+        Some(h)
+    }
+
+    fn to_kstring(&self) -> Option<KStr> {
+        Some(KStr::new(&self.s))
+    }
+}
+
+/// An `ImportPath`.
+pub struct ImportPathValue {
+    pub fq: String,
+    pub all_under: bool,
+    pub alias: Option<String>,
+}
+
+impl ImportPathValue {
+    pub fn path_str(&self) -> String {
+        if self.all_under {
+            format!("{}.*", self.fq)
+        } else {
+            self.fq.clone()
+        }
+    }
+}
+
+impl HostValue for ImportPathValue {
+    fn class(&self) -> ClassRef {
+        ClassRef::Host(HostClass::ImportPath)
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+
+    fn host_eq(&self, other: &dyn HostValue) -> Option<bool> {
+        Some(other.as_any().downcast_ref::<ImportPathValue>().is_some_and(|o| o.fq == self.fq && o.all_under == self.all_under && o.alias == self.alias))
+    }
+
+    fn host_hash(&self) -> Option<u64> {
+        NameValue { fq: true, s: self.to_string_value() }.host_hash()
+    }
+
+    fn to_kstring(&self) -> Option<KStr> {
+        Some(KStr::new(&self.to_string_value()))
+    }
+}
+
+impl ImportPathValue {
+    fn to_string_value(&self) -> String {
+        match &self.alias {
+            Some(a) => format!("{} as {a}", self.path_str()),
+            None => self.path_str(),
+        }
+    }
+}
+
+/// A `TextRange` (UTF-16 offsets).
+pub struct TextRangeValue {
+    pub start: u32,
+    pub end: u32,
+}
+
+impl HostValue for TextRangeValue {
+    fn class(&self) -> ClassRef {
+        ClassRef::Host(HostClass::TextRange)
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+
+    fn host_eq(&self, other: &dyn HostValue) -> Option<bool> {
+        Some(other.as_any().downcast_ref::<TextRangeValue>().is_some_and(|o| o.start == self.start && o.end == self.end))
+    }
+
+    fn host_hash(&self) -> Option<u64> {
+        Some(((self.start as u64) << 32) | self.end as u64)
+    }
+
+    /// `TextRange.toString()`: `(start,end)`.
+    fn to_kstring(&self) -> Option<KStr> {
+        Some(KStr::new(&format!("({},{})", self.start, self.end)))
+    }
+}
+
+/// `startOffset` (0), `endOffset` (1), `length` (2), `isEmpty` (3).
+fn range_member(h: &mut dyn Host, a: Args<'_>) -> Result<Value, Unwind> {
+    let r = match a.recv.as_ref() {
+        Some(Value::Host(v)) => v.as_any().downcast_ref::<TextRangeValue>(),
+        _ => None,
+    };
+    let Some(r) = r else { return Err(bad(h, "a TextRange member")) };
+    Ok(match a.data {
+        0 => Value::Int(r.start as i32),
+        1 => Value::Int(r.end as i32),
+        2 => Value::Int((r.end - r.start) as i32),
+        _ => Value::Bool(r.start == r.end),
+    })
+}
+
+pub fn fq(s: String) -> Value {
+    Value::Host(Rc::new(NameValue { fq: true, s }))
+}
+
+pub fn name(s: String) -> Value {
+    Value::Host(Rc::new(NameValue { fq: false, s }))
+}
+
+fn this_name<'a>(a: &'a Args<'_>) -> Option<&'a NameValue> {
+    match a.recv.as_ref() {
+        Some(Value::Host(v)) => v.as_any().downcast_ref::<NameValue>(),
+        _ => None,
+    }
+}
+
+fn this_path<'a>(a: &'a Args<'_>) -> Option<&'a ImportPathValue> {
+    match a.recv.as_ref() {
+        Some(Value::Host(v)) => v.as_any().downcast_ref::<ImportPathValue>(),
+        _ => None,
+    }
+}
+
+fn bad(h: &dyn Host, what: &str) -> Unwind {
+    h.stop(Stop::unsupported(format!("{what} on a value of another class")))
+}
+
+/// `asString()` (both), `FqName.shortName()` (1), `FqName.parent()` (2), `FqName.isRoot` (3),
+/// `Name.identifier` (4; a special name `<...>` stops), `Name.isSpecial` (5).
+fn name_member(h: &mut dyn Host, a: Args<'_>) -> Result<Value, Unwind> {
+    let Some(v) = this_name(&a) else { return Err(bad(h, "a name member")) };
+    Ok(match a.data {
+        0 => Value::Str(KStr::new(&v.s)),
+        1 => name(v.s.rsplit('.').next().unwrap_or("").to_string()),
+        2 => fq(v.s.rsplit_once('.').map_or(String::new(), |(p, _)| p.to_string())),
+        3 => Value::Bool(v.s.is_empty()),
+        4 => {
+            if v.s.starts_with('<') {
+                return Err(h.stop(Stop::unsupported(format!("Name.identifier of the special name {}", v.s))));
+            }
+            Value::Str(KStr::new(&v.s))
+        }
+        _ => Value::Bool(v.s.starts_with('<')),
+    })
+}
+
+/// `pathStr` (0), `fqName` (1), `isAllUnder` (2), `alias` (3), `hasAlias()` (4).
+fn path_member(h: &mut dyn Host, a: Args<'_>) -> Result<Value, Unwind> {
+    let Some(p) = this_path(&a) else { return Err(bad(h, "an ImportPath member")) };
+    Ok(match a.data {
+        0 => Value::Str(KStr::new(&p.path_str())),
+        1 => fq(p.fq.clone()),
+        2 => Value::Bool(p.all_under),
+        3 => p.alias.clone().map_or(Value::Null, name),
+        _ => Value::Bool(p.alias.is_some()),
+    })
+}
+
+fn row(owner: HostClass, name: &'static str, kind: MemberKind, f: BuiltinFn, data: u32, verified: bool, doc: &'static str) -> Row {
+    Row {
+        source: Source::Psi,
+        owner: Owner::Class(ClassRef::Host(owner)),
+        name,
+        kind,
+        arity: Arity::exactly(0),
+        params: &[],
+        extension: false,
+        import: None,
+        gens: Gens::Both,
+        status: if verified { RowStatus::Verified } else { RowStatus::Unverified },
+        evidence: if verified { Evidence::MemberDump } else { Evidence::None },
+        inline: false,
+        f,
+        data,
+        doc,
+    }
+}
+
+pub fn register(t: &mut Table) {
+    use HostClass::{FqName, ImportPath, Name};
+    use MemberKind::{Method, Property};
+    // Proven by the dump: `importedFqName`, `.shortName`, `.parent` and `importPath`,
+    // `importPath.pathStr` print these.
+    t.add(row(FqName, "asString", Method, name_member, 0, true, "the dotted name"));
+    t.add(row(FqName, "shortName", Method, name_member, 1, true, "the last segment"));
+    t.add(row(FqName, "parent", Method, name_member, 2, true, "without the last segment"));
+    t.add(row(FqName, "isRoot", Property, name_member, 3, false, "the empty name"));
+    t.add(row(Name, "asString", Method, name_member, 0, true, "the name"));
+    t.add(row(Name, "identifier", Property, name_member, 4, false, "the name; a special name stops"));
+    t.add(row(Name, "isSpecial", Property, name_member, 5, false, "`<...>`"));
+    t.add(row(ImportPath, "pathStr", Property, path_member, 0, true, "`a.b.C` or `a.b.*`"));
+    t.add(row(ImportPath, "fqName", Property, path_member, 1, true, "the imported name"));
+    t.add(row(ImportPath, "isAllUnder", Property, path_member, 2, true, "`.*`"));
+    t.add(row(ImportPath, "alias", Property, path_member, 3, true, "the `as` name"));
+    t.add(row(ImportPath, "hasAlias", Method, path_member, 4, false, "an `as` name"));
+    // The structure lines print every element's range.
+    t.add(row(HostClass::TextRange, "startOffset", Property, range_member, 0, true, "UTF-16"));
+    t.add(row(HostClass::TextRange, "endOffset", Property, range_member, 1, true, "UTF-16"));
+    t.add(row(HostClass::TextRange, "length", Property, range_member, 2, true, "UTF-16 units"));
+    t.add(row(HostClass::TextRange, "isEmpty", Method, range_member, 3, false, "start == end"));
+}

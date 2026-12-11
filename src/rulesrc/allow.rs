@@ -503,10 +503,12 @@ mod tests {
     #[test]
     fn the_global_table_builds_and_is_empty_in_e0() {
         let t = Table::global();
-        assert!(t.rows().iter().all(|r| r.status != RowStatus::Verified), "E0 admits nothing");
+        // P-psi's rows are proven by the member dump (`tests/rulesrc_psi.rs`); the other
+        // packages' tables are still empty.
+        assert!(t.rows().iter().all(|r| r.status != RowStatus::Verified || r.source == Source::Psi), "E0 admits nothing");
         let s = tables();
         assert_eq!(s.iter().map(|s| s.name).collect::<Vec<_>>(), ["language", "psi", "stdlib", "detekt-api"]);
-        assert!(s.iter().all(|s| s.rows == 0));
-        assert_eq!(s[1].pending, t.count(Source::Psi));
+        assert!(s.iter().filter(|s| s.name != "psi").all(|s| s.rows == 0));
+        assert_eq!(s[1].rows + s[1].pending + s[1].refused, t.count(Source::Psi));
     }
 }
