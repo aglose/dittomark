@@ -16,13 +16,15 @@
 //! `@ExplicitGroupsComposable` (compose's, by qualified name: a look-alike of the same simple name
 //! does not count), neither is inline, open, abstract, an override, expect, external or tailrec,
 //! and every argument, and every default value of the wrapper's parameters, is "static": a
-//! compile-time constant, `this`, an enum entry, an object, or one of the wrapper's parameters.
-//! It is reported with `Entity.from(declaration)`: where the compiler's tree starts the function or
-//! getter, at its first annotation or the comments bound to it.
+//! compile-time constant, `this`, an enum entry, an object (a class's name as a value is its
+//! companion), or one of the wrapper's parameters. It is reported with `Entity.from(declaration)`:
+//! where the compiler's tree starts the function or getter, at its first annotation or the
+//! comments bound to it.
 //!
-//! Where the resolver cannot say (a call it does not resolve to one function, an annotation whose
-//! class it does not know, a type it cannot read, a library member function), the rule says
-//! nothing. Known misses, all of them silence: an argument that is a `const val` of a class
+//! A call the resolver leaves between overloads (`callees`) is reported only when every one of
+//! them would be. Where the resolver cannot say (an annotation whose class it does not know, a type
+//! it cannot read, a library member function), the rule says nothing. Known misses, all of them
+//! silence: an argument that is a `const val` of a class
 //! (`Defaults.Label`), a string template, a Java constant or other constant expressions beyond
 //! literals, `+`/`-`/`*` of literals and `const val`s by simple name; a call to a member function
 //! of a library class (its finality and `override` are not read); a call to a local function;
@@ -207,31 +209,63 @@ pub(crate) fn callee_facts(cx: &mut Sem, sig: &Sig) -> Option<Callee> {
     }
 }
 
-/// The one function a call resolves to, if the resolver is sure of it.
-pub(crate) fn single_callee(cx: &mut Sem, call: u32) -> Option<std::sync::Arc<Sig>> {
-    let r = super::call_args::resolve(cx, call)?;
-    if r.cands.len() == 1 {
-        return Some(r.cands[0].sig.clone());
-    }
-    // Overloads the resolver keeps by argument count and names: one that leaves a parameter
-    // without a default unfilled does not apply. Only for functions that are no members, whose
-    // defaults are their own (an override takes its defaults from what it overrides).
-    if r.cands.iter().any(|c| c.sig.member || c.sig.kind != SigKind::Fun || c.sig.flags & flag::FN_INVOKE != 0) {
-        return None;
-    }
+/// The functions a call may resolve to: the candidates the resolver keeps for it (by name,
+/// receiver, argument count and the arguments' types, when the compiler can tell them apart by
+/// those: `call_args::decidable`), less those the compiler certainly does not choose: a library
+/// function deprecated with `level = HIDDEN`, and a function that is no member (whose defaults are
+/// its own; an override takes its defaults from what it overrides) leaving a parameter without a
+/// default unfilled. A rule asks each and acts only when they all give the same answer, whichever
+/// the compiler picks. `None`: the call is not resolved.
+pub(crate) fn callees(cx: &mut Sem, call: u32) -> Option<Vec<std::sync::Arc<Sig>>> {
+    let cands = cx.call_cands(call).ok()?;
     let f = cx.f;
     let args: Vec<u32> = value_args(f, call).collect();
-    let trailing = f.tree.children(call).any(|c| f.tree.k(c) == K::LambdaArgument);
-    let mut fits = r.cands.iter().filter(|c| {
-        let Some(mapped) = super::call_args::map_args(f, &c.sig, &args) else { return false };
-        let n = c.sig.params.len();
-        c.sig.params.iter().enumerate().all(|(i, p)| p.has_default || p.vararg || (trailing && i + 1 == n) || mapped.iter().any(|m| m.as_ref().is_some_and(|m| m.name == p.name)))
-    });
-    let one = fits.next()?;
-    if fits.next().is_some() {
+    let fitting = cx.call_fitting(call)?;
+    if fitting.len() > cands.len() && !super::call_args::decidable(cx, &fitting, &args, 0) {
         return None;
     }
-    Some(one.sig.clone())
+    if cands.len() == 1 {
+        return Some(vec![cands[0].sig.clone()]);
+    }
+    let all = cands;
+    let trailing = f.tree.children(call).any(|c| f.tree.k(c) == K::LambdaArgument);
+    let mut out = Vec::with_capacity(all.len());
+    for c in all.iter() {
+        let sig = &c.sig;
+        if sig.kind == SigKind::Fun && !sig.member && lib_hidden(cx, sig) == Some(true) {
+            continue;
+        }
+        if sig.kind == SigKind::Fun && !sig.member && sig.flags & flag::FN_INVOKE == 0 {
+            let Some(mapped) = super::call_args::map_args(f, sig, &args) else { continue };
+            let n = sig.params.len();
+            let filled = sig.params.iter().enumerate().all(|(i, p)| p.has_default || p.vararg || (trailing && i + 1 == n) || mapped.iter().any(|m| m.as_ref().is_some_and(|m| m.name == p.name)));
+            if !filled {
+                continue;
+            }
+        }
+        out.push(sig.clone());
+    }
+    if out.is_empty() {
+        return None;
+    }
+    Some(out)
+}
+
+/// Whether a top-level function is `@Deprecated(level = DeprecationLevel.HIDDEN)`: for a library
+/// one, from its class file; a project one is taken as not (`None`: not known).
+fn lib_hidden(cx: &mut Sem, sig: &Sig) -> Option<bool> {
+    if sig.decl.is_some() {
+        return Some(false);
+    }
+    if sig.member || sig.owner.is_empty() || cx.w.classifier(&sig.owner).is_some() {
+        return None;
+    }
+    let cp = &cx.w.cp;
+    let all = cp.callables(&sig.owner, &sig.name);
+    let i = lib_index(&all, sig)?;
+    let anns = cp.callable_anns(&sig.owner, &sig.name);
+    let m = &anns.get(i)?.as_ref()?.member;
+    Some(m.anns.iter().any(|a| &*a.fq == "kotlin.Deprecated" && matches!(a.value("level"), Some(cp::AnnValue::Enum(_, level)) if &**level == "HIDDEN")))
 }
 
 /// Whether a type is `kotlin.Unit` (not `Unit?`). `None`: not known.
@@ -357,6 +391,18 @@ fn is_object(cx: &mut Sem, fq: &str) -> Option<bool> {
     }
 }
 
+/// Whether a class has a companion object.
+fn has_companion(cx: &mut Sem, fq: &str) -> bool {
+    match cx.class(fq) {
+        Some(Cls::Proj(id)) => {
+            let fsd = &cx.w.files[id.0 as usize];
+            fsd.decls[id.1 as usize].children.iter().any(|&k| fsd.decls[k as usize].kind == DeclKind::Companion)
+        }
+        Some(Cls::Lib(l)) => l.companion.is_some(),
+        None => false,
+    }
+}
+
 /// `name` as an enum entry of the class `fq`.
 fn is_enum_entry(cx: &mut Sem, fq: &str, name: &str) -> bool {
     match cx.class(fq) {
@@ -430,9 +476,10 @@ fn is_safe_value(cx: &mut Sem, e: u32, params: &[u32]) -> bool {
         K::NameRef => match cx.resolve_value(e, f.text(e)) {
             Val::EnumEntry(_) => true,
             Val::Classifier(fq) => {
-                // The name of the class itself (not an alias, not an import under another name).
+                // The name of the class itself (not an alias, not an import under another name):
+                // an object, or a class whose name as a value is its companion object.
                 let short = fq.rsplit('.').next().unwrap_or(&fq);
-                short == crate::sem::name_str(f.text(e)) && is_object(cx, &fq) == Some(true)
+                short == crate::sem::name_str(f.text(e)) && (is_object(cx, &fq) == Some(true) || has_companion(cx, &fq))
             }
             v => is_param(&v, params),
         },
@@ -441,11 +488,15 @@ fn is_safe_value(cx: &mut Sem, e: u32, params: &[u32]) -> bool {
             if f.tree.k(sel) != K::NameRef {
                 return false;
             }
-            let Qual::Class(c) = cx.qualifier(recv) else { return false };
+            let owner = match cx.qualifier(recv) {
+                Qual::Class(c) => Some(c),
+                Qual::Package(_) => None,
+                _ => return false,
+            };
             let name = crate::sem::name_str(f.text(sel));
             match cx.qualifier(e) {
-                Qual::Class(n) => n.rsplit('.').next() == Some(name) && is_object(cx, &n) == Some(true),
-                Qual::Value => is_enum_entry(cx, &c, name),
+                Qual::Class(n) => n.rsplit('.').next() == Some(name) && (is_object(cx, &n) == Some(true) || has_companion(cx, &n)),
+                Qual::Value => owner.is_some_and(|c| is_enum_entry(cx, &c, name)),
                 _ => false,
             }
         }
@@ -533,9 +584,12 @@ impl Rule {
         if f.name(fun).is_none() || is_local(f, fun) || super::compose_common::defined_in_interface(f, fun) {
             return;
         }
-        if INELIGIBLE_MODIFIERS.iter().any(|&m| f.has_modifier(fun, m)) {
+        if INELIGIBLE_MODIFIERS.iter().any(|&m| f.has_modifier(fun, m)) || f.annotations(fun).next().is_none() {
             return;
         }
+        // The body's shape first: it decides most functions without resolving anything.
+        let body = body_expression(f, fun);
+        let Some(direct) = direct_call(f, body) else { return };
         let anns = resolved_annotations(cx, fun);
         // `isComposable()`: the text `Composable`, or the symbol's annotation.
         let text_composable = anns.iter().any(|(n, _)| n == "Composable");
@@ -544,7 +598,6 @@ impl Rule {
         }
         // `returnsUnit()`: a declared `Unit`, a block body; an expression body is the call's type,
         // which is asked below.
-        let body = body_expression(f, fun);
         if let Some(t) = return_type(f, fun) {
             let t = cx.type_of_ref(t);
             if is_unit(&t) != Some(true) {
@@ -571,7 +624,7 @@ impl Rule {
                 }
             }
         }
-        if self.pass_through(cx, body, &params) {
+        if self.pass_through(cx, direct, &params) {
             out.at(fun, psi_start(f, fun), MSG);
         }
     }
@@ -582,9 +635,10 @@ impl Rule {
             return;
         }
         let Some(prop) = f.tree.parent_of(acc).filter(|&p| f.tree.k(p) == K::Property) else { return };
-        if is_local(f, prop) {
+        if is_local(f, prop) || f.annotations(acc).next().is_none() {
             return;
         }
+        let Some(direct) = direct_call(f, body_expression(f, acc)) else { return };
         if f.tree.ancestor(prop, &[K::Class, K::EnumEntry]).is_some_and(|c| f.tree.k(c) == K::Class && is_interface(f, c)) {
             return;
         }
@@ -612,54 +666,37 @@ impl Rule {
         if has_any(&anns, INELIGIBLE_ANNOTATIONS) != Some(false) {
             return;
         }
-        if self.pass_through(cx, body_expression(f, acc), &[]) {
+        if self.pass_through(cx, direct, &[]) {
             out.at(acc, psi_start(f, acc), MSG);
         }
     }
 
-    /// `checkPassThrough`: the body is one call of a composable that returns `Unit`, with static
-    /// arguments and receiver.
-    fn pass_through(&self, cx: &mut Sem, body: Option<u32>, params: &[u32]) -> bool {
+    /// `checkPassThrough`, after `directCall`: the call is of a composable that returns `Unit`,
+    /// with static arguments and receiver.
+    fn pass_through(&self, cx: &mut Sem, (call, receiver): (u32, Option<u32>), params: &[u32]) -> bool {
         let f = cx.f;
-        let Some(body) = body else { return false };
-        // `blockExpressionsOrSingle().singleOrNull()`, deparenthesized.
-        let single = if f.tree.k(body) == K::Block {
-            let mut st = statements(f, body);
-            match (st.next(), st.next()) {
-                (Some(s), None) => s,
-                _ => return false,
-            }
-        } else {
-            body
-        };
-        let single = deparenthesize(f, single);
-        let (call, receiver) = match f.tree.k(single) {
-            K::Call => (single, None),
-            K::DotQualified => {
-                let Some((recv, sel)) = qualified_parts(f, single) else { return false };
-                if f.tree.k(sel) != K::Call {
-                    return false;
-                }
-                (sel, Some(recv))
-            }
-            _ => return false,
-        };
         if let Some(r) = receiver {
             if !is_safe_receiver(cx, r, params) {
                 return false;
             }
         }
-        let Some(sig) = single_callee(cx, call) else { return false };
-        let Some(callee) = callee_facts(cx, &sig) else { return false };
-        if !callee.annotations.iter().any(|a| a == COMPOSABLE) {
-            return false;
-        }
-        let t = cx.call_type(call);
-        if is_unit(&t) != Some(true) {
-            return false;
-        }
-        if callee.not_final || callee.annotations.iter().any(|a| INELIGIBLE_ANNOTATIONS.contains(&a.as_str())) {
-            return false;
+        // Whichever of the candidates the compiler picks: a final composable returning `Unit`,
+        // without an ineligible annotation (`isComposableCall`, `returnsUnit`,
+        // `hasIneligibleContract`).
+        let Some(sigs) = callees(cx, call) else { return false };
+        let single = sigs.len() == 1;
+        for sig in &sigs {
+            let Some(callee) = callee_facts(cx, sig) else { return false };
+            if !callee.annotations.iter().any(|a| a == COMPOSABLE) {
+                return false;
+            }
+            let ret = if single && sig.ret == Ty::Unknown { cx.call_type(call) } else { sig.ret.clone() };
+            if is_unit(&ret) != Some(true) {
+                return false;
+            }
+            if callee.not_final || callee.annotations.iter().any(|a| INELIGIBLE_ANNOTATIONS.contains(&a.as_str())) {
+                return false;
+            }
         }
         // Every argument: no spread, a static value. A trailing lambda is none.
         if f.tree.children(call).any(|c| f.tree.k(c) == K::LambdaArgument) {
@@ -673,6 +710,30 @@ impl Rule {
             }
         }
         true
+    }
+}
+
+/// `bodyExpression.singleBodyExpression()?.directCall()`: the body's one statement (or its
+/// expression), deparenthesized, as a call and its receiver, if it is `f(…)` or `r.f(…)`.
+fn direct_call(f: &KtFile, body: Option<u32>) -> Option<(u32, Option<u32>)> {
+    let body = body?;
+    let single = if f.tree.k(body) == K::Block {
+        let mut st = statements(f, body);
+        match (st.next(), st.next()) {
+            (Some(s), None) => s,
+            _ => return None,
+        }
+    } else {
+        body
+    };
+    let single = deparenthesize(f, single);
+    match f.tree.k(single) {
+        K::Call => Some((single, None)),
+        K::DotQualified => {
+            let (recv, sel) = qualified_parts(f, single)?;
+            (f.tree.k(sel) == K::Call).then_some((sel, Some(recv)))
+        }
+        _ => None,
     }
 }
 

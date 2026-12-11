@@ -23,10 +23,13 @@
 //! anything else is not known, and leaves the call out. When one call forwards, every call that
 //! does not is reported, with `Entity.from(call)`.
 //!
-//! Where the resolver cannot say (the call does not resolve to one function, an annotation of it
-//! is not known, a parameter type cannot be read), the call is left out, which can only take
-//! findings away. Known misses: calls to library member functions (their annotations are not
-//! read here), an argument whose class is named through an import alias.
+//! Where the resolver cannot say (an annotation of the callee is not known, a parameter type
+//! cannot be read), the call is left out, which can only take findings away. A call the resolver
+//! leaves between overloads is answered when every overload gives the same answer. Known misses:
+//! overloads that answer differently, between which the compiler chooses by rules this code does
+//! not follow (the fixture's `Mixed()`, one `@Composable` and one not, both taking only defaults:
+//! `missed.txt`); calls to library member functions (their annotations are not read here); an
+//! argument whose class is named through an import alias.
 //!
 //! compose-rules 0.6.8 on detekt 2.0.0-alpha.7 reports nothing at all: its resolver runs inside
 //! `runCatching { … }.getOrDefault(emptyMap())` and fails against alpha.7's Analysis API, so every
@@ -36,10 +39,10 @@ use crate::rules::prelude::*;
 use crate::sem::infer::{Qual, Val};
 use crate::sem::stub::flag;
 use crate::sem::ty::{self, Ty};
-use crate::sem::{Local, Sem};
+use crate::sem::{Local, Sem, Sig};
 
 use super::compose_common::cfg_set;
-use super::compose_missing_non_restartable_composable::{callee_facts, is_unit, single_callee, COMPOSABLE, READ_ONLY_COMPOSABLE};
+use super::compose_missing_non_restartable_composable::{callee_facts, callees, is_unit, COMPOSABLE, READ_ONLY_COMPOSABLE};
 
 pub const IMPLEMENTED: bool = true;
 
@@ -187,17 +190,22 @@ fn forwarding(cx: &mut Sem, m: &Ctx, value: u32, depth: u32) -> Option<bool> {
                     _ => None,
                 },
                 K::Call => {
-                    let sig = single_callee(cx, sel)?;
-                    if sig.flags & flag::FN_INVOKE != 0 {
-                        return None;
-                    }
-                    let ret = class_of(&sig.ret)??;
-                    let on_modifier = sig.recv.as_ref().and_then(|r| class_of(r).flatten()) == Some(m.class) || (sig.member && &*sig.owner == m.class);
-                    if ret != m.class || !on_modifier {
-                        return None;
+                    // Every function the call may mean returns the modifier class and is called on
+                    // it (an extension of it, or one of its members): the answer is the same
+                    // whichever the compiler picks.
+                    let sigs = callees(cx, sel)?;
+                    for sig in &sigs {
+                        if sig.flags & flag::FN_INVOKE != 0 {
+                            return None;
+                        }
+                        let ret = class_of(&sig.ret)??;
+                        let on_modifier = sig.recv.as_ref().and_then(|r| class_of(r).flatten()) == Some(m.class) || (sig.member && &*sig.owner == m.class);
+                        if ret != m.class || !on_modifier {
+                            return None;
+                        }
                     }
                     let receiver = forwarding(cx, m, recv, depth + 1);
-                    let appended = if &*sig.name == "then" {
+                    let appended = if f.tree.first_child(sel).is_some_and(|c| f.tree.k(c) == K::NameRef && f.text(c) == b"then") {
                         let mut args = value_args(f, sel);
                         let lambdas = f.tree.children(sel).filter(|&c| f.tree.k(c) == K::LambdaArgument).count();
                         match (args.next(), args.next(), lambdas) {
@@ -296,10 +304,29 @@ impl Rule {
         }
     }
 
-    /// One branch call's answer: `None` when it is left out.
+    /// One branch call's answer: `None` when it is left out. The call may mean several functions
+    /// (overloads the resolver does not choose between): each is asked, and the answer is theirs
+    /// when they agree.
     fn call_forwarding(&self, cx: &mut Sem, m: &Ctx, call: u32) -> Option<bool> {
+        let sigs = callees(cx, call)?;
+        let single = sigs.len() == 1;
+        let mut answer = None;
+        for (i, sig) in sigs.iter().enumerate() {
+            if sig.flags & flag::FN_INVOKE != 0 && !single {
+                return None;
+            }
+            let a = self.sig_forwarding(cx, m, call, sig, single)?;
+            if i > 0 && answer != Some(a) {
+                return None;
+            }
+            answer = Some(a);
+        }
+        answer
+    }
+
+    /// The answer for a call if it means `sig`.
+    fn sig_forwarding(&self, cx: &mut Sem, m: &Ctx, call: u32, sig: &Sig, single: bool) -> Option<bool> {
         let f = cx.f;
-        let sig = single_callee(cx, call)?;
         let invoke = sig.flags & flag::FN_INVOKE != 0;
         if invoke {
             // A value of a `@Composable` function type, called: one of the function's parameters.
@@ -313,12 +340,13 @@ impl Rule {
                 return None;
             }
         } else {
-            let facts = callee_facts(cx, &sig)?;
+            let facts = callee_facts(cx, sig)?;
             if !facts.annotations.iter().any(|a| a == COMPOSABLE) || facts.annotations.iter().any(|a| a == READ_ONLY_COMPOSABLE) {
                 return None;
             }
         }
-        if is_unit(&cx.call_type(call)) != Some(true) {
+        let ret = if single && sig.ret == Ty::Unknown { cx.call_type(call) } else { sig.ret.clone() };
+        if is_unit(&ret) != Some(true) {
             return None;
         }
         let mut targets = Vec::new();
@@ -343,7 +371,7 @@ impl Rule {
             }
             args.get(target).copied()
         } else {
-            let mapped = super::call_args::map_args(f, &sig, &args)?;
+            let mapped = super::call_args::map_args(f, sig, &args)?;
             let name = &sig.params[target].name;
             args.iter().zip(&mapped).find(|(_, p)| p.as_ref().is_some_and(|p| &p.name == name)).map(|(&a, _)| a)
         };

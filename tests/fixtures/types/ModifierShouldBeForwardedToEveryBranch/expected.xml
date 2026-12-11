@@ -69,4 +69,11 @@
 	<error line="47" column="42" severity="error" message="One branch forwards the modifier parameter, but this branch does not. Pass it to every branch whose composable accepts a modifier." source="detekt.ModifierShouldBeForwardedToEveryBranch" />
 	<error line="57" column="41" severity="error" message="One branch forwards the modifier parameter, but this branch does not. Pass it to every branch whose composable accepts a modifier." source="detekt.ModifierShouldBeForwardedToEveryBranch" />
 </file>
+<file name="Case32.kt">
+	<error line="36" column="41" severity="error" message="One branch forwards the modifier parameter, but this branch does not. Pass it to every branch whose composable accepts a modifier." source="detekt.ModifierShouldBeForwardedToEveryBranch" />
+	<error line="41" column="43" severity="error" message="One branch forwards the modifier parameter, but this branch does not. Pass it to every branch whose composable accepts a modifier." source="detekt.ModifierShouldBeForwardedToEveryBranch" />
+	<error line="46" column="41" severity="error" message="One branch forwards the modifier parameter, but this branch does not. Pass it to every branch whose composable accepts a modifier." source="detekt.ModifierShouldBeForwardedToEveryBranch" />
+	<error line="51" column="48" severity="error" message="One branch forwards the modifier parameter, but this branch does not. Pass it to every branch whose composable accepts a modifier." source="detekt.ModifierShouldBeForwardedToEveryBranch" />
+	<error line="56" column="49" severity="error" message="One branch forwards the modifier parameter, but this branch does not. Pass it to every branch whose composable accepts a modifier." source="detekt.ModifierShouldBeForwardedToEveryBranch" />
+</file>
 </checkstyle>

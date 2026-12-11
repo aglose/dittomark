@@ -153,4 +153,65 @@ See https://mrmans0n.github.io/compose-rules/rules/#mark-pass-through-composable
 
 See https://mrmans0n.github.io/compose-rules/rules/#mark-pass-through-composables-as-non-restartable for more information." source="detekt.MissingNonRestartableComposable" />
 </file>
+<file name="Case21.kt">
+	<error line="21" column="1" severity="error" message="This @Composable declaration only delegates to another composable. Consider marking it @NonRestartableComposable when its own restart and skip boundary is not useful.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-pass-through-composables-as-non-restartable for more information." source="detekt.MissingNonRestartableComposable" />
+	<error line="24" column="1" severity="error" message="This @Composable declaration only delegates to another composable. Consider marking it @NonRestartableComposable when its own restart and skip boundary is not useful.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-pass-through-composables-as-non-restartable for more information." source="detekt.MissingNonRestartableComposable" />
+	<error line="27" column="1" severity="error" message="This @Composable declaration only delegates to another composable. Consider marking it @NonRestartableComposable when its own restart and skip boundary is not useful.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-pass-through-composables-as-non-restartable for more information." source="detekt.MissingNonRestartableComposable" />
+	<error line="30" column="1" severity="error" message="This @Composable declaration only delegates to another composable. Consider marking it @NonRestartableComposable when its own restart and skip boundary is not useful.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-pass-through-composables-as-non-restartable for more information." source="detekt.MissingNonRestartableComposable" />
+	<error line="33" column="1" severity="error" message="This @Composable declaration only delegates to another composable. Consider marking it @NonRestartableComposable when its own restart and skip boundary is not useful.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-pass-through-composables-as-non-restartable for more information." source="detekt.MissingNonRestartableComposable" />
+	<error line="46" column="1" severity="error" message="This @Composable declaration only delegates to another composable. Consider marking it @NonRestartableComposable when its own restart and skip boundary is not useful.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-pass-through-composables-as-non-restartable for more information." source="detekt.MissingNonRestartableComposable" />
+	<error line="55" column="1" severity="error" message="This @Composable declaration only delegates to another composable. Consider marking it @NonRestartableComposable when its own restart and skip boundary is not useful.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-pass-through-composables-as-non-restartable for more information." source="detekt.MissingNonRestartableComposable" />
+</file>
+<file name="Case22.kt">
+	<error line="28" column="1" severity="error" message="This @Composable declaration only delegates to another composable. Consider marking it @NonRestartableComposable when its own restart and skip boundary is not useful.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-pass-through-composables-as-non-restartable for more information." source="detekt.MissingNonRestartableComposable" />
+	<error line="31" column="1" severity="error" message="This @Composable declaration only delegates to another composable. Consider marking it @NonRestartableComposable when its own restart and skip boundary is not useful.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-pass-through-composables-as-non-restartable for more information." source="detekt.MissingNonRestartableComposable" />
+	<error line="34" column="1" severity="error" message="This @Composable declaration only delegates to another composable. Consider marking it @NonRestartableComposable when its own restart and skip boundary is not useful.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-pass-through-composables-as-non-restartable for more information." source="detekt.MissingNonRestartableComposable" />
+	<error line="37" column="1" severity="error" message="This @Composable declaration only delegates to another composable. Consider marking it @NonRestartableComposable when its own restart and skip boundary is not useful.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-pass-through-composables-as-non-restartable for more information." source="detekt.MissingNonRestartableComposable" />
+	<error line="40" column="1" severity="error" message="This @Composable declaration only delegates to another composable. Consider marking it @NonRestartableComposable when its own restart and skip boundary is not useful.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-pass-through-composables-as-non-restartable for more information." source="detekt.MissingNonRestartableComposable" />
+	<error line="43" column="1" severity="error" message="This @Composable declaration only delegates to another composable. Consider marking it @NonRestartableComposable when its own restart and skip boundary is not useful.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-pass-through-composables-as-non-restartable for more information." source="detekt.MissingNonRestartableComposable" />
+	<error line="46" column="1" severity="error" message="This @Composable declaration only delegates to another composable. Consider marking it @NonRestartableComposable when its own restart and skip boundary is not useful.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-pass-through-composables-as-non-restartable for more information." source="detekt.MissingNonRestartableComposable" />
+	<error line="49" column="1" severity="error" message="This @Composable declaration only delegates to another composable. Consider marking it @NonRestartableComposable when its own restart and skip boundary is not useful.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-pass-through-composables-as-non-restartable for more information." source="detekt.MissingNonRestartableComposable" />
+	<error line="52" column="1" severity="error" message="This @Composable declaration only delegates to another composable. Consider marking it @NonRestartableComposable when its own restart and skip boundary is not useful.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-pass-through-composables-as-non-restartable for more information." source="detekt.MissingNonRestartableComposable" />
+	<error line="55" column="1" severity="error" message="This @Composable declaration only delegates to another composable. Consider marking it @NonRestartableComposable when its own restart and skip boundary is not useful.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-pass-through-composables-as-non-restartable for more information." source="detekt.MissingNonRestartableComposable" />
+	<error line="58" column="1" severity="error" message="This @Composable declaration only delegates to another composable. Consider marking it @NonRestartableComposable when its own restart and skip boundary is not useful.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-pass-through-composables-as-non-restartable for more information." source="detekt.MissingNonRestartableComposable" />
+	<error line="61" column="1" severity="error" message="This @Composable declaration only delegates to another composable. Consider marking it @NonRestartableComposable when its own restart and skip boundary is not useful.
+
+See https://mrmans0n.github.io/compose-rules/rules/#mark-pass-through-composables-as-non-restartable for more information." source="detekt.MissingNonRestartableComposable" />
+</file>
 </checkstyle>

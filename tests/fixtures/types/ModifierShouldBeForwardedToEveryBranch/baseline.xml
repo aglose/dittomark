@@ -28,5 +28,10 @@
     <ID>ModifierShouldBeForwardedToEveryBranch:Case31.kt:Positional("b", other = modifier)</ID>
     <ID>ModifierShouldBeForwardedToEveryBranch:Case31.kt:Varargs("a", "b")</ID>
     <ID>ModifierShouldBeForwardedToEveryBranch:Case31.kt:slot(Modifier)</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case32.kt:Hidden()</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case32.kt:Mixed()</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case32.kt:Over()</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case32.kt:Over(Modifier.other())</ID>
+    <ID>ModifierShouldBeForwardedToEveryBranch:Case32.kt:Over(Modifier.pad(2))</ID>
   </CurrentIssues>
 </SmellBaseline>

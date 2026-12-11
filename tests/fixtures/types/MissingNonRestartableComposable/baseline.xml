@@ -45,5 +45,24 @@
     <ID>MissingNonRestartableComposable:Case20.kt:@Composable get() = Content()</ID>
     <ID>MissingNonRestartableComposable:Case20.kt:@Composable get() { Content() }</ID>
     <ID>MissingNonRestartableComposable:Case20.kt:Holder$@Composable get() = Content()</ID>
+    <ID>MissingNonRestartableComposable:Case21.kt:@Composable fun CallsDefaulted</ID>
+    <ID>MissingNonRestartableComposable:Case21.kt:@Composable fun CallsOverloaded</ID>
+    <ID>MissingNonRestartableComposable:Case21.kt:@Composable fun CompanionArgument</ID>
+    <ID>MissingNonRestartableComposable:Case21.kt:@Composable fun CompanionDefault</ID>
+    <ID>MissingNonRestartableComposable:Case21.kt:@Composable fun NamedCompanion</ID>
+    <ID>MissingNonRestartableComposable:Case21.kt:@Composable fun NamedCompanionQualified</ID>
+    <ID>MissingNonRestartableComposable:Case21.kt:@Composable fun QualifiedCompanion</ID>
+    <ID>MissingNonRestartableComposable:Case22.kt:@Composable fun A1</ID>
+    <ID>MissingNonRestartableComposable:Case22.kt:@Composable fun A10</ID>
+    <ID>MissingNonRestartableComposable:Case22.kt:@Composable fun A11</ID>
+    <ID>MissingNonRestartableComposable:Case22.kt:@Composable fun A12</ID>
+    <ID>MissingNonRestartableComposable:Case22.kt:@Composable fun A2</ID>
+    <ID>MissingNonRestartableComposable:Case22.kt:@Composable fun A3</ID>
+    <ID>MissingNonRestartableComposable:Case22.kt:@Composable fun A4</ID>
+    <ID>MissingNonRestartableComposable:Case22.kt:@Composable fun A5</ID>
+    <ID>MissingNonRestartableComposable:Case22.kt:@Composable fun A6</ID>
+    <ID>MissingNonRestartableComposable:Case22.kt:@Composable fun A7</ID>
+    <ID>MissingNonRestartableComposable:Case22.kt:@Composable fun A8</ID>
+    <ID>MissingNonRestartableComposable:Case22.kt:@Composable fun A9</ID>
   </CurrentIssues>
 </SmellBaseline>
