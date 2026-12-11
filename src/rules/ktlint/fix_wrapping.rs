@@ -1277,7 +1277,6 @@ pub(super) fn fix_binary_expression_wrapping(
                     {
                         let child_ind = format!("{}{unit}", indent20(f, psi_start(f, p)));
                         upsert_ws_before(f, ns, child_ind, edits);
-                        continue;
                     }
                 }
             }
@@ -1289,9 +1288,12 @@ pub(super) fn fix_binary_expression_wrapping(
             {
                 let child_ind = format!("{}{unit}", indent20(f, f.span(p).0));
                 upsert_ws_before(f, ns, child_ind, edits);
-                continue;
             }
         }
+        // ktlint goes on with the same node on the file as the correction before left it: what
+        // follows is a site of its own, left for the next round when it shares a line with that
+        // correction.
+        super::fix::site_break(edits);
         if let Some(left) = tree.first_child(n) {
             if tree.k(left) == K::Call && causes_max(f, left, max) {
                 if let Some(fl) = tree
@@ -1314,6 +1316,7 @@ pub(super) fn fix_binary_expression_wrapping(
                 }
             }
         }
+        super::fix::site_break(edits);
         let Some(right) = tree.children(n).last() else { continue };
         if !(causes_max(f, right, max) || part_of_condition_exceeding(f, n, max)) {
             continue;
