@@ -19,16 +19,82 @@
 //! visitor hook outside the delegation table (`unknown-hook`), a type-resolution marker on its
 //! class or a base (`typed`), mutable state shared across files (`shared-state`), or its
 //! provider is refused (`provider`).
+//!
+//! # The table, through `Rows`
+//!
+//! Lowering and admission see the builtin table through `Rows`: `TableRows` is the real
+//! `allow::Table` (rows of every status; admission accepts `Verified` only). `AssumeRows` is the
+//! language-only view of `tools/rulesrc/CORPUS-PARTITION.md`: every member, constructor, static
+//! and default-imported function exists and is `Verified`, except the names `known_refusal`
+//! refuses on purpose. It measures what the language subset alone would admit once P-stdlib,
+//! P-psi and P-detekt have written and proven their rows; nothing runs with it.
+//!
+//! # `LANGUAGE`
+//!
+//! One row per construct lowering accepts, all `Unverified` (`Evidence::None`) on this branch:
+//! a construct is proven when P-eval's conformance runs it against the real Kotlin runtime.
+//! Admission does not gate on these rows (a construct outside them is refused by lowering, at
+//! its place); they are what `--source-subset` lists.
 
 #![allow(dead_code)]
 
-use super::allow::{LangRow, Table};
-use super::ir::{ClassId, FunId, GlobalId, Program, RuleEntry};
-use super::spec::{Admission, ApiGen, Refusal, SrcLoc};
+use super::allow::{BuiltinClass, Evidence, HostClass, LangRow, MemberKind, Owner, RowId, RowStatus, Table};
+use super::ir::*;
+use super::psi::{classes as psic, visit};
+use super::spec::{Admission, ApiGen, Refusal, RefusalKind, SrcLoc};
+use std::collections::HashSet;
 
-/// The language subset lowering accepts, for `--source-subset`: one row per construct, added by
-/// P-lower as each is lowered and proven (`tests/fixtures/rulesrc/lang/*`). E0: none.
-pub static LANGUAGE: &[LangRow] = &[];
+macro_rules! lang {
+    ($($c:expr),* $(,)?) => {
+        &[$(LangRow { construct: $c, status: RowStatus::Unverified, evidence: Evidence::None }),*]
+    };
+}
+
+/// The language subset lowering accepts, for `--source-subset`: one row per construct. All
+/// `Unverified` until P-eval's conformance proves them (`tests/fixtures/rulesrc/lang/*` shows
+/// each lowered).
+pub static LANGUAGE: &[LangRow] = lang![
+    "package / no package, imports with aliases, star imports",
+    "class, abstract class, open class, sealed class",
+    "interface with default methods",
+    "object declaration, companion object",
+    "enum class (entries without bodies), entry arguments",
+    "data class",
+    "nested class",
+    "primary constructor, val / var parameters, default values",
+    "property initializer, lateinit, init block",
+    "custom getter / setter, backing field",
+    "delegated property (by lazy, by config)",
+    "member function, override, super call",
+    "top-level function, top-level property, const val",
+    "extension function, extension property",
+    "member extension (also imported from an object or companion)",
+    "local val / var, local function (captured vars written)",
+    "destructuring declaration (val (a, b) = …, lambda and for parameters)",
+    "lambda, it, labeled lambda, return@label",
+    "lambda with receiver (apply, run, with, buildString, buildList)",
+    "callable reference (::f, ::Class, x::f, Type::member)",
+    "class literal (X::class, X::class.java)",
+    "if / else (statement and expression)",
+    "when with subject, when (val x = …), is / !is / in / !in conditions",
+    "when without subject, guards",
+    "for over an iterable, labeled loops",
+    "while, do-while",
+    "break, continue, labeled and non-local (from inline lambdas)",
+    "return, labeled return",
+    "throw",
+    "string template, raw string, escapes",
+    "Int, Long, Double, Char, Boolean, String, null literals",
+    "arithmetic, comparison, equality, identity operators",
+    "&&, ||, !",
+    "ranges: .., until, downTo, step, in",
+    "is, as, as?",
+    "safe call ?., elvis ?:, !!",
+    "assignment, compound assignment, ++ / --",
+    "index access and assignment",
+    "named and default arguments, trailing lambda",
+    "infix call (to, project infix functions)",
+];
 
 /// A root of the call graph.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -39,41 +105,1092 @@ pub enum Entry {
     Global(GlobalId),
 }
 
-/// The entry points of a rule or provider class. E0: its constructor.
-pub fn entry_points(_p: &Program, class: ClassId, _gen: ApiGen) -> Vec<Entry> {
-    vec![Entry::Ctor(class)]
+// ---------------------------------------------------------------------------------------------
+// The table as lowering and admission see it.
+// ---------------------------------------------------------------------------------------------
+
+/// A view of the builtin table: what rows exist (lowering) and their status (admission).
+pub trait Rows {
+    /// Whether some row is a member (a method with `call`, else a property) named `name` of
+    /// `owner` or a supertype of it; of any class with `owner == None`.
+    fn has_member(&self, owner: Option<ClassRef>, name: &str, call: bool, argc: Option<usize>, gen: ApiGen) -> bool;
+    /// A top-level function or property row called or read without a receiver. `visible(pkg)`:
+    /// whether a package's names are imported into the file; `explicit`: the package of an
+    /// explicit import of the name.
+    fn top_level(&self, name: &str, argc: Option<usize>, gen: ApiGen, visible: &dyn Fn(&str) -> bool, explicit: Option<&str>) -> Option<RowId>;
+    /// A constructor row of a library class.
+    fn constructor(&self, class: ClassRef, argc: usize, gen: ApiGen) -> Option<RowId>;
+    /// A static member of a library class (`Entity.from`, `KtTokens.EQ`): the row and whether it
+    /// is a constant.
+    fn static_member(&self, owner: ClassRef, name: &str, argc: Option<usize>, gen: ApiGen) -> Option<(RowId, bool)>;
+    /// Admission: the member rows a call (`call`) or read of `name` on a receiver of class
+    /// `recv` (`None`: unknown) could run.
+    fn member_rows(&self, recv: Option<ClassRef>, name: &str, call: bool, argc: Option<usize>, gen: ApiGen) -> Vec<RowId>;
+    fn status(&self, id: RowId) -> RowStatus;
+    /// `Owner.name`, for a refusal.
+    fn describe(&self, id: RowId) -> String;
 }
 
-fn not_yet(p: &Program, class: ClassId) -> Refusal {
-    let at = p.classes.get(class as usize).map(|c| p.loc(c.pos)).unwrap_or(SrcLoc { file: String::new(), line: 0, col: 0 });
-    Refusal::not_implemented(at)
-}
+/// The real table.
+pub struct TableRows<'a>(pub &'a Table);
 
-/// Admit or refuse a rule class; an admitted rule comes with what P-detekt runs. E0: refused
-/// (`RefusalKind::NotImplemented`).
-pub fn admit_rule(p: &Program, _table: &Table, class: ClassId, _gen: ApiGen) -> (Admission, Option<RuleEntry>) {
-    (Admission::Refused(not_yet(p, class)), None)
-}
-
-/// Admit or refuse a provider class. E0: refused.
-pub fn admit_provider(p: &Program, _table: &Table, class: ClassId, _gen: ApiGen) -> Admission {
-    Admission::Refused(not_yet(p, class))
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::rulesrc::spec::RefusalKind;
-
-    #[test]
-    fn the_e0_admission_refuses_everything() {
-        let p = Program::default();
-        let (a, e) = admit_rule(&p, Table::global(), 0, ApiGen::V2);
-        let Admission::Refused(r) = a else { panic!("admitted") };
-        assert_eq!(r.kind, RefusalKind::NotImplemented);
-        assert!(e.is_none());
-        assert!(matches!(admit_provider(&p, Table::global(), 0, ApiGen::V1), Admission::Refused(_)));
-        assert_eq!(entry_points(&p, 3, ApiGen::V1), vec![Entry::Ctor(3)]);
-        assert!(LANGUAGE.is_empty());
+fn kind_fits(k: MemberKind, call: bool) -> bool {
+    match k {
+        MemberKind::Method => call,
+        MemberKind::Property => !call,
+        _ => false,
     }
 }
+
+impl Rows for TableRows<'_> {
+    fn has_member(&self, owner: Option<ClassRef>, name: &str, call: bool, argc: Option<usize>, gen: ApiGen) -> bool {
+        self.0.named(name).iter().any(|&id| {
+            let r = self.0.row(id);
+            let Owner::Class(o) = r.owner else { return false };
+            r.gens.has(gen) && kind_fits(r.kind, call) && argc.map_or(true, |n| r.arity.takes(n)) && owner.map_or(true, |c| is_sub(gen, c, o))
+        })
+    }
+
+    fn top_level(&self, name: &str, argc: Option<usize>, gen: ApiGen, visible: &dyn Fn(&str) -> bool, _explicit: Option<&str>) -> Option<RowId> {
+        self.0.named(name).iter().copied().find(|&id| {
+            let r = self.0.row(id);
+            let Owner::TopLevel(pkg) = r.owner else { return false };
+            let shown = r.import.is_none() || visible(r.import.unwrap_or(pkg));
+            r.gens.has(gen) && shown && argc.map_or(r.kind != MemberKind::Function, |n| r.kind == MemberKind::Function && r.arity.takes(n))
+        })
+    }
+
+    fn constructor(&self, class: ClassRef, argc: usize, gen: ApiGen) -> Option<RowId> {
+        self.0.rows().iter().position(|r| r.kind == MemberKind::Constructor && r.owner == Owner::Class(class) && r.gens.has(gen) && r.arity.takes(argc)).map(|i| i as RowId)
+    }
+
+    fn static_member(&self, owner: ClassRef, name: &str, argc: Option<usize>, gen: ApiGen) -> Option<(RowId, bool)> {
+        self.0.named(name).iter().copied().find_map(|id| {
+            let r = self.0.row(id);
+            let ok = r.owner == Owner::Class(owner)
+                && r.gens.has(gen)
+                && match (r.kind, argc) {
+                    (MemberKind::Constant, None) => true,
+                    (MemberKind::Static, Some(n)) => r.arity.takes(n),
+                    _ => false,
+                };
+            ok.then_some((id, r.kind == MemberKind::Constant))
+        })
+    }
+
+    fn member_rows(&self, recv: Option<ClassRef>, name: &str, call: bool, argc: Option<usize>, gen: ApiGen) -> Vec<RowId> {
+        self.0
+            .named(name)
+            .iter()
+            .copied()
+            .filter(|&id| {
+                let r = self.0.row(id);
+                let Owner::Class(o) = r.owner else { return false };
+                r.gens.has(gen) && kind_fits(r.kind, call) && argc.map_or(true, |n| r.arity.takes(n)) && recv.map_or(true, |c| is_sub(gen, c, o) || is_sub(gen, o, c))
+            })
+            .collect()
+    }
+
+    fn status(&self, id: RowId) -> RowStatus {
+        self.0.row(id).status.clone()
+    }
+
+    fn describe(&self, id: RowId) -> String {
+        let r = self.0.row(id);
+        match r.owner {
+            Owner::Class(c) => format!("{}.{}", class_name(c), r.name),
+            Owner::TopLevel(_) => r.name.to_string(),
+        }
+    }
+}
+
+/// The row id `AssumeRows` answers with.
+pub const ASSUMED: RowId = u32::MAX;
+
+/// The language-only view (see the module docs).
+pub struct AssumeRows;
+
+impl Rows for AssumeRows {
+    fn has_member(&self, owner: Option<ClassRef>, name: &str, call: bool, _argc: Option<usize>, _gen: ApiGen) -> bool {
+        if known_refusal(name).is_some() {
+            return false;
+        }
+        match owner {
+            Some(ClassRef::Host(HostClass::Rule | HostClass::BaseRule)) => {
+                if call {
+                    RULE_METHODS.contains(&name)
+                } else {
+                    RULE_PROPS.contains(&name)
+                }
+            }
+            Some(ClassRef::Host(HostClass::Visitor)) => false,
+            Some(ClassRef::Host(_)) => true,
+            _ => COMMON_MEMBERS.contains(&name),
+        }
+    }
+
+    fn top_level(&self, name: &str, argc: Option<usize>, _gen: ApiGen, _visible: &dyn Fn(&str) -> bool, explicit: Option<&str>) -> Option<RowId> {
+        if known_refusal(name).is_some() {
+            return None;
+        }
+        let known = if argc.is_some() { KNOWN_TOP.contains(&name) } else { KNOWN_TOP_PROPS.contains(&name) };
+        (known || explicit.is_some()).then_some(ASSUMED)
+    }
+
+    fn constructor(&self, class: ClassRef, _argc: usize, _gen: ApiGen) -> Option<RowId> {
+        match class {
+            ClassRef::Builtin(BuiltinClass::Any | BuiltinClass::Nothing | BuiltinClass::Unit) => None,
+            _ => Some(ASSUMED),
+        }
+    }
+
+    fn static_member(&self, _owner: ClassRef, name: &str, argc: Option<usize>, _gen: ApiGen) -> Option<(RowId, bool)> {
+        if known_refusal(name).is_some() {
+            return None;
+        }
+        Some((ASSUMED, argc.is_none()))
+    }
+
+    fn member_rows(&self, _recv: Option<ClassRef>, name: &str, _call: bool, _argc: Option<usize>, _gen: ApiGen) -> Vec<RowId> {
+        if known_refusal(name).is_some() {
+            Vec::new()
+        } else {
+            vec![ASSUMED]
+        }
+    }
+
+    fn status(&self, _id: RowId) -> RowStatus {
+        RowStatus::Verified
+    }
+
+    fn describe(&self, _id: RowId) -> String {
+        "assumed".into()
+    }
+}
+
+/// Rule base members (`Rule`, 1.x `BaseRule`), for `AssumeRows`.
+const RULE_METHODS: &[&str] = &["report", "valueOrDefault", "valueOrNull", "valueOrDefaultCommaSeparated", "withAutoCorrect", "subConfig"];
+const RULE_PROPS: &[&str] = &["issue", "ruleId", "ruleName", "config", "ruleSetConfig", "autoCorrect", "active", "aliases", "defaultRuleIdAliases", "description", "url", "findings"];
+
+/// Top-level functions of the default imports and the detekt API, for `AssumeRows` (a name not
+/// here and not explicitly imported has no row).
+const KNOWN_TOP: &[&str] = &[
+    "listOf", "listOfNotNull", "mutableListOf", "arrayListOf", "emptyList", "setOf", "setOfNotNull", "mutableSetOf", "linkedSetOf", "emptySet", "mapOf", "mutableMapOf", "linkedMapOf", "emptyMap", "arrayOf", "emptyArray", "sequenceOf", "emptySequence", "generateSequence", "require", "requireNotNull", "check", "checkNotNull", "error", "lazy", "repeat", "maxOf", "minOf", "buildString", "buildList", "buildSet", "buildMap", "run", "with", "TODO", "compareBy", "compareByDescending", "compareValues", "compareValuesBy", "naturalOrder", "reverseOrder", "Pair", "Triple", "Regex", "StringBuilder", "config", "configWithFallback", "valuesWithReason", "valuesWithReasonOf", "Issue", "Debt", "Entity", "Finding", "CodeSmell", "RuleSet", "RuleSetId", "RuleName", "Location", "TextLocation", "SourceLocation", "Severity", "ArrayList", "HashMap", "LinkedHashMap", "LinkedHashSet", "IllegalStateException", "IllegalArgumentException", "assert",
+];
+const KNOWN_TOP_PROPS: &[&str] = &[];
+
+/// Member names common enough on library classes that a bare one in a lambda with an unknown
+/// receiver, or a project extension of the same name, may be shadowed by a member (`AssumeRows`).
+const COMMON_MEMBERS: &[&str] = &[
+    // Any, collections, strings, ranges.
+    "toString", "equals", "hashCode", "size", "length", "isEmpty", "isNotEmpty", "isBlank", "isNotBlank", "contains", "containsKey", "containsAll", "get", "getOrNull", "getOrElse", "getOrDefault", "set", "add", "addAll", "remove", "removeAll", "clear", "put", "putAll", "keys", "values", "entries", "key", "value", "first", "last", "firstOrNull", "lastOrNull", "indexOf", "lastIndexOf", "subList", "iterator", "startsWith", "endsWith", "substring", "trim", "lowercase", "uppercase", "split", "lines", "replace", "matches", "append", "appendLine", "insert", "compareTo", "plus", "minus", "times", "div", "rem", "rangeTo", "not", "and", "or", "xor", "inc", "dec", "toInt", "toLong", "toDouble", "toChar", "code", "start", "endInclusive", "step", "first", "second", "third", "component1", "component2", "component3", "name", "ordinal",
+    // PSI members.
+    "text", "parent", "children", "node", "textRange", "textOffset", "startOffset", "endOffset", "containingFile", "containingKtFile", "firstChild", "lastChild", "accept", "acceptChildren", "nameIdentifier", "nameAsName", "fqName", "typeReference", "valueParameters", "valueArguments", "lambdaArguments", "calleeExpression", "receiverExpression", "selectorExpression", "body", "bodyExpression", "bodyBlockExpression", "initializer", "modifierList", "annotationEntries", "typeArguments", "importDirectives", "importPath", "packageFqName", "declarations", "elementType", "psi", "operationToken", "operationReference", "left", "right", "condition", "then", "isVar", "isLocal", "isTopLevel", "isMember", "hasModifier", "hasBody", "isAbstract", "isData", "isEnum", "isInterface", "isSealed", "isInner", "isPrivate", "isPublic", "getProperties", "getBody", "getChildren", "references", "statements", "entries", "expression", "baseExpression", "returnedExpression", "referencedName", "shortName", "asString", "identifier", "virtualFilePath", "virtualFile",
+];
+
+/// Names refused on purpose when no row covers them (a row's `Refused(kind)` says the same):
+/// type resolution, comment navigation, PSI mutation, regex captures, I/O, concurrency,
+/// coroutines, hash order, `try`.
+pub fn known_refusal(name: &str) -> Option<RefusalKind> {
+    use RefusalKind as R;
+    Some(match name {
+        "bindingContext" | "compilerResources" | "analyze" | "BindingContext" | "KaSession" | "analyze2" | "getType" | "getResolvedCall" | "resolveToCall" | "resolveToDescriptor" | "resolveToDescriptorIfAny" | "typeConstraints" | "kotlinType" | "expressionType" | "descriptor" | "languageVersionSettings" | "dataFlowValueFactory" | "resolveMainReference" | "mainReference" | "resolve" => R::Typed,
+        "nextSibling" | "prevSibling" | "nextLeaf" | "prevLeaf" | "siblings" | "docComment" | "PsiComment" | "PsiWhiteSpace" | "KDoc" | "KDocTag" | "KDocSection" | "allChildren" | "getNextSiblingIgnoringWhitespaceAndComments" | "getPrevSiblingIgnoringWhitespaceAndComments" | "getNextSiblingIgnoringWhitespace" | "getPrevSiblingIgnoringWhitespace" | "treeNext" | "treePrev" | "nextCodeSibling" | "prevCodeSibling" | "nextCodeLeaf" | "prevCodeLeaf" | "comments" | "visitComment" | "visitWhiteSpace" | "visitKDoc" | "isWhiteSpace" => R::CommentNavigation,
+        "KtPsiFactory" | "modifiedText" | "addAfter" | "addBefore" | "replace" | "delete" | "add" | "addModifier" | "removeModifier" | "setName" | "rawReplace" | "replaceWithText" | "autoCorrect" | "withAutoCorrect" | "createExpression" => return psi_mutation(name),
+        "groupValues" | "groups" | "destructured" | "group" | "toPattern" | "matcher" | "Pattern" | "Matcher" => R::RegexCaptures,
+        "File" | "Files" | "Paths" | "Path" | "System" | "readText" | "readLines" | "writeText" | "println" | "print" | "getenv" | "getProperty" | "Runtime" | "ProcessBuilder" | "URL" | "URI" | "Logger" | "LoggerFactory" | "currentTimeMillis" | "nanoTime" | "Random" | "random" | "shuffled" | "UUID" | "LocalDate" | "LocalDateTime" | "Instant" | "Clock" | "virtualFile" | "virtualFilePath" => R::IoEnv,
+        "ConcurrentHashMap" | "AtomicInteger" | "AtomicLong" | "AtomicBoolean" | "AtomicReference" | "Thread" | "synchronized" | "IdentityHashMap" | "ThreadLocal" | "Executors" | "CountDownLatch" | "ReentrantLock" | "WeakHashMap" => R::Concurrency,
+        "sequence" | "runBlocking" | "launch" | "async" | "flow" | "coroutineScope" | "withContext" | "yield" => R::Coroutines,
+        "hashMapOf" | "hashSetOf" | "HashMap" | "HashSet" | "toHashSet" => R::HashOrder,
+        "runCatching" => R::TryCatch,
+        "memberProperties" | "declaredMemberProperties" | "primaryConstructor" | "createInstance" | "declaredFields" | "getDeclaredField" | "getDeclaredMethod" | "isAccessible" => R::Reflection,
+        _ => return None,
+    })
+}
+
+fn psi_mutation(name: &str) -> Option<RefusalKind> {
+    // `replace`, `add` and `delete` are also ordinary String / collection members: only the
+    // PSI-only names are refused without a row.
+    match name {
+        "replace" | "add" | "delete" => None,
+        _ => Some(RefusalKind::PsiMutation),
+    }
+}
+
+/// A class's name for a refusal.
+pub fn class_name(c: ClassRef) -> String {
+    match c {
+        ClassRef::Project(id) => format!("#{id}"),
+        ClassRef::Psi(p) => p.name().to_string(),
+        ClassRef::Builtin(b) => format!("{b:?}"),
+        ClassRef::Host(h) => format!("{h:?}"),
+    }
+}
+
+/// Whether library class `a` is `b` or a subtype of it (PSI, builtin and host hierarchies;
+/// project classes are compared by the caller, which has the program).
+pub fn is_sub(gen: ApiGen, a: ClassRef, b: ClassRef) -> bool {
+    use BuiltinClass as B;
+    if a == b || b == ClassRef::Builtin(B::Any) {
+        return true;
+    }
+    match (a, b) {
+        (ClassRef::Psi(x), ClassRef::Psi(y)) => psic::is_subclass(gen, x, y),
+        (ClassRef::Builtin(x), ClassRef::Builtin(y)) => builtin_supers(x).contains(&y),
+        (ClassRef::Host(x), ClassRef::Host(y)) => host_supers(gen, x).contains(&y),
+        _ => false,
+    }
+}
+
+fn builtin_supers(c: BuiltinClass) -> &'static [BuiltinClass] {
+    use BuiltinClass as B;
+    match c {
+        B::Int | B::Long | B::Double => &[B::Number, B::Comparable],
+        B::Char | B::Boolean => &[B::Comparable],
+        B::String => &[B::CharSequence, B::Comparable],
+        B::StringBuilder => &[B::CharSequence],
+        B::Collection => &[B::Iterable],
+        B::List | B::Set => &[B::Collection, B::Iterable],
+        B::MutableList => &[B::List, B::Collection, B::Iterable],
+        B::MutableSet => &[B::Set, B::Collection, B::Iterable],
+        B::MutableMap => &[B::Map],
+        B::IntRange | B::CharRange => &[B::Iterable],
+        _ => &[],
+    }
+}
+
+fn host_supers(gen: ApiGen, c: HostClass) -> &'static [HostClass] {
+    use HostClass as H;
+    match (gen, c) {
+        (ApiGen::V1, H::Rule) => &[H::BaseRule, H::Visitor],
+        (_, H::Rule) | (_, H::BaseRule) => &[H::Visitor],
+        (ApiGen::V1, H::CorrectableCodeSmell | H::ThresholdedCodeSmell) => &[H::CodeSmell, H::Finding],
+        (ApiGen::V1, H::CodeSmell) => &[H::Finding],
+        _ => &[],
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Entry points.
+// ---------------------------------------------------------------------------------------------
+
+const IDENTITY: &[&str] = &["ruleName", "ruleId", "issue", "defaultRuleIdAliases", "description", "aliases", "url"];
+
+fn file_hook(name: &str, gen: ApiGen) -> Option<FileHook> {
+    match name {
+        "preVisit" => Some(FileHook::PreVisit),
+        "visit" => Some(FileHook::Visit),
+        "postVisit" => Some(FileHook::PostVisit),
+        "visitCondition" if gen == ApiGen::V1 => Some(FileHook::VisitCondition),
+        _ => None,
+    }
+}
+
+/// A class and its project supertypes, nearest first.
+fn lineage(p: &Program, class: ClassId) -> Vec<ClassId> {
+    let mut out = vec![class];
+    let mut i = 0;
+    while i < out.len() && out.len() < 64 {
+        let c = &p.classes[out[i] as usize];
+        let sups = c.superclass.iter().chain(c.interfaces.iter());
+        for s in sups {
+            if let SuperRef::Project(s) = s {
+                if !out.contains(s) {
+                    out.push(*s);
+                }
+            }
+        }
+        i += 1;
+    }
+    out
+}
+
+/// The most derived member functions of a class (own first, then inherited ones not
+/// overridden), in declaration order.
+fn effective_methods(p: &Program, class: ClassId) -> Vec<FunId> {
+    let mut seen: Vec<(Sym, usize)> = Vec::new();
+    let mut out = Vec::new();
+    for c in lineage(p, class) {
+        for &m in p.classes[c as usize].methods.iter() {
+            let f = &p.funs[m as usize];
+            if f.receiver.is_some() {
+                continue;
+            }
+            let key = (f.name, f.params.len());
+            if seen.contains(&key) {
+                continue;
+            }
+            seen.push(key);
+            if !matches!(f.body, Body::Abstract) || f.mods.abstract_ {
+                out.push(m);
+            }
+        }
+    }
+    out
+}
+
+/// The most derived property getters of a class named `name`.
+fn effective_getter(p: &Program, class: ClassId, name: &str) -> Option<FunId> {
+    for c in lineage(p, class) {
+        if let Some(pr) = p.classes[c as usize].props.iter().find(|pr| p.sym(pr.name) == name) {
+            return pr.getter;
+        }
+    }
+    None
+}
+
+/// The entry points of a rule or provider class.
+pub fn entry_points(p: &Program, class: ClassId, gen: ApiGen) -> Vec<Entry> {
+    let mut out = vec![Entry::Ctor(class)];
+    if class as usize >= p.classes.len() {
+        return out;
+    }
+    let provider = lineage(p, class).iter().any(|&c| p.classes[c as usize].interfaces.contains(&SuperRef::Host(HostClass::RuleSetProvider)));
+    let names: &[&str] = if provider { &["ruleSetId"] } else { IDENTITY };
+    for n in names {
+        if let Some(g) = effective_getter(p, class, n) {
+            out.push(Entry::Fun(g));
+        }
+    }
+    for m in effective_methods(p, class) {
+        let f = &p.funs[m as usize];
+        let name = p.sym(f.name);
+        let entry = if provider { name == "instance" || name == "ruleSetId" } else { f.mods.override_ && (file_hook(name, gen).is_some() || name.starts_with("visit") || IDENTITY.contains(&name)) };
+        if entry {
+            out.push(Entry::Fun(m));
+        }
+    }
+    out
+}
+
+fn loc_of(p: &Program, pos: Pos) -> SrcLoc {
+    p.loc(pos)
+}
+
+fn class_loc(p: &Program, class: ClassId) -> SrcLoc {
+    p.classes.get(class as usize).map(|c| p.loc(c.pos)).unwrap_or(SrcLoc { file: String::new(), line: 0, col: 0 })
+}
+
+// ---------------------------------------------------------------------------------------------
+// Admission.
+// ---------------------------------------------------------------------------------------------
+
+/// Admit or refuse a rule class; an admitted rule comes with what P-detekt runs (made with its
+/// primary constructor).
+pub fn admit_rule(p: &Program, table: &Table, class: ClassId, gen: ApiGen) -> (Admission, Option<RuleEntry>) {
+    admit_rule_with(p, &TableRows(table), class, gen, Factory::Ctor(class))
+}
+
+/// Admit or refuse a provider class.
+pub fn admit_provider(p: &Program, table: &Table, class: ClassId, gen: ApiGen) -> Admission {
+    admit_provider_with(p, &TableRows(table), class, gen)
+}
+
+/// `admit_rule` against a view of the table, with the factory the provider makes the rule with.
+pub fn admit_rule_with(p: &Program, rows: &dyn Rows, class: ClassId, gen: ApiGen, factory: Factory) -> (Admission, Option<RuleEntry>) {
+    if class as usize >= p.classes.len() {
+        return (Admission::Refused(Refusal::new(RefusalKind::SyntaxError, "", SrcLoc { file: String::new(), line: 0, col: 0 })), None);
+    }
+    let mut w = Walk::new(p, rows, gen);
+    let mut visits: Vec<(visit::VisitMethod, FunId)> = Vec::new();
+    let mut hooks: Vec<(FileHook, FunId)> = Vec::new();
+    // Hooks first: an override outside the delegation table is refused whatever it does.
+    for m in effective_methods(p, class) {
+        let f = &p.funs[m as usize];
+        let name = p.sym(f.name);
+        if !f.mods.override_ {
+            continue;
+        }
+        if let Some(h) = file_hook(name, gen) {
+            hooks.push((h, m));
+            continue;
+        }
+        if !name.starts_with("visit") {
+            continue;
+        }
+        if matches!(name, "visitComment" | "visitWhiteSpace" | "visitKDoc" | "visitKDocTag" | "visitKDocSection") {
+            return (Admission::Refused(Refusal::new(RefusalKind::CommentNavigation, format!("override fun {name}"), loc_of(p, f.pos))), None);
+        }
+        match visit::by_name(gen, name) {
+            Some(vm) => visits.push((vm, m)),
+            None => return (Admission::Refused(Refusal::new(RefusalKind::UnknownHook(name.to_string()), format!("override fun {name}"), loc_of(p, f.pos))), None),
+        }
+    }
+    if let Factory::Fun(f) = factory {
+        if let Err(r) = w.node(GNode::Fun(f), "factory") {
+            return (Admission::Refused(r), None);
+        }
+    }
+    for e in entry_points(p, class, gen) {
+        if let Err(r) = w.entry(e) {
+            return (Admission::Refused(r), None);
+        }
+    }
+    let entry = RuleEntry { class, factory, visits: visits.into_boxed_slice(), hooks: hooks.into_boxed_slice() };
+    (Admission::Admitted, Some(entry))
+}
+
+/// `admit_provider` against a view of the table.
+pub fn admit_provider_with(p: &Program, rows: &dyn Rows, class: ClassId, gen: ApiGen) -> Admission {
+    if class as usize >= p.classes.len() {
+        return Admission::Refused(Refusal::new(RefusalKind::SyntaxError, "", SrcLoc { file: String::new(), line: 0, col: 0 }));
+    }
+    let mut w = Walk::new(p, rows, gen);
+    for e in entry_points(p, class, gen) {
+        if let Err(r) = w.entry(e) {
+            return Admission::Refused(r);
+        }
+    }
+    Admission::Admitted
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+enum GNode {
+    Fun(FunId),
+    Ctor(ClassId),
+    Global(GlobalId),
+}
+
+/// A frame's receivers while walking (as lowering numbered them).
+#[derive(Clone, Copy)]
+struct Fr {
+    dispatch: Option<ClassId>,
+    ext: Option<ClassRef>,
+}
+
+struct Walk<'a> {
+    p: &'a Program,
+    rows: &'a dyn Rows,
+    gen: ApiGen,
+    done: HashSet<GNode>,
+    path: Vec<String>,
+    /// For each class, the classes that are it or extend it (project).
+    subs: Vec<Vec<ClassId>>,
+}
+
+type R = Result<(), Refusal>;
+
+/// Implicit calls a constructed object may receive from the evaluator or a library function.
+const IMPLICIT: &[&str] = &["toString", "equals", "hashCode", "compareTo"];
+
+impl<'a> Walk<'a> {
+    fn new(p: &'a Program, rows: &'a dyn Rows, gen: ApiGen) -> Walk<'a> {
+        let n = p.classes.len();
+        let mut subs = vec![Vec::new(); n];
+        for c in 0..n as ClassId {
+            for s in lineage(p, c) {
+                subs[s as usize].push(c);
+            }
+        }
+        Walk { p, rows, gen, done: HashSet::new(), path: Vec::new(), subs }
+    }
+
+    fn label(&self, n: GNode) -> String {
+        match n {
+            GNode::Fun(f) => {
+                let fm = &self.p.funs[f as usize];
+                match fm.kind {
+                    FunKind::Getter => format!("get {}", self.p.sym(fm.name)),
+                    FunKind::Setter => format!("set {}", self.p.sym(fm.name)),
+                    _ => self.p.sym(fm.name).to_string(),
+                }
+            }
+            GNode::Ctor(c) => format!("{}()", self.p.sym(self.p.classes[c as usize].name)),
+            GNode::Global(g) => self.p.sym(self.p.globals[g as usize].name).to_string(),
+        }
+    }
+
+    fn entry(&mut self, e: Entry) -> R {
+        let n = match e {
+            Entry::Ctor(c) => GNode::Ctor(c),
+            Entry::Fun(f) => GNode::Fun(f),
+            Entry::Global(g) => GNode::Global(g),
+        };
+        let label = self.label(n);
+        self.node(n, &label)
+    }
+
+    /// A refusal found here, with the path to it.
+    fn stamp(&self, mut r: Refusal) -> Refusal {
+        if r.via.is_empty() && self.path.len() > 1 {
+            r.via = self.path.clone();
+        }
+        r
+    }
+
+    fn refused(&self, id: RefusalId) -> Refusal {
+        self.stamp(self.p.refusals[id as usize].clone())
+    }
+
+    fn node(&mut self, n: GNode, label: &str) -> R {
+        if !self.done.insert(n) {
+            return Ok(());
+        }
+        self.path.push(label.to_string());
+        let r = self.node_inner(n);
+        self.path.pop();
+        r
+    }
+
+    fn node_inner(&mut self, n: GNode) -> R {
+        let p = self.p;
+        match n {
+            GNode::Fun(f) => {
+                let fm = &p.funs[f as usize];
+                let dispatch = fm.owner.filter(|_| fm.kind != FunKind::Local);
+                let mut frames = vec![Fr { dispatch, ext: fm.receiver.map(|t| t.class) }];
+                self.fun_body(f, &mut frames)
+            }
+            GNode::Ctor(c) => {
+                let cl = &p.classes[c as usize];
+                if let Some(id) = cl.init_refused {
+                    return Err(self.refused(id));
+                }
+                let mut frames = vec![Fr { dispatch: Some(c), ext: None }];
+                for prm in cl.ctor_params.iter() {
+                    if let Some(d) = prm.default {
+                        self.expr(d, &mut frames)?;
+                    }
+                }
+                for a in cl.super_args.iter() {
+                    self.expr(a.value, &mut frames)?;
+                }
+                for e in cl.entries.iter() {
+                    for a in e.args.iter() {
+                        self.expr(a.value, &mut frames)?;
+                    }
+                }
+                for s in cl.init.iter() {
+                    let e = match s {
+                        InitStep::Field { init, .. } => *init,
+                        InitStep::Delegate { delegate, .. } => *delegate,
+                        InitStep::Block(b) => *b,
+                    };
+                    self.expr(e, &mut frames)?;
+                }
+                match cl.superclass {
+                    Some(SuperRef::Project(s)) => {
+                        let label = self.label(GNode::Ctor(s));
+                        self.node(GNode::Ctor(s), &label)?;
+                    }
+                    Some(SuperRef::Host(h)) => {
+                        // The host base's constructor (`Rule(config, "…")`) is a row.
+                        let at = p.loc(cl.pos);
+                        match self.rows.constructor(ClassRef::Host(h), cl.super_args.len(), self.gen) {
+                            Some(id) => match self.rows.status(id) {
+                                RowStatus::Verified => {}
+                                RowStatus::Unverified => return Err(self.stamp(Refusal::new(RefusalKind::UnknownMember(format!("{h:?}()")), format!("{h:?}(…)"), at))),
+                                RowStatus::Refused(k) => return Err(self.stamp(Refusal::new(k, format!("{h:?}(…)"), at))),
+                            },
+                            None => return Err(self.stamp(Refusal::new(RefusalKind::UnknownMember(format!("{h:?}()")), format!("{h:?}(…)"), at))),
+                        }
+                    }
+                    None => {}
+                }
+                // Members the evaluator or a library may call on the object.
+                for k in lineage(p, c) {
+                    let kc = &p.classes[k as usize];
+                    for &m in kc.methods.iter() {
+                        let fm = &p.funs[m as usize];
+                        let name = p.sym(fm.name);
+                        let visitor = fm.mods.override_ && name.starts_with("visit");
+                        if (IMPLICIT.contains(&name) || visitor) && fm.receiver.is_none() {
+                            self.node(GNode::Fun(m), name)?;
+                        }
+                    }
+                    for pr in kc.props.iter() {
+                        if pr.delegated {
+                            continue;
+                        }
+                        // Getters of overridden host properties (`issue`, `ruleId`) run when
+                        // the host reads them.
+                        if pr.mods.override_ {
+                            if let Some(g) = pr.getter {
+                                let label = self.label(GNode::Fun(g));
+                                self.node(GNode::Fun(g), &label)?;
+                            }
+                        }
+                    }
+                }
+                Ok(())
+            }
+            GNode::Global(g) => {
+                let gl = &p.globals[g as usize];
+                match gl.init {
+                    Body::Refused(id) => return Err(self.refused(id)),
+                    Body::Expr(e) => self.expr(e, &mut vec![Fr { dispatch: None, ext: None }])?,
+                    Body::Abstract => {}
+                }
+                if let Some(f) = gl.getter {
+                    let label = self.label(GNode::Fun(f));
+                    self.node(GNode::Fun(f), &label)?;
+                }
+                Ok(())
+            }
+        }
+    }
+
+    fn fun_body(&mut self, f: FunId, frames: &mut Vec<Fr>) -> R {
+        let fm = &self.p.funs[f as usize];
+        match fm.body {
+            Body::Refused(id) => Err(self.refused(id)),
+            Body::Abstract => Ok(()),
+            Body::Expr(b) => {
+                for prm in fm.params.iter() {
+                    if let Some(d) = prm.default {
+                        self.expr(d, frames)?;
+                    }
+                }
+                self.expr(b, frames)
+            }
+        }
+    }
+
+    fn here(&self, e: ExprId) -> SrcLoc {
+        self.p.loc(self.p.pos(e))
+    }
+
+    fn row(&self, id: RowId, e: ExprId) -> R {
+        match self.rows.status(id) {
+            RowStatus::Verified => Ok(()),
+            RowStatus::Unverified => {
+                let d = self.rows.describe(id);
+                Err(self.stamp(Refusal::new(RefusalKind::UnknownMember(d.clone()), d, self.here(e))))
+            }
+            RowStatus::Refused(k) => Err(self.stamp(Refusal::new(k, self.rows.describe(id), self.here(e)))),
+        }
+    }
+
+    /// The class `this` names.
+    fn this_class(&self, t: ThisRef, frames: &[Fr]) -> Option<ClassRef> {
+        let fr = frames.len().checked_sub(1 + t.depth as usize).and_then(|i| frames.get(i))?;
+        match t.slot {
+            RecvSlot::Dispatch => fr.dispatch.map(ClassRef::Project),
+            RecvSlot::Extension => fr.ext.filter(|c| *c != ClassRef::Builtin(BuiltinClass::Any)),
+        }
+    }
+
+    fn recv_class(&self, r: &Recv, frames: &[Fr]) -> Option<ClassRef> {
+        match r {
+            Recv::This(t) => self.this_class(*t, frames),
+            Recv::Object(o) => Some(ClassRef::Project(*o)),
+            Recv::Static(h) => Some(ClassRef::Host(*h)),
+            _ => None,
+        }
+    }
+
+    fn takes(&self, f: FunId, argc: Option<usize>) -> bool {
+        let Some(n) = argc else { return true };
+        let fm = &self.p.funs[f as usize];
+        if n > fm.params.len() {
+            return false;
+        }
+        let required = fm.params.iter().rposition(|p| p.default.is_none()).map_or(0, |i| i + 1);
+        n >= required
+    }
+
+    /// Project members a dynamic call / read of `name` on a receiver of class `recv` could run.
+    fn project_members(&self, recv: Option<ClassRef>, name: &str, call: bool, argc: Option<usize>) -> (Vec<GNode>, bool) {
+        let p = self.p;
+        let classes: Vec<ClassId> = match recv {
+            Some(ClassRef::Project(c)) => {
+                let mut v = lineage(p, c);
+                for &s in &self.subs[c as usize] {
+                    if !v.contains(&s) {
+                        v.push(s);
+                    }
+                }
+                v
+            }
+            Some(_) => return (Vec::new(), false),
+            None => (0..p.classes.len() as ClassId).collect(),
+        };
+        let mut out = Vec::new();
+        let mut found = false;
+        for c in classes {
+            let cl = &p.classes[c as usize];
+            if call {
+                for &m in cl.methods.iter() {
+                    let fm = &p.funs[m as usize];
+                    if fm.receiver.is_none() && p.sym(fm.name) == name && self.takes(m, argc) {
+                        found = true;
+                        out.push(GNode::Fun(m));
+                    }
+                }
+            }
+            for pr in cl.props.iter() {
+                if p.sym(pr.name) == name {
+                    found = true;
+                    if let Some(g) = pr.getter {
+                        out.push(GNode::Fun(g));
+                    }
+                }
+            }
+        }
+        (out, found)
+    }
+
+    /// A dynamic member call or read.
+    fn member(&mut self, e: ExprId, recv: &Recv, name: &str, call: bool, argc: Option<usize>, frames: &[Fr]) -> R {
+        let rc = self.recv_class(recv, frames);
+        if let Recv::Super { this, .. } = recv {
+            // `super.f()`: the project superclass's, else the host base's default.
+            let Some(ClassRef::Project(c)) = self.this_class(*this, frames) else { return Ok(()) };
+            let sups: Vec<ClassId> = lineage(self.p, c).into_iter().skip(1).collect();
+            for s in sups {
+                let (nodes, found) = self.project_members(Some(ClassRef::Project(s)), name, call, argc);
+                if found {
+                    for n in nodes {
+                        let l = self.label(n);
+                        self.node(n, &l)?;
+                    }
+                    return Ok(());
+                }
+            }
+            if visit::by_name(self.gen, name).is_some() || file_hook(name, self.gen).is_some() {
+                return Ok(());
+            }
+            return self.rows_of(e, None, name, call, argc);
+        }
+        let (nodes, found) = self.project_members(rc, name, call, argc);
+        for n in nodes {
+            let l = self.label(n);
+            self.node(n, &l)?;
+        }
+        match rc {
+            Some(ClassRef::Project(c)) if found => {
+                let _ = c;
+                Ok(())
+            }
+            Some(ClassRef::Project(c)) => {
+                // A host base's member.
+                let hosts: Vec<ClassRef> = lineage(self.p, c).iter().flat_map(|&k| self.host_bases(k)).collect();
+                if hosts.is_empty() {
+                    return self.rows_of(e, None, name, call, argc).or_else(|r| if found { Ok(()) } else { Err(r) });
+                }
+                let mut any = false;
+                for h in hosts {
+                    let rows = self.rows.member_rows(Some(h), name, call, argc, self.gen);
+                    for id in &rows {
+                        self.row(*id, e)?;
+                    }
+                    any |= !rows.is_empty();
+                }
+                if any || (call && visit::by_name(self.gen, name).is_some()) {
+                    Ok(())
+                } else {
+                    Err(self.missing(e, name))
+                }
+            }
+            Some(other) => self.rows_of(e, Some(other), name, call, argc),
+            None => {
+                let rows = self.rows.member_rows(None, name, call, argc, self.gen);
+                for id in &rows {
+                    self.row(*id, e)?;
+                }
+                if rows.is_empty() && !found {
+                    return Err(self.missing(e, name));
+                }
+                Ok(())
+            }
+        }
+    }
+
+    fn host_bases(&self, c: ClassId) -> Vec<ClassRef> {
+        let cl = &self.p.classes[c as usize];
+        cl.superclass.iter().chain(cl.interfaces.iter()).filter_map(|s| match s {
+            SuperRef::Host(h) => Some(ClassRef::Host(*h)),
+            SuperRef::Project(_) => None,
+        }).collect()
+    }
+
+    fn rows_of(&mut self, e: ExprId, recv: Option<ClassRef>, name: &str, call: bool, argc: Option<usize>) -> R {
+        let rows = self.rows.member_rows(recv, name, call, argc, self.gen);
+        if rows.is_empty() {
+            return Err(self.missing(e, name));
+        }
+        for id in rows {
+            self.row(id, e)?;
+        }
+        Ok(())
+    }
+
+    fn missing(&self, e: ExprId, name: &str) -> Refusal {
+        let kind = known_refusal(name).unwrap_or_else(|| RefusalKind::UnknownMember(name.to_string()));
+        self.stamp(Refusal::new(kind, name, self.here(e)))
+    }
+
+    fn visit_fun(&mut self, f: FunId) -> R {
+        let l = self.label(GNode::Fun(f));
+        self.node(GNode::Fun(f), &l)
+    }
+
+    fn visit_ctor(&mut self, c: ClassId) -> R {
+        let l = self.label(GNode::Ctor(c));
+        self.node(GNode::Ctor(c), &l)
+    }
+
+    /// Operator conventions on project classes (`a + b` calls a project `plus`).
+    fn operator(&mut self, name: &str) -> R {
+        let p = self.p;
+        for c in 0..p.classes.len() {
+            for &m in p.classes[c].methods.iter() {
+                let fm = &p.funs[m as usize];
+                if fm.receiver.is_none() && p.sym(fm.name) == name {
+                    self.visit_fun(m)?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn expr(&mut self, e: ExprId, frames: &mut Vec<Fr>) -> R {
+        let p = self.p;
+        match p.expr(e) {
+            Expr::Lambda(f) => {
+                let fm = &p.funs[*f as usize];
+                frames.push(Fr { dispatch: None, ext: fm.receiver.map(|t| t.class) });
+                let r = self.fun_body(*f, frames);
+                frames.pop();
+                return r;
+            }
+            Expr::LocalFun { fun, .. } => {
+                frames.push(Fr { dispatch: None, ext: None });
+                let r = self.fun_body(*fun, frames);
+                frames.pop();
+                return r;
+            }
+            Expr::Call { callee, recv, args, .. } => {
+                let argc = Some(args.len());
+                match callee {
+                    Callee::Fun(f) => self.visit_fun(*f)?,
+                    Callee::Ext(fs) => {
+                        for f in fs.iter() {
+                            self.visit_fun(*f)?;
+                        }
+                    }
+                    Callee::Method(name) => {
+                        let name = p.sym(*name).to_string();
+                        self.member(e, recv, &name, true, argc, frames)?;
+                    }
+                    Callee::Builtin(id) => self.row(*id, e)?,
+                    Callee::Ctor(c) => self.visit_ctor(*c)?,
+                    Callee::Invoke => {}
+                }
+                if let Recv::Object(o) = recv {
+                    self.visit_ctor(*o)?;
+                }
+            }
+            Expr::Get { recv, name, .. } => {
+                let name = p.sym(*name).to_string();
+                self.member(e, recv, &name, false, None, frames)?;
+                if let Recv::Object(o) = recv {
+                    self.visit_ctor(*o)?;
+                }
+            }
+            Expr::Global(g) => {
+                let l = self.label(GNode::Global(*g));
+                self.node(GNode::Global(*g), &l)?;
+            }
+            Expr::Object(o) => self.visit_ctor(*o)?,
+            Expr::EnumEntry { class, .. } => self.visit_ctor(*class)?,
+            Expr::Constant(id) => self.row(*id, e)?,
+            Expr::CallableRef(t) => match t {
+                RefTarget::Fun(f) => self.visit_fun(*f)?,
+                RefTarget::Ctor(c) => self.visit_ctor(*c)?,
+                RefTarget::Builtin(id) => self.row(*id, e)?,
+                RefTarget::Bound { name, .. } => {
+                    let name = p.sym(*name).to_string();
+                    let (nodes, found) = self.project_members(None, &name, true, None);
+                    for n in nodes {
+                        let l = self.label(n);
+                        self.node(n, &l)?;
+                    }
+                    let mut rows = self.rows.member_rows(None, &name, true, None, self.gen);
+                    rows.extend(self.rows.member_rows(None, &name, false, None, self.gen));
+                    for id in &rows {
+                        self.row(*id, e)?;
+                    }
+                    if !found && rows.is_empty() {
+                        return Err(self.missing(e, &name));
+                    }
+                }
+                RefTarget::Unbound { class, name } => {
+                    let name = p.sym(*name).to_string();
+                    let (nodes, found) = self.project_members(Some(*class), &name, true, None);
+                    for n in nodes {
+                        let l = self.label(n);
+                        self.node(n, &l)?;
+                    }
+                    if !found {
+                        let mut rows = self.rows.member_rows(Some(*class), &name, true, None, self.gen);
+                        rows.extend(self.rows.member_rows(Some(*class), &name, false, None, self.gen));
+                        if rows.is_empty() {
+                            return Err(self.missing(e, &name));
+                        }
+                        for id in &rows {
+                            self.row(*id, e)?;
+                        }
+                    }
+                }
+                RefTarget::Class(_) => {}
+            },
+            Expr::Binary { op, .. } => {
+                let name = match op {
+                    BinOp::Add => "plus",
+                    BinOp::Sub => "minus",
+                    BinOp::Mul => "times",
+                    BinOp::Div => "div",
+                    BinOp::Rem => "rem",
+                    BinOp::Lt | BinOp::Le | BinOp::Gt | BinOp::Ge => "compareTo",
+                    BinOp::Eq | BinOp::Ne => "equals",
+                    BinOp::In | BinOp::NotIn => "contains",
+                    BinOp::RangeTo => "rangeTo",
+                    _ => "",
+                };
+                if !name.is_empty() {
+                    self.operator(name)?;
+                }
+            }
+            Expr::Index { .. } => self.operator("get")?,
+            Expr::Assign { target: LValue::Index { .. }, .. } | Expr::AugAssign { target: LValue::Index { .. }, .. } => {
+                self.operator("get")?;
+                self.operator("set")?;
+            }
+            Expr::Assign { target: LValue::Prop { recv, name }, .. } | Expr::AugAssign { target: LValue::Prop { recv, name }, .. } | Expr::IncDec { target: LValue::Prop { recv, name }, .. } => {
+                self.setter(e, recv, *name, frames)?;
+            }
+            Expr::Assign { target: LValue::Global(g), .. } | Expr::AugAssign { target: LValue::Global(g), .. } => {
+                let l = self.label(GNode::Global(*g));
+                self.node(GNode::Global(*g), &l)?;
+            }
+            _ => {}
+        }
+        let mut kids = Vec::new();
+        expr_children(p, e, &mut kids);
+        for k in kids {
+            self.expr(k, frames)?;
+        }
+        Ok(())
+    }
+
+    /// `x.p = v`: a project setter, or a row (a library property written).
+    fn setter(&mut self, e: ExprId, recv: &Recv, name: Sym, frames: &[Fr]) -> R {
+        let p = self.p;
+        let n = p.sym(name).to_string();
+        let rc = self.recv_class(recv, frames);
+        let classes: Vec<ClassId> = match rc {
+            Some(ClassRef::Project(c)) => lineage(p, c).into_iter().chain(self.subs[c as usize].iter().copied()).collect(),
+            Some(_) => Vec::new(),
+            None => (0..p.classes.len() as ClassId).collect(),
+        };
+        let mut found = false;
+        for c in classes {
+            for pr in p.classes[c as usize].props.iter() {
+                if p.sym(pr.name) == n {
+                    found = true;
+                    if let Some(s) = pr.setter {
+                        self.visit_fun(s)?;
+                    }
+                }
+            }
+        }
+        if found {
+            return Ok(());
+        }
+        Err(self.stamp(Refusal::new(RefusalKind::UnknownMember(format!("{n}=")), format!("{n} = …"), self.here(e))))
+    }
+}
+
+/// The sub-expressions of an expression, in source order (lambda and local function bodies are
+/// separate functions and not included).
+pub fn expr_children(p: &Program, e: ExprId, out: &mut Vec<ExprId>) {
+    fn recv(r: &Recv, out: &mut Vec<ExprId>) {
+        if let Recv::Expr(x) = r {
+            out.push(*x);
+        }
+    }
+    fn lvalue(l: &LValue, out: &mut Vec<ExprId>) {
+        match l {
+            LValue::Prop { recv: r, .. } => recv(r, out),
+            LValue::Index { recv: r, index } => {
+                out.push(*r);
+                out.extend(index.iter().copied());
+            }
+            _ => {}
+        }
+    }
+    match p.expr(e) {
+        Expr::Lit(_) | Expr::Local(_) | Expr::DelegatedLocal(_) | Expr::LocalFun { .. } | Expr::This(_) | Expr::Field { .. } | Expr::Global(_) | Expr::Object(_) | Expr::EnumEntry { .. } | Expr::Constant(_) | Expr::Lambda(_) | Expr::Break(_) | Expr::Continue(_) => {}
+        Expr::Template(parts) => {
+            for part in parts.iter() {
+                if let TemplatePart::Expr(x) = part {
+                    out.push(*x);
+                }
+            }
+        }
+        Expr::Let { init, .. } => out.extend(init.iter().copied()),
+        Expr::Destructure { init, .. } => out.push(*init),
+        Expr::Assign { target, value } | Expr::AugAssign { target, value, .. } => {
+            lvalue(target, out);
+            out.push(*value);
+        }
+        Expr::IncDec { target, .. } => lvalue(target, out),
+        Expr::Get { recv: r, .. } => recv(r, out),
+        Expr::Call { recv: r, args, .. } => {
+            recv(r, out);
+            out.extend(args.iter().map(|a| a.value));
+        }
+        Expr::CallableRef(t) => {
+            if let RefTarget::Bound { recv: r, .. } = t {
+                out.push(*r);
+            }
+        }
+        Expr::Block(items) => out.extend(items.iter().copied()),
+        Expr::If { cond, then, els } => {
+            out.push(*cond);
+            out.push(*then);
+            out.extend(els.iter().copied());
+        }
+        Expr::When(w) => {
+            out.extend(w.subject.iter().copied());
+            for b in w.branches.iter() {
+                for c in b.conds.iter() {
+                    match c {
+                        WhenCond::Value(x) => out.push(*x),
+                        WhenCond::In { range, .. } => out.push(*range),
+                        WhenCond::Is { .. } => {}
+                    }
+                }
+                out.extend(b.guard.iter().copied());
+                out.push(b.body);
+            }
+            out.extend(w.els.iter().copied());
+        }
+        Expr::For { iter, body, .. } => {
+            out.push(*iter);
+            out.push(*body);
+        }
+        Expr::While { cond, body, do_while, .. } => {
+            if *do_while {
+                out.push(*body);
+                out.push(*cond);
+            } else {
+                out.push(*cond);
+                out.push(*body);
+            }
+        }
+        Expr::Return { value, .. } => out.extend(value.iter().copied()),
+        Expr::Throw(x) | Expr::NotNull(x) => out.push(*x),
+        Expr::Binary { l, r, .. } | Expr::Logic { l, r, .. } | Expr::Elvis { l, r } => {
+            out.push(*l);
+            out.push(*r);
+        }
+        Expr::Unary { e: x, .. } | Expr::Is { e: x, .. } | Expr::As { e: x, .. } => out.push(*x),
+        Expr::Index { recv: r, index } => {
+            out.push(*r);
+            out.extend(index.iter().copied());
+        }
+    }
+}
+

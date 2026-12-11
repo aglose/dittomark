@@ -22,13 +22,46 @@
 //!
 //! A file of the module with a syntax error lowers nothing: every declaration it has is absent,
 //! and a rule that names one is refused (`syntax-error`).
+//!
+//! # How names meet the builtin table
+//!
+//! Lowering asks the table (through `admit::Rows`, the same view admission uses) only whether a
+//! row of a name exists, whatever its status: `listOf(…)` lowers to `Callee::Builtin(row)` while
+//! the row is still `Unverified`, and admission refuses the rules that reach it until the row is
+//! `Verified`. A name no row and no declaration has is refused here, at its place. The table is
+//! built once per process from every package's `register`, so a row added by P-stdlib, P-psi or
+//! P-detekt changes what lowers and what is admitted with no change here.
+//!
+//! # Conventions the evaluator relies on (P-eval)
+//!
+//! - A lambda without a parameter list has one parameter, the implicit `it` (slot 0); callers of
+//!   a lambda that takes none (`run { }`, `apply { }`, `lazy { }`) pass no argument and the slot
+//!   stays unset.
+//! - A local function lives in its slot (`Expr::LocalFun`); it is called with `Callee::Invoke` on
+//!   `Expr::Local` of that slot.
+//! - A member extension (`Fun::owner` and `Fun::receiver` both set) called with `Callee::Fun` /
+//!   `Callee::Ext`: the call's `recv` is the extension receiver; the dispatch receiver is the
+//!   owner's object when the owner is an `object` / companion, else the nearest receiver of the
+//!   closure chain that is an instance of the owner.
+//! - Frames that belong to no function (a constructor, a property or global initialiser, an enum
+//!   entry's arguments) number their loops under `LoopRef::owner == NO_FUN`.
+//! - `Callee::Builtin` of a constructor row with `Recv::None`; of a static member with
+//!   `Recv::Static(host)` for host classes and `Recv::None` for builtin classes.
 
 #![allow(dead_code)]
 
+use super::admit::{self, Rows, TableRows};
+use super::allow::{BuiltinClass, HostClass, RowId, Table};
 use super::index::ModuleIndex;
-use super::ir::{ClassId, Program};
-use super::spec::ApiGen;
+use super::ir::*;
+use super::psi::{classes as psic, visit, PsiClass};
+use super::spec::{ApiGen, Refusal, RefusalKind, SrcLoc};
+use crate::kotlin::{KtFile, Soft, K, T};
+use std::collections::HashMap;
 use std::sync::Arc;
+
+/// The owner of a loop in a frame that belongs to no function (see the module docs).
+pub const NO_FUN: FunId = u32::MAX;
 
 /// The lowered module.
 #[derive(Debug, Default)]
@@ -37,6 +70,18 @@ pub struct Lowered {
     /// For each class of the index (`ModuleIndex::classes`, by index), its class in the program
     /// (`None` where lowering has none: a class of a file with syntax errors).
     pub class_ids: Vec<Option<ClassId>>,
+    /// (P-lower, additive) The providers of the module and how each makes its rules.
+    pub providers: Vec<ProviderLow>,
+    /// (P-lower, additive) For each index class, whether its file has syntax errors.
+    pub class_in_bad_file: Vec<bool>,
+}
+
+/// A provider class and the factory of each rule class it registers (`Err`: the factory could
+/// not be lowered, the refusal of that rule).
+#[derive(Debug, Clone)]
+pub struct ProviderLow {
+    pub class: ClassId,
+    pub factories: Vec<(ClassId, Result<Factory, Refusal>)>,
 }
 
 impl Lowered {
@@ -44,26 +89,3662 @@ impl Lowered {
     pub fn class_of(&self, index_class: u32) -> Option<ClassId> {
         self.class_ids.get(index_class as usize).copied().flatten()
     }
-}
 
-/// Lower a module. E0: an empty program that knows its files (nothing is admitted from it).
-pub fn lower(gen: Option<ApiGen>, idx: &ModuleIndex) -> Lowered {
-    let program = Program { gen, files: idx.files.iter().map(|f| Arc::from(f.rel.as_str())).collect(), ..Program::default() };
-    Lowered { program, class_ids: vec![None; idx.classes.len()] }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_e0_lowering_keeps_the_files() {
-        let mut problems = Vec::new();
-        let idx = ModuleIndex::from_sources(vec![("m/R.kt".to_string(), b"class R".to_vec())], &mut problems);
-        let l = lower(Some(ApiGen::V2), &idx);
-        assert_eq!(l.program.files.len(), 1);
-        assert!(l.program.classes.is_empty());
-        assert_eq!(l.class_ids.len(), idx.classes.len());
-        assert_eq!(l.class_of(0), None);
+    /// How a provider makes a rule class: `None` when the provider's code does not name it (the
+    /// default, `Factory::Ctor`, then applies).
+    pub fn factory(&self, provider: ClassId, rule: ClassId) -> Option<&Result<Factory, Refusal>> {
+        let p = self.providers.iter().find(|p| p.class == provider)?;
+        p.factories.iter().find(|(c, _)| *c == rule).map(|(_, f)| f)
     }
+}
+
+/// Lower a module against the global builtin table.
+pub fn lower(gen: Option<ApiGen>, idx: &ModuleIndex) -> Lowered {
+    lower_with(gen, idx, &TableRows(Table::global()))
+}
+
+/// Lower a module against a view of the builtin table (a test's fake table, or
+/// `admit::AssumeRows` for the language-only partition).
+pub fn lower_with(gen: Option<ApiGen>, idx: &ModuleIndex, rows: &dyn Rows) -> Lowered {
+    let mut lw = Lw::new(gen, idx, rows);
+    lw.run();
+    let class_in_bad_file = idx.classes.iter().map(|c| lw.bad[c.file as usize]).collect();
+    Lowered { program: lw.p, class_ids: lw.cid, providers: lw.providers, class_in_bad_file }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Static types: only what lowering needs to pick a receiver (no inference).
+// ---------------------------------------------------------------------------------------------
+
+/// What lowering knows of an expression's class: a declared type, a constructor call, `this`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum STy {
+    Unknown,
+    Class(ClassRef),
+}
+
+/// A type name, resolved.
+#[derive(Clone, Debug, PartialEq)]
+enum TyRes {
+    Class(ClassRef),
+    /// A type parameter of the enclosing function or class.
+    Param,
+    /// A type of the compiler's semantic model (`BindingContext`, `KaSession`, …) or a
+    /// type-resolution marker.
+    Typed(String),
+    /// A class of the detekt API that marks autocorrect (`AutoCorrectable`).
+    Mutation(String),
+    /// An annotation or marker with no run-time meaning for a rule.
+    Inert,
+    Unknown(String),
+}
+
+const API_V1: &str = "io.gitlab.arturbosch.detekt.api";
+const API_V2: &str = "dev.detekt.api";
+
+fn unshade(fq: &str) -> String {
+    match fq.strip_prefix("org.jetbrains.kotlin.com.intellij.") {
+        Some(r) => format!("com.intellij.{r}"),
+        None => fq.to_string(),
+    }
+}
+
+/// A detekt API class by simple name (the package was checked by the caller).
+fn api_class(name: &str) -> Option<HostClass> {
+    Some(match name {
+        "Rule" => HostClass::Rule,
+        "BaseRule" => HostClass::BaseRule,
+        "DetektVisitor" => HostClass::Visitor,
+        "RuleSetProvider" => HostClass::RuleSetProvider,
+        "RuleSet" => HostClass::RuleSet,
+        "RuleSetId" => HostClass::RuleSetId,
+        "RuleName" => HostClass::RuleName,
+        "Config" => HostClass::Config,
+        "Entity" => HostClass::Entity,
+        "Location" => HostClass::Location,
+        "SourceLocation" => HostClass::SourceLocation,
+        "TextLocation" => HostClass::TextLocation,
+        "Finding" => HostClass::Finding,
+        "CodeSmell" => HostClass::CodeSmell,
+        "CorrectableCodeSmell" => HostClass::CorrectableCodeSmell,
+        "ThresholdedCodeSmell" => HostClass::ThresholdedCodeSmell,
+        "Metric" => HostClass::Metric,
+        "Issue" => HostClass::Issue,
+        "Severity" => HostClass::Severity,
+        "Debt" => HostClass::Debt,
+        _ => return None,
+    })
+}
+
+/// A compiler helper class by fully qualified name (unshaded).
+fn helper_class(fq: &str) -> Option<HostClass> {
+    Some(match fq {
+        "org.jetbrains.kotlin.psi.KtTreeVisitorVoid" | "org.jetbrains.kotlin.psi.KtVisitorVoid" | "org.jetbrains.kotlin.psi.KtVisitor" | "com.intellij.psi.PsiElementVisitor" | "com.intellij.psi.PsiRecursiveElementVisitor" => HostClass::Visitor,
+        "org.jetbrains.kotlin.name.FqName" => HostClass::FqName,
+        "org.jetbrains.kotlin.name.Name" => HostClass::Name,
+        "org.jetbrains.kotlin.resolve.ImportPath" => HostClass::ImportPath,
+        "com.intellij.openapi.util.TextRange" => HostClass::TextRange,
+        "com.intellij.psi.tree.IElementType" | "org.jetbrains.kotlin.lexer.KtToken" | "org.jetbrains.kotlin.lexer.KtModifierKeywordToken" | "org.jetbrains.kotlin.lexer.KtSingleValueToken" | "org.jetbrains.kotlin.lexer.KtKeywordToken" => HostClass::ElementType,
+        "com.intellij.psi.tree.TokenSet" => HostClass::TokenSet,
+        "com.intellij.lang.ASTNode" => HostClass::AstNode,
+        "org.jetbrains.kotlin.lexer.KtTokens" => HostClass::KtTokens,
+        "org.jetbrains.kotlin.KtNodeTypes" => HostClass::KtNodeTypes,
+        "org.jetbrains.kotlin.psi.stubs.elements.KtStubElementTypes" => HostClass::KtStubElementTypes,
+        "org.jetbrains.kotlin.psi.KtPsiUtil" => HostClass::KtPsiUtil,
+        "com.intellij.psi.util.PsiTreeUtil" => HostClass::PsiTreeUtil,
+        "org.jetbrains.kotlin.util.OperatorNameConventions" => HostClass::OperatorNameConventions,
+        _ => return None,
+    })
+}
+
+/// The Kotlin and JDK classes the stdlib models, by the simple name a default import gives them.
+fn builtin_by_name(name: &str) -> Option<BuiltinClass> {
+    use BuiltinClass as B;
+    Some(match name {
+        "Any" => B::Any,
+        "Unit" => B::Unit,
+        "Nothing" => B::Nothing,
+        "Boolean" => B::Boolean,
+        "Int" => B::Int,
+        "Long" => B::Long,
+        "Double" => B::Double,
+        "Char" => B::Char,
+        "Number" => B::Number,
+        "Comparable" => B::Comparable,
+        "CharSequence" => B::CharSequence,
+        "String" => B::String,
+        "Iterable" | "MutableIterable" => B::Iterable,
+        "Collection" | "MutableCollection" => B::Collection,
+        "List" => B::List,
+        "MutableList" | "ArrayList" => B::MutableList,
+        "Set" => B::Set,
+        "MutableSet" | "LinkedHashSet" => B::MutableSet,
+        "Map" => B::Map,
+        "MutableMap" | "LinkedHashMap" => B::MutableMap,
+        "Pair" => B::Pair,
+        "Triple" => B::Triple,
+        "IntRange" => B::IntRange,
+        "CharRange" => B::CharRange,
+        "IndexedValue" => B::IndexedValue,
+        "Sequence" => B::Sequence,
+        "Array" => B::Array,
+        "Lazy" => B::Lazy,
+        "Regex" => B::Regex,
+        "RegexOption" => B::RegexOption,
+        "MatchResult" => B::MatchResult,
+        "StringBuilder" => B::StringBuilder,
+        "Comparator" => B::Comparator,
+        "Enum" => B::Enum,
+        "Throwable" | "Exception" | "RuntimeException" | "IllegalStateException" | "IllegalArgumentException" => B::Throwable,
+        _ => return None,
+    })
+}
+
+/// A builtin class by fully qualified name.
+fn builtin_by_fq(fq: &str) -> Option<BuiltinClass> {
+    let (pkg, name) = fq.rsplit_once('.')?;
+    match (pkg, name) {
+        ("kotlin.collections", "Map.Entry") | ("kotlin.collections.Map", "Entry") => Some(BuiltinClass::MapEntry),
+        ("kotlin.reflect", "KClass") => Some(BuiltinClass::KClass),
+        ("kotlin" | "kotlin.collections" | "kotlin.text" | "kotlin.ranges" | "kotlin.sequences" | "kotlin.comparisons" | "java.lang" | "java.util", _) => builtin_by_name(name),
+        _ => None,
+    }
+}
+
+/// Packages whose classes are the compiler's semantic model (type resolution).
+fn typed_package(fq: &str) -> bool {
+    const TYPED: [&str; 6] = ["org.jetbrains.kotlin.analysis.api", "org.jetbrains.kotlin.descriptors", "org.jetbrains.kotlin.types", "org.jetbrains.kotlin.resolve.BindingContext", "org.jetbrains.kotlin.resolve.calls", "org.jetbrains.kotlin.resolve.descriptorUtil"];
+    TYPED.iter().any(|p| fq == *p || fq.strip_prefix(p).is_some_and(|r| r.starts_with('.')))
+}
+
+fn marker_simple(name: &str) -> Option<TyRes> {
+    match name {
+        "RequiresTypeResolution" | "RequiresAnalysisApi" | "RequiresFullAnalysis" => Some(TyRes::Typed(name.to_string())),
+        "AutoCorrectable" => Some(TyRes::Mutation(name.to_string())),
+        "Configuration" | "ActiveByDefault" | "Alias" | "AutoService" | "Suppress" | "JvmStatic" | "JvmField" | "JvmOverloads" | "Deprecated" | "Synchronized" | "Volatile" => Some(TyRes::Inert),
+        _ => None,
+    }
+}
+
+/// A type known by fully qualified name (`a.b.C`, unshaded).
+fn external_fq(fq: &str) -> Option<TyRes> {
+    let fq = unshade(fq);
+    if let Some(c) = psic::by_fq(&fq) {
+        return Some(TyRes::Class(ClassRef::Psi(c)));
+    }
+    if let Some(h) = helper_class(&fq) {
+        return Some(TyRes::Class(ClassRef::Host(h)));
+    }
+    for api in [API_V1, API_V2] {
+        if let Some(name) = fq.strip_prefix(api).and_then(|r| r.strip_prefix('.')) {
+            if let Some(m) = marker_simple(name) {
+                return Some(m);
+            }
+            if let Some(h) = api_class(name) {
+                return Some(TyRes::Class(ClassRef::Host(h)));
+            }
+            return Some(TyRes::Unknown(fq.clone()));
+        }
+    }
+    if let Some(b) = builtin_by_fq(&fq) {
+        return Some(TyRes::Class(ClassRef::Builtin(b)));
+    }
+    if typed_package(&fq) {
+        return Some(TyRes::Typed(fq.clone()));
+    }
+    let simple = fq.rsplit('.').next().unwrap_or(&fq);
+    if let Some(m) = marker_simple(simple) {
+        if !matches!(m, TyRes::Inert) || fq.starts_with("kotlin.") || fq.starts_with("com.google.auto.service") || fq.starts_with("dev.detekt") || fq.starts_with("io.gitlab") {
+            return Some(m);
+        }
+    }
+    None
+}
+
+/// The names a stdlib function takes a lambda with a receiver under (`this` inside is the
+/// receiver): the receiver lambda is the last argument.
+fn receiver_lambda_fn(name: &str, has_recv: bool) -> Option<STy> {
+    match name {
+        "apply" | "run" if has_recv => Some(STy::Unknown),
+        "with" if !has_recv => Some(STy::Unknown),
+        "buildString" if !has_recv => Some(STy::Class(ClassRef::Builtin(BuiltinClass::StringBuilder))),
+        "buildList" if !has_recv => Some(STy::Class(ClassRef::Builtin(BuiltinClass::MutableList))),
+        "buildSet" if !has_recv => Some(STy::Class(ClassRef::Builtin(BuiltinClass::MutableSet))),
+        "buildMap" if !has_recv => Some(STy::Class(ClassRef::Builtin(BuiltinClass::MutableMap))),
+        _ => None,
+    }
+}
+
+/// Methods that change a collection (a call on shared state with one of these is `shared-state`).
+const MUTATORS: &[&str] = &["add", "addAll", "remove", "removeAll", "removeIf", "retainAll", "clear", "put", "putAll", "set", "getOrPut", "removeAt", "removeFirst", "removeLast", "addFirst", "addLast", "plusAssign", "minusAssign", "sort", "sortBy", "sortWith", "reverse", "shuffle", "replaceAll", "compute", "computeIfAbsent", "merge", "append", "appendLine", "insert", "setLength"];
+
+/// `operator fun`s whose conventions the evaluator does not call into project code for.
+const UNSUPPORTED_OPERATORS: &[&str] = &["invoke", "iterator", "next", "hasNext", "getValue", "setValue", "provideDelegate", "plusAssign", "minusAssign", "timesAssign", "divAssign", "remAssign", "inc", "dec"];
+
+// ---------------------------------------------------------------------------------------------
+// The lowerer: declarations.
+// ---------------------------------------------------------------------------------------------
+
+/// What lowering keeps of a class beyond the IR.
+#[derive(Default, Clone)]
+struct CMeta {
+    index: Option<u32>,
+    file: u32,
+    node: u32,
+    /// The detekt / compiler base class (`Rule`, `KtTreeVisitorVoid`) or interface
+    /// (`RuleSetProvider`) the class extends, itself or through project bases.
+    host_bases: Vec<HostClass>,
+    /// Direct project supertypes.
+    supers: Vec<ClassId>,
+    /// Member functions declared in the class (extensions included): name and id.
+    funs: Vec<(String, FunId)>,
+    /// Properties declared in the class (constructor `val`s included): name, mutable, index in
+    /// `Class::props`.
+    props: Vec<(String, bool, usize)>,
+    /// Nested classes by name.
+    nested: Vec<(String, ClassId)>,
+    /// Type parameters.
+    tparams: Vec<String>,
+    /// Why the class cannot be constructed (a type-resolution marker, an unknown supertype).
+    blocker: Option<Refusal>,
+    /// Whether some project class extends it.
+    extended: bool,
+}
+
+/// A top-level function or extension property getter.
+#[derive(Clone)]
+struct TopFun {
+    name: String,
+    file: u32,
+    fun: FunId,
+    private: bool,
+    /// Declared on an extension receiver (function or property).
+    ext: bool,
+    prop: bool,
+}
+
+#[derive(Clone)]
+struct TopProp {
+    name: String,
+    file: u32,
+    global: GlobalId,
+    private: bool,
+    mutable: bool,
+}
+
+/// A body to lower once every declaration is known.
+#[derive(Clone, Copy)]
+enum Job {
+    /// A function declared at `node` (member, top-level, accessor).
+    Fun { fun: FunId, file: u32, node: u32, class: Option<ClassId> },
+    /// A class's constructor, initialisers and super call.
+    Class(ClassId),
+    /// A top-level property's initialiser.
+    Global { global: GlobalId, file: u32, node: u32 },
+}
+
+struct Lw<'a> {
+    idx: &'a ModuleIndex,
+    gen: ApiGen,
+    rows: &'a dyn Rows,
+    p: Program,
+    syms: HashMap<String, Sym>,
+    bad: Vec<bool>,
+    cid: Vec<Option<ClassId>>,
+    cm: Vec<CMeta>,
+    by_fq: HashMap<String, ClassId>,
+    tops: Vec<TopFun>,
+    top_props: Vec<TopProp>,
+    jobs: Vec<Job>,
+    providers: Vec<ProviderLow>,
+    /// Names declared in files with syntax errors: a reference to one is `syntax-error`.
+    bad_names: Vec<String>,
+    /// For each expression, its file and node (provider factories are re-lowered from them).
+    nodes: Vec<(u32, u32)>,
+    /// Declared functions' file and node.
+    fun_nodes: HashMap<FunId, (u32, u32)>,
+    /// Declared functions' parameters: whether each has a default.
+    fun_defaults: HashMap<FunId, Vec<bool>>,
+}
+
+type R<T> = Result<T, Refusal>;
+
+impl<'a> Lw<'a> {
+    fn new(gen: Option<ApiGen>, idx: &'a ModuleIndex, rows: &'a dyn Rows) -> Lw<'a> {
+        let p = Program { gen, files: idx.files.iter().map(|f| Arc::from(f.rel.as_str())).collect(), ..Program::default() };
+        let bad = idx.files.iter().map(|f| f.ws.syntax_errors > 0 || f.ws.tree.len() == 0).collect();
+        Lw { idx, gen: gen.unwrap_or(ApiGen::V2), rows, p, syms: HashMap::new(), bad, cid: vec![None; idx.classes.len()], cm: Vec::new(), by_fq: HashMap::new(), tops: Vec::new(), top_props: Vec::new(), jobs: Vec::new(), providers: Vec::new(), bad_names: Vec::new(), nodes: Vec::new(), fun_nodes: HashMap::new(), fun_defaults: HashMap::new() }
+    }
+
+    fn sym(&mut self, s: &str) -> Sym {
+        if let Some(&id) = self.syms.get(s) {
+            return id;
+        }
+        let id = self.p.syms.len() as Sym;
+        self.p.syms.push(Arc::from(s));
+        self.syms.insert(s.to_string(), id);
+        id
+    }
+
+    fn kt(&self, fi: u32) -> KtFile<'a> {
+        self.idx.file(fi).kt()
+    }
+
+    fn pos(&self, fi: u32, node: u32) -> Pos {
+        let f = self.kt(fi);
+        let (line, col) = f.lexed.line_col(f.src, f.span(node).0);
+        Pos { file: fi as FileId, line, col }
+    }
+
+    fn loc(&self, fi: u32, node: u32) -> SrcLoc {
+        self.p.loc(self.pos(fi, node))
+    }
+
+    fn refusal(&self, kind: RefusalKind, construct: impl Into<String>, fi: u32, node: u32) -> Refusal {
+        Refusal::new(kind, construct, self.loc(fi, node))
+    }
+
+    fn push_refusal(&mut self, r: Refusal) -> RefusalId {
+        self.p.refusals.push(r);
+        (self.p.refusals.len() - 1) as RefusalId
+    }
+
+    fn run(&mut self) {
+        self.declare_classes();
+        self.resolve_supers();
+        self.declare_members();
+        self.declare_tops();
+        let jobs = std::mem::take(&mut self.jobs);
+        for j in jobs {
+            match j {
+                Job::Fun { fun, file, node, class } => self.lower_fun_body(fun, file, node, class),
+                Job::Class(c) => self.lower_class_init(c),
+                Job::Global { global, file, node } => self.lower_global(global, file, node),
+            }
+        }
+        self.lower_providers();
+    }
+
+    // --- Classes --------------------------------------------------------------------------------
+
+    fn declare_classes(&mut self) {
+        let idx = self.idx;
+        for (fi, file) in idx.files.iter().enumerate() {
+            if self.bad[fi] {
+                let f = file.kt();
+                for n in 0..f.tree.len() {
+                    if matches!(f.tree.k(n), K::Class | K::ObjectDeclaration | K::Fun | K::Property) {
+                        if let Some(name) = f.name(n) {
+                            self.bad_names.push(String::from_utf8_lossy(name).into_owned());
+                        }
+                    }
+                }
+            }
+        }
+        for ci in 0..idx.classes.len() as u32 {
+            let c = idx.class(ci);
+            if self.bad[c.file as usize] {
+                continue;
+            }
+            let f = self.kt(c.file);
+            let kind = if c.companion {
+                ClassKind::Companion
+            } else if c.object {
+                ClassKind::Object
+            } else if c.interface {
+                ClassKind::Interface
+            } else if f.has_modifier(c.node, Soft::Enum) {
+                ClassKind::Enum
+            } else {
+                ClassKind::Class
+            };
+            let fq = idx.fq_name(ci);
+            let annotations: Vec<Sym> = f.annotations(c.node).map(|a| String::from_utf8_lossy(f.annotation_name(a)).into_owned()).collect::<Vec<_>>().into_iter().map(|a| self.sym(&a)).collect();
+            let mods = self.mods(c.file, c.node);
+            let id = self.p.classes.len() as ClassId;
+            let name = self.sym(&c.name);
+            let fq_sym = self.sym(&fq);
+            let tparams = self.type_params(c.file, c.node);
+            self.p.classes.push(Class {
+                name,
+                fq: fq_sym,
+                kind,
+                data: f.has_modifier(c.node, Soft::Data),
+                sealed: f.has_modifier(c.node, Soft::Sealed),
+                mods,
+                outer: None,
+                inner: f.has_modifier(c.node, Soft::Inner),
+                superclass: None,
+                interfaces: Box::new([]),
+                super_args: Box::new([]),
+                ctor_params: Box::new([]),
+                ctor_frame: 0,
+                fields: Box::new([]),
+                init: Box::new([]),
+                init_refused: None,
+                methods: Box::new([]),
+                props: Box::new([]),
+                companion: None,
+                entries: Box::new([]),
+                annotations: annotations.into_boxed_slice(),
+                pos: self.pos(c.file, f.name_node(c.node).unwrap_or(c.node)),
+            });
+            self.cm.push(CMeta { index: Some(ci), file: c.file, node: c.node, tparams, ..CMeta::default() });
+            self.cid[ci as usize] = Some(id);
+            self.by_fq.insert(fq, id);
+        }
+        for ci in 0..idx.classes.len() as u32 {
+            let Some(id) = self.cid[ci as usize] else { continue };
+            let c = idx.class(ci);
+            if let Some(o) = c.outer.and_then(|o| self.cid[o as usize]) {
+                self.p.classes[id as usize].outer = Some(o);
+                self.cm[o as usize].nested.push((c.name.clone(), id));
+                if c.companion {
+                    self.p.classes[o as usize].companion = Some(id);
+                }
+            }
+        }
+    }
+
+    fn mods(&self, fi: u32, node: u32) -> Mods {
+        let f = self.kt(fi);
+        Mods {
+            open: f.has_modifier(node, Soft::Open),
+            abstract_: f.has_modifier(node, Soft::Abstract),
+            override_: f.has_modifier(node, Soft::Override),
+            private: f.has_modifier(node, Soft::Private),
+            protected: f.has_modifier(node, Soft::Protected),
+            internal: f.has_modifier(node, Soft::Internal),
+            inline: f.has_modifier(node, Soft::Inline),
+        }
+    }
+
+    fn type_params(&self, fi: u32, node: u32) -> Vec<String> {
+        let f = self.kt(fi);
+        let Some(list) = f.tree.child(node, K::TypeParameterList) else { return Vec::new() };
+        f.tree.children(list).filter(|&t| f.tree.k(t) == K::TypeParameter).filter_map(|t| f.name(t).map(|n| String::from_utf8_lossy(n).into_owned())).collect()
+    }
+
+    /// Supertypes: project classes, host bases, markers.
+    fn resolve_supers(&mut self) {
+        for id in 0..self.cm.len() as ClassId {
+            let (file, node) = (self.cm[id as usize].file, self.cm[id as usize].node);
+            let f = self.kt(file);
+            let tree = f.tree;
+            let Some(list) = tree.child(node, K::SuperTypeList) else { continue };
+            let mut superclass = None;
+            let mut interfaces = Vec::new();
+            for entry in tree.children(list) {
+                let Some(tref) = tree.child(entry, K::TypeReference) else { continue };
+                let call = tree.k(entry) == K::SuperTypeCallEntry;
+                if tree.k(entry) == K::DelegatedSuperTypeEntry {
+                    self.block_class(id, self.refusal(RefusalKind::Syntax("delegation by".into()), f.text_str(entry), file, entry));
+                    continue;
+                }
+                let (res, written) = self.type_ref(file, tref, Some(id), &[]);
+                match res {
+                    TyRes::Class(ClassRef::Project(b)) => {
+                        self.cm[id as usize].supers.push(b);
+                        self.cm[b as usize].extended = true;
+                        let is_iface = self.p.classes[b as usize].kind == ClassKind::Interface;
+                        if is_iface {
+                            interfaces.push(SuperRef::Project(b));
+                        } else {
+                            superclass = Some(SuperRef::Project(b));
+                        }
+                    }
+                    TyRes::Class(ClassRef::Host(h)) => {
+                        if h == HostClass::RuleSetProvider || !call {
+                            interfaces.push(SuperRef::Host(h));
+                        } else {
+                            superclass = Some(SuperRef::Host(h));
+                        }
+                        self.cm[id as usize].host_bases.push(h);
+                    }
+                    TyRes::Class(ClassRef::Builtin(BuiltinClass::Comparable | BuiltinClass::Comparator)) => {
+                        self.block_class(id, self.refusal(RefusalKind::Syntax("Comparable / Comparator implementation".into()), written, file, entry));
+                    }
+                    TyRes::Typed(t) => self.block_class(id, self.refusal(RefusalKind::Typed, t, file, entry)),
+                    TyRes::Mutation(t) => self.block_class(id, self.refusal(RefusalKind::PsiMutation, t, file, entry)),
+                    TyRes::Inert => {}
+                    TyRes::Class(_) | TyRes::Param | TyRes::Unknown(_) => {
+                        let kind = self.unknown_class_kind(&written);
+                        self.block_class(id, self.refusal(kind, written, file, entry));
+                    }
+                }
+            }
+            let c = &mut self.p.classes[id as usize];
+            c.superclass = superclass;
+            c.interfaces = interfaces.into_boxed_slice();
+        }
+        // Type-resolution annotations on the class itself.
+        for id in 0..self.cm.len() as ClassId {
+            let anns: Vec<String> = self.p.classes[id as usize].annotations.iter().map(|&s| self.p.sym(s).to_string()).collect();
+            for a in anns {
+                if matches!(marker_simple(&a), Some(TyRes::Typed(_))) {
+                    let (file, node) = (self.cm[id as usize].file, self.cm[id as usize].node);
+                    self.block_class(id, self.refusal(RefusalKind::Typed, format!("@{a}"), file, node));
+                }
+            }
+        }
+        // Host bases through project supers.
+        for id in 0..self.cm.len() as ClassId {
+            let mut bases = Vec::new();
+            for s in self.all_supers(id) {
+                for &h in &self.cm[s as usize].host_bases {
+                    if !bases.contains(&h) {
+                        bases.push(h);
+                    }
+                }
+            }
+            for h in bases {
+                if !self.cm[id as usize].host_bases.contains(&h) {
+                    self.cm[id as usize].host_bases.push(h);
+                }
+            }
+        }
+    }
+
+    fn unknown_class_kind(&self, written: &str) -> RefusalKind {
+        let simple = written.rsplit('.').next().unwrap_or(written);
+        if self.bad_names.iter().any(|n| n == simple) {
+            return RefusalKind::SyntaxError;
+        }
+        if let Some(k) = admit::known_refusal(simple) {
+            return k;
+        }
+        RefusalKind::UnknownClass(written.to_string())
+    }
+
+    fn block_class(&mut self, id: ClassId, r: Refusal) {
+        if self.cm[id as usize].blocker.is_none() {
+            self.cm[id as usize].blocker = Some(r);
+        }
+    }
+
+    /// Every project supertype of a class, transitively, nearest first.
+    fn all_supers(&self, id: ClassId) -> Vec<ClassId> {
+        let mut out: Vec<ClassId> = Vec::new();
+        let mut at = 0;
+        let mut cur = id;
+        loop {
+            for &s in &self.cm[cur as usize].supers {
+                if s != id && !out.contains(&s) {
+                    out.push(s);
+                }
+            }
+            if at >= out.len() || out.len() > 64 {
+                return out;
+            }
+            cur = out[at];
+            at += 1;
+        }
+    }
+
+    /// Classes in an order where every project superclass comes before its subclasses.
+    fn class_order(&self) -> Vec<ClassId> {
+        let n = self.cm.len();
+        let mut done = vec![false; n];
+        let mut out = Vec::new();
+        fn visit(lw: &Lw, c: ClassId, done: &mut Vec<bool>, out: &mut Vec<ClassId>, depth: u32) {
+            if done[c as usize] || depth > 64 {
+                return;
+            }
+            done[c as usize] = true;
+            if let Some(SuperRef::Project(s)) = lw.p.classes[c as usize].superclass {
+                visit(lw, s, done, out, depth + 1);
+            }
+            out.push(c);
+        }
+        for c in 0..n as ClassId {
+            visit(self, c, &mut done, &mut out, 0);
+        }
+        out
+    }
+
+    fn declare_members(&mut self) {
+        for id in self.class_order() {
+            self.declare_class_members(id);
+        }
+    }
+
+    fn declare_class_members(&mut self, id: ClassId) {
+        let (file, node) = (self.cm[id as usize].file, self.cm[id as usize].node);
+        let f = self.kt(file);
+        let tree = f.tree;
+        // Fields: the project superclass's first.
+        let mut fields: Vec<Field> = match self.p.classes[id as usize].superclass {
+            Some(SuperRef::Project(s)) => self.p.classes[s as usize].fields.to_vec(),
+            _ => Vec::new(),
+        };
+        let mut props: Vec<Prop> = Vec::new();
+        let mut methods: Vec<FunId> = Vec::new();
+        // Constructor `val` / `var` parameters.
+        if let Some(list) = tree.child(node, K::PrimaryConstructor).and_then(|p| tree.child(p, K::ValueParameterList)) {
+            for prm in tree.children(list).filter(|&p| tree.k(p) == K::ValueParameter) {
+                let is_val = f.own_token(prm, T::Val).is_some();
+                let is_var = f.own_token(prm, T::Var).is_some();
+                if !(is_val || is_var) {
+                    continue;
+                }
+                let Some(name) = f.name(prm).map(|n| String::from_utf8_lossy(n).into_owned()) else { continue };
+                let fi = fields.len() as u16;
+                let sym = self.sym(&name);
+                fields.push(Field { name: sym, mutable: is_var, lateinit: false });
+                let mods = self.mods(file, prm);
+                props.push(Prop { name: sym, field: Some(fi), getter: None, setter: None, delegated: false, mods });
+                self.cm[id as usize].props.push((name, is_var, props.len() - 1));
+            }
+        }
+        if let Some(body) = tree.child(node, K::ClassBody) {
+            for m in tree.children(body) {
+                match tree.k(m) {
+                    K::Fun => {
+                        let Some(name) = f.name(m).map(|n| String::from_utf8_lossy(n).into_owned()) else { continue };
+                        let fun = self.declare_fun(file, m, &name, FunKind::Member, Some(id));
+                        methods.push(fun);
+                        self.cm[id as usize].funs.push((name, fun));
+                        self.jobs.push(Job::Fun { fun, file, node: m, class: Some(id) });
+                    }
+                    K::Property => {
+                        let Some(name) = f.name(m).map(|n| String::from_utf8_lossy(n).into_owned()) else { continue };
+                        let is_var = f.own_token(m, T::Var).is_some();
+                        let mods = self.mods(file, m);
+                        let sym = self.sym(&name);
+                        let ext = tree.children(m).take_while(|&c| tree.k(c) != K::Name).any(|c| tree.k(c) == K::TypeReference);
+                        let delegated = tree.child(m, K::PropertyDelegate).is_some();
+                        let has_init = tree.children(m).any(|c| is_expr_kind(tree.k(c)));
+                        let accessors: Vec<u32> = tree.children(m).filter(|&c| tree.k(c) == K::PropertyAccessor).collect();
+                        let getter_node = accessors.iter().copied().find(|&a| f.first_tok(a).text(f.src) == b"get" && accessor_has_body(&f, a));
+                        let setter_node = accessors.iter().copied().find(|&a| f.first_tok(a).text(f.src) == b"set" && accessor_has_body(&f, a));
+                        let uses_field = accessors.iter().any(|&a| tree.descendants(a).any(|d| tree.k(d) == K::NameRef && f.text(d) == b"field"));
+                        let abstract_ = mods.abstract_ || self.p.classes[id as usize].kind == ClassKind::Interface && !has_init && getter_node.is_none();
+                        let field = if !ext && !abstract_ && (has_init || delegated || uses_field || getter_node.is_none()) && (getter_node.is_none() || uses_field || has_init || delegated) {
+                            let fi = fields.len() as u16;
+                            fields.push(Field { name: sym, mutable: is_var, lateinit: f.has_modifier(m, Soft::Lateinit) });
+                            Some(fi)
+                        } else {
+                            None
+                        };
+                        let getter = getter_node.map(|g| {
+                            let fun = self.declare_accessor(file, m, g, &name, FunKind::Getter, id, ext);
+                            self.jobs.push(Job::Fun { fun, file, node: g, class: Some(id) });
+                            fun
+                        });
+                        let setter = setter_node.map(|s| {
+                            let fun = self.declare_accessor(file, m, s, &name, FunKind::Setter, id, ext);
+                            self.jobs.push(Job::Fun { fun, file, node: s, class: Some(id) });
+                            fun
+                        });
+                        if ext {
+                            // A member extension property: its getter is a member extension
+                            // function.
+                            if let Some(g) = getter {
+                                self.cm[id as usize].funs.push((name.clone(), g));
+                            }
+                            continue;
+                        }
+                        props.push(Prop { name: sym, field, getter, setter, delegated, mods });
+                        self.cm[id as usize].props.push((name, is_var, props.len() - 1));
+                    }
+                    K::EnumEntry => {}
+                    _ => {}
+                }
+            }
+        }
+        let c = &mut self.p.classes[id as usize];
+        c.fields = fields.into_boxed_slice();
+        c.props = props.into_boxed_slice();
+        c.methods = methods.into_boxed_slice();
+        self.jobs.push(Job::Class(id));
+    }
+
+    /// A function's declaration (its body comes later): parameters, receiver, modifiers.
+    fn declare_fun(&mut self, file: u32, node: u32, name: &str, kind: FunKind, owner: Option<ClassId>) -> FunId {
+        let f = self.kt(file);
+        let tree = f.tree;
+        let mods = self.mods(file, node);
+        let mut params = Vec::new();
+        let mut defaults = Vec::new();
+        if let Some(list) = tree.child(node, K::ValueParameterList) {
+            for (i, prm) in tree.children(list).filter(|&p| tree.k(p) == K::ValueParameter).enumerate() {
+                defaults.push(tree.children(prm).any(|c| is_expr_kind(tree.k(c))));
+                let pname = f.name(prm).map(|n| String::from_utf8_lossy(n).into_owned()).unwrap_or_else(|| "_".into());
+                let ty = tree.child(prm, K::TypeReference).and_then(|t| match self.type_ref(file, t, owner, &[]).0 {
+                    TyRes::Class(c) => Some(Ty { class: c, nullable: false }),
+                    _ => None,
+                });
+                let sym = self.sym(&pname);
+                params.push(Param { name: sym, slot: i as u16, default: None, ty, destructure: None });
+            }
+        }
+        let receiver_tref = tree.children(node).take_while(|&c| tree.k(c) != K::Name).find(|&c| tree.k(c) == K::TypeReference);
+        let tparams = self.type_params(file, node);
+        let receiver = receiver_tref.map(|t| {
+            let (res, _) = self.type_ref(file, t, owner, &tparams);
+            let nullable = tree.child(t, K::NullableType).is_some();
+            match res {
+                TyRes::Class(c) => Ty { class: c, nullable },
+                // `fun <T> T.f()`: any receiver.
+                TyRes::Param => Ty { class: ClassRef::Builtin(BuiltinClass::Any), nullable: true },
+                // Refused when the body is lowered.
+                _ => Ty { class: ClassRef::Builtin(BuiltinClass::Nothing), nullable },
+            }
+        });
+        let frame_size = params.len() as u16;
+        let label = Some(self.sym(name));
+        let fun = Fun { name: self.sym(name), kind, owner, receiver, params: params.into_boxed_slice(), frame_size, body: Body::Abstract, mods, label, pos: self.pos(file, f.name_node(node).unwrap_or(node)) };
+        self.p.funs.push(fun);
+        let id = (self.p.funs.len() - 1) as FunId;
+        self.fun_nodes.insert(id, (file, node));
+        self.fun_defaults.insert(id, defaults);
+        id
+    }
+
+    fn declare_accessor(&mut self, file: u32, prop: u32, acc: u32, name: &str, kind: FunKind, owner: ClassId, ext: bool) -> FunId {
+        let f = self.kt(file);
+        let tree = f.tree;
+        let mut params = Vec::new();
+        if kind == FunKind::Setter {
+            let pname = tree.child(acc, K::ValueParameterList).and_then(|l| tree.children(l).find(|&p| tree.k(p) == K::ValueParameter)).and_then(|p| f.name(p)).map(|n| String::from_utf8_lossy(n).into_owned()).unwrap_or_else(|| "value".into());
+            params.push(Param { name: self.sym(&pname), slot: 0, default: None, ty: None, destructure: None });
+        }
+        let receiver = if ext {
+            tree.children(prop).take_while(|&c| tree.k(c) != K::Name).find(|&c| tree.k(c) == K::TypeReference).map(|t| match self.type_ref(file, t, Some(owner), &[]).0 {
+                TyRes::Class(c) => Ty { class: c, nullable: tree.child(t, K::NullableType).is_some() },
+                _ => Ty { class: ClassRef::Builtin(BuiltinClass::Nothing), nullable: false },
+            })
+        } else {
+            None
+        };
+        let mods = self.mods(file, prop);
+        let fun = Fun { name: self.sym(name), kind, owner: Some(owner), receiver, frame_size: params.len() as u16, params: params.into_boxed_slice(), body: Body::Abstract, mods, label: None, pos: self.pos(file, acc) };
+        self.p.funs.push(fun);
+        (self.p.funs.len() - 1) as FunId
+    }
+
+    fn declare_tops(&mut self) {
+        let idx = self.idx;
+        for fi in 0..idx.files.len() as u32 {
+            if self.bad[fi as usize] {
+                continue;
+            }
+            let f = self.kt(fi);
+            let tree = f.tree;
+            for n in tree.children(0) {
+                match tree.k(n) {
+                    K::Fun => {
+                        let Some(name) = f.name(n).map(|n| String::from_utf8_lossy(n).into_owned()) else { continue };
+                        let fun = self.declare_fun(fi, n, &name, FunKind::TopLevel, None);
+                        let ext = self.p.funs[fun as usize].receiver.is_some();
+                        self.tops.push(TopFun { name, file: fi, fun, private: f.has_modifier(n, Soft::Private), ext, prop: false });
+                        self.jobs.push(Job::Fun { fun, file: fi, node: n, class: None });
+                    }
+                    K::Property => {
+                        let Some(name) = f.name(n).map(|n| String::from_utf8_lossy(n).into_owned()) else { continue };
+                        let ext = tree.children(n).take_while(|&c| tree.k(c) != K::Name).any(|c| tree.k(c) == K::TypeReference);
+                        let private = f.has_modifier(n, Soft::Private);
+                        let getter_node = tree.children(n).find(|&c| tree.k(c) == K::PropertyAccessor && f.first_tok(c).text(f.src) == b"get" && accessor_has_body(&f, c));
+                        if ext {
+                            let Some(g) = getter_node else { continue };
+                            let fun = self.declare_top_accessor(fi, n, g, &name);
+                            self.tops.push(TopFun { name, file: fi, fun, private, ext: true, prop: true });
+                            self.jobs.push(Job::Fun { fun, file: fi, node: g, class: None });
+                            continue;
+                        }
+                        let getter = getter_node.map(|g| {
+                            let fun = self.declare_top_accessor(fi, n, g, &name);
+                            self.jobs.push(Job::Fun { fun, file: fi, node: g, class: None });
+                            fun
+                        });
+                        let pkg = &idx.file(fi).package;
+                        let fq = if pkg.is_empty() { name.clone() } else { format!("{pkg}.{name}") };
+                        let g = Global {
+                            name: self.sym(&name),
+                            fq: self.sym(&fq),
+                            const_: f.has_modifier(n, Soft::Const),
+                            mutable: f.own_token(n, T::Var).is_some(),
+                            init: Body::Abstract,
+                            delegate: tree.child(n, K::PropertyDelegate).is_some(),
+                            getter,
+                            frame_size: 0,
+                            pos: self.pos(fi, f.name_node(n).unwrap_or(n)),
+                        };
+                        let mutable = g.mutable;
+                        self.p.globals.push(g);
+                        let global = (self.p.globals.len() - 1) as GlobalId;
+                        self.top_props.push(TopProp { name, file: fi, global, private, mutable });
+                        self.jobs.push(Job::Global { global, file: fi, node: n });
+                    }
+                    _ => {}
+                }
+            }
+        }
+    }
+
+    fn declare_top_accessor(&mut self, file: u32, prop: u32, acc: u32, name: &str) -> FunId {
+        let f = self.kt(file);
+        let tree = f.tree;
+        let receiver = tree.children(prop).take_while(|&c| tree.k(c) != K::Name).find(|&c| tree.k(c) == K::TypeReference).map(|t| match self.type_ref(file, t, None, &[]).0 {
+            TyRes::Class(c) => Ty { class: c, nullable: tree.child(t, K::NullableType).is_some() },
+            _ => Ty { class: ClassRef::Builtin(BuiltinClass::Nothing), nullable: false },
+        });
+        let mods = self.mods(file, prop);
+        let fun = Fun { name: self.sym(name), kind: FunKind::Getter, owner: None, receiver, params: Box::new([]), frame_size: 0, body: Body::Abstract, mods, label: None, pos: self.pos(file, acc) };
+        self.p.funs.push(fun);
+        (self.p.funs.len() - 1) as FunId
+    }
+
+    // --- Type names -----------------------------------------------------------------------------
+
+    /// A type reference: the class it names (generic arguments erased) and the text as written.
+    fn type_ref(&self, fi: u32, tref: u32, ctx: Option<ClassId>, tparams: &[String]) -> (TyRes, String) {
+        let f = self.kt(fi);
+        let tree = f.tree;
+        let mut t = tref;
+        loop {
+            let inner = tree.children(t).find(|&c| matches!(tree.k(c), K::UserType | K::NullableType | K::FunctionType | K::DynamicType | K::TypeReference | K::IntersectionType));
+            let Some(c) = inner else { return (TyRes::Unknown(f.text_str(tref).to_string()), f.text_str(tref).to_string()) };
+            match tree.k(c) {
+                K::UserType => {
+                    let segs = user_type_segments(&f, c);
+                    let written = segs.join(".");
+                    let res = self.type_name(fi, &segs, ctx, tparams);
+                    return (res, written);
+                }
+                K::FunctionType => return (TyRes::Class(ClassRef::Builtin(BuiltinClass::Function)), f.text_str(c).to_string()),
+                K::NullableType | K::TypeReference => t = c,
+                _ => return (TyRes::Unknown(f.text_str(c).to_string()), f.text_str(c).to_string()),
+            }
+        }
+    }
+
+    /// A type name as written in file `fi` (inside class `ctx`), segments of `a.b.C`.
+    fn type_name(&self, fi: u32, segs: &[String], ctx: Option<ClassId>, tparams: &[String]) -> TyRes {
+        let Some(first) = segs.first() else { return TyRes::Unknown(String::new()) };
+        let written = segs.join(".");
+        if segs.len() == 1 {
+            if tparams.iter().any(|t| t == first) {
+                return TyRes::Param;
+            }
+            let mut c = ctx;
+            while let Some(x) = c {
+                if self.cm[x as usize].tparams.iter().any(|t| t == first) {
+                    return TyRes::Param;
+                }
+                c = self.p.classes[x as usize].outer;
+            }
+        }
+        // Nested classes visible from the context class (its own, its outers', its supers').
+        if let Some(cls) = ctx {
+            if let Some(n) = self.nested_in_scope(cls, first) {
+                return self.nested_path(n, &segs[1..], &written);
+            }
+        }
+        let file = self.idx.file(fi);
+        // Explicit imports.
+        if let Some(imp) = file.imports.iter().find(|i| !i.star && i.local_name() == first) {
+            let mut fq = imp.path.clone();
+            for s in &segs[1..] {
+                fq.push('.');
+                fq.push_str(s);
+            }
+            return self.fq_type(&fq).unwrap_or(TyRes::Unknown(fq));
+        }
+        // The file's package.
+        let pkg = &file.package;
+        let in_pkg = if pkg.is_empty() { written.clone() } else { format!("{pkg}.{written}") };
+        if let Some(&c) = self.by_fq.get(&in_pkg) {
+            return TyRes::Class(ClassRef::Project(c));
+        }
+        if segs.len() > 1 {
+            if let Some(&c) = self.by_fq.get(&format!("{pkg}.{first}")).or_else(|| self.by_fq.get(first.as_str())) {
+                return self.nested_path(c, &segs[1..], &written);
+            }
+        }
+        // Star imports.
+        for imp in file.imports.iter().filter(|i| i.star) {
+            let fq = format!("{}.{written}", imp.path);
+            if let Some(r) = self.fq_type(&fq) {
+                if !matches!(r, TyRes::Unknown(_)) {
+                    return r;
+                }
+            }
+        }
+        // Default imports.
+        if segs.len() == 1 {
+            if let Some(b) = builtin_by_name(first) {
+                return TyRes::Class(ClassRef::Builtin(b));
+            }
+            if let Some(m) = marker_simple(first) {
+                if matches!(m, TyRes::Inert) {
+                    return m;
+                }
+            }
+        }
+        if segs.len() == 2 && first == "Map" && segs[1] == "Entry" {
+            return TyRes::Class(ClassRef::Builtin(BuiltinClass::MapEntry));
+        }
+        // Fully qualified.
+        if segs.len() > 1 {
+            if let Some(r) = self.fq_type(&written) {
+                return r;
+            }
+        }
+        // Without an import: a detekt API class the module's files use (a file in the same
+        // package as a base that imports it).
+        TyRes::Unknown(written)
+    }
+
+    /// A type by fully qualified name: the module's, then the known external ones.
+    fn fq_type(&self, fq: &str) -> Option<TyRes> {
+        if let Some(&c) = self.by_fq.get(fq) {
+            return Some(TyRes::Class(ClassRef::Project(c)));
+        }
+        // `a.b.Outer.Inner` of the module.
+        let mut prefix = fq;
+        let mut rest: Vec<&str> = Vec::new();
+        while let Some((p, last)) = prefix.rsplit_once('.') {
+            rest.insert(0, last);
+            prefix = p;
+            if let Some(&c) = self.by_fq.get(prefix) {
+                let segs: Vec<String> = rest.iter().map(|s| s.to_string()).collect();
+                return Some(self.nested_path(c, &segs, fq));
+            }
+        }
+        external_fq(fq)
+    }
+
+    fn nested_path(&self, mut c: ClassId, rest: &[String], written: &str) -> TyRes {
+        for s in rest {
+            match self.cm[c as usize].nested.iter().find(|(n, _)| n == s) {
+                Some(&(_, n)) => c = n,
+                None => return TyRes::Unknown(written.to_string()),
+            }
+        }
+        TyRes::Class(ClassRef::Project(c))
+    }
+
+    /// A nested class of that name visible from inside class `cls`.
+    fn nested_in_scope(&self, cls: ClassId, name: &str) -> Option<ClassId> {
+        let mut c = Some(cls);
+        while let Some(x) = c {
+            if self.p.sym(self.p.classes[x as usize].name) == name && self.p.classes[x as usize].outer.is_some() {
+                return Some(x);
+            }
+            if let Some(&(_, n)) = self.cm[x as usize].nested.iter().find(|(n, _)| n == name) {
+                return Some(n);
+            }
+            for s in self.all_supers(x) {
+                if let Some(&(_, n)) = self.cm[s as usize].nested.iter().find(|(n, _)| n == name) {
+                    return Some(n);
+                }
+            }
+            c = self.p.classes[x as usize].outer;
+        }
+        None
+    }
+
+    // --- Member lookup ----------------------------------------------------------------------------
+
+    /// The member functions named `name` a project class has (its own, then its supers'), most
+    /// derived first; `ext` selects member extensions instead of plain members.
+    fn class_funs(&self, c: ClassId, name: &str, ext: bool) -> Vec<FunId> {
+        let mut out = Vec::new();
+        for k in std::iter::once(c).chain(self.all_supers(c)) {
+            for (n, f) in &self.cm[k as usize].funs {
+                if n == name && self.p.funs[*f as usize].receiver.is_some() == ext {
+                    out.push(*f);
+                }
+            }
+        }
+        out
+    }
+
+    fn class_prop(&self, c: ClassId, name: &str) -> Option<(ClassId, bool)> {
+        for k in std::iter::once(c).chain(self.all_supers(c)) {
+            if let Some((_, m, _)) = self.cm[k as usize].props.iter().find(|(n, _, _)| n == name) {
+                return Some((k, *m));
+            }
+        }
+        None
+    }
+
+    /// Whether a function takes `n` arguments (with defaults, a trailing lambda counted).
+    fn takes(&self, fun: FunId, n: usize, named: &[String]) -> bool {
+        let f = &self.p.funs[fun as usize];
+        let np = f.params.len();
+        if n > np {
+            return false;
+        }
+        // Parameters without an argument need a default (known once lowered: count them as
+        // optional when the declaration has one).
+        let required = self.required_params(fun);
+        let _ = named;
+        n >= required.min(np)
+    }
+
+    fn required_params(&self, fun: FunId) -> usize {
+        // Declared defaults are read from the source: a parameter is optional if it has an `=`.
+        let f = &self.p.funs[fun as usize];
+        let mut req = 0;
+        for (i, _) in f.params.iter().enumerate() {
+            if !self.param_has_default(fun, i) {
+                req = i + 1;
+            }
+        }
+        req
+    }
+
+    fn param_has_default(&self, fun: FunId, i: usize) -> bool {
+        self.fun_defaults.get(&fun).is_some_and(|d| d.get(i).copied().unwrap_or(false))
+    }
+}
+
+/// Whether an accessor has a body (`get() = …`, `get() { … }`), not just a modifier (`private set`).
+fn accessor_has_body(f: &KtFile, acc: u32) -> bool {
+    f.tree.children(acc).any(|c| is_expr_kind(f.tree.k(c)))
+}
+
+/// Node kinds that are expressions (or statements).
+fn is_expr_kind(k: K) -> bool {
+    (k as u8) >= (K::Block as u8) && !matches!(k, K::Condition | K::Then | K::Else | K::WhenEntry | K::WhenConditionExpr | K::WhenConditionInRange | K::WhenConditionIsPattern | K::WhenGuard | K::LoopRange | K::Body | K::Catch | K::Finally | K::ValueArgumentList | K::ValueArgument | K::ValueArgumentName | K::LambdaArgument | K::Indices | K::LiteralStringEntry | K::EscapeStringEntry | K::ShortTemplateEntry | K::LongTemplateEntry | K::OperationRef | K::LabelQualifier | K::FunctionLiteral | K::Script | K::ScriptInitializer | K::CompanionBlock | K::ContractEffectList | K::ContractEffect)
+}
+
+/// The segments of a user type, `a.b.C<T>` -> `[a, b, C]`.
+fn user_type_segments(f: &KtFile, ut: u32) -> Vec<String> {
+    let tree = f.tree;
+    let mut segs = Vec::new();
+    if let Some(q) = tree.child(ut, K::UserType) {
+        segs = user_type_segments(f, q);
+    }
+    if let Some(n) = tree.child(ut, K::NameRef) {
+        segs.push(f.text_str(n).trim_matches('`').to_string());
+    }
+    segs
+}
+
+// ---------------------------------------------------------------------------------------------
+// Bodies.
+// ---------------------------------------------------------------------------------------------
+
+#[derive(Clone)]
+struct LocalV {
+    name: String,
+    slot: u16,
+    mutable: bool,
+    delegated: bool,
+    /// A local function (its closure is in the slot).
+    fun: bool,
+    ty: STy,
+}
+
+#[derive(Clone)]
+struct RecvV {
+    slot: RecvSlot,
+    ty: STy,
+    /// `this@label` names it by.
+    labels: Vec<String>,
+}
+
+/// A frame being lowered: a function, a lambda, or a constructor / initialiser.
+struct Frame {
+    fun: FunId,
+    lambda: bool,
+    locals: Vec<LocalV>,
+    next_slot: u16,
+    recv: Vec<RecvV>,
+    loops: Vec<(Option<String>, LoopId)>,
+    next_loop: u16,
+    /// `return@label` names it by.
+    labels: Vec<String>,
+    class: Option<ClassId>,
+    tparams: Vec<String>,
+    /// In a property accessor: the backing field.
+    field: Option<u16>,
+}
+
+impl Frame {
+    fn new(fun: FunId, lambda: bool, class: Option<ClassId>) -> Frame {
+        Frame { fun, lambda, locals: Vec::new(), next_slot: 0, recv: Vec::new(), loops: Vec::new(), next_loop: 0, labels: Vec::new(), class, tparams: Vec::new(), field: None }
+    }
+}
+
+/// The lowering context of one body: its file and frames (innermost last).
+struct Cx {
+    file: u32,
+    frames: Vec<Frame>,
+}
+
+impl Cx {
+    fn top(&mut self) -> &mut Frame {
+        self.frames.last_mut().expect("a frame")
+    }
+
+    fn declare(&mut self, name: &str, mutable: bool, ty: STy) -> u16 {
+        let f = self.top();
+        let slot = f.next_slot;
+        f.next_slot += 1;
+        f.locals.push(LocalV { name: name.to_string(), slot, mutable, delegated: false, fun: false, ty });
+        slot
+    }
+
+    fn class(&self) -> Option<ClassId> {
+        self.frames.iter().rev().find_map(|f| f.class)
+    }
+
+    fn tparams(&self) -> Vec<String> {
+        self.frames.iter().flat_map(|f| f.tparams.iter().cloned()).collect()
+    }
+}
+
+/// What a call resolves to.
+enum Target {
+    Invoke(ExprId),
+    Fun { fun: FunId, recv: Recv },
+    Method { recv: Recv, name: String },
+    Ext { funs: Vec<FunId>, recv: Recv },
+    Ctor(ClassId),
+    Builtin { row: RowId, recv: Recv },
+}
+
+/// A call's arguments as written.
+struct CallArgs {
+    /// (name, expression, spread, the argument node)
+    args: Vec<(Option<String>, u32, bool, u32)>,
+    /// Trailing lambdas: (the lambda node, its label if written `l@{ }`).
+    lambdas: Vec<(u32, Option<String>)>,
+    type_args: Vec<u32>,
+}
+
+fn call_args(f: &KtFile, call: u32) -> CallArgs {
+    let tree = f.tree;
+    let mut out = CallArgs { args: Vec::new(), lambdas: Vec::new(), type_args: Vec::new() };
+    for c in tree.children(call) {
+        match tree.k(c) {
+            K::ValueArgumentList => {
+                for a in tree.children(c).filter(|&a| tree.k(a) == K::ValueArgument) {
+                    let name = tree.child(a, K::ValueArgumentName).map(|n| f.text_str(n).trim_matches('`').to_string());
+                    let Some(e) = tree.children(a).filter(|&x| tree.k(x) != K::ValueArgumentName).last() else { continue };
+                    let spread = f.own_token(a, T::Mul).is_some();
+                    out.args.push((name, e, spread, a));
+                }
+            }
+            K::LambdaArgument => {
+                if let Some(l) = tree.first_child(c) {
+                    out.lambdas.push(unlabel(f, l));
+                }
+            }
+            K::TypeArgumentList => {
+                for t in tree.children(c).filter(|&t| tree.k(t) == K::TypeProjection) {
+                    out.type_args.push(t);
+                }
+            }
+            _ => {}
+        }
+    }
+    out
+}
+
+/// `l@{ … }` -> (the lambda, `l`); anything else as is.
+fn unlabel(f: &KtFile, n: u32) -> (u32, Option<String>) {
+    let tree = f.tree;
+    match tree.k(n) {
+        K::Labeled => {
+            let label = tree.child(n, K::LabelQualifier).map(|l| f.text_str(l).trim_end_matches('@').trim_start_matches('@').to_string());
+            let inner = tree.children(n).find(|&c| tree.k(c) != K::LabelQualifier).unwrap_or(n);
+            (unlabel(f, inner).0, label)
+        }
+        K::Annotated => {
+            let inner = tree.children(n).filter(|&c| tree.k(c) != K::AnnotationEntry && tree.k(c) != K::Annotation).last().unwrap_or(n);
+            unlabel(f, inner)
+        }
+        K::Parenthesized => match tree.first_child(n) {
+            Some(c) => unlabel(f, c),
+            None => (n, None),
+        },
+        _ => (n, None),
+    }
+}
+
+fn label_of(f: &KtFile, n: u32) -> Option<String> {
+    f.tree.child(n, K::LabelQualifier).map(|l| f.text_str(l).trim_start_matches('@').trim_end_matches('@').to_string())
+}
+
+impl Lw<'_> {
+    fn emit(&mut self, cx: &Cx, n: u32, e: Expr) -> ExprId {
+        let pos = self.pos(cx.file, n);
+        self.p.exprs.push(Node { expr: e, pos });
+        self.nodes.push((cx.file, n));
+        (self.p.exprs.len() - 1) as ExprId
+    }
+
+    fn refuse<T>(&self, cx: &Cx, n: u32, kind: RefusalKind, construct: impl Into<String>) -> R<T> {
+        Err(self.refusal(kind, construct, cx.file, n))
+    }
+
+    fn syntax<T>(&self, cx: &Cx, n: u32, what: &str) -> R<T> {
+        let f = self.kt(cx.file);
+        self.refuse(cx, n, RefusalKind::Syntax(what.to_string()), short(f.text_str(n)))
+    }
+
+    fn unit(&mut self, cx: &Cx, n: u32) -> ExprId {
+        self.emit(cx, n, Expr::Lit(Lit::Unit))
+    }
+
+    // --- Function, class and global bodies ----------------------------------------------------
+
+    fn lower_fun_body(&mut self, fun: FunId, file: u32, node: u32, class: Option<ClassId>) {
+        let body = self.fun_body(fun, file, node, class);
+        let b = match body {
+            Ok(b) => b,
+            Err(r) => Body::Refused(self.push_refusal(r)),
+        };
+        self.p.funs[fun as usize].body = b;
+    }
+
+    fn fun_body(&mut self, fun: FunId, file: u32, node: u32, class: Option<ClassId>) -> R<Body> {
+        let f = self.kt(file);
+        let tree = f.tree;
+        let kind = self.p.funs[fun as usize].kind;
+        let decl = if matches!(kind, FunKind::Getter | FunKind::Setter) { tree.parent_of(node).unwrap_or(node) } else { node };
+        let name = self.p.sym(self.p.funs[fun as usize].name).to_string();
+        if f.has_modifier(decl, Soft::Suspend) {
+            return Err(self.refusal(RefusalKind::Coroutines, format!("suspend fun {name}"), file, decl));
+        }
+        if f.has_modifier(decl, Soft::Operator) && UNSUPPORTED_OPERATORS.contains(&name.as_str()) {
+            return Err(self.refusal(RefusalKind::Syntax(format!("operator fun {name}")), format!("operator fun {name}"), file, decl));
+        }
+        if f.has_modifier(decl, Soft::Annotation) || f.has_annotation(decl, &[b"RequiresTypeResolution"]) {
+            return Err(self.refusal(RefusalKind::Typed, "@RequiresTypeResolution", file, decl));
+        }
+        let mut cx = Cx { file, frames: vec![Frame::new(fun, false, class)] };
+        cx.top().labels.push(name.clone());
+        cx.top().tparams = self.type_params(file, decl);
+        // Receivers: the extension receiver is closer than the dispatch receiver.
+        if let Some(rt) = self.p.funs[fun as usize].receiver {
+            if rt.class == ClassRef::Builtin(BuiltinClass::Nothing) {
+                let tref = tree.children(decl).take_while(|&c| tree.k(c) != K::Name).find(|&c| tree.k(c) == K::TypeReference).unwrap_or(decl);
+                let (res, written) = self.type_ref(file, tref, class, &cx.tparams());
+                return Err(self.type_refusal(&res, &written, file, tref));
+            }
+            let labels = vec![name.clone()];
+            cx.top().recv.push(RecvV { slot: RecvSlot::Extension, ty: STy::Class(rt.class), labels });
+        }
+        if let Some(c) = class {
+            let cname = self.p.sym(self.p.classes[c as usize].name).to_string();
+            cx.top().recv.push(RecvV { slot: RecvSlot::Dispatch, ty: STy::Class(ClassRef::Project(c)), labels: vec![cname] });
+        }
+        // Parameters.
+        let plist = tree.child(node, K::ValueParameterList);
+        let prms: Vec<u32> = plist.map(|l| tree.children(l).filter(|&p| tree.k(p) == K::ValueParameter).collect()).unwrap_or_default();
+        for &prm in &prms {
+            if f.has_modifier(prm, Soft::Vararg) {
+                return Err(self.refusal(RefusalKind::Syntax("vararg".into()), short(f.text_str(prm)), file, prm));
+            }
+            let pname = f.name(prm).map(|n| String::from_utf8_lossy(n).into_owned()).unwrap_or_else(|| "_".into());
+            let ty = self.decl_sty(&cx, prm);
+            cx.declare(&pname, false, ty);
+        }
+        if kind == FunKind::Setter && prms.is_empty() {
+            cx.declare("value", false, STy::Unknown);
+        }
+        if matches!(kind, FunKind::Getter | FunKind::Setter) {
+            if let Some(c) = class {
+                let pname = name.clone();
+                let field = self.p.classes[c as usize].props.iter().find(|p| self.p.sym(p.name) == pname).and_then(|p| p.field);
+                cx.top().field = field;
+            }
+        }
+        for (i, &prm) in prms.iter().enumerate() {
+            if let Some(d) = tree.children(prm).find(|&c| is_expr_kind(tree.k(c))) {
+                let e = self.expr(&mut cx, d)?;
+                self.p.funs[fun as usize].params[i].default = Some(e);
+            }
+            if let Some(TyRes::Typed(t)) = tree.child(prm, K::TypeReference).map(|t| self.type_ref(file, t, class, &cx.tparams()).0) {
+                return Err(self.refusal(RefusalKind::Typed, t, file, prm));
+            }
+        }
+        // The body: a block or `= expression`.
+        let after_params = tree.children(node).skip_while(|&c| Some(c) != plist && plist.is_some()).skip(plist.is_some() as usize);
+        let body_node = after_params.filter(|&c| is_expr_kind(tree.k(c))).last().or_else(|| if plist.is_none() { tree.children(node).filter(|&c| is_expr_kind(tree.k(c))).last() } else { None });
+        let Some(b) = body_node else {
+            return Ok(Body::Abstract);
+        };
+        let e = if tree.k(b) == K::Block { self.block(&mut cx, b, true)? } else { self.expr(&mut cx, b)? };
+        self.p.funs[fun as usize].frame_size = cx.frames[0].next_slot;
+        Ok(Body::Expr(e))
+    }
+
+    fn type_refusal(&self, res: &TyRes, written: &str, file: u32, node: u32) -> Refusal {
+        match res {
+            TyRes::Typed(t) => self.refusal(RefusalKind::Typed, t.clone(), file, node),
+            TyRes::Mutation(t) => self.refusal(RefusalKind::PsiMutation, t.clone(), file, node),
+            TyRes::Param => self.refusal(RefusalKind::Syntax("type parameter".into()), written, file, node),
+            _ => self.refusal(self.unknown_class_kind(written), written, file, node),
+        }
+    }
+
+    /// The declared type of a parameter or property, as a static type.
+    fn decl_sty(&self, cx: &Cx, decl: u32) -> STy {
+        let f = self.kt(cx.file);
+        match f.tree.child(decl, K::TypeReference).map(|t| self.type_ref(cx.file, t, cx.class(), &cx.tparams()).0) {
+            Some(TyRes::Class(c)) => STy::Class(c),
+            _ => STy::Unknown,
+        }
+    }
+
+    fn lower_class_init(&mut self, c: ClassId) {
+        if let Some(r) = self.cm[c as usize].blocker.clone() {
+            let id = self.push_refusal(r);
+            self.p.classes[c as usize].init_refused = Some(id);
+            return;
+        }
+        if let Err(r) = self.class_init(c) {
+            let id = self.push_refusal(r);
+            self.p.classes[c as usize].init_refused = Some(id);
+        }
+    }
+
+    fn class_init(&mut self, c: ClassId) -> R<()> {
+        let (file, node) = (self.cm[c as usize].file, self.cm[c as usize].node);
+        let f = self.kt(file);
+        let tree = f.tree;
+        let kind = self.p.classes[c as usize].kind;
+        if self.p.classes[c as usize].inner {
+            return Err(self.refusal(RefusalKind::Syntax("inner class".into()), format!("inner class {}", self.p.sym(self.p.classes[c as usize].name)), file, node));
+        }
+        let cname = self.p.sym(self.p.classes[c as usize].name).to_string();
+        let mut cx = Cx { file, frames: vec![Frame::new(NO_FUN, false, Some(c))] };
+        cx.top().tparams = self.cm[c as usize].tparams.clone();
+        cx.top().recv.push(RecvV { slot: RecvSlot::Dispatch, ty: STy::Class(ClassRef::Project(c)), labels: vec![cname] });
+        // Primary constructor parameters.
+        let prms: Vec<u32> = tree.child(node, K::PrimaryConstructor).and_then(|p| tree.child(p, K::ValueParameterList)).map(|l| tree.children(l).filter(|&p| tree.k(p) == K::ValueParameter).collect()).unwrap_or_default();
+        let mut params = Vec::new();
+        let mut steps = Vec::new();
+        for &prm in &prms {
+            if f.has_modifier(prm, Soft::Vararg) {
+                return Err(self.refusal(RefusalKind::Syntax("vararg".into()), short(f.text_str(prm)), file, prm));
+            }
+            let pname = f.name(prm).map(|n| String::from_utf8_lossy(n).into_owned()).unwrap_or_else(|| "_".into());
+            let ty = self.decl_sty(&cx, prm);
+            let slot = cx.declare(&pname, false, ty);
+            let sym = self.sym(&pname);
+            let pty = match ty {
+                STy::Class(cr) => Some(Ty { class: cr, nullable: false }),
+                STy::Unknown => None,
+            };
+            params.push(Param { name: sym, slot, default: None, ty: pty, destructure: None });
+        }
+        for (i, &prm) in prms.iter().enumerate() {
+            if let Some(d) = tree.children(prm).find(|&x| is_expr_kind(tree.k(x))) {
+                params[i].default = Some(self.expr(&mut cx, d)?);
+            }
+        }
+        // Constructor `val`s are stored first.
+        for (i, &prm) in prms.iter().enumerate() {
+            if f.own_token(prm, T::Val).is_some() || f.own_token(prm, T::Var).is_some() {
+                let pname = self.p.sym(params[i].name).to_string();
+                if let Some(field) = self.own_field(c, &pname) {
+                    let init = self.emit(&cx, prm, Expr::Local(VarRef { depth: 0, slot: params[i].slot }));
+                    steps.push(InitStep::Field { field, init });
+                }
+            }
+        }
+        // The superclass constructor call.
+        let mut super_args = Vec::new();
+        if let Some(list) = tree.child(node, K::SuperTypeList) {
+            for entry in tree.children(list).filter(|&e| tree.k(e) == K::SuperTypeCallEntry) {
+                if let Some(args) = tree.child(entry, K::ValueArgumentList) {
+                    for a in tree.children(args).filter(|&a| tree.k(a) == K::ValueArgument) {
+                        let name = tree.child(a, K::ValueArgumentName).map(|n| f.text_str(n).trim_matches('`').to_string());
+                        let Some(e) = tree.children(a).filter(|&x| tree.k(x) != K::ValueArgumentName).last() else { continue };
+                        let value = self.expr(&mut cx, e)?;
+                        let name = name.map(|n| self.sym(&n));
+                        super_args.push(Arg { name, value, spread: false });
+                    }
+                }
+            }
+        }
+        // Body: initialisers and `init` blocks in order.
+        let mut entries = Vec::new();
+        if let Some(body) = tree.child(node, K::ClassBody) {
+            for m in tree.children(body) {
+                match tree.k(m) {
+                    K::Property => {
+                        let Some(pname) = f.name(m).map(|n| String::from_utf8_lossy(n).into_owned()) else { continue };
+                        let ext = tree.children(m).take_while(|&x| tree.k(x) != K::Name).any(|x| tree.k(x) == K::TypeReference);
+                        if ext {
+                            continue;
+                        }
+                        if let Some(TyRes::Typed(t)) = tree.child(m, K::TypeReference).map(|t| self.type_ref(file, t, Some(c), &cx.tparams()).0) {
+                            return Err(self.refusal(RefusalKind::Typed, t, file, m));
+                        }
+                        if let Some(d) = tree.child(m, K::PropertyDelegate) {
+                            let Some(de) = tree.children(d).find(|&x| is_expr_kind(tree.k(x))) else { continue };
+                            let delegate = self.expr(&mut cx, de)?;
+                            let Some(field) = self.own_field(c, &pname) else { return self.syntax(&cx, m, "delegated property") };
+                            steps.push(InitStep::Delegate { field, delegate });
+                        } else if let Some(init) = tree.children(m).find(|&x| is_expr_kind(tree.k(x))) {
+                            let e = self.expr(&mut cx, init)?;
+                            let Some(field) = self.own_field(c, &pname) else { return self.syntax(&cx, m, "property initializer") };
+                            steps.push(InitStep::Field { field, init: e });
+                        }
+                    }
+                    K::ClassInitializer => {
+                        if let Some(b) = tree.child(m, K::Block) {
+                            let e = self.block(&mut cx, b, false)?;
+                            steps.push(InitStep::Block(e));
+                        }
+                    }
+                    K::SecondaryConstructor => return self.syntax(&cx, m, "secondary constructor"),
+                    K::EnumEntry => {
+                        if tree.child(m, K::ClassBody).is_some() {
+                            return self.syntax(&cx, m, "enum entry with a body");
+                        }
+                        let Some(en) = f.name(m).map(|n| String::from_utf8_lossy(n).into_owned()) else { continue };
+                        let mut args = Vec::new();
+                        if let Some(list) = tree.child(m, K::ValueArgumentList) {
+                            let mut ecx = Cx { file, frames: vec![Frame::new(NO_FUN, false, Some(c))] };
+                            for a in tree.children(list).filter(|&a| tree.k(a) == K::ValueArgument) {
+                                let name = tree.child(a, K::ValueArgumentName).map(|n| f.text_str(n).trim_matches('`').to_string());
+                                let Some(e) = tree.children(a).filter(|&x| tree.k(x) != K::ValueArgumentName).last() else { continue };
+                                let value = self.expr(&mut ecx, e)?;
+                                let name = name.map(|n| self.sym(&n));
+                                args.push(Arg { name, value, spread: false });
+                            }
+                            if ecx.frames[0].next_slot > 0 {
+                                return self.syntax(&cx, m, "enum entry arguments with locals");
+                            }
+                        }
+                        let name = self.sym(&en);
+                        entries.push(EnumEntry { name, args: args.into_boxed_slice(), class: None });
+                    }
+                    K::ObjectDeclaration | K::Class | K::Fun | K::TypeAlias => {}
+                    K::CompanionBlock => return self.syntax(&cx, m, "companion block"),
+                    _ => {}
+                }
+            }
+        }
+        let _ = kind;
+        let cls = &mut self.p.classes[c as usize];
+        cls.ctor_params = params.into_boxed_slice();
+        cls.ctor_frame = cx.frames[0].next_slot;
+        cls.super_args = super_args.into_boxed_slice();
+        cls.init = steps.into_boxed_slice();
+        cls.entries = entries.into_boxed_slice();
+        Ok(())
+    }
+
+    /// The field index of a property the class itself declares.
+    fn own_field(&self, c: ClassId, name: &str) -> Option<u16> {
+        self.p.classes[c as usize].props.iter().find(|p| self.p.sym(p.name) == name).and_then(|p| p.field)
+    }
+
+    fn lower_global(&mut self, g: GlobalId, file: u32, node: u32) {
+        let mut cx = Cx { file, frames: vec![Frame::new(NO_FUN, false, None)] };
+        let f = self.kt(file);
+        let tree = f.tree;
+        let res: R<Option<ExprId>> = (|| {
+            if let Some(TyRes::Typed(t)) = tree.child(node, K::TypeReference).map(|t| self.type_ref(file, t, None, &[]).0) {
+                return Err(self.refusal(RefusalKind::Typed, t, file, node));
+            }
+            if let Some(d) = tree.child(node, K::PropertyDelegate) {
+                let Some(de) = tree.children(d).find(|&x| is_expr_kind(tree.k(x))) else { return Ok(None) };
+                return Ok(Some(self.expr(&mut cx, de)?));
+            }
+            match tree.children(node).find(|&x| is_expr_kind(tree.k(x))) {
+                Some(init) => Ok(Some(self.expr(&mut cx, init)?)),
+                None => Ok(None),
+            }
+        })();
+        let body = match res {
+            Ok(Some(e)) => Body::Expr(e),
+            Ok(None) => Body::Abstract,
+            Err(r) => Body::Refused(self.push_refusal(r)),
+        };
+        let gl = &mut self.p.globals[g as usize];
+        gl.init = body;
+        gl.frame_size = cx.frames[0].next_slot;
+    }
+
+    // --- Blocks and statements ----------------------------------------------------------------
+
+    /// A block: its statements in a scope; its value is its last expression's.
+    fn block(&mut self, cx: &mut Cx, n: u32, _fun_body: bool) -> R<ExprId> {
+        let f = self.kt(cx.file);
+        let tree = f.tree;
+        let mark = cx.top().locals.len();
+        let mut out = Vec::new();
+        for s in tree.children(n) {
+            out.push(self.stmt(cx, s)?);
+        }
+        cx.top().locals.truncate(mark);
+        Ok(self.emit(cx, n, Expr::Block(out.into_boxed_slice())))
+    }
+
+    fn stmt(&mut self, cx: &mut Cx, s: u32) -> R<ExprId> {
+        let f = self.kt(cx.file);
+        let tree = f.tree;
+        match tree.k(s) {
+            K::Property => self.local_property(cx, s),
+            K::DestructuringDeclaration => {
+                let init = tree.children(s).find(|&c| is_expr_kind(tree.k(c)));
+                let Some(init) = init else { return self.syntax(cx, s, "destructuring without initializer") };
+                let value = self.expr(cx, init)?;
+                let mutable = f.own_token(s, T::Var).is_some();
+                let binding = self.destructure(cx, s, mutable);
+                Ok(self.emit(cx, s, Expr::Destructure { binding, init: value }))
+            }
+            K::Fun => self.local_fun(cx, s),
+            K::Class | K::ObjectDeclaration => self.syntax(cx, s, "local class"),
+            K::TypeAlias => self.syntax(cx, s, "typealias"),
+            _ => self.expr(cx, s),
+        }
+    }
+
+    /// `(a, _, c)` entries into fresh slots.
+    fn destructure(&mut self, cx: &mut Cx, d: u32, mutable: bool) -> Binding {
+        let f = self.kt(cx.file);
+        let tree = f.tree;
+        let mut slots = Vec::new();
+        for e in tree.children(d).filter(|&e| tree.k(e) == K::DestructuringEntry) {
+            let name = f.name(e).map(|n| String::from_utf8_lossy(n).into_owned()).unwrap_or_else(|| "_".into());
+            if name == "_" {
+                slots.push(None);
+            } else {
+                let ty = self.decl_sty(cx, e);
+                slots.push(Some(cx.declare(&name, mutable, ty)));
+            }
+        }
+        Binding::Destructure(slots.into_boxed_slice())
+    }
+
+    fn local_property(&mut self, cx: &mut Cx, s: u32) -> R<ExprId> {
+        let f = self.kt(cx.file);
+        let tree = f.tree;
+        let Some(name) = f.name(s).map(|n| String::from_utf8_lossy(n).into_owned()) else { return self.syntax(cx, s, "property") };
+        let mutable = f.own_token(s, T::Var).is_some();
+        if tree.child(s, K::PropertyAccessor).is_some() {
+            return self.syntax(cx, s, "local property accessor");
+        }
+        let mut ty = self.decl_sty(cx, s);
+        if let Some(d) = tree.child(s, K::PropertyDelegate) {
+            let Some(de) = tree.children(d).find(|&x| is_expr_kind(tree.k(x))) else { return self.syntax(cx, s, "delegate") };
+            let init = self.expr(cx, de)?;
+            let slot = cx.declare(&name, false, ty);
+            if let Some(l) = cx.top().locals.last_mut() {
+                l.delegated = true;
+            }
+            return Ok(self.emit(cx, s, Expr::Let { slot, init: Some(init), delegated: true }));
+        }
+        let init = match tree.children(s).find(|&x| is_expr_kind(tree.k(x))) {
+            Some(i) => {
+                if ty == STy::Unknown {
+                    ty = self.infer_sty(cx, i);
+                }
+                Some(self.expr(cx, i)?)
+            }
+            None => None,
+        };
+        let slot = cx.declare(&name, mutable, ty);
+        Ok(self.emit(cx, s, Expr::Let { slot, init, delegated: false }))
+    }
+
+    /// The static type of an initialiser where it is plain: a constructor call of a project class.
+    fn infer_sty(&self, cx: &Cx, n: u32) -> STy {
+        let f = self.kt(cx.file);
+        let tree = f.tree;
+        if tree.k(n) == K::Call {
+            if let Some(callee) = tree.first_child(n).filter(|&c| tree.k(c) == K::NameRef) {
+                let name = f.text_str(callee).trim_matches('`');
+                if self.lookup_local(cx, name).is_none() {
+                    if let TyRes::Class(ClassRef::Project(c)) = self.type_name(cx.file, &[name.to_string()], cx.class(), &cx.tparams()) {
+                        return STy::Class(ClassRef::Project(c));
+                    }
+                }
+            }
+        }
+        STy::Unknown
+    }
+
+    fn local_fun(&mut self, cx: &mut Cx, s: u32) -> R<ExprId> {
+        let f = self.kt(cx.file);
+        let tree = f.tree;
+        let Some(name) = f.name(s).map(|n| String::from_utf8_lossy(n).into_owned()) else { return self.syntax(cx, s, "anonymous function") };
+        if tree.children(s).take_while(|&c| tree.k(c) != K::Name).any(|c| tree.k(c) == K::TypeReference) {
+            return self.syntax(cx, s, "local extension function");
+        }
+        let fun = self.declare_fun(cx.file, s, &name, FunKind::Local, None);
+        let slot = cx.declare(&name, false, STy::Unknown);
+        if let Some(l) = cx.top().locals.last_mut() {
+            l.fun = true;
+        }
+        // The body, in its own frame over the enclosing ones.
+        let mut frame = Frame::new(fun, false, cx.class());
+        frame.labels.push(name.clone());
+        frame.tparams = self.type_params(cx.file, s);
+        cx.frames.push(frame);
+        let r = self.local_fun_body(cx, fun, s);
+        let size = cx.top().next_slot;
+        cx.frames.pop();
+        let body = r?;
+        let fm = &mut self.p.funs[fun as usize];
+        fm.body = body;
+        fm.frame_size = size;
+        Ok(self.emit(cx, s, Expr::LocalFun { slot, fun }))
+    }
+
+    fn local_fun_body(&mut self, cx: &mut Cx, fun: FunId, s: u32) -> R<Body> {
+        let f = self.kt(cx.file);
+        let tree = f.tree;
+        let plist = tree.child(s, K::ValueParameterList);
+        let prms: Vec<u32> = plist.map(|l| tree.children(l).filter(|&p| tree.k(p) == K::ValueParameter).collect()).unwrap_or_default();
+        for &prm in &prms {
+            if f.has_modifier(prm, Soft::Vararg) {
+                return self.syntax(cx, prm, "vararg");
+            }
+            let pname = f.name(prm).map(|n| String::from_utf8_lossy(n).into_owned()).unwrap_or_else(|| "_".into());
+            let ty = self.decl_sty(cx, prm);
+            cx.declare(&pname, false, ty);
+        }
+        for (i, &prm) in prms.iter().enumerate() {
+            if let Some(d) = tree.children(prm).find(|&c| is_expr_kind(tree.k(c))) {
+                let e = self.expr(cx, d)?;
+                self.p.funs[fun as usize].params[i].default = Some(e);
+            }
+        }
+        let body = tree.children(s).skip_while(|&c| Some(c) != plist).skip(1).filter(|&c| is_expr_kind(tree.k(c))).last();
+        let Some(b) = body else { return self.syntax(cx, s, "local function without a body") };
+        let e = if tree.k(b) == K::Block { self.block(cx, b, true)? } else { self.expr(cx, b)? };
+        Ok(Body::Expr(e))
+    }
+
+    // --- Expressions --------------------------------------------------------------------------
+
+    fn expr(&mut self, cx: &mut Cx, n: u32) -> R<ExprId> {
+        let f = self.kt(cx.file);
+        let tree = f.tree;
+        match tree.k(n) {
+            K::IntConst => self.int_const(cx, n),
+            K::FloatConst => {
+                let t = f.text_str(n).replace('_', "");
+                if t.ends_with(['f', 'F']) {
+                    return self.syntax(cx, n, "Float");
+                }
+                match t.parse::<f64>() {
+                    Ok(v) => Ok(self.emit(cx, n, Expr::Lit(Lit::Double(v)))),
+                    Err(_) => self.syntax(cx, n, "number literal"),
+                }
+            }
+            K::BoolConst => Ok(self.emit(cx, n, Expr::Lit(Lit::Bool(f.text(n) == b"true")))),
+            K::Null => Ok(self.emit(cx, n, Expr::Lit(Lit::Null))),
+            K::CharConst => {
+                let t = f.text_str(n);
+                let inner = t.strip_prefix('\'').and_then(|s| s.strip_suffix('\'')).unwrap_or("");
+                let s = if inner.starts_with('\\') { unescape(inner) } else { Some(inner.to_string()) };
+                let units: Vec<u16> = s.unwrap_or_default().encode_utf16().collect();
+                if units.len() != 1 {
+                    return self.syntax(cx, n, "character literal");
+                }
+                Ok(self.emit(cx, n, Expr::Lit(Lit::Char(units[0]))))
+            }
+            K::StringTemplate => self.string(cx, n),
+            K::NameRef => {
+                let name = f.text_str(n).trim_matches('`').to_string();
+                self.name_read(cx, n, &name)
+            }
+            K::This => {
+                let (t, _) = self.this_ref(cx, n)?;
+                Ok(self.emit(cx, n, Expr::This(t)))
+            }
+            K::Parenthesized => match tree.first_child(n) {
+                Some(c) => self.expr(cx, c),
+                None => self.syntax(cx, n, "empty parentheses"),
+            },
+            K::Annotated => {
+                let inner = tree.children(n).filter(|&c| !matches!(tree.k(c), K::AnnotationEntry | K::Annotation)).last();
+                match inner {
+                    Some(c) => self.expr(cx, c),
+                    None => self.syntax(cx, n, "annotated expression"),
+                }
+            }
+            K::Labeled => {
+                let label = label_of(&f, n);
+                let Some(inner) = tree.children(n).find(|&c| tree.k(c) != K::LabelQualifier) else { return self.syntax(cx, n, "label") };
+                match tree.k(inner) {
+                    K::Lambda => self.lambda(cx, inner, label, None),
+                    K::For => self.for_loop(cx, inner, label),
+                    K::While | K::DoWhile => self.while_loop(cx, inner, label),
+                    _ => self.expr(cx, inner),
+                }
+            }
+            K::DotQualified => self.qualified(cx, n, false),
+            K::SafeQualified => self.qualified(cx, n, true),
+            K::Call => self.call(cx, n, None),
+            K::Binary => self.binary(cx, n),
+            K::BinaryWithType => {
+                let e = tree.first_child(n).ok_or_else(|| self.refusal(RefusalKind::Syntax("cast".into()), "as", cx.file, n))?;
+                let safe = f.op_kind(n) == T::AsSafe;
+                let Some(tref) = tree.child(n, K::TypeReference) else { return self.syntax(cx, n, "cast") };
+                let ty = self.ty(cx, tref)?;
+                let e = self.expr(cx, e)?;
+                Ok(self.emit(cx, n, Expr::As { e, ty, safe }))
+            }
+            K::IsExpr => {
+                let e = tree.first_child(n).ok_or_else(|| self.refusal(RefusalKind::Syntax("is".into()), "is", cx.file, n))?;
+                let negated = f.op_kind(n) == T::NotIs;
+                let Some(tref) = tree.child(n, K::TypeReference) else { return self.syntax(cx, n, "is") };
+                let ty = self.ty(cx, tref)?;
+                let e = self.expr(cx, e)?;
+                Ok(self.emit(cx, n, Expr::Is { e, ty, negated }))
+            }
+            K::Prefix => self.prefix(cx, n),
+            K::Postfix => self.postfix(cx, n),
+            K::ArrayAccess => {
+                let Some(r) = tree.first_child(n) else { return self.syntax(cx, n, "index") };
+                let recv = self.expr(cx, r)?;
+                self.shared_mutation_check(cx, n, recv, "get")?;
+                let index = self.indices(cx, n)?;
+                Ok(self.emit(cx, n, Expr::Index { recv, index }))
+            }
+            K::If => {
+                let cond = tree.child(n, K::Condition).and_then(|c| tree.first_child(c));
+                let Some(cond) = cond else { return self.syntax(cx, n, "if") };
+                let cond = self.expr(cx, cond)?;
+                let then = match tree.child(n, K::Then).and_then(|c| tree.first_child(c)) {
+                    Some(t) => self.branch(cx, t)?,
+                    None => self.unit(cx, n),
+                };
+                let els = match tree.child(n, K::Else).and_then(|c| tree.first_child(c)) {
+                    Some(e) => Some(self.branch(cx, e)?),
+                    None => None,
+                };
+                Ok(self.emit(cx, n, Expr::If { cond, then, els }))
+            }
+            K::When => self.when(cx, n),
+            K::For => self.for_loop(cx, n, None),
+            K::While | K::DoWhile => self.while_loop(cx, n, None),
+            K::Block => self.block(cx, n, false),
+            K::Return => self.ret(cx, n),
+            K::Throw => {
+                let Some(e) = tree.first_child(n) else { return self.syntax(cx, n, "throw") };
+                let e = self.expr(cx, e)?;
+                Ok(self.emit(cx, n, Expr::Throw(e)))
+            }
+            K::Break | K::Continue => {
+                let label = label_of(&f, n);
+                let lr = self.find_loop(cx, n, label.as_deref())?;
+                let e = if tree.k(n) == K::Break { Expr::Break(lr) } else { Expr::Continue(lr) };
+                Ok(self.emit(cx, n, e))
+            }
+            K::Lambda => self.lambda(cx, n, None, None),
+            K::CallableRef => self.callable_ref(cx, n),
+            K::ClassLiteral => {
+                let Some(target) = tree.first_child(n) else { return self.syntax(cx, n, "class literal") };
+                if tree.k(target) != K::NameRef && tree.k(target) != K::DotQualified {
+                    return self.refuse(cx, n, RefusalKind::Reflection, short(f.text_str(n)));
+                }
+                let segs = name_chain(&f, target).unwrap_or_default();
+                match self.type_name(cx.file, &segs, cx.class(), &cx.tparams()) {
+                    TyRes::Class(c) => Ok(self.emit(cx, n, Expr::CallableRef(RefTarget::Class(c)))),
+                    res => Err(self.type_refusal(&res, &segs.join("."), cx.file, target)),
+                }
+            }
+            K::Try => self.refuse(cx, n, RefusalKind::TryCatch, "try { … }"),
+            K::ObjectLiteral => {
+                let visitor = tree.descendants(n).any(|d| tree.k(d) == K::SuperTypeCallEntry || tree.k(d) == K::SuperTypeEntry) && {
+                    let decl = tree.child(n, K::ObjectDeclaration).unwrap_or(n);
+                    let list = tree.child(decl, K::SuperTypeList);
+                    list.is_some_and(|l| {
+                        tree.children(l).any(|e| {
+                            tree.child(e, K::TypeReference).is_some_and(|t| matches!(self.type_ref(cx.file, t, cx.class(), &[]).0, TyRes::Class(ClassRef::Host(HostClass::Visitor | HostClass::Rule))))
+                        })
+                    })
+                };
+                if visitor {
+                    self.refuse(cx, n, RefusalKind::NestedVisitor, "object : visitor")
+                } else {
+                    self.syntax(cx, n, "object expression")
+                }
+            }
+            K::CollectionLiteral => self.syntax(cx, n, "collection literal"),
+            K::Property | K::DestructuringDeclaration | K::Fun | K::Class | K::ObjectDeclaration => self.stmt(cx, n),
+            K::Super => self.syntax(cx, n, "super"),
+            K::Error => self.refuse(cx, n, RefusalKind::SyntaxError, short(f.text_str(n))),
+            k => self.syntax(cx, n, &format!("{k:?}")),
+        }
+    }
+
+    /// The body of a branch (`then`, `else`, a `when` entry): a block keeps its scope.
+    fn branch(&mut self, cx: &mut Cx, n: u32) -> R<ExprId> {
+        self.expr(cx, n)
+    }
+
+    fn indices(&mut self, cx: &mut Cx, n: u32) -> R<Box<[ExprId]>> {
+        let f = self.kt(cx.file);
+        let tree = f.tree;
+        let Some(ind) = tree.child(n, K::Indices) else { return self.syntax(cx, n, "index") };
+        let mut out = Vec::new();
+        for i in tree.children(ind) {
+            out.push(self.expr(cx, i)?);
+        }
+        Ok(out.into_boxed_slice())
+    }
+
+    fn int_const(&mut self, cx: &mut Cx, n: u32) -> R<ExprId> {
+        let f = self.kt(cx.file);
+        let t = f.text_str(n).replace('_', "");
+        let lower = t.to_ascii_lowercase();
+        if lower.ends_with('u') || lower.ends_with("ul") {
+            return self.syntax(cx, n, "unsigned literal");
+        }
+        let (body, long) = match lower.strip_suffix('l') {
+            Some(b) => (b.to_string(), true),
+            None => (lower.clone(), false),
+        };
+        let v = if let Some(h) = body.strip_prefix("0x") {
+            i64::from_str_radix(h, 16).ok()
+        } else if let Some(b) = body.strip_prefix("0b") {
+            i64::from_str_radix(b, 2).ok()
+        } else {
+            body.parse::<i64>().ok()
+        };
+        let Some(v) = v else { return self.syntax(cx, n, "number literal") };
+        let lit = if long || v > i32::MAX as i64 { Lit::Long(v) } else { Lit::Int(v as i32) };
+        Ok(self.emit(cx, n, Expr::Lit(lit)))
+    }
+
+    fn string(&mut self, cx: &mut Cx, n: u32) -> R<ExprId> {
+        let f = self.kt(cx.file);
+        let tree = f.tree;
+        let raw = f.first_tok(n).kind == T::OpenQuote && f.first_tok(n).aux & 0x7f == 1;
+        let mut parts: Vec<TemplatePart> = Vec::new();
+        let mut buf = String::new();
+        for e in tree.children(n) {
+            match tree.k(e) {
+                K::LiteralStringEntry => buf.push_str(f.text_str(e)),
+                K::EscapeStringEntry => {
+                    let t = f.text_str(e);
+                    if raw {
+                        buf.push_str(t);
+                    } else {
+                        match unescape(t) {
+                            Some(s) => buf.push_str(&s),
+                            None => return self.syntax(cx, e, "string escape"),
+                        }
+                    }
+                }
+                K::ShortTemplateEntry | K::LongTemplateEntry => {
+                    if !buf.is_empty() {
+                        let s = self.sym(&std::mem::take(&mut buf));
+                        parts.push(TemplatePart::Str(s));
+                    }
+                    let Some(x) = tree.first_child(e) else { return self.syntax(cx, e, "template") };
+                    let v = self.expr(cx, x)?;
+                    parts.push(TemplatePart::Expr(v));
+                }
+                _ => return self.syntax(cx, e, "string"),
+            }
+        }
+        if parts.is_empty() {
+            let s = self.sym(&buf);
+            return Ok(self.emit(cx, n, Expr::Lit(Lit::Str(s))));
+        }
+        if !buf.is_empty() {
+            let s = self.sym(&buf);
+            parts.push(TemplatePart::Str(s));
+        }
+        Ok(self.emit(cx, n, Expr::Template(parts.into_boxed_slice())))
+    }
+
+    /// A type for `is`, `as`, a reified type argument.
+    fn ty(&mut self, cx: &Cx, tref: u32) -> R<Ty> {
+        let f = self.kt(cx.file);
+        let (res, written) = self.type_ref(cx.file, tref, cx.class(), &cx.tparams());
+        let nullable = f.tree.descendants(tref).any(|d| f.tree.k(d) == K::NullableType);
+        match res {
+            TyRes::Class(c) => Ok(Ty { class: c, nullable }),
+            res => Err(self.type_refusal(&res, &written, cx.file, tref)),
+        }
+    }
+
+    // --- Names --------------------------------------------------------------------------------
+
+    fn lookup_local(&self, cx: &Cx, name: &str) -> Option<(VarRef, LocalV)> {
+        for (d, fr) in cx.frames.iter().rev().enumerate() {
+            if let Some(l) = fr.locals.iter().rev().find(|l| l.name == name) {
+                return Some((VarRef { depth: d as u16, slot: l.slot }, l.clone()));
+            }
+        }
+        None
+    }
+
+    /// The implicit receivers, innermost first.
+    fn receivers(&self, cx: &Cx) -> Vec<(ThisRef, RecvV)> {
+        let mut out = Vec::new();
+        for (d, fr) in cx.frames.iter().rev().enumerate() {
+            for r in &fr.recv {
+                out.push((ThisRef { depth: d as u16, slot: r.slot }, r.clone()));
+            }
+        }
+        out
+    }
+
+    fn this_ref(&self, cx: &Cx, n: u32) -> R<(ThisRef, STy)> {
+        let f = self.kt(cx.file);
+        let label = label_of(&f, n);
+        let recvs = self.receivers(cx);
+        let found = match &label {
+            None => recvs.first(),
+            Some(l) => recvs.iter().find(|(_, r)| r.labels.iter().any(|x| x == l)),
+        };
+        match found {
+            Some((t, r)) => Ok((*t, r.ty)),
+            None => self.syntax(cx, n, "this"),
+        }
+    }
+
+    /// The objects and companions whose members a bare name reaches from here (enclosing
+    /// objects, companions of the enclosing classes and of their supers), nearest first.
+    fn static_scopes(&self, cx: &Cx) -> Vec<ClassId> {
+        let mut out = Vec::new();
+        let mut c = cx.class();
+        while let Some(x) = c {
+            let push = |k: ClassId, out: &mut Vec<ClassId>| {
+                if !out.contains(&k) {
+                    out.push(k);
+                }
+            };
+            if matches!(self.p.classes[x as usize].kind, ClassKind::Object | ClassKind::Companion) {
+                push(x, &mut out);
+            }
+            for k in std::iter::once(x).chain(self.all_supers(x)) {
+                if let Some(comp) = self.p.classes[k as usize].companion {
+                    push(comp, &mut out);
+                }
+            }
+            c = self.p.classes[x as usize].outer;
+        }
+        out
+    }
+
+    /// Members imported by name from an object or companion (`import a.Obj.f`): the object.
+    fn member_import(&self, file: u32, name: &str) -> Option<(ClassId, String)> {
+        let imp = self.idx.file(file).imports.iter().find(|i| !i.star && i.local_name() == name)?;
+        let (owner, member) = imp.path.rsplit_once('.')?;
+        let &c = self.by_fq.get(owner)?;
+        let kind = self.p.classes[c as usize].kind;
+        if matches!(kind, ClassKind::Object | ClassKind::Companion | ClassKind::Enum) {
+            return Some((c, member.to_string()));
+        }
+        None
+    }
+
+    /// Whether a project top-level declaration of file `decl_file` is visible from `file` by name.
+    fn top_visible(&self, file: u32, decl_file: u32, name: &str, private: bool) -> bool {
+        if private {
+            return file == decl_file;
+        }
+        let here = self.idx.file(file);
+        let pkg = &self.idx.file(decl_file).package;
+        if &here.package == pkg {
+            return true;
+        }
+        let fq = if pkg.is_empty() { name.to_string() } else { format!("{pkg}.{name}") };
+        here.imports.iter().any(|i| (!i.star && i.path == fq) || (i.star && &i.path == pkg))
+    }
+
+    /// The import alias a name stands for (`import a.b.f as g`: `g` -> `f`).
+    fn real_name(&self, file: u32, name: &str) -> String {
+        match self.idx.file(file).imports.iter().find(|i| !i.star && i.alias.as_deref() == Some(name)) {
+            Some(i) => i.path.rsplit('.').next().unwrap_or(name).to_string(),
+            None => name.to_string(),
+        }
+    }
+
+    fn top_funs(&self, file: u32, name: &str, ext: Option<bool>, prop: bool) -> Vec<FunId> {
+        let real = self.real_name(file, name);
+        self.tops.iter().filter(|t| t.name == real && t.prop == prop && ext.map_or(true, |e| t.ext == e) && self.top_visible(file, t.file, &real, t.private)).map(|t| t.fun).collect()
+    }
+
+    fn top_global(&self, file: u32, name: &str) -> Option<&TopProp> {
+        let real = self.real_name(file, name);
+        let here = self.idx.file(file).package.clone();
+        let mut found: Vec<&TopProp> = self.top_props.iter().filter(|t| t.name == real && self.top_visible(file, t.file, &real, t.private)).collect();
+        // The same package wins over an import.
+        found.sort_by_key(|t| (self.idx.file(t.file).package != here) as u8);
+        found.into_iter().next()
+    }
+
+    /// Whether `pkg`'s top-level names are visible from `file` (default imports or an import).
+    fn pkg_visible(&self, file: u32, pkg: &str, name: &str) -> bool {
+        let here = self.idx.file(file);
+        let fq = format!("{pkg}.{name}");
+        here.imports.iter().any(|i| (!i.star && i.path == fq) || (i.star && i.path == pkg))
+    }
+
+    /// The package an explicit import of `name` names (`import a.b.f` -> `a.b`).
+    fn explicit_pkg(&self, file: u32, name: &str) -> Option<String> {
+        let imp = self.idx.file(file).imports.iter().find(|i| !i.star && i.local_name() == name)?;
+        imp.path.rsplit_once('.').map(|(p, _)| p.to_string())
+    }
+
+    /// Whether a name could be a value here (so `a.b` is not a type path).
+    fn is_value_name(&self, cx: &Cx, name: &str) -> bool {
+        if self.lookup_local(cx, name).is_some() {
+            return true;
+        }
+        for (_, r) in self.receivers(cx) {
+            if let STy::Class(ClassRef::Project(c)) = r.ty {
+                if self.class_prop(c, name).is_some() {
+                    return true;
+                }
+            }
+        }
+        if self.static_scopes(cx).iter().any(|&o| self.class_prop(o, name).is_some()) {
+            return true;
+        }
+        self.top_global(cx.file, name).is_some() || self.member_import(cx.file, name).is_some()
+    }
+
+    /// `name` read as a value.
+    fn name_read(&mut self, cx: &mut Cx, n: u32, name: &str) -> R<ExprId> {
+        if let Some((v, l)) = self.lookup_local(cx, name) {
+            if l.fun {
+                return self.refuse(cx, n, RefusalKind::Syntax("local function as a value".into()), name);
+            }
+            let e = if l.delegated { Expr::DelegatedLocal(v) } else { Expr::Local(v) };
+            return Ok(self.emit(cx, n, e));
+        }
+        if name == "field" {
+            if let Some((d, fr)) = cx.frames.iter().rev().enumerate().find(|(_, fr)| fr.field.is_some()) {
+                let field = fr.field.unwrap_or(0);
+                return Ok(self.emit(cx, n, Expr::Field { this: ThisRef { depth: d as u16, slot: RecvSlot::Dispatch }, field }));
+            }
+        }
+        if let Some(k) = self.typed_name(name) {
+            return self.refuse(cx, n, k, name);
+        }
+        // Members of the implicit receivers.
+        let recvs = self.receivers(cx);
+        let mut maybe: Option<ThisRef> = None;
+        for (t, r) in &recvs {
+            match r.ty {
+                STy::Class(ClassRef::Project(c)) => {
+                    if self.class_prop(c, name).is_some() {
+                        if maybe.is_some() {
+                            return self.refuse(cx, n, RefusalKind::StaticDispatch, name);
+                        }
+                        let s = self.sym(name);
+                        return Ok(self.emit(cx, n, Expr::Get { recv: Recv::This(*t), name: s, safe: false }));
+                    }
+                    if self.p.classes[c as usize].kind == ClassKind::Enum {
+                        if let Some(ord) = self.p.classes[c as usize].entries.iter().position(|e| self.p.sym(e.name) == name) {
+                            return Ok(self.emit(cx, n, Expr::EnumEntry { class: c, ordinal: ord as u32 }));
+                        }
+                    }
+                    if let Some(getters) = Some(self.class_funs(c, name, true)).filter(|g| !g.is_empty()) {
+                        let _ = getters;
+                    }
+                    if self.cm[c as usize].host_bases.iter().any(|&h| self.rows.has_member(Some(ClassRef::Host(h)), name, false, None, self.gen)) {
+                        if maybe.is_some() {
+                            return self.refuse(cx, n, RefusalKind::StaticDispatch, name);
+                        }
+                        let s = self.sym(name);
+                        return Ok(self.emit(cx, n, Expr::Get { recv: Recv::This(*t), name: s, safe: false }));
+                    }
+                }
+                STy::Class(cr) => {
+                    if self.rows.has_member(Some(cr), name, false, None, self.gen) {
+                        if maybe.is_some() {
+                            return self.refuse(cx, n, RefusalKind::StaticDispatch, name);
+                        }
+                        let s = self.sym(name);
+                        return Ok(self.emit(cx, n, Expr::Get { recv: Recv::This(*t), name: s, safe: false }));
+                    }
+                }
+                STy::Unknown => {
+                    if maybe.is_none() && self.rows.has_member(None, name, false, None, self.gen) {
+                        maybe = Some(*t);
+                    }
+                }
+            }
+        }
+        let outer = self.name_outward(cx, n, name)?;
+        match (maybe, outer) {
+            (Some(_), Some(_)) => self.refuse(cx, n, RefusalKind::StaticDispatch, name),
+            (Some(t), None) => {
+                let s = self.sym(name);
+                Ok(self.emit(cx, n, Expr::Get { recv: Recv::This(t), name: s, safe: false }))
+            }
+            (None, Some(e)) => Ok(e),
+            (None, None) => Err(self.unknown(cx, n, name, None)),
+        }
+    }
+
+    /// A name read past the receivers: objects, imports, top-level, classes, table.
+    fn name_outward(&mut self, cx: &mut Cx, n: u32, name: &str) -> R<Option<ExprId>> {
+        for o in self.static_scopes(cx) {
+            if self.class_prop(o, name).is_some() {
+                let s = self.sym(name);
+                return Ok(Some(self.emit(cx, n, Expr::Get { recv: Recv::Object(o), name: s, safe: false })));
+            }
+            if self.p.classes[o as usize].kind == ClassKind::Enum {
+                if let Some(ord) = self.p.classes[o as usize].entries.iter().position(|e| self.p.sym(e.name) == name) {
+                    return Ok(Some(self.emit(cx, n, Expr::EnumEntry { class: o, ordinal: ord as u32 })));
+                }
+            }
+        }
+        // Enclosing enum classes' entries.
+        let mut c = cx.class();
+        while let Some(x) = c {
+            if self.p.classes[x as usize].kind == ClassKind::Enum {
+                if let Some(ord) = self.enum_entry_ordinal(x, name) {
+                    return Ok(Some(self.emit(cx, n, Expr::EnumEntry { class: x, ordinal: ord })));
+                }
+            }
+            c = self.p.classes[x as usize].outer;
+        }
+        if let Some((o, member)) = self.member_import(cx.file, name) {
+            if self.p.classes[o as usize].kind == ClassKind::Enum {
+                if let Some(ord) = self.enum_entry_ordinal(o, &member) {
+                    return Ok(Some(self.emit(cx, n, Expr::EnumEntry { class: o, ordinal: ord })));
+                }
+            } else if self.class_prop(o, &member).is_some() {
+                let s = self.sym(&member);
+                return Ok(Some(self.emit(cx, n, Expr::Get { recv: Recv::Object(o), name: s, safe: false })));
+            }
+        }
+        if let Some(g) = self.top_global(cx.file, name).map(|t| t.global) {
+            return Ok(Some(self.emit(cx, n, Expr::Global(g))));
+        }
+        // A class as a value: an object, a companion through its class.
+        match self.type_name(cx.file, &[name.to_string()], cx.class(), &cx.tparams()) {
+            TyRes::Class(ClassRef::Project(c)) => {
+                let k = self.p.classes[c as usize].kind;
+                if matches!(k, ClassKind::Object | ClassKind::Companion) {
+                    return Ok(Some(self.emit(cx, n, Expr::Object(c))));
+                }
+                if let Some(comp) = self.p.classes[c as usize].companion {
+                    return Ok(Some(self.emit(cx, n, Expr::Object(comp))));
+                }
+            }
+            TyRes::Typed(t) => return Err(self.refusal(RefusalKind::Typed, t, cx.file, n)),
+            _ => {}
+        }
+        let file = cx.file;
+        let explicit = self.explicit_pkg(file, name);
+        let vis = |pkg: &str| self.pkg_visible(file, pkg, name);
+        if let Some(row) = self.rows.top_level(name, None, self.gen, &vis, explicit.as_deref()) {
+            return Ok(Some(self.emit(cx, n, Expr::Call { callee: Callee::Builtin(row), recv: Recv::None, safe: false, args: Box::new([]), type_args: Box::new([]) })));
+        }
+        Ok(None)
+    }
+
+    fn enum_entry_ordinal(&self, c: ClassId, name: &str) -> Option<u32> {
+        // Entries are lowered with the class; before that, read them from the source.
+        let (file, node) = (self.cm[c as usize].file, self.cm[c as usize].node);
+        let f = self.kt(file);
+        let body = f.tree.child(node, K::ClassBody)?;
+        f.tree.children(body).filter(|&m| f.tree.k(m) == K::EnumEntry).position(|m| f.name(m) == Some(name.as_bytes())).map(|p| p as u32)
+    }
+
+    /// Names that are type resolution wherever they appear.
+    fn typed_name(&self, name: &str) -> Option<RefusalKind> {
+        match name {
+            "bindingContext" | "compilerResources" | "analyze" | "BindingContext" => Some(RefusalKind::Typed),
+            _ => None,
+        }
+    }
+
+    /// The refusal of a name nothing declares.
+    fn unknown(&self, cx: &Cx, n: u32, name: &str, owner: Option<&str>) -> Refusal {
+        if self.bad_names.iter().any(|b| b == name) {
+            return self.refusal(RefusalKind::SyntaxError, name, cx.file, n);
+        }
+        if let Some(k) = admit::known_refusal(name) {
+            return self.refusal(k, name, cx.file, n);
+        }
+        let shown = match owner {
+            Some(o) => format!("{o}.{name}"),
+            None => name.to_string(),
+        };
+        self.refusal(RefusalKind::UnknownMember(shown.clone()), shown, cx.file, n)
+    }
+
+    // --- Calls --------------------------------------------------------------------------------
+
+    /// `f(args)` (`recv`: the explicit receiver of `x.f(args)` / `x?.f(args)`, lowered).
+    fn call(&mut self, cx: &mut Cx, n: u32, recv: Option<(Recv, bool, STy)>) -> R<ExprId> {
+        let f = self.kt(cx.file);
+        let tree = f.tree;
+        let ca = call_args(&f, n);
+        if let Some(&(_, _, _, a)) = ca.args.iter().find(|a| a.2) {
+            return self.syntax(cx, a, "spread argument");
+        }
+        let Some(callee) = tree.first_child(n) else { return self.syntax(cx, n, "call") };
+        let argc = ca.args.len() + ca.lambdas.len();
+        let named: Vec<String> = ca.args.iter().filter_map(|a| a.0.clone()).collect();
+        let (target, name) = if tree.k(callee) == K::NameRef {
+            let name = f.text_str(callee).trim_matches('`').to_string();
+            let t = match &recv {
+                None => self.bare_call_target(cx, callee, &name, argc, &named)?,
+                Some((r, _, sty)) => self.member_call_target(cx, callee, r.clone(), *sty, &name, argc)?,
+            };
+            (t, name)
+        } else {
+            if recv.is_some() {
+                return self.syntax(cx, n, "call of a qualified expression");
+            }
+            let e = self.expr(cx, callee)?;
+            (Target::Invoke(e), String::new())
+        };
+        if let Some(k) = self.typed_name(&name) {
+            return self.refuse(cx, callee, k, name);
+        }
+        // Lambdas with a receiver.
+        let has_recv = recv.is_some();
+        let lambda_recv: Option<STy> = match &target {
+            Target::Fun { fun, .. } => self.fun_lambda_receiver(*fun),
+            Target::Ext { funs, .. } => funs.first().and_then(|&f| self.fun_lambda_receiver(f)),
+            Target::Ctor(_) | Target::Invoke(_) => None,
+            Target::Method { .. } | Target::Builtin { .. } => receiver_lambda_fn(&name, has_recv),
+        };
+        let mut args = Vec::new();
+        for (i, (aname, e, _, _)) in ca.args.iter().enumerate() {
+            let last = i + 1 == ca.args.len() && ca.lambdas.is_empty();
+            let (inner, label) = unlabel(&f, *e);
+            let value = if tree.k(inner) == K::Lambda {
+                let r = if last { lambda_recv } else { None };
+                self.lambda(cx, inner, label.or_else(|| Some(name.clone()).filter(|n| !n.is_empty())), r)?
+            } else {
+                self.expr(cx, *e)?
+            };
+            let aname = aname.as_ref().map(|s| self.sym(s));
+            args.push(Arg { name: aname, value, spread: false });
+        }
+        for (i, (l, label)) in ca.lambdas.iter().enumerate() {
+            let last = i + 1 == ca.lambdas.len();
+            if tree.k(*l) != K::Lambda {
+                return self.syntax(cx, *l, "trailing argument");
+            }
+            let r = if last { lambda_recv } else { None };
+            let value = self.lambda(cx, *l, label.clone().or_else(|| Some(name.clone()).filter(|n| !n.is_empty())), r)?;
+            args.push(Arg { name: None, value, spread: false });
+        }
+        let mut type_args = Vec::new();
+        for t in &ca.type_args {
+            let Some(tref) = tree.child(*t, K::TypeReference) else {
+                // `<*>`
+                continue;
+            };
+            match self.type_ref(cx.file, tref, cx.class(), &cx.tparams()) {
+                (TyRes::Class(c), _) => type_args.push(Ty { class: c, nullable: tree.descendants(tref).any(|d| tree.k(d) == K::NullableType) }),
+                (TyRes::Param, w) => {
+                    // A project function's type parameter is erased; a builtin's reified one is not.
+                    if matches!(target, Target::Builtin { .. } | Target::Method { .. }) {
+                        return self.refuse(cx, *t, RefusalKind::Syntax("reified type parameter".into()), w);
+                    }
+                }
+                (res, w) => {
+                    if matches!(target, Target::Builtin { .. } | Target::Method { .. }) || matches!(res, TyRes::Typed(_)) {
+                        return Err(self.type_refusal(&res, &w, cx.file, tref));
+                    }
+                }
+            }
+        }
+        let safe = recv.as_ref().is_some_and(|r| r.1);
+        let (callee, recv) = match target {
+            Target::Invoke(e) => (Callee::Invoke, Recv::Expr(e)),
+            Target::Fun { fun, recv } => (Callee::Fun(fun), recv),
+            Target::Method { recv, name } => {
+                let s = self.sym(&name);
+                (Callee::Method(s), recv)
+            }
+            Target::Ext { funs, recv } => (Callee::Ext(funs.into_boxed_slice()), recv),
+            Target::Ctor(c) => (Callee::Ctor(c), Recv::None),
+            Target::Builtin { row, recv } => (Callee::Builtin(row), recv),
+        };
+        Ok(self.emit(cx, n, Expr::Call { callee, recv, safe, args: args.into_boxed_slice(), type_args: type_args.into_boxed_slice() }))
+    }
+
+    /// The receiver type of a project function's last parameter when it is a function type with a
+    /// receiver (`block: X.() -> Unit`).
+    fn fun_lambda_receiver(&self, fun: FunId) -> Option<STy> {
+        let (file, node) = *self.fun_nodes.get(&fun)?;
+        let f = self.kt(file);
+        let tree = f.tree;
+        let list = tree.child(node, K::ValueParameterList)?;
+        let last = tree.children(list).filter(|&p| tree.k(p) == K::ValueParameter).last()?;
+        let tref = tree.child(last, K::TypeReference)?;
+        let ft = tree.descendants(tref).find(|&d| tree.k(d) == K::FunctionType)?;
+        let recv = tree.child(ft, K::FunctionTypeReceiver)?;
+        let rt = tree.child(recv, K::TypeReference)?;
+        Some(match self.type_ref(file, rt, None, &[]).0 {
+            TyRes::Class(c) => STy::Class(c),
+            _ => STy::Unknown,
+        })
+    }
+
+    fn bare_call_target(&mut self, cx: &mut Cx, n: u32, name: &str, argc: usize, named: &[String]) -> R<Target> {
+        if let Some((v, _)) = self.lookup_local(cx, name) {
+            let e = self.emit(cx, n, Expr::Local(v));
+            return Ok(Target::Invoke(e));
+        }
+        if let Some(k) = self.typed_name(name) {
+            return self.refuse(cx, n, k, name);
+        }
+        let recvs = self.receivers(cx);
+        let mut maybe: Option<ThisRef> = None;
+        let mut found: Option<Target> = None;
+        for (t, r) in &recvs {
+            let hit = match r.ty {
+                STy::Class(ClassRef::Project(c)) => self.project_member_call(c, *t, name, argc, named),
+                STy::Class(cr) => self.rows.has_member(Some(cr), name, true, Some(argc), self.gen).then(|| Target::Method { recv: Recv::This(*t), name: name.to_string() }),
+                STy::Unknown => {
+                    if maybe.is_none() && self.rows.has_member(None, name, true, Some(argc), self.gen) {
+                        maybe = Some(*t);
+                    }
+                    None
+                }
+            };
+            if let Some(h) = hit {
+                if maybe.is_some() {
+                    return self.refuse(cx, n, RefusalKind::StaticDispatch, format!("{name}(…)"));
+                }
+                found = Some(h);
+                break;
+            }
+        }
+        if let Some(t) = found {
+            return Ok(t);
+        }
+        let outer = self.call_outward(cx, n, name, argc, &recvs)?;
+        match (maybe, outer) {
+            (Some(_), Some(_)) => self.refuse(cx, n, RefusalKind::StaticDispatch, format!("{name}(…)")),
+            (Some(t), None) => Ok(Target::Method { recv: Recv::This(t), name: name.to_string() }),
+            (None, Some(t)) => Ok(t),
+            (None, None) => Err(self.unknown(cx, n, name, None)),
+        }
+    }
+
+    /// A member of a project class called without a receiver: its functions (most derived
+    /// declaration statically when nothing overrides it), a property holding a function, the host
+    /// base's members.
+    fn project_member_call(&self, c: ClassId, t: ThisRef, name: &str, argc: usize, named: &[String]) -> Option<Target> {
+        let funs: Vec<FunId> = self.class_funs(c, name, false).into_iter().filter(|&f| self.takes(f, argc, named)).collect();
+        if let Some(&first) = funs.first() {
+            return Some(self.member_target(first, Recv::This(t), name));
+        }
+        if self.class_prop(c, name).is_some() {
+            return Some(Target::Method { recv: Recv::This(t), name: name.to_string() });
+        }
+        let host = self.cm[c as usize].host_bases.clone();
+        if host.iter().any(|&h| self.rows.has_member(Some(ClassRef::Host(h)), name, true, Some(argc), self.gen)) {
+            return Some(Target::Method { recv: Recv::This(t), name: name.to_string() });
+        }
+        if host.iter().any(|h| matches!(h, HostClass::Rule | HostClass::BaseRule | HostClass::Visitor)) && visit::by_name(self.gen, name).is_some() {
+            return Some(Target::Method { recv: Recv::This(t), name: name.to_string() });
+        }
+        None
+    }
+
+    /// A call of a project member: static when no subclass can override it (private, final, or
+    /// no project override), virtual otherwise.
+    fn member_target(&self, fun: FunId, recv: Recv, name: &str) -> Target {
+        let fm = &self.p.funs[fun as usize];
+        let owner = fm.owner;
+        let overridable = fm.mods.open || fm.mods.abstract_ || fm.mods.override_ || owner.is_some_and(|o| self.p.classes[o as usize].kind == ClassKind::Interface);
+        let overridden = owner.is_some_and(|o| (0..self.cm.len() as ClassId).any(|k| k != o && self.all_supers(k).contains(&o) && self.cm[k as usize].funs.iter().any(|(n, _)| n == name)));
+        if fm.mods.private || !overridable || !overridden && !matches!(fm.body, Body::Abstract) && !fm.mods.abstract_ {
+            if fm.mods.private || !overridable || !overridden {
+                return Target::Fun { fun, recv };
+            }
+        }
+        Target::Method { recv, name: name.to_string() }
+    }
+
+    /// A call past the receivers: objects and companions, imported object members, project
+    /// top-level functions and extensions, constructors, top-level rows.
+    fn call_outward(&mut self, cx: &mut Cx, n: u32, name: &str, argc: usize, recvs: &[(ThisRef, RecvV)]) -> R<Option<Target>> {
+        for o in self.static_scopes(cx) {
+            let funs: Vec<FunId> = self.class_funs(o, name, false).into_iter().filter(|&f| self.takes(f, argc, &[])).collect();
+            if let Some(&fun) = funs.first() {
+                return Ok(Some(self.member_target(fun, Recv::Object(o), name)));
+            }
+        }
+        if let Some((o, member)) = self.member_import(cx.file, name) {
+            let funs: Vec<FunId> = self.class_funs(o, &member, false).into_iter().filter(|&f| self.takes(f, argc, &[])).collect();
+            if let Some(&fun) = funs.first() {
+                return Ok(Some(self.member_target(fun, Recv::Object(o), &member)));
+            }
+        }
+        let tops: Vec<FunId> = self.top_funs(cx.file, name, Some(false), false).into_iter().filter(|&f| self.takes(f, argc, &[])).collect();
+        if tops.len() > 1 {
+            return self.refuse(cx, n, RefusalKind::StaticDispatch, format!("{name}(…)"));
+        }
+        if let Some(&fun) = tops.first() {
+            return Ok(Some(Target::Fun { fun, recv: Recv::None }));
+        }
+        // Extensions on an implicit receiver.
+        let mut exts: Vec<FunId> = self.top_funs(cx.file, name, Some(true), false).into_iter().filter(|&f| self.takes(f, argc, &[])).collect();
+        for (_, r) in recvs {
+            if let STy::Class(ClassRef::Project(c)) = r.ty {
+                exts.extend(self.class_funs(c, name, true).into_iter().filter(|&f| self.takes(f, argc, &[])));
+            }
+        }
+        for o in self.static_scopes(cx) {
+            exts.extend(self.class_funs(o, name, true).into_iter().filter(|&f| self.takes(f, argc, &[])));
+        }
+        if let Some((o, member)) = self.member_import(cx.file, name) {
+            exts.extend(self.class_funs(o, &member, true).into_iter().filter(|&f| self.takes(f, argc, &[])));
+        }
+        if !exts.is_empty() {
+            return self.implicit_ext(cx, n, name, exts, recvs).map(Some);
+        }
+        // Constructors.
+        match self.type_name(cx.file, &[name.to_string()], cx.class(), &cx.tparams()) {
+            TyRes::Class(ClassRef::Project(c)) => return self.project_ctor(cx, n, c).map(Some),
+            TyRes::Class(cr) => {
+                return match self.rows.constructor(cr, argc, self.gen) {
+                    Some(row) => Ok(Some(Target::Builtin { row, recv: Recv::None })),
+                    None => Err(self.unknown(cx, n, name, Some(&admit::class_name(cr)))),
+                };
+            }
+            TyRes::Typed(t) => return Err(self.refusal(RefusalKind::Typed, t, cx.file, n)),
+            TyRes::Mutation(t) => return Err(self.refusal(RefusalKind::PsiMutation, t, cx.file, n)),
+            _ => {}
+        }
+        let file = cx.file;
+        let explicit = self.explicit_pkg(file, name);
+        let vis = |pkg: &str| self.pkg_visible(file, pkg, name);
+        if let Some(row) = self.rows.top_level(name, Some(argc), self.gen, &vis, explicit.as_deref()) {
+            return Ok(Some(Target::Builtin { row, recv: Recv::None }));
+        }
+        Ok(None)
+    }
+
+    fn project_ctor(&self, cx: &Cx, n: u32, c: ClassId) -> R<Target> {
+        let cl = &self.p.classes[c as usize];
+        match cl.kind {
+            ClassKind::Class if !cl.mods.abstract_ && !cl.sealed => Ok(Target::Ctor(c)),
+            _ => self.syntax(cx, n, "constructor of an abstract class, interface, object or enum"),
+        }
+    }
+
+    /// A project extension called without a receiver: on the innermost implicit receiver its
+    /// receiver type fits. A receiver of unknown class before one that fits is `static-dispatch`.
+    fn implicit_ext(&mut self, cx: &mut Cx, n: u32, name: &str, exts: Vec<FunId>, recvs: &[(ThisRef, RecvV)]) -> R<Target> {
+        let exts = self.order_exts(cx, n, name, exts)?;
+        for (t, r) in recvs {
+            let fits = exts.iter().map(|&f| self.p.funs[f as usize].receiver.map(|rt| rt.class)).any(|rt| match (r.ty, rt) {
+                (_, None) => false,
+                (STy::Class(c), Some(rt)) => self.is_sub(c, rt),
+                (STy::Unknown, Some(_)) => true,
+            });
+            if !fits {
+                continue;
+            }
+            if r.ty == STy::Unknown && recvs.len() > 1 {
+                return self.refuse(cx, n, RefusalKind::StaticDispatch, format!("{name}(…)"));
+            }
+            let e = self.emit(cx, n, Expr::This(*t));
+            return Ok(Target::Ext { funs: exts, recv: Recv::Expr(e) });
+        }
+        self.syntax(cx, n, "extension call without a receiver")
+    }
+
+    /// Extension candidates, most specific receiver first; two on overlapping receiver types
+    /// neither of which is more specific, or equal ones, are `static-dispatch`.
+    fn order_exts(&self, cx: &Cx, n: u32, name: &str, mut exts: Vec<FunId>) -> R<Vec<FunId>> {
+        exts.dedup();
+        let rt = |f: FunId| self.p.funs[f as usize].receiver.map(|r| r.class).unwrap_or(ClassRef::Builtin(BuiltinClass::Any));
+        for i in 0..exts.len() {
+            for j in i + 1..exts.len() {
+                let (a, b) = (rt(exts[i]), rt(exts[j]));
+                if a == b || self.may_overlap(a, b) && !self.is_sub(a, b) && !self.is_sub(b, a) {
+                    return self.refuse(cx, n, RefusalKind::StaticDispatch, format!("{name}(…)"));
+                }
+                if self.may_overlap(a, b) {
+                    // Related: Kotlin picks by the static type, the evaluator by the run-time
+                    // class. They agree only when the value's static type is the run-time one.
+                    return self.refuse(cx, n, RefusalKind::StaticDispatch, format!("{name}(…)"));
+                }
+            }
+        }
+        exts.sort_by(|&x, &y| {
+            if self.is_sub(rt(x), rt(y)) {
+                std::cmp::Ordering::Less
+            } else if self.is_sub(rt(y), rt(x)) {
+                std::cmp::Ordering::Greater
+            } else {
+                std::cmp::Ordering::Equal
+            }
+        });
+        Ok(exts)
+    }
+
+    /// `x.f(args)`.
+    fn member_call_target(&mut self, cx: &mut Cx, n: u32, recv: Recv, sty: STy, name: &str, argc: usize) -> R<Target> {
+        // A project class's own member.
+        if let STy::Class(ClassRef::Project(c)) = sty {
+            let funs: Vec<FunId> = self.class_funs(c, name, false).into_iter().filter(|&f| self.takes(f, argc, &[])).collect();
+            if let Some(&fun) = funs.first() {
+                return Ok(self.member_target(fun, recv, name));
+            }
+        }
+        let exts = self.exts_in_scope(cx, name, argc, false);
+        if !exts.is_empty() {
+            // A member of the same name could win where the receiver has one.
+            let member_rows = self.rows.has_member(match sty {
+                STy::Class(c) => Some(c),
+                STy::Unknown => None,
+            }, name, true, Some(argc), self.gen);
+            let member_project = match sty {
+                STy::Class(ClassRef::Project(c)) => !self.class_funs(c, name, false).is_empty(),
+                STy::Class(_) => false,
+                STy::Unknown => self.cm.iter().any(|m| m.funs.iter().any(|(fname, f)| fname == name && self.p.funs[*f as usize].receiver.is_none())),
+            };
+            if member_rows || member_project {
+                return self.refuse(cx, n, RefusalKind::StaticDispatch, format!(".{name}(…)"));
+            }
+            let exts = self.order_exts(cx, n, name, exts)?;
+            return Ok(Target::Ext { funs: exts, recv });
+        }
+        Ok(Target::Method { recv, name: name.to_string() })
+    }
+
+    /// Project extensions (functions, or property getters with `prop`) of a name visible here.
+    fn exts_in_scope(&self, cx: &Cx, name: &str, argc: usize, prop: bool) -> Vec<FunId> {
+        let mut exts: Vec<FunId> = self.top_funs(cx.file, name, Some(true), prop).into_iter().filter(|&f| prop || self.takes(f, argc, &[])).collect();
+        let keep = |lw: &Self, f: FunId| (lw.p.funs[f as usize].kind == FunKind::Getter) == prop && (prop || lw.takes(f, argc, &[]));
+        for (_, r) in self.receivers(cx) {
+            if let STy::Class(ClassRef::Project(c)) = r.ty {
+                exts.extend(self.class_funs(c, name, true).into_iter().filter(|&f| keep(self, f)));
+            }
+        }
+        for o in self.static_scopes(cx) {
+            exts.extend(self.class_funs(o, name, true).into_iter().filter(|&f| keep(self, f)));
+        }
+        if let Some((o, member)) = self.member_import(cx.file, name) {
+            exts.extend(self.class_funs(o, &member, true).into_iter().filter(|&f| keep(self, f)));
+        }
+        exts.dedup();
+        exts
+    }
+
+    // --- Qualified expressions ------------------------------------------------------------------
+
+    fn qualified(&mut self, cx: &mut Cx, n: u32, safe: bool) -> R<ExprId> {
+        let f = self.kt(cx.file);
+        let tree = f.tree;
+        let mut kids = tree.children(n);
+        let (Some(r), Some(sel)) = (kids.next(), kids.next()) else { return self.syntax(cx, n, "qualified expression") };
+        // `super.f()`.
+        if tree.k(r) == K::Super {
+            return self.super_call(cx, n, r, sel);
+        }
+        // A static receiver: an object, a companion through its class, a library class.
+        if !safe {
+            if let Some(segs) = name_chain(&f, r) {
+                if !self.is_value_name(cx, &segs[0]) {
+                    let res = self.type_name(cx.file, &segs, cx.class(), &cx.tparams());
+                    match res {
+                        TyRes::Class(c) => return self.static_select(cx, n, c, sel, &segs.join(".")),
+                        TyRes::Typed(t) => return self.refuse(cx, r, RefusalKind::Typed, t),
+                        TyRes::Mutation(t) => return self.refuse(cx, r, RefusalKind::PsiMutation, t),
+                        _ => {}
+                    }
+                    if segs.len() > 1 && self.lookup_local(cx, &segs[0]).is_none() {
+                        // A package path to something unknown.
+                        if let Some(k) = segs.iter().find_map(|s| admit::known_refusal(s)) {
+                            return self.refuse(cx, r, k, segs.join("."));
+                        }
+                    }
+                }
+            }
+        }
+        let sty = self.static_ty(cx, r);
+        let (recv, recv_e) = match tree.k(r) {
+            K::This => {
+                let (t, _) = self.this_ref(cx, r)?;
+                (Recv::This(t), None)
+            }
+            _ => {
+                let e = self.expr(cx, r)?;
+                (Recv::Expr(e), Some(e))
+            }
+        };
+        match tree.k(sel) {
+            K::NameRef => {
+                let name = f.text_str(sel).trim_matches('`').to_string();
+                if let Some(k) = self.typed_name(&name) {
+                    return self.refuse(cx, sel, k, format!(".{name}"));
+                }
+                if self.p.funs.is_empty() || true {
+                    let exts = self.exts_in_scope(cx, &name, 0, true);
+                    if !exts.is_empty() {
+                        let member = self.rows.has_member(match sty {
+                            STy::Class(c) => Some(c),
+                            STy::Unknown => None,
+                        }, &name, false, None, self.gen) || self.cm.iter().any(|m| m.props.iter().any(|(p, _, _)| *p == name));
+                        if member {
+                            return self.refuse(cx, sel, RefusalKind::StaticDispatch, format!(".{name}"));
+                        }
+                        let exts = self.order_exts(cx, sel, &name, exts)?;
+                        return Ok(self.emit(cx, n, Expr::Call { callee: Callee::Ext(exts.into_boxed_slice()), recv, safe, args: Box::new([]), type_args: Box::new([]) }));
+                    }
+                }
+                let s = self.sym(&name);
+                Ok(self.emit(cx, n, Expr::Get { recv, name: s, safe }))
+            }
+            K::Call => {
+                let callee_name = tree.first_child(sel).filter(|&c| tree.k(c) == K::NameRef).map(|c| f.text_str(c).trim_matches('`').to_string());
+                if let (Some(e), Some(cn)) = (recv_e, &callee_name) {
+                    self.shared_mutation_check(cx, sel, e, cn)?;
+                }
+                self.call(cx, sel, Some((recv, safe, sty)))
+            }
+            _ => self.syntax(cx, sel, "selector"),
+        }
+    }
+
+    /// What lowering knows of an expression's class (a local's or parameter's declared type,
+    /// `this`).
+    fn static_ty(&self, cx: &Cx, n: u32) -> STy {
+        let f = self.kt(cx.file);
+        match f.tree.k(n) {
+            K::NameRef => match self.lookup_local(cx, f.text_str(n).trim_matches('`')) {
+                Some((_, l)) => l.ty,
+                None => STy::Unknown,
+            },
+            K::This => self.this_ref(cx, n).map(|(_, t)| t).unwrap_or(STy::Unknown),
+            K::Parenthesized => f.tree.first_child(n).map(|c| self.static_ty(cx, c)).unwrap_or(STy::Unknown),
+            _ => STy::Unknown,
+        }
+    }
+
+    /// A call or read on state shared by every file (a global, an object's or companion's
+    /// property) that changes it.
+    fn shared_mutation_check(&self, cx: &Cx, n: u32, recv: ExprId, name: &str) -> R<()> {
+        if !MUTATORS.contains(&name) {
+            return Ok(());
+        }
+        if self.is_shared(recv) {
+            let f = self.kt(cx.file);
+            return self.refuse(cx, n, RefusalKind::SharedState, short(f.text_str(n)));
+        }
+        Ok(())
+    }
+
+    fn is_shared(&self, e: ExprId) -> bool {
+        match self.p.expr(e) {
+            Expr::Global(_) | Expr::Object(_) => true,
+            Expr::Get { recv: Recv::Object(_), .. } => true,
+            Expr::Get { recv: Recv::Expr(r), .. } => matches!(self.p.expr(*r), Expr::Object(_)),
+            _ => false,
+        }
+    }
+
+    /// `X.sel` where `X` names a class.
+    fn static_select(&mut self, cx: &mut Cx, n: u32, c: ClassRef, sel: u32, written: &str) -> R<ExprId> {
+        let f = self.kt(cx.file);
+        let tree = f.tree;
+        let (name, is_call) = match tree.k(sel) {
+            K::NameRef => (f.text_str(sel).trim_matches('`').to_string(), false),
+            K::Call => match tree.first_child(sel).filter(|&x| tree.k(x) == K::NameRef) {
+                Some(x) => (f.text_str(x).trim_matches('`').to_string(), true),
+                None => return self.syntax(cx, sel, "selector"),
+            },
+            _ => return self.syntax(cx, sel, "selector"),
+        };
+        match c {
+            ClassRef::Project(pc) => {
+                let kind = self.p.classes[pc as usize].kind;
+                if kind == ClassKind::Enum && !is_call {
+                    if let Some(ord) = self.enum_entry_ordinal(pc, &name) {
+                        return Ok(self.emit(cx, n, Expr::EnumEntry { class: pc, ordinal: ord }));
+                    }
+                }
+                if kind == ClassKind::Enum && matches!(name.as_str(), "entries" | "values" | "valueOf") {
+                    return self.syntax(cx, n, "enum entries");
+                }
+                // A nested class's constructor.
+                if is_call {
+                    if let Some(&(_, nested)) = self.cm[pc as usize].nested.iter().find(|(nn, _)| *nn == name) {
+                        let t = self.project_ctor(cx, sel, nested)?;
+                        let _ = t;
+                        return self.call_with_target(cx, sel, Target::Ctor(nested));
+                    }
+                }
+                let holder = if matches!(kind, ClassKind::Object | ClassKind::Companion) { Some(pc) } else { self.p.classes[pc as usize].companion };
+                let Some(o) = holder else { return Err(self.unknown(cx, sel, &name, Some(written))) };
+                let obj = self.emit(cx, n, Expr::Object(o));
+                let _ = obj;
+                if is_call {
+                    self.call(cx, sel, Some((Recv::Object(o), false, STy::Class(ClassRef::Project(o)))))
+                } else {
+                    if self.class_prop(o, &name).is_none() && self.class_funs(o, &name, false).is_empty() {
+                        if let Some(&(_, nested)) = self.cm[o as usize].nested.iter().find(|(nn, _)| *nn == name) {
+                            let _ = nested;
+                        }
+                        return Err(self.unknown(cx, sel, &name, Some(written)));
+                    }
+                    let s = self.sym(&name);
+                    Ok(self.emit(cx, n, Expr::Get { recv: Recv::Object(o), name: s, safe: false }))
+                }
+            }
+            other => {
+                let argc = if is_call {
+                    let ca = call_args(&f, sel);
+                    Some(ca.args.len() + ca.lambdas.len())
+                } else {
+                    None
+                };
+                match self.rows.static_member(other, &name, argc, self.gen) {
+                    Some((row, constant)) if !is_call && constant => Ok(self.emit(cx, n, Expr::Constant(row))),
+                    Some((row, _)) => {
+                        let recv = match other {
+                            ClassRef::Host(h) => Recv::Static(h),
+                            _ => Recv::None,
+                        };
+                        if is_call {
+                            self.call_with_target(cx, sel, Target::Builtin { row, recv })
+                        } else {
+                            Ok(self.emit(cx, n, Expr::Call { callee: Callee::Builtin(row), recv, safe: false, args: Box::new([]), type_args: Box::new([]) }))
+                        }
+                    }
+                    None => Err(self.unknown(cx, sel, &name, Some(written))),
+                }
+            }
+        }
+    }
+
+    /// A call whose target is already known (a static member, a nested constructor).
+    fn call_with_target(&mut self, cx: &mut Cx, n: u32, target: Target) -> R<ExprId> {
+        let f = self.kt(cx.file);
+        let tree = f.tree;
+        let ca = call_args(&f, n);
+        let name = tree.first_child(n).map(|c| f.text_str(c).to_string()).unwrap_or_default();
+        let mut args = Vec::new();
+        for (aname, e, spread, a) in &ca.args {
+            if *spread {
+                return self.syntax(cx, *a, "spread argument");
+            }
+            let (inner, label) = unlabel(&f, *e);
+            let value = if tree.k(inner) == K::Lambda { self.lambda(cx, inner, label.or(Some(name.clone())), None)? } else { self.expr(cx, *e)? };
+            let aname = aname.as_ref().map(|s| self.sym(s));
+            args.push(Arg { name: aname, value, spread: false });
+        }
+        for (l, label) in &ca.lambdas {
+            let value = self.lambda(cx, *l, label.clone().or(Some(name.clone())), None)?;
+            args.push(Arg { name: None, value, spread: false });
+        }
+        let mut type_args = Vec::new();
+        for t in &ca.type_args {
+            if let Some(tref) = tree.child(*t, K::TypeReference) {
+                type_args.push(self.ty(cx, tref)?);
+            }
+        }
+        let (callee, recv) = match target {
+            Target::Ctor(c) => (Callee::Ctor(c), Recv::None),
+            Target::Builtin { row, recv } => (Callee::Builtin(row), recv),
+            Target::Fun { fun, recv } => (Callee::Fun(fun), recv),
+            Target::Method { recv, name } => {
+                let s = self.sym(&name);
+                (Callee::Method(s), recv)
+            }
+            Target::Ext { funs, recv } => (Callee::Ext(funs.into_boxed_slice()), recv),
+            Target::Invoke(e) => (Callee::Invoke, Recv::Expr(e)),
+        };
+        Ok(self.emit(cx, n, Expr::Call { callee, recv, safe: false, args: args.into_boxed_slice(), type_args: type_args.into_boxed_slice() }))
+    }
+
+    fn super_call(&mut self, cx: &mut Cx, n: u32, sup: u32, sel: u32) -> R<ExprId> {
+        let f = self.kt(cx.file);
+        let tree = f.tree;
+        let qualifier = match tree.child(sup, K::TypeReference) {
+            Some(t) => Some(self.ty(cx, t)?.class),
+            None => None,
+        };
+        let dispatch = self.receivers(cx).into_iter().find(|(_, r)| r.slot == RecvSlot::Dispatch);
+        let Some((this, _)) = dispatch else { return self.syntax(cx, n, "super outside a class") };
+        let recv = Recv::Super { this, qualifier };
+        match tree.k(sel) {
+            K::Call => {
+                let Some(c) = tree.first_child(sel).filter(|&c| tree.k(c) == K::NameRef) else { return self.syntax(cx, sel, "super call") };
+                let name = f.text_str(c).trim_matches('`').to_string();
+                self.call_with_target(cx, sel, Target::Method { recv, name })
+            }
+            K::NameRef => {
+                let name = f.text_str(sel).trim_matches('`').to_string();
+                let s = self.sym(&name);
+                Ok(self.emit(cx, n, Expr::Get { recv, name: s, safe: false }))
+            }
+            _ => self.syntax(cx, sel, "super"),
+        }
+    }
+
+    // --- Operators ------------------------------------------------------------------------------
+
+    fn binary(&mut self, cx: &mut Cx, n: u32) -> R<ExprId> {
+        let f = self.kt(cx.file);
+        let tree = f.tree;
+        let mut kids = tree.children(n).filter(|&c| tree.k(c) != K::OperationRef);
+        let (Some(l), Some(r)) = (kids.next(), kids.next()) else { return self.syntax(cx, n, "binary expression") };
+        let op = f.op_kind(n);
+        let bin = match op {
+            T::Eq => return self.assign(cx, n, l, r),
+            T::PlusEq | T::MinusEq | T::MulEq | T::DivEq | T::PercEq => {
+                let bop = match op {
+                    T::PlusEq => BinOp::Add,
+                    T::MinusEq => BinOp::Sub,
+                    T::MulEq => BinOp::Mul,
+                    T::DivEq => BinOp::Div,
+                    _ => BinOp::Rem,
+                };
+                return self.aug_assign(cx, n, l, r, bop);
+            }
+            T::AndAnd | T::OrOr => {
+                let l = self.expr(cx, l)?;
+                let r = self.expr(cx, r)?;
+                return Ok(self.emit(cx, n, Expr::Logic { and: op == T::AndAnd, l, r }));
+            }
+            T::Elvis => {
+                let l = self.expr(cx, l)?;
+                let r = self.expr(cx, r)?;
+                return Ok(self.emit(cx, n, Expr::Elvis { l, r }));
+            }
+            T::Plus => BinOp::Add,
+            T::Minus => BinOp::Sub,
+            T::Mul => BinOp::Mul,
+            T::Div => BinOp::Div,
+            T::Perc => BinOp::Rem,
+            T::Lt => BinOp::Lt,
+            T::LtEq => BinOp::Le,
+            T::Gt => BinOp::Gt,
+            T::GtEq => BinOp::Ge,
+            T::EqEq => BinOp::Eq,
+            T::ExclEq => BinOp::Ne,
+            T::EqEqEq => BinOp::Same,
+            T::ExclEqEq => BinOp::NotSame,
+            T::Range => BinOp::RangeTo,
+            T::RangeUntil => BinOp::RangeUntil,
+            T::In => BinOp::In,
+            T::NotIn => BinOp::NotIn,
+            T::Ident => {
+                let name = String::from_utf8_lossy(f.op_text(n)).into_owned();
+                if name == "until" {
+                    BinOp::RangeUntil
+                } else {
+                    // An infix call: `a to b`, `a downTo b`, a project `infix fun`.
+                    return self.infix(cx, n, l, r, &name);
+                }
+            }
+            _ => return self.syntax(cx, n, "operator"),
+        };
+        let le = self.expr(cx, l)?;
+        let re = self.expr(cx, r)?;
+        Ok(self.emit(cx, n, Expr::Binary { op: bin, l: le, r: re }))
+    }
+
+    fn infix(&mut self, cx: &mut Cx, n: u32, l: u32, r: u32, name: &str) -> R<ExprId> {
+        let sty = self.static_ty(cx, l);
+        let le = self.expr(cx, l)?;
+        let target = self.member_call_target(cx, n, Recv::Expr(le), sty, name, 1)?;
+        let re = self.expr(cx, r)?;
+        let (callee, recv) = match target {
+            Target::Fun { fun, recv } => (Callee::Fun(fun), recv),
+            Target::Method { recv, name } => {
+                let s = self.sym(&name);
+                (Callee::Method(s), recv)
+            }
+            Target::Ext { funs, recv } => (Callee::Ext(funs.into_boxed_slice()), recv),
+            _ => return self.syntax(cx, n, "infix call"),
+        };
+        Ok(self.emit(cx, n, Expr::Call { callee, recv, safe: false, args: Box::new([Arg { name: None, value: re, spread: false }]), type_args: Box::new([]) }))
+    }
+
+    /// The place an assignment writes.
+    fn lvalue(&mut self, cx: &mut Cx, n: u32, target: u32, write: bool) -> R<(LValue, Option<bool>)> {
+        let f = self.kt(cx.file);
+        let tree = f.tree;
+        match tree.k(target) {
+            K::NameRef => {
+                let name = f.text_str(target).trim_matches('`').to_string();
+                if let Some((v, l)) = self.lookup_local(cx, &name) {
+                    if l.delegated || l.fun {
+                        return self.syntax(cx, n, "assignment to a delegated local");
+                    }
+                    return Ok((LValue::Local(v), Some(l.mutable)));
+                }
+                if name == "field" {
+                    if let Some((d, fr)) = cx.frames.iter().rev().enumerate().find(|(_, fr)| fr.field.is_some()) {
+                        return Ok((LValue::Field { this: ThisRef { depth: d as u16, slot: RecvSlot::Dispatch }, field: fr.field.unwrap_or(0) }, Some(true)));
+                    }
+                }
+                for (t, r) in self.receivers(cx) {
+                    if let STy::Class(ClassRef::Project(c)) = r.ty {
+                        if let Some((_, m)) = self.class_prop(c, &name) {
+                            if matches!(self.p.classes[c as usize].kind, ClassKind::Object | ClassKind::Companion) && write {
+                                return self.refuse(cx, n, RefusalKind::SharedState, short(f.text_str(n)));
+                            }
+                            let s = self.sym(&name);
+                            return Ok((LValue::Prop { recv: Recv::This(t), name: s }, Some(m)));
+                        }
+                    }
+                }
+                for o in self.static_scopes(cx) {
+                    if self.class_prop(o, &name).is_some() {
+                        if write {
+                            return self.refuse(cx, n, RefusalKind::SharedState, short(f.text_str(n)));
+                        }
+                        let s = self.sym(&name);
+                        return Ok((LValue::Prop { recv: Recv::Object(o), name: s }, Some(false)));
+                    }
+                }
+                if let Some(g) = self.top_global(cx.file, &name).map(|t| (t.global, t.mutable)) {
+                    if write {
+                        return self.refuse(cx, n, RefusalKind::SharedState, short(f.text_str(n)));
+                    }
+                    return Ok((LValue::Global(g.0), Some(g.1)));
+                }
+                Err(self.unknown(cx, target, &name, None))
+            }
+            K::DotQualified => {
+                let mut kids = tree.children(target);
+                let (Some(r), Some(sel)) = (kids.next(), kids.next()) else { return self.syntax(cx, n, "assignment") };
+                if tree.k(sel) != K::NameRef {
+                    return self.syntax(cx, n, "assignment");
+                }
+                let name = f.text_str(sel).trim_matches('`').to_string();
+                let s = self.sym(&name);
+                if tree.k(r) == K::This {
+                    let (t, sty) = self.this_ref(cx, r)?;
+                    let m = match sty {
+                        STy::Class(ClassRef::Project(c)) => {
+                            if matches!(self.p.classes[c as usize].kind, ClassKind::Object | ClassKind::Companion) && write {
+                                return self.refuse(cx, n, RefusalKind::SharedState, short(f.text_str(n)));
+                            }
+                            self.class_prop(c, &name).map(|(_, m)| m)
+                        }
+                        _ => None,
+                    };
+                    return Ok((LValue::Prop { recv: Recv::This(t), name: s }, m));
+                }
+                let sty = self.static_ty(cx, r);
+                let e = self.expr(cx, r)?;
+                if self.is_shared(e) || matches!(self.p.expr(e), Expr::Object(_)) {
+                    return self.refuse(cx, n, RefusalKind::SharedState, short(f.text_str(n)));
+                }
+                let m = match sty {
+                    STy::Class(ClassRef::Project(c)) => self.class_prop(c, &name).map(|(_, m)| m),
+                    _ => None,
+                };
+                Ok((LValue::Prop { recv: Recv::Expr(e), name: s }, m))
+            }
+            K::ArrayAccess => {
+                let Some(r) = tree.first_child(target) else { return self.syntax(cx, n, "index") };
+                let e = self.expr(cx, r)?;
+                if self.is_shared(e) {
+                    return self.refuse(cx, n, RefusalKind::SharedState, short(f.text_str(n)));
+                }
+                let index = self.indices(cx, target)?;
+                Ok((LValue::Index { recv: e, index }, Some(true)))
+            }
+            K::Parenthesized => match tree.first_child(target) {
+                Some(c) => self.lvalue(cx, n, c, write),
+                None => self.syntax(cx, n, "assignment"),
+            },
+            _ => self.syntax(cx, n, "assignment target"),
+        }
+    }
+
+    fn assign(&mut self, cx: &mut Cx, n: u32, l: u32, r: u32) -> R<ExprId> {
+        let (target, _) = self.lvalue(cx, n, l, true)?;
+        let value = self.expr(cx, r)?;
+        Ok(self.emit(cx, n, Expr::Assign { target, value }))
+    }
+
+    fn aug_assign(&mut self, cx: &mut Cx, n: u32, l: u32, r: u32, op: BinOp) -> R<ExprId> {
+        let (target, mutable) = self.lvalue(cx, n, l, true)?;
+        let mode = match (&target, mutable) {
+            (LValue::Index { .. }, _) => AugMode::Reassign,
+            (_, Some(true)) => AugMode::Reassign,
+            (_, Some(false)) => AugMode::Mutate,
+            (_, None) => return self.syntax(cx, n, "compound assignment to a library property"),
+        };
+        let value = self.expr(cx, r)?;
+        Ok(self.emit(cx, n, Expr::AugAssign { target, op, value, mode }))
+    }
+
+    fn prefix(&mut self, cx: &mut Cx, n: u32) -> R<ExprId> {
+        let f = self.kt(cx.file);
+        let tree = f.tree;
+        let Some(e) = tree.children(n).find(|&c| tree.k(c) != K::OperationRef) else { return self.syntax(cx, n, "prefix") };
+        match f.op_kind(n) {
+            T::Excl | T::Minus | T::Plus => {
+                let op = match f.op_kind(n) {
+                    T::Excl => UnOp::Not,
+                    T::Minus => UnOp::Neg,
+                    _ => UnOp::Plus,
+                };
+                let e = self.expr(cx, e)?;
+                Ok(self.emit(cx, n, Expr::Unary { op, e }))
+            }
+            T::PlusPlus | T::MinusMinus => {
+                let (target, mutable) = self.lvalue(cx, n, e, true)?;
+                if mutable == Some(false) {
+                    return self.syntax(cx, n, "increment of a val");
+                }
+                let delta = if f.op_kind(n) == T::PlusPlus { 1 } else { -1 };
+                Ok(self.emit(cx, n, Expr::IncDec { target, delta, prefix: true }))
+            }
+            _ => self.syntax(cx, n, "prefix operator"),
+        }
+    }
+
+    fn postfix(&mut self, cx: &mut Cx, n: u32) -> R<ExprId> {
+        let f = self.kt(cx.file);
+        let tree = f.tree;
+        let Some(e) = tree.children(n).find(|&c| tree.k(c) != K::OperationRef) else { return self.syntax(cx, n, "postfix") };
+        match f.op_kind(n) {
+            T::ExclExcl => {
+                let e = self.expr(cx, e)?;
+                Ok(self.emit(cx, n, Expr::NotNull(e)))
+            }
+            T::PlusPlus | T::MinusMinus => {
+                let (target, mutable) = self.lvalue(cx, n, e, true)?;
+                if mutable == Some(false) {
+                    return self.syntax(cx, n, "increment of a val");
+                }
+                let delta = if f.op_kind(n) == T::PlusPlus { 1 } else { -1 };
+                Ok(self.emit(cx, n, Expr::IncDec { target, delta, prefix: false }))
+            }
+            _ => self.syntax(cx, n, "postfix operator"),
+        }
+    }
+
+    // --- Control flow ---------------------------------------------------------------------------
+
+    fn when(&mut self, cx: &mut Cx, n: u32) -> R<ExprId> {
+        let f = self.kt(cx.file);
+        let tree = f.tree;
+        let mark = cx.top().locals.len();
+        let mut subject = None;
+        let mut subject_slot = None;
+        if let Some(s) = tree.children(n).find(|&c| tree.k(c) != K::WhenEntry) {
+            if tree.k(s) == K::Property {
+                let Some(name) = f.name(s).map(|x| String::from_utf8_lossy(x).into_owned()) else { return self.syntax(cx, s, "when subject") };
+                let Some(init) = tree.children(s).find(|&x| is_expr_kind(tree.k(x))) else { return self.syntax(cx, s, "when subject") };
+                subject = Some(self.expr(cx, init)?);
+                let ty = self.decl_sty(cx, s);
+                subject_slot = Some(cx.declare(&name, false, ty));
+            } else {
+                subject = Some(self.expr(cx, s)?);
+            }
+        }
+        let mut branches = Vec::new();
+        let mut els = None;
+        for entry in tree.children(n).filter(|&c| tree.k(c) == K::WhenEntry) {
+            let mut conds = Vec::new();
+            let mut guard = None;
+            let mut body = None;
+            for c in tree.children(entry) {
+                match tree.k(c) {
+                    K::WhenConditionExpr => {
+                        let Some(e) = tree.first_child(c) else { return self.syntax(cx, c, "when condition") };
+                        conds.push(WhenCond::Value(self.expr(cx, e)?));
+                    }
+                    K::WhenConditionInRange => {
+                        let negated = tree.child(c, K::OperationRef).is_some_and(|o| f.first_tok(o).kind == T::NotIn);
+                        let Some(e) = tree.children(c).find(|&x| tree.k(x) != K::OperationRef) else { return self.syntax(cx, c, "when condition") };
+                        conds.push(WhenCond::In { range: self.expr(cx, e)?, negated });
+                    }
+                    K::WhenConditionIsPattern => {
+                        let negated = f.own_token(c, T::NotIs).is_some() || tree.child(c, K::OperationRef).is_some_and(|o| f.first_tok(o).kind == T::NotIs);
+                        let Some(t) = tree.child(c, K::TypeReference) else { return self.syntax(cx, c, "when condition") };
+                        conds.push(WhenCond::Is { ty: self.ty(cx, t)?, negated });
+                    }
+                    K::WhenGuard => {
+                        let Some(e) = tree.first_child(c) else { return self.syntax(cx, c, "when guard") };
+                        guard = Some(self.expr(cx, e)?);
+                    }
+                    _ if is_expr_kind(tree.k(c)) => body = Some(self.branch(cx, c)?),
+                    _ => {}
+                }
+            }
+            let body = match body {
+                Some(b) => b,
+                None => self.unit(cx, entry),
+            };
+            if conds.is_empty() {
+                if guard.is_some() {
+                    return self.syntax(cx, entry, "else with a guard");
+                }
+                els = Some(body);
+            } else {
+                branches.push(WhenBranch { conds: conds.into_boxed_slice(), guard, body });
+            }
+        }
+        cx.top().locals.truncate(mark);
+        Ok(self.emit(cx, n, Expr::When(Box::new(When { subject, subject_slot, branches: branches.into_boxed_slice(), els }))))
+    }
+
+    fn new_loop(&self, cx: &mut Cx, label: Option<String>) -> LoopId {
+        let fr = cx.top();
+        let id = fr.next_loop;
+        fr.next_loop += 1;
+        fr.loops.push((label, id));
+        id
+    }
+
+    fn for_loop(&mut self, cx: &mut Cx, n: u32, label: Option<String>) -> R<ExprId> {
+        let f = self.kt(cx.file);
+        let tree = f.tree;
+        let Some(range) = tree.child(n, K::LoopRange).and_then(|r| tree.first_child(r)) else { return self.syntax(cx, n, "for") };
+        let iter = self.expr(cx, range)?;
+        let mark = cx.top().locals.len();
+        let Some(prm) = tree.child(n, K::ValueParameter) else { return self.syntax(cx, n, "for") };
+        let binding = match tree.child(prm, K::DestructuringDeclaration) {
+            Some(d) => self.destructure(cx, d, false),
+            None => {
+                let name = f.name(prm).map(|x| String::from_utf8_lossy(x).into_owned()).unwrap_or_else(|| "_".into());
+                let ty = self.decl_sty(cx, prm);
+                Binding::Slot(cx.declare(&name, false, ty))
+            }
+        };
+        let id = self.new_loop(cx, label);
+        let body = match tree.child(n, K::Body).and_then(|b| tree.first_child(b)) {
+            Some(b) => self.expr(cx, b)?,
+            None => self.unit(cx, n),
+        };
+        cx.top().loops.pop();
+        cx.top().locals.truncate(mark);
+        Ok(self.emit(cx, n, Expr::For { binding, iter, body, id }))
+    }
+
+    fn while_loop(&mut self, cx: &mut Cx, n: u32, label: Option<String>) -> R<ExprId> {
+        let f = self.kt(cx.file);
+        let tree = f.tree;
+        let do_while = tree.k(n) == K::DoWhile;
+        let Some(cond) = tree.child(n, K::Condition).and_then(|c| tree.first_child(c)) else { return self.syntax(cx, n, "while") };
+        let id = self.new_loop(cx, label);
+        let mark = cx.top().locals.len();
+        let (cond, body) = if do_while {
+            // The condition sees the body's locals.
+            let body = match tree.child(n, K::Body).and_then(|b| tree.first_child(b)) {
+                Some(b) if tree.k(b) == K::Block => {
+                    let mut out = Vec::new();
+                    for s in tree.children(b) {
+                        out.push(self.stmt(cx, s)?);
+                    }
+                    self.emit(cx, b, Expr::Block(out.into_boxed_slice()))
+                }
+                Some(b) => self.expr(cx, b)?,
+                None => self.unit(cx, n),
+            };
+            (self.expr(cx, cond)?, body)
+        } else {
+            let c = self.expr(cx, cond)?;
+            let body = match tree.child(n, K::Body).and_then(|b| tree.first_child(b)) {
+                Some(b) => self.expr(cx, b)?,
+                None => self.unit(cx, n),
+            };
+            (c, body)
+        };
+        cx.top().locals.truncate(mark);
+        cx.top().loops.pop();
+        Ok(self.emit(cx, n, Expr::While { cond, body, do_while, id }))
+    }
+
+    fn find_loop(&self, cx: &Cx, n: u32, label: Option<&str>) -> R<LoopRef> {
+        for fr in cx.frames.iter().rev() {
+            let hit = match label {
+                None => fr.loops.last(),
+                Some(l) => fr.loops.iter().rev().find(|(x, _)| x.as_deref() == Some(l)),
+            };
+            if let Some(&(_, id)) = hit {
+                return Ok(LoopRef { owner: fr.fun, id });
+            }
+            if !fr.lambda {
+                break;
+            }
+        }
+        self.syntax(cx, n, "break / continue target")
+    }
+
+    fn ret(&mut self, cx: &mut Cx, n: u32) -> R<ExprId> {
+        let f = self.kt(cx.file);
+        let tree = f.tree;
+        let label = label_of(&f, n);
+        let target = match &label {
+            Some(l) => cx.frames.iter().rev().find(|fr| fr.labels.iter().any(|x| x == l)).map(|fr| if fr.lambda { ReturnTarget::Lambda(fr.fun) } else { ReturnTarget::Fun(fr.fun) }),
+            None => cx.frames.iter().rev().find(|fr| !fr.lambda).filter(|fr| fr.fun != NO_FUN).map(|fr| ReturnTarget::Fun(fr.fun)),
+        };
+        let Some(target) = target else { return self.syntax(cx, n, "return target") };
+        let value = match tree.children(n).find(|&c| tree.k(c) != K::LabelQualifier) {
+            Some(v) => Some(self.expr(cx, v)?),
+            None => None,
+        };
+        Ok(self.emit(cx, n, Expr::Return { target, value }))
+    }
+
+    // --- Lambdas and references -----------------------------------------------------------------
+
+    fn lambda(&mut self, cx: &mut Cx, n: u32, label: Option<String>, recv: Option<STy>) -> R<ExprId> {
+        let f = self.kt(cx.file);
+        let tree = f.tree;
+        let Some(lit) = tree.child(n, K::FunctionLiteral) else { return self.syntax(cx, n, "lambda") };
+        let plist = tree.child(lit, K::ValueParameterList);
+        let arrow = f.own_token(lit, T::Arrow).is_some();
+        let lsym = label.as_ref().map(|l| self.sym(l));
+        let fun = Fun { name: self.sym("<lambda>"), kind: FunKind::Lambda, owner: None, receiver: recv.map(|r| Ty { class: match r { STy::Class(c) => c, STy::Unknown => ClassRef::Builtin(BuiltinClass::Any) }, nullable: true }), params: Box::new([]), frame_size: 0, body: Body::Abstract, mods: Mods::default(), label: lsym, pos: self.pos(cx.file, n) };
+        self.p.funs.push(fun);
+        let fid = (self.p.funs.len() - 1) as FunId;
+        let mut frame = Frame::new(fid, true, cx.class());
+        if let Some(l) = &label {
+            frame.labels.push(l.clone());
+        }
+        if let Some(r) = recv {
+            frame.recv.push(RecvV { slot: RecvSlot::Extension, ty: r, labels: label.iter().cloned().collect() });
+        }
+        cx.frames.push(frame);
+        let r = self.lambda_body(cx, lit, plist, arrow);
+        let size = cx.top().next_slot;
+        cx.frames.pop();
+        let (params, body) = r?;
+        let fm = &mut self.p.funs[fid as usize];
+        fm.params = params.into_boxed_slice();
+        fm.body = Body::Expr(body);
+        fm.frame_size = size;
+        Ok(self.emit(cx, n, Expr::Lambda(fid)))
+    }
+
+    fn lambda_body(&mut self, cx: &mut Cx, lit: u32, plist: Option<u32>, arrow: bool) -> R<(Vec<Param>, ExprId)> {
+        let f = self.kt(cx.file);
+        let tree = f.tree;
+        let mut params = Vec::new();
+        match plist {
+            Some(l) if arrow || tree.children(l).next().is_some() => {
+                for prm in tree.children(l).filter(|&p| tree.k(p) == K::ValueParameter) {
+                    if let Some(d) = tree.child(prm, K::DestructuringDeclaration) {
+                        let slot = cx.declare("<destructured>", false, STy::Unknown);
+                        let binding = self.destructure(cx, d, false);
+                        let name = self.sym("<destructured>");
+                        params.push(Param { name, slot, default: None, ty: None, destructure: Some(binding) });
+                    } else {
+                        let pname = f.name(prm).map(|x| String::from_utf8_lossy(x).into_owned()).unwrap_or_else(|| "_".into());
+                        let ty = self.decl_sty(cx, prm);
+                        let slot = cx.declare(&pname, false, ty);
+                        let name = self.sym(&pname);
+                        params.push(Param { name, slot, default: None, ty: None, destructure: None });
+                    }
+                }
+            }
+            _ if arrow => {}
+            _ => {
+                let slot = cx.declare("it", false, STy::Unknown);
+                let name = self.sym("it");
+                params.push(Param { name, slot, default: None, ty: None, destructure: None });
+            }
+        }
+        let body = match tree.child(lit, K::Block) {
+            Some(b) => {
+                let mut out = Vec::new();
+                for s in tree.children(b) {
+                    out.push(self.stmt(cx, s)?);
+                }
+                self.emit(cx, b, Expr::Block(out.into_boxed_slice()))
+            }
+            None => self.unit(cx, lit),
+        };
+        Ok((params, body))
+    }
+
+    fn callable_ref(&mut self, cx: &mut Cx, n: u32) -> R<ExprId> {
+        let f = self.kt(cx.file);
+        let tree = f.tree;
+        let kids: Vec<u32> = tree.children(n).collect();
+        let Some(&target) = kids.last() else { return self.syntax(cx, n, "callable reference") };
+        if tree.k(target) != K::NameRef {
+            return self.syntax(cx, n, "callable reference");
+        }
+        let name = f.text_str(target).trim_matches('`').to_string();
+        let s = self.sym(&name);
+        if kids.len() == 1 {
+            // `::name`: a local, a member of `this` (bound), a project function or class, a row.
+            if self.lookup_local(cx, &name).is_some() {
+                return self.syntax(cx, n, "reference to a local");
+            }
+            for (t, r) in self.receivers(cx) {
+                if let STy::Class(ClassRef::Project(c)) = r.ty {
+                    if !self.class_funs(c, &name, false).is_empty() || self.class_prop(c, &name).is_some() {
+                        let recv = self.emit(cx, n, Expr::This(t));
+                        return Ok(self.emit(cx, n, Expr::CallableRef(RefTarget::Bound { recv, name: s })));
+                    }
+                }
+            }
+            let tops = self.top_funs(cx.file, &name, Some(false), false);
+            if tops.len() == 1 {
+                return Ok(self.emit(cx, n, Expr::CallableRef(RefTarget::Fun(tops[0]))));
+            }
+            if tops.len() > 1 {
+                return self.refuse(cx, n, RefusalKind::StaticDispatch, format!("::{name}"));
+            }
+            match self.type_name(cx.file, &[name.clone()], cx.class(), &cx.tparams()) {
+                TyRes::Class(ClassRef::Project(c)) => {
+                    self.project_ctor(cx, n, c)?;
+                    return Ok(self.emit(cx, n, Expr::CallableRef(RefTarget::Ctor(c))));
+                }
+                TyRes::Class(cr) => {
+                    return match self.rows.constructor(cr, 1, self.gen) {
+                        Some(row) => Ok(self.emit(cx, n, Expr::CallableRef(RefTarget::Builtin(row)))),
+                        None => Err(self.unknown(cx, n, &name, Some(&admit::class_name(cr)))),
+                    };
+                }
+                _ => {}
+            }
+            let file = cx.file;
+            let explicit = self.explicit_pkg(file, &name);
+            let vis = |pkg: &str| self.pkg_visible(file, pkg, &name);
+            if let Some(row) = self.rows.top_level(&name, None, self.gen, &vis, explicit.as_deref()) {
+                return Ok(self.emit(cx, n, Expr::CallableRef(RefTarget::Builtin(row))));
+            }
+            return Err(self.unknown(cx, n, &name, None));
+        }
+        let recv = kids[0];
+        if tree.k(recv) == K::This {
+            let (t, _) = self.this_ref(cx, recv)?;
+            let r = self.emit(cx, recv, Expr::This(t));
+            return Ok(self.emit(cx, n, Expr::CallableRef(RefTarget::Bound { recv: r, name: s })));
+        }
+        if let Some(segs) = name_chain(&f, recv) {
+            if !self.is_value_name(cx, &segs[0]) {
+                match self.type_name(cx.file, &segs, cx.class(), &cx.tparams()) {
+                    TyRes::Class(c) => return Ok(self.emit(cx, n, Expr::CallableRef(RefTarget::Unbound { class: c, name: s }))),
+                    res => return Err(self.type_refusal(&res, &segs.join("."), cx.file, recv)),
+                }
+            }
+        }
+        let r = self.expr(cx, recv)?;
+        Ok(self.emit(cx, n, Expr::CallableRef(RefTarget::Bound { recv: r, name: s })))
+    }
+
+    // --- Class relations ------------------------------------------------------------------------
+
+    /// Whether `a` is `b` or a subtype of it (project classes, PSI, the host and builtin
+    /// hierarchies).
+    fn is_sub(&self, a: ClassRef, b: ClassRef) -> bool {
+        if a == b || b == ClassRef::Builtin(BuiltinClass::Any) {
+            return true;
+        }
+        match a {
+            ClassRef::Project(c) => {
+                if let ClassRef::Project(bc) = b {
+                    return self.all_supers(c).contains(&bc);
+                }
+                std::iter::once(c).chain(self.all_supers(c)).any(|k| self.cm[k as usize].host_bases.iter().any(|&h| admit::is_sub(self.gen, ClassRef::Host(h), b)))
+            }
+            _ => admit::is_sub(self.gen, a, b),
+        }
+    }
+
+    /// Whether one value could be an instance of both (one is a subtype of the other, or either
+    /// is an interface some class could implement with the other).
+    fn may_overlap(&self, a: ClassRef, b: ClassRef) -> bool {
+        if self.is_sub(a, b) || self.is_sub(b, a) {
+            return true;
+        }
+        let iface = |c: ClassRef| match c {
+            ClassRef::Psi(p) => p.info().kind == psic::PsiKind::Interface,
+            ClassRef::Project(p) => self.p.classes[p as usize].kind == ClassKind::Interface,
+            _ => false,
+        };
+        if let (ClassRef::Psi(x), ClassRef::Psi(y)) = (a, b) {
+            // Some PSI class implements both.
+            return (0..super::psi::gen::CLASSES.len()).any(|i| {
+                let c = PsiClass(i as u16);
+                psic::is_subclass(self.gen, c, x) && psic::is_subclass(self.gen, c, y)
+            });
+        }
+        iface(a) || iface(b)
+    }
+
+    // --- Providers ------------------------------------------------------------------------------
+
+    fn lower_providers(&mut self) {
+        for c in 0..self.cm.len() as ClassId {
+            if !self.cm[c as usize].host_bases.contains(&HostClass::RuleSetProvider) {
+                continue;
+            }
+            let instance = self.class_funs(c, "instance", false).into_iter().next();
+            let mut factories: Vec<(ClassId, Result<Factory, Refusal>)> = Vec::new();
+            if let Some(inst) = instance {
+                let mut seen = Vec::new();
+                self.collect_factories(inst, inst, &mut factories, &mut seen, 0);
+            }
+            self.providers.push(ProviderLow { class: c, factories });
+        }
+    }
+
+    fn is_rule_class(&self, c: ClassId) -> bool {
+        self.cm[c as usize].host_bases.iter().any(|h| matches!(h, HostClass::Rule | HostClass::BaseRule))
+    }
+
+    /// The rule classes a provider's code makes, and how (`instance` and the project functions
+    /// and globals it reaches).
+    fn collect_factories(&mut self, inst: FunId, fun: FunId, out: &mut Vec<(ClassId, Result<Factory, Refusal>)>, seen: &mut Vec<FunId>, depth: u32) {
+        if seen.contains(&fun) || depth > 8 {
+            return;
+        }
+        seen.push(fun);
+        let Body::Expr(root) = self.p.funs[fun as usize].body else { return };
+        let mut stack = vec![root];
+        let mut order = Vec::new();
+        while let Some(e) = stack.pop() {
+            order.push(e);
+            let mut kids = Vec::new();
+            admit::expr_children(&self.p, e, &mut kids);
+            for k in kids.into_iter().rev() {
+                stack.push(k);
+            }
+        }
+        for e in order {
+            match self.p.expr(e).clone() {
+                Expr::CallableRef(RefTarget::Ctor(c)) if self.is_rule_class(c) => push_factory(out, c, Ok(Factory::Ctor(c))),
+                Expr::Lambda(l) => {
+                    if let Some((c, fac)) = self.lambda_factory(l) {
+                        push_factory(out, c, fac);
+                    }
+                }
+                Expr::Call { callee: Callee::Ctor(c), args, .. } if self.is_rule_class(c) => {
+                    // Inside a lambda the lambda is the factory (handled above).
+                    if self.inside_lambda(fun, e) {
+                        continue;
+                    }
+                    let config_param = (fun == inst).then(|| self.p.funs[inst as usize].params.first().map(|p| p.slot)).flatten();
+                    let plain = args.len() == 1 && args[0].name.is_none() && config_param.is_some_and(|s| matches!(self.p.expr(args[0].value), Expr::Local(VarRef { depth: 0, slot }) if *slot == s));
+                    if plain {
+                        push_factory(out, c, Ok(Factory::Ctor(c)));
+                    } else if fun == inst {
+                        let fac = self.synth_factory(inst, e);
+                        push_factory(out, c, fac);
+                    } else {
+                        let r = Refusal::new(RefusalKind::Provider, "rule constructed in a helper", self.p.loc(self.p.pos(e)));
+                        push_factory(out, c, Err(r));
+                    }
+                }
+                Expr::Call { callee: Callee::Fun(f2), .. } => self.collect_factories(inst, f2, out, seen, depth + 1),
+                Expr::Global(g) => {
+                    if let Body::Expr(_) = self.p.globals[g as usize].init {
+                        // Globals have no FunId: scan their expressions directly.
+                        let init = self.p.globals[g as usize].init;
+                        if let Body::Expr(ge) = init {
+                            self.collect_in_expr(ge, out);
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+
+    fn collect_in_expr(&mut self, root: ExprId, out: &mut Vec<(ClassId, Result<Factory, Refusal>)>) {
+        let mut stack = vec![root];
+        while let Some(e) = stack.pop() {
+            match self.p.expr(e).clone() {
+                Expr::CallableRef(RefTarget::Ctor(c)) if self.is_rule_class(c) => push_factory(out, c, Ok(Factory::Ctor(c))),
+                Expr::Lambda(l) => {
+                    if let Some((c, fac)) = self.lambda_factory(l) {
+                        push_factory(out, c, fac);
+                    }
+                    continue;
+                }
+                _ => {}
+            }
+            admit::expr_children(&self.p, e, &mut stack);
+        }
+    }
+
+    fn inside_lambda(&self, fun: FunId, e: ExprId) -> bool {
+        // An expression of `fun`'s own body is not in a lambda; lambdas' bodies are separate
+        // functions reached through `Expr::Lambda`, which `collect_factories` does not descend.
+        let _ = (fun, e);
+        false
+    }
+
+    /// `{ config -> RuleX(config) }` / `{ RuleX(it) }`: the rule class and its factory.
+    fn lambda_factory(&self, l: FunId) -> Option<(ClassId, Result<Factory, Refusal>)> {
+        let fm = &self.p.funs[l as usize];
+        let Body::Expr(b) = fm.body else { return None };
+        let mut e = b;
+        loop {
+            match self.p.expr(e) {
+                Expr::Block(items) if items.len() == 1 => e = items[0],
+                Expr::Return { value: Some(v), .. } => e = *v,
+                _ => break,
+            }
+        }
+        let Expr::Call { callee: Callee::Ctor(c), args, .. } = self.p.expr(e) else { return None };
+        let c = *c;
+        if !self.is_rule_class(c) {
+            return None;
+        }
+        if fm.params.len() != 1 {
+            return Some((c, Err(Refusal::new(RefusalKind::Provider, "rule factory lambda", self.p.loc(fm.pos)))));
+        }
+        let plain = args.len() == 1 && args[0].name.is_none() && matches!(self.p.expr(args[0].value), Expr::Local(VarRef { depth: 0, slot }) if *slot == fm.params[0].slot);
+        if plain {
+            return Some((c, Ok(Factory::Ctor(c))));
+        }
+        if self.captures(b, 0) {
+            return Some((c, Err(Refusal::new(RefusalKind::Provider, "rule factory captures the provider's state", self.p.loc(fm.pos)))));
+        }
+        Some((c, Ok(Factory::Fun(l))))
+    }
+
+    /// Whether an expression (of a frame `depth` frames below the lambda) reads a local or
+    /// receiver of a frame outside the lambda.
+    fn captures(&self, root: ExprId, depth: u16) -> bool {
+        let mut stack = vec![(root, depth)];
+        while let Some((e, d)) = stack.pop() {
+            match self.p.expr(e) {
+                Expr::Local(v) | Expr::DelegatedLocal(v) if v.depth > d => return true,
+                Expr::This(t) if t.depth > d => return true,
+                Expr::Call { recv: Recv::This(t), .. } | Expr::Get { recv: Recv::This(t), .. } if t.depth > d => return true,
+                Expr::Lambda(l) => {
+                    if let Body::Expr(b) = self.p.funs[*l as usize].body {
+                        stack.push((b, d + 1));
+                    }
+                }
+                _ => {}
+            }
+            let mut kids = Vec::new();
+            admit::expr_children(&self.p, e, &mut kids);
+            stack.extend(kids.into_iter().map(|k| (k, d)));
+        }
+        false
+    }
+
+    /// 1.x `RuleX(config, extra)` inside `instance(config)`: the call re-lowered as a function of
+    /// the configuration.
+    fn synth_factory(&mut self, inst: FunId, call: ExprId) -> Result<Factory, Refusal> {
+        let (file, node) = self.nodes[call as usize];
+        let Some(pname) = self.p.funs[inst as usize].params.first().map(|p| self.p.sym(p.name).to_string()) else {
+            return Err(Refusal::new(RefusalKind::Provider, "instance()", self.p.loc(self.p.pos(call))));
+        };
+        let fun = Fun { name: self.sym("<factory>"), kind: FunKind::Lambda, owner: None, receiver: None, params: Box::new([]), frame_size: 0, body: Body::Abstract, mods: Mods::default(), label: None, pos: self.pos(file, node) };
+        self.p.funs.push(fun);
+        let fid = (self.p.funs.len() - 1) as FunId;
+        let mut cx = Cx { file, frames: vec![Frame::new(fid, true, None)] };
+        let slot = cx.declare(&pname, false, STy::Unknown);
+        let name = self.sym(&pname);
+        match self.expr(&mut cx, node) {
+            Ok(e) => {
+                let fm = &mut self.p.funs[fid as usize];
+                fm.params = Box::new([Param { name, slot, default: None, ty: None, destructure: None }]);
+                fm.body = Body::Expr(e);
+                fm.frame_size = cx.frames[0].next_slot;
+                Ok(Factory::Fun(fid))
+            }
+            Err(r) => Err(Refusal { kind: RefusalKind::Provider, construct: format!("rule factory: {}", r.construct), loc: r.loc, via: vec![r.kind.id()] }),
+        }
+    }
+}
+
+fn push_factory(out: &mut Vec<(ClassId, Result<Factory, Refusal>)>, c: ClassId, f: Result<Factory, Refusal>) {
+    if !out.iter().any(|(k, _)| *k == c) {
+        out.push((c, f));
+    }
+}
+
+/// `a.b.c` of plain names: its segments.
+fn name_chain(f: &KtFile, n: u32) -> Option<Vec<String>> {
+    let tree = f.tree;
+    match tree.k(n) {
+        K::NameRef => Some(vec![f.text_str(n).trim_matches('`').to_string()]),
+        K::DotQualified => {
+            let mut kids = tree.children(n);
+            let (l, r) = (kids.next()?, kids.next()?);
+            if tree.k(r) != K::NameRef {
+                return None;
+            }
+            let mut segs = name_chain(f, l)?;
+            segs.push(f.text_str(r).trim_matches('`').to_string());
+            Some(segs)
+        }
+        _ => None,
+    }
+}
+
+/// A construct's text for a refusal: the first line, at most 60 characters.
+fn short(s: &str) -> String {
+    let line = s.lines().next().unwrap_or("").trim();
+    let mut out: String = line.chars().take(60).collect();
+    if out.len() < line.len() || s.lines().nth(1).is_some() {
+        out.push('…');
+    }
+    out
+}
+
+/// A Kotlin string or character escape.
+fn unescape(e: &str) -> Option<String> {
+    let rest = e.strip_prefix('\\')?;
+    Some(match rest {
+        "n" => "\n".into(),
+        "t" => "\t".into(),
+        "r" => "\r".into(),
+        "b" => "\u{8}".into(),
+        "\\" => "\\".into(),
+        "\"" => "\"".into(),
+        "'" => "'".into(),
+        "$" => "$".into(),
+        u if u.starts_with('u') && u.len() == 5 => {
+            let v = u32::from_str_radix(&u[1..], 16).ok()?;
+            String::from_utf16(&[v as u16]).unwrap_or_else(|_| char::REPLACEMENT_CHARACTER.to_string())
+        }
+        _ => return None,
+    })
 }
