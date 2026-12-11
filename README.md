@@ -13,10 +13,6 @@ detekt's rules, Android lint's checks and compose-rules as one fast check, with 
 curl -fsSL https://github.com/aglose/greenlight/releases/latest/download/install.sh | sh   # macOS, Linux
 ```
 
-```powershell
-irm https://github.com/aglose/greenlight/releases/latest/download/install.ps1 | iex       # Windows
-```
-
 **Set it up** in an existing Kotlin/Android repository, at its root:
 
 ```bash
@@ -83,7 +79,7 @@ Every [release](https://github.com/aglose/greenlight/releases) carries the insta
 prebuilt binaries, `checksums.txt` and a build provenance attestation
 (`gh attestation verify FILE --repo aglose/greenlight`). The installers pick the binary for the
 machine, check its SHA-256 before installing anything, and need nothing but `curl` (or `wget`) on
-macOS and Linux, or PowerShell on Windows:
+macOS and Linux (Windows builds are paused from v0.3.0; v0.2.4 is the last release with one):
 
 ```bash
 # macOS or Linux, x86_64 or arm64: installs to ~/.local/bin
@@ -91,12 +87,6 @@ curl -fsSL https://github.com/aglose/greenlight/releases/latest/download/install
 # one release, for reproducible CI: that release's own copy of the installer
 curl -fsSL https://github.com/aglose/greenlight/releases/download/v0.2.1/install.sh | sh
 # another directory: ... | GREENLIGHT_INSTALL_DIR=/usr/local/bin sh
-```
-
-```powershell
-# Windows (x64; Arm64 through emulation): installs to %LOCALAPPDATA%\Programs\greenlight\bin and
-# adds it to your PATH (GREENLIGHT_NO_MODIFY_PATH=1 to leave PATH alone)
-irm https://github.com/aglose/greenlight/releases/latest/download/install.ps1 | iex
 ```
 
 Other ways:

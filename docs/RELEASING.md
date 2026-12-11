@@ -14,7 +14,7 @@
    needs a glibc newer than 2.28. Then `containers` runs each Linux archive in clean
    containers (gnu: `ubuntu:22.04`, `debian:12`; musl: `alpine:latest`, `ubuntu:22.04`) with
    `tools/release/check-containers.sh`. Once all of that passes, `draft` makes a **draft** release
-   with the seven archives, `install.sh` and `install.ps1` (with this version as their default),
+   with the six archives, `install.sh` (with this version as its default),
    `checksums.txt` and a build provenance attestation.
 
    The draft is protected. `draft` runs in the `release` environment, so with required reviewers
@@ -36,8 +36,7 @@
    saying so. Alongside it, `verify-install` installs the release with `scripts/install.sh`, with
    no token, in fresh `ubuntu:22.04`, `debian:12` and `alpine:latest` containers and on macOS,
    and checks that `greenlight --version` prints the new version
-   (`tools/release/verify-install.sh v1.2.3 [IMAGE...]` runs the same check locally), and
-   `verify-install-windows` does the same with `scripts/install.ps1`. `action-tag` moves the major
+   (`tools/release/verify-install.sh v1.2.3 [IMAGE...]` runs the same check locally). `action-tag` moves the major
    tag (`v0`, `v1`, ...) to the release, for `uses: aglose/greenlight@v0`; not for a prerelease.
 
 ## GitHub Marketplace
@@ -71,8 +70,8 @@ cargo binstall --git https://github.com/aglose/greenlight greenlight
 
 Archive names are a contract, used by `action.yml`, `scripts/install.sh`, Cargo.toml's
 `[package.metadata.binstall]` and the cask: `greenlight-<target>.tar.gz` holds the bare
-`greenlight` at its root, and `greenlight-x86_64-pc-windows-msvc.zip` holds `greenlight.exe`.
-`install.sh` and `install.ps1` are linked from the README as `releases/latest/download/...`.
+`greenlight` at its root. Windows is paused from v0.3.0: no Windows archive, no `install.ps1`
+(v0.2.4 is the last release with them). `install.sh` is linked from the README as `releases/latest/download/...`.
 
 ## Something went wrong
 

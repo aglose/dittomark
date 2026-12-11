@@ -5,7 +5,7 @@
 #   clean distribution containers) and then `draft`: a DRAFT GitHub release with the archives,
 #   checksums.txt (sha256sum format) and a build provenance attestation
 #   (actions/attest-build-provenance, which `gh attestation verify` checks), plus the installers
-#   install.sh and install.ps1 with this version as their default.
+#   install.sh with this version as its default. No Windows build: Windows is paused.
 # - The draft is protected: `draft` runs in the `release` environment (give it required reviewers
 #   in Settings -> Environments to gate every draft), checks that the tag is Cargo.toml's version,
 #   and refuses to touch a release that already exists for the tag, draft or published. Nothing
@@ -18,7 +18,7 @@
 #   TAP_DEPLOY_KEY secret, the private half of a deploy key with write access to that repository
 #   only. Skipped without one. Alongside it `verify-install` installs the published release with
 #   scripts/install.sh in fresh ubuntu:22.04, debian:12 and alpine:latest containers and on macOS
-#   (tools/release/verify-install.sh), and scripts/install.ps1 on Windows, with no token, and checks
+#   (tools/release/verify-install.sh), with no token, and checks
 #   `greenlight --version`. And `action-tag` moves the major tag (v0, v1, ...) to the release, so
 #   `uses: aglose/greenlight@v0` follows the newest release of that major version (Marketplace's
 #   convention); a prerelease does not move it.
@@ -32,9 +32,8 @@
 # Assets: a contract. action.yml, scripts/install.sh, Cargo.toml's binstall metadata and the
 # Homebrew cask download them by these names:
 #   greenlight-<target>.tar.gz              the bare `greenlight` at the archive's root
-#   greenlight-x86_64-pc-windows-msvc.zip   `greenlight.exe` at the archive's root
 #   checksums.txt                          `sha256sum` of every archive
-#   install.sh, install.ps1                the installers, defaulting to this release
+#   install.sh                             the installer, defaulting to this release
 #
 # Each leg (tools/release/build.sh, then tools/release/check-installed.sh):
 # - *-linux-gnu: built inside manylinux_2_28 (AlmaLinux 8, glibc 2.28) so it starts on any
@@ -59,7 +58,7 @@
 #   rebuild) only on tag builds, and only for the gnu and aarch64 macOS targets: it roughly
 #   doubles a leg's build (two fat-LTO builds plus the corpus run: 2m11s plain against ~5.5 min
 #   on an M-series Mac) for ~5% faster runs measured locally. Pull requests never run it; the
-#   musl and Windows legs, and the cross-built Intel Mac one, never do. build.sh prints each
+#   musl legs, and the cross-built Intel Mac one, never do. build.sh prints each
 #   build's seconds, and falls back to a plain build with a warning if a PGO step fails.
 name: Release
 
@@ -120,7 +119,6 @@ jobs:
           - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl, pgo: false }
           - { os: macos-latest, target: aarch64-apple-darwin, pgo: true }
           - { os: macos-latest, target: x86_64-apple-darwin, pgo: false }
-          - { os: windows-latest, target: x86_64-pc-windows-msvc, pgo: false }
     runs-on: ${{ matrix.os }}
     container: ${{ matrix.container || '' }}
     timeout-minutes: 40
@@ -132,10 +130,6 @@ jobs:
       # PGO only for a release, never for a pull request.
       PGO: ${{ matrix.pgo && startsWith(github.ref, 'refs/tags/v') && '--pgo' || '' }}
     steps:
-      # Git for Windows refuses a tree holding a path Windows can't (`a|b/`) before the sparse
-      # checkout below leaves it out; with this off it reads the tree and writes only the sparse set.
-      - if: runner.os == 'Windows'
-        run: git config --global core.protectNTFS false
       - uses: actions/checkout@v7
         with:
           # Windows can't hold a path with `|` (detekt's InvalidPackageDeclaration fixture has one):
@@ -178,7 +172,6 @@ jobs:
       - name: Check the installed copy
         run: |
           archive=dist/greenlight-${{ matrix.target }}.tar.gz
-          case ${{ matrix.target }} in *windows*) archive=dist/greenlight-${{ matrix.target }}.zip ;; esac
           if [ ${{ matrix.target }} = x86_64-apple-darwin ]; then
             if ! arch -x86_64 /usr/bin/true 2>/dev/null; then
               echo "::warning title=x86_64-apple-darwin not run::no Rosetta on this runner: the archive's layout is checked, not the binary"
@@ -284,9 +277,7 @@ jobs:
         run: |
           mkdir -p dist
           sed 's/^default_version=latest$/default_version='"$GITHUB_REF_NAME"'/' scripts/install.sh > dist/install.sh
-          sed 's/^\$DefaultVersion = .latest.$/$DefaultVersion = '"'$GITHUB_REF_NAME'"'/' scripts/install.ps1 > dist/install.ps1
           grep -qx "default_version=$GITHUB_REF_NAME" dist/install.sh
-          grep -qx "\$DefaultVersion = '$GITHUB_REF_NAME'" dist/install.ps1
       - uses: actions/download-artifact@v8
         with:
           path: dist
@@ -300,24 +291,21 @@ jobs:
           for t in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu x86_64-unknown-linux-musl aarch64-unknown-linux-musl aarch64-apple-darwin x86_64-apple-darwin; do
             test -s "greenlight-$t.tar.gz"
           done
-          test -s greenlight-x86_64-pc-windows-msvc.zip
-          sha256sum greenlight-*.tar.gz greenlight-*.zip install.sh install.ps1 > checksums.txt
+          sha256sum greenlight-*.tar.gz install.sh > checksums.txt
           cat checksums.txt
       - name: Build provenance
         uses: actions/attest-build-provenance@v4
         with:
           subject-path: |
             dist/greenlight-*.tar.gz
-            dist/greenlight-*.zip
             dist/install.sh
-            dist/install.ps1
             dist/checksums.txt
       - name: Draft release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --verify-tag --title "greenlight ${GITHUB_REF_NAME#v}" \
-            --generate-notes dist/greenlight-*.tar.gz dist/greenlight-*.zip dist/install.sh dist/install.ps1 dist/checksums.txt
+            --generate-notes dist/greenlight-*.tar.gz dist/install.sh dist/checksums.txt
           {
             echo "### Draft $GITHUB_REF_NAME is ready"
             echo
@@ -388,35 +376,6 @@ jobs:
           # Empty on macOS: the install runs on the runner itself.
           IMAGE: ${{ matrix.image }}
         run: tools/release/verify-install.sh "$TAG" ${IMAGE:+"$IMAGE"}
-
-  # Publishing the draft, on Windows: scripts/install.ps1 as a user runs it, with no token.
-  verify-install-windows:
-    if: github.event_name == 'release'
-    runs-on: windows-latest
-    timeout-minutes: 10
-    steps:
-      # Git for Windows refuses a tree holding a path Windows can't (`a|b/`), even one the sparse
-      # checkout leaves out: as in `build`.
-      - run: git config --global core.protectNTFS false
-      - uses: actions/checkout@v7
-        with:
-          sparse-checkout: scripts
-      - name: Install with scripts/install.ps1 and check the version
-        shell: pwsh
-        env:
-          TAG: ${{ github.event.release.tag_name }}
-        run: |
-          $ErrorActionPreference = 'Stop'
-          Remove-Item Env:GH_TOKEN, Env:GITHUB_TOKEN -ErrorAction SilentlyContinue
-          $dir = Join-Path $env:RUNNER_TEMP 'greenlight-verify'
-          $env:GREENLIGHT_VERSION = $env:TAG
-          $env:GREENLIGHT_INSTALL_DIR = $dir
-          $env:GREENLIGHT_NO_MODIFY_PATH = '1'
-          ./scripts/install.ps1
-          $out = & (Join-Path $dir 'greenlight.exe') --version
-          Write-Host "greenlight --version: $out"
-          $want = "greenlight $($env:TAG.TrimStart('v'))"
-          if ($out -ne $want -and -not $out.StartsWith("$want ")) { throw "printed '$out', not $want" }
 
   # Publishing the draft (not a prerelease): the major tag (v0, v1, ...) moves to the release's
   # commit, so `uses: aglose/greenlight@v0` and Marketplace's major-version listing follow it. The
