@@ -1,0 +1,49 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MissingNonRestartableComposable:Case01.kt:@Composable fun Wrapper</ID>
+    <ID>MissingNonRestartableComposable:Case03.kt:@Preview @Composable fun PreviewContent</ID>
+    <ID>MissingNonRestartableComposable:Case05.kt:@Composable fun BlockWrapper</ID>
+    <ID>MissingNonRestartableComposable:Case05.kt:@Composable fun ParenthesizedWrapper</ID>
+    <ID>MissingNonRestartableComposable:Case07.kt:Host$@Composable fun Wrapper</ID>
+    <ID>MissingNonRestartableComposable:Case09.kt:@Composable fun Wrapper</ID>
+    <ID>MissingNonRestartableComposable:Case10.kt:@Composable fun ForwardedReceiver</ID>
+    <ID>MissingNonRestartableComposable:Case14.kt:@Composable get() = Content()</ID>
+    <ID>MissingNonRestartableComposable:Case16.kt:@Composable fun Wrapper</ID>
+    <ID>MissingNonRestartableComposable:Case17.kt:@Composable @ExplicitGroupsComposable fun LocalExplicitGroups</ID>
+    <ID>MissingNonRestartableComposable:Case17.kt:@Composable @NonRestartableComposable fun LocalNonRestartable</ID>
+    <ID>MissingNonRestartableComposable:Case17.kt:@Composable @NonSkippableComposable fun LocalNonSkippable</ID>
+    <ID>MissingNonRestartableComposable:Case17.kt:@Composable @ReadOnlyComposable fun LocalReadOnly</ID>
+    <ID>MissingNonRestartableComposable:Case17.kt:@Composable fun Documented</ID>
+    <ID>MissingNonRestartableComposable:Case17.kt:@Composable internal fun Commented</ID>
+    <ID>MissingNonRestartableComposable:Case17.kt:@Composable private fun PrivateWrapper: Unit</ID>
+    <ID>MissingNonRestartableComposable:Case17.kt:@androidx.compose.runtime.Composable fun FullyQualified</ID>
+    <ID>MissingNonRestartableComposable:Case18.kt:@Composable fun &lt;T&gt; GenericWrapper</ID>
+    <ID>MissingNonRestartableComposable:Case18.kt:@Composable fun CompanionReceiver</ID>
+    <ID>MissingNonRestartableComposable:Case18.kt:@Composable fun ConcatArgument</ID>
+    <ID>MissingNonRestartableComposable:Case18.kt:@Composable fun ConstArgument</ID>
+    <ID>MissingNonRestartableComposable:Case18.kt:@Composable fun ConstDefault</ID>
+    <ID>MissingNonRestartableComposable:Case18.kt:@Composable fun EnumArgument</ID>
+    <ID>MissingNonRestartableComposable:Case18.kt:@Composable fun EnumDefault</ID>
+    <ID>MissingNonRestartableComposable:Case18.kt:@Composable fun Host.ExtensionThis</ID>
+    <ID>MissingNonRestartableComposable:Case18.kt:@Composable fun Host.ExtensionWrapper</ID>
+    <ID>MissingNonRestartableComposable:Case18.kt:@Composable fun Named</ID>
+    <ID>MissingNonRestartableComposable:Case18.kt:@Composable fun NegativeArgument</ID>
+    <ID>MissingNonRestartableComposable:Case18.kt:@Composable fun NestedObjectReceiver</ID>
+    <ID>MissingNonRestartableComposable:Case18.kt:@Composable fun NullArgument</ID>
+    <ID>MissingNonRestartableComposable:Case18.kt:@Composable fun ObjectReceiver</ID>
+    <ID>MissingNonRestartableComposable:Case18.kt:@Composable fun PackageQualified</ID>
+    <ID>MissingNonRestartableComposable:Case18.kt:@Composable fun ParameterDefault</ID>
+    <ID>MissingNonRestartableComposable:Case18.kt:@Composable fun Reordered</ID>
+    <ID>MissingNonRestartableComposable:Case18.kt:Host$@Composable fun ExplicitThis</ID>
+    <ID>MissingNonRestartableComposable:Case18.kt:Host$@Composable fun ImplicitThis</ID>
+    <ID>MissingNonRestartableComposable:Case18.kt:Host$@Composable fun Labelled</ID>
+    <ID>MissingNonRestartableComposable:Case18.kt:OpenHost$@Composable fun CallsFinal</ID>
+    <ID>MissingNonRestartableComposable:Case19.kt:@Cycle @Composable fun CyclePreview</ID>
+    <ID>MissingNonRestartableComposable:Case20.kt:@Composable get() = Child(1)</ID>
+    <ID>MissingNonRestartableComposable:Case20.kt:@Composable get() = Content()</ID>
+    <ID>MissingNonRestartableComposable:Case20.kt:@Composable get() { Content() }</ID>
+    <ID>MissingNonRestartableComposable:Case20.kt:Holder$@Composable get() = Content()</ID>
+  </CurrentIssues>
+</SmellBaseline>
