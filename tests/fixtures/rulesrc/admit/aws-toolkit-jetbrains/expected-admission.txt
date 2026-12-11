@@ -1,0 +1,5 @@
+detekt-rules CustomDetektRules provider CustomRuleSetProvider: refused `RuleSetId(…)` (unknown-member:RuleSetId()) at detekt-rules/src/software/aws/toolkits/gradle/detekt/rules/CustomRuleSetProvider.kt:13:41
+detekt-rules CustomDetektRules > BannedPattern: refused `Rule(…)` (unknown-member:Rule()) at detekt-rules/src/software/aws/toolkits/gradle/detekt/rules/BannedPatternRule.kt:13:7
+detekt-rules CustomDetektRules > LazyLog: refused `RequiresAnalysisApi` (typed) at detekt-rules/src/software/aws/toolkits/gradle/detekt/rules/LazyLogRule.kt:22:5
+detekt-rules CustomDetektRules > RunInEdtWithoutModalityInDialog: refused `Rule(…)` (unknown-member:Rule()) at detekt-rules/src/software/aws/toolkits/gradle/detekt/rules/DialogModalityRule.kt:15:7
+detekt-rules CustomDetektRules > BannedImports: refused `Rule(…)` (unknown-member:Rule()) at detekt-rules/src/software/aws/toolkits/gradle/detekt/rules/BannedImportsRule.kt:12:7

@@ -2184,10 +2184,7 @@ impl Lw<'_> {
                             return Ok(self.emit(cx, n, Expr::EnumEntry { class: c, ordinal: ord as u32 }));
                         }
                     }
-                    if let Some(getters) = Some(self.class_funs(c, name, true)).filter(|g| !g.is_empty()) {
-                        let _ = getters;
-                    }
-                    if self.cm[c as usize].host_bases.iter().any(|&h| self.rows.has_member(Some(ClassRef::Host(h)), name, false, None, self.gen)) {
+                    if self.host_has(c, name, false, None) {
                         if maybe.is_some() {
                             return self.refuse(cx, n, RefusalKind::StaticDispatch, name);
                         }
@@ -2296,6 +2293,21 @@ impl Lw<'_> {
             "bindingContext" | "compilerResources" | "analyze" | "BindingContext" => Some(RefusalKind::Typed),
             _ => None,
         }
+    }
+
+    /// Whether a project class has a member of a name through a row: of its host bases, or of
+    /// `Any` (`javaClass`, `toString`).
+    fn host_has(&self, c: ClassId, name: &str, call: bool, argc: Option<usize>) -> bool {
+        let any = ClassRef::Builtin(BuiltinClass::Any);
+        self.cm[c as usize].host_bases.iter().map(|&h| ClassRef::Host(h)).chain(std::iter::once(any)).any(|h| self.rows.has_member(Some(h), name, call, argc, self.gen))
+    }
+
+    /// The refusal of a library constructor no row has.
+    fn unknown_ctor(&self, cx: &Cx, n: u32, name: &str) -> Refusal {
+        if let Some(k) = admit::known_refusal(name) {
+            return self.refusal(k, name, cx.file, n);
+        }
+        self.refusal(RefusalKind::UnknownMember(format!("{name}()")), format!("{name}(…)"), cx.file, n)
     }
 
     /// The refusal of a name nothing declares.
@@ -2481,7 +2493,7 @@ impl Lw<'_> {
             return Some(Target::Method { recv: Recv::This(t), name: name.to_string() });
         }
         let host = self.cm[c as usize].host_bases.clone();
-        if host.iter().any(|&h| self.rows.has_member(Some(ClassRef::Host(h)), name, true, Some(argc), self.gen)) {
+        if self.host_has(c, name, true, Some(argc)) {
             return Some(Target::Method { recv: Recv::This(t), name: name.to_string() });
         }
         if host.iter().any(|h| matches!(h, HostClass::Rule | HostClass::BaseRule | HostClass::Visitor)) && visit::by_name(self.gen, name).is_some() {
@@ -2549,7 +2561,7 @@ impl Lw<'_> {
             TyRes::Class(cr) => {
                 return match self.rows.constructor(cr, argc, self.gen) {
                     Some(row) => Ok(Some(Target::Builtin { row, recv: Recv::None })),
-                    None => Err(self.unknown(cx, n, name, Some(&admit::class_name(cr)))),
+                    None => Err(self.unknown_ctor(cx, n, name)),
                 };
             }
             TyRes::Typed(t) => return Err(self.refusal(RefusalKind::Typed, t, cx.file, n)),
@@ -3441,7 +3453,7 @@ impl Lw<'_> {
                 TyRes::Class(cr) => {
                     return match self.rows.constructor(cr, 1, self.gen) {
                         Some(row) => Ok(self.emit(cx, n, Expr::CallableRef(RefTarget::Builtin(row)))),
-                        None => Err(self.unknown(cx, n, &name, Some(&admit::class_name(cr)))),
+                        None => Err(self.unknown_ctor(cx, n, &name)),
                     };
                 }
                 _ => {}
@@ -3747,4 +3759,265 @@ fn unescape(e: &str) -> Option<String> {
         }
         _ => return None,
     })
+}
+
+// ---------------------------------------------------------------------------------------------
+// A readable form of the program (tests, `expected-ir.txt` of the language fixtures).
+// ---------------------------------------------------------------------------------------------
+
+/// The program as text: classes, functions and globals with their bodies as s-expressions.
+/// Rows print as `row`, so the text does not depend on the table's numbering.
+pub fn render(p: &Program) -> String {
+    let mut out = String::new();
+    let fname = |f: FunId| -> String {
+        let fm = &p.funs[f as usize];
+        match fm.owner {
+            Some(c) => format!("{}.{}", p.sym(p.classes[c as usize].name), p.sym(fm.name)),
+            None => p.sym(fm.name).to_string(),
+        }
+    };
+    let body = |b: &Body| -> String {
+        match b {
+            Body::Expr(e) => expr_text(p, *e),
+            Body::Abstract => "abstract".into(),
+            Body::Refused(r) => format!("REFUSED {}", p.refusals[*r as usize].message()),
+        }
+    };
+    for (i, c) in p.classes.iter().enumerate() {
+        out.push_str(&format!("class #{i} {} {:?}", p.sym(c.fq), c.kind));
+        if let Some(s) = c.superclass {
+            out.push_str(&format!(" : {}", super_text(p, s)));
+        }
+        for s in c.interfaces.iter() {
+            out.push_str(&format!(" , {}", super_text(p, *s)));
+        }
+        out.push('\n');
+        if let Some(r) = c.init_refused {
+            out.push_str(&format!("  init REFUSED {}\n", p.refusals[r as usize].message()));
+        }
+        let params: Vec<String> = c.ctor_params.iter().map(|q| format!("{}@{}", p.sym(q.name), q.slot)).collect();
+        if !params.is_empty() || !c.super_args.is_empty() {
+            let sa: Vec<String> = c.super_args.iter().map(|a| arg_text(p, a)).collect();
+            out.push_str(&format!("  ctor ({}) super ({})\n", params.join(", "), sa.join(", ")));
+        }
+        for s in c.init.iter() {
+            match s {
+                InitStep::Field { field, init } => out.push_str(&format!("  init field {} = {}\n", p.sym(c.fields[*field as usize].name), expr_text(p, *init))),
+                InitStep::Delegate { field, delegate } => out.push_str(&format!("  init field {} by {}\n", p.sym(c.fields[*field as usize].name), expr_text(p, *delegate))),
+                InitStep::Block(b) => out.push_str(&format!("  init {}\n", expr_text(p, *b))),
+            }
+        }
+        for e in c.entries.iter() {
+            let a: Vec<String> = e.args.iter().map(|a| arg_text(p, a)).collect();
+            out.push_str(&format!("  entry {}({})\n", p.sym(e.name), a.join(", ")));
+        }
+    }
+    for (i, f) in p.funs.iter().enumerate() {
+        if matches!(f.kind, FunKind::Lambda | FunKind::Local) {
+            continue;
+        }
+        let params: Vec<String> = f.params.iter().map(|q| format!("{}@{}", p.sym(q.name), q.slot)).collect();
+        let recv = f.receiver.map(|r| format!("{}.", ty_text(p, &r))).unwrap_or_default();
+        out.push_str(&format!("fun #{i} {:?} {recv}{}({}) = {}\n", f.kind, fname(i as FunId), params.join(", "), body(&f.body)));
+    }
+    for (i, g) in p.globals.iter().enumerate() {
+        out.push_str(&format!("global #{i} {} = {}\n", p.sym(g.fq), body(&g.init)));
+    }
+    out
+}
+
+fn super_text(p: &Program, s: SuperRef) -> String {
+    match s {
+        SuperRef::Project(c) => p.sym(p.classes[c as usize].name).to_string(),
+        SuperRef::Host(h) => format!("{h:?}"),
+    }
+}
+
+fn arg_text(p: &Program, a: &Arg) -> String {
+    match a.name {
+        Some(n) => format!("{}={}", p.sym(n), expr_text(p, a.value)),
+        None => expr_text(p, a.value),
+    }
+}
+
+fn recv_text(p: &Program, r: &Recv) -> String {
+    match r {
+        Recv::None => "_".into(),
+        Recv::Expr(e) => expr_text(p, *e),
+        Recv::This(t) => this_text(*t),
+        Recv::Implicit(ts) => format!("implicit{:?}", ts.iter().map(|t| this_text(*t)).collect::<Vec<_>>()),
+        Recv::Object(o) => format!("object:{}", p.sym(p.classes[*o as usize].name)),
+        Recv::Static(h) => format!("static:{h:?}"),
+        Recv::Super { this, qualifier } => format!("super{}:{}", qualifier.map(|q| format!("<{}>", admit::class_name(q))).unwrap_or_default(), this_text(*this)),
+    }
+}
+
+fn this_text(t: ThisRef) -> String {
+    let s = match t.slot {
+        RecvSlot::Dispatch => "this",
+        RecvSlot::Extension => "ext",
+    };
+    format!("{s}^{}", t.depth)
+}
+
+fn ty_text(p: &Program, t: &Ty) -> String {
+    let n = match t.class {
+        ClassRef::Project(c) => p.sym(p.classes[c as usize].name).to_string(),
+        c => admit::class_name(c),
+    };
+    if t.nullable {
+        format!("{n}?")
+    } else {
+        n
+    }
+}
+
+fn lvalue_text(p: &Program, l: &LValue) -> String {
+    match l {
+        LValue::Local(v) => format!("${}^{}", v.slot, v.depth),
+        LValue::Field { this, field } => format!("{}.#{field}", this_text(*this)),
+        LValue::Prop { recv, name } => format!("{}.{}", recv_text(p, recv), p.sym(*name)),
+        LValue::Global(g) => format!("global:{}", p.sym(p.globals[*g as usize].name)),
+        LValue::Index { recv, index } => format!("{}[{}]", expr_text(p, *recv), index.iter().map(|i| expr_text(p, *i)).collect::<Vec<_>>().join(", ")),
+    }
+}
+
+fn fun_ref(p: &Program, f: FunId) -> String {
+    let fm = &p.funs[f as usize];
+    match fm.owner {
+        Some(c) => format!("{}.{}#{f}", p.sym(p.classes[c as usize].name), p.sym(fm.name)),
+        None => format!("{}#{f}", p.sym(fm.name)),
+    }
+}
+
+fn lambda_text(p: &Program, f: FunId) -> String {
+    let fm = &p.funs[f as usize];
+    let params: Vec<String> = fm
+        .params
+        .iter()
+        .map(|q| match &q.destructure {
+            Some(Binding::Destructure(s)) => format!("({})", s.iter().map(|x| x.map_or("_".to_string(), |x| format!("${x}"))).collect::<Vec<_>>().join(", ")),
+            _ => format!("{}@{}", p.sym(q.name), q.slot),
+        })
+        .collect();
+    let label = fm.label.map(|l| format!("{}@", p.sym(l))).unwrap_or_default();
+    let recv = fm.receiver.map(|r| format!(" recv {}", ty_text(p, &r))).unwrap_or_default();
+    let b = match fm.body {
+        Body::Expr(e) => expr_text(p, e),
+        Body::Abstract => "abstract".into(),
+        Body::Refused(r) => format!("REFUSED {}", p.refusals[r as usize].message()),
+    };
+    format!("{label}{{#{f}{recv} ({}) -> {b}}}", params.join(", "))
+}
+
+/// An expression as an s-expression.
+pub fn expr_text(p: &Program, e: ExprId) -> String {
+    let x = |e: ExprId| expr_text(p, e);
+    match p.expr(e) {
+        Expr::Lit(l) => match l {
+            Lit::Str(s) => format!("{:?}", p.sym(*s)),
+            Lit::Char(c) => format!("'{}'", char::from_u32(*c as u32).unwrap_or('?')),
+            l => format!("{l:?}"),
+        },
+        Expr::Template(parts) => {
+            let s: Vec<String> = parts
+                .iter()
+                .map(|t| match t {
+                    TemplatePart::Str(s) => format!("{:?}", p.sym(*s)),
+                    TemplatePart::Expr(e) => x(*e),
+                })
+                .collect();
+            format!("(template {})", s.join(" "))
+        }
+        Expr::Local(v) => format!("${}^{}", v.slot, v.depth),
+        Expr::Let { slot, init, delegated } => format!("(let{} ${slot} {})", if *delegated { " by" } else { "" }, init.map(x).unwrap_or_default()),
+        Expr::DelegatedLocal(v) => format!("$by{}^{}", v.slot, v.depth),
+        Expr::Destructure { binding, init } => format!("(destructure {binding:?} {})", x(*init)),
+        Expr::LocalFun { slot, fun } => format!("(localfun ${slot} {})", lambda_text(p, *fun)),
+        Expr::Assign { target, value } => format!("(= {} {})", lvalue_text(p, target), x(*value)),
+        Expr::AugAssign { target, op, value, mode } => format!("({op:?}= {mode:?} {} {})", lvalue_text(p, target), x(*value)),
+        Expr::IncDec { target, delta, prefix } => format!("(incdec {delta} {} {})", if *prefix { "pre" } else { "post" }, lvalue_text(p, target)),
+        Expr::This(t) => this_text(*t),
+        Expr::Field { this, field } => format!("{}.#{field}", this_text(*this)),
+        Expr::Get { recv, name, safe } => format!("{}{}{}", recv_text(p, recv), if *safe { "?." } else { "." }, p.sym(*name)),
+        Expr::Global(g) => format!("global:{}", p.sym(p.globals[*g as usize].name)),
+        Expr::Object(o) => format!("object:{}", p.sym(p.classes[*o as usize].name)),
+        Expr::EnumEntry { class, ordinal } => format!("{}#{ordinal}", p.sym(p.classes[*class as usize].name)),
+        Expr::Constant(_) => "row".into(),
+        Expr::Call { callee, recv, safe, args, type_args } => {
+            let c = match callee {
+                Callee::Fun(f) => format!("fun:{}", fun_ref(p, *f)),
+                Callee::Ext(fs) => format!("ext:[{}]", fs.iter().map(|f| fun_ref(p, *f)).collect::<Vec<_>>().join(" ")),
+                Callee::Method(s) => format!("method:{}", p.sym(*s)),
+                Callee::Builtin(_) => "row".into(),
+                Callee::Ctor(c) => format!("new:{}", p.sym(p.classes[*c as usize].name)),
+                Callee::Invoke => "invoke".into(),
+            };
+            let a: Vec<String> = args.iter().map(|a| arg_text(p, a)).collect();
+            let t = if type_args.is_empty() { String::new() } else { format!("<{}>", type_args.iter().map(|t| ty_text(p, t)).collect::<Vec<_>>().join(", ")) };
+            format!("({c}{t}{} {} [{}])", if *safe { "?" } else { "" }, recv_text(p, recv), a.join(", "))
+        }
+        Expr::Lambda(f) => lambda_text(p, *f),
+        Expr::CallableRef(t) => match t {
+            RefTarget::Fun(f) => format!("::{}", fun_ref(p, *f)),
+            RefTarget::Ctor(c) => format!("::new:{}", p.sym(p.classes[*c as usize].name)),
+            RefTarget::Bound { recv, name } => format!("{}::{}", x(*recv), p.sym(*name)),
+            RefTarget::Unbound { class, name } => format!("{}::{}", ty_text(p, &Ty { class: *class, nullable: false }), p.sym(*name)),
+            RefTarget::Builtin(_) => "::row".into(),
+            RefTarget::Class(c) => format!("{}::class", ty_text(p, &Ty { class: *c, nullable: false })),
+        },
+        Expr::Block(items) => format!("{{{}}}", items.iter().map(|i| x(*i)).collect::<Vec<_>>().join("; ")),
+        Expr::If { cond, then, els } => format!("(if {} {}{})", x(*cond), x(*then), els.map(|e| format!(" {}", x(e))).unwrap_or_default()),
+        Expr::When(w) => {
+            let mut s = String::from("(when");
+            if let Some(sub) = w.subject {
+                s.push_str(&format!(" {}{}", w.subject_slot.map(|k| format!("${k}=")).unwrap_or_default(), x(sub)));
+            }
+            for b in w.branches.iter() {
+                let conds: Vec<String> = b
+                    .conds
+                    .iter()
+                    .map(|c| match c {
+                        WhenCond::Value(v) => x(*v),
+                        WhenCond::Is { ty, negated } => format!("{}is {}", if *negated { "!" } else { "" }, ty_text(p, ty)),
+                        WhenCond::In { range, negated } => format!("{}in {}", if *negated { "!" } else { "" }, x(*range)),
+                    })
+                    .collect();
+                s.push_str(&format!(" [{}{} -> {}]", conds.join(", "), b.guard.map(|g| format!(" if {}", x(g))).unwrap_or_default(), x(b.body)));
+            }
+            if let Some(e) = w.els {
+                s.push_str(&format!(" [else -> {}]", x(e)));
+            }
+            s.push(')');
+            s
+        }
+        Expr::For { binding, iter, body, id } => format!("(for#{id} {binding:?} {} {})", x(*iter), x(*body)),
+        Expr::While { cond, body, do_while, id } => format!("({}#{id} {} {})", if *do_while { "do-while" } else { "while" }, x(*cond), x(*body)),
+        Expr::Break(l) => format!("(break {}#{})", owner_text(l.owner), l.id),
+        Expr::Continue(l) => format!("(continue {}#{})", owner_text(l.owner), l.id),
+        Expr::Return { target, value } => {
+            let t = match target {
+                ReturnTarget::Fun(f) => format!("fun#{f}"),
+                ReturnTarget::Lambda(f) => format!("lambda#{f}"),
+            };
+            format!("(return@{t}{})", value.map(|v| format!(" {}", x(v))).unwrap_or_default())
+        }
+        Expr::Throw(e) => format!("(throw {})", x(*e)),
+        Expr::Binary { op, l, r } => format!("({op:?} {} {})", x(*l), x(*r)),
+        Expr::Logic { and, l, r } => format!("({} {} {})", if *and { "&&" } else { "||" }, x(*l), x(*r)),
+        Expr::Unary { op, e } => format!("({op:?} {})", x(*e)),
+        Expr::Elvis { l, r } => format!("(?: {} {})", x(*l), x(*r)),
+        Expr::NotNull(e) => format!("(!! {})", x(*e)),
+        Expr::Is { e, ty, negated } => format!("({}is {} {})", if *negated { "!" } else { "" }, x(*e), ty_text(p, ty)),
+        Expr::As { e, ty, safe } => format!("(as{} {} {})", if *safe { "?" } else { "" }, x(*e), ty_text(p, ty)),
+        Expr::Index { recv, index } => format!("{}[{}]", x(*recv), index.iter().map(|i| x(*i)).collect::<Vec<_>>().join(", ")),
+    }
+}
+
+fn owner_text(f: FunId) -> String {
+    if f == NO_FUN {
+        "init".into()
+    } else {
+        format!("#{f}")
+    }
 }

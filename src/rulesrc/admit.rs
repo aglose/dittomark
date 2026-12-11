@@ -212,18 +212,17 @@ pub struct AssumeRows;
 
 impl Rows for AssumeRows {
     fn has_member(&self, owner: Option<ClassRef>, name: &str, call: bool, _argc: Option<usize>, _gen: ApiGen) -> bool {
-        if known_refusal(name).is_some() {
+        // Members are lower-case in practice: a capitalised name is a class or a factory.
+        if known_refusal(name).is_some() || name.starts_with(|c: char| c.is_ascii_uppercase()) {
             return false;
         }
         match owner {
             Some(ClassRef::Host(HostClass::Rule | HostClass::BaseRule)) => {
-                if call {
-                    RULE_METHODS.contains(&name)
-                } else {
-                    RULE_PROPS.contains(&name)
-                }
+                let own = if call { RULE_METHODS.contains(&name) } else { RULE_PROPS.contains(&name) };
+                own || ANY_MEMBERS.contains(&name)
             }
-            Some(ClassRef::Host(HostClass::Visitor)) => false,
+            Some(ClassRef::Host(HostClass::RuleSetProvider)) => (!call && name == "ruleSetId") || ANY_MEMBERS.contains(&name),
+            Some(ClassRef::Host(HostClass::Visitor)) => ANY_MEMBERS.contains(&name),
             Some(ClassRef::Host(_)) => true,
             _ => COMMON_MEMBERS.contains(&name),
         }
@@ -272,6 +271,9 @@ impl Rows for AssumeRows {
 const RULE_METHODS: &[&str] = &["report", "valueOrDefault", "valueOrNull", "valueOrDefaultCommaSeparated", "withAutoCorrect", "subConfig"];
 const RULE_PROPS: &[&str] = &["issue", "ruleId", "ruleName", "config", "ruleSetConfig", "autoCorrect", "active", "aliases", "defaultRuleIdAliases", "description", "url", "findings"];
 
+/// Members (and extensions) of `Any` every receiver has.
+const ANY_MEMBERS: &[&str] = &["javaClass", "toString", "hashCode", "equals"];
+
 /// Top-level functions of the default imports and the detekt API, for `AssumeRows` (a name not
 /// here and not explicitly imported has no row).
 const KNOWN_TOP: &[&str] = &[
@@ -283,7 +285,7 @@ const KNOWN_TOP_PROPS: &[&str] = &[];
 /// receiver, or a project extension of the same name, may be shadowed by a member (`AssumeRows`).
 const COMMON_MEMBERS: &[&str] = &[
     // Any, collections, strings, ranges.
-    "toString", "equals", "hashCode", "size", "length", "isEmpty", "isNotEmpty", "isBlank", "isNotBlank", "contains", "containsKey", "containsAll", "get", "getOrNull", "getOrElse", "getOrDefault", "set", "add", "addAll", "remove", "removeAll", "clear", "put", "putAll", "keys", "values", "entries", "key", "value", "first", "last", "firstOrNull", "lastOrNull", "indexOf", "lastIndexOf", "subList", "iterator", "startsWith", "endsWith", "substring", "trim", "lowercase", "uppercase", "split", "lines", "replace", "matches", "append", "appendLine", "insert", "compareTo", "plus", "minus", "times", "div", "rem", "rangeTo", "not", "and", "or", "xor", "inc", "dec", "toInt", "toLong", "toDouble", "toChar", "code", "start", "endInclusive", "step", "first", "second", "third", "component1", "component2", "component3", "name", "ordinal",
+    "javaClass", "toString", "equals", "hashCode", "size", "length", "isEmpty", "isNotEmpty", "isBlank", "isNotBlank", "contains", "containsKey", "containsAll", "get", "getOrNull", "getOrElse", "getOrDefault", "set", "add", "addAll", "remove", "removeAll", "clear", "put", "putAll", "keys", "values", "entries", "key", "value", "first", "last", "firstOrNull", "lastOrNull", "indexOf", "lastIndexOf", "subList", "iterator", "startsWith", "endsWith", "substring", "trim", "lowercase", "uppercase", "split", "lines", "replace", "matches", "append", "appendLine", "insert", "compareTo", "plus", "minus", "times", "div", "rem", "rangeTo", "not", "and", "or", "xor", "inc", "dec", "toInt", "toLong", "toDouble", "toChar", "code", "start", "endInclusive", "step", "first", "second", "third", "component1", "component2", "component3", "name", "ordinal",
     // PSI members.
     "text", "parent", "children", "node", "textRange", "textOffset", "startOffset", "endOffset", "containingFile", "containingKtFile", "firstChild", "lastChild", "accept", "acceptChildren", "nameIdentifier", "nameAsName", "fqName", "typeReference", "valueParameters", "valueArguments", "lambdaArguments", "calleeExpression", "receiverExpression", "selectorExpression", "body", "bodyExpression", "bodyBlockExpression", "initializer", "modifierList", "annotationEntries", "typeArguments", "importDirectives", "importPath", "packageFqName", "declarations", "elementType", "psi", "operationToken", "operationReference", "left", "right", "condition", "then", "isVar", "isLocal", "isTopLevel", "isMember", "hasModifier", "hasBody", "isAbstract", "isData", "isEnum", "isInterface", "isSealed", "isInner", "isPrivate", "isPublic", "getProperties", "getBody", "getChildren", "references", "statements", "entries", "expression", "baseExpression", "returnedExpression", "referencedName", "shortName", "asString", "identifier", "virtualFilePath", "virtualFile",
 ];
@@ -439,6 +441,11 @@ fn effective_getter(p: &Program, class: ClassId, name: &str) -> Option<FunId> {
     None
 }
 
+/// Whether a class is a rule (extends `Rule`, itself or through project bases).
+pub fn is_rule_class(p: &Program, c: ClassId) -> bool {
+    lineage(p, c).iter().any(|&k| matches!(p.classes[k as usize].superclass, Some(SuperRef::Host(HostClass::Rule | HostClass::BaseRule))))
+}
+
 /// The entry points of a rule or provider class.
 pub fn entry_points(p: &Program, class: ClassId, gen: ApiGen) -> Vec<Entry> {
     let mut out = vec![Entry::Ctor(class)];
@@ -536,6 +543,7 @@ pub fn admit_provider_with(p: &Program, rows: &dyn Rows, class: ClassId, gen: Ap
         return Admission::Refused(Refusal::new(RefusalKind::SyntaxError, "", SrcLoc { file: String::new(), line: 0, col: 0 }));
     }
     let mut w = Walk::new(p, rows, gen);
+    w.provider = true;
     for e in entry_points(p, class, gen) {
         if let Err(r) = w.entry(e) {
             return Admission::Refused(r);
@@ -566,6 +574,8 @@ struct Walk<'a> {
     path: Vec<String>,
     /// For each class, the classes that are it or extend it (project).
     subs: Vec<Vec<ClassId>>,
+    /// Walking a provider: rule constructors are boundaries.
+    provider: bool,
 }
 
 type R = Result<(), Refusal>;
@@ -582,7 +592,7 @@ impl<'a> Walk<'a> {
                 subs[s as usize].push(c);
             }
         }
-        Walk { p, rows, gen, done: HashSet::new(), path: Vec::new(), subs }
+        Walk { p, rows, gen, done: HashSet::new(), path: Vec::new(), subs, provider: false }
     }
 
     fn label(&self, n: GNode) -> String {
@@ -926,6 +936,10 @@ impl<'a> Walk<'a> {
     }
 
     fn visit_ctor(&mut self, c: ClassId) -> R {
+        if self.provider && is_rule_class(self.p, c) {
+            // A provider names its rules; constructing one is the rule's own admission.
+            return Ok(());
+        }
         let l = self.label(GNode::Ctor(c));
         self.node(GNode::Ctor(c), &l)
     }
