@@ -134,16 +134,7 @@ fn is_ancestor(h: &mut dyn Host, a: Args<'_>) -> Result<Value, Unwind> {
     let (n, cx) = recv(h, &a, "isAncestor")?;
     let Some(Value::Psi(e)) = a.get(0).cloned() else { return Ok(Value::Bool(false)) };
     let strict = matches!(a.get(1), Some(Value::Bool(true)));
-    if e == n {
-        return Ok(Value::Bool(!strict));
-    }
-    Ok(Value::Bool(Q::new(&cx).parents(e).contains(&n)))
-}
-
-/// `containingClass()`: `getStrictParentOfType<KtClass>()`.
-fn containing_class(h: &mut dyn Host, a: Args<'_>) -> Result<Value, Unwind> {
-    let (n, cx) = recv(h, &a, "containingClass")?;
-    Ok(node_or_null(Q::new(&cx).parent_of(n, super::query::cls("KtClass"), true)))
+    Ok(Value::Bool(Q::new(&cx).is_ancestor(n, e, strict)))
 }
 
 /// `getChildrenOfType<T>()`: the children (leaves included) that are `T`.
@@ -152,6 +143,185 @@ fn children_of_type(h: &mut dyn Host, a: Args<'_>) -> Result<Value, Unwind> {
     let Some(c) = class_arg(None, a.type_args.first()) else { return Err(stop(h, "getChildrenOfType of a type that is not a PSI class")) };
     let q = Q::new(&cx);
     Ok(Value::list(q.kids(n).into_iter().filter(|&k| q.is_class(k, c)).map(Value::Psi).collect()))
+}
+
+
+/// The text of the receiver, for `textMatches` / `textContains`.
+fn text_of(h: &mut dyn Host, a: &Args<'_>, what: &str) -> Result<(String, ()), Unwind> {
+    let (n, cx) = recv(h, a, what)?;
+    Ok((Q::new(&cx).text(n), ()))
+}
+
+/// `textMatches(CharSequence)`: the text equals it. Another kind of argument (a PSI element, a
+/// `StringBuilder`) stops.
+fn text_matches(h: &mut dyn Host, a: Args<'_>) -> Result<Value, Unwind> {
+    let (text, ()) = text_of(h, &a, "textMatches")?;
+    match a.get(0) {
+        Some(Value::Str(k)) => Ok(Value::Bool(k.as_str().is_some_and(|s| s == text))),
+        _ => Err(stop(h, "textMatches with an argument that is not a String")),
+    }
+}
+
+/// `textContains(char)`: the text has that UTF-16 unit.
+fn text_contains(h: &mut dyn Host, a: Args<'_>) -> Result<Value, Unwind> {
+    let (text, ()) = text_of(h, &a, "textContains")?;
+    match a.get(0) {
+        Some(Value::Char(c)) => Ok(Value::Bool(text.encode_utf16().any(|u| u == *c))),
+        _ => Err(stop(h, "textContains with an argument that is not a Char")),
+    }
+}
+
+/// `KtFile.findElementAt(offset)`: the leaf whose range holds the offset; `null` at the end of
+/// the text. An offset outside `0..=length` stops.
+fn find_element_at(h: &mut dyn Host, a: Args<'_>) -> Result<Value, Unwind> {
+    let (n, cx) = recv(h, &a, "findElementAt")?;
+    let Some(Value::Int(off)) = a.get(0).cloned() else { return Err(stop(h, "findElementAt with an argument that is not an Int")) };
+    let v = cx.view;
+    if n != v.root() {
+        return Err(stop(h, "findElementAt on an element that is not the file"));
+    }
+    let (_, len) = v.text_range(n);
+    if off < 0 || off as u32 > len {
+        return Err(stop(h, "findElementAt outside the text"));
+    }
+    Ok(node_or_null(leaf_at(v, off as u32)))
+}
+
+/// The leaf holding an offset of the file's text (`None` at its end).
+pub fn leaf_at(v: &super::PsiView, off: u32) -> Option<PsiId> {
+    (0..v.len()).find(|&x| {
+        let (s, e) = v.text_range(x);
+        v.is_leaf(x) && s <= off && off < e
+    })
+}
+
+/// `KtPsiUtil.deparenthesize(e)` (data 0; a null argument gives null), `safeDeparenthesize(e)` (1).
+fn deparenthesize(h: &mut dyn Host, a: Args<'_>) -> Result<Value, Unwind> {
+    let Some(cx) = h.file() else { return Err(stop(h, "KtPsiUtil.deparenthesize outside a file")) };
+    match a.get(0) {
+        Some(Value::Null) if a.data == 0 => Ok(Value::Null),
+        Some(Value::Psi(e)) => {
+            let d = Q::new(&cx).deparenthesize(*e);
+            Ok(node_or_null(if a.data == 1 { d.or(Some(*e)) } else { d }))
+        }
+        _ => Err(stop(h, "KtPsiUtil.deparenthesize of a value that is not an expression")),
+    }
+}
+
+/// The declarations whose `KtPsiUtil.isLocal` the dump proves (the rest use a different path).
+fn local_kind(q: Q<'_>, n: PsiId) -> bool {
+    matches!(q.ty(n), "CLASS" | "OBJECT_DECLARATION" | "FUN" | "PROPERTY")
+}
+
+/// `KtPsiUtil.isLocal(declaration)`.
+fn ktpsiutil_is_local(h: &mut dyn Host, a: Args<'_>) -> Result<Value, Unwind> {
+    let Some(cx) = h.file() else { return Err(stop(h, "KtPsiUtil.isLocal outside a file")) };
+    match a.get(0) {
+        Some(Value::Psi(d)) if local_kind(Q::new(&cx), *d) => Ok(Value::Bool(super::members::is_local(Q::new(&cx), *d))),
+        _ => Err(stop(h, "KtPsiUtil.isLocal of a value that is not a declaration")),
+    }
+}
+
+/// `PsiTreeUtil.findChildrenOfType(element, C::class.java)`: the descendants of the class, in
+/// document order, the element not included.
+fn tree_find_children(h: &mut dyn Host, a: Args<'_>) -> Result<Value, Unwind> {
+    let Some(Value::Psi(n)) = a.get(0).cloned() else { return Err(stop(h, "PsiTreeUtil.findChildrenOfType of a value that is not a PSI element")) };
+    let Some(cx) = h.file() else { return Err(stop(h, "PsiTreeUtil.findChildrenOfType outside a file")) };
+    let Some(c) = class_arg(a.get(1), None) else { return Err(stop(h, "PsiTreeUtil.findChildrenOfType of a class that is not a PSI class")) };
+    let xs: Vec<PsiId> = Q::new(&cx).descendants_pre(n, c).into_iter().filter(|&x| x != n).collect();
+    h.tick(xs.len() as u64)?;
+    Ok(Value::list(xs.into_iter().map(Value::Psi).collect()))
+}
+
+/// `KtParameter.ownerDeclaration` (2.x): the owner function of a parameter in a parameter list.
+/// A context parameter (`context(a: A)`) stops: the dump has no proof of it.
+fn owner_declaration(h: &mut dyn Host, a: Args<'_>) -> Result<Value, Unwind> {
+    let (n, cx) = recv(h, &a, "ownerDeclaration")?;
+    let q = Q::new(&cx);
+    if q.parent(n).is_some_and(|p| q.is(p, "KtContextParameterList")) {
+        return Err(stop(h, "ownerDeclaration of a context parameter"));
+    }
+    Ok(node_or_null(super::members::owner_function(q, n)))
+}
+
+/// What `MembersDump.kt`'s `e3Members` prints of the rows with arguments, for element `n`.
+pub fn dump_extra(cx: &FileCx<'_>, n: PsiId, put: &mut dyn FnMut(&str, super::dump::Printed)) {
+    use super::dump::Printed;
+    let q = Q::new(cx);
+    let v = cx.view;
+    let kt: Vec<PsiId> = (0..v.len()).filter(|&x| q.is(x, "KtElement")).collect();
+    let others: Vec<PsiId> = (0..v.len()).filter(|&x| !q.is(x, "KtElement")).collect();
+    let runs = |hits: Vec<u32>| {
+        let mut out: Vec<String> = Vec::new();
+        let mut i = 0;
+        while i < hits.len() {
+            let mut j = i;
+            while j + 1 < hits.len() && hits[j + 1] == hits[j] + 1 {
+                j += 1;
+            }
+            out.push(if j > i { format!("#{}..#{}", hits[i], hits[j]) } else { format!("#{}", hits[i]) });
+            i = j + 1;
+        }
+        format!("[{}]", out.join(","))
+    };
+    for (key, strict) in [("isAncestor", false), ("isAncestor.strict", true)] {
+        let hits: Vec<u32> = kt.iter().enumerate().filter(|&(_, &e)| q.is_ancestor(n, e, strict)).map(|(i, _)| i as u32).collect();
+        put(key, Printed::Raw(runs(hits)));
+    }
+    let count = |strict: bool| others.iter().filter(|&&e| q.is_ancestor(n, e, strict)).count();
+    put("isAncestor.others", Printed::Raw(format!("{}/{}", count(false), count(true))));
+    let text = q.text(n);
+    let dropped: String = {
+        let mut u: Vec<u16> = text.encode_utf16().collect();
+        u.pop();
+        String::from_utf16_lossy(&u)
+    };
+    put("textMatches", Printed::Raw(format!("{},{},{}", true, text == dropped, false)));
+    let has = |c: u16| text.encode_utf16().any(|u| u == c);
+    put("textContains", Printed::Raw(format!("{},{}", has(b'\n' as u16), has(b'a' as u16))));
+    for (key, c) in [("PsiTreeUtil.findChildrenOfType.KtCallExpression", "KtCallExpression"), ("PsiTreeUtil.findChildrenOfType.KtNamedFunction", "KtNamedFunction")] {
+        let xs: Vec<PsiId> = q.descendants_pre(n, super::query::cls(c)).into_iter().filter(|&x| x != n).collect();
+        put(key, Printed::Refs(xs));
+    }
+    if q.is(n, "KtExpression") {
+        let d = q.deparenthesize(n);
+        if d != Some(n) {
+            put("KtPsiUtil.deparenthesize", Printed::Ref(d));
+        }
+    }
+    if q.is(n, "KtConstructor") {
+        put("KtConstructor.getContainingClassOrObject", Printed::Ref(super::members::containing_class_or_object(q, n)));
+    }
+    if local_kind(q, n) {
+        put("KtPsiUtil.isLocal", Printed::Raw(super::members::is_local(q, n).to_string()));
+    }
+    if q.is(n, "KtNamedDeclaration") {
+        if let Some(i) = q.name_identifier(n) {
+            put("nameIdentifier.textOffset", Printed::Raw(v.text_range(i).0.to_string()));
+        }
+    }
+    if n == v.root() {
+        let (_, len) = v.text_range(n);
+        let mut runs: Vec<String> = Vec::new();
+        let mut last = String::new();
+        for off in 0..=len {
+            let s = match leaf_at(v, off) {
+                Some(l) => {
+                    let (s, e) = v.text_range(l);
+                    format!("{s}..{e}")
+                }
+                None => "null".to_string(),
+            };
+            if s != last {
+                runs.push(s.clone());
+            }
+            last = s;
+        }
+        put("findElementAt", Printed::Raw(format!("[{}]", runs.join(","))));
+    }
+    if cx.view.gen != Some(crate::rulesrc::spec::ApiGen::V1) && q.is(n, "KtParameter") {
+        put("ownerDeclaration", Printed::Ref(super::members::owner_function(q, n)));
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -189,8 +359,20 @@ pub fn register(t: &mut Table) {
     t.add(row(psi("PsiElement"), "findDescendantOfType", Method, Arity::range(0, 1), &["predicate"], true, true, true, find_descendant, 0, "the first in pre-order, the receiver and leaves included"));
     t.add(row(psi("PsiElement"), "anyDescendantOfType", Method, Arity::range(0, 1), &["predicate"], true, true, true, find_descendant, 1, "findDescendantOfType != null"));
     t.add(row(tree, "collectElementsOfType", Static, Arity::exactly(2), &["element", "classes"], false, true, false, tree_collect_elements, 0, "pre-order, the element included"));
-    t.add(row(psi("PsiElement"), "isAncestor", Method, Arity::range(1, 2), &["element", "strict"], true, false, false, is_ancestor, 0, "PsiTreeUtil.isAncestor(this, element, strict)"));
-    t.add(row(psi("KtElement"), "containingClass", Method, Arity::exactly(0), &[], true, false, false, containing_class, 0, "getStrictParentOfType<KtClass>()"));
+    t.add(row(psi("PsiElement"), "isAncestor", Method, Arity::range(1, 2), &["element", "strict"], true, true, false, is_ancestor, 0, "PsiTreeUtil.isAncestor(this, element, strict)"));
+    t.add(row(psi("PsiElement"), "textMatches", Method, Arity::exactly(1), &["text"], false, true, false, text_matches, 0, "the text equals the argument (a String)"));
+    t.add(row(psi("PsiElement"), "textContains", Method, Arity::exactly(1), &["c"], false, true, false, text_contains, 0, "the text has the character"));
+    t.add(row(psi("KtFile"), "findElementAt", Method, Arity::exactly(1), &["offset"], false, true, false, find_element_at, 0, "the leaf at the offset; null at the end of the text"));
+    let kpu = Owner::Class(ClassRef::Host(HostClass::KtPsiUtil));
+    t.add(row(kpu, "deparenthesize", Static, Arity::exactly(1), &["expression"], false, true, false, deparenthesize, 0, "parentheses, labels and annotations unwrapped; null in, null out"));
+    t.add(row(kpu, "safeDeparenthesize", Static, Arity::exactly(1), &["expression"], false, true, false, deparenthesize, 1, "deparenthesize, or the expression itself"));
+    t.add(row(kpu, "isLocal", Static, Arity::exactly(1), &["declaration"], false, true, false, ktpsiutil_is_local, 0, "not a member of the file, a class body or a script"));
+    t.add(row(tree, "findChildrenOfType", Static, Arity::exactly(2), &["element", "aClass"], false, true, false, tree_find_children, 0, "the descendants of the class in document order, the element not included"));
+    {
+        let mut r = row(psi("KtParameter"), "ownerDeclaration", MemberKind::Property, Arity::exactly(0), &[], false, true, false, owner_declaration, 0, "2.x: the owner function of a parameter in a parameter list");
+        r.gens = Gens::Only(crate::rulesrc::spec::ApiGen::V2);
+        t.add(r);
+    }
     t.add(row(psi("PsiElement"), "getChildrenOfType", Method, Arity::exactly(0), &[], true, false, false, children_of_type, 0, "children, leaves included, that are T"));
 }
 

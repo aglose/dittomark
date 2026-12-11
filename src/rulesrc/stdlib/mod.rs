@@ -274,9 +274,32 @@ pub(crate) fn top(pkg: &'static str, name: &'static str, min: u8, max: u8, f: Bu
     D::new(vec![Owner::TopLevel(pkg)], name, MemberKind::Function, min, max, false, f)
 }
 
-/// A constructor-like top-level function (`Regex(...)`, `Pair(...)`).
+/// A constructor (`Regex(...)`, `Pair(...)`). One of a class the lowering names
+/// (`lower::builtin_by_name`: `Regex`, `StringBuilder`, `Pair`, `ArrayList`, ...) is a row of that
+/// class, because the lowering resolves `Regex(...)` to the class and then asks the table for the
+/// class's constructor row. Any other (`HashMap`, refused) is registered under its package.
 pub(crate) fn ctor(pkg: &'static str, name: &'static str, min: u8, max: u8, f: BuiltinFn) -> D {
-    D::new(vec![Owner::TopLevel(pkg)], name, MemberKind::Constructor, min, max, false, f)
+    let owner = match ctor_class(name) {
+        Some(c) => Owner::Class(ClassRef::Builtin(c)),
+        None => Owner::TopLevel(pkg),
+    };
+    D::new(vec![owner], name, MemberKind::Constructor, min, max, false, f)
+}
+
+/// The builtin class a constructor name stands for (the lowering's `builtin_by_name`).
+fn ctor_class(name: &str) -> Option<BuiltinClass> {
+    use BuiltinClass as B;
+    Some(match name {
+        "Regex" => B::Regex,
+        "StringBuilder" => B::StringBuilder,
+        "Pair" => B::Pair,
+        "Triple" => B::Triple,
+        "ArrayList" => B::MutableList,
+        "LinkedHashSet" => B::MutableSet,
+        "LinkedHashMap" => B::MutableMap,
+        "List" => B::List,
+        _ => return None,
+    })
 }
 
 /// A static member of a class (`Regex.escape`).

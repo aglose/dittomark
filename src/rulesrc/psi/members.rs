@@ -37,6 +37,8 @@ pub enum MemberValue {
     Str(String),
     Node(PsiId),
     Nodes(Vec<PsiId>),
+    /// A `List<String>`.
+    Strs(Vec<String>),
     ElementType(ElementType),
     /// `FqName` / `Name` values print as their string; at run time they are host values
     /// (`HostClass::FqName` / `Name`, P-psi).
@@ -61,6 +63,8 @@ pub struct PsiMember {
     /// Printed by the dump (only cheap, total members: no `parents`).
     pub dump: bool,
     pub get: fn(&FileCx<'_>, PsiId) -> MemberValue,
+    /// The package an extension is imported from, when not `psiUtil`.
+    pub import: Option<&'static str>,
 }
 
 // --- The getters ----------------------------------------------------------------------------
@@ -250,7 +254,7 @@ fn g_visibility_modifier_type(cx: &FileCx<'_>, n: PsiId) -> V {
 fn g_containing_class_or_object(cx: &FileCx<'_>, n: PsiId) -> V {
     node(containing_class_or_object(q(cx), n))
 }
-fn containing_class_or_object(q: Q<'_>, n: PsiId) -> Option<PsiId> {
+pub(super) fn containing_class_or_object(q: Q<'_>, n: PsiId) -> Option<PsiId> {
     let p = q.parent(n)?;
     if q.ty(p) == "CLASS_BODY" {
         return q.parent(p).filter(|&c| q.is(c, "KtClassOrObject"));
@@ -303,6 +307,9 @@ fn fq_name(q: Q<'_>, n: PsiId) -> Option<String> {
     if q.ty(n) == "FUNCTION_LITERAL" {
         return None;
     }
+    if q.ty(n) == "SECONDARY_CONSTRUCTOR" {
+        return None;
+    }
     let name = decl_name(q, n)?;
     let p = q.parent(n)?;
     let parent = if q.ty(n) == "VALUE_PARAMETER" {
@@ -333,19 +340,28 @@ fn g_body(cx: &FileCx<'_>, n: PsiId) -> V {
 fn g_primary_constructor(cx: &FileCx<'_>, n: PsiId) -> V {
     node(q(cx).child_ty(n, "PRIMARY_CONSTRUCTOR"))
 }
+fn g_primary_constructor_parameter_list(cx: &FileCx<'_>, n: PsiId) -> V {
+    let q = q(cx);
+    node(q.child_ty(n, "PRIMARY_CONSTRUCTOR").and_then(|c| q.child_ty(c, "VALUE_PARAMETER_LIST")))
+}
+fn g_is_loop_parameter(cx: &FileCx<'_>, n: PsiId) -> V {
+    let q = q(cx);
+    V::Bool(q.parent(n).is_some_and(|p| q.ty(p) == "FOR"))
+}
 fn g_secondary_constructors(cx: &FileCx<'_>, n: PsiId) -> V {
     let q = q(cx);
     nodes(q.body(n).map(|b| q.kids_is(b, "KtSecondaryConstructor")).unwrap_or_default())
 }
 fn g_super_type_list_entries(cx: &FileCx<'_>, n: PsiId) -> V {
     let q = q(cx);
-    nodes(q.child_ty(n, "SUPER_TYPE_LIST").map(|l| q.kids_is(l, "KtSuperTypeListEntry")).unwrap_or_default())
+    let list = if q.ty(n) == "ENUM_ENTRY" { q.child_ty(n, "INITIALIZER_LIST") } else { q.child_ty(n, "SUPER_TYPE_LIST") };
+    nodes(list.map(|l| q.kids_is(l, "KtSuperTypeListEntry")).unwrap_or_default())
 }
 fn g_class_is_local(cx: &FileCx<'_>, n: PsiId) -> V {
     V::Bool(is_local(q(cx), n))
 }
 /// `KtPsiUtil.isLocal`: not a member of the file, a class body or a script.
-fn is_local(q: Q<'_>, n: PsiId) -> bool {
+pub(super) fn is_local(q: Q<'_>, n: PsiId) -> bool {
     let mut x = n;
     loop {
         let Some(p) = q.parent(x) else { return false };
@@ -535,7 +551,10 @@ fn g_inner_type(cx: &FileCx<'_>, n: PsiId) -> V {
 }
 fn g_user_type_referenced_name(cx: &FileCx<'_>, n: PsiId) -> V {
     let q = q(cx);
-    opt_str(q.child_ty(n, "REFERENCE_EXPRESSION").map(|r| q.referenced_name(r)))
+    match q.child_ty(n, "REFERENCE_EXPRESSION").or_else(|| q.child_ty(n, "ENUM_ENTRY_SUPERCLASS_REFERENCE_EXPRESSION")) {
+        Some(r) => V::Str(q.referenced_name(r)),
+        None => V::Null,
+    }
 }
 fn g_qualifier(cx: &FileCx<'_>, n: PsiId) -> V {
     node(q(cx).child_ty(n, "USER_TYPE"))
@@ -571,10 +590,32 @@ fn g_call_name_expression(cx: &FileCx<'_>, n: PsiId) -> V {
 fn g_argument_expression(cx: &FileCx<'_>, n: PsiId) -> V {
     node(q(cx).child_is(n, "KtExpression"))
 }
+/// `getArgumentName()`: the `KtValueArgumentName` child (`name = value`).
+fn g_argument_name_element(cx: &FileCx<'_>, n: PsiId) -> V {
+    node(q(cx).child_ty(n, "VALUE_ARGUMENT_NAME"))
+}
+/// `getArgumentName()?.asName?.asString()`, as the dump prints it.
 fn g_argument_name(cx: &FileCx<'_>, n: PsiId) -> V {
+    match g_argument_name_element(cx, n) {
+        V::Node(a) => g_as_name(cx, a),
+        _ => V::Null,
+    }
+}
+/// `KtValueArgumentName.asName`.
+fn g_as_name(cx: &FileCx<'_>, n: PsiId) -> V {
     let q = q(cx);
-    let name = q.child_ty(n, "VALUE_ARGUMENT_NAME").and_then(|a| q.child_is(a, "KtSimpleNameExpression")).map(|r| q.referenced_name(r));
-    name.map_or(V::Null, V::Name)
+    q.child_is(n, "KtSimpleNameExpression").map(|r| q.referenced_name(r)).map_or(V::Null, V::Name)
+}
+/// `KtValueArgumentName.referenceExpression`.
+fn g_name_reference_expression(cx: &FileCx<'_>, n: PsiId) -> V {
+    node(q(cx).child_is(n, "KtSimpleNameExpression"))
+}
+/// `getArgumentName()?.asName?.identifier` (the dump's `argumentName.identifier`).
+fn g_argument_name_identifier(cx: &FileCx<'_>, n: PsiId) -> V {
+    match g_argument_name(cx, n) {
+        V::Name(s) => V::Str(s),
+        _ => V::Null,
+    }
 }
 fn g_is_named(cx: &FileCx<'_>, n: PsiId) -> V {
     V::Bool(q(cx).has_child_ty(n, "VALUE_ARGUMENT_NAME"))
@@ -705,6 +746,156 @@ fn g_safe_deparenthesize(cx: &FileCx<'_>, n: PsiId) -> V {
     V::Node(q(cx).deparenthesize(n).unwrap_or(n))
 }
 
+
+// --- E3 rows: members the corpus rules reach (`tools/rulesrc/MembersDump.kt`'s `e3Members`) ---
+
+/// `containingClass()` (psiUtil): `getStrictParentOfType<KtClass>()`.
+fn g_containing_class(cx: &FileCx<'_>, n: PsiId) -> V {
+    node(q(cx).parent_of(n, cls("KtClass"), true))
+}
+
+/// `PsiElement.getTextOffset()`. A named declaration's is its name's start (else its own); the
+/// overrides: an object declaration without a name starts at `object`, a constructor at
+/// `constructor` or its parameter list, an accessor at `get` / `set`, an import alias at its name.
+pub fn text_offset(q: Q<'_>, n: PsiId) -> u32 {
+    let start = |x: PsiId| q.v.text_range(x).0;
+    let first = |x: Option<PsiId>| x.map(start);
+    let own = start(n);
+    if q.is(n, "KtObjectDeclaration") {
+        return first(q.name_identifier(n)).or_else(|| first(q.child_ty(n, "object"))).unwrap_or(own);
+    }
+    if q.is(n, "KtConstructor") {
+        return first(q.child_ty(n, "constructor")).or_else(|| first(q.child_ty(n, "VALUE_PARAMETER_LIST"))).unwrap_or(own);
+    }
+    if q.is(n, "KtPropertyAccessor") {
+        return first(q.child_ty(n, "get").or_else(|| q.child_ty(n, "set"))).unwrap_or(own);
+    }
+    if q.is(n, "KtImportAlias") || q.is(n, "KtNamedDeclaration") {
+        return first(q.name_identifier(n)).unwrap_or(own);
+    }
+    own
+}
+fn g_text_offset(cx: &FileCx<'_>, n: PsiId) -> V {
+    V::Int(text_offset(q(cx), n) as i32)
+}
+
+// KtClassOrObject
+fn g_primary_constructor_parameters(cx: &FileCx<'_>, n: PsiId) -> V {
+    nodes(q(cx).value_parameters(n))
+}
+fn g_companion_objects(cx: &FileCx<'_>, n: PsiId) -> V {
+    let q = q(cx);
+    nodes(q.body(n).map(|b| q.kids_is(b, "KtObjectDeclaration").into_iter().filter(|&o| q.has_modifier(o, "companion")).collect()).unwrap_or_default())
+}
+/// `KtClassOrObject.getSuperNames`: the referenced name of each supertype entry's type, where it
+/// is a user type.
+fn g_super_names(cx: &FileCx<'_>, n: PsiId) -> V {
+    let q = q(cx);
+    let entries = match g_super_type_list_entries(cx, n) {
+        V::Nodes(ns) => ns,
+        _ => Vec::new(),
+    };
+    let mut out = Vec::new();
+    for e in entries {
+        let Some(t) = q.type_reference(e) else { continue };
+        if let Some(u) = q.child_ty(t, "USER_TYPE") {
+            if let V::Str(s) = g_user_type_referenced_name(cx, u) {
+                out.push(s);
+            }
+        }
+    }
+    V::Strs(out)
+}
+fn g_all_constructors(cx: &FileCx<'_>, n: PsiId) -> V {
+    let q = q(cx);
+    let mut v: Vec<PsiId> = q.child_ty(n, "PRIMARY_CONSTRUCTOR").into_iter().collect();
+    v.extend(q.body(n).map(|b| q.kids_is(b, "KtSecondaryConstructor")).unwrap_or_default());
+    nodes(v)
+}
+// KtClassBody
+fn g_properties(cx: &FileCx<'_>, n: PsiId) -> V {
+    nodes(q(cx).kids_is(n, "KtProperty"))
+}
+// KtParameter: the parameter list's owner when it is a declaration with a body.
+pub(super) fn owner_function(q: Q<'_>, n: PsiId) -> Option<PsiId> {
+    let list = q.parent(n).filter(|&l| q.is(l, "KtParameterList"))?;
+    q.parent(list).filter(|&o| q.is(o, "KtDeclarationWithBody"))
+}
+fn g_owner_function(cx: &FileCx<'_>, n: PsiId) -> V {
+    node(owner_function(q(cx), n))
+}
+fn g_destructuring_declaration(cx: &FileCx<'_>, n: PsiId) -> V {
+    node(q(cx).child_is(n, "KtDestructuringDeclaration"))
+}
+// KtParameterList / KtImportList / KtFile
+fn g_parameters(cx: &FileCx<'_>, n: PsiId) -> V {
+    nodes(q(cx).kids_is(n, "KtParameter"))
+}
+fn g_imports(cx: &FileCx<'_>, n: PsiId) -> V {
+    nodes(q(cx).kids_is(n, "KtImportDirective"))
+}
+fn g_file_annotation_list(cx: &FileCx<'_>, n: PsiId) -> V {
+    node(q(cx).child_ty(n, "FILE_ANNOTATION_LIST"))
+}
+// KtCallableReferenceExpression: the name after `::` (the last simple name child).
+fn g_callable_reference(cx: &FileCx<'_>, n: PsiId) -> V {
+    let q = q(cx);
+    node(q.kids_is(n, "KtSimpleNameExpression").last().copied())
+}
+// KtUserType: the type references of its type arguments.
+fn g_type_arguments_as_types(cx: &FileCx<'_>, n: PsiId) -> V {
+    let q = q(cx);
+    nodes(q.type_arguments(n).into_iter().filter_map(|p| q.type_reference(p)).collect())
+}
+// KtWhenEntry
+fn g_arrow(cx: &FileCx<'_>, n: PsiId) -> V {
+    node(q(cx).child_ty(n, "ARROW"))
+}
+fn g_else_keyword(cx: &FileCx<'_>, n: PsiId) -> V {
+    node(q(cx).child_ty(n, "else"))
+}
+// psiUtil extensions
+/// `KtExpression.referenceExpression()`: the callee of a call, or the expression itself, when it
+/// is a reference expression.
+fn g_reference_expression_call(cx: &FileCx<'_>, n: PsiId) -> V {
+    let q = q(cx);
+    let target = if q.is(n, "KtCallExpression") { q.callee(n) } else { Some(n) };
+    node(target.filter(|&t| q.is(t, "KtReferenceExpression")))
+}
+/// `getCalleeExpressionIfAny` (resolve.calls.util): of the deparenthesized element, a simple name
+/// is itself, a call element its callee, a qualified expression its selector's, an operation
+/// expression its operation reference.
+pub fn callee_if_any(q: Q<'_>, n: PsiId) -> Option<PsiId> {
+    let e = if q.is(n, "KtExpression") { q.deparenthesize(n)? } else { n };
+    if q.is(e, "KtSimpleNameExpression") {
+        return Some(e);
+    }
+    if q.is(e, "KtCallElement") {
+        return q.callee(e);
+    }
+    if q.is(e, "KtQualifiedExpression") {
+        let sel = q.exprs(e).get(1).copied()?;
+        return callee_if_any(q, sel);
+    }
+    if q.is(e, "KtOperationExpression") {
+        return q.operation_reference(e);
+    }
+    None
+}
+fn g_callee_if_any(cx: &FileCx<'_>, n: PsiId) -> V {
+    node(callee_if_any(q(cx), n))
+}
+/// `KtExpression.isInImportDirective()`: some ancestor is an import directive.
+fn g_is_in_import_directive(cx: &FileCx<'_>, n: PsiId) -> V {
+    let q = q(cx);
+    V::Bool(q.parents(n).into_iter().any(|p| q.is(p, "KtImportDirective")))
+}
+
+/// `MembersDump.kt`'s `isInImportDirective` line: only `true`.
+fn d_is_in_import_directive(cx: &FileCx<'_>, n: PsiId) -> Option<String> {
+    matches!(g_is_in_import_directive(cx, n), V::Bool(true)).then(|| "true".to_string())
+}
+
 /// The members, in the corpus's order of use (`corpus-subset.md` 3.2: `rank` there). `verified`:
 /// every line the dump prints of it equals the compiler's on the member corpus (G1, the real
 /// files and 1.x; `tests/rulesrc_psi.rs`); structure members (`text`, `parent`, `textRange`,
@@ -781,6 +972,8 @@ pub static MEMBERS: &[PsiMember] = &[
     m("KtValueArgument", "isNamed", M, true, g_is_named),
     m("KtValueArgument", "asElement", M, true, g_as_element),
     m("KtClassOrObject", "primaryConstructor", P, true, g_primary_constructor),
+    m("KtClassOrObject", "getPrimaryConstructorParameterList", M, true, g_primary_constructor_parameter_list),
+    m("KtParameter", "isLoopParameter", P, true, g_is_loop_parameter),
     m("KtTryExpression", "catchClauses", P, true, g_catch_clauses),
     m("KtTryExpression", "tryBlock", P, true, g_try_block),
     m("KtClassOrObject", "superTypeListEntries", P, true, g_super_type_list_entries),
@@ -841,18 +1034,44 @@ pub static MEMBERS: &[PsiMember] = &[
     m("KtModifierListOwner", "modifierList", P, true, g_modifier_list),
     m("KtPackageDirective", "qualifiedName", P, true, g_qualified_name),
     m("KtReturnExpression", "getLabelName", M, true, g_label_name),
-    m("KtValueArgument", "getArgumentName", M, false, g_argument_name),
+    m("KtValueArgument", "getArgumentName", M, true, g_argument_name_element),
+    m("KtValueArgumentName", "asName", P, true, g_as_name),
+    m("KtValueArgumentName", "referenceExpression", P, true, g_name_reference_expression),
     m("KtSuperTypeListEntry", "typeAsUserType", P, true, g_type_as_user_type),
     m("KtDelegatedSuperTypeEntry", "delegateExpression", P, true, g_delegated_expression),
     m("KtBinaryExpressionWithTypeRHS", "left", P, true, g_left),
     m("KtBinaryExpressionWithTypeRHS", "right", P, true, g_type_rhs),
+    // E3 rows.
+    m("PsiElement", "textOffset", P, true, g_text_offset),
+    m("KtClassOrObject", "primaryConstructorParameters", P, true, g_primary_constructor_parameters),
+    m("KtClassOrObject", "companionObjects", P, true, g_companion_objects),
+    m("KtClassOrObject", "allConstructors", P, true, g_all_constructors),
+    m("KtClassOrObject", "superNames", P, true, g_super_names),
+    m("KtClassOrObject", "getSuperNames", M, true, g_super_names),
+    m("KtConstructor", "getContainingClassOrObject", M, true, g_containing_class_or_object),
+    m("KtClassBody", "properties", P, true, g_properties),
+    m("KtParameter", "ownerFunction", P, true, g_owner_function),
+    m("KtParameter", "destructuringDeclaration", P, true, g_destructuring_declaration),
+    m("KtParameterList", "parameters", P, true, g_parameters),
+    m("KtImportList", "imports", P, true, g_imports),
+    m("KtFile", "fileAnnotationList", P, true, g_file_annotation_list),
+    m("KtCallableReferenceExpression", "callableReference", P, true, g_callable_reference),
+    m("KtUserType", "typeArgumentsAsTypes", P, true, g_type_arguments_as_types),
+    m("KtWhenEntry", "arrow", P, true, g_arrow),
+    m("KtWhenEntry", "elseKeyword", P, true, g_else_keyword),
+    m("KtIfExpression", "else", P, true, g_else),
 ];
 
 const P: MemberKind = MemberKind::Property;
 const M: MemberKind = MemberKind::Method;
 
 const fn m(owner: &'static str, name: &'static str, kind: MemberKind, verified: bool, get: fn(&FileCx<'_>, PsiId) -> MemberValue) -> PsiMember {
-    PsiMember { owner, name, kind, gens: Gens::Both, verified, dump: true, get }
+    PsiMember { owner, name, kind, gens: Gens::Both, verified, dump: true, get, import: None }
+}
+
+/// An extension imported from another package than `psiUtil`.
+const fn mi(owner: &'static str, name: &'static str, kind: MemberKind, verified: bool, get: fn(&FileCx<'_>, PsiId) -> MemberValue, import: &'static str) -> PsiMember {
+    PsiMember { import: Some(import), ..m(owner, name, kind, verified, get) }
 }
 
 /// The psiUtil extensions without arguments (`isPrivate()`, `isPublic`, `parents`, ...):
@@ -870,6 +1089,10 @@ pub static PSI_UTIL: &[PsiMember] = &[
     m("KtCallableDeclaration", "isExtensionDeclaration", M, true, g_is_extension),
     m("KtCallExpression", "getCallNameExpression", M, true, g_call_name_expression),
     m("KtExpression", "getQualifiedExpressionForSelector", M, true, g_qualified_expression_for_selector),
+    m("KtElement", "containingClass", M, true, g_containing_class),
+    m("KtExpression", "referenceExpression", M, true, g_reference_expression_call),
+    m("KtExpression", "isInImportDirective", M, true, g_is_in_import_directive),
+    mi("KtElement", "getCalleeExpressionIfAny", M, true, g_callee_if_any, "org.jetbrains.kotlin.resolve.calls.util"),
 ];
 
 // --- The dump -------------------------------------------------------------------------------
@@ -956,6 +1179,8 @@ static DUMP: &[(&str, &str, How)] = &[
     ("KtNamedDeclaration", "fqName", How::Get(g_fq_name)),
     ("KtClassOrObject", "body", How::Get(g_body)),
     ("KtClassOrObject", "primaryConstructor", How::Get(g_primary_constructor)),
+    ("KtClassOrObject", "primaryConstructorParameterList", How::Get(g_primary_constructor_parameter_list)),
+    ("KtParameter", "isLoopParameter", How::Get(g_is_loop_parameter)),
     ("KtClassOrObject", "secondaryConstructors", How::Get(g_secondary_constructors)),
     ("KtClassOrObject", "superTypeListEntries", How::Get(g_super_type_list_entries)),
     ("KtClassOrObject", "isLocal", How::Get(g_class_is_local)),
@@ -1063,6 +1288,29 @@ static DUMP: &[(&str, &str, How)] = &[
     ("KtFinallySection", "finalExpression", How::Get(g_final_expression)),
     ("KtStringTemplateExpression", "entries", How::Get(g_template_entries)),
     ("KtStringTemplateExpression", "hasInterpolation", How::Get(g_has_interpolation)),
+    ("KtValueArgument", "argumentNameElement", How::Get(g_argument_name_element)),
+    ("KtValueArgument", "argumentName.identifier", How::Get(g_argument_name_identifier)),
+    ("KtValueArgumentName", "asName", How::Get(g_as_name)),
+    ("KtValueArgumentName", "referenceExpression", How::Get(g_name_reference_expression)),
+    ("KtElement", "containingClass", How::IfSome(g_containing_class)),
+    ("KtElement", "textOffset", How::Get(g_text_offset)),
+    ("KtElement", "getCalleeExpressionIfAny", How::IfSome(g_callee_if_any)),
+    ("KtExpression", "referenceExpression()", How::IfSome(g_reference_expression_call)),
+    ("KtExpression", "isInImportDirective", How::Raw(d_is_in_import_directive)),
+    ("KtClassOrObject", "primaryConstructorParameters", How::Get(g_primary_constructor_parameters)),
+    ("KtClassOrObject", "companionObjects", How::Get(g_companion_objects)),
+    ("KtClassOrObject", "allConstructors", How::Get(g_all_constructors)),
+    ("KtClassOrObject", "superNames", How::Get(g_super_names)),
+    ("KtClassBody", "properties", How::Get(g_properties)),
+    ("KtParameter", "ownerFunction", How::Get(g_owner_function)),
+    ("KtParameter", "destructuringDeclaration", How::Get(g_destructuring_declaration)),
+    ("KtParameterList", "parameters", How::Get(g_parameters)),
+    ("KtImportList", "imports", How::Get(g_imports)),
+    ("KtFile", "fileAnnotationList", How::Get(g_file_annotation_list)),
+    ("KtCallableReferenceExpression", "callableReference", How::Get(g_callable_reference)),
+    ("KtUserType", "typeArgumentsAsTypes", How::Get(g_type_arguments_as_types)),
+    ("KtWhenEntry", "arrow", How::Leaf(g_arrow)),
+    ("KtWhenEntry", "elseKeyword", How::Leaf(g_else_keyword)),
     ("KtExpression", "qualifiedExpressionForSelector", How::IfSome(g_qualified_expression_for_selector)),
     ("KtExpression", "safeDeparenthesize", How::IfSome(d_safe_deparenthesize)),
 ];
@@ -1105,6 +1353,9 @@ pub fn dump_lines(cx: &FileCx<'_>, n: PsiId, fmt: &dyn Fn(&super::dump::Printed)
         put("psiTreeUtil.collectElementsOfType.KtCallExpression.count", Printed::Raw(q.descendants_pre(n, call).len().to_string()));
         put("psiTreeUtil.collectElementsOfType.KtNamedFunction.count", Printed::Raw(q.descendants_pre(n, cls("KtNamedFunction")).len().to_string()));
     }
+    if q.is(n, "KtElement") {
+        super::psiutil::dump_extra(cx, n, &mut |k, p| put(k, p));
+    }
     for (owner, key, how) in DUMP {
         if !q.is(n, owner) {
             continue;
@@ -1146,6 +1397,7 @@ pub fn to_value(cx: &FileCx<'_>, v: MemberValue) -> Value {
         MemberValue::ImportPath { fq, all_under, alias } => Value::Host(std::rc::Rc::new(super::names::ImportPathValue { fq, all_under, alias })),
         MemberValue::Node(n) => Value::Psi(n),
         MemberValue::Nodes(ns) => Value::list(ns.into_iter().map(Value::Psi).collect()),
+        MemberValue::Strs(ss) => Value::list(ss.iter().map(|s| Value::Str(KStr::new(s))).collect()),
         MemberValue::ElementType(t) => Value::ElementType(t),
         MemberValue::Range(s, e) => Value::Host(std::rc::Rc::new(super::names::TextRangeValue { start: s, end: e })),
     }
@@ -1186,7 +1438,7 @@ pub fn register(t: &mut Table) {
                 arity: Arity::exactly(0),
                 params: &[],
                 extension: ext,
-                import: if ext { Some("org.jetbrains.kotlin.psi.psiUtil") } else { None },
+                import: m.import.or(if ext { Some("org.jetbrains.kotlin.psi.psiUtil") } else { None }),
                 gens: m.gens,
                 status: if m.verified { RowStatus::Verified } else { RowStatus::Unverified },
                 evidence: if m.verified { Evidence::MemberDump } else { Evidence::None },

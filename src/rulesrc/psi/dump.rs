@@ -142,6 +142,7 @@ impl Printed {
             MemberValue::Str(s) | MemberValue::FqName(s) | MemberValue::Name(s) => Printed::Quote(s),
             MemberValue::Node(n) => Printed::Ref(Some(n)),
             MemberValue::Nodes(ns) => Printed::Refs(ns),
+            MemberValue::Strs(ss) => Printed::Raw(format!("[{}]", ss.iter().map(|s| quote(s, 200)).collect::<Vec<_>>().join(","))),
             MemberValue::ElementType(t) => Printed::Raw(t.debug().to_string()),
             MemberValue::Range(s, e) => Printed::Raw(format!("({s},{e})")),
             MemberValue::ImportPath { fq, all_under, alias } => {

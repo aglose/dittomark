@@ -989,7 +989,7 @@ impl Fake {
                 let t = Table::global();
                 let Some(id) = t.named(name).iter().copied().find(|&id| {
                     let r = t.row(id);
-                    r.source == Source::Stdlib && matches!(r.owner, Owner::TopLevel(_)) && r.arity.takes(nargs)
+                    r.source == Source::Stdlib && (matches!(r.owner, Owner::TopLevel(_)) || r.kind == MemberKind::Constructor) && r.arity.takes(nargs)
                 }) else {
                     return Err(no_row(format!("no top-level row {name}/{nargs}")));
                 };

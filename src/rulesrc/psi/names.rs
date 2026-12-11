@@ -264,7 +264,7 @@ pub fn register(t: &mut Table) {
     t.add(row(FqName, "parent", Method, name_member, 2, true, "without the last segment"));
     t.add(row(FqName, "isRoot", Property, name_member, 3, false, "the empty name"));
     t.add(row(Name, "asString", Method, name_member, 0, true, "the name"));
-    t.add(row(Name, "identifier", Property, name_member, 4, false, "the name; a special name stops"));
+    t.add(row(Name, "identifier", Property, name_member, 4, true, "the name; a special name stops (the dump's `argumentName.identifier`)"));
     t.add(row(Name, "isSpecial", Property, name_member, 5, false, "`<...>`"));
     t.add(row(ImportPath, "pathStr", Property, path_member, 0, true, "`a.b.C` or `a.b.*`"));
     t.add(row(ImportPath, "fqName", Property, path_member, 1, true, "the imported name"));

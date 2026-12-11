@@ -135,6 +135,18 @@ impl<'a> Q<'a> {
         out
     }
 
+    /// `PsiTreeUtil.isAncestor(ancestor, element, strict)`.
+    pub fn is_ancestor(&self, ancestor: PsiId, element: PsiId, strict: bool) -> bool {
+        let mut x = if strict { self.parent(element) } else { Some(element) };
+        while let Some(p) = x {
+            if p == ancestor {
+                return true;
+            }
+            x = self.parent(p);
+        }
+        false
+    }
+
     /// `PsiTreeUtil.getParentOfType(n, C, strict)`.
     pub fn parent_of(&self, n: PsiId, c: PsiClass, strict: bool) -> Option<PsiId> {
         let mut p = if strict { self.parent(n) } else { Some(n) };
@@ -186,10 +198,40 @@ impl<'a> Q<'a> {
 
     /// `getReferencedName()` of a simple name expression.
     pub fn referenced_name(&self, n: PsiId) -> String {
+        match self.ty(n) {
+            // A label reference's name is its identifier, not the `@`.
+            "LABEL" => {
+                return self
+                    .kids(n)
+                    .into_iter()
+                    .find(|&k| self.ty(k) == "IDENTIFIER")
+                    .map(|i| unquote(&self.text(i)))
+                    .unwrap_or_default();
+            }
+            // An enum entry's implicit supertype is the enum class.
+            "ENUM_ENTRY_SUPERCLASS_REFERENCE_EXPRESSION" => return self.enum_entry_class_name(n),
+            _ => {}
+        }
         match self.kids(n).into_iter().find(|&k| self.v.is_leaf(k) && self.ty(k) != "WHITE_SPACE") {
             Some(l) => unquote(&self.text(l)),
             None => String::new(),
         }
+    }
+
+    /// The name of the enum class an entry's synthetic supertype reference stands for.
+    pub fn enum_entry_class_name(&self, n: PsiId) -> String {
+        let mut x = Some(n);
+        while let Some(e) = x {
+            if self.ty(e) == "ENUM_ENTRY" {
+                let class = self.parent(e).and_then(|b| self.parent(b));
+                return class
+                    .and_then(|c| self.name_identifier(c))
+                    .map(|i| unquote(&self.text(i)))
+                    .unwrap_or_default();
+            }
+            x = self.parent(e);
+        }
+        String::new()
     }
 
     /// The dotted names of a reference or qualified expression (`a.b.c`), unquoted; `None`
