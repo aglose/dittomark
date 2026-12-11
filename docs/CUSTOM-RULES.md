@@ -558,10 +558,12 @@ so does a local run that finds an old report under `build/`.
   on leaves those findings out of the report. Run the JVM step above without them, then
   `greenlight baseline . --baseline greenlight-baseline.txt` with the same reports. Don't list an old
   baseline under `[import]`: its entries would count as current findings after they are fixed.
-- **Without the reports**, as on the pull request, the baseline's imported entries are counted as
-  "no longer found". That alone does not fail the check, unless it runs with `--strict`. Don't
-  rewrite the baseline there, whatever that message suggests: `greenlight baseline` without the
-  reports drops those entries, and the next run with reports calls them all new.
+- **Without the reports**, as on the pull request, the baseline's imported entries are held: the
+  baseline marks each one with the tool whose report it came from (`GuardedBy @lint 1033cc4f`), and
+  a run that read no report of that tool neither matches them nor counts them as "no longer found"
+  (`--strict` passes). `greenlight baseline`, `--prune` and `--update` keep them as they are. A
+  baseline written before greenlight marked them (0.3.0 and earlier) has no marks: write it once
+  with the reports to add them.
 
 When you later port one of these rules, keep its id (its baseline entries still match where the port
 reports the same lines) and take it out of the JVM run.

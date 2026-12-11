@@ -9,6 +9,11 @@
 //! The file is text, sorted, one line per (file, rule) with that pair's fingerprints, so a merge
 //! conflict in it is as local as the change that caused it.
 //!
+//! A fingerprint taken from another tool's report (`--import-lint`, `[import]`) follows a marker of
+//! that tool on its rule's line (`GuardedBy @lint 1033cc4f`). Such an entry is judged only by a run
+//! that read a report of that tool; any other run holds it, and a rewrite carries it as it is, so a
+//! job without the report does not drop what a job with it accepted.
+//!
 //! After them, a section of `#pending` lines (they are comments to a reader that does not know
 //! them): entries imported from the baselines of detekt, lint and ktlint for rules greenlight does
 //! not run. They are kept as the other tool wrote them and apply, the other tool's way, once the
@@ -23,10 +28,31 @@ use std::path::Path;
 
 pub const HEADER: &str = "# greenlight baseline v1";
 
+/// The markers of imported fingerprints, in the order a rule's line lists them.
+const MARKERS: [(Origin, &str); 3] = [(Origin::Detekt, "@detekt"), (Origin::Lint, "@lint"), (Origin::Ktlint, "@ktlint")];
+
+/// Every tool a report can be imported from: a run that read them all judges every entry.
+pub const EVERY_REPORT: [Origin; 3] = [Origin::Detekt, Origin::Lint, Origin::Ktlint];
+
+/// One fingerprint, and the tool whose report its finding came from (`None`: greenlight's own).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+struct Print {
+    fp: u32,
+    from: Option<Origin>,
+}
+
+impl Print {
+    /// Whether a run that read the reports of `read` leaves this entry alone: it was imported, and
+    /// no report of its tool was read.
+    fn held(&self, read: &[Origin]) -> bool {
+        self.from.is_some_and(|o| !read.contains(&o))
+    }
+}
+
 #[derive(Default)]
 pub struct Baseline {
     /// (file, rule) -> fingerprints, with repeats.
-    entries: HashMap<(String, String), Vec<u32>>,
+    entries: HashMap<(String, String), Vec<Print>>,
     pub count: usize,
     /// Entries of other tools' baselines, for rules that did not run when they were imported.
     pub pending: Vec<Foreign>,
@@ -64,7 +90,18 @@ impl Baseline {
             if let Some(rest) = line.strip_prefix("  ") {
                 let mut parts = rest.split(' ');
                 let rule = parts.next().unwrap_or("").to_string();
-                let prints: Vec<u32> = parts.filter_map(|p| u32::from_str_radix(p, 16).ok()).collect();
+                // A marker applies to the fingerprints after it. Versions before markers skip a
+                // token that is not hex, so they read a marked entry as an unmarked one.
+                let mut from = None;
+                let mut prints: Vec<Print> = Vec::new();
+                for p in parts {
+                    if p.starts_with('@') {
+                        // One this version does not know (a later one's) marks nothing.
+                        from = MARKERS.iter().find(|(_, m)| *m == p).map(|(o, _)| *o);
+                    } else if let Ok(fp) = u32::from_str_radix(p, 16) {
+                        prints.push(Print { fp, from });
+                    }
+                }
                 b.count += prints.len();
                 b.entries.entry((file.clone(), rule)).or_default().extend(prints);
             } else {
@@ -76,7 +113,7 @@ impl Baseline {
 
     /// Write a run's findings as a baseline.
     pub fn write(run: &Run, path: &Path) -> std::io::Result<usize> {
-        Baseline::write_keeping(run, path, &[])
+        Baseline::write_keeping(run, path, &[], None, &EVERY_REPORT).map(|(n, _)| n)
     }
 
     /// The pending entries of the baseline at `path` (if there is one) whose rule still does not
@@ -89,46 +126,51 @@ impl Baseline {
         }
     }
 
-    /// `write`, with pending entries added after the fingerprints.
-    pub fn write_keeping(run: &Run, path: &Path, pending: &[Foreign]) -> std::io::Result<usize> {
+    /// `write`, with pending entries added after the fingerprints, and the imported entries of `old`
+    /// that a run reading the reports of `read` holds (and matches nothing of) carried as they are.
+    /// Returns (findings written, entries carried).
+    pub fn write_keeping(run: &Run, path: &Path, pending: &[Foreign], old: Option<&Baseline>, read: &[Origin]) -> std::io::Result<(usize, usize)> {
         let prints = fingerprints(run);
-        // Findings are sorted by file already; group each file's by rule.
-        let mut out = String::with_capacity(run.findings.len() * 12);
-        out.push_str(HEADER);
-        out.push('\n');
-        let mut i = 0;
-        while i < run.findings.len() {
-            let file = run.findings[i].file;
-            let mut j = i;
-            while j < run.findings.len() && run.findings[j].file == file {
-                j += 1;
+        let mut b = Baseline::default();
+        let carried = old.map_or_else(Vec::new, |old| old.held_left(run, &prints, read, &|_| true));
+        for (i, f) in run.findings.iter().enumerate() {
+            b.entries.entry(key_of(run, f)).or_default().push(Print { fp: prints[i], from: imported_from(run, f) });
+        }
+        let kept = carried.len();
+        for (k, p) in carried {
+            b.entries.entry(k).or_default().push(p);
+        }
+        for v in b.entries.values_mut() {
+            v.sort_by_key(|p| p.fp);
+        }
+        b.pending = pending.to_vec();
+        b.save(path)?;
+        Ok((run.findings.len(), kept))
+    }
+
+    /// The imported entries of files `pick` picks that a run reading the reports of `read` holds,
+    /// less those a finding of `run` matches (the run writes it, marked by what it is now).
+    fn held_left(&self, run: &Run, prints: &[u32], read: &[Origin], pick: &dyn Fn(&str) -> bool) -> Vec<((String, String), Print)> {
+        let mut found: HashMap<(&str, &str), Vec<u32>> = HashMap::new();
+        for (i, f) in run.findings.iter().enumerate() {
+            found.entry((run.files[f.file as usize].rel.as_str(), run.metas[f.rule as usize].id)).or_default().push(prints[i]);
+        }
+        let mut out = Vec::new();
+        for ((file, rule), v) in &self.entries {
+            if !pick(file) {
+                continue;
             }
-            out.push_str(&run.files[file as usize].rel);
-            out.push('\n');
-            let mut by_rule: Vec<(&str, u32)> = (i..j).map(|k| (run.metas[run.findings[k].rule as usize].id, prints[k])).collect();
-            by_rule.sort();
-            let mut k = 0;
-            while k < by_rule.len() {
-                let rule = by_rule[k].0;
-                out.push_str("  ");
-                out.push_str(rule);
-                while k < by_rule.len() && by_rule[k].0 == rule {
-                    let _ = write!(out, " {:08x}", by_rule[k].1);
-                    k += 1;
+            let mut list = found.get_mut(&(file.as_str(), rule.as_str()));
+            for p in v.iter().filter(|p| p.held(read)) {
+                match list.as_mut().and_then(|l| l.iter().position(|&fp| fp == p.fp).map(|at| (l, at))) {
+                    Some((l, at)) => {
+                        l.swap_remove(at);
+                    }
+                    None => out.push(((file.clone(), rule.clone()), *p)),
                 }
-                out.push('\n');
             }
-            i = j;
         }
-        for p in pending {
-            out.push_str(&p.encode());
-            out.push('\n');
-        }
-        if let Some(dir) = path.parent() {
-            std::fs::create_dir_all(dir)?;
-        }
-        std::fs::write(path, out)?;
-        Ok(run.findings.len())
+        out
     }
 
     /// Add the fingerprints of the findings `which` (indices into the run) that it does not hold.
@@ -136,9 +178,9 @@ impl Baseline {
         let prints = fingerprints(run);
         for &i in which {
             let f = &run.findings[i];
-            let v = self.entries.entry((run.files[f.file as usize].rel.clone(), run.metas[f.rule as usize].id.to_string())).or_default();
-            if !v.contains(&prints[i]) {
-                v.push(prints[i]);
+            let v = self.entries.entry(key_of(run, f)).or_default();
+            if !v.iter().any(|p| p.fp == prints[i]) {
+                v.push(Print { fp: prints[i], from: imported_from(run, f) });
                 self.count += 1;
             }
         }
@@ -150,9 +192,10 @@ impl Baseline {
         }
     }
 
-    /// Write the baseline sorted by file and rule.
+    /// Write the baseline sorted by file and rule. On a rule's line, greenlight's own fingerprints
+    /// come first, then each tool's imported ones after its marker, each in the order held.
     pub fn save(&self, path: &Path) -> std::io::Result<()> {
-        let mut files: BTreeMap<&str, BTreeMap<&str, &Vec<u32>>> = BTreeMap::new();
+        let mut files: BTreeMap<&str, BTreeMap<&str, &Vec<Print>>> = BTreeMap::new();
         for ((file, rule), v) in &self.entries {
             if !v.is_empty() {
                 files.entry(file).or_default().insert(rule, v);
@@ -166,8 +209,18 @@ impl Baseline {
             for (rule, prints) in rules {
                 out.push_str("  ");
                 out.push_str(rule);
-                for p in prints {
-                    let _ = write!(out, " {p:08x}");
+                for p in prints.iter().filter(|p| p.from.is_none()) {
+                    let _ = write!(out, " {:08x}", p.fp);
+                }
+                for (o, marker) in MARKERS {
+                    let mut marked = prints.iter().filter(|p| p.from == Some(o)).peekable();
+                    if marked.peek().is_some() {
+                        out.push(' ');
+                        out.push_str(marker);
+                    }
+                    for p in marked {
+                        let _ = write!(out, " {:08x}", p.fp);
+                    }
                 }
                 out.push('\n');
             }
@@ -203,23 +256,26 @@ impl Baseline {
     }
 
     /// Whether the baseline holds an entry (its own, not an imported tool's) that `pick(file, rule)`
-    /// picks.
-    pub fn holds_any(&self, pick: &dyn Fn(&str, &str) -> bool) -> bool {
-        self.entries.iter().any(|((f, r), v)| !v.is_empty() && pick(f, r))
+    /// picks and that a rewrite from a run reading the reports of `read` would not carry (an
+    /// imported entry whose tool's report the run did not read is carried).
+    pub fn holds_any(&self, pick: &dyn Fn(&str, &str) -> bool, read: &[Origin]) -> bool {
+        self.entries.iter().any(|((f, r), v)| v.iter().any(|p| !p.held(read)) && pick(f, r))
     }
 
     /// Split a run's findings into those the baseline already holds and those it doesn't. Returns
     /// (indices of new findings, number of baseline entries that matched nothing).
     pub fn diff(&self, run: &Run) -> (Vec<usize>, usize) {
-        self.diff_judging(run, &|_, _| true)
+        self.diff_judging(run, &|_, _| true, &EVERY_REPORT)
     }
 
     /// `diff`, counting as gone only the unmatched entries `judged(file, rule)` says the run
     /// looked for: the entries of a rule that was off (`--no-types` turns the rules that need
     /// types off), or of a file a targeted run does not report on, are held, not reported gone.
-    pub fn diff_judging(&self, run: &Run, judged: &dyn Fn(&str, &str) -> bool) -> (Vec<usize>, usize) {
+    /// So are imported entries of a tool none of whose reports the run read (`read`). Matching
+    /// does not look at where an entry came from.
+    pub fn diff_judging(&self, run: &Run, judged: &dyn Fn(&str, &str) -> bool, read: &[Origin]) -> (Vec<usize>, usize) {
         let prints = fingerprints(run);
-        let mut left: HashMap<(&str, &str), Vec<u32>> = HashMap::with_capacity(self.entries.len());
+        let mut left: HashMap<(&str, &str), Vec<Print>> = HashMap::with_capacity(self.entries.len());
         for ((file, rule), v) in &self.entries {
             left.insert((file.as_str(), rule.as_str()), v.clone());
         }
@@ -227,21 +283,23 @@ impl Baseline {
         let mut matched = 0usize;
         for (i, f) in run.findings.iter().enumerate() {
             let key = (run.files[f.file as usize].rel.as_str(), run.metas[f.rule as usize].id);
-            let hit = left.get_mut(&key).and_then(|v| v.iter().position(|&p| p == prints[i]).map(|at| v.swap_remove(at)));
+            let hit = left.get_mut(&key).and_then(|v| v.iter().position(|p| p.fp == prints[i]).map(|at| v.swap_remove(at)));
             if hit.is_some() {
                 matched += 1;
             } else {
                 fresh.push(i);
             }
         }
-        // Entries of rules not judged: neither matched nor gone.
-        let unjudged: usize = left.iter().filter(|((file, rule), _)| !judged(file, rule)).map(|(_, v)| v.len()).sum();
+        // Entries not judged: neither matched nor gone.
+        let unjudged: usize = left.iter().map(|((file, rule), v)| if judged(file, rule) { v.iter().filter(|p| p.held(read)).count() } else { v.len() }).sum();
         (fresh, self.count - matched - unjudged)
     }
 
     /// Drop baseline entries (fingerprints and `#pending`) that match nothing in `run`, without
     /// adding any new findings. Entries where `judged(file, rule)` is false (e.g. rules off via
-    /// `--no-types`, or files outside a targeted prune) are preserved untouched. Returns the
+    /// `--no-types`, or files outside a targeted prune), and imported entries of a tool none of
+    /// whose reports the run read (`read`), are preserved untouched. An entry a finding matches is
+    /// marked by what that finding is now (a rule ported since: greenlight's own). Returns the
     /// number of stale entries removed.
     pub fn prune(
         &mut self,
@@ -249,12 +307,13 @@ impl Baseline {
         root: &Path,
         active: &dyn Fn(Origin, &str) -> bool,
         judged: &dyn Fn(&str, &str) -> bool,
+        read: &[Origin],
         targeted: Option<&dyn Fn(&str) -> bool>,
     ) -> usize {
         let prints = fingerprints(run);
         let mut avail: HashMap<(String, String), Vec<(usize, u32)>> = HashMap::new();
         for (i, f) in run.findings.iter().enumerate() {
-            avail.entry((run.files[f.file as usize].rel.clone(), run.metas[f.rule as usize].id.to_string())).or_default().push((i, prints[i]));
+            avail.entry(key_of(run, f)).or_default().push((i, prints[i]));
         }
         let mut used = vec![false; run.findings.len()];
         let mut removed = 0usize;
@@ -268,12 +327,14 @@ impl Baseline {
             let mut kept = Vec::with_capacity(v.len());
             for &p in v.iter() {
                 let matched = avail.get_mut(&key).and_then(|list| {
-                    let pos = list.iter().position(|&(_, fp)| fp == p)?;
+                    let pos = list.iter().position(|&(_, fp)| fp == p.fp)?;
                     let (idx, _) = list.swap_remove(pos);
                     Some(idx)
                 });
                 if let Some(idx) = matched {
                     used[idx] = true;
+                    kept.push(Print { fp: p.fp, from: imported_from(run, &run.findings[idx]) });
+                } else if p.held(read) {
                     kept.push(p);
                 } else {
                     removed += 1;
@@ -303,20 +364,25 @@ impl Baseline {
     }
 
     /// Replace baseline entries ONLY for files where `in_scope(file)` is true with the findings of
-    /// `run` in those files, preserving all entries for other files and pending entries for
-    /// inactive rules (or out-of-scope files). Returns `(written_in_scope, total_entries)`.
-    pub fn update_targeted(&mut self, run: &Run, root: &Path, active: &dyn Fn(Origin, &str) -> bool, in_scope: &dyn Fn(&str) -> bool) -> (usize, usize) {
+    /// `run` in those files, preserving all entries for other files, pending entries for
+    /// inactive rules (or out-of-scope files), and imported entries of a tool none of whose reports
+    /// the run read (`read`) that no finding matches. Returns `(written_in_scope, total_entries)`.
+    pub fn update_targeted(&mut self, run: &Run, root: &Path, active: &dyn Fn(Origin, &str) -> bool, in_scope: &dyn Fn(&str) -> bool, read: &[Origin]) -> (usize, usize) {
+        let prints = fingerprints(run);
+        let carried = self.held_left(run, &prints, read, in_scope);
         self.entries.retain(|(file, _), _| !in_scope(file));
         self.pending.retain(|e| !active(e.origin(), e.rule()) || !e.names_file(root, in_scope));
-        let prints = fingerprints(run);
         let mut written = 0usize;
         for (i, f) in run.findings.iter().enumerate() {
             let rel = &run.files[f.file as usize].rel;
             if !in_scope(rel) {
                 continue;
             }
-            self.entries.entry((rel.clone(), run.metas[f.rule as usize].id.to_string())).or_default().push(prints[i]);
+            self.entries.entry(key_of(run, f)).or_default().push(Print { fp: prints[i], from: imported_from(run, f) });
             written += 1;
+        }
+        for (k, p) in carried {
+            self.entries.entry(k).or_default().push(p);
         }
         self.count = self.entries.values().map(Vec::len).sum();
         (written, self.count)
@@ -332,7 +398,7 @@ impl Baseline {
         baselined_run: &HashMap<(String, String, u32), usize>,
     ) -> Vec<crate::oracle::Expected> {
         let mut run_held = baselined_run.clone();
-        let mut left: HashMap<(String, String), Vec<u32>> = self.entries.clone();
+        let mut left: HashMap<(String, String), Vec<u32>> = self.entries.iter().map(|(k, v)| (k.clone(), v.iter().map(|p| p.fp).collect())).collect();
         let mut file_cache: HashMap<String, Vec<u8>> = HashMap::new();
         let mut seen: HashMap<(String, String, u32), u32> = HashMap::new();
         let mut out = Vec::with_capacity(expected.len());
@@ -370,6 +436,16 @@ impl Baseline {
     }
 }
 
+/// A finding's (file, rule), as the baseline keys its entries.
+fn key_of(run: &Run, f: &Finding) -> (String, String) {
+    (run.files[f.file as usize].rel.clone(), run.metas[f.rule as usize].id.to_string())
+}
+
+/// The tool whose report a finding was taken from, if it was imported (`crate::import::merge`).
+fn imported_from(run: &Run, f: &Finding) -> Option<Origin> {
+    crate::import::imported_from(run.metas[f.rule as usize])
+}
+
 /// FNV-1a over a source line's bytes, skipping ASCII whitespace (` `, `\t`, `\r`, `\n`).
 pub fn hash_line(line: &[u8]) -> u32 {
     let mut h: u32 = 0x811c9dc5;
@@ -388,4 +464,66 @@ pub fn describe(f: &Finding, run: &Run) -> String {
         return format!("{}: {} [{}]", run.files[f.file as usize].rel, f.msg, run.metas[f.rule as usize].id);
     }
     format!("{}:{}:{}: {} [{}]", run.files[f.file as usize].rel, f.line, f.col, f.msg, run.metas[f.rule as usize].id)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn temp(tag: &str) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!("greenlight-baseline-{tag}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn a_baseline_with_markers_and_pending_lines_round_trips() {
+        let text = "# greenlight baseline v1\n\
+                    src/main/java/a/Bar.kt\n  \
+                    standard:no-semi @ktlint deadbeef\n\
+                    src/main/java/a/Foo.kt\n  \
+                    DefaultLocale 11aa22bb @lint 9d01ce45\n  \
+                    EmptyFunctionBlock 0a22f9d0 0b22f9d0\n  \
+                    GuardedBy @lint 9d01ce45 1033cc4f\n  \
+                    Mixed 00000001 @detekt 00000002 @lint 00000003 @ktlint 00000004\n\
+                    #pending\tlint\tapp\tGuardedBy\tsrc/main/java/a/Baz.kt\tAccess guarded by lock\t\n\
+                    #pending\tktlint\t\tstandard:no-semi\ta.kt\t3\t9\n";
+        let dir = temp("round-trip");
+        let (from, to) = (dir.join("in.txt"), dir.join("out.txt"));
+        std::fs::write(&from, text).unwrap();
+        let b = Baseline::load(&from).unwrap();
+        assert_eq!(b.count, 11);
+        assert_eq!(b.pending.len(), 2);
+        b.save(&to).unwrap();
+        assert_eq!(std::fs::read_to_string(&to).unwrap(), text);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_marker_reads_as_nothing_to_a_version_before_markers() {
+        // What `load` did with each token after the rule before markers existed.
+        let old = |line: &str| -> Vec<u32> { line.split(' ').skip(1).filter_map(|p| u32::from_str_radix(p, 16).ok()).collect() };
+        assert_eq!(old("GuardedBy @lint 9d01ce45 @detekt 00000002 @ktlint 00000003"), [0x9d01ce45, 2, 3]);
+    }
+
+    #[test]
+    fn an_imported_entry_is_held_unless_its_tool_was_read() {
+        let dir = temp("held");
+        let path = dir.join("b.txt");
+        std::fs::write(&path, "# greenlight baseline v1\nA.kt\n  R 00000001 @lint 00000002\n  S @detekt 00000003\n").unwrap();
+        let b = Baseline::load(&path).unwrap();
+        let run = Run { files: Vec::new(), metas: Vec::new(), severities: Vec::new(), findings: Vec::new(), stats: Default::default(), lint_held: Vec::new() };
+        assert_eq!(b.diff_judging(&run, &|_, _| true, &[]).1, 1);
+        assert_eq!(b.diff_judging(&run, &|_, _| true, &[Origin::Lint]).1, 2);
+        assert_eq!(b.diff_judging(&run, &|_, _| true, &EVERY_REPORT).1, 3);
+        assert_eq!(b.diff(&run).1, 3);
+        assert!(!b.holds_any(&|_, r| r == "S", &[Origin::Lint]));
+        assert!(b.holds_any(&|_, r| r == "S", &[Origin::Detekt]));
+        let mut pruned = Baseline::load(&path).unwrap();
+        assert_eq!(pruned.prune(&run, &dir, &|_, _| true, &|_, _| true, &[Origin::Lint], None), 2);
+        pruned.save(&path).unwrap();
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "# greenlight baseline v1\nA.kt\n  S @detekt 00000003\n");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }

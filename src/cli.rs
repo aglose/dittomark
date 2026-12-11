@@ -1057,6 +1057,9 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     // The deep tier: findings the real tools made elsewhere join the same baseline and gate.
     let native = |id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| m.id == id && st.active);
     let root = engine.cfg.root.clone();
+    // The tools a report was read of: the baseline's entries imported from another tool's report
+    // are held, neither matched nor gone, and a rewrite carries them.
+    let mut read: Vec<Origin> = Vec::new();
     for (paths, origin) in [(&engine.cfg.import_detekt, Origin::Detekt), (&engine.cfg.import_lint, Origin::Lint), (&engine.cfg.import_ktlint, Origin::Ktlint)] {
         for p in paths.iter().filter(|p| p.is_file()) {
             let found = match origin {
@@ -1065,6 +1068,9 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
                 Origin::Ktlint => oracle::read_ktlint(p, &root)?,
                 Origin::Custom => continue,
             };
+            if !read.contains(&origin) {
+                read.push(origin);
+            }
             let n = crate::import::merge(&mut run, &root, found, origin, &native);
             if !a.quiet {
                 eprintln!("greenlight: {n} findings taken from {}", p.display());
@@ -1090,7 +1096,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
         // run (other than by --prune, which keeps them) would drop their entries there.
         if !a.prune && engine.any_stale_held() && path.exists() {
             let targeted = |file: &str| targets.as_ref().is_none_or(|t| !a.update || t.contains(file));
-            if Baseline::load(&path)?.holds_any(&|f, r| targeted(f) && engine.stale_held_for(f, r)) {
+            if Baseline::load(&path)?.holds_any(&|f, r| targeted(f) && engine.stale_held_for(f, r), &read) {
                 return Err(format!(
                     "{}: holds findings of rules that are not judged in the modules {} is out of date for; run `greenlight model`, then write the baseline",
                     path.display(),
@@ -1104,7 +1110,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
             }
             let mut b = Baseline::load(&path)?;
             let targeted = |file: &str| targets.as_ref().is_none_or(|t| t.contains(file));
-            let removed = b.prune(&run, &root, &active, &|file, rule| !typed_off(file, rule) && targeted(file), targets.as_ref().map(|_| &targeted as &dyn Fn(&str) -> bool));
+            let removed = b.prune(&run, &root, &active, &|file, rule| !typed_off(file, rule) && targeted(file), &read, targets.as_ref().map(|_| &targeted as &dyn Fn(&str) -> bool));
             b.save(&path).map_err(|e| format!("{}: {e}", path.display()))?;
             if !a.quiet {
                 eprintln!("greenlight: pruned {removed} stale baseline entries ({} remaining) in {}", b.count + b.pending.len(), path.display());
@@ -1114,10 +1120,10 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
         if a.update {
             if let Some(t) = &targets {
                 let mut b = if path.exists() { Baseline::load(&path)? } else { Baseline::default() };
-                if engine.any_types_off() && b.holds_any(&|f, r| t.contains(f) && typed_off(f, r)) {
+                if engine.any_types_off() && b.holds_any(&|f, r| t.contains(f) && typed_off(f, r), &read) {
                     return Err(format!("{}: holds findings of rules that need types in targeted files, which are off (--no-types or [types] enabled = false); update the baseline with types on", path.display()));
                 }
-                let (written, total) = b.update_targeted(&run, &root, &active, &|f| t.contains(f));
+                let (written, total) = b.update_targeted(&run, &root, &active, &|f| t.contains(f), &read);
                 b.save(&path).map_err(|e| format!("{}: {e}", path.display()))?;
                 if !a.quiet {
                     eprintln!("greenlight: updated {written} findings in targeted files ({total} total) in {}", path.display());
@@ -1125,7 +1131,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
                 return Ok(0);
             }
         }
-        if engine.any_types_off() && path.exists() && Baseline::load(&path)?.holds_any(&typed_off) {
+        if engine.any_types_off() && path.exists() && Baseline::load(&path)?.holds_any(&typed_off, &read) {
             // Writing it from this run would drop them.
             return Err(format!("{}: holds findings of rules that need types, which are off (--no-types or [types] enabled = false); write the baseline with types on", path.display()));
         }
@@ -1164,9 +1170,15 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
             return Ok(0);
         }
         let keep = Baseline::carried(&path, &active);
-        let n = Baseline::write_keeping(&run, &path, &keep).map_err(|e| format!("{}: {e}", path.display()))?;
+        // An unreadable baseline is overwritten, as it was before imported entries were carried.
+        let old = Baseline::load(&path).ok();
+        let (n, held) = Baseline::write_keeping(&run, &path, &keep, old.as_ref(), &read).map_err(|e| format!("{}: {e}", path.display()))?;
         if !a.quiet {
-            eprintln!("greenlight: wrote {} findings to {}", n, path.display());
+            if held > 0 {
+                eprintln!("greenlight: wrote {} findings to {}, keeping {held} entries of reports this run did not read", n, path.display());
+            } else {
+                eprintln!("greenlight: wrote {} findings to {}", n, path.display());
+            }
         }
         return Ok(0);
     }
@@ -1176,7 +1188,7 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
             // Entries of rules that did not run, or of files a targeted run does not report on, are
             // held: neither matched nor gone.
             let targeted = |file: &str| targets.as_ref().is_none_or(|t| t.contains(file));
-            let (fresh, stale) = b.diff_judging(&run, &|file, rule| !typed_off(file, rule) && targeted(file));
+            let (fresh, stale) = b.diff_judging(&run, &|file, rule| !typed_off(file, rule) && targeted(file), &read);
             b.diff_pending(&run, &root, &active, fresh, stale, targets.as_ref().map(|_| &targeted as &dyn Fn(&str) -> bool))
         }
         _ => ((0..run.findings.len()).collect(), 0),
@@ -1797,7 +1809,8 @@ fn cmd_parity(a: &Args) -> Result<i32, String> {
             let active_origin = |o: Origin, id: &str| engine.metas.iter().zip(&engine.states).any(|(m, st)| crate::rulesrc::run::origin_is(m, o) && m.id == id && st.active);
             let typed_off = |file: &str, rule: &str| engine.types_off_for(file, rule);
             let targeted = |file: &str| targets.as_ref().is_none_or(|t| t.contains(file));
-            let (fresh, stale) = b.diff_judging(&run, &|file, rule| !typed_off(file, rule) && targeted(file));
+            // No report joins this run: imported entries are held.
+            let (fresh, stale) = b.diff_judging(&run, &|file, rule| !typed_off(file, rule) && targeted(file), &[]);
             let (fresh, _) = b.diff_pending(&run, &root, &active_origin, fresh, stale, targets.as_ref().map(|_| &targeted as &dyn Fn(&str) -> bool));
             let mut is_fresh = vec![false; run.findings.len()];
             for &i in &fresh {
