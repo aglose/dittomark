@@ -392,7 +392,7 @@ variants: P-lower adds them with the matching `eval.rs` arm stubbed to `Stop::un
 ## 13. Additions by P-eval (additive; no frozen signature changed)
 
 - `eval.rs`: `Interp::with_table(&'static Table)` (a table other than `allow::tables()`, for
-  tests), `Interp::visit_override(class, name) -> Option<FunId>` (what `RuleVisitor` calls), and
+  tests), `Interp::visit_override(class, VisitMethod) -> Option<FunId>` (what `RuleVisitor` calls; found from the instance's class lineage, so nested visitor objects work too), and
   `eval::children(&Expr)` (an expression's direct children, for walkers).
 - `value.rs`: `EntryVal` (map entries, `BuiltinClass::MapEntry`), `IndexedVal` (`withIndex`),
   `LazyVal` (`lazy { }`; the evaluator reads it natively for `by lazy`), `ThrowableVal`
