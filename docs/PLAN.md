@@ -175,6 +175,12 @@ baseline exactly; Element X's two rules run from `tests/detekt-rules`; the diffe
 (`tools/rulesrc/DIFFERENTIAL.md`, `DIFFERENTIAL-1X.md`) found 0 extra findings against real detekt.
 Outcome and what is not done: `docs/V030-PLAN.md`.
 
+**Two CI jobs, one baseline (after v0.3.0).** The baseline marks entries that came from a report and
+holds them in runs without it; `check` and `baseline` take `--imported-only` and `--require-imports`;
+the import flags take globs; `rules --lint-handoff` writes the Gradle lint skip list. Plan, measured
+gaps and what stays open: `docs/TWO-TIER-CI-PLAN.md`; recipe: `docs/CUSTOM-RULES.md`, "Two jobs, one
+baseline".
+
 **Speed and memory (v0.3.0).** Hot-path fixes with unchanged findings, a tool's include/exclude
 globs kept once per tool and indexed by directory, a per-file scope memo in the project checks, and
 library and API caches keyed on version, commit, source hash and store format instead of the

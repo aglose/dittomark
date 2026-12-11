@@ -1,7 +1,13 @@
 # Plan: two CI jobs, one baseline
 
-Status: proposed (2026-12-11). Measured against `origin/main` at `e2fea4a7` (v0.3.0).
-Branch the work from `origin/main`.
+Status: WP1 to WP5 implemented on `feat/two-tier-ci` (2026-12-11), not yet merged; measured against
+`origin/main` at `e2fea4a7` (v0.3.0). WP1 (marked, held imported entries), WP2 (`--imported-only`
+for `check` and `baseline`), WP3 (`rules --lint-handoff`) and WP4 (`--require-imports`, globs in the
+import flags, duplicates across reports dropped) match the text below, with the WP3 details recorded
+there as done. Deviations: the `lint-xml` hand-off format is refused (see WP3); documentation is
+`docs/CUSTOM-RULES.md` ("Two jobs, one baseline"), `docs/TRYING-IT-OUT.md` step 8, `README.md` and
+`docs/KNOWN-GAPS.md`; the `--help` texts came with the code, and there is no change log in the
+repository to add to. The "Left open" items are in `docs/KNOWN-GAPS.md`. Mark this done when merged.
 
 ## Goal
 

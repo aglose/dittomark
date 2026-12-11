@@ -168,10 +168,20 @@ Do not start until all of these hold on greenlight's `main`:
 
 - [ ] Make greenlight the required pull-request check.
 - [ ] Keep the real detekt (with type resolution) and lint running where time matters less: on
-      `main`, nightly, or in a merge queue. Upload their XML reports as artifacts.
-- [ ] Feed those reports to greenlight (`[import]` in `greenlight.toml`), so findings of checks that need
-      types meet the same baseline and gate. Do it on the checkout the tools ran on: a report of an
-      older commit does not line up (see `docs/CUSTOM-RULES.md`, "One baseline, one gate").
+      `main`, nightly, in a merge queue, or in the job that already builds the APK. Upload their XML
+      reports as artifacts.
+- [ ] For lint, let it run only what greenlight does not: `greenlight rules --lint-handoff --output
+      greenlight-lint.init.gradle`, then `./gradlew lintDebug -I greenlight-lint.init.gradle`. Record
+      the `lintDebug` time with and without the init script, and which ids stayed with lint (the
+      notes in the generated file).
+- [ ] Gate the deep job on the reports alone: `greenlight check . --imported-only --require-imports
+      --import-lint '**/build/reports/lint-results-debug.xml'` (`--import-detekt` and
+      `--import-ktlint` likewise). Both jobs use the one `greenlight-baseline.txt`: write it once
+      with the reports (`greenlight baseline . --import-lint ...`), and check that the fast job's
+      `check --strict` and `baseline` leave the imported entries (marked `@lint`, `@detekt`,
+      `@ktlint`) alone. Do it on the checkout the tools ran on: a report of an older commit does not
+      line up. The recipe, with CI YAML for both jobs, is in `docs/CUSTOM-RULES.md`, "Two jobs, one
+      baseline" (and "One baseline, one gate" for `[import]` in a single job).
 
 ## 9. Custom rules
 

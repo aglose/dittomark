@@ -69,6 +69,12 @@ Checks that need the compiler (resolved types, the classpath) are not guessed at
 in the original tools, where they can afford to (nightly, on the main branch), and greenlight imports
 their reports, so every finding meets one baseline and one gate.
 
+That deep tier can be its own CI job next to the fast `greenlight check`: `greenlight rules
+--lint-handoff` writes a Gradle init script that makes lint skip the checks greenlight runs, and
+`greenlight check --imported-only --require-imports --import-lint 'REPORT'` gates the report against
+the same baseline. The recipe, with the YAML for both jobs, is "Two jobs, one baseline" in
+[docs/CUSTOM-RULES.md](docs/CUSTOM-RULES.md#two-jobs-one-baseline).
+
 > Status: in development. See `greenlight rules` for what is implemented, `scripts/verify.sh` for how
 > fidelity is measured, and [docs/TRYING-IT-OUT.md](docs/TRYING-IT-OUT.md) for running it on another
 > repository.
@@ -188,7 +194,8 @@ exclude = ["**/org/vendored/**"]      # as the ktlint plugin's filter { exclude(
                                       # [lint] take include and exclude too, for their own rules
 
 [import]                              # findings of the real tools, for checks that need types
-lint = ["build/reports/lint-results-debug.xml"]
+lint = ["build/reports/lint-results-debug.xml"]   # literal paths; the --import-* flags take globs
+# required = true                     # a named report that is missing is an error, not skipped
 
 [types]                               # experimental: the detekt rules that need resolved types
 # classpath = ["build/classpath.txt"] # the jars the code compiles against, by hand (default: the model, see below)
@@ -569,6 +576,22 @@ greenlight reports in a file of that name. A lint baseline written by an app tha
 dependencies (`checkDependencies = true`, `dependencies="true"` in the file) names a dependency's
 files by their path in that module; those entries hold the findings of the modules the app depends
 on. Importing again adds to the baseline file; delete it to start afresh.
+
+**Entries that came from a report.** A finding taken from a real tool's report (`--import-lint`,
+`--import-detekt`, `--import-ktlint`, `[import]`) is written after a marker on its rule's line:
+
+```
+src/main/java/a/Foo.kt
+  DefaultLocale 11aa22bb @lint 9d01ce45
+  GuardedBy @lint 1033cc4f
+```
+
+The fingerprints after `@lint`, `@detekt` or `@ktlint` came from that tool's report. The header is
+still `# greenlight baseline v1`, and matching ignores the marker. A run that read no report of that
+tool holds such an entry (neither matched nor counted as gone, not failed by `--strict`), and
+`baseline`, `--prune` and `--update` keep it, so a job that runs greenlight alone cannot drop what a
+job with the reports accepted. A baseline written by 0.3.0 or earlier has no markers: write it once
+with the reports. See "Two jobs, one baseline" in [docs/CUSTOM-RULES.md](docs/CUSTOM-RULES.md#two-jobs-one-baseline).
 
 ## GitHub Action
 
