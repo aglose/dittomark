@@ -234,3 +234,147 @@ fn imported_entries_of_rules_that_need_types_do_not_stop_a_rewrite_without_types
     assert!(stderr(&o).contains("write the baseline with types on"), "{}", stderr(&o));
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+// `--imported-only`: the deep job reports and gates the reports' findings alone.
+
+fn stdout(o: &Output) -> String {
+    String::from_utf8_lossy(&o.stdout).into_owned()
+}
+
+#[test]
+fn imported_only_needs_a_report() {
+    let dir = project("needs");
+    for cmd in ["check", "baseline"] {
+        let o = run(&[cmd, s(&dir), "--imported-only"]);
+        assert_eq!(code(&o), 2, "{}", stderr(&o));
+        assert!(stderr(&o).contains("--imported-only needs a report"), "{}", stderr(&o));
+    }
+    // A report `[import]` names is enough, there or not (the run then has nothing to report).
+    std::fs::write(dir.join("greenlight.toml"), "baseline = \"greenlight-baseline.txt\"\n\n[import]\nlint = [\"build/lint-results.xml\"]\n").unwrap();
+    let o = run(&["check", s(&dir), "--imported-only"]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    assert!(stderr(&o).contains("0 new findings (0 errors), 0 in the baseline\n"), "{}", stderr(&o));
+    for extra in ["--prune", "--update"] {
+        let o = run(&["baseline", s(&dir), "--imported-only", extra]);
+        assert_eq!(code(&o), 2, "{}", stderr(&o));
+        assert!(stderr(&o).contains("--imported-only cannot be combined"), "{}", stderr(&o));
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn imported_only_gates_the_reports_findings_alone() {
+    let dir = project("gate");
+    let bl = dir.join("greenlight-baseline.txt");
+    let lint = dir.join("lint.xml");
+    // greenlight's own error (`EmptyFunctionBlock`), not in the baseline, does not fail the deep job,
+    // nor is it reported; an entry of greenlight's own that is gone is held.
+    std::fs::write(&bl, MARKED.replace("  EmptyFunctionBlock 0a22f9d0\n", "  EmptyFunctionBlock 12345678\n")).unwrap();
+    let o = run(&["check", s(&dir), "--imported-only", "--strict", "--import-lint", s(&lint)]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    assert_eq!(stdout(&o), "");
+    assert!(stderr(&o).contains("0 new findings (0 errors), 2 in the baseline\n"), "{}", stderr(&o));
+    // Without the flag, the same run fails on it.
+    let o = run(&["check", s(&dir), "--import-lint", s(&lint)]);
+    assert_eq!(code(&o), 1, "{}", stderr(&o));
+
+    // A new imported error fails it, and only that is reported.
+    std::fs::write(&bl, NATIVE_ONLY).unwrap();
+    let o = run(&["check", s(&dir), "--imported-only", "--import-lint", s(&lint)]);
+    assert_eq!(code(&o), 1, "{}", stderr(&o));
+    assert!(stderr(&o).contains("2 new findings (1 error), 0 in the baseline\n"), "{}", stderr(&o));
+    assert!(stdout(&o).contains("[GuardedBy]") && stdout(&o).contains("[DefaultLocale]"), "{}", stdout(&o));
+    assert!(!stdout(&o).contains("EmptyFunctionBlock"), "{}", stdout(&o));
+    // With no baseline, likewise.
+    let o = run(&["check", s(&dir), "--imported-only", "--no-baseline", "--import-lint", s(&lint)]);
+    assert_eq!(code(&o), 1, "{}", stderr(&o));
+    assert!(!stdout(&o).contains("EmptyFunctionBlock"), "{}", stdout(&o));
+
+    // A fixed imported finding is no longer found; `--strict` fails on it.
+    std::fs::write(&bl, MARKED).unwrap();
+    let report = dir.join("lint-now.xml");
+    std::fs::write(&report, lint_report(&[GUARDED_BY])).unwrap();
+    let o = run(&["check", s(&dir), "--imported-only", "--import-lint", s(&report)]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    assert!(stderr(&o).contains("0 new findings (0 errors), 1 in the baseline, 1 baseline entries no longer found"), "{}", stderr(&o));
+    let o = run(&["check", s(&dir), "--imported-only", "--strict", "--import-lint", s(&report)]);
+    assert_eq!(code(&o), 1, "{}", stderr(&o));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn imported_only_holds_what_a_full_run_wrote_on_identical_lines() {
+    let dir = project("ordinals");
+    std::fs::write(
+        dir.join("src/main/java/a/Bar.kt"),
+        "package a\n\nclass Bar {\n    private val lock = Any()\n    private var n = 0\n\n    fun f() {\n        synchronized(lock) { n++ }\n        synchronized(lock) { n++ }\n    }\n\n    fun g() {\n    }\n}\n",
+    )
+    .unwrap();
+    let at = |line: u32| format!(r#"<issue id="GuardedBy" severity="Error" message="Access guarded by lock" category="Correctness" priority="5"><location file="src/main/java/a/Bar.kt" line="{line}" column="9"/></issue>"#);
+    let report = dir.join("lint-bar.xml");
+    std::fs::write(&report, lint_report(&[&at(8), &at(9), GUARDED_BY])).unwrap();
+    let o = run(&["baseline", s(&dir), "--import-lint", s(&report)]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    let written = baseline_of(&dir);
+    assert!(written.contains("src/main/java/a/Bar.kt\n  EmptyFunctionBlock "), "{written}");
+    assert_eq!(written.matches(" @lint ").count(), 2, "{written}");
+    let o = run(&["check", s(&dir), "--imported-only", "--strict", "--import-lint", s(&report)]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    assert!(stderr(&o).contains("0 new findings (0 errors), 3 in the baseline\n"), "{}", stderr(&o));
+    // And `baseline --imported-only` writes back what the full run wrote.
+    let o = run(&["baseline", s(&dir), "--imported-only", "--import-lint", s(&report)]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    assert_eq!(baseline_of(&dir), written);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn baseline_imported_only_rewrites_the_reports_entries_alone() {
+    let dir = project("rewrite");
+    let bl = dir.join("greenlight-baseline.txt");
+    let report = dir.join("lint-now.xml");
+    // DefaultLocale fixed; GuardedBy still there. greenlight's own entries, one of them stale and one
+    // of a rule that needs types, and a detekt report's entry stay as they are.
+    std::fs::write(&report, lint_report(&[GUARDED_BY])).unwrap();
+    let before = "# greenlight baseline v1\nsrc/main/java/a/Foo.kt\n  DefaultLocale @lint a88e0454\n  EmptyFunctionBlock 0a22f9d0 00000001\n  GuardedBy @lint 1033cc4f\n  UnusedVariable 0000002a\n  UnsafeCallOnNullableType @detekt 00000003\nsrc/main/java/z/Gone.kt\n  MagicNumber 00000004\n";
+    let after = "# greenlight baseline v1\nsrc/main/java/a/Foo.kt\n  EmptyFunctionBlock 0a22f9d0 00000001\n  GuardedBy @lint 1033cc4f\n  UnsafeCallOnNullableType @detekt 00000003\n  UnusedVariable 0000002a\nsrc/main/java/z/Gone.kt\n  MagicNumber 00000004\n";
+    for extra in [&[][..], &["--no-types"][..]] {
+        std::fs::write(&bl, before).unwrap();
+        let o = run(&[&["baseline", s(&dir), "--imported-only", "--import-lint", s(&report)][..], extra].concat());
+        assert_eq!(code(&o), 0, "{}", stderr(&o));
+        assert!(stderr(&o).contains("wrote 1 imported findings to"), "{}", stderr(&o));
+        assert_eq!(baseline_of(&dir), after);
+    }
+    // A new imported finding joins, marked.
+    std::fs::write(&bl, NATIVE_ONLY).unwrap();
+    let o = run(&["baseline", s(&dir), "--imported-only", "--import-lint", s(&dir.join("lint.xml"))]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    assert_eq!(baseline_of(&dir), MARKED);
+    // From no baseline at all, only the imported entries.
+    std::fs::remove_file(&bl).unwrap();
+    let o = run(&["baseline", s(&dir), "--imported-only", "--import-lint", s(&dir.join("lint.xml"))]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    assert_eq!(baseline_of(&dir), MARKED.replace("  EmptyFunctionBlock 0a22f9d0\n", ""));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn imported_only_keeps_a_marked_entry_greenlights_own_finding_matches() {
+    // The rule was ported since the deep job wrote the entry: greenlight's own finding holds it.
+    let dir = project("ported-deep");
+    let bl = dir.join("greenlight-baseline.txt");
+    let lint = dir.join("lint.xml");
+    let marked = MARKED.replace("  EmptyFunctionBlock 0a22f9d0\n", "  EmptyFunctionBlock @lint 0a22f9d0\n");
+    std::fs::write(&bl, &marked).unwrap();
+    let o = run(&["check", s(&dir), "--imported-only", "--strict", "--import-lint", s(&lint)]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    assert!(stderr(&o).contains("0 new findings (0 errors), 2 in the baseline\n"), "{}", stderr(&o));
+    let o = run(&["baseline", s(&dir), "--imported-only", "--import-lint", s(&lint)]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    assert_eq!(baseline_of(&dir), marked);
+    // A full rewrite unmarks it.
+    let o = run(&["baseline", s(&dir), "--import-lint", s(&lint)]);
+    assert_eq!(code(&o), 0, "{}", stderr(&o));
+    assert_eq!(baseline_of(&dir), MARKED);
+    let _ = std::fs::remove_dir_all(&dir);
+}

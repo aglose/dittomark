@@ -94,6 +94,10 @@ macro_rules! report_options {
   --format FORMAT        text (default; github when GITHUB_ACTIONS is set and no --format is given), github, json, sarif
   --output FILE          Write the report there instead of to standard output
   --exit-zero            Exit 0 even when there are findings (errors still exit 2)
+  --imported-only        Report and gate only the findings taken from those reports (or [import]'s):
+                         greenlight's own rules still run, as the merge needs them, but their
+                         findings are not reported and their baseline entries are held; only the
+                         entries marked as imported are judged (exit 2 with no report named)
 "
     };
 }
@@ -211,6 +215,10 @@ such rule is on, only those files are read. Of the other files, only what those 
 depend on is worked out. Baseline entries of other files are neither matched nor counted as gone
 (--strict does not fail on them).
 
+With --imported-only, only the findings of the reports named (--import-lint, [import]) are
+reported and gated, for a CI job that builds the project and runs the real tools, while another
+job runs greenlight alone against the same baseline.
+
 Options:
 ",
             run_options!(),
@@ -236,6 +244,12 @@ while preserving all other files' entries. Exits 0 once written, 2 on an error.
 Options:
   --prune                Remove only stale entries whose findings no longer exist (never add new ones)
   --update               Refresh baseline entries only for the targeted PATHs / changed files
+  --import-lint FILE     Also take findings from a real lint XML report (may repeat; --import-detekt
+                         and --import-ktlint likewise): their entries are marked as imported, and a
+                         run that reads no report of their tool keeps them as they are
+  --imported-only        Rewrite only the entries of the tools whose reports were read, from those
+                         reports, keeping greenlight's own entries as they are (exit 2 with no
+                         report named, or with --prune, --update or --import)
 ",
             run_options!(),
             baseline_options!(),
@@ -455,6 +469,8 @@ struct Args {
     prune: bool,
     /// `baseline --update`: refresh entries only for targeted paths/files, keeping other files untouched.
     update: bool,
+    /// `--imported-only`: report, gate and write only the findings taken from reports.
+    imported_only: bool,
     /// `rules --json`, `explain --json`, `parity --json`: print JSON.
     json: bool,
     /// `init --force`: replace an existing `greenlight.toml`.
@@ -531,6 +547,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         stale_model: None,
         prune: false,
         update: false,
+        imported_only: false,
         json: false,
         force: false,
         explicit_root: None,
@@ -618,6 +635,7 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
             }
             "--prune" => a.prune = true,
             "--update" => a.update = true,
+            "--imported-only" => a.imported_only = true,
             "--json" => a.json = true,
             "--force" => a.force = true,
             "--root" => a.explicit_root = Some(PathBuf::from(value()?)),
@@ -942,6 +960,9 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
         if (a.prune || a.update) && !a.import.is_empty() {
             return Err("baseline: --import cannot be combined with --prune or --update".into());
         }
+        if a.imported_only && (a.prune || a.update || !a.import.is_empty()) {
+            return Err("baseline: --imported-only cannot be combined with --prune, --update or --import".into());
+        }
     }
     let scope = if write_baseline && !a.prune && !a.update {
         // A full baseline is the whole project's: one written from some files would drop the others'.
@@ -965,6 +986,9 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     }
     let mut cfg = build_config(a, &scope.root)?;
     let t_cfg = Instant::now();
+    if a.imported_only && cfg.import_detekt.is_empty() && cfg.import_lint.is_empty() && cfg.import_ktlint.is_empty() {
+        return Err("--imported-only needs a report to take findings from: pass --import-lint, --import-detekt or --import-ktlint, or name them in [import]".into());
+    }
     cfg.targets = targets.clone().map(std::sync::Arc::new);
     cfg.last_run = std::env::var_os("GREENLIGHT_SEM_REPEAT").is_none();
     if write_baseline && crate::baseline_import::has_ktlint_baseline(&a.import, &cfg.root) {
@@ -1092,6 +1116,17 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
     let typed_off = |file: &str, rule: &str| engine.types_off_for(file, rule);
     if write_baseline {
         let path = baseline_path.ok_or("no baseline file: pass --baseline FILE or set `baseline` in greenlight.toml")?;
+        if a.imported_only {
+            // Only the entries of the reports read are rewritten: greenlight's own stay as they are,
+            // so rules that did not run (types off, a stale model) lose nothing.
+            let mut b = if path.exists() { Baseline::load(&path)? } else { Baseline::default() };
+            let n = b.rewrite_imported(&run, &read);
+            b.save(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+            if !a.quiet {
+                eprintln!("greenlight: wrote {n} imported findings to {} ({} entries in all)", path.display(), b.count + b.pending.len());
+            }
+            return Ok(0);
+        }
         // Likewise the rules withheld where the model is out of date: a baseline written from this
         // run (other than by --prune, which keeps them) would drop their entries there.
         if !a.prune && engine.any_stale_held() && path.exists() {
@@ -1188,16 +1223,21 @@ fn cmd_check(a: &Args, write_baseline: bool) -> Result<i32, String> {
             // Entries of rules that did not run, or of files a targeted run does not report on, are
             // held: neither matched nor gone.
             let targeted = |file: &str| targets.as_ref().is_none_or(|t| t.contains(file));
-            let (fresh, stale) = b.diff_judging(&run, &|file, rule| !typed_off(file, rule) && targeted(file), &read);
-            b.diff_pending(&run, &root, &active, fresh, stale, targets.as_ref().map(|_| &targeted as &dyn Fn(&str) -> bool))
+            let judged = |file: &str, rule: &str| !typed_off(file, rule) && targeted(file);
+            // `--imported-only`: matched as the full run matches, but greenlight's own entries are held.
+            let (fresh, stale) = if a.imported_only { b.diff_imported(&run, &judged, &read) } else { b.diff_judging(&run, &judged, &read) };
+            b.diff_pending_judging(&run, &root, &active, fresh, stale, targets.as_ref().map(|_| &targeted as &dyn Fn(&str) -> bool), !a.imported_only)
         }
         _ => ((0..run.findings.len()).collect(), 0),
     };
+    // `--imported-only`: greenlight's own findings are neither reported nor gated.
+    let imported = |i: &usize| crate::import::imported_from(run.metas[run.findings[*i].rule as usize]).is_some();
+    let (fresh, total) = if a.imported_only { (fresh.into_iter().filter(imported).collect(), (0..run.findings.len()).filter(imported).count()) } else { (fresh, run.findings.len()) };
     emit(a, &report::render(&run, Some(&fresh), report_format(a)))?;
     // An error fails the run, except one lint was told not to abort on (`abortOnError = false`).
     let errors = crate::lintopts::failing(&run, &engine.cfg, &fresh);
     if !a.quiet {
-        let held = run.findings.len() - fresh.len();
+        let held = total - fresh.len();
         eprintln!(
             "greenlight: {} new finding{} ({} error{}), {} in the baseline{}",
             fresh.len(),

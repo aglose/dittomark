@@ -242,6 +242,22 @@ impl Baseline {
     /// `targeted`: a targeted run's files (`check FILE…`, `--changed-since`); an entry counts as
     /// gone only if the file it names is surely one of them (`Foreign::names_file`).
     pub fn diff_pending(&self, run: &Run, root: &Path, active: &dyn Fn(Origin, &str) -> bool, fresh: Vec<usize>, stale: usize, targeted: Option<&dyn Fn(&str) -> bool>) -> (Vec<usize>, usize) {
+        self.diff_pending_judging(run, root, active, fresh, stale, targeted, true)
+    }
+
+    /// `diff_pending`; with `natives` false (`--imported-only`), only the entries of rules
+    /// greenlight does not run are judged.
+    #[allow(clippy::too_many_arguments)]
+    pub fn diff_pending_judging(
+        &self,
+        run: &Run,
+        root: &Path,
+        active: &dyn Fn(Origin, &str) -> bool,
+        fresh: Vec<usize>,
+        stale: usize,
+        targeted: Option<&dyn Fn(&str) -> bool>,
+        natives: bool,
+    ) -> (Vec<usize>, usize) {
         if self.pending.is_empty() {
             return (fresh, stale);
         }
@@ -250,7 +266,7 @@ impl Baseline {
             avail[i] = true;
         }
         let (outcomes, covered) = crate::baseline_import::apply(&self.pending, run, root, active, &avail);
-        let judged = |e: &Foreign| targeted.is_none_or(|t| e.names_file(root, t));
+        let judged = |e: &Foreign| targeted.is_none_or(|t| e.names_file(root, t)) && (natives || !active(e.origin(), e.rule()));
         let gone = outcomes.iter().zip(&self.pending).filter(|(o, e)| !o.inactive && o.hits == 0 && judged(e)).count();
         (fresh.into_iter().filter(|&i| !covered[i]).collect(), stale + gone)
     }
@@ -274,6 +290,17 @@ impl Baseline {
     /// So are imported entries of a tool none of whose reports the run read (`read`). Matching
     /// does not look at where an entry came from.
     pub fn diff_judging(&self, run: &Run, judged: &dyn Fn(&str, &str) -> bool, read: &[Origin]) -> (Vec<usize>, usize) {
+        self.diff_some(run, judged, read, true)
+    }
+
+    /// `diff_judging` for `--imported-only`: findings are matched as the full run matches them, but
+    /// only imported entries are judged; greenlight's own entries are held.
+    pub fn diff_imported(&self, run: &Run, judged: &dyn Fn(&str, &str) -> bool, read: &[Origin]) -> (Vec<usize>, usize) {
+        self.diff_some(run, judged, read, false)
+    }
+
+    /// `diff_judging`, judging greenlight's own entries only when `natives`.
+    fn diff_some(&self, run: &Run, judged: &dyn Fn(&str, &str) -> bool, read: &[Origin], natives: bool) -> (Vec<usize>, usize) {
         let prints = fingerprints(run);
         let mut left: HashMap<(&str, &str), Vec<Print>> = HashMap::with_capacity(self.entries.len());
         for ((file, rule), v) in &self.entries {
@@ -291,7 +318,10 @@ impl Baseline {
             }
         }
         // Entries not judged: neither matched nor gone.
-        let unjudged: usize = left.iter().map(|((file, rule), v)| if judged(file, rule) { v.iter().filter(|p| p.held(read)).count() } else { v.len() }).sum();
+        let unjudged: usize = left
+            .iter()
+            .map(|((file, rule), v)| if judged(file, rule) { v.iter().filter(|p| p.held(read) || (!natives && p.from.is_none())).count() } else { v.len() })
+            .sum();
         (fresh, self.count - matched - unjudged)
     }
 
@@ -386,6 +416,42 @@ impl Baseline {
         }
         self.count = self.entries.values().map(Vec::len).sum();
         (written, self.count)
+    }
+
+    /// `baseline --imported-only`: replace the imported entries of the tools whose reports `run`
+    /// read (`read`) with the run's imported findings. greenlight's own entries stay as they are,
+    /// and so do imported entries of other tools, and those a finding of greenlight's own matches
+    /// that no own entry does (a rule ported since; a full rewrite unmarks them). Returns the
+    /// number of imported findings written.
+    pub fn rewrite_imported(&mut self, run: &Run, read: &[Origin]) -> usize {
+        let prints = fingerprints(run);
+        let mut own: HashMap<(String, String), Vec<u32>> = HashMap::new();
+        for (i, f) in run.findings.iter().enumerate() {
+            if imported_from(run, f).is_none() {
+                own.entry(key_of(run, f)).or_default().push(prints[i]);
+            }
+        }
+        let take = |list: &mut Vec<u32>, fp: u32| list.iter().position(|&p| p == fp).map(|at| list.swap_remove(at)).is_some();
+        for (key, v) in self.entries.iter_mut() {
+            let mut left = own.remove(key).unwrap_or_default();
+            for p in v.iter().filter(|p| p.from.is_none()) {
+                take(&mut left, p.fp);
+            }
+            v.retain(|p| p.from.is_none() || p.held(read) || take(&mut left, p.fp));
+        }
+        let mut written = 0usize;
+        for (i, f) in run.findings.iter().enumerate() {
+            if let Some(from) = imported_from(run, f) {
+                self.entries.entry(key_of(run, f)).or_default().push(Print { fp: prints[i], from: Some(from) });
+                written += 1;
+            }
+        }
+        // greenlight's own fingerprints keep their order; the imported ones are sorted.
+        for v in self.entries.values_mut() {
+            v.sort_by_key(|p| p.from.map(|_| p.fp));
+        }
+        self.count = self.entries.values().map(Vec::len).sum();
+        written
     }
 
     /// Filter `expected` (from an external tool's report) for `parity --baseline`, dropping every
@@ -524,6 +590,25 @@ mod tests {
         assert_eq!(pruned.prune(&run, &dir, &|_, _| true, &|_, _| true, &[Origin::Lint], None), 2);
         pruned.save(&path).unwrap();
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "# greenlight baseline v1\nA.kt\n  S @detekt 00000003\n");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn imported_only_judges_the_imported_entries_of_the_reports_read() {
+        let dir = temp("imported-only");
+        let path = dir.join("b.txt");
+        let text = "# greenlight baseline v1\nA.kt\n  R 00000001 @lint 00000002\n  S @detekt 00000003\n";
+        std::fs::write(&path, text).unwrap();
+        let b = Baseline::load(&path).unwrap();
+        let run = Run { files: Vec::new(), metas: Vec::new(), severities: Vec::new(), findings: Vec::new(), stats: Default::default(), lint_held: Vec::new() };
+        assert_eq!(b.diff_imported(&run, &|_, _| true, &[Origin::Lint]).1, 1);
+        assert_eq!(b.diff_imported(&run, &|_, _| true, &EVERY_REPORT).1, 2);
+        assert_eq!(b.diff_imported(&run, &|_, _| true, &[]).1, 0);
+        // The lint report found nothing: its entry goes, the others stay.
+        let mut rewritten = Baseline::load(&path).unwrap();
+        assert_eq!(rewritten.rewrite_imported(&run, &[Origin::Lint]), 0);
+        rewritten.save(&path).unwrap();
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "# greenlight baseline v1\nA.kt\n  R 00000001\n  S @detekt 00000003\n");
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
