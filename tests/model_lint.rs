@@ -1705,6 +1705,101 @@ fn private_resource_matches_agp_lint_on_an_app_that_checks_its_dependencies() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// `tests/fixtures/lint-model/check_dependencies`: two apps that check their dependencies, run
+/// through AGP 9.3.2 (`expected.xml`: the reports of `:app:lintDebug` and `:app2:lintDebug`, paths
+/// made relative). lint judges a dependency's files as part of the app: the app's minSdkVersion
+/// (`Lib.kt:9`, API 26, is not reported under `:app`'s 26; its message's "current min" is 26), the
+/// app's core library desugaring (`Time.kt:6`, `Instant.now()`), D8's backports (`Time.kt:8`), and
+/// a KTX extension only where the module's classpath has it (`Deeplinks.kt:5` is not reported).
+/// The libraries are those of `tools/ci/lint-classpath.sh` (`core-1.19.1` holds the KTX classes
+/// core-ktx 1.13.0 held), and appcompat 1.6.1 as `private_resource` has it.
+#[test]
+fn check_dependencies_apps_judge_their_dependencies_as_agp_lint_does() {
+    let Some(cp) = std::env::var_os("GREENLIGHT_TEST_LINT_CLASSPATH") else {
+        println!("check_dependencies fixture: skipped (GREENLIGHT_TEST_LINT_CLASSPATH is not set)");
+        return;
+    };
+    let cp_text = std::fs::read_to_string(&cp).unwrap_or_default();
+    let lib = |prefix: &str| cp_text.lines().map(str::trim).find(|l| Path::new(l).file_name().is_some_and(|n| n.to_string_lossy().starts_with(prefix))).map(PathBuf::from);
+    let (Some(android), Some(stdlib), Some(core)) = (lib("android.jar"), lib("kotlin-stdlib"), lib("core-1.19.1")) else {
+        println!("check_dependencies fixture: skipped (the lint classpath lacks android.jar, kotlin-stdlib or core-1.19.1)");
+        return;
+    };
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/lint-model");
+    let fixture = fixtures.join("check_dependencies");
+    let ids = ["NewApi", "InlinedApi", "UseKtx", "PrivateResource"];
+    let mut want: Vec<(String, u32, u32, String)> = Vec::new();
+    // `desugar`: whether the model, rather than `app2`'s build script, says it desugars (as a
+    // convention plugin's setting reaches the model only); `None`: neither says.
+    let run = |tag: &str, desugar: Option<bool>| {
+        let dir = temp_dir(tag);
+        copy_dir(&fixture.join("project"), &dir);
+        let dir = greenlight::paths::canonical(&dir).unwrap();
+        if desugar != Some(false) {
+            let script = dir.join("app2/build.gradle.kts");
+            let text = std::fs::read_to_string(&script).unwrap();
+            let text = text.replace("    compileOptions { isCoreLibraryDesugaringEnabled = true }\n", "").replace("    coreLibraryDesugaring(\"com.android.tools:desugar_jdk_libs:2.1.5\")\n", "");
+            std::fs::write(&script, text).unwrap();
+        }
+        let module = |path: &str, kind: &str, min: u32, deps: &[&str], cp: Vec<usize>| Module {
+            path: path.into(),
+            dir: path.trim_start_matches(':').into(),
+            kind: Some(kind.into()),
+            min_sdk: Some(min),
+            target_sdk: (kind == "app").then_some(35),
+            compile_sdk: Some(35),
+            boot: vec![android.clone()],
+            project_deps: deps.iter().map(|d| d.to_string()).collect(),
+            classpaths: vec![("debugCompileClasspath".into(), cp)],
+            manifests: if kind == "lib" && path != ":feature" { Vec::new() } else { vec![("debugRuntimeClasspath".into(), vec![0])] },
+            ..Module::default()
+        };
+        let mut app2 = module(":app2", "app", 21, &[":lib2", ":plain"], vec![1]);
+        if desugar == Some(true) {
+            app2.desugaring = Some(true);
+            app2.desugaring_libs = vec!["com.android.tools:desugar_jdk_libs:2.1.5".into()];
+        }
+        let model = Arc::new(Model {
+            key: key::staleness_key(&dir),
+            artifacts: vec![
+                Artifact { coordinates: "androidx.core:core:1.19.1".into(), path: core.clone() },
+                Artifact { coordinates: "org.jetbrains.kotlin:kotlin-stdlib:2.4.21".into(), path: stdlib.clone() },
+            ],
+            lib_manifests: vec![Artifact { coordinates: "androidx.appcompat:appcompat:1.6.1".into(), path: fixtures.join("private_resource/libs/appcompat-1.6.1/AndroidManifest.xml") }],
+            modules: vec![
+                module(":app", "app", 26, &[":feature", ":ds"], vec![0, 1]),
+                app2,
+                module(":feature", "lib", 21, &[":ds"], vec![0, 1]),
+                module(":ds", "lib", 21, &[], vec![1]),
+                module(":lib2", "lib", 21, &[], vec![1]),
+                module(":plain", "lib", 21, &[], vec![1]),
+            ],
+            ..Model::default()
+        });
+        let mut cfg = Config::new(dir.clone());
+        cfg.detekt_enabled = false;
+        cfg.only = ids.iter().map(|s| s.to_string()).collect();
+        cfg.classpath = vec![android.clone(), stdlib.clone(), core.clone()];
+        cfg.model = Some(model);
+        let r = Engine::new(cfg).run();
+        let mut got: Vec<(String, u32, u32, String)> = r.findings.iter().map(|f| (r.files[f.file as usize].rel.clone(), f.line, f.col, f.msg.clone())).collect();
+        got.sort();
+        let _ = std::fs::remove_dir_all(&dir);
+        got
+    };
+    for e in greenlight::oracle::read_lint(&fixture.join("expected.xml"), &fixture, Some("")).unwrap() {
+        if ids.contains(&e.rule.as_str()) {
+            want.push((e.file, e.line, e.col, e.msg));
+        }
+    }
+    want.sort();
+    assert_eq!(run("check-deps", Some(false)), want, "the build scripts as AGP read them");
+    assert_eq!(run("check-deps-model", Some(true)), want, "app2's desugaring from the model only");
+    // Neither says: `Instant.now()` in `:lib2` is then reported under `:app2`.
+    let without = run("check-deps-none", None);
+    assert!(without.iter().any(|(f, l, _, m)| f == "lib2/src/main/java/com/ex/lib2/Time.kt" && *l == 6 && m.contains("java.time.Instant#now")), "{without:?}");
+}
+
 #[test]
 fn private_resource_reads_aar_zip_and_unpacked_dirs() {
     let dir = temp_dir("private-resource-aar");

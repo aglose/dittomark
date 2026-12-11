@@ -94,6 +94,9 @@ pub struct Project<'a> {
     pub model: Option<std::sync::Arc<crate::model::Model>>,
     /// The run's library classpath, when available.
     pub classpath: Vec<std::path::PathBuf>,
+    /// lint's options for each module (`lint.xml` and the build's `lint { }`): see `lint_option`.
+    #[allow(clippy::type_complexity)]
+    lint_options: Option<Box<dyn Fn(&str, &str, &str) -> Option<String> + Send + Sync + 'a>>,
     facts: Vec<Fact>,
     declared: HashSet<u64, IdHash>,
     /// Per file: its rank in lint's visiting order (`lint_rank`).
@@ -155,6 +158,7 @@ impl<'a> Project<'a> {
             lint_covers: Vec::new(),
             model: None,
             classpath: Vec::new(),
+            lint_options: None,
             facts,
             declared,
             rank,
@@ -478,6 +482,19 @@ impl<'a> Project<'a> {
             }
         }
         self.lint_covers = by_module;
+    }
+
+    /// Read lint's options (`lint_option`) from the run's configuration.
+    pub(crate) fn set_lint_options(&mut self, cfg: &'a crate::config::Config) {
+        let r = std::sync::Mutex::new(crate::lintopts::Resolver::new(cfg));
+        self.lint_options = Some(Box::new(move |rel, id, name| r.lock().ok()?.option(rel, id, name)));
+    }
+
+    /// The value of option `name` of lint issue `id` where `file` is (`<option name value>` of an
+    /// `<issue>` in the `lint.xml` files that apply to its module: `lintopts::Resolver::option`).
+    /// `None` when none sets it, or the run has no configuration to read.
+    pub fn lint_option(&self, file: u32, id: &str, name: &str) -> Option<String> {
+        (self.lint_options.as_ref()?)(self.path(file), id, name)
     }
 
     /// lint's "main project" for a file's findings: the module whose lint run reports them. A

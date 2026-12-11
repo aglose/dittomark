@@ -1703,6 +1703,7 @@ impl Engine {
             project.classpath = self.cfg.classpath.clone();
             project.read_gradle_model(&self.cfg.root);
             project.set_lint_covers(&crate::lintopts::covers(&self.cfg));
+            project.set_lint_options(&self.cfg);
             if std::env::var_os("GREENLIGHT_DEBUG_MODULES").is_some() {
                 for (i, m) in project.modules.iter().enumerate() {
                     let mi = &project.module_info[i];
