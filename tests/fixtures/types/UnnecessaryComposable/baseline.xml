@@ -1,0 +1,16 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>UnnecessaryComposable:Case01.kt:@Composable fun Example: Int</ID>
+    <ID>UnnecessaryComposable:Case02.kt:@Composable get() = 42</ID>
+    <ID>UnnecessaryComposable:Case08.kt:@Composable fun Example</ID>
+    <ID>UnnecessaryComposable:Case10.kt:@Composable fun Example</ID>
+    <ID>UnnecessaryComposable:Case11.kt:Holder$@Composable fun Example</ID>
+    <ID>UnnecessaryComposable:Case14.kt:@Composable fun Example</ID>
+    <ID>UnnecessaryComposable:Case29.kt:@Composable fun Example: Sequence&lt;Int&gt;</ID>
+    <ID>UnnecessaryComposable:Case36.kt:@Composable fun Example: () -&gt; Int</ID>
+    <ID>UnnecessaryComposable:Case37.kt:@Composable fun Example: () -&gt; Int</ID>
+    <ID>UnnecessaryComposable:Case39.kt:@Composable fun Example: () -&gt; Int</ID>
+  </CurrentIssues>
+</SmellBaseline>

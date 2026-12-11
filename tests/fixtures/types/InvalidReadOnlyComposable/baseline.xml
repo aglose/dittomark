@@ -1,0 +1,16 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>InvalidReadOnlyComposable:Case01.kt:EmitsContent()</ID>
+    <ID>InvalidReadOnlyComposable:Case02.kt:currentValue()</ID>
+    <ID>InvalidReadOnlyComposable:Case03.kt:emitsContent</ID>
+    <ID>InvalidReadOnlyComposable:Case04.kt:emitsContent</ID>
+    <ID>InvalidReadOnlyComposable:Case06.kt:content()</ID>
+    <ID>InvalidReadOnlyComposable:Case11.kt:EmitsContent()</ID>
+    <ID>InvalidReadOnlyComposable:Case12.kt:EmitsContent()</ID>
+    <ID>InvalidReadOnlyComposable:Case13.kt:EmitsContent()</ID>
+    <ID>InvalidReadOnlyComposable:Case14.kt:EmitsContent()</ID>
+    <ID>InvalidReadOnlyComposable:Case16.kt:currentValue</ID>
+  </CurrentIssues>
+</SmellBaseline>

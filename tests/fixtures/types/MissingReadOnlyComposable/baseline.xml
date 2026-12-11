@@ -1,0 +1,22 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MissingReadOnlyComposable:Case01.kt:@Composable fun Example: Int</ID>
+    <ID>MissingReadOnlyComposable:Case02.kt:@Composable get() = currentValue()</ID>
+    <ID>MissingReadOnlyComposable:Case03.kt:@Composable fun Example: Int</ID>
+    <ID>MissingReadOnlyComposable:Case04.kt:@Composable fun Example: Int</ID>
+    <ID>MissingReadOnlyComposable:Case06.kt:@Composable fun Example: Int</ID>
+    <ID>MissingReadOnlyComposable:Case21.kt:@Composable fun Example: Int</ID>
+    <ID>MissingReadOnlyComposable:Case22.kt:@Composable fun Example: Int</ID>
+    <ID>MissingReadOnlyComposable:Case25.kt:@Composable fun Example: String</ID>
+    <ID>MissingReadOnlyComposable:Case26.kt:@Composable fun Example: String</ID>
+    <ID>MissingReadOnlyComposable:Case27.kt:@Composable fun Example: AnnotatedString</ID>
+    <ID>MissingReadOnlyComposable:Case28.kt:@Composable fun Example: String</ID>
+    <ID>MissingReadOnlyComposable:Case29.kt:@Composable fun Example: String</ID>
+    <ID>MissingReadOnlyComposable:Case30.kt:@Composable fun Example: String</ID>
+    <ID>MissingReadOnlyComposable:Case31.kt:@Composable fun Example: String</ID>
+    <ID>MissingReadOnlyComposable:Case33.kt:@Composable fun Example: String</ID>
+    <ID>MissingReadOnlyComposable:Case34.kt:@Composable fun Example: AnnotatedString</ID>
+  </CurrentIssues>
+</SmellBaseline>

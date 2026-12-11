@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="Case01.kt">
+	<error line="13" column="5" severity="error" message="This @ReadOnlyComposable declaration calls a composable that is not read-only.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-composables-that-emit-content-as-read-only for more information." source="detekt.InvalidReadOnlyComposable" />
+</file>
+<file name="Case02.kt">
+	<error line="12" column="13" severity="error" message="This @ReadOnlyComposable declaration calls a composable that is not read-only.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-composables-that-emit-content-as-read-only for more information." source="detekt.InvalidReadOnlyComposable" />
+</file>
+<file name="Case03.kt">
+	<error line="14" column="5" severity="error" message="This @ReadOnlyComposable declaration calls a composable that is not read-only.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-composables-that-emit-content-as-read-only for more information." source="detekt.InvalidReadOnlyComposable" />
+</file>
+<file name="Case04.kt">
+	<error line="16" column="13" severity="error" message="This @ReadOnlyComposable declaration calls a composable that is not read-only.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-composables-that-emit-content-as-read-only for more information." source="detekt.InvalidReadOnlyComposable" />
+</file>
+<file name="Case06.kt">
+	<error line="9" column="5" severity="error" message="This @ReadOnlyComposable declaration calls a composable that is not read-only.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-composables-that-emit-content-as-read-only for more information." source="detekt.InvalidReadOnlyComposable" />
+</file>
+<file name="Case11.kt">
+	<error line="13" column="5" severity="error" message="This @ReadOnlyComposable declaration calls a composable that is not read-only.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-composables-that-emit-content-as-read-only for more information." source="detekt.InvalidReadOnlyComposable" />
+</file>
+<file name="Case12.kt">
+	<error line="13" column="5" severity="error" message="This @ReadOnlyComposable declaration calls a composable that is not read-only.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-composables-that-emit-content-as-read-only for more information." source="detekt.InvalidReadOnlyComposable" />
+</file>
+<file name="Case13.kt">
+	<error line="14" column="9" severity="error" message="This @ReadOnlyComposable declaration calls a composable that is not read-only.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-composables-that-emit-content-as-read-only for more information." source="detekt.InvalidReadOnlyComposable" />
+</file>
+<file name="Case14.kt">
+	<error line="14" column="9" severity="error" message="This @ReadOnlyComposable declaration calls a composable that is not read-only.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-composables-that-emit-content-as-read-only for more information." source="detekt.InvalidReadOnlyComposable" />
+</file>
+<file name="Case16.kt">
+	<error line="12" column="22" severity="error" message="This @ReadOnlyComposable declaration calls a composable that is not read-only.
+
+See https://mrmans0n.github.io/compose-rules/rules/#do-not-mark-composables-that-emit-content-as-read-only for more information." source="detekt.InvalidReadOnlyComposable" />
+</file>
+</checkstyle>

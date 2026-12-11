@@ -1,0 +1,14 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>VarsWithoutStateBacking:Case01.kt:var count = 0</ID>
+    <ID>VarsWithoutStateBacking:Case01.kt:var label = "empty"</ID>
+    <ID>VarsWithoutStateBacking:Case02.kt:var count = 0</ID>
+    <ID>VarsWithoutStateBacking:Case03.kt:var count = 0</ID>
+    <ID>VarsWithoutStateBacking:Case04.kt:var count = 0</ID>
+    <ID>VarsWithoutStateBacking:Case05.kt:var count = 0</ID>
+    <ID>VarsWithoutStateBacking:Case12.kt:var count = 0</ID>
+    <ID>VarsWithoutStateBacking:Case13.kt:var count by NonComposeDelegate()</ID>
+  </CurrentIssues>
+</SmellBaseline>
