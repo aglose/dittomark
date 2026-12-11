@@ -1362,6 +1362,15 @@ impl Lw<'_> {
         if f.has_modifier(decl, Soft::Annotation) || f.has_annotation(decl, &[b"RequiresTypeResolution"]) {
             return Err(self.refusal(RefusalKind::Typed, "@RequiresTypeResolution", file, decl));
         }
+        if let Some(c) = class {
+            let mut k = Some(c);
+            while let Some(x) = k {
+                if self.p.classes[x as usize].inner {
+                    return Err(self.refusal(RefusalKind::Syntax("inner class".into()), format!("inner class {}", self.p.sym(self.p.classes[x as usize].name)), file, self.cm[x as usize].node));
+                }
+                k = self.p.classes[x as usize].outer;
+            }
+        }
         let mut cx = Cx { file, frames: vec![Frame::new(fun, false, class)] };
         cx.top().labels.push(name.clone());
         cx.top().tparams = self.type_params(file, decl);
@@ -1890,6 +1899,10 @@ impl Lw<'_> {
                     return self.refuse(cx, n, RefusalKind::Reflection, short(f.text_str(n)));
                 }
                 let segs = name_chain(&f, target).unwrap_or_default();
+                if segs.first().is_some_and(|s| self.is_value_name(cx, s)) {
+                    // `value::class`: the run-time class as a `KClass`.
+                    return self.refuse(cx, n, RefusalKind::Reflection, short(f.text_str(n)));
+                }
                 match self.type_name(cx.file, &segs, cx.class(), &cx.tparams()) {
                     TyRes::Class(c) => Ok(self.emit(cx, n, Expr::CallableRef(RefTarget::Class(c)))),
                     res => Err(self.type_refusal(&res, &segs.join("."), cx.file, target)),
@@ -2174,6 +2187,9 @@ impl Lw<'_> {
         if let Some(k) = self.typed_name(name) {
             return self.refuse(cx, n, k, name);
         }
+        if name == "Unit" && self.type_name(cx.file, &[name.to_string()], cx.class(), &cx.tparams()) == TyRes::Class(ClassRef::Builtin(BuiltinClass::Unit)) {
+            return Ok(self.emit(cx, n, Expr::Lit(Lit::Unit)));
+        }
         // Members of the implicit receivers.
         let recvs = self.receivers(cx);
         let mut maybe: Option<ThisRef> = None;
@@ -2201,7 +2217,7 @@ impl Lw<'_> {
                     }
                 }
                 STy::Class(cr) => {
-                    if self.rows.has_member(Some(cr), name, false, None, self.gen) {
+                    if self.lib_member(cr, name, false, None) {
                         if maybe.is_some() {
                             return self.refuse(cx, n, RefusalKind::StaticDispatch, name);
                         }
@@ -2210,7 +2226,7 @@ impl Lw<'_> {
                     }
                 }
                 STy::Unknown => {
-                    if maybe.is_none() && self.rows.has_member(None, name, false, None, self.gen) {
+                    if maybe.is_none() && self.any_member(name, false, None) {
                         maybe = Some(*t);
                     }
                 }
@@ -2301,6 +2317,33 @@ impl Lw<'_> {
             "bindingContext" | "compilerResources" | "analyze" | "BindingContext" => Some(RefusalKind::Typed),
             _ => None,
         }
+    }
+
+    /// Whether a library class has a member of a name (a row; with `Rows::assumed`, any lower-case
+    /// name no project declaration or default-imported function has).
+    fn lib_member(&self, cr: ClassRef, name: &str, call: bool, argc: Option<usize>) -> bool {
+        if self.rows.has_member(Some(cr), name, call, argc, self.gen) {
+            return true;
+        }
+        self.rows.assumed()
+            && matches!(cr, ClassRef::Psi(_) | ClassRef::Builtin(_))
+            && name.starts_with(|c: char| c.is_ascii_lowercase())
+            && admit::known_refusal(name).is_none()
+            && !admit::known_top(name)
+            && !self.project_declares(name)
+    }
+
+    /// Whether some library class has a member of a name (a receiver of unknown class).
+    fn any_member(&self, name: &str, call: bool, argc: Option<usize>) -> bool {
+        if self.rows.has_member(None, name, call, argc, self.gen) {
+            return true;
+        }
+        self.rows.assumed() && name.starts_with(|c: char| c.is_ascii_lowercase()) && admit::known_refusal(name).is_none() && !admit::known_top(name) && !self.project_declares(name)
+    }
+
+    /// Whether the module declares a function or property of a name anywhere.
+    fn project_declares(&self, name: &str) -> bool {
+        self.tops.iter().any(|t| t.name == name) || self.top_props.iter().any(|t| t.name == name) || self.cm.iter().any(|m| m.funs.iter().any(|(n, _)| n == name) || m.props.iter().any(|(n, _, _)| n == name))
     }
 
     /// Whether a project class has a member of a name through a row: of its host bases, or of
@@ -2485,9 +2528,9 @@ impl Lw<'_> {
         for (t, r) in &recvs {
             let hit = match r.ty {
                 STy::Class(ClassRef::Project(c)) => self.project_member_call(c, *t, name, argc, named),
-                STy::Class(cr) => self.rows.has_member(Some(cr), name, true, Some(argc), self.gen).then(|| Target::Method { recv: Recv::This(*t), name: name.to_string() }),
+                STy::Class(cr) => self.lib_member(cr, name, true, Some(argc)).then(|| Target::Method { recv: Recv::This(*t), name: name.to_string() }),
                 STy::Unknown => {
-                    if maybe.is_none() && self.rows.has_member(None, name, true, Some(argc), self.gen) {
+                    if maybe.is_none() && self.any_member(name, true, Some(argc)) {
                         maybe = Some(*t);
                     }
                     None
@@ -2624,7 +2667,9 @@ impl Lw<'_> {
         for (t, r) in recvs {
             let fits = exts.iter().map(|&f| self.p.funs[f as usize].receiver.map(|rt| rt.class)).any(|rt| match (r.ty, rt) {
                 (_, None) => false,
-                (STy::Class(c), Some(rt)) => self.is_sub(c, rt),
+                // `when (this) { is KtX -> extOfKtX() }`: a smart cast; the evaluator picks by the
+                // run-time class.
+                (STy::Class(c), Some(rt)) => self.is_sub(c, rt) || self.is_sub(rt, c),
                 (STy::Unknown, Some(_)) => true,
             });
             if !fits {
@@ -2688,7 +2733,7 @@ impl Lw<'_> {
             let member_project = match sty {
                 STy::Class(ClassRef::Project(c)) => !self.class_funs(c, name, false).is_empty(),
                 STy::Class(_) => false,
-                STy::Unknown => self.cm.iter().any(|m| m.funs.iter().any(|(fname, f)| fname == name && self.p.funs[*f as usize].receiver.is_none())),
+                STy::Unknown => self.cm.iter().any(|m| m.funs.iter().any(|(fname, f)| fname == name && self.p.funs[*f as usize].receiver.is_none() && self.takes(*f, argc, &[]))),
             };
             if member_rows || member_project {
                 return self.refuse(cx, n, RefusalKind::StaticDispatch, format!(".{name}(…)"));
@@ -2915,6 +2960,9 @@ impl Lw<'_> {
     /// packages, an imported package).
     fn is_package_root(&self, file: u32, name: &str) -> bool {
         const ROOTS: &[&str] = &["java", "javax", "kotlin", "kotlinx", "org", "com", "io", "dev", "android", "androidx", "net"];
+        if !name.starts_with(|c: char| c.is_ascii_lowercase()) {
+            return false;
+        }
         if ROOTS.contains(&name) {
             return true;
         }

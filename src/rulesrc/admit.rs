@@ -129,6 +129,11 @@ pub trait Rows {
     fn status(&self, id: RowId) -> RowStatus;
     /// `Owner.name`, for a refusal.
     fn describe(&self, id: RowId) -> String;
+    /// Whether this is the language-only view (`AssumeRows`): lowering then takes a lower-case
+    /// name no project declaration has, on a receiver of a known library class, for a member.
+    fn assumed(&self) -> bool {
+        false
+    }
 }
 
 /// The real table.
@@ -147,7 +152,9 @@ impl Rows for TableRows<'_> {
         self.0.named(name).iter().any(|&id| {
             let r = self.0.row(id);
             let Owner::Class(o) = r.owner else { return false };
-            r.gens.has(gen) && kind_fits(r.kind, call) && argc.map_or(true, |n| r.arity.takes(n)) && owner.map_or(true, |c| is_sub(gen, c, o))
+            // A subclass's member counts too: a smart cast (`when (this) { is KtX -> member }`)
+            // reaches it, and the evaluator dispatches by name on the run-time class.
+            r.gens.has(gen) && kind_fits(r.kind, call) && argc.map_or(true, |n| r.arity.takes(n)) && owner.map_or(true, |c| is_sub(gen, c, o) || is_sub(gen, o, c))
         })
     }
 
@@ -224,9 +231,9 @@ impl Rows for AssumeRows {
             Some(ClassRef::Host(HostClass::RuleSetProvider)) => (!call && name == "ruleSetId") || ANY_MEMBERS.contains(&name),
             Some(ClassRef::Host(HostClass::Visitor)) => ANY_MEMBERS.contains(&name),
             Some(ClassRef::Host(_)) => true,
-            Some(ClassRef::Builtin(_)) => COMMON_MEMBERS.contains(&name) || STDLIB_EXTENSIONS.contains(&name),
-            Some(_) => COMMON_MEMBERS.contains(&name) || ANY_EXTENSIONS.contains(&name),
-            None => COMMON_MEMBERS.contains(&name),
+            Some(ClassRef::Builtin(_)) => common(name, call) || STDLIB_EXTENSIONS.contains(&name),
+            Some(_) => common(name, call) || ANY_EXTENSIONS.contains(&name),
+            None => common(name, call),
         }
     }
 
@@ -267,7 +274,31 @@ impl Rows for AssumeRows {
     fn describe(&self, _id: RowId) -> String {
         "assumed".into()
     }
+
+    fn assumed(&self) -> bool {
+        true
+    }
 }
+
+/// A common library member: a method with `call`, a property without.
+fn common(name: &str, call: bool) -> bool {
+    if call {
+        COMMON_METHODS.contains(&name)
+    } else {
+        COMMON_MEMBERS.contains(&name) && !COMMON_METHODS.contains(&name)
+    }
+}
+
+/// Whether a name is a top-level function of the default imports or the detekt API
+/// (`AssumeRows`' list).
+pub fn known_top(name: &str) -> bool {
+    KNOWN_TOP.contains(&name)
+}
+
+/// The methods among `COMMON_MEMBERS`.
+const COMMON_METHODS: &[&str] = &[
+    "toString", "equals", "hashCode", "isEmpty", "isNotEmpty", "isBlank", "isNotBlank", "contains", "containsKey", "containsAll", "get", "getOrNull", "getOrElse", "getOrDefault", "set", "add", "addAll", "remove", "removeAll", "clear", "put", "putAll", "first", "last", "firstOrNull", "lastOrNull", "indexOf", "lastIndexOf", "subList", "iterator", "startsWith", "endsWith", "substring", "trim", "lowercase", "uppercase", "split", "lines", "replace", "matches", "append", "appendLine", "insert", "compareTo", "plus", "minus", "times", "div", "rem", "rangeTo", "not", "and", "or", "xor", "inc", "dec", "toInt", "toLong", "toDouble", "toChar", "component1", "component2", "component3", "accept", "acceptChildren", "hasModifier", "hasBody", "isAbstract", "isData", "isEnum", "isInterface", "isSealed", "isInner", "isPrivate", "isPublic", "isVar", "isLocal", "isTopLevel", "isMember", "getProperties", "getBody", "getChildren", "asString", "shortName", "getReferencedName", "getValueArgumentsInParentheses", "getQualifiedExpressionForSelector", "getStrictParentOfType", "getParentOfType", "findDescendantOfType", "collectDescendantsOfType", "anyDescendantOfType", "containingClass", "containingClassOrObject", "getCallNameExpression",
+];
 
 /// Rule base members (`Rule`, 1.x `BaseRule`), for `AssumeRows`.
 const RULE_METHODS: &[&str] = &["report", "valueOrDefault", "valueOrNull", "valueOrDefaultCommaSeparated", "withAutoCorrect", "subConfig"];
@@ -307,16 +338,16 @@ const COMMON_MEMBERS: &[&str] = &[
 pub fn known_refusal(name: &str) -> Option<RefusalKind> {
     use RefusalKind as R;
     Some(match name {
-        "bindingContext" | "compilerResources" | "analyze" | "BindingContext" | "KaSession" | "analyze2" | "getType" | "getResolvedCall" | "resolveToCall" | "resolveToDescriptor" | "resolveToDescriptorIfAny" | "typeConstraints" | "kotlinType" | "expressionType" | "descriptor" | "languageVersionSettings" | "dataFlowValueFactory" | "resolveMainReference" | "mainReference" | "resolve" => R::Typed,
+        "bindingContext" | "compilerResources" | "analyze" | "BindingContext" | "KaSession" | "analyze2" | "getType" | "getResolvedCall" | "resolveToCall" | "resolveToDescriptor" | "resolveToDescriptorIfAny" | "typeConstraints" | "kotlinType" | "expressionType" | "descriptor" | "languageVersionSettings" | "dataFlowValueFactory" | "resolveMainReference" | "mainReference" => R::Typed,
         "nextSibling" | "prevSibling" | "nextLeaf" | "prevLeaf" | "siblings" | "docComment" | "PsiComment" | "PsiWhiteSpace" | "KDoc" | "KDocTag" | "KDocSection" | "allChildren" | "getNextSiblingIgnoringWhitespaceAndComments" | "getPrevSiblingIgnoringWhitespaceAndComments" | "getNextSiblingIgnoringWhitespace" | "getPrevSiblingIgnoringWhitespace" | "treeNext" | "treePrev" | "nextCodeSibling" | "prevCodeSibling" | "nextCodeLeaf" | "prevCodeLeaf" | "comments" | "visitComment" | "visitWhiteSpace" | "visitKDoc" | "isWhiteSpace" => R::CommentNavigation,
         "KtPsiFactory" | "modifiedText" | "addAfter" | "addBefore" | "replace" | "delete" | "add" | "addModifier" | "removeModifier" | "setName" | "rawReplace" | "replaceWithText" | "autoCorrect" | "withAutoCorrect" | "createExpression" => return psi_mutation(name),
         "groupValues" | "groups" | "destructured" | "group" | "toPattern" | "matcher" | "Pattern" | "Matcher" => R::RegexCaptures,
-        "File" | "Files" | "Paths" | "Path" | "System" | "readText" | "readLines" | "writeText" | "println" | "print" | "getenv" | "getProperty" | "Runtime" | "ProcessBuilder" | "URL" | "URI" | "Logger" | "LoggerFactory" | "currentTimeMillis" | "nanoTime" | "Random" | "random" | "shuffled" | "UUID" | "LocalDate" | "LocalDateTime" | "Instant" | "Clock" | "virtualFile" | "virtualFilePath" => R::IoEnv,
+        "File" | "Files" | "Paths" | "Path" | "System" | "readText" | "readLines" | "writeText" | "println" | "print" | "getenv" | "getProperty" | "Runtime" | "ProcessBuilder" | "URL" | "URI" | "Logger" | "LoggerFactory" | "currentTimeMillis" | "nanoTime" | "Random" | "random" | "shuffled" | "UUID" | "LocalDate" | "LocalDateTime" | "Instant" | "Clock" => R::IoEnv,
         "ConcurrentHashMap" | "AtomicInteger" | "AtomicLong" | "AtomicBoolean" | "AtomicReference" | "Thread" | "synchronized" | "IdentityHashMap" | "ThreadLocal" | "Executors" | "CountDownLatch" | "ReentrantLock" | "WeakHashMap" => R::Concurrency,
         "sequence" | "runBlocking" | "launch" | "async" | "flow" | "coroutineScope" | "withContext" | "yield" => R::Coroutines,
         "hashMapOf" | "hashSetOf" | "HashMap" | "HashSet" | "toHashSet" => R::HashOrder,
         "runCatching" => R::TryCatch,
-        "memberProperties" | "declaredMemberProperties" | "primaryConstructor" | "createInstance" | "declaredFields" | "getDeclaredField" | "getDeclaredMethod" | "isAccessible" => R::Reflection,
+        "memberProperties" | "declaredMemberProperties" | "createInstance" | "declaredFields" | "getDeclaredField" | "getDeclaredMethod" | "isAccessible" => R::Reflection,
         _ => return None,
     })
 }

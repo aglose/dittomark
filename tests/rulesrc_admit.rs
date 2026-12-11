@@ -101,6 +101,8 @@ struct Tally {
     examples: BTreeMap<String, String>,
     by_construct: BTreeMap<String, usize>,
     rows: Vec<String>,
+    /// Every refusal, `repo set > rule: message`.
+    all: Vec<String>,
 }
 
 /// A refusal kind without its detail (`unknown-member:Rule.report` -> `unknown-member`).
@@ -135,6 +137,7 @@ fn tally(corpus: &Path, rows: &dyn Rows) -> Tally {
                             let fam = family(&id).to_string();
                             *t.by_kind.entry(fam.clone()).or_default() += 1;
                             t.examples.entry(fam).or_insert_with(|| format!("{name}: {}", e.message()));
+                            t.all.push(format!("{name} {} > {}: {}", set.shown_id(), set.rules[r].shown_id(), e.message()));
                             *t.by_construct.entry(id).or_default() += 1;
                         }
                     }
@@ -164,6 +167,14 @@ fn report(title: &str, t: &Tally) -> String {
     cons.sort_by(|a, b| b.1.cmp(a.1).then(a.0.cmp(b.0)));
     for (k, n) in cons.into_iter().take(40) {
         out.push_str(&format!("| `{}` | {n} |\n", k.replace('|', "\\|")));
+    }
+    if std::env::var_os("GL_PARTITION_LIST").is_some() {
+        out.push_str("\nEvery refusal:\n\n```\n");
+        for a in &t.all {
+            out.push_str(a);
+            out.push('\n');
+        }
+        out.push_str("```\n");
     }
     out.push_str("\nBy repo:\n\n| repo | modules | rules | admitted |\n|---|---:|---:|---:|\n");
     for r in &t.rows {
