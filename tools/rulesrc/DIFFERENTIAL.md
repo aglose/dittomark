@@ -7,6 +7,10 @@ module's admitted rules over the same files, and every finding and every baselin
 compared. The absolute rule: **greenlight never reports what the real detekt does not**. An
 `extra` is a release blocker; a miss is allowed (greenlight skips or stops where it is not sure).
 
+Scope: this run was made on the table that admitted 93 of 325 corpus rules. The release admits 167
+(`CORPUS-PARTITION.md`); the 74 added after this run are covered by the end-to-end cases and the
+probes, and the corpus-scale comparison below has not been repeated for them.
+
 Result: **0 extra findings, 0 severity differences, 0 unexplained baseline entries** over 2.x
 modules (the gate) and over the 1.x modules (a bonus), after fixing five differences the run found
 (section 4).

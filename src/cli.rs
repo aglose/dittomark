@@ -313,7 +313,8 @@ Options:
                          aliases, default_excludes (with --unported: id, origin, set, reason)
   --rules PACK           Include the rules of a custom rule pack (may repeat)
   --plugin LIB           Include the rules of a rule plugin (may repeat)
-  --sources              The rules of [detekt] rule-sources (and --rule-sources DIR), with their status
+  --sources              The rules of [detekt] rule-sources (and --rule-sources DIR), with their status:
+                         `runs` (`check` runs it from its source), `off`, or `not run` with why
   --not-running          With --sources: only the rules the detekt run is still needed for
   --format detekt-yml    With --sources --not-running: the detekt configuration that runs exactly
                          those rules, and the [import] lines that bring its report back

@@ -1,7 +1,9 @@
 # Writing your own rules
 
 greenlight runs detekt's rules, Android lint's checks and compose-rules out of the box. A project's own
-rules come in three forms, from the simplest to the most powerful. All three are rules like the
+rules come in three forms, from the simplest to the most powerful, and a fourth for rules that
+already exist as detekt rules in the repository ([section 4](#detekt-rules-in-the-repository-detekt-rule-sources):
+greenlight reads their Kotlin source and runs the ones it can match exactly). All of them are rules like the
 built-in ones: they run in the same single pass over each file, are suppressed the same way
 (`@Suppress("Id")`, `tools:ignore="Id"`), share the one baseline, and report in the same formats.
 
@@ -425,8 +427,23 @@ Keep the checkstyle (XML) report on, and use no detekt baseline for this run (th
 
 ### detekt rules in the repository: `[detekt] rule-sources`
 
-When the rules are a module of the repository (`detektPlugins(project(":tests:detekt-rules"))`),
-greenlight reads them from their Kotlin source, with no build and no JVM:
+The fourth form. When the rules are a module of the repository
+(`detektPlugins(project(":tests:detekt-rules"))`), greenlight reads them from their Kotlin source and
+runs the ones it can match exactly, with no build and no JVM. Editing a rule takes effect on the
+next run. Of the 325 rules of a corpus of 46 repositories, 167 run (measured,
+`tools/rulesrc/CORPUS-PARTITION.md`); the rest are named with their first blocker and left to
+detekt. How it works is `docs/RULESRC.md`.
+
+To adopt it:
+
+1. `greenlight init` writes `rule-sources` when it finds the module in a script or convention
+   plugin; otherwise add the line below by hand (or pass `--rule-sources DIR` for one run).
+2. `greenlight rules --sources` shows, for each rule, whether it runs, is off, or is not run and why.
+3. `greenlight check` runs the rules that run. For each one that is on and does not, it warns once
+   (and with `require-rule-sources = true` it exits 2 instead).
+4. For those, `greenlight rules --sources --not-running --format detekt-yml` writes the detekt
+   run that covers exactly them (the "Hand-off" item below), and greenlight imports its
+   report, so the gate still sees one baseline.
 
 ```toml
 [detekt]
@@ -472,7 +489,7 @@ says why:
   configuration turns on that no provider registers. With `require-rule-sources = true` it exits
   2 instead. A rule in `rule-sources-off` is neither warned about nor fails the run (detekt still
   runs it if it is on).
-- `greenlight rules --sources --not-running --format detekt-yml` writes the detekt configuration
+- Hand-off: `greenlight rules --sources --not-running --format detekt-yml` writes the detekt configuration
   for exactly the rules that are not run (each with the settings in effect for it), with the
   command line and the `[import]` lines that bring the report back. Run detekt with it as in
   "detekt rule sets" above; greenlight then gates on those findings with its own.

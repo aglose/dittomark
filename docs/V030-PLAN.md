@@ -1,7 +1,66 @@
 # v0.2.4 / v0.3.0 Plan: Adoption Gaps After v0.2.3 and Running Custom detekt Rules From Source
 
-Status: **Batches 1-4 and Batch 5's inventory part (WP01-04, WP12) shipped in v0.2.4.** Source-rule
-execution (WP05-11, 13, 14) is v0.3.0. Written 2026-12-10 against `main` at v0.2.3 (`3255ed6b`).
+Status: **Batches 1-4 and Batch 5's inventory part (WP01-04, WP12) shipped in v0.2.4; source-rule
+execution (WP05-11, 13, 14) and the speed and model items of Batch 2 that followed shipped in
+v0.3.0.** Written 2026-12-10 against `main` at v0.2.3 (`3255ed6b`).
+
+## Outcome in v0.3.0
+
+Measured on the release branch unless noted; sections 2-5 and 6.3 below are the plan as written, not
+what shipped. **measured** / **read** / **inferred** are as defined below.
+
+- **Source rules run (Batch 5, WP05-11, 13, 14).** `[detekt] rule-sources` now runs the project's
+  detekt rules from their Kotlin source, in-process, with no build and no JVM: a rule is admitted
+  whole over its call graph when every PSI, stdlib and detekt row it reaches is proven, and it
+  reports detekt's file, line, column, message, severity and baseline signature. Both API
+  generations (2.x on alpha.5 and alpha.7, 1.x on 1.23.8) run, and so do `.kts` files and
+  `[[detekt.sets]]` runs, which section 6.3 had left out. Of the 325 rules of the 46-repository
+  corpus, **167 are admitted (51.4%)**, 158 refused (`tools/rulesrc/CORPUS-PARTITION.md`: type
+  resolution 87, PSI members not proven 39, comment navigation 8, the rest 24). The first partition
+  of the release, before the later PSI and stdlib rows, admitted 93.
+- **Proof.** Every end-to-end case in `tests/rulesrc.rs` and every probe matches real detekt's
+  report and baseline exactly. The differential gate ran real detekt (compiled rule modules, real
+  compiler and baseline writer) and greenlight over the same files: **0 extra findings, 0 severity
+  differences, 0 unexplained baseline entries**, over 124788 real findings of 28 admitted 2.x rules
+  in 8 modules (greenlight reports 114959, `tools/rulesrc/DIFFERENTIAL.md`), and over 16 1.x modules
+  with 64 admitted rules and about 39,000 files (`tools/rulesrc/DIFFERENTIAL-1X.md`). Every miss is a
+  file greenlight does not run source rules on or a rule it stops, by design.
+- **UX (WP12, v0.2.4 part, now with execution).** `greenlight rules --sources` (status of each
+  rule: runs, off, or not run with the construct and place), `--not-running`, `--format
+  detekt-yml` (the detekt run for the rest, with the `[import]` lines), one warning per active rule
+  that does not run, `require-rule-sources`, `rule-sources-off`.
+- **Speed (untyped).** `check --no-types` on Element X: **1.13 s to 0.59 s (-48%)** (figures supplied with the
+  release task, not re-run for this document; same findings). Typed check: about -9%. Causes (read from the diffs): six
+  hot-path fixes (`PrivateResource` lookups by `&str`, `manifest_info` memoised per file,
+  `NullCheckOnMutableProperty`'s scan, `callees_of`, the import table read once per file,
+  `AnnotatedNames::may_have`) and the tool-level include/exclude globs, which a build with a glob per
+  module (about 800 on Element X) had copied into every rule's state: they are kept once per tool,
+  indexed by directory, with a per-file scope memo in the project checks. Findings are byte-identical
+  on Element X, typed and `--no-types`.
+- **Library and API caches.** Keyed on the version, the commit, a hash of the sources
+  (`build.rs`) and a store-format constant, not on the executable's modification time: a reinstalled
+  binary of the same code keeps its warm cache (figures supplied with the release task: Element X **2.9 s warm, 9.2 s cold**).
+- **Model.** `greenlight model --only-stale` resolves again only the modules a model is out of date
+  for and merges them into the model on disk (on a scratch three-module build the merged model is
+  byte-identical to a full run's); `[model] stale = "hold" | "drop" | "fail"` and
+  `--stale-model hold|drop|fail` (`[types] stale-model`, `partial` and `ignore` still read).
+- **`check --stats`:** the setup breakdown, the conclusion, the project checks, the set stats kept,
+  and the 15 slowest rules.
+
+Not done:
+
+- The large differential runs were made on the table of the first partition (93 rules). The 74
+  rules admitted after it are covered by the end-to-end cases, the probes and the conformance
+  programs, not by a repeat of the corpus-scale run (read from `DIFFERENTIAL*.md`, which still
+  say 93).
+- The 158 refused rules: type resolution (typed source rules over the resolver, 87), PSI members
+  not yet proven (39), comment, whitespace and KDoc navigation, PSI mutation and autocorrect,
+  `try`/`catch` and the rest of section 6.8. No published rule jar is run (`-sources.jar` input).
+- Admission does not type receivers (`docs/KNOWN-GAPS.md`); helpers in a module not listed in
+  `rule-sources` are refused.
+- Library cache keyed per archive, runtime classpaths only where needed, lazy second artifact view,
+  isolated projects, and a per-file cache of stubs and pass-one facts so `--changed-since` skips the
+  read (all as in the v0.2.4 outcome).
 
 ## Outcome in v0.2.4
 
