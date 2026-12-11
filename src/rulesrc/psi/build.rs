@@ -15,6 +15,7 @@
 
 use super::classes::{self, PsiClass};
 use super::tokens::{self, kt, ElementType, Holder};
+use super::doc;
 use super::PsiId;
 use crate::kotlin::{KtFile, K, T};
 use crate::rules::ktlint::psi_ast::{self, et, Ast, Et, Node, NONE};
@@ -102,21 +103,19 @@ pub(super) struct Built {
 /// not modelled exactly (a 1.x `$$` string with a `$` in it).
 pub(super) fn build(f: &KtFile, gen: ApiGen) -> Option<Built> {
     let t = psi_ast::build_traced(f);
-    let (mut ast, mut k_of, mut tok_of) = (t.ast, t.k_of, t.tok_of);
-    if gen == ApiGen::V1 {
-        let drop = v1_dropped(f, &ast)?;
-        if drop.iter().any(|&d| d) {
-            (ast, k_of, tok_of) = splice(&ast, &k_of, &tok_of, &drop);
+    let (ast, k_of, tok_of) = (t.ast, t.k_of, t.tok_of);
+    let drop = if gen == ApiGen::V1 { v1_dropped(f, &ast)? } else { vec![false; ast.len() as usize] };
+    let types: Vec<ElementType> = (0..ast.len()).map(|i| type_of(f, &ast, &tok_of, i, gen)).collect();
+    // Doc comments: their insides as the compiler's KDoc lexer and parser make them.
+    let mut docs = std::collections::HashMap::new();
+    for i in 0..ast.len() {
+        if ast.ty(i) == et::KDOC {
+            let o = ast.n[i as usize];
+            docs.insert(i, doc::tree(f.src, o.start, o.end, gen)?);
         }
     }
-    let n = ast.len() as usize;
-    let mut types = Vec::with_capacity(n);
-    let mut classes = Vec::with_capacity(n);
-    for i in 0..n as u32 {
-        let ty = type_of(f, &ast, &tok_of, i, gen);
-        types.push(ty);
-        classes.push(class_of(ty, gen));
-    }
+    let (ast, k_of, types) = rebuild(&ast, &k_of, &types, &drop, &docs);
+    let classes = types.iter().map(|&ty| class_of(ty, gen)).collect();
     let mut of_k = vec![NONE; f.tree.len() as usize];
     for (i, &k) in k_of.iter().enumerate() {
         if k != NONE && (k as usize) < of_k.len() {
@@ -155,39 +154,74 @@ fn v1_dropped(f: &KtFile, a: &Ast) -> Option<Vec<bool>> {
     Some(drop)
 }
 
-/// The tree without the `drop`ped nodes (their children take their place), renumbered in
-/// document order, with the traces carried along.
-fn splice(a: &Ast, k_of: &[u32], tok_of: &[u32], drop: &[bool]) -> (Ast, Vec<u32>, Vec<u32>) {
-    let mut out = Ast { n: Vec::with_capacity(a.n.len()) };
-    let (mut ks, mut ts) = (Vec::with_capacity(a.n.len()), Vec::with_capacity(a.n.len()));
+/// The tree renumbered in document order: without the `drop`ped nodes (their children take
+/// their place), and with each doc comment's children replaced by its `docs` subtree.
+fn rebuild(a: &Ast, k_of: &[u32], types: &[ElementType], drop: &[bool], docs: &std::collections::HashMap<u32, Vec<doc::Sub>>) -> (Ast, Vec<u32>, Vec<ElementType>) {
+    let mut out = Out { ast: Ast { n: Vec::with_capacity(a.n.len()) }, k_of: Vec::with_capacity(a.n.len()), types: Vec::with_capacity(a.n.len()) };
     // (old node, new parent), children pushed in reverse so they come out in order.
     let mut stack = vec![(0u32, NONE)];
     while let Some((old, parent)) = stack.pop() {
-        let kids: Vec<u32> = a.children(old).collect();
-        let here = if drop[old as usize] {
-            parent
-        } else {
-            let id = out.n.len() as u32;
-            let o = a.n[old as usize];
-            let prev = if parent == NONE { NONE } else { out.n[parent as usize].last };
-            out.n.push(Node { parent, first: NONE, last: NONE, next: NONE, prev, start: o.start, end: o.end, ty: o.ty });
-            if parent != NONE {
-                if prev == NONE {
-                    out.n[parent as usize].first = id;
-                } else {
-                    out.n[prev as usize].next = id;
-                }
-                out.n[parent as usize].last = id;
+        if drop[old as usize] {
+            for c in a.children(old).collect::<Vec<_>>().into_iter().rev() {
+                stack.push((c, parent));
             }
-            ks.push(k_of[old as usize]);
-            ts.push(tok_of[old as usize]);
-            id
-        };
-        for &c in kids.iter().rev() {
-            stack.push((c, here));
+            continue;
+        }
+        let o = a.n[old as usize];
+        let id = out.push(parent, o.start, o.end, o.ty, types[old as usize], k_of[old as usize]);
+        if let Some(subs) = docs.get(&old) {
+            for s in subs {
+                out.sub(id, s);
+            }
+            continue;
+        }
+        for c in a.children(old).collect::<Vec<_>>().into_iter().rev() {
+            stack.push((c, id));
         }
     }
-    (out, ks, ts)
+    (out.ast, out.k_of, out.types)
+}
+
+struct Out {
+    ast: Ast,
+    k_of: Vec<u32>,
+    types: Vec<ElementType>,
+}
+
+impl Out {
+    /// Append a node as the last child of `parent`.
+    fn push(&mut self, parent: u32, start: u32, end: u32, ty: Et, t: ElementType, k: u32) -> u32 {
+        let id = self.ast.n.len() as u32;
+        let prev = if parent == NONE { NONE } else { self.ast.n[parent as usize].last };
+        self.ast.n.push(Node { parent, first: NONE, last: NONE, next: NONE, prev, start, end, ty });
+        if parent != NONE {
+            if prev == NONE {
+                self.ast.n[parent as usize].first = id;
+            } else {
+                self.ast.n[prev as usize].next = id;
+            }
+            self.ast.n[parent as usize].last = id;
+        }
+        self.k_of.push(k);
+        self.types.push(t);
+        id
+    }
+
+    /// Append a doc comment's subtree.
+    fn sub(&mut self, parent: u32, s: &doc::Sub) {
+        let leaf = !s.ty.info().composite;
+        let et = if s.ty == kt("WHITE_SPACE") {
+            et::WHITE_SPACE
+        } else if leaf {
+            et::KDOC_TOKEN
+        } else {
+            et::KDOC
+        };
+        let id = self.push(parent, s.start, s.end, et, s.ty, NONE);
+        for c in &s.kids {
+            self.sub(id, c);
+        }
+    }
 }
 
 /// The element type of node `i`.
@@ -444,6 +478,10 @@ fn composite_class(debug: &str, _gen: ApiGen) -> &'static str {
         "CONTRACT_EFFECT_LIST" => "KtContractEffectList",
         "CONTRACT_EFFECT" => "KtContractEffect",
         "KDoc" => "KDocImpl",
+        "KDOC_SECTION" => "KDocSection",
+        "KDOC_TAG" => "KDocTag",
+        "KDOC_NAME" => "KDocName",
+        "KDOC_MARKDOWN_LINK" => "KDocLink",
         "ERROR_ELEMENT" => "PsiErrorElementImpl",
         _ => "PsiElement",
     }

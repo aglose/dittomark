@@ -155,7 +155,20 @@ pub fn dispatch(view: &PsiView, gen: ApiGen, m: VisitMethod, node: PsiId, host: 
 
 /// The default body of `m` on `node` (what `super.visitX(node)` runs).
 pub fn default_visit(view: &PsiView, gen: ApiGen, m: VisitMethod, node: PsiId, host: &mut dyn VisitorHost) -> Res<()> {
-    match info(gen, m).default {
+    let info = info(gen, m);
+    // 2.x `KtVisitor.visitBinaryExpression`: a string concatenation (`"a" + "b" + x` of string
+    // templates only) accepts its templates, white space and `+` directly, without visiting
+    // the nested binary expressions or going on to `visitExpression` (bytecode;
+    // `walk/real_none_match`).
+    if gen == ApiGen::V2 && info.name == "visitBinaryExpression" {
+        if let Some(parts) = flatten_string_concatenation(view, node) {
+            for p in parts {
+                accept(view, gen, p, host)?;
+            }
+            return Ok(());
+        }
+    }
+    match info.default {
         Default::AcceptChildren => {
             let mut c = view.first_child(node);
             while let Some(k) = c {
@@ -167,6 +180,36 @@ pub fn default_visit(view: &PsiView, gen: ApiGen, m: VisitMethod, node: PsiId, h
         Default::Nothing => Ok(()),
         Default::Delegate(d) => dispatch(view, gen, VisitMethod(d), node, host),
     }
+}
+
+/// `tryFlattenStringConcatenationDescendants` (2.x psiUtil): the parts of a `+` chain whose
+/// operands are all string templates, white space and comments included, in document order;
+/// `None` when any operand or operator is something else.
+pub fn flatten_string_concatenation(view: &PsiView, node: PsiId) -> Option<Vec<PsiId>> {
+    let plus = super::tokens::kt("PLUS");
+    let op_is_plus = |b: PsiId| {
+        view.all_children(b).into_iter().find(|&c| view.class(c).name() == "KtOperationReferenceExpression").and_then(|o| view.first_child(o)).map(|l| view.element_type(l)) == Some(plus)
+    };
+    if !op_is_plus(node) {
+        return None;
+    }
+    let mut out = Vec::new();
+    let mut stack = vec![node];
+    while let Some(e) = stack.pop() {
+        match view.class(e).name() {
+            "KtBinaryExpression" => stack.extend(view.all_children(e)),
+            "KtStringTemplateExpression" | "PsiWhiteSpaceImpl" | "PsiCommentImpl" | "KDocImpl" => out.push(e),
+            "KtOperationReferenceExpression" => {
+                if view.first_child(e).map(|l| view.element_type(l)) != Some(plus) {
+                    return None;
+                }
+                out.push(e);
+            }
+            _ => return None,
+        }
+    }
+    out.reverse();
+    Some(out)
 }
 
 #[cfg(test)]

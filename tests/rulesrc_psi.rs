@@ -4,9 +4,9 @@
 //! - **G1**: `greenlight dump --psi-members` on every `tests/parser/*.kt` that has a
 //!   `tests/rulesrc/members/*.members` golden (`tools/rulesrc/members-dump.sh --corpus`, detekt
 //!   2.0.0-alpha.7): every structure line equal, every member line greenlight prints equal to the
-//!   golden's; coverage (member lines printed / in the golden) is reported. The same for
-//!   `--api 1` against `tests/rulesrc/members-1.23.8/` and for the real files under
-//!   `tests/fixtures/rulesrc/walk/*/` that carry `.members` goldens.
+//!   golden's; coverage (member lines printed / in the golden) is reported. The same for the
+//!   real files of `tests/fixtures/rulesrc/walk/real_*/` (`<case>.members`) and, `--api 1`,
+//!   for every walk case against detekt 1.23.8's compiler (`<case>.members-1.23.8`).
 //! - **Walk**: `tests/fixtures/rulesrc/walk/<case>/<case>.walk` (and `.walk-1.23.8`), written by
 //!   `tools/rulesrc/psi-walk.sh --fixtures`: every element of the compiler's tree, leaves
 //!   included, with its element type, class and UTF-16 range, then every visitor call of a rule
@@ -141,24 +141,6 @@ fn g1_psi_members_equal_the_compilers_on_the_parser_corpus() {
     report("G1 (2.x)", &diffs, &cov);
 }
 
-/// The same corpus against detekt 1.23.8's compiler (`members-dump.sh --version 1.23.8`).
-#[test]
-fn psi_members_equal_the_1x_compilers_on_the_parser_corpus() {
-    let dir = root().join("tests/rulesrc/members-1.23.8");
-    let mut goldens: Vec<PathBuf> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().path()).filter(|p| p.extension().is_some_and(|e| e == "members")).collect();
-    goldens.sort();
-    assert!(goldens.len() >= 18, "{}", goldens.len());
-    let mut diffs = Vec::new();
-    let mut cov = Coverage::default();
-    for g in &goldens {
-        let stem = g.file_stem().unwrap().to_string_lossy().to_string();
-        let src = root().join("tests/parser").join(format!("{stem}.kt"));
-        let ours = dump_members(&src, "1");
-        diffs.extend(compare(&format!("{stem} (1.x)"), &ours, &std::fs::read_to_string(g).unwrap(), &mut cov));
-    }
-    report("1.x", &diffs, &cov);
-}
-
 fn cases() -> Vec<(String, PathBuf)> {
     let dir = root().join("tests/fixtures/rulesrc/walk");
     let mut out = Vec::new();
@@ -179,31 +161,44 @@ fn cases() -> Vec<(String, PathBuf)> {
     out
 }
 
-/// The members goldens of the real files of `tests/fixtures/rulesrc/walk` (`<case>.members`,
-/// `<case>.members-1.23.8`).
-#[test]
-fn psi_members_equal_the_compilers_on_real_files() {
+/// The members goldens of `tests/fixtures/rulesrc/walk` for a suffix: `<case>.members` (2.x, the
+/// real files: the parser corpus's are G1's) or `<case>.members-1.23.8` (every case, written
+/// by `members-dump.sh --version 1.23.8`; a file the compiler fails on has none).
+fn walk_members(suffix: &str, api: &str, what: &str, at_least: usize) {
     let mut diffs = Vec::new();
     let mut cov = Coverage::default();
     let mut n = 0;
     for (name, src) in cases() {
-        for (suffix, api) in [("members", "2"), ("members-1.23.8", "1")] {
-            let g = src.with_file_name(format!("{name}.{suffix}"));
-            if !g.exists() {
-                continue;
-            }
-            n += 1;
-            let ours = dump_members(&src, api);
-            diffs.extend(compare(&format!("{name}.{suffix}"), &ours, &std::fs::read_to_string(&g).unwrap(), &mut cov));
+        let g = src.with_file_name(format!("{name}.{suffix}"));
+        if !g.exists() {
+            continue;
         }
+        if api == "1" && V1_SKIPPED.contains(&name.as_str()) {
+            continue;
+        }
+        n += 1;
+        let ours = dump_members(&src, api);
+        diffs.extend(compare(&format!("{name}.{suffix}"), &ours, &std::fs::read_to_string(&g).unwrap(), &mut cov));
     }
-    assert!(n >= 4, "{n} real-file goldens");
-    report("real files", &diffs, &cov);
+    assert!(n >= at_least, "{what}: {n} goldens");
+    report(what, &diffs, &cov);
 }
 
-/// Files the 1.x view does not model (a `$$` string with a `$` in it): skipped, as files with
-/// errors are, instead of typed inexactly.
-const V1_SKIPPED: &[&str] = &["strings"];
+/// The parser corpus and the real files against detekt 1.23.8's compiler.
+#[test]
+fn psi_members_equal_the_1x_compilers() {
+    walk_members("members-1.23.8", "1", "1.x", 22);
+}
+
+/// The real files (`real_*`, from the custom-rule corpus, a `.kts` build script among them).
+#[test]
+fn psi_members_equal_the_compilers_on_real_files() {
+    walk_members("members", "2", "real files (2.x)", 7);
+}
+
+/// Files the 1.x view does not model (a `$$` string with a `$` in it, a doc comment with a
+/// backtick: `psi/doc.rs`): skipped, as files with errors are, instead of typed inexactly.
+const V1_SKIPPED: &[&str] = &["strings", "kdoc_forms", "real_banned_imports", "real_none_match", "real_public_constructor"];
 
 /// The walk goldens: element types, classes, ranges and the visitor calls, both compilers.
 #[test]

@@ -1,0 +1,1813 @@
+# members-v1 file=real_run_catching.kt utf16_len=1544 nodes=179 errors=false
+#0 KtFile 0..1544 parent=-1 children=[#1,#9,#72] hash=326c3440e8cfbcfb text="/*\n * Copyright (c) 2025 Element Creations Ltd.\n * Copyright 2025 New Vector Ltd..."
+  annotationEntries=[]
+  declarations=[#72]
+  desc.KtCallExpression.any=true
+  desc.KtCallExpression.count=6
+  desc.KtCallExpression.first=#102
+  desc.KtClass.count=1
+  desc.KtNamedFunction.count=1
+  desc.KtProperty.count=4
+  desc.KtReferenceExpression.count=71
+  desc.KtReturnExpression.count=1
+  file.name="real_run_catching.kt"
+  importDirectives=[#10,#18,#26,#34,#42,#50,#60]
+  importList=#9
+  packageDirective=#1
+  packageFqName="io.element.android.detektrules"
+  parents=[]
+  parentsWithSelf=[#0]
+  psiTreeUtil.collectElementsOfType.KtCallExpression.count=6
+  psiTreeUtil.collectElementsOfType.KtNamedFunction.count=1
+#1 KtPackageDirective 235..273 parent=#0 children=[#2] hash=94dfde0fd20d9c36 text="package io.element.android.detektrules"
+  annotationEntries=[]
+  fqName="io.element.android.detektrules"
+  isAbstract=false
+  isInternal=false
+  isPrivate=false
+  isProtected=false
+  isPublic=true
+  modifierList=null
+  modifiers=[]
+  parents=[#0]
+  parentsWithSelf=[#1,#0]
+  qualifiedName="io.element.android.detektrules"
+  visibilityModifierType=null
+#2 KtDotQualifiedExpression 243..273 parent=#1 children=[#3,#8] hash=9dfe3db3a32ad312 text="io.element.android.detektrules"
+  parents=[#1,#0]
+  parentsWithSelf=[#2,#1,#0]
+  receiverExpression=#3
+  selectorExpression=#8
+#3 KtDotQualifiedExpression 243..261 parent=#2 children=[#4,#7] hash=70625ef272633faa text="io.element.android"
+  parents=[#2,#1,#0]
+  parentsWithSelf=[#3,#2,#1,#0]
+  receiverExpression=#4
+  selectorExpression=#7
+#4 KtDotQualifiedExpression 243..253 parent=#3 children=[#5,#6] hash=c4e9031756e6d9df text="io.element"
+  parents=[#3,#2,#1,#0]
+  parentsWithSelf=[#4,#3,#2,#1,#0]
+  receiverExpression=#5
+  selectorExpression=#6
+#5 KtNameReferenceExpression 243..245 parent=#4 children=[] hash=08b73907b55c4d71 text="io"
+  parents=[#4,#3,#2,#1,#0]
+  parentsWithSelf=[#5,#4,#3,#2,#1,#0]
+  referencedName="io"
+#6 KtNameReferenceExpression 246..253 parent=#4 children=[] hash=97a9855f96a2ed97 text="element"
+  parents=[#4,#3,#2,#1,#0]
+  parentsWithSelf=[#6,#4,#3,#2,#1,#0]
+  qualifiedExpressionForSelector=#4
+  referencedName="element"
+#7 KtNameReferenceExpression 254..261 parent=#3 children=[] hash=b3d1a2cc4bb0d66c text="android"
+  parents=[#3,#2,#1,#0]
+  parentsWithSelf=[#7,#3,#2,#1,#0]
+  qualifiedExpressionForSelector=#3
+  referencedName="android"
+#8 KtNameReferenceExpression 262..273 parent=#2 children=[] hash=079aaa8e627dafad text="detektrules"
+  parents=[#2,#1,#0]
+  parentsWithSelf=[#8,#2,#1,#0]
+  qualifiedExpressionForSelector=#2
+  referencedName="detektrules"
+#9 KtImportList 275..531 parent=#0 children=[#10,#18,#26,#34,#42,#50,#60] hash=3ffd7fc83f51bef7 text="import dev.detekt.api.Config\nimport dev.detekt.api.Entity\nimport dev.detekt.api...."
+  parents=[#0]
+  parentsWithSelf=[#9,#0]
+#10 KtImportDirective 275..303 parent=#9 children=[#11] hash=f27795a926b86896 text="import dev.detekt.api.Config"
+  aliasName=null
+  importPath="dev.detekt.api.Config"
+  importPath.pathStr="dev.detekt.api.Config"
+  importedFqName="dev.detekt.api.Config"
+  importedFqName.parent="dev.detekt.api"
+  importedFqName.shortName="Config"
+  importedReference=#11
+  isAllUnder=false
+  parents=[#9,#0]
+  parentsWithSelf=[#10,#9,#0]
+#11 KtDotQualifiedExpression 282..303 parent=#10 children=[#12,#17] hash=c73cbd3f69243ec9 text="dev.detekt.api.Config"
+  parents=[#10,#9,#0]
+  parentsWithSelf=[#11,#10,#9,#0]
+  receiverExpression=#12
+  selectorExpression=#17
+#12 KtDotQualifiedExpression 282..296 parent=#11 children=[#13,#16] hash=3ee99d11b3a9e277 text="dev.detekt.api"
+  parents=[#11,#10,#9,#0]
+  parentsWithSelf=[#12,#11,#10,#9,#0]
+  receiverExpression=#13
+  selectorExpression=#16
+#13 KtDotQualifiedExpression 282..292 parent=#12 children=[#14,#15] hash=3c2d05c14e736079 text="dev.detekt"
+  parents=[#12,#11,#10,#9,#0]
+  parentsWithSelf=[#13,#12,#11,#10,#9,#0]
+  receiverExpression=#14
+  selectorExpression=#15
+#14 KtNameReferenceExpression 282..285 parent=#13 children=[] hash=ca9a2a18f461fffc text="dev"
+  parents=[#13,#12,#11,#10,#9,#0]
+  parentsWithSelf=[#14,#13,#12,#11,#10,#9,#0]
+  referencedName="dev"
+#15 KtNameReferenceExpression 286..292 parent=#13 children=[] hash=c8fdeaa152ceb05a text="detekt"
+  parents=[#13,#12,#11,#10,#9,#0]
+  parentsWithSelf=[#15,#13,#12,#11,#10,#9,#0]
+  qualifiedExpressionForSelector=#13
+  referencedName="detekt"
+#16 KtNameReferenceExpression 293..296 parent=#12 children=[] hash=e74fc019056aae07 text="api"
+  parents=[#12,#11,#10,#9,#0]
+  parentsWithSelf=[#16,#12,#11,#10,#9,#0]
+  qualifiedExpressionForSelector=#12
+  referencedName="api"
+#17 KtNameReferenceExpression 297..303 parent=#11 children=[] hash=606c6789a0e06b07 text="Config"
+  parents=[#11,#10,#9,#0]
+  parentsWithSelf=[#17,#11,#10,#9,#0]
+  qualifiedExpressionForSelector=#11
+  referencedName="Config"
+#18 KtImportDirective 304..332 parent=#9 children=[#19] hash=f299374e44acd543 text="import dev.detekt.api.Entity"
+  aliasName=null
+  importPath="dev.detekt.api.Entity"
+  importPath.pathStr="dev.detekt.api.Entity"
+  importedFqName="dev.detekt.api.Entity"
+  importedFqName.parent="dev.detekt.api"
+  importedFqName.shortName="Entity"
+  importedReference=#19
+  isAllUnder=false
+  parents=[#9,#0]
+  parentsWithSelf=[#18,#9,#0]
+#19 KtDotQualifiedExpression 311..332 parent=#18 children=[#20,#25] hash=83793ae22dc0a444 text="dev.detekt.api.Entity"
+  parents=[#18,#9,#0]
+  parentsWithSelf=[#19,#18,#9,#0]
+  receiverExpression=#20
+  selectorExpression=#25
+#20 KtDotQualifiedExpression 311..325 parent=#19 children=[#21,#24] hash=3ee99d11b3a9e277 text="dev.detekt.api"
+  parents=[#19,#18,#9,#0]
+  parentsWithSelf=[#20,#19,#18,#9,#0]
+  receiverExpression=#21
+  selectorExpression=#24
+#21 KtDotQualifiedExpression 311..321 parent=#20 children=[#22,#23] hash=3c2d05c14e736079 text="dev.detekt"
+  parents=[#20,#19,#18,#9,#0]
+  parentsWithSelf=[#21,#20,#19,#18,#9,#0]
+  receiverExpression=#22
+  selectorExpression=#23
+#22 KtNameReferenceExpression 311..314 parent=#21 children=[] hash=ca9a2a18f461fffc text="dev"
+  parents=[#21,#20,#19,#18,#9,#0]
+  parentsWithSelf=[#22,#21,#20,#19,#18,#9,#0]
+  referencedName="dev"
+#23 KtNameReferenceExpression 315..321 parent=#21 children=[] hash=c8fdeaa152ceb05a text="detekt"
+  parents=[#21,#20,#19,#18,#9,#0]
+  parentsWithSelf=[#23,#21,#20,#19,#18,#9,#0]
+  qualifiedExpressionForSelector=#21
+  referencedName="detekt"
+#24 KtNameReferenceExpression 322..325 parent=#20 children=[] hash=e74fc019056aae07 text="api"
+  parents=[#20,#19,#18,#9,#0]
+  parentsWithSelf=[#24,#20,#19,#18,#9,#0]
+  qualifiedExpressionForSelector=#20
+  referencedName="api"
+#25 KtNameReferenceExpression 326..332 parent=#19 children=[] hash=757a4c2248c0b9da text="Entity"
+  parents=[#19,#18,#9,#0]
+  parentsWithSelf=[#25,#19,#18,#9,#0]
+  qualifiedExpressionForSelector=#19
+  referencedName="Entity"
+#26 KtImportDirective 333..362 parent=#9 children=[#27] hash=656d349663e54385 text="import dev.detekt.api.Finding"
+  aliasName=null
+  importPath="dev.detekt.api.Finding"
+  importPath.pathStr="dev.detekt.api.Finding"
+  importedFqName="dev.detekt.api.Finding"
+  importedFqName.parent="dev.detekt.api"
+  importedFqName.shortName="Finding"
+  importedReference=#27
+  isAllUnder=false
+  parents=[#9,#0]
+  parentsWithSelf=[#26,#9,#0]
+#27 KtDotQualifiedExpression 340..362 parent=#26 children=[#28,#33] hash=4b39145883782eb0 text="dev.detekt.api.Finding"
+  parents=[#26,#9,#0]
+  parentsWithSelf=[#27,#26,#9,#0]
+  receiverExpression=#28
+  selectorExpression=#33
+#28 KtDotQualifiedExpression 340..354 parent=#27 children=[#29,#32] hash=3ee99d11b3a9e277 text="dev.detekt.api"
+  parents=[#27,#26,#9,#0]
+  parentsWithSelf=[#28,#27,#26,#9,#0]
+  receiverExpression=#29
+  selectorExpression=#32
+#29 KtDotQualifiedExpression 340..350 parent=#28 children=[#30,#31] hash=3c2d05c14e736079 text="dev.detekt"
+  parents=[#28,#27,#26,#9,#0]
+  parentsWithSelf=[#29,#28,#27,#26,#9,#0]
+  receiverExpression=#30
+  selectorExpression=#31
+#30 KtNameReferenceExpression 340..343 parent=#29 children=[] hash=ca9a2a18f461fffc text="dev"
+  parents=[#29,#28,#27,#26,#9,#0]
+  parentsWithSelf=[#30,#29,#28,#27,#26,#9,#0]
+  referencedName="dev"
+#31 KtNameReferenceExpression 344..350 parent=#29 children=[] hash=c8fdeaa152ceb05a text="detekt"
+  parents=[#29,#28,#27,#26,#9,#0]
+  parentsWithSelf=[#31,#29,#28,#27,#26,#9,#0]
+  qualifiedExpressionForSelector=#29
+  referencedName="detekt"
+#32 KtNameReferenceExpression 351..354 parent=#28 children=[] hash=e74fc019056aae07 text="api"
+  parents=[#28,#27,#26,#9,#0]
+  parentsWithSelf=[#32,#28,#27,#26,#9,#0]
+  qualifiedExpressionForSelector=#28
+  referencedName="api"
+#33 KtNameReferenceExpression 355..362 parent=#27 children=[] hash=0849438ad0139546 text="Finding"
+  parents=[#27,#26,#9,#0]
+  parentsWithSelf=[#33,#27,#26,#9,#0]
+  qualifiedExpressionForSelector=#27
+  referencedName="Finding"
+#34 KtImportDirective 363..389 parent=#9 children=[#35] hash=da3f54d72c675b26 text="import dev.detekt.api.Rule"
+  aliasName=null
+  importPath="dev.detekt.api.Rule"
+  importPath.pathStr="dev.detekt.api.Rule"
+  importedFqName="dev.detekt.api.Rule"
+  importedFqName.parent="dev.detekt.api"
+  importedFqName.shortName="Rule"
+  importedReference=#35
+  isAllUnder=false
+  parents=[#9,#0]
+  parentsWithSelf=[#34,#9,#0]
+#35 KtDotQualifiedExpression 370..389 parent=#34 children=[#36,#41] hash=71603c4723a15465 text="dev.detekt.api.Rule"
+  parents=[#34,#9,#0]
+  parentsWithSelf=[#35,#34,#9,#0]
+  receiverExpression=#36
+  selectorExpression=#41
+#36 KtDotQualifiedExpression 370..384 parent=#35 children=[#37,#40] hash=3ee99d11b3a9e277 text="dev.detekt.api"
+  parents=[#35,#34,#9,#0]
+  parentsWithSelf=[#36,#35,#34,#9,#0]
+  receiverExpression=#37
+  selectorExpression=#40
+#37 KtDotQualifiedExpression 370..380 parent=#36 children=[#38,#39] hash=3c2d05c14e736079 text="dev.detekt"
+  parents=[#36,#35,#34,#9,#0]
+  parentsWithSelf=[#37,#36,#35,#34,#9,#0]
+  receiverExpression=#38
+  selectorExpression=#39
+#38 KtNameReferenceExpression 370..373 parent=#37 children=[] hash=ca9a2a18f461fffc text="dev"
+  parents=[#37,#36,#35,#34,#9,#0]
+  parentsWithSelf=[#38,#37,#36,#35,#34,#9,#0]
+  referencedName="dev"
+#39 KtNameReferenceExpression 374..380 parent=#37 children=[] hash=c8fdeaa152ceb05a text="detekt"
+  parents=[#37,#36,#35,#34,#9,#0]
+  parentsWithSelf=[#39,#37,#36,#35,#34,#9,#0]
+  qualifiedExpressionForSelector=#37
+  referencedName="detekt"
+#40 KtNameReferenceExpression 381..384 parent=#36 children=[] hash=e74fc019056aae07 text="api"
+  parents=[#36,#35,#34,#9,#0]
+  parentsWithSelf=[#40,#36,#35,#34,#9,#0]
+  qualifiedExpressionForSelector=#36
+  referencedName="api"
+#41 KtNameReferenceExpression 385..389 parent=#35 children=[] hash=ea74bf2b70c27113 text="Rule"
+  parents=[#35,#34,#9,#0]
+  parentsWithSelf=[#41,#35,#34,#9,#0]
+  qualifiedExpressionForSelector=#35
+  referencedName="Rule"
+#42 KtImportDirective 390..420 parent=#9 children=[#43] hash=c80d79d78c692e25 text="import dev.detekt.api.RuleName"
+  aliasName=null
+  importPath="dev.detekt.api.RuleName"
+  importPath.pathStr="dev.detekt.api.RuleName"
+  importedFqName="dev.detekt.api.RuleName"
+  importedFqName.parent="dev.detekt.api"
+  importedFqName.shortName="RuleName"
+  importedReference=#43
+  isAllUnder=false
+  parents=[#9,#0]
+  parentsWithSelf=[#42,#9,#0]
+#43 KtDotQualifiedExpression 397..420 parent=#42 children=[#44,#49] hash=e3b2a87c58f813a6 text="dev.detekt.api.RuleName"
+  parents=[#42,#9,#0]
+  parentsWithSelf=[#43,#42,#9,#0]
+  receiverExpression=#44
+  selectorExpression=#49
+#44 KtDotQualifiedExpression 397..411 parent=#43 children=[#45,#48] hash=3ee99d11b3a9e277 text="dev.detekt.api"
+  parents=[#43,#42,#9,#0]
+  parentsWithSelf=[#44,#43,#42,#9,#0]
+  receiverExpression=#45
+  selectorExpression=#48
+#45 KtDotQualifiedExpression 397..407 parent=#44 children=[#46,#47] hash=3c2d05c14e736079 text="dev.detekt"
+  parents=[#44,#43,#42,#9,#0]
+  parentsWithSelf=[#45,#44,#43,#42,#9,#0]
+  receiverExpression=#46
+  selectorExpression=#47
+#46 KtNameReferenceExpression 397..400 parent=#45 children=[] hash=ca9a2a18f461fffc text="dev"
+  parents=[#45,#44,#43,#42,#9,#0]
+  parentsWithSelf=[#46,#45,#44,#43,#42,#9,#0]
+  referencedName="dev"
+#47 KtNameReferenceExpression 401..407 parent=#45 children=[] hash=c8fdeaa152ceb05a text="detekt"
+  parents=[#45,#44,#43,#42,#9,#0]
+  parentsWithSelf=[#47,#45,#44,#43,#42,#9,#0]
+  qualifiedExpressionForSelector=#45
+  referencedName="detekt"
+#48 KtNameReferenceExpression 408..411 parent=#44 children=[] hash=e74fc019056aae07 text="api"
+  parents=[#44,#43,#42,#9,#0]
+  parentsWithSelf=[#48,#44,#43,#42,#9,#0]
+  qualifiedExpressionForSelector=#44
+  referencedName="api"
+#49 KtNameReferenceExpression 412..420 parent=#43 children=[] hash=8d184daa3184c1b8 text="RuleName"
+  parents=[#43,#42,#9,#0]
+  parentsWithSelf=[#49,#43,#42,#9,#0]
+  qualifiedExpressionForSelector=#43
+  referencedName="RuleName"
+#50 KtImportDirective 421..469 parent=#9 children=[#51] hash=fb4d9b18d1adce2a text="import org.jetbrains.kotlin.psi.KtCallExpression"
+  aliasName=null
+  importPath="org.jetbrains.kotlin.psi.KtCallExpression"
+  importPath.pathStr="org.jetbrains.kotlin.psi.KtCallExpression"
+  importedFqName="org.jetbrains.kotlin.psi.KtCallExpression"
+  importedFqName.parent="org.jetbrains.kotlin.psi"
+  importedFqName.shortName="KtCallExpression"
+  importedReference=#51
+  isAllUnder=false
+  parents=[#9,#0]
+  parentsWithSelf=[#50,#9,#0]
+#51 KtDotQualifiedExpression 428..469 parent=#50 children=[#52,#59] hash=5caf7d373d09f5a1 text="org.jetbrains.kotlin.psi.KtCallExpression"
+  parents=[#50,#9,#0]
+  parentsWithSelf=[#51,#50,#9,#0]
+  receiverExpression=#52
+  selectorExpression=#59
+#52 KtDotQualifiedExpression 428..452 parent=#51 children=[#53,#58] hash=00b4760d934989be text="org.jetbrains.kotlin.psi"
+  parents=[#51,#50,#9,#0]
+  parentsWithSelf=[#52,#51,#50,#9,#0]
+  receiverExpression=#53
+  selectorExpression=#58
+#53 KtDotQualifiedExpression 428..448 parent=#52 children=[#54,#57] hash=8753240301a49dec text="org.jetbrains.kotlin"
+  parents=[#52,#51,#50,#9,#0]
+  parentsWithSelf=[#53,#52,#51,#50,#9,#0]
+  receiverExpression=#54
+  selectorExpression=#57
+#54 KtDotQualifiedExpression 428..441 parent=#53 children=[#55,#56] hash=1d489fce14bcab69 text="org.jetbrains"
+  parents=[#53,#52,#51,#50,#9,#0]
+  parentsWithSelf=[#54,#53,#52,#51,#50,#9,#0]
+  receiverExpression=#55
+  selectorExpression=#56
+#55 KtNameReferenceExpression 428..431 parent=#54 children=[] hash=19fb8c1921bf9f59 text="org"
+  parents=[#54,#53,#52,#51,#50,#9,#0]
+  parentsWithSelf=[#55,#54,#53,#52,#51,#50,#9,#0]
+  referencedName="org"
+#56 KtNameReferenceExpression 432..441 parent=#54 children=[] hash=f44841822bc05859 text="jetbrains"
+  parents=[#54,#53,#52,#51,#50,#9,#0]
+  parentsWithSelf=[#56,#54,#53,#52,#51,#50,#9,#0]
+  qualifiedExpressionForSelector=#54
+  referencedName="jetbrains"
+#57 KtNameReferenceExpression 442..448 parent=#53 children=[] hash=7fd823b606d64b6c text="kotlin"
+  parents=[#53,#52,#51,#50,#9,#0]
+  parentsWithSelf=[#57,#53,#52,#51,#50,#9,#0]
+  qualifiedExpressionForSelector=#53
+  referencedName="kotlin"
+#58 KtNameReferenceExpression 449..452 parent=#52 children=[] hash=77fa7919569ffbe7 text="psi"
+  parents=[#52,#51,#50,#9,#0]
+  parentsWithSelf=[#58,#52,#51,#50,#9,#0]
+  qualifiedExpressionForSelector=#52
+  referencedName="psi"
+#59 KtNameReferenceExpression 453..469 parent=#51 children=[] hash=1a29d14075f12b7c text="KtCallExpression"
+  parents=[#51,#50,#9,#0]
+  parentsWithSelf=[#59,#51,#50,#9,#0]
+  qualifiedExpressionForSelector=#51
+  referencedName="KtCallExpression"
+#60 KtImportDirective 470..531 parent=#9 children=[#61] hash=99190fb55f46bdda text="import org.jetbrains.kotlin.psi.psiUtil.getCallNameExpression"
+  aliasName=null
+  importPath="org.jetbrains.kotlin.psi.psiUtil.getCallNameExpression"
+  importPath.pathStr="org.jetbrains.kotlin.psi.psiUtil.getCallNameExpression"
+  importedFqName="org.jetbrains.kotlin.psi.psiUtil.getCallNameExpression"
+  importedFqName.parent="org.jetbrains.kotlin.psi.psiUtil"
+  importedFqName.shortName="getCallNameExpression"
+  importedReference=#61
+  isAllUnder=false
+  parents=[#9,#0]
+  parentsWithSelf=[#60,#9,#0]
+#61 KtDotQualifiedExpression 477..531 parent=#60 children=[#62,#71] hash=97d3a8284dbff25b text="org.jetbrains.kotlin.psi.psiUtil.getCallNameExpression"
+  parents=[#60,#9,#0]
+  parentsWithSelf=[#61,#60,#9,#0]
+  receiverExpression=#62
+  selectorExpression=#71
+#62 KtDotQualifiedExpression 477..509 parent=#61 children=[#63,#70] hash=71bafae4f3107e5c text="org.jetbrains.kotlin.psi.psiUtil"
+  parents=[#61,#60,#9,#0]
+  parentsWithSelf=[#62,#61,#60,#9,#0]
+  receiverExpression=#63
+  selectorExpression=#70
+#63 KtDotQualifiedExpression 477..501 parent=#62 children=[#64,#69] hash=00b4760d934989be text="org.jetbrains.kotlin.psi"
+  parents=[#62,#61,#60,#9,#0]
+  parentsWithSelf=[#63,#62,#61,#60,#9,#0]
+  receiverExpression=#64
+  selectorExpression=#69
+#64 KtDotQualifiedExpression 477..497 parent=#63 children=[#65,#68] hash=8753240301a49dec text="org.jetbrains.kotlin"
+  parents=[#63,#62,#61,#60,#9,#0]
+  parentsWithSelf=[#64,#63,#62,#61,#60,#9,#0]
+  receiverExpression=#65
+  selectorExpression=#68
+#65 KtDotQualifiedExpression 477..490 parent=#64 children=[#66,#67] hash=1d489fce14bcab69 text="org.jetbrains"
+  parents=[#64,#63,#62,#61,#60,#9,#0]
+  parentsWithSelf=[#65,#64,#63,#62,#61,#60,#9,#0]
+  receiverExpression=#66
+  selectorExpression=#67
+#66 KtNameReferenceExpression 477..480 parent=#65 children=[] hash=19fb8c1921bf9f59 text="org"
+  parents=[#65,#64,#63,#62,#61,#60,#9,#0]
+  parentsWithSelf=[#66,#65,#64,#63,#62,#61,#60,#9,#0]
+  referencedName="org"
+#67 KtNameReferenceExpression 481..490 parent=#65 children=[] hash=f44841822bc05859 text="jetbrains"
+  parents=[#65,#64,#63,#62,#61,#60,#9,#0]
+  parentsWithSelf=[#67,#65,#64,#63,#62,#61,#60,#9,#0]
+  qualifiedExpressionForSelector=#65
+  referencedName="jetbrains"
+#68 KtNameReferenceExpression 491..497 parent=#64 children=[] hash=7fd823b606d64b6c text="kotlin"
+  parents=[#64,#63,#62,#61,#60,#9,#0]
+  parentsWithSelf=[#68,#64,#63,#62,#61,#60,#9,#0]
+  qualifiedExpressionForSelector=#64
+  referencedName="kotlin"
+#69 KtNameReferenceExpression 498..501 parent=#63 children=[] hash=77fa7919569ffbe7 text="psi"
+  parents=[#63,#62,#61,#60,#9,#0]
+  parentsWithSelf=[#69,#63,#62,#61,#60,#9,#0]
+  qualifiedExpressionForSelector=#63
+  referencedName="psi"
+#70 KtNameReferenceExpression 502..509 parent=#62 children=[] hash=192184323b32f7e3 text="psiUtil"
+  parents=[#62,#61,#60,#9,#0]
+  parentsWithSelf=[#70,#62,#61,#60,#9,#0]
+  qualifiedExpressionForSelector=#62
+  referencedName="psiUtil"
+#71 KtNameReferenceExpression 510..531 parent=#61 children=[] hash=41cd3be4b3784c76 text="getCallNameExpression"
+  parents=[#61,#60,#9,#0]
+  parentsWithSelf=[#71,#61,#60,#9,#0]
+  qualifiedExpressionForSelector=#61
+  referencedName="getCallNameExpression"
+#72 KtClass 533..1543 parent=#0 children=[#73,#79,#99] hash=dc252680a8efa439 text="class RunCatchingRule(config: Config) : Rule(\n    config = config,\n    descripti..."
+  annotationEntries=[]
+  body=#99
+  containingClassOrObject=null
+  declarations=[#100,#108]
+  desc.KtCallExpression.any=true
+  desc.KtCallExpression.count=6
+  desc.KtCallExpression.first=#102
+  desc.KtClass.count=1
+  desc.KtNamedFunction.count=1
+  desc.KtProperty.count=4
+  desc.KtReferenceExpression.count=36
+  desc.KtReturnExpression.count=1
+  fqName="io.element.android.detektrules.RunCatchingRule"
+  isAbstract=false
+  isAnnotation=false
+  isData=false
+  isEnum=false
+  isInner=false
+  isInterface=false
+  isInternal=false
+  isLocal=false
+  isPrivate=false
+  isProtected=false
+  isPublic=true
+  isSealed=false
+  isTopLevel=true
+  isValue=false
+  modifierList=null
+  modifiers=[]
+  name="RunCatchingRule"
+  nameIdentifier=leaf(539..554,"RunCatchingRule")
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#0]
+  parentsWithSelf=[#72,#0]
+  primaryConstructor=#73
+  psiTreeUtil.collectElementsOfType.KtCallExpression.count=6
+  psiTreeUtil.collectElementsOfType.KtNamedFunction.count=1
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  secondaryConstructors=[]
+  superTypeListEntries=[#80]
+  visibilityModifierType=null
+#73 KtPrimaryConstructor 554..570 parent=#72 children=[#74] hash=b3ef0e34b89baec4 text="(config: Config)"
+  annotationEntries=[]
+  bodyBlockExpression=null
+  bodyExpression=null
+  containingClassOrObject=#72
+  fqName=null
+  hasBlockBody=false
+  hasBody=false
+  isAbstract=false
+  isExtension=false
+  isInternal=false
+  isPrivate=false
+  isProtected=false
+  isPublic=true
+  modifierList=null
+  modifiers=[]
+  name="RunCatchingRule"
+  nameIdentifier=null
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#72,#0]
+  parentsWithSelf=[#73,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  receiverTypeReference=null
+  strictParent.KtClassOrObject=#72
+  typeReference=null
+  valueParameterList=#74
+  valueParameters=[#75]
+  visibilityModifierType=null
+#74 KtParameterList 554..570 parent=#73 children=[#75] hash=b3ef0e34b89baec4 text="(config: Config)"
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#73,#72,#0]
+  parentsWithSelf=[#74,#73,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+#75 KtParameter 555..569 parent=#74 children=[#76] hash=396a5d05cc8dc127 text="config: Config"
+  annotationEntries=[]
+  containingClassOrObject=#72
+  defaultValue=null
+  fqName=null
+  hasDefaultValue=false
+  hasValOrVar=false
+  isAbstract=false
+  isExtension=false
+  isInternal=false
+  isMutable=false
+  isPrivate=false
+  isProtected=false
+  isPublic=true
+  modifierList=null
+  modifiers=[]
+  name="config"
+  nameIdentifier=leaf(555..561,"config")
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#74,#73,#72,#0]
+  parentsWithSelf=[#75,#74,#73,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  receiverTypeReference=null
+  strictParent.KtClassOrObject=#72
+  typeReference=#76
+  valueParameterList=null
+  valueParameters=[]
+  visibilityModifierType=null
+#76 KtTypeReference 563..569 parent=#75 children=[#77] hash=606c6789a0e06b07 text="Config"
+  annotationEntries=[]
+  isAbstract=false
+  isInternal=false
+  isPrivate=false
+  isProtected=false
+  isPublic=true
+  modifierList=null
+  modifiers=[]
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#75,#74,#73,#72,#0]
+  parentsWithSelf=[#76,#75,#74,#73,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+  typeElement=#77
+  visibilityModifierType=null
+#77 KtUserType 563..569 parent=#76 children=[#78] hash=606c6789a0e06b07 text="Config"
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#76,#75,#74,#73,#72,#0]
+  parentsWithSelf=[#77,#76,#75,#74,#73,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  qualifier=null
+  referencedName="Config"
+  strictParent.KtClassOrObject=#72
+  typeArguments=[]
+#78 KtNameReferenceExpression 563..569 parent=#77 children=[] hash=606c6789a0e06b07 text="Config"
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#77,#76,#75,#74,#73,#72,#0]
+  parentsWithSelf=[#78,#77,#76,#75,#74,#73,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  referencedName="Config"
+  strictParent.KtClassOrObject=#72
+#79 KtSuperTypeList 573..772 parent=#72 children=[#80] hash=3a18ac6b13360de7 text="Rule(\n    config = config,\n    description = \"Avoid using `runCatching`, use `ru..."
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#72,#0]
+  parentsWithSelf=[#79,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+#80 KtSuperTypeCallEntry 573..772 parent=#79 children=[#81,#85] hash=3a18ac6b13360de7 text="Rule(\n    config = config,\n    description = \"Avoid using `runCatching`, use `ru..."
+  calleeExpression=#81
+  lambdaArguments=[]
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#79,#72,#0]
+  parentsWithSelf=[#80,#79,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+  typeArguments=[]
+  typeAsUserType=#83
+  typeReference=#82
+  valueArgumentList=#85
+  valueArguments=[#86,#90]
+#81 KtConstructorCalleeExpression 573..577 parent=#80 children=[#82] hash=ea74bf2b70c27113 text="Rule"
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#80,#79,#72,#0]
+  parentsWithSelf=[#81,#80,#79,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+#82 KtTypeReference 573..577 parent=#81 children=[#83] hash=ea74bf2b70c27113 text="Rule"
+  annotationEntries=[]
+  isAbstract=false
+  isInternal=false
+  isPrivate=false
+  isProtected=false
+  isPublic=true
+  modifierList=null
+  modifiers=[]
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#81,#80,#79,#72,#0]
+  parentsWithSelf=[#82,#81,#80,#79,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+  typeElement=#83
+  visibilityModifierType=null
+#83 KtUserType 573..577 parent=#82 children=[#84] hash=ea74bf2b70c27113 text="Rule"
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#82,#81,#80,#79,#72,#0]
+  parentsWithSelf=[#83,#82,#81,#80,#79,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  qualifier=null
+  referencedName="Rule"
+  strictParent.KtClassOrObject=#72
+  typeArguments=[]
+#84 KtNameReferenceExpression 573..577 parent=#83 children=[] hash=ea74bf2b70c27113 text="Rule"
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#83,#82,#81,#80,#79,#72,#0]
+  parentsWithSelf=[#84,#83,#82,#81,#80,#79,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  referencedName="Rule"
+  strictParent.KtClassOrObject=#72
+#85 KtValueArgumentList 577..772 parent=#80 children=[#86,#90] hash=ee493ce1bc0c8ee1 text="(\n    config = config,\n    description = \"Avoid using `runCatching`, use `runCat..."
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#80,#79,#72,#0]
+  parentsWithSelf=[#85,#80,#79,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+#86 KtValueArgument 583..598 parent=#85 children=[#87,#89] hash=ea5b3aa9c586fe76 text="config = config"
+  argumentExpression=#89
+  argumentName="config"
+  isNamed=true
+  isSpread=false
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#85,#80,#79,#72,#0]
+  parentsWithSelf=[#86,#85,#80,#79,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+#87 KtValueArgumentName 583..589 parent=#86 children=[#88] hash=78039475c6a50527 text="config"
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#86,#85,#80,#79,#72,#0]
+  parentsWithSelf=[#87,#86,#85,#80,#79,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+#88 KtNameReferenceExpression 583..589 parent=#87 children=[] hash=78039475c6a50527 text="config"
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#87,#86,#85,#80,#79,#72,#0]
+  parentsWithSelf=[#88,#87,#86,#85,#80,#79,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  referencedName="config"
+  strictParent.KtClassOrObject=#72
+#89 KtNameReferenceExpression 592..598 parent=#86 children=[] hash=78039475c6a50527 text="config"
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#86,#85,#80,#79,#72,#0]
+  parentsWithSelf=[#89,#86,#85,#80,#79,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  referencedName="config"
+  strictParent.KtClassOrObject=#72
+#90 KtValueArgument 604..769 parent=#85 children=[#91,#93] hash=f2a4d47395ea1945 text="description = \"Avoid using `runCatching`, use `runCatchingExceptions` or `tryOrN..."
+  argumentExpression=#93
+  argumentName="description"
+  isNamed=true
+  isSpread=false
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#85,#80,#79,#72,#0]
+  parentsWithSelf=[#90,#85,#80,#79,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+#91 KtValueArgumentName 604..615 parent=#90 children=[#92] hash=0cc44970c8397929 text="description"
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#90,#85,#80,#79,#72,#0]
+  parentsWithSelf=[#91,#90,#85,#80,#79,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+#92 KtNameReferenceExpression 604..615 parent=#91 children=[] hash=0cc44970c8397929 text="description"
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#91,#90,#85,#80,#79,#72,#0]
+  parentsWithSelf=[#92,#91,#90,#85,#80,#79,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  referencedName="description"
+  strictParent.KtClassOrObject=#72
+#93 KtBinaryExpression 618..769 parent=#90 children=[#94,#96,#97] hash=ada0aa4f0f479b08 text="\"Avoid using `runCatching`, use `runCatchingExceptions` or `tryOrNull` instead. ..."
+  left=#94
+  nonStrictParent.KtClassOrObject=#72
+  operationReference=#96
+  operationToken=PLUS
+  parents=[#90,#85,#80,#79,#72,#0]
+  parentsWithSelf=[#93,#90,#85,#80,#79,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  right=#97
+  strictParent.KtClassOrObject=#72
+#94 KtStringTemplateExpression 618..699 parent=#93 children=[#95] hash=89a1c09dc70c93bf text="\"Avoid using `runCatching`, use `runCatchingExceptions` or `tryOrNull` instead. ..."
+  entries=[#95]
+  hasInterpolation=false
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#93,#90,#85,#80,#79,#72,#0]
+  parentsWithSelf=[#94,#93,#90,#85,#80,#79,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+#95 KtLiteralStringTemplateEntry 619..698 parent=#94 children=[] hash=c87a023ff5ef8127 text="Avoid using `runCatching`, use `runCatchingExceptions` or `tryOrNull` instead. "
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#94,#93,#90,#85,#80,#79,#72,#0]
+  parentsWithSelf=[#95,#94,#93,#90,#85,#80,#79,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+#96 KtOperationReferenceExpression 700..701 parent=#93 children=[] hash=af63a64c860190ca text="+"
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#93,#90,#85,#80,#79,#72,#0]
+  parentsWithSelf=[#96,#93,#90,#85,#80,#79,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  referencedName="+"
+  strictParent.KtClassOrObject=#72
+#97 KtStringTemplateExpression 710..769 parent=#93 children=[#98] hash=d2e7f1a1f0721c87 text="\"Avoid `mapCatching`, use `mapCatchingExceptions` instead.\""
+  entries=[#98]
+  hasInterpolation=false
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#93,#90,#85,#80,#79,#72,#0]
+  parentsWithSelf=[#97,#93,#90,#85,#80,#79,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+#98 KtLiteralStringTemplateEntry 711..768 parent=#97 children=[] hash=e325d6505ee5b23f text="Avoid `mapCatching`, use `mapCatchingExceptions` instead."
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#97,#93,#90,#85,#80,#79,#72,#0]
+  parentsWithSelf=[#98,#97,#93,#90,#85,#80,#79,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+#99 KtClassBody 773..1543 parent=#72 children=[#100,#108] hash=50ed4afae2925c96 text="{\n    override val ruleName = RuleName(\"RunCatchingNotAllowed\")\n\n    override fu..."
+  declarations=[#100,#108]
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#72,#0]
+  parentsWithSelf=[#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+#100 KtProperty 779..836 parent=#99 children=[#101,#102] hash=bd2b5845aabc65cb text="override val ruleName = RuleName(\"RunCatchingNotAllowed\")"
+  annotationEntries=[]
+  containingClassOrObject=#72
+  delegate=null
+  delegateExpression=null
+  desc.KtCallExpression.any=true
+  desc.KtCallExpression.count=1
+  desc.KtCallExpression.first=#102
+  desc.KtClass.count=0
+  desc.KtNamedFunction.count=0
+  desc.KtProperty.count=1
+  desc.KtReferenceExpression.count=2
+  desc.KtReturnExpression.count=0
+  fqName="io.element.android.detektrules.RunCatchingRule.ruleName"
+  getter=null
+  hasDelegate=false
+  hasInitializer=true
+  initializer=#102
+  isAbstract=false
+  isExtension=false
+  isInternal=false
+  isLocal=false
+  isPrivate=false
+  isProtected=false
+  isPublic=true
+  isTopLevel=false
+  isVar=false
+  modifierList=#101
+  modifiers=[override]
+  name="ruleName"
+  nameIdentifier=leaf(792..800,"ruleName")
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#99,#72,#0]
+  parentsWithSelf=[#100,#99,#72,#0]
+  psiTreeUtil.collectElementsOfType.KtCallExpression.count=1
+  psiTreeUtil.collectElementsOfType.KtNamedFunction.count=0
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  receiverTypeReference=null
+  setter=null
+  strictParent.KtClassOrObject=#72
+  typeReference=null
+  valueParameterList=null
+  valueParameters=[]
+  visibilityModifierType=null
+#101 KtDeclarationModifierList 779..787 parent=#100 children=[] hash=c5726f7f4345bb1d text="override"
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#100,#99,#72,#0]
+  parentsWithSelf=[#101,#100,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+#102 KtCallExpression 803..836 parent=#100 children=[#103,#104] hash=7805c48ef64f1b04 text="RuleName(\"RunCatchingNotAllowed\")"
+  callNameExpression=#103
+  calleeExpression=#103
+  lambdaArguments=[]
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#100,#99,#72,#0]
+  parentsWithSelf=[#102,#100,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+  typeArguments=[]
+  valueArgumentList=#104
+  valueArguments=[#105]
+#103 KtNameReferenceExpression 803..811 parent=#102 children=[] hash=8d184daa3184c1b8 text="RuleName"
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#102,#100,#99,#72,#0]
+  parentsWithSelf=[#103,#102,#100,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  referencedName="RuleName"
+  strictParent.KtClassOrObject=#72
+#104 KtValueArgumentList 811..836 parent=#102 children=[#105] hash=cc37f8460848e68b text="(\"RunCatchingNotAllowed\")"
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#102,#100,#99,#72,#0]
+  parentsWithSelf=[#104,#102,#100,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+#105 KtValueArgument 812..835 parent=#104 children=[#106] hash=73388175b86e23fa text="\"RunCatchingNotAllowed\""
+  argumentExpression=#106
+  argumentName=null
+  isNamed=false
+  isSpread=false
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#104,#102,#100,#99,#72,#0]
+  parentsWithSelf=[#105,#104,#102,#100,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+#106 KtStringTemplateExpression 812..835 parent=#105 children=[#107] hash=73388175b86e23fa text="\"RunCatchingNotAllowed\""
+  entries=[#107]
+  hasInterpolation=false
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#105,#104,#102,#100,#99,#72,#0]
+  parentsWithSelf=[#106,#105,#104,#102,#100,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+#107 KtLiteralStringTemplateEntry 813..834 parent=#106 children=[] hash=137af1b31af4ad7c text="RunCatchingNotAllowed"
+  nonStrictParent.KtClassOrObject=#72
+  parents=[#106,#105,#104,#102,#100,#99,#72,#0]
+  parentsWithSelf=[#107,#106,#105,#104,#102,#100,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+#108 KtNamedFunction 842..1541 parent=#99 children=[#109,#110,#115] hash=ac11cb780457c338 text="override fun visitCallExpression(expression: KtCallExpression) {\n        super.v..."
+  annotationEntries=[]
+  bodyBlockExpression=#115
+  bodyExpression=#115
+  containingClassOrObject=#72
+  desc.KtCallExpression.any=true
+  desc.KtCallExpression.count=5
+  desc.KtCallExpression.first=#119
+  desc.KtClass.count=0
+  desc.KtNamedFunction.count=1
+  desc.KtProperty.count=3
+  desc.KtReferenceExpression.count=28
+  desc.KtReturnExpression.count=1
+  fqName="io.element.android.detektrules.RunCatchingRule.visitCallExpression"
+  hasBlockBody=true
+  hasBody=true
+  isAbstract=false
+  isExtension=false
+  isInternal=false
+  isLocal=false
+  isPrivate=false
+  isProtected=false
+  isPublic=true
+  isTopLevel=false
+  modifierList=#109
+  modifiers=[override]
+  name="visitCallExpression"
+  nameIdentifier=leaf(855..874,"visitCallExpression")
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#99,#72,#0]
+  parentsWithSelf=[#108,#99,#72,#0]
+  psiTreeUtil.collectElementsOfType.KtCallExpression.count=5
+  psiTreeUtil.collectElementsOfType.KtNamedFunction.count=1
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  receiverTypeReference=null
+  strictParent.KtClassOrObject=#72
+  typeReference=null
+  valueParameterList=#110
+  valueParameters=[#111]
+  visibilityModifierType=null
+#109 KtDeclarationModifierList 842..850 parent=#108 children=[] hash=c5726f7f4345bb1d text="override"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#108,#99,#72,#0]
+  parentsWithSelf=[#109,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#110 KtParameterList 874..904 parent=#108 children=[#111] hash=93501d80626f0375 text="(expression: KtCallExpression)"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#108,#99,#72,#0]
+  parentsWithSelf=[#110,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#111 KtParameter 875..903 parent=#110 children=[#112] hash=1f5960bac3d4b678 text="expression: KtCallExpression"
+  annotationEntries=[]
+  containingClassOrObject=null
+  defaultValue=null
+  fqName=null
+  hasDefaultValue=false
+  hasValOrVar=false
+  isAbstract=false
+  isExtension=false
+  isInternal=false
+  isMutable=false
+  isPrivate=false
+  isProtected=false
+  isPublic=true
+  modifierList=null
+  modifiers=[]
+  name="expression"
+  nameIdentifier=leaf(875..885,"expression")
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#110,#108,#99,#72,#0]
+  parentsWithSelf=[#111,#110,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  receiverTypeReference=null
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+  typeReference=#112
+  valueParameterList=null
+  valueParameters=[]
+  visibilityModifierType=null
+#112 KtTypeReference 887..903 parent=#111 children=[#113] hash=1a29d14075f12b7c text="KtCallExpression"
+  annotationEntries=[]
+  isAbstract=false
+  isInternal=false
+  isPrivate=false
+  isProtected=false
+  isPublic=true
+  modifierList=null
+  modifiers=[]
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#111,#110,#108,#99,#72,#0]
+  parentsWithSelf=[#112,#111,#110,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+  typeElement=#113
+  visibilityModifierType=null
+#113 KtUserType 887..903 parent=#112 children=[#114] hash=1a29d14075f12b7c text="KtCallExpression"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#112,#111,#110,#108,#99,#72,#0]
+  parentsWithSelf=[#113,#112,#111,#110,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  qualifier=null
+  referencedName="KtCallExpression"
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+  typeArguments=[]
+#114 KtNameReferenceExpression 887..903 parent=#113 children=[] hash=1a29d14075f12b7c text="KtCallExpression"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#113,#112,#111,#110,#108,#99,#72,#0]
+  parentsWithSelf=[#114,#113,#112,#111,#110,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  referencedName="KtCallExpression"
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#115 KtBlockExpression 905..1541 parent=#108 children=[#116,#124,#133,#141,#149] hash=506008741b124ed6 text="{\n        super.visitCallExpression(expression)\n\n        val callNameExpression ..."
+  desc.KtCallExpression.any=true
+  desc.KtCallExpression.count=5
+  desc.KtCallExpression.first=#119
+  desc.KtClass.count=0
+  desc.KtNamedFunction.count=0
+  desc.KtProperty.count=3
+  desc.KtReferenceExpression.count=27
+  desc.KtReturnExpression.count=1
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#108,#99,#72,#0]
+  parentsWithSelf=[#115,#108,#99,#72,#0]
+  psiTreeUtil.collectElementsOfType.KtCallExpression.count=5
+  psiTreeUtil.collectElementsOfType.KtNamedFunction.count=0
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  statements=[#116,#124,#133,#141,#149]
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#116 KtDotQualifiedExpression 915..952 parent=#115 children=[#117,#119] hash=f28f39a91526875e text="super.visitCallExpression(expression)"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#115,#108,#99,#72,#0]
+  parentsWithSelf=[#116,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  receiverExpression=#117
+  selectorExpression=#119
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#117 KtSuperExpression 915..920 parent=#116 children=[#118] hash=d0d708b40e957634 text="super"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#116,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#117,#116,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#118 KtNameReferenceExpression 915..920 parent=#117 children=[] hash=d0d708b40e957634 text="super"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#117,#116,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#118,#117,#116,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  referencedName="super"
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#119 KtCallExpression 921..952 parent=#116 children=[#120,#121] hash=7f2a554f71c6180b text="visitCallExpression(expression)"
+  callNameExpression=#120
+  calleeExpression=#120
+  lambdaArguments=[]
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#116,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#119,#116,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  qualifiedExpressionForSelector=#116
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+  typeArguments=[]
+  valueArgumentList=#121
+  valueArguments=[#122]
+#120 KtNameReferenceExpression 921..940 parent=#119 children=[] hash=019dcd2df8869cae text="visitCallExpression"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#119,#116,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#120,#119,#116,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  referencedName="visitCallExpression"
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#121 KtValueArgumentList 940..952 parent=#119 children=[#122] hash=87721b7ac655fb70 text="(expression)"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#119,#116,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#121,#119,#116,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#122 KtValueArgument 941..951 parent=#121 children=[#123] hash=ec6883a08a3083cb text="expression"
+  argumentExpression=#123
+  argumentName=null
+  isNamed=false
+  isSpread=false
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#121,#119,#116,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#122,#121,#119,#116,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#123 KtNameReferenceExpression 941..951 parent=#122 children=[] hash=ec6883a08a3083cb text="expression"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#122,#121,#119,#116,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#123,#122,#121,#119,#116,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  referencedName="expression"
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#124 KtProperty 962..1031 parent=#115 children=[#125] hash=6a5c9b4a7d3ce8fd text="val callNameExpression = expression.getCallNameExpression() ?: return"
+  annotationEntries=[]
+  containingClassOrObject=null
+  delegate=null
+  delegateExpression=null
+  desc.KtCallExpression.any=true
+  desc.KtCallExpression.count=1
+  desc.KtCallExpression.first=#128
+  desc.KtClass.count=0
+  desc.KtNamedFunction.count=0
+  desc.KtProperty.count=1
+  desc.KtReferenceExpression.count=4
+  desc.KtReturnExpression.count=1
+  fqName=null
+  getter=null
+  hasDelegate=false
+  hasInitializer=true
+  initializer=#125
+  isAbstract=false
+  isExtension=false
+  isInternal=false
+  isLocal=true
+  isPrivate=false
+  isProtected=false
+  isPublic=true
+  isTopLevel=false
+  isVar=false
+  modifierList=null
+  modifiers=[]
+  name="callNameExpression"
+  nameIdentifier=leaf(966..984,"callNameExpression")
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#115,#108,#99,#72,#0]
+  parentsWithSelf=[#124,#115,#108,#99,#72,#0]
+  psiTreeUtil.collectElementsOfType.KtCallExpression.count=1
+  psiTreeUtil.collectElementsOfType.KtNamedFunction.count=0
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  receiverTypeReference=null
+  setter=null
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+  typeReference=null
+  valueParameterList=null
+  valueParameters=[]
+  visibilityModifierType=null
+#125 KtBinaryExpression 987..1031 parent=#124 children=[#126,#131,#132] hash=b954bf2080a07802 text="expression.getCallNameExpression() ?: return"
+  left=#126
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  operationReference=#131
+  operationToken=ELVIS
+  parents=[#124,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#125,#124,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  right=#132
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#126 KtDotQualifiedExpression 987..1021 parent=#125 children=[#127,#128] hash=cc8685d8d1c8b08f text="expression.getCallNameExpression()"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#125,#124,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#126,#125,#124,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  receiverExpression=#127
+  selectorExpression=#128
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#127 KtNameReferenceExpression 987..997 parent=#126 children=[] hash=ec6883a08a3083cb text="expression"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#126,#125,#124,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#127,#126,#125,#124,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  referencedName="expression"
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#128 KtCallExpression 998..1021 parent=#126 children=[#129,#130] hash=d14b16b502b752c9 text="getCallNameExpression()"
+  callNameExpression=#129
+  calleeExpression=#129
+  lambdaArguments=[]
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#126,#125,#124,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#128,#126,#125,#124,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  qualifiedExpressionForSelector=#126
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+  typeArguments=[]
+  valueArgumentList=#130
+  valueArguments=[]
+#129 KtNameReferenceExpression 998..1019 parent=#128 children=[] hash=41cd3be4b3784c76 text="getCallNameExpression"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#128,#126,#125,#124,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#129,#128,#126,#125,#124,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  referencedName="getCallNameExpression"
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#130 KtValueArgumentList 1019..1021 parent=#128 children=[] hash=07e11f07b4a6665a text="()"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#128,#126,#125,#124,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#130,#128,#126,#125,#124,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#131 KtOperationReferenceExpression 1022..1024 parent=#125 children=[] hash=080d0c07b4cb80fc text="?:"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#125,#124,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#131,#125,#124,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  referencedName="?:"
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#132 KtReturnExpression 1025..1031 parent=#125 children=[] hash=c5c7b983377cad5f text="return"
+  labelName=null
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#125,#124,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#132,#125,#124,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  returnedExpression=null
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#133 KtProperty 1040..1105 parent=#115 children=[#134] hash=18933ba66499f8e9 text="val hasRunCatchingCall = callNameExpression.text == \"runCatching\""
+  annotationEntries=[]
+  containingClassOrObject=null
+  delegate=null
+  delegateExpression=null
+  desc.KtCallExpression.any=false
+  desc.KtCallExpression.count=0
+  desc.KtCallExpression.first=null
+  desc.KtClass.count=0
+  desc.KtNamedFunction.count=0
+  desc.KtProperty.count=1
+  desc.KtReferenceExpression.count=3
+  desc.KtReturnExpression.count=0
+  fqName=null
+  getter=null
+  hasDelegate=false
+  hasInitializer=true
+  initializer=#134
+  isAbstract=false
+  isExtension=false
+  isInternal=false
+  isLocal=true
+  isPrivate=false
+  isProtected=false
+  isPublic=true
+  isTopLevel=false
+  isVar=false
+  modifierList=null
+  modifiers=[]
+  name="hasRunCatchingCall"
+  nameIdentifier=leaf(1044..1062,"hasRunCatchingCall")
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#115,#108,#99,#72,#0]
+  parentsWithSelf=[#133,#115,#108,#99,#72,#0]
+  psiTreeUtil.collectElementsOfType.KtCallExpression.count=0
+  psiTreeUtil.collectElementsOfType.KtNamedFunction.count=0
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  receiverTypeReference=null
+  setter=null
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+  typeReference=null
+  valueParameterList=null
+  valueParameters=[]
+  visibilityModifierType=null
+#134 KtBinaryExpression 1065..1105 parent=#133 children=[#135,#138,#139] hash=d8afbf00adda4949 text="callNameExpression.text == \"runCatching\""
+  left=#135
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  operationReference=#138
+  operationToken=EQEQ
+  parents=[#133,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#134,#133,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  right=#139
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#135 KtDotQualifiedExpression 1065..1088 parent=#134 children=[#136,#137] hash=5508f8e89e08c571 text="callNameExpression.text"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#134,#133,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#135,#134,#133,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  receiverExpression=#136
+  selectorExpression=#137
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#136 KtNameReferenceExpression 1065..1083 parent=#135 children=[] hash=811cf502fd703a10 text="callNameExpression"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#135,#134,#133,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#136,#135,#134,#133,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  referencedName="callNameExpression"
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#137 KtNameReferenceExpression 1084..1088 parent=#135 children=[] hash=fa04f4ef1995407e text="text"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#135,#134,#133,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#137,#135,#134,#133,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  qualifiedExpressionForSelector=#135
+  referencedName="text"
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#138 KtOperationReferenceExpression 1089..1091 parent=#134 children=[] hash=08068707b4c6334f text="=="
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#134,#133,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#138,#134,#133,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  referencedName="=="
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#139 KtStringTemplateExpression 1092..1105 parent=#134 children=[#140] hash=3f578b12d5820613 text="\"runCatching\""
+  entries=[#140]
+  hasInterpolation=false
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#134,#133,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#139,#134,#133,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#140 KtLiteralStringTemplateEntry 1093..1104 parent=#139 children=[] hash=02c535f9ceb3ab43 text="runCatching"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#139,#134,#133,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#140,#139,#134,#133,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#141 KtProperty 1114..1179 parent=#115 children=[#142] hash=eaf1a97f287ef329 text="val hasMapCatchingCall = callNameExpression.text == \"mapCatching\""
+  annotationEntries=[]
+  containingClassOrObject=null
+  delegate=null
+  delegateExpression=null
+  desc.KtCallExpression.any=false
+  desc.KtCallExpression.count=0
+  desc.KtCallExpression.first=null
+  desc.KtClass.count=0
+  desc.KtNamedFunction.count=0
+  desc.KtProperty.count=1
+  desc.KtReferenceExpression.count=3
+  desc.KtReturnExpression.count=0
+  fqName=null
+  getter=null
+  hasDelegate=false
+  hasInitializer=true
+  initializer=#142
+  isAbstract=false
+  isExtension=false
+  isInternal=false
+  isLocal=true
+  isPrivate=false
+  isProtected=false
+  isPublic=true
+  isTopLevel=false
+  isVar=false
+  modifierList=null
+  modifiers=[]
+  name="hasMapCatchingCall"
+  nameIdentifier=leaf(1118..1136,"hasMapCatchingCall")
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#115,#108,#99,#72,#0]
+  parentsWithSelf=[#141,#115,#108,#99,#72,#0]
+  psiTreeUtil.collectElementsOfType.KtCallExpression.count=0
+  psiTreeUtil.collectElementsOfType.KtNamedFunction.count=0
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  receiverTypeReference=null
+  setter=null
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+  typeReference=null
+  valueParameterList=null
+  valueParameters=[]
+  visibilityModifierType=null
+#142 KtBinaryExpression 1139..1179 parent=#141 children=[#143,#146,#147] hash=e0e2f644f68ca7a4 text="callNameExpression.text == \"mapCatching\""
+  left=#143
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  operationReference=#146
+  operationToken=EQEQ
+  parents=[#141,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#142,#141,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  right=#147
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#143 KtDotQualifiedExpression 1139..1162 parent=#142 children=[#144,#145] hash=5508f8e89e08c571 text="callNameExpression.text"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#142,#141,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#143,#142,#141,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  receiverExpression=#144
+  selectorExpression=#145
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#144 KtNameReferenceExpression 1139..1157 parent=#143 children=[] hash=811cf502fd703a10 text="callNameExpression"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#143,#142,#141,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#144,#143,#142,#141,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  referencedName="callNameExpression"
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#145 KtNameReferenceExpression 1158..1162 parent=#143 children=[] hash=fa04f4ef1995407e text="text"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#143,#142,#141,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#145,#143,#142,#141,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  qualifiedExpressionForSelector=#143
+  referencedName="text"
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#146 KtOperationReferenceExpression 1163..1165 parent=#142 children=[] hash=08068707b4c6334f text="=="
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#142,#141,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#146,#142,#141,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  referencedName="=="
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#147 KtStringTemplateExpression 1166..1179 parent=#142 children=[#148] hash=f16c62df90ee9506 text="\"mapCatching\""
+  entries=[#148]
+  hasInterpolation=false
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#142,#141,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#147,#142,#141,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#148 KtLiteralStringTemplateEntry 1167..1178 parent=#147 children=[] hash=f7b40e39a68b1100 text="mapCatching"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#147,#142,#141,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#148,#147,#142,#141,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#149 KtIfExpression 1188..1535 parent=#115 children=[#150,#155] hash=8156a1a5865e0d2f text="if (hasRunCatchingCall || hasMapCatchingCall) {\n            report(\n            ..."
+  condition=#151
+  else=null
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#115,#108,#99,#72,#0]
+  parentsWithSelf=[#149,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+  then=#156
+#150 KtContainerNode 1192..1232 parent=#149 children=[#151] hash=6adb34d345eee2fa text="hasRunCatchingCall || hasMapCatchingCall"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#149,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#150,#149,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#151 KtBinaryExpression 1192..1232 parent=#150 children=[#152,#153,#154] hash=6adb34d345eee2fa text="hasRunCatchingCall || hasMapCatchingCall"
+  left=#152
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  operationReference=#153
+  operationToken=OROR
+  parents=[#150,#149,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#151,#150,#149,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  right=#154
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#152 KtNameReferenceExpression 1192..1210 parent=#151 children=[] hash=56eecbcbb2674281 text="hasRunCatchingCall"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#151,#150,#149,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#152,#151,#150,#149,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  referencedName="hasRunCatchingCall"
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#153 KtOperationReferenceExpression 1211..1213 parent=#151 children=[] hash=08e34c07b581a8a5 text="||"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#151,#150,#149,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#153,#151,#150,#149,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  referencedName="||"
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#154 KtNameReferenceExpression 1214..1232 parent=#151 children=[] hash=2907f5c1d1063336 text="hasMapCatchingCall"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#151,#150,#149,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#154,#151,#150,#149,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  referencedName="hasMapCatchingCall"
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#155 KtContainerNodeForControlStructureBody 1234..1535 parent=#149 children=[#156] hash=23fecd282f7b7fc8 text="{\n            report(\n                Finding(\n                    entity = Enti..."
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#149,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#155,#149,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#156 KtBlockExpression 1234..1535 parent=#155 children=[#157] hash=23fecd282f7b7fc8 text="{\n            report(\n                Finding(\n                    entity = Enti..."
+  desc.KtCallExpression.any=true
+  desc.KtCallExpression.count=3
+  desc.KtCallExpression.first=#157
+  desc.KtClass.count=0
+  desc.KtNamedFunction.count=0
+  desc.KtProperty.count=0
+  desc.KtReferenceExpression.count=10
+  desc.KtReturnExpression.count=0
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#155,#149,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#156,#155,#149,#115,#108,#99,#72,#0]
+  psiTreeUtil.collectElementsOfType.KtCallExpression.count=3
+  psiTreeUtil.collectElementsOfType.KtNamedFunction.count=0
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  statements=[#157]
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#157 KtCallExpression 1248..1525 parent=#156 children=[#158,#159] hash=cf0cbfdd03320656 text="report(\n                Finding(\n                    entity = Entity.from(expres..."
+  callNameExpression=#158
+  calleeExpression=#158
+  lambdaArguments=[]
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#156,#155,#149,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+  typeArguments=[]
+  valueArgumentList=#159
+  valueArguments=[#160]
+#158 KtNameReferenceExpression 1248..1254 parent=#157 children=[] hash=adae49645df2840b text="report"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#158,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  referencedName="report"
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#159 KtValueArgumentList 1254..1525 parent=#157 children=[#160] hash=0cae64e2fefa25c8 text="(\n                Finding(\n                    entity = Entity.from(expression),..."
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#160 KtValueArgument 1272..1511 parent=#159 children=[#161] hash=30161754760fd38f text="Finding(\n                    entity = Entity.from(expression),\n                 ..."
+  argumentExpression=#161
+  argumentName=null
+  isNamed=false
+  isSpread=false
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#161 KtCallExpression 1272..1511 parent=#160 children=[#162,#163] hash=30161754760fd38f text="Finding(\n                    entity = Entity.from(expression),\n                 ..."
+  callNameExpression=#162
+  calleeExpression=#162
+  lambdaArguments=[]
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+  typeArguments=[]
+  valueArgumentList=#163
+  valueArguments=[#164,#174]
+#162 KtNameReferenceExpression 1272..1279 parent=#161 children=[] hash=0849438ad0139546 text="Finding"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#162,#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  referencedName="Finding"
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#163 KtValueArgumentList 1279..1511 parent=#161 children=[#164,#174] hash=3316abb97e50070c text="(\n                    entity = Entity.from(expression),\n                    mess..."
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#163,#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#164 KtValueArgument 1301..1333 parent=#163 children=[#165,#167] hash=f533066a6f610ef7 text="entity = Entity.from(expression)"
+  argumentExpression=#167
+  argumentName="entity"
+  isNamed=true
+  isSpread=false
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#163,#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#164,#163,#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#165 KtValueArgumentName 1301..1307 parent=#164 children=[#166] hash=9077790e71687cfa text="entity"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#164,#163,#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#165,#164,#163,#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#166 KtNameReferenceExpression 1301..1307 parent=#165 children=[] hash=9077790e71687cfa text="entity"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#165,#164,#163,#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#166,#165,#164,#163,#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  referencedName="entity"
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#167 KtDotQualifiedExpression 1310..1333 parent=#164 children=[#168,#169] hash=cfe572f70f51ab8d text="Entity.from(expression)"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#164,#163,#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#167,#164,#163,#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  receiverExpression=#168
+  selectorExpression=#169
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#168 KtNameReferenceExpression 1310..1316 parent=#167 children=[] hash=757a4c2248c0b9da text="Entity"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#167,#164,#163,#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#168,#167,#164,#163,#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  referencedName="Entity"
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#169 KtCallExpression 1317..1333 parent=#167 children=[#170,#171] hash=f6e9ee5e325ac8e0 text="from(expression)"
+  callNameExpression=#170
+  calleeExpression=#170
+  lambdaArguments=[]
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#167,#164,#163,#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#169,#167,#164,#163,#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  qualifiedExpressionForSelector=#167
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+  typeArguments=[]
+  valueArgumentList=#171
+  valueArguments=[#172]
+#170 KtNameReferenceExpression 1317..1321 parent=#169 children=[] hash=7f845078d7a5c0b5 text="from"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#169,#167,#164,#163,#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#170,#169,#167,#164,#163,#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  referencedName="from"
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#171 KtValueArgumentList 1321..1333 parent=#169 children=[#172] hash=87721b7ac655fb70 text="(expression)"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#169,#167,#164,#163,#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#171,#169,#167,#164,#163,#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#172 KtValueArgument 1322..1332 parent=#171 children=[#173] hash=ec6883a08a3083cb text="expression"
+  argumentExpression=#173
+  argumentName=null
+  isNamed=false
+  isSpread=false
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#171,#169,#167,#164,#163,#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#172,#171,#169,#167,#164,#163,#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#173 KtNameReferenceExpression 1322..1332 parent=#172 children=[] hash=ec6883a08a3083cb text="expression"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#172,#171,#169,#167,#164,#163,#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#173,#172,#171,#169,#167,#164,#163,#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  referencedName="expression"
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#174 KtValueArgument 1355..1493 parent=#163 children=[#175,#177] hash=0f0d59a4d57dbedb text="message = \"Use `runCatchingExceptions` or `tryOrNull` instead of `runCatching`. ..."
+  argumentExpression=#177
+  argumentName="message"
+  isNamed=true
+  isSpread=false
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#163,#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#174,#163,#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#175 KtValueArgumentName 1355..1362 parent=#174 children=[#176] hash=546401b5d2a8d2a4 text="message"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#174,#163,#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#175,#174,#163,#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#176 KtNameReferenceExpression 1355..1362 parent=#175 children=[] hash=546401b5d2a8d2a4 text="message"
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#175,#174,#163,#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#176,#175,#174,#163,#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  referencedName="message"
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#177 KtStringTemplateExpression 1365..1493 parent=#174 children=[#178] hash=bd24a8500a176a2f text="\"Use `runCatchingExceptions` or `tryOrNull` instead of `runCatching`. Avoid `map..."
+  entries=[#178]
+  hasInterpolation=false
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#174,#163,#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#177,#174,#163,#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
+#178 KtLiteralStringTemplateEntry 1366..1492 parent=#177 children=[] hash=db35f2fc6d33aff7 text="Use `runCatchingExceptions` or `tryOrNull` instead of `runCatching`. Avoid `mapC..."
+  nonStrictParent.KtClassOrObject=#72
+  nonStrictParent.KtNamedFunction=#108
+  parents=[#177,#174,#163,#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  parentsWithSelf=[#178,#177,#174,#163,#161,#160,#159,#157,#156,#155,#149,#115,#108,#99,#72,#0]
+  psiTreeUtil.getParentOfType.KtClassOrObject=#72
+  psiTreeUtil.getParentOfTypeNonStrict.KtClassOrObject=#72
+  strictParent.KtClassOrObject=#72
+  strictParent.KtNamedFunction=#108
