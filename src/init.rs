@@ -127,6 +127,9 @@ pub struct Found {
     pub detekt_sets: Vec<DetectedDetektSet>,
     /// The detekt release the build uses, and where that is said.
     pub detekt_version: Option<(String, String)>,
+    /// The compose-rules detekt plugin release the build adds (`io.nlopez.compose.rules:detekt`),
+    /// and where that is said.
+    pub compose_rules_version: Option<(String, String)>,
     /// The first module script (or else convention plugin) that applies detekt's Gradle plugin.
     pub detekt_plugin: Option<String>,
     /// What the build excludes from every Detekt task (`withType<Detekt> { exclude("…") }`).
@@ -350,6 +353,7 @@ pub fn detect(root: &Path) -> Found {
         }
     }
     found.detekt_version = detekt_version(&catalogs, &build_texts);
+    found.compose_rules_version = compose_rules_version(&catalogs, &build_texts);
     let detekt_major = found.detekt_version.as_ref().and_then(|(v, _)| v.split('.').next()?.parse::<u32>().ok());
     // A convention plugin's `extensions.configure<DetektExtension> { buildUponDefaultConfig = true }`
     // counts as much as a script's; ignore `buildUponDefaultConfig` inside `detektBuildScripts`
@@ -1656,6 +1660,29 @@ fn detekt_version(catalogs: &[crate::catalog::Catalog], build_texts: &[(String, 
     None
 }
 
+/// The compose-rules detekt plugin release the build adds: the version catalog's
+/// `io.nlopez.compose.rules:detekt` library, else that Maven coordinate in a build script
+/// (`detektPlugins("io.nlopez.compose.rules:detekt:0.6.2")`).
+fn compose_rules_version(catalogs: &[crate::catalog::Catalog], build_texts: &[(String, String)]) -> Option<(String, String)> {
+    const GROUP: &str = "io.nlopez.compose.rules";
+    for c in catalogs {
+        if let Some(v) = c.libraries.iter().find(|l| l.group == GROUP && l.name == "detekt").and_then(|l| c.resolve(l.version.as_ref()?)?.named()) {
+            return Some((v.to_string(), c.path.clone()));
+        }
+    }
+    for (f, text) in build_texts {
+        for quote in ['"', '\''] {
+            let coord = format!("{quote}{GROUP}:detekt:");
+            if let Some(at) = text.find(&coord) {
+                if let Some(v) = text[at + coord.len()..].split(quote).next().filter(|v| !v.is_empty() && !v.contains('$')) {
+                    return Some((v.to_string(), f.to_string()));
+                }
+            }
+        }
+    }
+    None
+}
+
 /// Whose baseline a file is, by its root element: detekt's `<SmellBaseline>`, lint's `<issues>`,
 /// ktlint's `<baseline>`.
 fn baseline_kind(path: &Path) -> Option<&'static str> {
@@ -1785,6 +1812,14 @@ pub fn render(found: &Found) -> String {
             supported.join(", ")
         )),
         None => {}
+    }
+    if let Some((v, f)) = &found.compose_rules_version {
+        match crate::config::ComposeRulesVersion::parse(v) {
+            Some(_) => s.push_str(&format!("# The build adds compose-rules {v} to detekt ({f}): the Compose rules behave as that\n# release's.\ncompose-rules-version = \"{v}\"\n")),
+            None => s.push_str(&format!(
+                "# The build adds compose-rules {v} to detekt ({f}), a version init does not read; if it is\n# not the newest, say which:\n# compose-rules-version = \"0.6.2\"\n"
+            )),
+        }
     }
     if let Some(f) = &found.detekt_plugin {
         s.push_str(&format!(

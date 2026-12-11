@@ -437,6 +437,11 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
     let mut manifest_ids: HashMap<(&str, &str), usize> = HashMap::new();
     let mut lib_manifests: Vec<(&str, &str)> = Vec::new();
     let mut lint_jars: Vec<(&str, &str)> = Vec::new();
+    // Per module: its lint.jars, the dependencies it declares on detekt plugins and lint checks,
+    // and the external lint-check jars.
+    let mut module_lint_jars: HashMap<&str, Vec<(&str, &str)>> = HashMap::new();
+    let mut module_declared: HashMap<&str, Vec<(String, String, String)>> = HashMap::new();
+    let mut module_check_jars: HashMap<&str, Vec<(&str, &str)>> = HashMap::new();
     let mut model = Model::default();
     let detekt_of = |m: &mut RawModule, task: &str| -> usize {
         if let Some(i) = m.detekt.iter().position(|d| d.task == task) {
@@ -634,6 +639,20 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
             }
             (Some("lint-jar"), 5) => {
                 lint_jars.push((f[3], f[4]));
+                module_lint_jars.entry(f[1]).or_default().push((f[3], f[4]));
+            }
+            (Some("declared-dep"), 5) => {
+                let d = (f[2].to_string(), f[3].to_string(), f[4].to_string());
+                let list = module_declared.entry(f[1]).or_default();
+                if !list.contains(&d) {
+                    list.push(d);
+                }
+            }
+            (Some("lint-checks-jar"), 5) => {
+                let list = module_check_jars.entry(f[1]).or_default();
+                if !list.contains(&(f[3], f[4])) {
+                    list.push((f[3], f[4]));
+                }
             }
             (Some("error"), n) if n >= 3 => model.failed.push((format!("{} {}", f[1], f[2]), f.get(3).copied().unwrap_or("").into())),
             _ => {}
@@ -685,9 +704,27 @@ fn read_raw(raw: &str, root: &Path) -> (Model, Option<PathBuf>) {
                 vector_support_lib: m.vector_support_lib,
                 source_dirs: m.source_dirs,
                 detekt: m.detekt,
+                ..Module::default()
             }
         })
         .collect();
+    // A module whose runtime classpaths were asked for has its lint.jars said, none included.
+    for md in &mut model.modules {
+        let path = md.path.as_str();
+        if !md.manifests.is_empty() || module_lint_jars.contains_key(path) {
+            let mut ids: Vec<usize> = module_lint_jars
+                .get(path)
+                .into_iter()
+                .flatten()
+                .filter_map(|(c, p)| model.lint_jars.iter().position(|a| a.coordinates == *c && a.path == Path::new(p)))
+                .collect();
+            ids.sort_unstable();
+            ids.dedup();
+            md.lint_jars = Some(ids);
+        }
+        md.declared = module_declared.remove(path).unwrap_or_default();
+        md.lint_check_jars = module_check_jars.remove(path).unwrap_or_default().into_iter().map(|(c, p)| Artifact { coordinates: c.into(), path: p.into() }).collect();
+    }
     model.failed.sort();
     model.failed.dedup();
     (model, java_home)
@@ -889,5 +926,43 @@ lint-jar\t:app\tdebugRuntimeClasspath\ta:a:2.0\t/c/a/lint.jar
         assert_eq!(ext.ignored_build_types, vec!["release", "benchmark"]);
         assert_eq!(ext.ignored_flavors, vec!["demo"]);
         assert_eq!(ext.ignored_variants, vec!["demoRelease"]);
+    }
+
+    #[test]
+    fn read_raw_keeps_each_modules_lint_jars_and_declared_checks() {
+        let raw = "\
+module\t:app\t/p/app
+module\t:lib\t/p/lib
+module\t:jvm\t/p/jvm
+manifest-config\t:lib\tdebugRuntimeClasspath
+lint-jar\t:app\tdebugRuntimeClasspath\tz:z:1.0\t/c/z/lint.jar
+lint-jar\t:app\treleaseRuntimeClasspath\ta:a:2.0\t/c/a/lint.jar
+lint-jar\t:app\tdebugRuntimeClasspath\ta:a:2.0\t/c/a/lint.jar
+declared-dep\t:app\tlintChecks\tproject\t:lint-rules
+declared-dep\t:app\tlintChecks\tmodule\tcom.slack.lint:slack-lint-checks:0.9.0
+declared-dep\t:app\tdetektPlugins\tmodule\tio.nlopez.compose.rules:detekt:0.6.2
+declared-dep\t:app\tdetektPlugins\tmodule\tio.nlopez.compose.rules:detekt:0.6.2
+lint-checks-jar\t:app\tlintChecks\tcom.slack.lint:slack-lint-checks:0.9.0\t/c/slack.jar
+";
+        let (m, _) = read_raw(raw, Path::new("/p"));
+        let by = |p: &str| m.modules.iter().find(|md| md.path == p).unwrap();
+        // Numbered among the model's lint.jars, sorted: a:a is 0, z:z is 1.
+        assert_eq!(by(":app").lint_jars, Some(vec![0, 1]));
+        // Runtime classpaths asked for, no lint.jar: none, said.
+        assert_eq!(by(":lib").lint_jars, Some(vec![]));
+        // Not asked for: not known.
+        assert_eq!(by(":jvm").lint_jars, None);
+        assert_eq!(by(":app").declared.len(), 3);
+        assert_eq!(by(":app").lint_check_jars, vec![Artifact { coordinates: "com.slack.lint:slack-lint-checks:0.9.0".into(), path: "/c/slack.jar".into() }]);
+        assert_eq!(m.compose_rules_version(), Some(crate::config::ComposeRulesVersion(0, 6, 2)));
+        // What is written reads back the same.
+        let text = m.write_with(&crate::model::portable::Homes::none());
+        assert!(text.contains("lint-jar-set\t0-1\n") && text.contains("lint-jar-set\t\n"), "{text}");
+        let mut keyed = text.replace("key\t\n", "key\tk\n");
+        if !keyed.contains("key\tk") {
+            keyed = keyed.replacen('\n', "\nkey\tk\n", 1);
+        }
+        let back = Model::parse_with(&keyed, &crate::model::portable::Homes::none()).unwrap();
+        assert_eq!(back.modules, m.modules);
     }
 }

@@ -174,6 +174,34 @@ fn init_in_a_bare_repository_writes_the_defaults_commented() {
 }
 
 #[test]
+fn the_compose_rules_release_is_written() {
+    // Element X's catalog: `detekt_compose_rules = "0.6.10"`, the `io.nlopez.compose.rules:detekt` library.
+    let root = temp_dir("compose-rules");
+    write(&root, "settings.gradle.kts", "include(\":app\")\n");
+    write(&root, "build.gradle.kts", "plugins { alias(libs.plugins.detekt) }\n");
+    write(
+        &root,
+        "gradle/libs.versions.toml",
+        "[versions]\ndetekt = \"2.0.0-alpha.7\"\ndetekt_compose_rules = \"0.6.2\"\n\n[libraries]\ndetekt_compose_rules = { module = \"io.nlopez.compose.rules:detekt\", version.ref = \"detekt_compose_rules\" }\n\n[plugins]\ndetekt = { id = \"dev.detekt\", version.ref = \"detekt\" }\n",
+    );
+    let o = run(&["init", s(&root)]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
+    assert!(toml.contains("# The build adds compose-rules 0.6.2 to detekt (gradle/libs.versions.toml)") && toml.contains("\ncompose-rules-version = \"0.6.2\"\n"), "{toml}");
+    let cfg = Config::load(root.clone(), &root.join("greenlight.toml")).unwrap();
+    assert_eq!(cfg.compose_rules_version, Some(greenlight::config::ComposeRulesVersion(0, 6, 2)));
+
+    // A coordinate in a build script, no catalog entry.
+    std::fs::remove_file(root.join("gradle/libs.versions.toml")).unwrap();
+    write(&root, "app/build.gradle.kts", "dependencies {\n    detektPlugins(\"io.nlopez.compose.rules:detekt:0.6.7\")\n}\n");
+    let o = run(&["init", s(&root), "--force"]);
+    assert_eq!(code(&o), 0, "{}", text(&o.stderr));
+    let toml = std::fs::read_to_string(root.join("greenlight.toml")).unwrap();
+    assert!(toml.contains("(app/build.gradle.kts)") && toml.contains("\ncompose-rules-version = \"0.6.7\"\n"), "{toml}");
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
 fn a_detekt_version_greenlight_does_not_follow_is_noted_not_written() {
     let root = temp_dir("old-detekt");
     write(&root, "settings.gradle", "include ':app'\n");

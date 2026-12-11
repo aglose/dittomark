@@ -213,6 +213,15 @@ pub struct Module {
     pub source_dirs: Vec<SourceDir>,
     /// Module-level detekt extension/task configuration.
     pub detekt: Vec<DetektModel>,
+    /// Indices into `Model::lint_jars`: the library lint.jars on its runtime classpaths. `None`
+    /// when the model does not say (written by an older greenlight, with `--no-manifests`, or
+    /// for a module whose runtime classpaths were not asked for).
+    pub lint_jars: Option<Vec<usize>>,
+    /// Dependencies its build declares on `detektPlugins`, `lintChecks` and `lintPublish`:
+    /// (configuration, `project` or `module`, the project path or `group:name:version`).
+    pub declared: Vec<(String, String, String)>,
+    /// The external jars of its `lintChecks` / `lintPublish`, as Gradle resolved them.
+    pub lint_check_jars: Vec<Artifact>,
 }
 
 impl Module {
@@ -441,6 +450,21 @@ impl Model {
         Some(apps)
     }
 
+    /// The compose-rules release the build adds to detekt (`detektPlugins` declaring
+    /// `io.nlopez.compose.rules:detekt`), when every module that adds it adds the same one.
+    pub fn compose_rules_version(&self) -> Option<crate::config::ComposeRulesVersion> {
+        let mut found = None;
+        for (conf, kind, dep) in self.modules.iter().flat_map(|m| &m.declared) {
+            let Some(v) = (conf == "detektPlugins" && kind == "module").then(|| dep.strip_prefix("io.nlopez.compose.rules:detekt:")).flatten() else { continue };
+            let v = crate::config::ComposeRulesVersion::parse(v)?;
+            if found.is_some_and(|f| f != v) {
+                return None;
+            }
+            found = Some(v);
+        }
+        found
+    }
+
     /// Read a model file, its placeholders expanded from this process's environment.
     pub fn parse(text: &str) -> Result<Model, String> {
         Model::parse_with(text, &portable::Homes::from_env())
@@ -524,6 +548,18 @@ impl Model {
                     let ids = parse_ids(f.get(2).copied().unwrap_or(""), m.lib_manifests.len()).ok_or_else(bad)?;
                     let name = field(1)?.to_string();
                     m.modules.last_mut().ok_or_else(bad)?.manifests.push((name, ids));
+                }
+                "lint-jar-set" => {
+                    let ids = parse_ids(f.get(1).copied().unwrap_or(""), m.lint_jars.len()).ok_or_else(bad)?;
+                    m.modules.last_mut().ok_or_else(bad)?.lint_jars = Some(ids);
+                }
+                "declared-dep" => {
+                    let d = (field(1)?.to_string(), field(2)?.to_string(), field(3)?.to_string());
+                    m.modules.last_mut().ok_or_else(bad)?.declared.push(d);
+                }
+                "lint-checks-jar" => {
+                    let a = Artifact { coordinates: field(1)?.to_string(), path: PathBuf::from(field(2)?) };
+                    m.modules.last_mut().ok_or_else(bad)?.lint_check_jars.push(a);
                 }
                 "placeholder" => {
                     let p = Placeholder { scope: field(1)?.to_string(), name: field(2)?.to_string(), value: f.get(3).copied().unwrap_or("").to_string() };
@@ -668,6 +704,9 @@ impl Model {
         for p in m.artifacts.iter_mut().chain(&mut m.lib_manifests).chain(&mut m.lint_jars).map(|a| &mut a.path).chain(m.modules.iter_mut().flat_map(|md| &mut md.boot)) {
             resolve(p, &on_disk);
         }
+        for a in m.modules.iter_mut().flat_map(|md| &mut md.lint_check_jars) {
+            resolve(&mut a.path, &on_disk);
+        }
         let resolve_str = |s: &mut String| {
             if s.starts_with('$') {
                 let p = homes.resolve(s, &writer, &|p: &Path| p.exists());
@@ -788,6 +827,15 @@ impl Model {
             }
             for (name, ids) in &m.manifests {
                 out.push_str(&format!("manifest-set\t{name}\t{}\n", write_ids(ids)));
+            }
+            if let Some(ids) = &m.lint_jars {
+                out.push_str(&format!("lint-jar-set\t{}\n", write_ids(ids)));
+            }
+            for (conf, kind, dep) in &m.declared {
+                out.push_str(&format!("declared-dep\t{conf}\t{kind}\t{dep}\n"));
+            }
+            for a in &m.lint_check_jars {
+                out.push_str(&format!("lint-checks-jar\t{}\t{}\n", a.coordinates, path(&a.path)));
             }
             for p in &m.placeholders {
                 out.push_str(&format!("placeholder\t{}\t{}\t{}\n", p.scope, p.name, p.value));

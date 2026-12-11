@@ -21,6 +21,37 @@ pub enum DetektTypeResolution {
     Off,
 }
 
+/// A compose-rules (`io.nlopez.compose.rules`) release, `0.6.2`: `[detekt] compose-rules-version`,
+/// the plugin release whose behaviour the `Compose` rules follow where releases differ.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
+pub struct ComposeRulesVersion(pub u32, pub u32, pub u32);
+
+impl ComposeRulesVersion {
+    /// The newest release greenlight follows; what an unstated version means.
+    pub const LATEST: ComposeRulesVersion = ComposeRulesVersion(0, 6, 10);
+    /// The oldest release whose differences greenlight knows.
+    pub const OLDEST: ComposeRulesVersion = ComposeRulesVersion(0, 6, 0);
+
+    /// `0.6.2` (a `v` before it, and a suffix after a `-`, are allowed).
+    pub fn parse(s: &str) -> Option<ComposeRulesVersion> {
+        let s = s.trim().trim_start_matches('v');
+        let s = s.split('-').next()?;
+        let mut parts = s.split('.').map(|p| p.parse::<u32>().ok());
+        let v = ComposeRulesVersion(parts.next()??, parts.next()??, parts.next().unwrap_or(Some(0))?);
+        parts.next().is_none().then_some(v)
+    }
+
+    pub fn name(&self) -> String {
+        format!("{}.{}.{}", self.0, self.1, self.2)
+    }
+}
+
+impl Default for ComposeRulesVersion {
+    fn default() -> Self {
+        ComposeRulesVersion::LATEST
+    }
+}
+
 /// One `[[detekt.sets]]` table: the files it takes and the detekt configuration they are checked
 /// with, as a separate detekt run would be (see the README, "A separate detekt configuration").
 pub struct DetektSet {
@@ -61,6 +92,9 @@ pub struct Config {
     /// `[detekt] config-version`: the detekt release the configuration is written for. It picks
     /// that release's rule sets (where a rule's settings are read from) and default-active rules.
     pub detekt_version: DetektVersion,
+    /// `[detekt] compose-rules-version`, else what the project model or `init` found the build
+    /// applying; `None`: not stated (the newest release greenlight follows).
+    pub compose_rules_version: Option<ComposeRulesVersion>,
     /// `[detekt] type-resolution`: whether detekt rules that need type resolution run (`full`,
     /// `auto`, or `off`).
     pub detekt_type_resolution: DetektTypeResolution,
@@ -159,6 +193,7 @@ impl Config {
             detekt_all_rules: false,
             detekt_enabled: true,
             detekt_version: DetektVersion::default(),
+            compose_rules_version: None,
             detekt_type_resolution: DetektTypeResolution::default(),
             lint_enabled: true,
             ktlint_enabled: false,
@@ -304,6 +339,18 @@ impl Config {
                         format!("{}:{}: unsupported detekt config-version `{v}` (supported: {})", path.display(), n + 1, names.join(", "))
                     })?;
                 }
+                ("detekt", "compose-rules-version") => {
+                    let v = toml_str(value);
+                    let parsed = ComposeRulesVersion::parse(&v).ok_or_else(|| format!("{}:{}: compose-rules-version `{v}` is not a version (such as \"0.6.2\")", path.display(), n + 1))?;
+                    if parsed < ComposeRulesVersion::OLDEST || parsed > ComposeRulesVersion::LATEST {
+                        cfg.warnings.push(format!(
+                            "compose-rules-version {v}: greenlight follows compose-rules {} to {}; the Compose rules behave as the nearest of those",
+                            ComposeRulesVersion::OLDEST.name(),
+                            ComposeRulesVersion::LATEST.name()
+                        ));
+                    }
+                    cfg.compose_rules_version = Some(parsed);
+                }
                 ("detekt", "type-resolution") => {
                     let v = toml_str(value);
                     cfg.detekt_type_resolution = match v.as_str() {
@@ -380,6 +427,7 @@ impl Config {
         c.detekt_enabled = self.detekt_enabled;
         c.detekt_exclude = self.detekt_exclude.clone();
         c.detekt_version = self.detekt_version;
+        c.compose_rules_version = self.compose_rules_version;
         c.detekt_type_resolution = self.detekt_type_resolution;
         c.lint_enabled = false;
         c.lint_gradle = false;
@@ -814,6 +862,7 @@ impl Config {
             set_node,
             defaults,
             detekt_version: self.detekt_version,
+            compose_rules_version: self.compose_rules_version.or_else(|| self.model.as_deref()?.compose_rules_version()).unwrap_or_default(),
             min_sdk: self.min_sdk,
             min_sdk_known: self.min_sdk_known,
             target_sdk: self.target_sdk,
@@ -1042,6 +1091,8 @@ pub struct RuleConfig<'a> {
     defaults: Option<&'a Yaml>,
     /// The configured detekt release (`[detekt] config-version`).
     pub detekt_version: DetektVersion,
+    /// The compose-rules release the `Compose` rules follow (`[detekt] compose-rules-version`).
+    pub compose_rules_version: ComposeRulesVersion,
     /// lint's minSdkVersion (1 when not stated: see `min_sdk_known`).
     pub min_sdk: u32,
     /// Whether the minSdkVersion was stated (configuration, `--min-sdk`, the manifest).
@@ -1075,6 +1126,7 @@ impl<'a> RuleConfig<'a> {
             set_node: None,
             defaults: None,
             detekt_version: DetektVersion::Alpha7,
+            compose_rules_version: ComposeRulesVersion::LATEST,
             min_sdk: 1,
             min_sdk_known: false,
             target_sdk: None,
@@ -1449,6 +1501,33 @@ mod tests {
                 "detekt configuration: the settings of EqualsWithHashCodeUseSameFields under `potential-bugs` are not read: detekt 2.0.0-alpha.5 has no such rule (detekt 2.0.0-alpha.7 has it there: `[detekt] config-version = \"2.0.0-alpha.7\"` in greenlight.toml)",
             ]
         );
+    }
+
+    #[test]
+    fn compose_rules_version_key() {
+        assert_eq!(ComposeRulesVersion::parse("0.6.2"), Some(ComposeRulesVersion(0, 6, 2)));
+        assert_eq!(ComposeRulesVersion::parse("v0.6.10"), Some(ComposeRulesVersion(0, 6, 10)));
+        assert_eq!(ComposeRulesVersion::parse("0.6"), Some(ComposeRulesVersion(0, 6, 0)));
+        assert_eq!(ComposeRulesVersion::parse("0.6.3-SNAPSHOT"), Some(ComposeRulesVersion(0, 6, 3)));
+        assert_eq!(ComposeRulesVersion::parse("latest"), None);
+        assert_eq!(ComposeRulesVersion::parse("0.6.2.1"), None);
+        let dir = std::env::temp_dir().join(format!("greenlight-compose-version-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let toml = dir.join("greenlight.toml");
+        std::fs::write(&toml, "[detekt]\ncompose-rules-version = \"0.6.2\"\n").unwrap();
+        let c = Config::load(dir.clone(), &toml).unwrap();
+        assert_eq!(c.compose_rules_version, Some(ComposeRulesVersion(0, 6, 2)));
+        assert!(c.warnings.is_empty());
+        let meta = crate::rules::detekt::known().into_iter().map(|(m, _)| m).find(|m| m.id == "ModifierReused").unwrap();
+        assert_eq!(c.rule_config(meta).compose_rules_version, ComposeRulesVersion(0, 6, 2));
+        assert_eq!(Config::new(dir.clone()).rule_config(meta).compose_rules_version, ComposeRulesVersion::LATEST);
+        std::fs::write(&toml, "[detekt]\ncompose-rules-version = \"0.7.1\"\n").unwrap();
+        let c = Config::load(dir.clone(), &toml).unwrap();
+        assert_eq!(c.warnings.len(), 1, "{:?}", c.warnings);
+        std::fs::write(&toml, "[detekt]\ncompose-rules-version = \"new\"\n").unwrap();
+        let err = Config::load(dir.clone(), &toml).err().unwrap();
+        assert!(err.ends_with(":2: compose-rules-version `new` is not a version (such as \"0.6.2\")"), "{err}");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
