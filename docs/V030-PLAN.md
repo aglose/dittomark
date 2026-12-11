@@ -20,7 +20,8 @@ Measured on the release branch unless noted. What was not done stays open below 
   typed check 3.1-3.5 s to 1.8 s on Element X, module-keyed excludes, `--changed-since` pathspec,
   `--no-untracked`. Not done: runtime classpaths only where needed (would drop library modules'
   lint-jar and manifest records), lazy second artifact view, isolated projects, per-archive library
-  cache, `model --only-stale`.
+  cache. `model --only-stale` and the `[model] stale = "hold" | "drop" | "fail"` spelling
+  (`partial` / `ignore` still read) followed in v0.3.0.
 - **`fix` (Batch 3):** files differing from `ktlint -F`: Element X 6 to 1, rule repositories 9 to 1,
   HomeSafe 46 to 25. The rest is the wrapping-rule interplay.
 - **Batch 4:** done, including the 9 missing compose-rules (each with real-plugin fixtures) and

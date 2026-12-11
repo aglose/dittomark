@@ -40,6 +40,10 @@ may download what the build's dependencies need.
   --detekt-only             Alias for --no-manifests
   --print-key               Print ROOT's 32-hex staleness key (for CI cache keys) and exit 0 without running Gradle
   --if-stale                Exit 0 without running Gradle if ROOT/.greenlight/model is already fresh and complete
+  --only-stale              Resolve again only the modules whose own build files changed since the model was made
+                            (and the modules under them and depending on them), keeping the rest of the model.
+                            When a file every module depends on changed, or there is no model, every module is
+                            resolved. Pass the options the model was made with (--no-tests, --variant, ...)
   --lint-jars               List the library lint.jars recorded in ROOT/.greenlight/model, with which of
                             their issues greenlight ports, and the build's own lint checks; exit 0
   --no-configuration-cache  Pass --no-configuration-cache to Gradle (default: use the build's own setting, with automatic fallback)
@@ -59,6 +63,7 @@ struct Args {
     no_tests: bool,
     print_key: bool,
     if_stale: bool,
+    only_stale: bool,
     lint_jars: bool,
     no_configuration_cache: bool,
     quiet: bool,
@@ -86,6 +91,7 @@ pub fn command(args: &[String]) -> Result<i32, String> {
         no_tests: false,
         print_key: false,
         if_stale: false,
+        only_stale: false,
         lint_jars: false,
         no_configuration_cache: false,
         quiet: false,
@@ -104,6 +110,7 @@ pub fn command(args: &[String]) -> Result<i32, String> {
             "--no-tests" => a.no_tests = true,
             "--print-key" => a.print_key = true,
             "--if-stale" => a.if_stale = true,
+            "--only-stale" => a.only_stale = true,
             "--lint-jars" => a.lint_jars = true,
             "--no-configuration-cache" => a.no_configuration_cache = true,
             "--quiet" => a.quiet = true,
@@ -209,6 +216,25 @@ fn generate(a: &Args) -> Result<i32, String> {
         return Ok(0);
     }
 
+    // `--only-stale`: the model on disk and the project paths to resolve again.
+    let mut update: Option<(Model, Vec<String>)> = None;
+    if a.only_stale {
+        match only_stale(&root, &snapshot) {
+            OnlyStale::Fresh => {
+                if !a.quiet {
+                    eprintln!("greenlight: {} is up to date (key {key}): no module to resolve again", root.join(MODEL_FILE).display());
+                }
+                return Ok(0);
+            }
+            OnlyStale::Modules(old, paths) => update = Some((old, paths)),
+            OnlyStale::All(why) => {
+                if !a.quiet {
+                    eprintln!("greenlight: --only-stale: {why}: resolving every module");
+                }
+            }
+        }
+    }
+
     let wrapper = find_wrapper(&root, a.gradlew.as_deref())?;
     if let Some(j) = &a.java_home {
         if !j.join("bin").is_dir() {
@@ -245,6 +271,9 @@ fn generate(a: &Args) -> Result<i32, String> {
         if a.no_tests {
             args.push("-Dgreenlight.noTests=true".into());
         }
+        if let Some((_, paths)) = &update {
+            args.push(format!("-Dgreenlight.only={}", paths.join(",")));
+        }
         args.extend(GRADLE_ARGS.iter().map(|s| s.to_string()));
         if force_no_cc || a.no_configuration_cache {
             args.push("--no-configuration-cache".into());
@@ -268,7 +297,16 @@ fn generate(a: &Args) -> Result<i32, String> {
 
     let mut args = build_args(false);
     if !a.quiet {
-        eprintln!("greenlight: running Gradle in {} (it configures every module, which can take minutes)", root.display());
+        match &update {
+            Some((_, paths)) => eprintln!(
+                "greenlight: running Gradle in {} to resolve {} out-of-date module{} again ({}); the rest of the model is kept",
+                root.display(),
+                paths.len(),
+                if paths.len() == 1 { "" } else { "s" },
+                shorten(&paths.join(", "), 200)
+            ),
+            None => eprintln!("greenlight: running Gradle in {} (it configures every module, which can take minutes)", root.display()),
+        }
     }
     let t = Instant::now();
     let mut status = run_gradle(&args)?;
@@ -302,7 +340,10 @@ fn generate(a: &Args) -> Result<i32, String> {
         }
         line
     };
-    if model.modules.is_empty() {
+    // The modules resolved again can all come back empty (none resolves anything now): the
+    // others are kept all the same. A failed run that wrote nothing changes nothing.
+    let updated = update.is_some() && (status.success() || !model.modules.is_empty());
+    if model.modules.is_empty() && !updated {
         let why = if status.success() {
             "Gradle ran, but no project has a compile classpath".to_string()
         } else {
@@ -310,9 +351,15 @@ fn generate(a: &Args) -> Result<i32, String> {
         };
         return Err(format!("no model written: {why}.\nTo run Gradle again by hand:\n  {}", rerun()));
     }
+    let redone = model.modules.len();
+    let mut old_jdk = None;
+    if let (true, Some((old, paths))) = (updated, update.take()) {
+        old_jdk = old.jdk.clone();
+        model = merge(old, model, &paths);
+    }
     model.key = key;
     model.key_files = snapshot.hashes;
-    model.jdk = java_home.as_deref().and_then(java_base);
+    model.jdk = java_home.as_deref().and_then(java_base).or(old_jdk);
     model.jdk_release = model.jdk.as_deref().and_then(super::portable::jdk_release);
     if model.jdk.is_none() {
         let at = java_home.map(|p| p.display().to_string()).unwrap_or_default();
@@ -332,8 +379,9 @@ fn generate(a: &Args) -> Result<i32, String> {
     if !a.quiet {
         let android = model.modules.iter().filter(|m| !m.boot.is_empty()).count();
         let lint_note = if model.lint_jars.is_empty() { String::new() } else { format!(", {} library lint.jars", model.lint_jars.len()) };
+        let redone = if updated { format!(", {redone} resolved again") } else { String::new() };
         eprintln!(
-            "greenlight: wrote {}: {} modules ({android} Android), {} compile classpaths, {} library files{lint_note}, in {took:.0} s",
+            "greenlight: wrote {}: {} modules ({android} Android){redone}, {} compile classpaths, {} library files{lint_note}, in {took:.0} s",
             target.display(),
             model.modules.len(),
             model.modules.iter().map(|m| m.classpaths.len()).sum::<usize>(),
@@ -365,6 +413,135 @@ fn generate(a: &Args) -> Result<i32, String> {
         return Ok(1);
     }
     Ok(0)
+}
+
+/// What `model --only-stale` is to do.
+enum OnlyStale {
+    /// The model on disk is up to date.
+    Fresh,
+    /// The model on disk, and the project paths of the modules it is out of date for.
+    Modules(Model, Vec<String>),
+    /// Every module is to be resolved, for this reason.
+    All(String),
+}
+
+/// How the model on disk stands to the build files (`snapshot`), for `--only-stale`.
+fn only_stale(root: &Path, snapshot: &key::Snapshot) -> OnlyStale {
+    let path = root.join(MODEL_FILE);
+    let Ok(text) = std::fs::read_to_string(&path) else { return OnlyStale::All(format!("no {MODEL_FILE}")) };
+    let homes = super::portable::Homes::from_env().with_root(root);
+    let Ok(old) = Model::parse_with(&text, &homes) else { return OnlyStale::All(format!("{MODEL_FILE} cannot be read")) };
+    match super::staleness(&old, snapshot) {
+        super::Staleness::Fresh => OnlyStale::Fresh,
+        super::Staleness::Global { files } if files.is_empty() => {
+            OnlyStale::All(format!("{MODEL_FILE} does not say which build files it was made of (an older greenlight made it)"))
+        }
+        super::Staleness::Global { files } => OnlyStale::All(format!("{} changed, which every module can depend on", files.join(", "))),
+        super::Staleness::Modules { dirs, .. } => {
+            // A directory the model has no module for: one that resolved nothing then, whose
+            // project path the model cannot say.
+            if let Some(d) = dirs.iter().find(|d| !old.modules.iter().any(|m| &m.dir == *d)) {
+                return OnlyStale::All(format!("{d} has no module in {MODEL_FILE}"));
+            }
+            if old.modules.iter().any(|m| m.path.contains(',')) {
+                return OnlyStale::All("a project path has a comma in it".into());
+            }
+            let paths = old.modules.iter().filter(|m| dirs.contains(&m.dir)).map(|m| m.path.clone()).collect();
+            OnlyStale::Modules(old, paths)
+        }
+    }
+}
+
+/// A library file by name: coordinates and path.
+type Lib = (String, String);
+
+fn lib_of(a: &Artifact) -> Lib {
+    (a.coordinates.clone(), a.path.to_string_lossy().into_owned())
+}
+
+/// A module with its libraries named instead of numbered: its classpaths', its manifests' and
+/// its lint.jars.
+type Named = (Module, Vec<Vec<Lib>>, Vec<Vec<Lib>>, Option<Vec<Lib>>);
+
+fn named(m: Module, artifacts: &[Artifact], manifests: &[Artifact], lint_jars: &[Artifact]) -> Named {
+    let cps = m.classpaths.iter().map(|(_, ids)| ids.iter().map(|&i| lib_of(&artifacts[i])).collect()).collect();
+    let mfs = m.manifests.iter().map(|(_, ids)| ids.iter().map(|&i| lib_of(&manifests[i])).collect()).collect();
+    let jars = m.lint_jars.as_ref().map(|ids| ids.iter().map(|&i| lib_of(&lint_jars[i])).collect());
+    (m, cps, mfs, jars)
+}
+
+/// The model `old` with the modules `paths` resolved again in `new`: theirs from `new` (one of
+/// them that `new` lacks resolves nothing now and is left out), the others' as they were. The
+/// library tables are numbered again as `read_raw` numbers them; key, key files and JDK are the
+/// caller's.
+fn merge(old: Model, new: Model, paths: &[String]) -> Model {
+    let redone: std::collections::HashSet<String> = paths.iter().cloned().chain(new.modules.iter().map(|m| m.path.clone())).collect();
+    // A library lint.jar of the old model stays unless only modules resolved again had it.
+    let had = |m: &Module, j: usize| m.lint_jars.as_ref().is_some_and(|ids| ids.contains(&j));
+    let mut lint_jars: Vec<Lib> = new.lint_jars.iter().map(lib_of).collect();
+    for (j, jar) in old.lint_jars.iter().enumerate() {
+        let by_redone = old.modules.iter().any(|m| redone.contains(&m.path) && had(m, j));
+        let by_kept = old.modules.iter().any(|m| !redone.contains(&m.path) && had(m, j));
+        if by_kept || !by_redone {
+            lint_jars.push(lib_of(jar));
+        }
+    }
+    // What failed in a module resolved again, or in the run as a whole, is said again or not.
+    let mut failed: Vec<(String, String)> = old
+        .failed
+        .iter()
+        .filter(|(what, _)| what.split(' ').next().is_none_or(|w| !redone.contains(w) && w != "Gradle" && w != "java.base"))
+        .cloned()
+        .chain(new.failed.iter().cloned())
+        .collect();
+    failed.sort();
+    failed.dedup();
+
+    let mut modules: Vec<Named> = Vec::new();
+    let Model { modules: old_modules, artifacts, lib_manifests, lint_jars: old_jars, .. } = old;
+    modules.extend(old_modules.into_iter().filter(|m| !redone.contains(&m.path)).map(|m| named(m, &artifacts, &lib_manifests, &old_jars)));
+    let Model { modules: new_modules, artifacts, lib_manifests, lint_jars: new_jars, .. } = new;
+    modules.extend(new_modules.into_iter().map(|m| named(m, &artifacts, &lib_manifests, &new_jars)));
+    modules.sort_by(|a, b| a.0.path.cmp(&b.0.path));
+
+    let table = |libs: Vec<Lib>| {
+        let mut libs = libs;
+        libs.sort();
+        libs.dedup();
+        libs
+    };
+    let artifacts = table(modules.iter().flat_map(|n| n.1.iter().flatten().cloned()).collect());
+    let manifests = table(modules.iter().flat_map(|n| n.2.iter().flatten().cloned()).collect());
+    lint_jars.extend(modules.iter().flat_map(|n| n.3.iter().flatten().cloned()));
+    let lint_jars = table(lint_jars);
+    let number = |table: &[Lib], lib: &Lib| table.binary_search(lib).expect("in the table");
+    let to_artifacts = |libs: &[Lib]| libs.iter().map(|(c, p)| Artifact { coordinates: c.clone(), path: PathBuf::from(p) }).collect::<Vec<_>>();
+    let mut model = Model {
+        artifacts: to_artifacts(&artifacts),
+        lib_manifests: to_artifacts(&manifests),
+        lint_jars: to_artifacts(&lint_jars),
+        failed,
+        ..Model::default()
+    };
+    model.modules = modules
+        .into_iter()
+        .map(|(mut m, cps, mfs, jars)| {
+            for ((_, ids), libs) in m.classpaths.iter_mut().zip(&cps) {
+                *ids = libs.iter().map(|l| number(&artifacts, l)).collect();
+            }
+            for ((_, ids), libs) in m.manifests.iter_mut().zip(&mfs) {
+                *ids = libs.iter().map(|l| number(&manifests, l)).collect();
+            }
+            m.lint_jars = jars.map(|libs| {
+                let mut ids: Vec<usize> = libs.iter().map(|l| number(&lint_jars, l)).collect();
+                ids.sort_unstable();
+                ids.dedup();
+                ids
+            });
+            m
+        })
+        .collect();
+    model
 }
 
 /// When Gradle's phases ran, as the init script recorded them (epoch milliseconds).
@@ -843,6 +1020,59 @@ fn write_model(target: &Path, model: &Model, root: &Path) -> Result<(), String> 
 
 #[cfg(test)]
 mod tests {
+    /// `--only-stale`: the modules resolved again replace theirs, and the model is the one a full
+    /// run would have written.
+    #[test]
+    fn resolving_some_modules_again_merges_into_the_model() {
+        use super::{merge, read_raw};
+        use std::path::Path;
+        let app = "jdk\t/jdk\n\
+                   module\t:app\t/p/app\n\
+                   project-dep\t:app\t:lib\n\
+                   config\t:app\tdebugCompileClasspath\n\
+                   artifact\t:app\tdebugCompileClasspath\tm:m:1\t/c/m.jar\n\
+                   artifact\t:app\tdebugCompileClasspath\ta:a:1\t/c/a.jar\n\
+                   manifest-config\t:app\tdebugRuntimeClasspath\n\
+                   manifest\t:app\tdebugRuntimeClasspath\tx:core:1\t/c/core/AndroidManifest.xml\n\
+                   lint-jar\t:app\tdebugRuntimeClasspath\tx:lint:1\t/c/lint.jar\n\
+                   error\t:app\treleaseCompileClasspath: q:q:1\tnot found\n";
+        let lib_then = "jdk\t/jdk\n\
+                        module\t:lib\t/p/lib\n\
+                        config\t:lib\tcompileClasspath\n\
+                        artifact\t:lib\tcompileClasspath\ta:a:1\t/c/a.jar\n\
+                        artifact\t:lib\tcompileClasspath\tb:b:1\t/c/b.jar\n\
+                        manifest-config\t:lib\truntimeClasspath\n\
+                        lint-jar\t:lib\truntimeClasspath\told:lint:1\t/c/old-lint.jar\n\
+                        error\t:lib\tcompileClasspath: r:r:1\tnot found\n";
+        let lib_now = "jdk\t/jdk\n\
+                       module\t:lib\t/p/lib\n\
+                       config\t:lib\tcompileClasspath\n\
+                       artifact\t:lib\tcompileClasspath\tb:b:2\t/c/b2.jar\n\
+                       artifact\t:lib\tcompileClasspath\t0:first:1\t/c/0.jar\n\
+                       manifest-config\t:lib\truntimeClasspath\n\
+                       lint-jar\t:lib\truntimeClasspath\tx:lint:1\t/c/lint.jar\n";
+        let other = "jdk\t/jdk\n\
+                     module\t:other\t/p/other\n\
+                     config\t:other\tcompileClasspath\n\
+                     artifact\t:other\tcompileClasspath\tz:z:1\t/c/z.jar\n";
+        let root = Path::new("/p");
+        let old = read_raw(&[app, lib_then, other].concat(), root).0;
+        let merged = merge(old, read_raw(lib_now, root).0, &[":lib".to_string()]);
+        let full = read_raw(&[app, lib_now, other].concat(), root).0;
+        assert_eq!(merged, full);
+        assert_eq!(merged.artifacts.iter().map(|a| a.coordinates.as_str()).collect::<Vec<_>>(), ["0:first:1", "a:a:1", "b:b:2", "m:m:1", "z:z:1"]);
+        assert_eq!(merged.lint_jars.iter().map(|a| a.coordinates.as_str()).collect::<Vec<_>>(), ["x:lint:1"]);
+        assert_eq!(merged.failed.len(), 1);
+
+        // A module resolved again that now resolves nothing is left out; the rest stay.
+        let old = read_raw(&[app, lib_then, other].concat(), root).0;
+        let mut merged = merge(old, read_raw("", root).0, &[":lib".to_string()]);
+        assert_eq!(merged, read_raw(&[app, other].concat(), root).0);
+        merged.key = "0123456789abcdef0123456789abcdef".into();
+        // The model written and read back is the same.
+        assert_eq!(super::Model::parse(&merged.write()).unwrap().modules, merged.modules);
+    }
+
     #[test]
     fn the_timing_line_says_how_long_each_phase_took() {
         let dir = std::env::temp_dir().join(format!("greenlight-timing-{}", std::process::id()));

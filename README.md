@@ -202,7 +202,9 @@ lint = ["build/reports/lint-results-debug.xml"]
 # cache = false                       # or a directory; see below
 # enabled = false                     # turn the rules that need types off (as --no-types does)
 # require-model = true                # fail when .greenlight/model is missing or out of date (--require-model)
-# stale-model = "partial"             # what an out-of-date model does: "partial", "ignore" or "fail" (--stale-model)
+
+[model]
+# stale = "hold"                      # what an out-of-date model does: "hold", "drop" or "fail" (--stale-model)
 ```
 
 With a classpath (the model's, or one named by hand; see Library types below), what a run reads
@@ -442,19 +444,21 @@ A few rules need to know what the project's libraries declare. Gradle says which
 ```
 
 `check` then reads that file, without Gradle or a JVM. Run `model` again when the build files change.
-What `check` does with a model older than the build files is `--stale-model` (`[types] stale-model`):
+What `check` does with a model older than the build files is `--stale-model` (`[model] stale`;
+`[types] stale-model` and the names `partial` and `ignore` are still read):
 
-- `partial` (the default). When only some modules' own files changed (their `build.gradle(.kts)`,
+- `hold` (the default). When only some modules' own files changed (their `build.gradle(.kts)`,
   `gradle.properties` or lockfile), the model is kept: in those modules, the modules under them
   and every module that depends on one of them (through its tests too), the rules that need types
   or read the model (and the lint checks that read the libraries) are not judged, their baseline
-  entries are held, and a warning names the modules. When a file every module may depend on
+  entries are held, and a warning names the modules and suggests `greenlight model --only-stale`,
+  which resolves only those modules again and keeps the rest of the model. When a file every module may depend on
   changed (the settings, a version catalog, the root's script or `gradle.properties`, a script
   plugin, the wrapper, build logic in `buildSrc` or an included build, or a module script that
   configures other projects: `allprojects`, `project(":x") { }`), the run fails with exit 2 and
   prints the `greenlight model` command that brings it up to date. A run in which no rule needs
   the model goes on with a warning either way.
-- `ignore`: what releases before 0.2.4 did: the model is not read, with a warning, and the rules
+- `drop`: what releases before 0.2.4 did: the model is not read, with a warning, and the rules
   that need library types find less. A gate can pass where it would fail with the model.
 - `fail`: any change fails the run (exit 2).
 

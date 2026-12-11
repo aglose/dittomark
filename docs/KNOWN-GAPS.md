@@ -215,7 +215,7 @@ them); the fixture test allows misses there and nothing else.
   script, from what it says now: a script that configures other projects (`allprojects`,
   `evaluationDependsOn`, `configure(…)`, `project(":x") { }`, a `gradle.` hook) makes the change
   global. A script that *stopped* doing so is not seen as such (the model keeps only hashes).
-- With `stale-model = "partial"`, the parts of the model that are not types (a changed module's
+- With `[model] stale = "hold"`, the parts of the model that are not types (a changed module's
   lint options, detekt task settings, source sets, SDK levels) are still used for the modules it
   is out of date for; only the rules that need types or read the model are withheld there.
 - A model made with `--no-tests` has no `test-project-deps`: a module that depends on a changed
@@ -230,8 +230,12 @@ them); the fixture test allows misses there and nothing else.
   isolated projects (the init script would have to configure each project from
   `gradle.lifecycle` hooks, and whether AGP's variant configurations exist by then was not
   established; `model` still turns them off); the library cache keyed per archive (its answers,
-  "no such class" among them, are over the whole classpath; a per-archive store is a redesign);
-  `model --only-stale`.
+  "no such class" among them, are over the whole classpath; a per-archive store is a redesign).
+- `model --only-stale` still configures every project (Gradle has no other way); it saves the
+  resolution of the modules that are not out of date. It takes the options it is given, not those
+  the model was made with: run it with the same `--no-tests` / `--variant` / `--no-manifests`. A
+  changed module the model has no record of (one that resolved nothing) makes it resolve every
+  module.
 - Under the build's configuration cache (Element X), Gradle resolves the classpaths while it
   stores the cache, during configuration: `model`'s timing line then shows a long configuration
   and almost no resolution.
