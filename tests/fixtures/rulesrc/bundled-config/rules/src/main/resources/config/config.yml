@@ -1,0 +1,29 @@
+Cfg:
+  active: true
+  severity: info
+  SeverityFromSet:
+    active: true
+  SeverityOwn:
+    active: true
+    severity: warning
+  Aliased:
+    active: true
+    aliases: ['AliasName']
+  IgnoreAnnotated:
+    active: true
+    ignoreAnnotated: ['Skip']
+  ExcludesFile:
+    active: true
+    excludes: ['**/Excluded.kt']
+  IncludesOnly:
+    active: true
+    includes: ['**/IncludedOnly.kt']
+  Plain:
+    active: true
+  TurnedOff:
+    active: false
+
+CfgOff:
+  active: false
+  InOffSet:
+    active: true

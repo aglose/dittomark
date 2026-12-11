@@ -240,6 +240,10 @@ pub struct Config {
     /// Not a setting: the rule sets the rule sources provide, once read (`rulesrc::attach`). The
     /// notes on them are per rule, so `check_unknown_detekt_config` passes them over.
     pub rule_source_sets: Vec<String>,
+    /// Not a setting: the detekt configuration each source rule reads, by (rule set, rule id):
+    /// the project's over its module's own `config/config.yml` where detekt merges that
+    /// (`rulesrc::run::register`). `rule_state` reads a source rule's settings from it.
+    pub rule_source_configs: std::collections::HashMap<(&'static str, &'static str), std::sync::Arc<Yaml>>,
     /// Not a setting: what one check run learns about its source rules (the modules read once,
     /// the rules that stopped, the warnings), shared by the main run and its `[[detekt.sets]]`
     /// runs (`detekt_set_config` clones the handle).
@@ -308,6 +312,7 @@ impl Config {
             require_rule_sources: false,
             rule_sources_off: Vec::new(),
             rule_source_sets: Vec::new(),
+            rule_source_configs: Default::default(),
             rulesrc_session: Default::default(),
         }
     }
@@ -911,8 +916,11 @@ impl Config {
                 // Packs say whether a rule is on (`active:`); `--only` and the detekt-style
                 // `@Suppress` work as for any rule. A rule of a Rust rule crate or a plugin is
                 // configured as a detekt plugin's rule is, under its set and id in the
-                // detekt-style configuration: `active`, `excludes`, `includes`.
-                let set = self.detekt.get(meta.set);
+                // detekt-style configuration: `active`, `excludes`, `includes`. A source rule
+                // reads the configuration its `Config` reads: the project's over its module's
+                // own `config/config.yml` when detekt merges that in.
+                let detekt = self.rule_source_configs.get(&(meta.set, meta.id)).filter(|_| crate::rulesrc::run::is_source_meta(meta)).map_or(&self.detekt, |y| &**y);
+                let set = detekt.get(meta.set);
                 // A 1.x rule's `defaultRuleIdAliases`, which the configuration's `aliases` replace.
                 st.aliases = meta.aliases.iter().map(|a| a.to_string()).collect();
                 if let Some(r) = set.and_then(|s| s.get(meta.id)) {

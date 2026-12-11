@@ -1,0 +1,2 @@
+version = 1.23.8
+flags = --build-upon-default-config

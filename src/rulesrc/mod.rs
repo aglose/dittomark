@@ -377,7 +377,7 @@ pub fn attach(cfg: &mut Config, registry: &mut crate::rules::Registry) -> Option
     if run::EXECUTION {
         sources.admit(&loaded);
     }
-    run::register(cfg, registry, &sources, &loaded);
+    cfg.rule_source_configs = run::register(cfg, registry, &sources, &loaded);
     // The rule sets the sources provide are known: `check_unknown_detekt_config` then leaves
     // them to the per-rule notes here.
     cfg.rule_source_sets = sources.set_ids();

@@ -1,0 +1,17 @@
+config:
+  validation: false
+
+# The module's own config/config.yml (with --build-upon-default-config) gives the rules their
+# excludes, includes, aliases, ignoreAnnotated and severity; this file overrides key by key.
+Cfg:
+  SeverityOwn:
+    severity: error
+  Plain:
+    excludes: ['**/FileSuppressed.kt']
+
+# detekt's own rules are not part of this case (the oracle runs without them).
+naming:
+  InvalidPackageDeclaration:
+    active: false
+  MatchingDeclarationName:
+    active: false

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<checkstyle version="4.3">
+<file name="src/Classes.kt">
+	<error line="3" column="18" severity="info" message="SeverityFromSet:Skip" source="detekt.SeverityFromSet" />
+	<error line="5" column="7" severity="info" message="SeverityFromSet:Reported" source="detekt.SeverityFromSet" />
+	<error line="8" column="7" severity="info" message="SeverityFromSet:SuppressedById" source="detekt.SeverityFromSet" />
+	<error line="14" column="7" severity="info" message="SeverityFromSet:SuppressedBySetColonId" source="detekt.SeverityFromSet" />
+	<error line="17" column="7" severity="info" message="SeverityFromSet:SuppressedBySetDotId" source="detekt.SeverityFromSet" />
+	<error line="20" column="7" severity="info" message="SeverityFromSet:SuppressedWithDetektPrefix" source="detekt.SeverityFromSet" />
+	<error line="26" column="7" severity="info" message="SeverityFromSet:SuppressedAmongOthers" source="detekt.SeverityFromSet" />
+	<error line="29" column="7" severity="info" message="SeverityFromSet:SuppressedByAlias" source="detekt.SeverityFromSet" />
+	<error line="32" column="7" severity="info" message="SeverityFromSet:NotSuppressed" source="detekt.SeverityFromSet" />
+	<error line="35" column="7" severity="info" message="SeverityFromSet:SuppressedWarnings" source="detekt.SeverityFromSet" />
+	<error line="38" column="7" severity="info" message="SeverityFromSet:Annotated" source="detekt.SeverityFromSet" />
+	<error line="40" column="7" severity="info" message="SeverityFromSet:Outer" source="detekt.SeverityFromSet" />
+	<error line="42" column="11" severity="info" message="SeverityFromSet:InnerSuppressed" source="detekt.SeverityFromSet" />
+	<error line="44" column="11" severity="info" message="SeverityFromSet:InnerNotSuppressed" source="detekt.SeverityFromSet" />
+	<error line="3" column="18" severity="error" message="SeverityOwn:Skip" source="detekt.SeverityOwn" />
+	<error line="5" column="7" severity="error" message="SeverityOwn:Reported" source="detekt.SeverityOwn" />
+	<error line="8" column="7" severity="error" message="SeverityOwn:SuppressedById" source="detekt.SeverityOwn" />
+	<error line="14" column="7" severity="error" message="SeverityOwn:SuppressedBySetColonId" source="detekt.SeverityOwn" />
+	<error line="17" column="7" severity="error" message="SeverityOwn:SuppressedBySetDotId" source="detekt.SeverityOwn" />
+	<error line="20" column="7" severity="error" message="SeverityOwn:SuppressedWithDetektPrefix" source="detekt.SeverityOwn" />
+	<error line="26" column="7" severity="error" message="SeverityOwn:SuppressedAmongOthers" source="detekt.SeverityOwn" />
+	<error line="29" column="7" severity="error" message="SeverityOwn:SuppressedByAlias" source="detekt.SeverityOwn" />
+	<error line="32" column="7" severity="error" message="SeverityOwn:NotSuppressed" source="detekt.SeverityOwn" />
+	<error line="35" column="7" severity="error" message="SeverityOwn:SuppressedWarnings" source="detekt.SeverityOwn" />
+	<error line="38" column="7" severity="error" message="SeverityOwn:Annotated" source="detekt.SeverityOwn" />
+	<error line="40" column="7" severity="error" message="SeverityOwn:Outer" source="detekt.SeverityOwn" />
+	<error line="42" column="11" severity="error" message="SeverityOwn:InnerSuppressed" source="detekt.SeverityOwn" />
+	<error line="44" column="11" severity="error" message="SeverityOwn:InnerNotSuppressed" source="detekt.SeverityOwn" />
+	<error line="3" column="18" severity="info" message="Aliased:Skip" source="detekt.Aliased" />
+	<error line="5" column="7" severity="info" message="Aliased:Reported" source="detekt.Aliased" />
+	<error line="8" column="7" severity="info" message="Aliased:SuppressedById" source="detekt.Aliased" />
+	<error line="14" column="7" severity="info" message="Aliased:SuppressedBySetColonId" source="detekt.Aliased" />
+	<error line="17" column="7" severity="info" message="Aliased:SuppressedBySetDotId" source="detekt.Aliased" />
+	<error line="20" column="7" severity="info" message="Aliased:SuppressedWithDetektPrefix" source="detekt.Aliased" />
+	<error line="26" column="7" severity="info" message="Aliased:SuppressedAmongOthers" source="detekt.Aliased" />
+	<error line="32" column="7" severity="info" message="Aliased:NotSuppressed" source="detekt.Aliased" />
+	<error line="35" column="7" severity="info" message="Aliased:SuppressedWarnings" source="detekt.Aliased" />
+	<error line="38" column="7" severity="info" message="Aliased:Annotated" source="detekt.Aliased" />
+	<error line="40" column="7" severity="info" message="Aliased:Outer" source="detekt.Aliased" />
+	<error line="42" column="11" severity="info" message="Aliased:InnerSuppressed" source="detekt.Aliased" />
+	<error line="44" column="11" severity="info" message="Aliased:InnerNotSuppressed" source="detekt.Aliased" />
+	<error line="3" column="18" severity="info" message="IgnoreAnnotated:Skip" source="detekt.IgnoreAnnotated" />
+	<error line="5" column="7" severity="info" message="IgnoreAnnotated:Reported" source="detekt.IgnoreAnnotated" />
+	<error line="8" column="7" severity="info" message="IgnoreAnnotated:SuppressedById" source="detekt.IgnoreAnnotated" />
+	<error line="14" column="7" severity="info" message="IgnoreAnnotated:SuppressedBySetColonId" source="detekt.IgnoreAnnotated" />
+	<error line="17" column="7" severity="info" message="IgnoreAnnotated:SuppressedBySetDotId" source="detekt.IgnoreAnnotated" />
+	<error line="20" column="7" severity="info" message="IgnoreAnnotated:SuppressedWithDetektPrefix" source="detekt.IgnoreAnnotated" />
+	<error line="26" column="7" severity="info" message="IgnoreAnnotated:SuppressedAmongOthers" source="detekt.IgnoreAnnotated" />
+	<error line="29" column="7" severity="info" message="IgnoreAnnotated:SuppressedByAlias" source="detekt.IgnoreAnnotated" />
+	<error line="32" column="7" severity="info" message="IgnoreAnnotated:NotSuppressed" source="detekt.IgnoreAnnotated" />
+	<error line="35" column="7" severity="info" message="IgnoreAnnotated:SuppressedWarnings" source="detekt.IgnoreAnnotated" />
+	<error line="40" column="7" severity="info" message="IgnoreAnnotated:Outer" source="detekt.IgnoreAnnotated" />
+	<error line="42" column="11" severity="info" message="IgnoreAnnotated:InnerSuppressed" source="detekt.IgnoreAnnotated" />
+	<error line="44" column="11" severity="info" message="IgnoreAnnotated:InnerNotSuppressed" source="detekt.IgnoreAnnotated" />
+	<error line="3" column="18" severity="info" message="ExcludesFile:Skip" source="detekt.ExcludesFile" />
+	<error line="5" column="7" severity="info" message="ExcludesFile:Reported" source="detekt.ExcludesFile" />
+	<error line="8" column="7" severity="info" message="ExcludesFile:SuppressedById" source="detekt.ExcludesFile" />
+	<error line="14" column="7" severity="info" message="ExcludesFile:SuppressedBySetColonId" source="detekt.ExcludesFile" />
+	<error line="17" column="7" severity="info" message="ExcludesFile:SuppressedBySetDotId" source="detekt.ExcludesFile" />
+	<error line="20" column="7" severity="info" message="ExcludesFile:SuppressedWithDetektPrefix" source="detekt.ExcludesFile" />
+	<error line="26" column="7" severity="info" message="ExcludesFile:SuppressedAmongOthers" source="detekt.ExcludesFile" />
+	<error line="29" column="7" severity="info" message="ExcludesFile:SuppressedByAlias" source="detekt.ExcludesFile" />
+	<error line="32" column="7" severity="info" message="ExcludesFile:NotSuppressed" source="detekt.ExcludesFile" />
+	<error line="35" column="7" severity="info" message="ExcludesFile:SuppressedWarnings" source="detekt.ExcludesFile" />
+	<error line="38" column="7" severity="info" message="ExcludesFile:Annotated" source="detekt.ExcludesFile" />
+	<error line="40" column="7" severity="info" message="ExcludesFile:Outer" source="detekt.ExcludesFile" />
+	<error line="42" column="11" severity="info" message="ExcludesFile:InnerSuppressed" source="detekt.ExcludesFile" />
+	<error line="44" column="11" severity="info" message="ExcludesFile:InnerNotSuppressed" source="detekt.ExcludesFile" />
+	<error line="3" column="18" severity="info" message="Plain:Skip" source="detekt.Plain" />
+	<error line="5" column="7" severity="info" message="Plain:Reported" source="detekt.Plain" />
+	<error line="29" column="7" severity="info" message="Plain:SuppressedByAlias" source="detekt.Plain" />
+	<error line="32" column="7" severity="info" message="Plain:NotSuppressed" source="detekt.Plain" />
+	<error line="38" column="7" severity="info" message="Plain:Annotated" source="detekt.Plain" />
+	<error line="40" column="7" severity="info" message="Plain:Outer" source="detekt.Plain" />
+	<error line="44" column="11" severity="info" message="Plain:InnerNotSuppressed" source="detekt.Plain" />
+</file>
+<file name="src/Excluded.kt">
+	<error line="3" column="7" severity="info" message="SeverityFromSet:InExcludedFile" source="detekt.SeverityFromSet" />
+	<error line="3" column="7" severity="error" message="SeverityOwn:InExcludedFile" source="detekt.SeverityOwn" />
+	<error line="3" column="7" severity="info" message="Aliased:InExcludedFile" source="detekt.Aliased" />
+	<error line="3" column="7" severity="info" message="IgnoreAnnotated:InExcludedFile" source="detekt.IgnoreAnnotated" />
+	<error line="3" column="7" severity="info" message="Plain:InExcludedFile" source="detekt.Plain" />
+</file>
+<file name="src/IncludedOnly.kt">
+	<error line="3" column="7" severity="info" message="SeverityFromSet:InIncludedFile" source="detekt.SeverityFromSet" />
+	<error line="3" column="7" severity="error" message="SeverityOwn:InIncludedFile" source="detekt.SeverityOwn" />
+	<error line="3" column="7" severity="info" message="Aliased:InIncludedFile" source="detekt.Aliased" />
+	<error line="3" column="7" severity="info" message="IgnoreAnnotated:InIncludedFile" source="detekt.IgnoreAnnotated" />
+	<error line="3" column="7" severity="info" message="ExcludesFile:InIncludedFile" source="detekt.ExcludesFile" />
+	<error line="3" column="7" severity="info" message="IncludesOnly:InIncludedFile" source="detekt.IncludesOnly" />
+	<error line="3" column="7" severity="info" message="Plain:InIncludedFile" source="detekt.Plain" />
+</file>
+<file name="src/FileSuppressed.kt">
+	<error line="5" column="7" severity="info" message="SeverityFromSet:InAFileSuppressedFile" source="detekt.SeverityFromSet" />
+	<error line="5" column="7" severity="error" message="SeverityOwn:InAFileSuppressedFile" source="detekt.SeverityOwn" />
+	<error line="5" column="7" severity="info" message="Aliased:InAFileSuppressedFile" source="detekt.Aliased" />
+	<error line="5" column="7" severity="info" message="IgnoreAnnotated:InAFileSuppressedFile" source="detekt.IgnoreAnnotated" />
+	<error line="5" column="7" severity="info" message="ExcludesFile:InAFileSuppressedFile" source="detekt.ExcludesFile" />
+</file>
+</checkstyle>

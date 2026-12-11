@@ -194,9 +194,13 @@ fn effective_config(cfg: &Config, bundled: Option<&Yaml>) -> Arc<Yaml> {
 /// Nothing is registered when detekt is off, for a rule a pack, plugin or rule crate provides
 /// (`Status::Native`), for one kept out (`rule-sources-off`), for one whose id is unknown or that
 /// is refused: those do not run here.
-pub fn register(cfg: &Config, registry: &mut Registry, sources: &RuleSources, loaded: &Arc<Loaded>) {
+///
+/// Returns the configuration each registered rule reads, by (rule set, rule id), for
+/// `Config::rule_source_configs`.
+pub fn register(cfg: &Config, registry: &mut Registry, sources: &RuleSources, loaded: &Arc<Loaded>) -> HashMap<(&'static str, &'static str), Arc<Yaml>> {
+    let mut by_rule = HashMap::new();
     if !cfg.detekt_enabled {
-        return;
+        return by_rule;
     }
     let mut configs: HashMap<usize, Arc<Yaml>> = HashMap::new();
     let mut seen: HashSet<(String, String)> = HashSet::new();
@@ -229,8 +233,10 @@ pub fn register(cfg: &Config, registry: &mut Registry, sources: &RuleSources, lo
             default_excludes: &[],
             aliases: Box::leak(aliases.into_boxed_slice()),
         });
+        by_rule.insert((meta.set, meta.id), config.clone());
         registry.kt.push(Box::new(SourceRule { meta, loaded: loaded.clone(), module: row.module, set: row.set, rule: row.rule, session: cfg.rulesrc_session.clone(), gen: rule.api, config }));
     }
+    by_rule
 }
 
 /// Whether detekt's own baseline and `@Suppress` semantics apply to a meta: a detekt rule's, or a
