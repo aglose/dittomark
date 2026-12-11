@@ -1,0 +1,7 @@
+exclude = ["rules/**", "shared/**", "*.xml", "*.txt", "*.yml", "*.md", "*.kts"]
+
+[detekt]
+config = "detekt.yml"
+build-upon-default-config = false
+rule-sources = ["rules"]
+config-version = "2.0.0-alpha.7"

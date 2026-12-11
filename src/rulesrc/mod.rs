@@ -45,6 +45,7 @@ pub mod ir;
 mod lang_conformance;
 pub mod load;
 pub mod lower;
+pub mod modules;
 pub mod psi;
 pub mod run;
 pub mod spec;

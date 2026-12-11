@@ -19,8 +19,11 @@ loaded, lowered to the IR and admitted or refused whole by P-lower. Two partitio
 
 Each rule is counted once, by its first blocking construct (in the order admission walks the
 graph: constructor, then the visitor overrides). A rule refused for `typed` may have other
-blockers too. Helper code in another module of the same repository (appKODE's `shared/`) is not
-lowered into the rule's module: a name imported from it is `unknown-class` / `unknown-member`.
+blockers too. Helper code in another module of the same repository (appKODE's `shared/`) is read with the
+rule module's sources when the module lists no provider (a listed module without a rule set is helper
+code of the others; the corpus keeps no build scripts, so `implementation(project(":shared"))` is
+not there to follow): the names resolve, and the rule is refused for what its helper code reaches.
+Where a build script is there, `modules::helpers_of` follows its project dependencies.
 
 Regenerate (add `GL_PARTITION_LIST=1` for every refusal, one per line):
 
@@ -40,8 +43,7 @@ Refusals by kind (each rule counted once, by its first blocking construct):
 | kind | rules | example |
 |---|---:|---|
 | unknown-member | 102 | AChep__keyguard-app: `calleeExpression` (unknown-member:calleeExpression) at detektRules/src/main/kotlin/com/artemchep/keyguard/detekt/ComposeFreeSource.kt:101:33 via visitDotQualifiedExpression > referencedName |
-| typed | 69 | AChep__keyguard-app: `RequiresAnalysisApi` (typed) at detektRules/src/main/kotlin/com/artemchep/keyguard/detekt/AndroidIncompatibleListOperation.kt:45:5 |
-| unknown-class | 18 | appKODE__detekt-rules-compose: `ModifierHeightWithTextAnalyzer (another module)` (unknown-class:ru.kode.detekt.rule.compose.shared.analyzer.ModifierHeightWithTextAnalyzer) at detekt1/src/main/kotlin/ru/kode/detekt/rule/compose/ModifierHeightWithText.kt:10:26 |
+| typed | 87 | AChep__keyguard-app: `RequiresAnalysisApi` (typed) at detektRules/src/main/kotlin/com/artemchep/keyguard/detekt/AndroidIncompatibleListOperation.kt:45:5 |
 | psi-mutation | 17 | Faire__faire-detekt-rules: `Rule.autoCorrect` (psi-mutation) at src/main/kotlin/com/faire/detekt/rules/UseSetInsteadOfListToSet.kt:40:9 via visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression > visitDotQualifiedExpression |
 | comment-navigation | 7 | DataDog__dd-sdk-android: `override fun visitComment` (comment-navigation) at tools/detekt/src/main/kotlin/com/datadog/tools/detekt/rules/sdk/TodoWithoutTask.kt:50:18 |
 | provider | 5 | SkyHanniStudios__SkyHanni: `ConcurrentHashMap (concurrency)` (provider) at detekt/src/main/kotlin/repo/RepoPatternContext.kt:9:25 via RepoRuleSetProvider > instance > RepoPatternContext() |
@@ -58,7 +60,7 @@ Top refusal reasons (kind with its detail):
 
 | reason | rules |
 |---|---:|
-| `typed` | 69 |
+| `typed` | 87 |
 | `unknown-member:Regex()` | 26 |
 | `psi-mutation` | 17 |
 | `comment-navigation` | 7 |
@@ -75,15 +77,6 @@ Top refusal reasons (kind with its detail):
 | `unknown-member:properties` | 3 |
 | `unknown-member:referenceExpression` | 3 |
 | `reflection` | 2 |
-| `unknown-class:ru.kode.detekt.rule.compose.shared.analyzer.ComposableEventParameterNamingAnalyzer` | 2 |
-| `unknown-class:ru.kode.detekt.rule.compose.shared.analyzer.ComposableFunctionNameAnalyzer` | 2 |
-| `unknown-class:ru.kode.detekt.rule.compose.shared.analyzer.ComposableParametersOrderingAnalyzer` | 2 |
-| `unknown-class:ru.kode.detekt.rule.compose.shared.analyzer.MissingModifierDefaultValueAnalyzer` | 2 |
-| `unknown-class:ru.kode.detekt.rule.compose.shared.analyzer.ModifierDefaultValueAnalyzer` | 2 |
-| `unknown-class:ru.kode.detekt.rule.compose.shared.analyzer.ModifierHeightWithTextAnalyzer` | 2 |
-| `unknown-class:ru.kode.detekt.rule.compose.shared.analyzer.PublicComposablePreviewAnalyzer` | 2 |
-| `unknown-class:ru.kode.detekt.rule.compose.shared.analyzer.TopLevelComposableFunctionsAnalyzer` | 2 |
-| `unknown-class:ru.kode.detekt.rule.compose.shared.analyzer.UnnecessaryLayoutWrapperAnalyzer` | 2 |
 | `unknown-hook:visitResolvedFunctionCall` | 2 |
 | `unknown-member:Debt.Debt` | 2 |
 | `unknown-member:KtTokens.DATA_KEYWORD` | 2 |
@@ -98,6 +91,15 @@ Top refusal reasons (kind with its detail):
 | `try-catch` | 1 |
 | `unknown-member:Entity.Companion` | 1 |
 | `unknown-member:KtPsiUtil.deparenthesize` | 1 |
+| `unknown-member:KtPsiUtil.isLocal` | 1 |
+| `unknown-member:KtPsiUtil.safeDeparenthesize` | 1 |
+| `unknown-member:KtTokens.CONST_KEYWORD` | 1 |
+| `unknown-member:KtTokens.LATEINIT_KEYWORD` | 1 |
+| `unknown-member:KtTokens.MINUS` | 1 |
+| `unknown-member:Pair()` | 1 |
+| `unknown-member:PsiTreeUtil.findChildrenOfType` | 1 |
+| `unknown-member:ThresholdedCodeSmell()` | 1 |
+| `unknown-member:allConstructors` | 1 |
 
 By repo:
 
@@ -158,9 +160,8 @@ Refusals by kind (each rule counted once, by its first blocking construct):
 
 | kind | rules | example |
 |---|---:|---|
-| typed | 70 | AChep__keyguard-app: `RequiresAnalysisApi` (typed) at detektRules/src/main/kotlin/com/artemchep/keyguard/detekt/AndroidIncompatibleListOperation.kt:45:5 |
+| typed | 88 | AChep__keyguard-app: `RequiresAnalysisApi` (typed) at detektRules/src/main/kotlin/com/artemchep/keyguard/detekt/AndroidIncompatibleListOperation.kt:45:5 |
 | psi-mutation | 20 | Faire__faire-detekt-rules: `autoCorrect` (psi-mutation) at src/main/kotlin/com/faire/detekt/rules/AlwaysUseIsTrueOrIsFalse.kt:58:11 |
-| unknown-class | 18 | appKODE__detekt-rules-compose: `ModifierHeightWithTextAnalyzer (another module)` (unknown-class:ru.kode.detekt.rule.compose.shared.analyzer.ModifierHeightWithTextAnalyzer) at detekt1/src/main/kotlin/ru/kode/detekt/rule/compose/ModifierHeightWithText.kt:10:26 |
 | comment-navigation | 8 | DataDog__dd-sdk-android: `override fun visitComment` (comment-navigation) at tools/detekt/src/main/kotlin/com/datadog/tools/detekt/rules/sdk/TodoWithoutTask.kt:50:18 |
 | io-env | 7 | DataDog__dd-sdk-android: `File` (io-env) at tools/detekt/src/main/kotlin/com/datadog/tools/detekt/rules/pyramid/ApiSurface.kt:37:9 |
 | provider | 5 | SkyHanniStudios__SkyHanni: `ConcurrentHashMap (concurrency)` (provider) at detekt/src/main/kotlin/repo/RepoPatternContext.kt:9:25 via RepoRuleSetProvider > instance > RepoPatternContext() |
@@ -178,7 +179,7 @@ Top refusal reasons (kind with its detail):
 
 | reason | rules |
 |---|---:|
-| `typed` | 70 |
+| `typed` | 88 |
 | `psi-mutation` | 20 |
 | `comment-navigation` | 8 |
 | `io-env` | 7 |
@@ -187,15 +188,6 @@ Top refusal reasons (kind with its detail):
 | `reflection` | 3 |
 | `try-catch` | 3 |
 | `syntax:inner class` | 2 |
-| `unknown-class:ru.kode.detekt.rule.compose.shared.analyzer.ComposableEventParameterNamingAnalyzer` | 2 |
-| `unknown-class:ru.kode.detekt.rule.compose.shared.analyzer.ComposableFunctionNameAnalyzer` | 2 |
-| `unknown-class:ru.kode.detekt.rule.compose.shared.analyzer.ComposableParametersOrderingAnalyzer` | 2 |
-| `unknown-class:ru.kode.detekt.rule.compose.shared.analyzer.MissingModifierDefaultValueAnalyzer` | 2 |
-| `unknown-class:ru.kode.detekt.rule.compose.shared.analyzer.ModifierDefaultValueAnalyzer` | 2 |
-| `unknown-class:ru.kode.detekt.rule.compose.shared.analyzer.ModifierHeightWithTextAnalyzer` | 2 |
-| `unknown-class:ru.kode.detekt.rule.compose.shared.analyzer.PublicComposablePreviewAnalyzer` | 2 |
-| `unknown-class:ru.kode.detekt.rule.compose.shared.analyzer.TopLevelComposableFunctionsAnalyzer` | 2 |
-| `unknown-class:ru.kode.detekt.rule.compose.shared.analyzer.UnnecessaryLayoutWrapperAnalyzer` | 2 |
 | `unknown-hook:visitResolvedFunctionCall` | 2 |
 | `hash-order` | 1 |
 | `regex-captures` | 1 |

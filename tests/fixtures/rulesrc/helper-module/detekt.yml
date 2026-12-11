@@ -1,0 +1,11 @@
+config:
+  validation: false
+
+HelperRules:
+  active: true
+  ShortNames:
+    active: true
+  ForbiddenSuffix:
+    active: true
+  PrefixedFunctions:
+    active: true

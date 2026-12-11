@@ -16,8 +16,9 @@ class FxProvider : RuleSetProvider {
     override fun instance() = RuleSet(ruleSetId, listOf(::FxRule, ::FxHelperRule))
 }
 
-// `NameAnalyzer` is declared by the `shared` module beside this one: it is not lowered here, so
-// it is refused, not taken for a library class.
+// `NameAnalyzer` is declared by the `shared` module beside this one, which is a rule module of
+// its own (it has a provider): no build script says this module depends on it, so it is not
+// lowered here and the name is refused, not taken for a library class.
 class FxRule(config: Config) : Rule(config, "fixture") {
     private val analyzer = NameAnalyzer()
 

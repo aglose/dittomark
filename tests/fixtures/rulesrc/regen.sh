@@ -15,6 +15,9 @@
 #                    also    = 2.0.0-alpha.5          another version to make `expected-VERSION.xml`
 #                                                     and `baseline-VERSION.xml` for (repeatable)
 #                    rules   = rules                  the rule module, relative to the case
+#                    helpers = shared                 helper modules the rule module depends on (the
+#                                                     case's build scripts say so): compiled with it,
+#                                                     as one jar, as Gradle's classpath would
 #                    src     = src                    the input, relative to the case
 #                    config  = detekt.yml             the configuration, relative to the case
 #                    flags   = --build-upon-default-config   extra oracle.sh flags
@@ -47,6 +50,23 @@ for arg in "$@"; do
     src=$(key src src)
     config=$(key config detekt.yml)
     flags=$(key flags "")
+    rules_dir="$case_dir/$rules"
+    merged=""
+    helpers=$(key helpers "")
+    if [ -n "$helpers" ]; then
+        # The module and its helpers' Kotlin sources and resources in one module directory.
+        merged=$(mktemp -d)
+        cp -R "$case_dir/$rules/." "$merged/"
+        for h in $helpers; do
+            mkdir -p "$merged/src/main/kotlin"
+            if [ -d "$case_dir/$h/src/main/kotlin" ]; then
+                cp -R "$case_dir/$h/src/main/kotlin/." "$merged/src/main/kotlin/"
+            else
+                cp -R "$case_dir/$h/." "$merged/src/main/kotlin/"
+            fi
+        done
+        rules_dir="$merged"
+    fi
     versions="$version"
     for a in $(keys also); do versions="$versions $a"; done
     for v in $versions; do
@@ -59,7 +79,7 @@ for arg in "$@"; do
             keys run | while read -r cfg input; do
                 n=$((n + 1))
                 # shellcheck disable=SC2086
-                sh "$oracle" --version "$v" --rules "$case_dir/$rules" --src "$case_dir/$input" --config "$case_dir/$cfg" \
+                sh "$oracle" --version "$v" --rules "$rules_dir" --src "$case_dir/$input" --config "$case_dir/$cfg" \
                     --out-xml "$tmp/$n.xml" --no-baseline $flags "$case_dir"
             done
             {
@@ -73,8 +93,9 @@ for arg in "$@"; do
             rm -rf "$tmp"
         else
             # shellcheck disable=SC2086
-            sh "$oracle" --version "$v" --rules "$case_dir/$rules" --src "$case_dir/$src" --config "$case_dir/$config" \
+            sh "$oracle" --version "$v" --rules "$rules_dir" --src "$case_dir/$src" --config "$case_dir/$config" \
                 --out-xml "$out" --out-baseline "$base" $flags "$case_dir"
         fi
     done
+    [ -z "$merged" ] || rm -rf "$merged"
 done

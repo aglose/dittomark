@@ -1,0 +1,3 @@
+rules fx provider FxProvider: admitted
+rules fx > FxRule: admitted
+rules fx > FxHelperRule: admitted

@@ -172,6 +172,9 @@ pub struct Found {
     pub rule_sources: Vec<(String, String)>,
     /// Projects added to `detektPlugins` whose directory was not found, and the file.
     pub rule_sources_unresolved: Vec<(String, String)>,
+    /// Per rule module, the project modules and source directories it depends on inside the
+    /// checkout, read as helper code (not listed in `rule-sources`): the directory and why.
+    pub rule_source_helpers: Vec<(String, Vec<(String, String)>)>,
 }
 
 /// A `lint.xml` found.
@@ -374,6 +377,7 @@ pub fn detect(root: &Path) -> Found {
     found.detekt_typed = typed::typed_detekt_task(root, &files, &build_texts, detekt_major);
     let module_dirs: Vec<&str> = modules.iter().map(|(d, _)| *d).collect();
     (found.rule_sources, found.rule_sources_unresolved) = rule_sources::detect(root, &files, &build_texts, &module_dirs);
+    found.rule_source_helpers = rule_sources::helpers(root, &found.rule_sources);
     let conventions: Vec<&(String, String)> = build_texts.iter().filter(|(f, _)| is_convention(f)).collect();
     // Cross-file string-list constants defined in convention plugins (`val DISABLED = setOf(...)`,
     // `val EXCLUDED = listOf(...)`).
@@ -1936,7 +1940,7 @@ pub fn render(found: &Found) -> String {
         ),
         None => {}
     }
-    s.push_str(&rule_sources::render(&found.rule_sources, &found.rule_sources_unresolved));
+    s.push_str(&rule_sources::render(&found.rule_sources, &found.rule_sources_unresolved, &found.rule_source_helpers));
     for set in &found.detekt_sets {
         s.push_str(&format!(
             "\n# {} configures `{}` for Gradle Kotlin build scripts:\n[[detekt.sets]]\ninclude = [{}]\nconfig = {}\n",
