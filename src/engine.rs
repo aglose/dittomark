@@ -747,7 +747,8 @@ impl Engine {
             }
             sets_taken = cfg.detekt_sets.iter().flat_map(|s| s.include.iter().cloned()).collect();
         }
-        if scripts_by_task {
+        let explicit_kts_set = cfg.detekt_enabled && cfg.detekt_sets.iter().any(|s| s.include.iter().any(|p| p.ends_with(".gradle.kts")));
+        if (scripts_by_task || explicit_kts_set) && !sets_taken.iter().any(|p| p == "**/*.gradle.kts") {
             // After the sets' own patterns: only the main run skips the scripts no set took.
             sets_taken.push("**/*.gradle.kts".to_string());
         }

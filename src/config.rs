@@ -653,8 +653,8 @@ impl Config {
                 if !defaults {
                     // detekt instantiates the rules its configuration names (`subConfigKeys`); a
                     // file that does not build upon the default configuration names only some,
-                    // and `--all-rules` activates only those. Their defaults (excludes, aliases)
-                    // came from the default configuration, so they are absent too.
+                    // and `--all-rules` activates only those. Their defaults (excludes, aliases,
+                    // ignoreAnnotated) came from the default configuration, so they are absent too.
                     st.excludes.clear();
                     if rule.is_none() {
                         st.active = false;
@@ -662,6 +662,7 @@ impl Config {
                     }
                 } else {
                     st.aliases = meta.aliases.iter().map(|a| a.to_string()).collect();
+                    st.ignore_annotated = default_ignore_annotated(meta.id).iter().map(|s| s.to_string()).collect();
                 }
                 if let Some(a) = rule.and_then(|r| r.get("aliases")) {
                     st.aliases = a.as_str_list();
@@ -686,7 +687,9 @@ impl Config {
                         st.excludes = v.as_str_list();
                     }
                     st.includes = r.get("includes").map(|v| v.as_str_list()).unwrap_or_default();
-                    st.ignore_annotated = r.get("ignoreAnnotated").map(|v| v.as_str_list()).unwrap_or_default();
+                    if let Some(v) = r.get("ignoreAnnotated") {
+                        st.ignore_annotated = v.as_str_list();
+                    }
                     st.ignore_function = r.get("ignoreFunction").map(|v| v.as_str_list()).unwrap_or_default();
                 }
             }
@@ -826,6 +829,14 @@ impl Config {
             all_enabled: &[],
             errors: std::cell::RefCell::new(Vec::new()),
         }
+    }
+}
+
+/// Rules whose entry in detekt's default configuration sets `ignoreAnnotated`.
+fn default_ignore_annotated(id: &str) -> &'static [&'static str] {
+    match id {
+        "ImplicitUnitReturnType" => &["Test"],
+        _ => &[],
     }
 }
 
@@ -1504,5 +1515,29 @@ mod tests {
         assert_eq!(Config::load(dir.clone(), &toml).unwrap().detekt_sets.len(), 2);
 
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn implicit_unit_return_type_applies_default_ignore_annotated() {
+        let m = meta("ImplicitUnitReturnType");
+        // No config (defaults in effect) and build-upon-default-config without explicit ignoreAnnotated.
+        assert_eq!(config(ALPHA7, "").rule_state(m).ignore_annotated, vec!["Test"]);
+        assert_eq!(
+            config(ALPHA7, "potential-bugs:\n  ImplicitUnitReturnType:\n    active: true\n").rule_state(m).ignore_annotated,
+            vec!["Test"]
+        );
+        // Explicit override (including empty list) replaces the default.
+        assert_eq!(
+            config(ALPHA7, "potential-bugs:\n  ImplicitUnitReturnType:\n    active: true\n    ignoreAnnotated: []\n").rule_state(m).ignore_annotated,
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            config(ALPHA7, "potential-bugs:\n  ImplicitUnitReturnType:\n    active: true\n    ignoreAnnotated: ['Custom']\n").rule_state(m).ignore_annotated,
+            vec!["Custom"]
+        );
+        // Without build-upon-default-config, the default ignoreAnnotated does not apply.
+        let mut no_def = config(ALPHA7, "potential-bugs:\n  ImplicitUnitReturnType:\n    active: true\n");
+        no_def.detekt_defaults = false;
+        assert_eq!(no_def.rule_state(m).ignore_annotated, Vec::<String>::new());
     }
 }

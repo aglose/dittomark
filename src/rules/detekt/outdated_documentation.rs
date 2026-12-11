@@ -46,11 +46,18 @@ pub struct Rule {
     match_declarations_order: bool,
     allow_param_on_constructor_properties: bool,
     exhaustive: bool,
+    alpha5: bool,
 }
 
 impl Default for Rule {
     fn default() -> Rule {
-        let mut r = Rule { match_type_parameters: true, match_declarations_order: true, allow_param_on_constructor_properties: false, exhaustive: true };
+        let mut r = Rule {
+            match_type_parameters: true,
+            match_declarations_order: true,
+            allow_param_on_constructor_properties: false,
+            exhaustive: true,
+            alpha5: false,
+        };
         r.configure(&RuleConfig::empty());
         r
     }
@@ -118,6 +125,9 @@ impl Rule {
                     out.push((subject, DType::Property));
                 }
             }
+            if self.alpha5 {
+                return;
+            }
             // `findSwallowedDeclarations`: a line of the tag's text that itself looks like a
             // `@param` or `@property` tag (the lexer did not make it one: it is inside an
             // unclosed code span, or has no leading asterisk) counts as one, unless it is
@@ -144,7 +154,7 @@ impl Rule {
     fn constructor_declarations<'a>(&self, f: &KtFile<'a>, ctor: u32, primary: bool, out: &mut Vec<Decl<'a>>) {
         for p in value_params(f, ctor) {
             let m = modifiers(f, p);
-            if m & M_OVERRIDE != 0 {
+            if !self.alpha5 && m & M_OVERRIDE != 0 {
                 continue;
             }
             let Some(name) = f.name(p) else { continue };
@@ -223,6 +233,7 @@ impl KtRule for Rule {
         self.match_declarations_order = cfg.bool("matchDeclarationsOrder", true);
         self.allow_param_on_constructor_properties = cfg.bool("allowParamOnConstructorProperties", false);
         self.exhaustive = cfg.bool("exhaustive", true);
+        self.alpha5 = cfg.detekt_version == crate::rules::detekt_versions::DetektVersion::Alpha5;
     }
 
     // `visitClass` is also called for enum entries (`KtEnumEntry` is a `KtClass`).
@@ -255,11 +266,13 @@ impl KtRule for Rule {
             K::SecondaryConstructor => self.constructor_declarations(f, n, false, &mut element),
             _ => {
                 let ctor = tree.child(n, K::PrimaryConstructor);
-                if let Some(ctor) = ctor {
-                    // A documented name that is an `override` constructor property is ignored.
-                    doc.retain(|d| !value_params(f, ctor).any(|p| f.name(p) == Some(d.0) && modifiers(f, p) & M_OVERRIDE != 0));
-                    if doc.is_empty() {
-                        return;
+                if !self.alpha5 {
+                    if let Some(ctor) = ctor {
+                        // A documented name that is an `override` constructor property is ignored.
+                        doc.retain(|d| !value_params(f, ctor).any(|p| f.name(p) == Some(d.0) && modifiers(f, p) & M_OVERRIDE != 0));
+                        if doc.is_empty() {
+                            return;
+                        }
                     }
                 }
                 self.type_parameters(f, n, &mut element);
@@ -267,9 +280,14 @@ impl KtRule for Rule {
                     self.constructor_declarations(f, ctor, true, &mut element);
                 }
                 // Only properties can be documented when the constructor is not part of the
-                // public API (or there is none).
+                // public API (or there is none). In alpha.5 a non-public primary constructor
+                // filtered to `Property` only, dropping `TypedParam` as well.
                 if ctor.map_or(true, |c| modifiers(f, c) & (M_INTERNAL | M_PRIVATE) != 0) {
-                    element.retain(|e| e.1 != DType::Param);
+                    if self.alpha5 && ctor.is_some() {
+                        element.retain(|e| e.1 == DType::Property);
+                    } else {
+                        element.retain(|e| e.1 != DType::Param);
+                    }
                 }
             }
         }
@@ -291,5 +309,44 @@ mod tests {
             crate::kotlin::kdoc::dump(case, &mut out);
         }
         std::fs::write(dump, out).unwrap();
+    }
+
+    #[test]
+    fn alpha5_vs_alpha7_behaviour() {
+        use super::*;
+        use crate::kotlin::KtWorkspace;
+        use crate::rules::detekt_versions::DetektVersion;
+
+        let run = |src: &str, version: DetektVersion| -> Vec<String> {
+            let mut ws = KtWorkspace::default();
+            ws.parse(src.as_bytes());
+            let f = KtFile::new("A.kt", src.as_bytes(), &ws.lexed, &ws.tree);
+            let mut rule = Rule::default();
+            let mut cfg = RuleConfig::empty();
+            cfg.detekt_version = version;
+            rule.configure(&cfg);
+            let mut sink = Sink::new();
+            for n in 0..f.tree.len() {
+                if rule.kinds().contains(&f.tree.k(n)) {
+                    rule.node(&f, n, &mut sink);
+                }
+            }
+            sink.raw.into_iter().map(|r| r.msg).collect()
+        };
+
+        // C016: internal constructor with type parameter T.
+        let c016 = "/**\n * Doc.\n * @param T desc\n * @property b desc\n */\nclass A<T> internal constructor(val b: String, c: String)\n";
+        assert!(run(c016, DetektVersion::Alpha7).is_empty());
+        assert_eq!(run(c016, DetektVersion::Alpha5), vec!["@param T doesn't have corresponding public declaration."]);
+
+        // C033: swallowed `@param` after backticked `[0, 1]`.
+        let c033 = "/**\n * @param hue `[0, 1]`\n * @param saturation `[0, 1]`\n */\nfun fromHsb(hue: Float, saturation: Float) = Unit\n";
+        assert!(run(c033, DetektVersion::Alpha7).is_empty());
+        assert_eq!(run(c033, DetektVersion::Alpha5), vec!["Documentation of saturation is missing."]);
+
+        // C054: `override` property in primary constructor.
+        let c054 = "open class Named(open val name: String)\n/**\n * @property age The age.\n */\nclass Person(override val name: String, val age: Int) : Named(name)\n";
+        assert!(run(c054, DetektVersion::Alpha7).is_empty());
+        assert_eq!(run(c054, DetektVersion::Alpha5), vec!["Documentation of name is missing."]);
     }
 }

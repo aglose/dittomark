@@ -193,3 +193,54 @@ fn gradle_only_detekt_set_preserves_semantic_lint() {
     let engine_kt = Engine::new(cfg_kt);
     assert!(!engine_kt.needs_types(), "semantic lint should stay off when [[detekt.sets]] takes Kotlin sources");
 }
+
+/// When an explicit `[[detekt.sets]]` targets Gradle build scripts (e.g. `*/**/build.gradle.kts`),
+/// Gradle scripts that no set took (such as the root `build.gradle.kts` and `settings.gradle.kts`)
+/// must be skipped by the main detekt run, both without and with a project model.
+#[test]
+fn gradle_script_set_skips_untaken_root_build_scripts_in_main_run() {
+    let long = format!("val longLine = \"{}\"\n", "a".repeat(130));
+    let dir = project(
+        "rootkts",
+        &[
+            ("scripts.yml", "style:\n  MaxLineLength:\n    active: false\n"),
+            (
+                "greenlight.toml",
+                "[detekt]\nbuild-upon-default-config = true\n[[detekt.sets]]\ninclude = [\"*/**/build.gradle.kts\"]\nconfig = \"scripts.yml\"\nbuild-upon-default-config = false\n",
+            ),
+            ("build.gradle.kts", &long),
+            ("settings.gradle.kts", &long),
+            ("app/build.gradle.kts", &long),
+            ("app/src/main/kotlin/A.kt", &long),
+        ],
+    );
+
+    // Without a model: only A.kt is checked under the main config.
+    let mut cfg = Config::load(dir.clone(), &dir.join("greenlight.toml")).unwrap();
+    cfg.lint_enabled = false;
+    let engine = Engine::new(cfg);
+    assert!(engine.config_errors.is_empty(), "{:?}", engine.config_errors);
+    let run = engine.run();
+    let files: std::collections::BTreeSet<String> = run.findings.iter().map(|f| run.files[f.file as usize].rel.clone()).collect();
+    assert_eq!(files.into_iter().collect::<Vec<_>>(), vec!["app/src/main/kotlin/A.kt"]);
+
+    // With a model attached: same behaviour (root build.gradle.kts still skipped by main run).
+    let mut cfg_model = Config::load(dir.clone(), &dir.join("greenlight.toml")).unwrap();
+    cfg_model.lint_enabled = false;
+    cfg_model.model = Some(std::sync::Arc::new(greenlight::model::Model::default()));
+    let engine_model = Engine::new(cfg_model);
+    assert!(engine_model.config_errors.is_empty(), "{:?}", engine_model.config_errors);
+    let run_model = engine_model.run();
+    let files_model: std::collections::BTreeSet<String> = run_model.findings.iter().map(|f| run_model.files[f.file as usize].rel.clone()).collect();
+    let files_model: Vec<String> = files_model.into_iter().collect();
+    assert_eq!(files_model, vec!["app/src/main/kotlin/A.kt"]);
+
+    // When the script set enables a rule, submodule build.gradle.kts IS checked by the set while root stays skipped.
+    std::fs::write(dir.join("scripts.yml"), "style:\n  MaxLineLength:\n    active: true\n    maxLineLength: 80\n").unwrap();
+    let mut cfg_on = Config::load(dir.clone(), &dir.join("greenlight.toml")).unwrap();
+    cfg_on.lint_enabled = false;
+    let run_on = Engine::new(cfg_on).run();
+    let files_on: std::collections::BTreeSet<String> = run_on.findings.iter().map(|f| run_on.files[f.file as usize].rel.clone()).collect();
+    let files_on: Vec<String> = files_on.into_iter().collect();
+    assert_eq!(files_on, vec!["app/build.gradle.kts", "app/src/main/kotlin/A.kt"]);
+}

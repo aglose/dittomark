@@ -19,11 +19,12 @@ pub static META: RuleMeta = RuleMeta {
 
 pub struct Rule {
     allowed_complexity: i64,
+    alpha5: bool,
 }
 
 impl Default for Rule {
     fn default() -> Rule {
-        let mut r = Rule { allowed_complexity: 15 };
+        let mut r = Rule { allowed_complexity: 15, alpha5: false };
         r.configure(&RuleConfig::empty());
         r
     }
@@ -118,13 +119,13 @@ fn logical_sequences(f: &KtFile, binary: u32) -> i64 {
 }
 
 /// detekt's `CognitiveComplexity.calculate(function)`.
-fn cognitive_complexity(f: &KtFile, fun: u32) -> i64 {
+fn cognitive_complexity(f: &KtFile, fun: u32, skip_object_literal_funs: bool) -> i64 {
     let tree = f.tree;
     let mut complexity: i64 = 0;
-    // A function inside an object literal is not looked into. The test is "has an object
-    // literal above it, anywhere", so when the function being measured is itself in one, none
-    // of its local functions count.
-    let in_object = tree.ancestor(fun, &[K::ObjectLiteral]).is_some();
+    // In alpha.6+, a function inside an object literal is not looked into. The test is "has an
+    // object literal above it, anywhere", so when the function being measured is itself in one,
+    // none of its local functions count. In alpha.5, object literal functions were counted.
+    let in_object = skip_object_literal_funs && tree.ancestor(fun, &[K::ObjectLiteral]).is_some();
     let end = tree.end[fun as usize];
     // One past the last node of the object literal being walked through, if any.
     let mut object_end = 0u32;
@@ -133,7 +134,7 @@ fn cognitive_complexity(f: &KtFile, fun: u32) -> i64 {
     let mut i = fun + 1;
     while i < end {
         match tree.k(i) {
-            K::ObjectLiteral => object_end = object_end.max(tree.end[i as usize]),
+            K::ObjectLiteral if skip_object_literal_funs => object_end = object_end.max(tree.end[i as usize]),
             K::Fun => {
                 if in_object || i < object_end {
                     i = tree.end[i as usize];
@@ -186,6 +187,7 @@ impl KtRule for Rule {
 
     fn configure(&mut self, cfg: &RuleConfig) {
         self.allowed_complexity = cfg.int("allowedComplexity", 15);
+        self.alpha5 = cfg.detekt_version == crate::rules::detekt_versions::DetektVersion::Alpha5;
     }
 
     fn kinds(&self) -> &'static [K] {
@@ -201,7 +203,7 @@ impl KtRule for Rule {
         if f.tree.ancestor(n, &[K::Fun]).is_some() {
             return;
         }
-        let complexity = cognitive_complexity(f, n);
+        let complexity = cognitive_complexity(f, n, !self.alpha5);
         if complexity > self.allowed_complexity {
             // `nameAsSafeName`
             let name = f.name(n).map_or("<no name provided>".into(), String::from_utf8_lossy);
@@ -215,5 +217,38 @@ impl KtRule for Rule {
                 None => out.at(n, psi_start(f, n), msg),
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::kotlin::KtWorkspace;
+    use crate::rules::detekt_versions::DetektVersion;
+
+    #[test]
+    fn alpha5_counts_object_literal_methods() {
+        let src = "fun outer(a: Boolean) = object {\n    fun inner() {\n        if (a) {\n            if (a) {\n                if (a) {}\n            }\n        }\n    }\n}\n";
+        let mut ws = KtWorkspace::default();
+        ws.parse(src.as_bytes());
+        let f = KtFile::new("A.kt", src.as_bytes(), &ws.lexed, &ws.tree);
+
+        let run = |version: DetektVersion| -> usize {
+            let mut rule = Rule::default();
+            let node = crate::yaml::parse("allowedComplexity: 1");
+            let mut cfg = RuleConfig::for_node(Some(&node));
+            cfg.detekt_version = version;
+            rule.configure(&cfg);
+            let mut sink = Sink::new();
+            for n in 0..f.tree.len() {
+                if rule.kinds().contains(&f.tree.k(n)) {
+                    rule.node(&f, n, &mut sink);
+                }
+            }
+            sink.raw.len()
+        };
+
+        assert_eq!(run(DetektVersion::Alpha7), 0);
+        assert_eq!(run(DetektVersion::Alpha5), 1);
     }
 }

@@ -299,9 +299,19 @@ pub fn innermost_at(f: &KtFile, t: u32) -> u32 {
     n
 }
 
+/// Whether `n` is a brace-less `if` without an `else` (`if (c) stmt // comment`): in Kotlin PSI,
+/// such an `if` keeps a plain trailing comment on its last line.
+fn is_braceless_if_without_else(f: &KtFile, n: u32) -> bool {
+    let tree = f.tree;
+    if tree.k(n) != K::If || tree.child(n, K::Else).is_some() {
+        return false;
+    }
+    tree.child(n, K::Then).and_then(|t| tree.first_child(t)).is_some_and(|b| tree.k(b) != K::Block)
+}
+
 /// The innermost declaration that ends with token `t` and takes the comments trailing it
-/// (`TrailingCommentsBinder`, which every declaration with a preceding binder has, and an import
-/// directive).
+/// (`TrailingCommentsBinder`, which every declaration with a preceding binder has, an import
+/// directive, and a brace-less `if` without `else`).
 pub fn trailing_binder_at(f: &KtFile, t: u32) -> Option<u32> {
     let tree = f.tree;
     if tree.len() == 0 {
@@ -309,7 +319,7 @@ pub fn trailing_binder_at(f: &KtFile, t: u32) -> Option<u32> {
     }
     let mut n = innermost_at(f, t);
     while tree.tok_end[n as usize] == t + 1 {
-        if tree.k(n) == K::ImportDirective || comment_binder(f, n) != Binds::Nothing {
+        if tree.k(n) == K::ImportDirective || comment_binder(f, n) != Binds::Nothing || is_braceless_if_without_else(f, n) {
             return Some(n);
         }
         n = tree.parent_of(n)?;

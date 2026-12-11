@@ -19,14 +19,20 @@ pub static META: RuleMeta = RuleMeta {
 
 pub struct Rule {
     trimming_methods: Vec<String>,
+    alpha5: bool,
 }
 
 impl Default for Rule {
     fn default() -> Rule {
-        let mut r = Rule { trimming_methods: Vec::new() };
+        let mut r = Rule { trimming_methods: Vec::new(), alpha5: false };
         r.configure(&RuleConfig::empty());
         r
     }
+}
+
+/// Whether `s` is a raw string with a multi-dollar interpolation prefix (`$"""`, `$$"""`, ...).
+pub(super) fn is_multi_dollar_raw_string(f: &KtFile, s: u32) -> bool {
+    f.first_tok(s).text(f.src).starts_with(b"$")
 }
 
 /// detekt's `isRawStringWithLineBreak`: a `"""` string with a line break in its literal text (one
@@ -87,6 +93,7 @@ impl KtRule for Rule {
 
     fn configure(&mut self, cfg: &RuleConfig) {
         self.trimming_methods = cfg.list("trimmingMethods", &["trimIndent", "trimMargin"]);
+        self.alpha5 = cfg.detekt_version == crate::rules::detekt_versions::DetektVersion::Alpha5;
     }
 
     fn kinds(&self) -> &'static [K] {
@@ -94,8 +101,43 @@ impl KtRule for Rule {
     }
 
     fn node(&self, f: &KtFile, n: u32, out: &mut Sink) {
+        if self.alpha5 && is_multi_dollar_raw_string(f, n) {
+            return;
+        }
         if is_raw_string_with_line_break(f, n) && !is_trimmed(f, n, &self.trimming_methods) && !is_expected_as_constant(f, n) {
             out.node(f, n, "Multiline raw strings should be followed by `trimMargin()` or `trimIndent()`");
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::kotlin::KtWorkspace;
+    use crate::rules::detekt_versions::DetektVersion;
+
+    #[test]
+    fn alpha5_skips_multi_dollar_raw_string() {
+        let src = "val s = $$\"\"\"\n    hello\n\"\"\"\n";
+        let mut ws = KtWorkspace::default();
+        ws.parse(src.as_bytes());
+        let f = KtFile::new("A.kt", src.as_bytes(), &ws.lexed, &ws.tree);
+
+        let run = |version: DetektVersion| -> usize {
+            let mut rule = Rule::default();
+            let mut cfg = RuleConfig::empty();
+            cfg.detekt_version = version;
+            rule.configure(&cfg);
+            let mut sink = Sink::new();
+            for n in 0..f.tree.len() {
+                if rule.kinds().contains(&f.tree.k(n)) {
+                    rule.node(&f, n, &mut sink);
+                }
+            }
+            sink.raw.len()
+        };
+
+        assert_eq!(run(DetektVersion::Alpha7), 1);
+        assert_eq!(run(DetektVersion::Alpha5), 0);
     }
 }

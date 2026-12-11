@@ -491,4 +491,19 @@ mod tests {
         let prop = (0..ws.tree.len()).find(|&n| f.tree.k(n) == K::Property).unwrap();
         assert_eq!(entity_signature(&f, prop), "val x = 1 + 2");
     }
+
+    #[test]
+    fn braceless_if_without_else_keeps_trailing_eol_comment() {
+        let src = "class RustMediaLoader {\n    fun f() {\n        if (!exists()) mkdirs() // Must always ensure that this directory exists\n        if (!exists()) { mkdirs() } // block then drops comment\n        if (!exists()) mkdirs() else delete() // with else drops comment\n        if (!exists()) mkdirs()\n        // next line comment is not trailing\n    }\n}\n";
+        let got = sigs(src, &[K::If]);
+        assert_eq!(
+            got,
+            [
+                "RustMediaLoader$if (!exists()) mkdirs() // Must always ensure that this directory exists",
+                "RustMediaLoader$if (!exists()) { mkdirs() }",
+                "RustMediaLoader$if (!exists()) mkdirs() else delete()",
+                "RustMediaLoader$if (!exists()) mkdirs()",
+            ]
+        );
+    }
 }
