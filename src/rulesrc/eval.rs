@@ -303,6 +303,15 @@ impl<'a> Interp<'a> {
         found
     }
 
+    /// Evaluate one expression in a fresh frame of `slots` slots (tests).
+    #[cfg(test)]
+    pub(crate) fn eval_in_new_frame(&mut self, e: ExprId, slots: u16) -> Res<Value> {
+        let env = self.frame(slots, [None, None], None, None);
+        let r = self.eval(&env, e);
+        self.release(&env);
+        r
+    }
+
     // -----------------------------------------------------------------------------------------
     // Frames
     // -----------------------------------------------------------------------------------------
@@ -1122,7 +1131,8 @@ impl<'a> Interp<'a> {
             ("compareTo", 1) => {
                 let b = &args[0].1;
                 let r = match (recv, b) {
-                    (Value::Char(x), Value::Char(y)) => *x as i32 - *y as i32,
+                    // `String.compareTo` is Java's (a difference); `Char.compareTo` compiles to
+                    // `Intrinsics.compare` (-1, 0, 1), as do the numbers'.
                     (Value::Str(x), Value::Str(y)) => java_string_compare(x, y),
                     _ => match self.compare(recv, b)? {
                         Ordering::Less => -1,

@@ -506,7 +506,8 @@ impl LazyVal {
 
     /// The value, initialising it on first use.
     pub fn get(&self, host: &mut dyn Host) -> Res<Value> {
-        let init = match std::mem::replace(&mut *self.state.borrow_mut(), LazyState::Running) {
+        let state = std::mem::replace(&mut *self.state.borrow_mut(), LazyState::Running);
+        let init = match state {
             LazyState::Done(v) => {
                 *self.state.borrow_mut() = LazyState::Done(v.clone());
                 return Ok(v);
@@ -975,10 +976,21 @@ pub fn java_double_to_string(d: f64) -> String {
         return if d.is_sign_negative() { "-0.0".into() } else { "0.0".into() };
     }
     // `{:e}`: shortest round-trip digits, `d[.ddd]e[-]x`.
-    let e = format!("{:e}", d.abs());
+    let mut e = format!("{:e}", d.abs());
+    if !e.contains('.') {
+        // One digit: Java picks the decimal of one *or two* digits closest to the value
+        // (`Double.MIN_VALUE` is `4.9E-324`, not `5.0E-324`).
+        let two = format!("{:.1e}", d.abs());
+        if two.parse::<f64>() == Ok(d.abs()) {
+            e = two;
+        }
+    }
     let (mant, exp) = e.split_once('e').unwrap_or((&e, "0"));
     let exp: i32 = exp.parse().unwrap_or(0);
-    let digits: String = mant.chars().filter(|c| c.is_ascii_digit()).collect();
+    let mut digits: String = mant.chars().filter(|c| c.is_ascii_digit()).collect();
+    while digits.len() > 1 && digits.ends_with('0') {
+        digits.pop();
+    }
     let sign = if d < 0.0 { "-" } else { "" };
     let abs = d.abs();
     if (1e-3..1e7).contains(&abs) {
