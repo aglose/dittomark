@@ -33,6 +33,12 @@
 //   manifest        <project path> <configuration> <group:name:version> <file>
 //   lint-jar        <project path> <configuration> <group:name:version> <file>
 //   error           <project path> <what> <message>
+//   timing          resolve <start epoch ms> <end epoch ms>          (the task's own run)
+//
+// And to `_timing.txt` under `-Dgreenlight.outDir`, for `model`'s timing line:
+//
+//   init            <epoch ms the init script ran>
+//   hook            <start epoch ms> <end epoch ms>                   (projectsEvaluated, per build)
 //
 // Only external artifacts are asked for, so no project code is compiled.
 // All project/extension/configuration access happens at configuration time and is wired into
@@ -180,12 +186,14 @@ abstract class GreenlightModelTask extends DefaultTask {
 
     @TaskAction
     void writeModelLines() {
+        def start = System.currentTimeMillis()
         def lines = new ArrayList<String>()
         lines.addAll(getStaticLines().get())
         lines.addAll(getResolvedLines().get())
         if (lines.isEmpty()) {
             return
         }
+        lines.add(GreenlightUtil.line("timing", "resolve", start, System.currentTimeMillis()))
         def target = getOutFile().get()
         if (target.parentFile != null) {
             target.parentFile.mkdirs()
@@ -201,11 +209,14 @@ abstract class GreenlightModelTask extends DefaultTask {
     }
 }
 
+def greenlightInitMs = System.currentTimeMillis()
+
 allprojects { p ->
     p.tasks.register("greenlightModel", GreenlightModelTask)
 }
 
 gradle.projectsEvaluated { g ->
+    def hookStartMs = System.currentTimeMillis()
     def sysProp = { String name ->
         try {
             return g.rootProject.providers.systemProperty(name).getOrNull()
@@ -227,6 +238,10 @@ gradle.projectsEvaluated { g ->
     def wantedVariants = splitList(sysProp("greenlight.variants"))
     def hasScopeFilter = !wantedBuildTypes.isEmpty() || !wantedVariants.isEmpty()
     def noManifests = Boolean.parseBoolean(sysProp("greenlight.noManifests") ?: "false")
+    // `model --no-tests`: no test compile classpaths (unit tests, Android tests, test fixtures).
+    def noTests = Boolean.parseBoolean(sysProp("greenlight.noTests") ?: "false")
+    // As `test-project-dep` records tell them apart.
+    def isTestConfig = { String cfgName -> cfgName.toLowerCase(Locale.ROOT).contains("test") }
 
     def matchesScope = { String cfgName, boolean isAndroid ->
         if (!hasScopeFilter || !isAndroid) { return true }
@@ -405,7 +420,8 @@ gradle.projectsEvaluated { g ->
                 c.canBeResolved &&
                 !c.name.toLowerCase().contains("metadata") &&
                 !(attributeOf(c, "org.jetbrains.kotlin.platform.type") in ["js", "wasm", "native", "common"]) &&
-                matchesScope(c.name, isAndroid)
+                matchesScope(c.name, isAndroid) &&
+                !(noTests && isTestConfig(c.name))
         }.sort { it.name }
 
         if (!wanted.isEmpty() || android != null || detektExt != null || !detektTasks.isEmpty()) {
@@ -681,5 +697,18 @@ gradle.projectsEvaluated { g ->
         }
 
         task.staticLines.set(staticOut)
+    }
+
+    if (outDir != null) {
+        try {
+            outDir.mkdirs()
+            synchronized (GreenlightModelTask.class) {
+                new File(outDir, "_timing.txt").append(
+                    GreenlightUtil.line("init", greenlightInitMs) + "\n" +
+                        GreenlightUtil.line("hook", hookStartMs, System.currentTimeMillis()) + "\n",
+                    "UTF-8"
+                )
+            }
+        } catch (Throwable ignored) {}
     }
 }

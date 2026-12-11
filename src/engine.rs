@@ -9,7 +9,7 @@
 //! the findings and the facts.
 
 use crate::config::{Config, DetektTypeResolution, RuleState};
-use crate::glob::glob_match;
+use crate::glob::{glob_match, GlobSet};
 use crate::kotlin::{KtFile, KtWorkspace, K};
 use crate::project::{Project, ProjectSink};
 use crate::rules::android;
@@ -261,7 +261,7 @@ pub struct Engine {
     /// The distinct (excludes, includes) path scopes among the active rules, and each rule's.
     /// Hundreds of rules share a handful of scopes, so a file is matched against each scope once,
     /// not against each rule's globs.
-    scopes: Vec<(Vec<String>, Vec<String>, Vec<String>)>,
+    scopes: Vec<(GlobSet, GlobSet, GlobSet)>,
     rule_scope: Vec<u16>,
     /// `GREENLIGHT_SLOW_MS=n`: name each file that takes longer than this to check, on stderr.
     slow_ms: Option<u128>,
@@ -1058,6 +1058,9 @@ impl Engine {
             });
             rule_scope.push(at as u16);
         }
+        // A module's own excludes (a 270-module build's detekt has a few each) are tried only
+        // against that module's files.
+        let scopes: Vec<(GlobSet, GlobSet, GlobSet)> = scopes.iter().map(|(ex, inc, within)| (GlobSet::new(ex), GlobSet::new(inc), GlobSet::new(within))).collect();
         let aux_include = aux_include_globs(&cfg.include);
         let include_mentions_gradle = cfg.include.iter().any(|g| g.contains(".gradle") || g.contains(".kts"));
         let mut engine = Engine {
@@ -2175,7 +2178,7 @@ impl<'e> Worker<'e> {
         let has_cp = e.has_libraries();
         let rel = file.rel.as_bytes();
         for (i, (ex, inc, within)) in e.scopes.iter().enumerate() {
-            self.scope_on[i] = in_scope(ex, inc, within, rel);
+            self.scope_on[i] = !ex.any(rel) && (inc.is_empty() || inc.any(rel)) && (within.is_empty() || within.any(rel));
         }
         let is_script = file.kind != FileKind::Kotlin;
         let detekt_types_ok = match e.cfg.detekt_type_resolution {
@@ -2432,7 +2435,7 @@ impl<'e> Worker<'e> {
         self.stats.bytes += self.buf.len() as u64;
         let rel = file.rel.as_bytes();
         for (i, (ex, inc, within)) in e.scopes.iter().enumerate() {
-            self.scope_on[i] = in_scope(ex, inc, within, rel);
+            self.scope_on[i] = !ex.any(rel) && (inc.is_empty() || inc.any(rel)) && (within.is_empty() || within.any(rel));
         }
         for (i, st) in e.states.iter().enumerate() {
             self.on[i] = st.active && self.scope_on[e.rule_scope[i] as usize];

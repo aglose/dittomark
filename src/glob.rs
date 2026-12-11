@@ -84,9 +84,101 @@ fn matches(p: &[u8], s: &[u8]) -> bool {
     }
 }
 
+/// A list of globs, asked whether any matches a path, without trying the globs that cannot:
+/// each is filed under the directory its literal start names (`app/src/` for
+/// `app/src/**/gen/**`), and a path is tried only against the globs filed under one of its own
+/// directories (and those with no literal directory, such as `**/build/**`). With a glob per
+/// module, as a 270-module build's detekt excludes are, a file meets its own module's few rather
+/// than all of them. The answer is `globs.iter().any(|g| glob_match(g, path))`'s.
+#[derive(Debug, Default, Clone, PartialEq)]
+pub struct GlobSet {
+    globs: Vec<String>,
+    /// The literal directory (up to and including its last `/`, before any `*`, `?` or `{`) →
+    /// the globs that start with it. The empty directory holds those that name none.
+    by_dir: std::collections::HashMap<Vec<u8>, Vec<u32>>,
+}
+
+impl GlobSet {
+    pub fn new(globs: &[String]) -> GlobSet {
+        let mut by_dir: std::collections::HashMap<Vec<u8>, Vec<u32>> = std::collections::HashMap::new();
+        for (i, g) in globs.iter().enumerate() {
+            let b = g.as_bytes();
+            // Before its first wildcard a glob matches byte for byte, so a path it matches starts
+            // with that literal part, and with its directory.
+            let literal = &b[..b.iter().position(|c| matches!(c, b'*' | b'?' | b'{')).unwrap_or(b.len())];
+            let dir = &literal[..literal.iter().rposition(|&c| c == b'/').map_or(0, |p| p + 1)];
+            by_dir.entry(dir.to_vec()).or_default().push(i as u32);
+        }
+        GlobSet { globs: globs.to_vec(), by_dir }
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.globs.is_empty()
+    }
+
+    pub fn any(&self, path: &[u8]) -> bool {
+        if self.globs.is_empty() {
+            return false;
+        }
+        let try_dir = |dir: &[u8]| self.by_dir.get(dir).is_some_and(|ids| ids.iter().any(|&i| glob_match(self.globs[i as usize].as_bytes(), path)));
+        if try_dir(b"") {
+            return true;
+        }
+        path.iter().enumerate().any(|(i, &c)| c == b'/' && try_dir(&path[..=i]))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::glob_match as g;
+
+    #[test]
+    fn a_glob_set_answers_as_trying_every_glob_would() {
+        let globs: Vec<String> = [
+            "app/src/main/org/rustls/platformverifier/**",
+            "app/build/",
+            "features/x/impl/src/**/gen/**",
+            "features/*/api/**",
+            "**/build/**",
+            "lib/{a,b}/**",
+            "lib/c?/x.kt",
+            "settings.gradle.kts",
+            "core/A.kt",
+            "*.kts",
+        ]
+        .iter()
+        .map(|s| s.to_string())
+        .collect();
+        let set = super::GlobSet::new(&globs);
+        let paths = [
+            "app/src/main/org/rustls/platformverifier/A.kt",
+            "app/src/main/org/rustls/B.kt",
+            "app/build/",
+            "app/build/x.kt",
+            "features/x/impl/src/main/gen/A.kt",
+            "features/x/impl/src/main/A.kt",
+            "features/y/api/src/A.kt",
+            "features/y/impl/src/A.kt",
+            "lib/a/x.kt",
+            "lib/b/y/z.kt",
+            "lib/c/x.kt",
+            "lib/cd/x.kt",
+            "lib/c/d/x.kt",
+            "settings.gradle.kts",
+            "app/settings.gradle.kts",
+            "core/A.kt",
+            "core/AB.kt",
+            "build.gradle.kts",
+            "x/build.gradle.kts",
+            "",
+        ];
+        for p in paths {
+            let want = globs.iter().any(|gl| g(gl.as_bytes(), p.as_bytes()));
+            assert_eq!(set.any(p.as_bytes()), want, "{p}");
+        }
+        assert!(set.any(b"app/build/x/y.kt") && !set.any(b"app/src/main/B.kt"));
+        assert!(!super::GlobSet::new(&[]).any(b"a"));
+    }
 
     #[test]
     fn globs() {

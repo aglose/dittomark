@@ -887,6 +887,48 @@ fn parity_accepts_repeatable_and_glob_reports() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// A Gradle wrapper that records its arguments and writes what the init script would.
+#[cfg(unix)]
+fn fake_gradle(dir: &Path) {
+    let script = r#"#!/bin/sh
+printf '%s\n' "$@" > "$(dirname "$0")/gradle-args.txt"
+for a in "$@"; do
+  case "$a" in -Dgreenlight.outDir=*) out="${a#-Dgreenlight.outDir=}" ;; esac
+done
+mkdir -p "$out"
+printf 'jdk\t/no/jdk\nmodule\t:app\t%s/app\nconfig\t:app\tdebugCompileClasspath\ntiming\tresolve\t1000\t3000\n' "$(pwd)" > "$out/app.tsv"
+printf 'init\t500\nhook\t800\t900\n' > "$out/_timing.txt"
+"#;
+    write_file(&dir.join("gradlew"), script);
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::set_permissions(dir.join("gradlew"), std::fs::Permissions::from_mode(0o755)).unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn model_passes_its_options_to_gradle_and_says_how_long_each_phase_took() {
+    let dir = temp_dir("model-fake-gradle");
+    write_file(&dir.join("settings.gradle.kts"), "include(\":app\")\n");
+    write_file(&dir.join("app/build.gradle.kts"), "plugins { kotlin(\"jvm\") }\n");
+    fake_gradle(&dir);
+    let args = || std::fs::read_to_string(dir.join("gradle-args.txt")).unwrap();
+    let o = run(&["model", s(&dir)]);
+    // The JDK the fake names has no java.base: a model with a part missing.
+    assert_eq!(code(&o), 1, "{}", stderr(&o));
+    assert!(dir.join(MODEL_FILE).is_file());
+    assert!(!args().contains("-Dgreenlight.noTests"), "{}", args());
+    // The fake's clock starts in 1970: only the shape of the line is certain.
+    let err = stderr(&o);
+    assert!(err.contains("greenlight: Gradle started in ") && err.contains(" s (greenlight's hook 0.1 s), resolved in 2.0 s (2.0 s summed over 1 tasks), finished in "), "{err}");
+    let o = run(&["model", s(&dir), "--no-tests", "--quiet"]);
+    assert_eq!(code(&o), 1, "{}", stderr(&o));
+    assert!(args().lines().any(|l| l == "-Dgreenlight.noTests=true"), "{}", args());
+    assert!(!stderr(&o).contains("Gradle started"), "{}", stderr(&o));
+    let help = stdout(&run(&["model", "--help"]));
+    assert!(help.contains("--no-tests"), "{help}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 #[test]
 fn model_print_key_if_stale_and_lint_jars_work_without_gradle() {
     use greenlight::model::{Artifact, Module};
