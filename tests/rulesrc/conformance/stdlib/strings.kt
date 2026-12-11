@@ -7,6 +7,8 @@
 // A `u(...)` case is not run here: the rows must REFUSE it (a stop), because the JVM's answer
 // depends on static types a run-time value does not carry.
 
+import kotlin.math.abs
+
 fun esc(s: String): String {
     val sb = StringBuilder()
     for (c in s) {

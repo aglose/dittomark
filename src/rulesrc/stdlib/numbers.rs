@@ -166,7 +166,8 @@ fn compare_to(h: &mut dyn Host, a: Args<'_>) -> Res<Value> {
     let y = need(h, &a, 0, "compareTo")?.clone();
     Ok(Value::Int(match (&x, &y) {
         (Value::Str(p), Value::Str(q)) => java_compare_strings(p, q),
-        (Value::Char(p), Value::Char(q)) => *p as i32 - *q as i32,
+        // `Char.compareTo(Char)` is `Intrinsics.compare`: -1, 0 or 1 (only String differs by the unit difference).
+        (Value::Char(p), Value::Char(q)) => (*p as i32 - *q as i32).signum(),
         (Value::Bool(p), Value::Bool(q)) => (*p as i32) - (*q as i32),
         _ => match num_cmp(h, &x, &y)? {
             Ordering::Less => -1,
@@ -380,7 +381,7 @@ pub fn register(t: &mut Table) {
     ext(nums, "coerceAtLeast", 1, 1, coerce_at_least).add(t);
     ext(nums, "coerceAtMost", 1, 1, coerce_at_most).add(t);
     ext(nums, "coerceIn", 2, 2, coerce_in).d("IllegalArgumentException when min > max").add(t);
-    mem(&[B::Int, B::Long, B::Double, B::Char, B::String, B::Boolean], "compareTo", 1, 1, compare_to).d("String and Char: the difference of the units, as Java").add(t);
+    mem(&[B::Int, B::Long, B::Double, B::Char, B::String, B::Boolean], "compareTo", 1, 1, compare_to).d("String: the difference of the units, as Java; Char, Int, Long, Double, Boolean: -1, 0 or 1").add(t);
     ext(&[B::Int], "until", 1, 1, until).add(t);
     mem(&[B::Int], "rangeTo", 1, 1, range_to).add(t);
     ext(&[B::Int], "downTo", 1, 1, down_to).add(t);

@@ -1,0 +1,73 @@
+pattern.1: "a+"
+toString.1: "a+"
+options.ignore.case: true
+options.ignore.case.unicode: true
+options.set: true
+options.multiline: true
+options.multiline.off: false
+options.literal: true
+options.literal.no: false
+options.dot.default: false
+options.dot.matches.all: true
+syntax.error: !PatternSyntaxException
+syntax.error.class: !PatternSyntaxException
+matches.1: true
+matches.partial: false
+matches.infix: true
+matches.empty: true
+containsMatchIn.1: true
+containsMatchIn.no: false
+containsMatchIn.anchored: false
+find.value: "123"
+find.range: [2, 3, 4]
+find.none: null
+find.start: "45"
+find.start.range: [6, 7]
+find.start.anchor: null
+find.start.lookbehind: [1]
+find.start.oob: !IndexOutOfBoundsException
+find.start.neg: !IndexOutOfBoundsException
+find.empty.match: []
+find.show: match("bbb", 1..3)
+find.safe.value: null
+find.surrogate: [3]
+find.surrogate.dot: [0, 1]
+find.surrogate.start: [2]
+findAll.values: ["1", "22", "333"]
+findAll.ranges: [[1], [3, 4], [6, 7, 8]]
+findAll.none: 0
+findAll.empty.matches: [0, 1, 2, 3]
+findAll.empty.and.nonempty: [[], [1, 2], [], []]
+findAll.start: ["2", "3"]
+findAll.count: 3
+findAll.first: [1]
+findAll.surrogate: [0, 3]
+matchEntire.1: match("abc", 0..2)
+matchEntire.partial: null
+matchEntire.value: "abc1"
+matchEntire.range: [0, 1, 2, 3]
+replace.literal: "a#b#"
+replace.none: "abc"
+replace.empty.matches: "-a-b-c-"
+replace.lambda: "a<1>b<22>"
+replace.lambda.range: "a1b3"
+replace.lambda.empty.match: "-a-b-"
+replace.lambda.none: "abc"
+replace.lambda.end: "<>a<1>"
+replaceFirst.literal: "a#b22"
+replaceFirst.none: "abc"
+split.1: ["a", "b", "c"]
+split.trailing: ["a", "b", ""]
+split.limit: ["a", "b,c"]
+split.limit.one: ["a,b,c"]
+split.none: ["abc"]
+split.empty.pattern: ["", "a", "b", "c", ""]
+split.leading.match: ["", "bc"]
+split.limit.neg: !IllegalArgumentException
+escape.1: "\\Qa.b*c\\E"
+escape.quote.end: "\\Qa\\E\\\\E\\Qb\\E"
+escape.matches: true
+escape.matches.no: false
+unicode.class: true
+word.ascii: false
+lookahead: [0]

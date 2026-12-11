@@ -461,6 +461,9 @@ impl P {
             if self.eat_sym("(") {
                 let mut ns = Vec::new();
                 loop {
+                    if !matches!(self.peek(), Some(Tok::Id(_))) {
+                        break;
+                    }
                     ns.push(self.ident());
                     if !self.eat_sym(",") {
                         break;
@@ -864,8 +867,6 @@ impl Fake {
             let is_prop = matches!(r.kind, MemberKind::Property);
             let is_meth = matches!(r.kind, MemberKind::Method);
             let is_static = matches!(r.kind, MemberKind::Static | MemberKind::Constant);
-            let static_call = matches!(cls, ClassRef::Builtin(_)) && false;
-            let _ = static_call;
             if (prop && !is_prop && !is_static) || (!prop && !is_meth && !is_static) {
                 continue;
             }
@@ -900,7 +901,10 @@ impl Fake {
 
     fn call_row(&mut self, id: RowId, recv: Option<Value>, slots: &[Option<Value>], targs: &[Ty]) -> Res<Value> {
         let row = Table::global().row(id).clone();
-        assert_eq!(row.status, RowStatus::Verified, "row {} is not Verified", row.name);
+        if row.status != RowStatus::Verified {
+            // admission refuses a Refused or Unverified row; the evaluator would stop here
+            return Err(Unwind::Stop(Box::new(Stop::unsupported(format!("row {} is not Verified", row.name)))));
+        }
         self.used.insert(id);
         let args = Args { recv, args: slots, type_args: targs, at: Pos::default(), data: row.data };
         (row.f)(self, args)
@@ -1427,7 +1431,7 @@ fn run_group(group: &str, used: &mut HashSet<RowId>) -> Vec<String> {
     for c in cases {
         assert!(seen.insert(c.id.clone()), "{group}: duplicate case id {}", c.id);
         let mut h = Fake::new();
-        let stmts = parse_expr(&c.src);
+        let stmts = std::panic::catch_unwind(|| parse_expr(&c.src)).unwrap_or_else(|_| panic!("{group}/{}: cannot parse `{}`", c.id, c.src));
         let sc = h.scope(None, None);
         let mut res: Res<Value> = Ok(Value::Unit);
         for s in &stmts {
