@@ -183,6 +183,55 @@ fn a_library_check_runs_where_a_modules_lint_jar_has_the_issue() {
 }
 
 #[test]
+fn the_builds_own_lint_checks_are_listed_and_noted() {
+    let dir = temp_dir("own-lint-checks");
+    write_file(&dir, "settings.gradle.kts", "include(\":app\", \":lint-rules\")\n");
+    write_file(&dir, "app/build.gradle.kts", "plugins { id(\"com.android.application\") }\ndependencies { lintChecks(project(\":lint-rules\")) }\n");
+    write_file(&dir, "app/src/main/res/layout/a.xml", "<TextView xmlns:android=\"http://schemas.android.com/apk/res/android\" android:text=\"Hello\" />\n");
+    write_file(&dir, "lint-rules/build.gradle.kts", "plugins { kotlin(\"jvm\") }\n");
+    write_file(&dir, "lint-rules/src/main/java/x/Ours.kt", "val ISSUE = Issue.create(\n    id = \"OurOwnIssue\",\n    briefDescription = \"Ours\",\n)\n");
+    let slack = write_file(&dir, "jars/slack-lint-checks.jar", "");
+    std::fs::write(&slack, jar(&[("slack/Detector.class", detector_class("DoNotMockAnything"))])).unwrap();
+    let model = Model {
+        key: key::staleness_key(&dir),
+        modules: vec![
+            Module {
+                path: ":app".into(),
+                dir: "app".into(),
+                kind: Some("app".into()),
+                declared: vec![
+                    ("lintChecks".into(), "project".into(), ":lint-rules".into()),
+                    ("lintChecks".into(), "module".into(), "com.slack.lint:slack-lint-checks:0.9.0".into()),
+                    ("detektPlugins".into(), "module".into(), "io.nlopez.compose.rules:detekt:0.6.2".into()),
+                ],
+                lint_check_jars: vec![Artifact { coordinates: "com.slack.lint:slack-lint-checks:0.9.0".into(), path: slack.clone() }],
+                ..Module::default()
+            },
+            Module { path: ":lint-rules".into(), dir: "lint-rules".into(), ..Module::default() },
+        ],
+        ..Model::default()
+    };
+    let inventory = greenlight::lintjars::print_inventory(&model, &dir);
+    assert!(inventory.contains(":app\tlintChecks\t:lint-rules\tlint-rules\n  not ported 1: OurOwnIssue\n"), "{inventory}");
+    assert!(inventory.contains(&format!(":app\tlintChecks\tcom.slack.lint:slack-lint-checks:0.9.0\t{}\n  not ported 1: DoNotMockAnything\n", slack.display())), "{inventory}");
+    assert!(!inventory.contains("detektPlugins"), "{inventory}");
+
+    let mut cfg = Config::new(dir.clone());
+    cfg.detekt_enabled = false;
+    cfg.only = vec!["HardcodedText".into()];
+    cfg.model = Some(Arc::new(model));
+    let engine = Engine::new(cfg);
+    let run = engine.run();
+    assert_eq!(run.findings.len(), 1);
+    let notes = engine.notes.lock().unwrap().clone();
+    assert_eq!(
+        notes,
+        vec!["the build adds lint checks of its own (lintChecks/lintPublish: :lint-rules (1 issues), com.slack.lint:slack-lint-checks:0.9.0 (1 issues)); greenlight does not run them, so their issues are reported only through `[import] lint` (`greenlight model --lint-jars` lists their ids)".to_string()]
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
 fn app_compat_resource_uses_model_depends_on_per_module() {
     let dir = temp_dir("appcompat-res");
     write_file(&dir, "settings.gradle.kts", "include(\":app\", \":plain\", \":unknown\")\n");
